@@ -1,15 +1,18 @@
 'use client'
 import { iconSize } from '../../design-system/tokens/tokens'
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
 import type { LucideIcon } from 'lucide-react'
-import { AlertCircle, Check, FileText, Gauge, History, Layers, ListChecks, Lock, MapPin, Quote, Ruler, Search, Sparkles, Tag } from 'lucide-react'
+import { AlertCircle, Check, Hash, Languages, Link2, ListChecks, Lock, MessagesSquare, Search, ShieldCheck, Sparkles, Undo2, Users, Wand2 } from 'lucide-react'
 import { useInterval } from '../../hooks/use-timers'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
+import { transitions } from '../../design-system/motion/presets'
 import { Switch } from '../../components/inputs/switch/switch'
 import { Button } from '../../components/actions/button/button'
+import { TextShimmer } from '../../components/typography/text-shimmer/text-shimmer'
 import { cx } from '../../utilities/cx'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
-import { cutSlice, streakMark, strewnField } from './feature-launch-art'
+import { ProviderMark } from './agent-approvals-marks'
 import styles from './feature-launch.module.css'
 
 export interface LaunchBenefit {
@@ -22,7 +25,7 @@ export interface LaunchStep {
   title: string
   description: string
   benefits: LaunchBenefit[]
-  /** The preview beside the index. A function gets the loop time in milliseconds and should be pure. */
+  /** The preview above the copy. A function gets the loop time in milliseconds and should be pure. */
   demo?: ReactNode | ((time: number) => ReactNode)
   /** Loop time shown as a still frame with reduced motion. */
   posterTime?: number
@@ -35,19 +38,19 @@ export interface AiFeatureLaunchProps {
   step?: number
   /** Starting step when uncontrolled. */
   defaultStep?: number
-  /** Called when the step changes from the index, the arrow keys or autoplay. */
+  /** Called when the step changes from the dots, a swipe, the arrow keys or autoplay. */
   onStepChange?: (index: number) => void
-  /** Advance after each preview loop. Stops for good on any interaction and waits while the pointer is over the card. */
+  /** Advance after each preview loop. Stops for good on any interaction and waits while the pointer is over the card. The preview itself keeps looping. */
   autoPlay?: boolean
   /** Length of one preview loop in milliseconds. */
   stepDuration?: number
-  /** Society named in the announcements. */
+  /** Workspace named in the announcements. */
   workspaceName?: string
   /** Members the setting applies to. */
   memberCount?: number
-  /** When false the switch is disabled and the note says only stewards can change it. */
+  /** When false the switch is disabled and the note says only admins can change it. */
   canManage?: boolean
-  /** Controlled society setting. */
+  /** Controlled workspace setting. */
   enabled?: boolean
   /** Starting setting when uncontrolled. */
   defaultEnabled?: boolean
@@ -57,7 +60,7 @@ export interface AiFeatureLaunchProps {
   onTry?: (signal: AbortSignal) => Promise<void> | void
   /** Secondary action. Simulated when omitted. */
   onLearnMore?: () => void
-  /** Reader model credited in the footer. */
+  /** Model credited in the footer. */
   modelName?: string
   /** Small mark before the model name. */
   modelMark?: ReactNode
@@ -79,110 +82,105 @@ export interface FeatureLaunchProps extends AiFeatureLaunchProps {
 const typed = (text: string, t: number, start: number, per: number) => text.slice(0, Math.max(0, Math.min(text.length, Math.floor((t - start) / per))))
 const streamed = (text: string, t: number, start: number, per: number) => text.split(' ').slice(0, Math.max(0, Math.floor((t - start) / per) * 3)).join(' ')
 
-const original = 'Dark stone, fist sized, found by the dry creek bed. Heavy for its size and a magnet sticks hard. Crust looks fresh, maybe from the spring fall?'
-const rewritten = 'Fist-sized dark stone, found by the dry creek bed. Dense for its size and strongly magnetic. A thin fusion crust suggests a recent fall.'
+const original = 'hey all, the export thing is mostly done, we still need to check big files tho and maybe ship thursday?'
+const rewritten = 'The export work is mostly done. We still need to test large files, and we plan to ship on Thursday.'
 
-function TidyDemo({ t }: { t: number }) {
-  const selecting = t >= 1200 && t < 2400
-  const thinking = t >= 2400 && t < 3200
-  const writing = t >= 3200 && t < 6000
+function RewriteDemo({ t }: { t: number }) {
+  const selecting = t >= 1000 && t < 2200
+  const thinking = t >= 2200 && t < 3000
   return (
     <div className={styles.doc}>
       <div className={styles.docHead}>
-        <span className={styles.docName}><FileText size={iconSize.sm} aria-hidden="true" /> Field note 0417</span>
-        <span className={styles.docMeta}>Saved 4 min ago</span>
+        <span className={styles.docName}>Weekly update</span>
+        <span className={styles.pill} data-on={(t >= 1600 && t < 3000) || undefined}><Wand2 size={iconSize.sm} aria-hidden="true" />Rewrite</span>
       </div>
-      <div className={styles.noteRow}>
-        <span className={styles.slice} aria-hidden="true" dangerouslySetInnerHTML={{ __html: cutSlice }} />
-        <p className={styles.docBody}>
-          {writing ? streamed(rewritten, t, 3200, 160) : thinking ? <span className={styles.working}>Tidying the note</span> : selecting ? <mark className={styles.sel}>{original}</mark> : original}
-        </p>
-      </div>
-      <span className={styles.tool} data-show={(t >= 1900 && t < 2400) || undefined}><Sparkles size={iconSize.xs} aria-hidden="true" /> Tidy</span>
+      <p className={styles.docBody}>
+        {t >= 3000 ? streamed(rewritten, t, 3000, 160) : thinking ? <TextShimmer>Rewriting your draft</TextShimmer> : selecting ? <mark className={styles.sel}>{original}</mark> : original}
+      </p>
     </div>
   )
 }
 
 const thread = [
-  { who: 'Orla Venn', text: 'The Karoo piece needs a second cut for typing.' },
-  { who: 'Tobias Lindqvist', text: 'The lab slot moves to Thursday.' },
-  { who: 'Idris Okafor', text: 'I can write up the weights.' },
+  { who: 'Maya Chen', text: 'Can we move the launch to Tuesday?' },
+  { who: 'Leo Park', text: 'Tuesday works. I will update the notes.' },
+  { who: 'Priya Raman', text: 'Are we offering the annual discount?' },
 ]
-const summary = 'Lab slot moves to Thursday. Karoo piece needs a second cut. Idris writes up the weights.'
+const summary = 'Launch moves to Tuesday. Leo updates the notes. The annual discount is still open.'
 
 function DigestDemo({ t }: { t: number }) {
   return (
     <div className={styles.doc}>
       <div className={styles.docHead}>
-        <span className={styles.docName}><Quote size={iconSize.sm} aria-hidden="true" /> Typing committee thread</span>
-        <span className={styles.chipBtn} data-on={t >= 2000 || undefined}>Digest</span>
+        <span className={styles.docName}><Hash size={iconSize.sm} aria-hidden="true" />launch<span className={styles.docMeta}>42 replies</span></span>
+        <span className={styles.pill} data-on={(t >= 2000 && t < 3200) || undefined}><Sparkles size={iconSize.sm} aria-hidden="true" />Summarize</span>
       </div>
-      <ul className={styles.thread}>
-        {thread.map((m, i) => (
-          <li key={m.who} data-show={t >= 200 + i * 500 || undefined}>
-            <img src={v2Avatar(m.who)} alt="" width={20} height={20} /> <b>{m.who.split(' ')[0]}</b> {m.text}
-          </li>
-        ))}
-      </ul>
-      <p className={styles.sum}>{t >= 2600 && t < 3200 ? <span className={styles.working}>Writing the digest</span> : streamed(summary, t, 3200, 160)}</p>
+      {t < 2600 ? (
+        <ul className={styles.thread}>
+          {thread.map((m, i) => (
+            <li key={m.who} data-show={t >= 100 + i * 400 || undefined}>
+              <img src={v2Avatar(m.who)} alt="" width={20} height={20} /><b>{m.who.split(' ')[0]}</b><span>{m.text}</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className={styles.docBody}>{t < 3200 ? <TextShimmer>Reading the thread</TextShimmer> : streamed(summary, t, 3200, 160)}</p>
+      )}
     </div>
   )
 }
 
-const question = 'Where was the heaviest find logged?'
-const answer = 'The heaviest find is a 14.2 kg stone from Ebbwater Flats, logged in March. Its class is still pending.'
+const question = 'When does the Northwind contract renew?'
+const answer = 'It renews on June 30. Priya owns the renewal and the draft quote is in review.'
 
 function AskDemo({ t }: { t: number }) {
   return (
     <div className={styles.doc}>
       <div className={styles.docHead}>
-        <span className={styles.docName}><Search size={iconSize.sm} aria-hidden="true" /> {typed(question, t, 300, 55) || 'Ask the register'}</span>
+        <span className={styles.docName}><Search size={iconSize.sm} aria-hidden="true" /><span>{typed(question, t, 200, 45) || 'Ask your workspace'}</span></span>
       </div>
-      <p className={styles.docBody}>{t >= 2300 && t < 3000 ? <span className={styles.working}>Reading the register</span> : streamed(answer, t, 3000, 160)}</p>
-      <span className={styles.source} data-show={t >= 4600 || undefined}>
-        <span className={styles.field} aria-hidden="true" dangerouslySetInnerHTML={{ __html: strewnField }} />
-        Entry 0212
-      </span>
+      <p className={styles.docBody}>{t >= 2200 && t < 2900 ? <TextShimmer>Searching the workspace</TextShimmer> : streamed(answer, t, 2900, 160)}</p>
+      <span className={styles.source} data-show={t >= 4600 || undefined}><Link2 size={iconSize.sm} aria-hidden="true" />Renewals tracker</span>
     </div>
   )
 }
 
 export const sampleLaunchSteps: LaunchStep[] = [
   {
-    id: 'tidy',
-    title: 'Tidy a field note',
-    description: 'Select rough notes and the reader rewrites them in the society style.',
+    id: 'rewrite',
+    title: 'Rewrite in place',
+    description: 'Select a rough draft and get a clear version where you wrote it.',
     benefits: [
-      { icon: Ruler, label: 'Converts mixed units to metric' },
-      { icon: MapPin, label: 'Keeps the find spot and its grid reference' },
-      { icon: History, label: 'Every rewrite stays in the note history' },
+      { icon: Wand2, label: 'Shorten, clarify or change the tone' },
+      { icon: Languages, label: 'Translate without leaving the page' },
+      { icon: Undo2, label: 'Undo brings your words straight back' },
     ],
-    demo: (t) => <TidyDemo t={t} />,
+    demo: (t) => <RewriteDemo t={t} />,
     posterTime: 0,
   },
   {
     id: 'digest',
-    title: 'Digest a committee thread',
-    description: 'Long typing threads become decisions and owners.',
+    title: 'Catch up on a thread',
+    description: 'See the decisions and open questions without reading every reply.',
     benefits: [
-      { icon: ListChecks, label: 'Lists decisions and who owns them' },
-      { icon: Gauge, label: 'Shrinks forty messages to five lines' },
-      { icon: Quote, label: 'Links each line to its message' },
+      { icon: MessagesSquare, label: 'Turns a long thread into a few lines' },
+      { icon: ListChecks, label: 'Names decisions, owners and dates' },
+      { icon: Link2, label: 'Each point links to its message' },
     ],
     demo: (t) => <DigestDemo t={t} />,
-    posterTime: 5200,
+    posterTime: 5800,
   },
   {
     id: 'ask',
-    title: 'Ask the register',
-    description: 'Get answers from past finds and lab reports, with the entry cited.',
+    title: 'Ask your workspace',
+    description: 'Get an answer from your docs and projects, with the source.',
     benefits: [
-      { icon: Layers, label: 'Reads finds and lab reports together' },
-      { icon: Tag, label: 'Names the register entries it used' },
-      { icon: Lock, label: 'Skips finds the owner marked private' },
+      { icon: Users, label: 'Reads docs, projects and threads' },
+      { icon: ShieldCheck, label: 'Shows which pages it used' },
+      { icon: Lock, label: 'Only sees what you can already open' },
     ],
     demo: (t) => <AskDemo t={t} />,
-    posterTime: 5200,
+    posterTime: 5800,
   },
 ]
 
@@ -196,9 +194,8 @@ function wait(ms: number, signal: AbortSignal) {
   })
 }
 
-const StreakMark = () => <span className={styles.markSvg} aria-hidden="true" dangerouslySetInnerHTML={{ __html: streakMark }} />
 
-/** A launch card for the society register: a numbered tour with the society switch on the left, a looping mini demo and its benefits on the right, one action in the header and a second in the footer. Everything is simulated until you connect callbacks. */
+/** A launch card for an AI feature: a looping mini demo above a short tour, benefit rows, a workspace switch and two actions. Everything is simulated until you connect callbacks. */
 export function AiFeatureLaunch({
   steps = sampleLaunchSteps,
   step,
@@ -206,19 +203,19 @@ export function AiFeatureLaunch({
   onStepChange,
   autoPlay = true,
   stepDuration = 6400,
-  workspaceName = 'Cinder Hollow Society',
-  memberCount = 62,
+  workspaceName = 'Northwind',
+  memberCount = 24,
   canManage = true,
   enabled,
   defaultEnabled = false,
   onEnabledChange,
   onTry,
   onLearnMore,
-  modelName = 'Perihelion Reader 2',
+  modelName = 'Atlas Large',
   modelMark,
-  enableLabel = 'Let members use the reader',
-  tryLabel = 'Start with a field note',
-  learnMoreLabel = 'Compare sample results',
+  enableLabel = 'Enable for my workspace',
+  tryLabel = 'Try it now',
+  learnMoreLabel = 'Learn more',
   className,
 }: AiFeatureLaunchProps) {
   const reduced = useReducedMotion()
@@ -229,6 +226,7 @@ export function AiFeatureLaunch({
   const [time, setTime] = useState(0)
   const [visible, setVisible] = useState(true)
   const [hover, setHover] = useState(false)
+  const [dir, setDir] = useState(1)
   const [touched, setTouched] = useState(false)
   const [saved, setSaved] = useState(defaultEnabled)
   const [pending, setPending] = useState<boolean | null>(null)
@@ -239,7 +237,7 @@ export function AiFeatureLaunch({
   const trial = useRef<AbortController | null>(null)
   const on = enabled ?? saved
   const shown = pending ?? on
-  const running = visible && !hover && !reduced
+  const running = visible && !reduced
 
   useEffect(() => {
     const node = root.current
@@ -257,21 +255,22 @@ export function AiFeatureLaunch({
     (to: number, byUser: boolean) => {
       if (byUser) setTouched(true)
       setTime(0)
+      setDir(to > at || (at === steps.length - 1 && to === 0) ? 1 : -1)
       if (step === undefined) setInner(to)
       onStepChange?.(to)
     },
-    [step, onStepChange],
+    [step, onStepChange, at, steps.length],
   )
 
   useInterval(() => {
     const next = time + 40
     if (next < stepDuration) setTime(next)
-    else if (autoPlay && !touched && steps.length > 1) go((at + 1) % steps.length, false)
+    else if (autoPlay && !touched && !hover && steps.length > 1) go((at + 1) % steps.length, false)
     else setTime(0)
   }, running ? 40 : null)
 
   const clock = reduced ? (steps[at].posterTime ?? stepDuration * 0.6) : time
-  const progress = reduced || touched || !autoPlay ? 0 : time / stepDuration
+  const progress = reduced || touched || hover || !autoPlay ? 0 : time / stepDuration
 
   const indexKey = (e: KeyboardEvent<HTMLDivElement>) => {
     const next = e.key === 'ArrowRight' || e.key === 'ArrowDown'
@@ -303,7 +302,7 @@ export function AiFeatureLaunch({
       setSaved(next)
       setPending(null)
       setNoteState('saved')
-      setMessage(next ? `The reader is on for all ${memberCount} members of ${workspaceName}${onEnabledChange ? '' : ' (simulated)'}.` : `The reader is off for ${workspaceName}${onEnabledChange ? '' : ' (simulated)'}.`)
+      setMessage(next ? `AI is on for all ${memberCount} members of ${workspaceName}${onEnabledChange ? '' : ' (simulated)'}.` : `AI is off for ${workspaceName}${onEnabledChange ? '' : ' (simulated)'}.`)
     } catch {
       if (ctl.signal.aborted) return
       setPending(null)
@@ -320,7 +319,7 @@ export function AiFeatureLaunch({
     try {
       if (onTry) await onTry(ctl.signal)
       else await wait(800, ctl.signal)
-      if (!ctl.signal.aborted) setMessage(onTry ? 'Opened.' : 'Simulated: the field note editor would open here.')
+      if (!ctl.signal.aborted) setMessage(onTry ? 'Opened.' : 'Simulated: the editor would open here.')
     } catch {
       if (!ctl.signal.aborted) setMessage('Could not open. Try again.')
     } finally {
@@ -329,96 +328,85 @@ export function AiFeatureLaunch({
   }
   const learn = () => {
     if (onLearnMore) onLearnMore()
-    else setMessage('Simulated: the sample comparison would open here.')
+    else setMessage('Simulated: the help page would open here.')
   }
 
   const note = !canManage
-    ? 'Only stewards can change this setting.'
+    ? 'Only admins can change this setting.'
     : pending !== null
       ? 'Saving'
       : noteState === 'saved'
         ? shown
-          ? 'Switched on for everyone'
-          : 'Switched off'
+          ? `On for all ${memberCount} members`
+          : 'Off for this workspace'
         : noteState === 'error'
           ? 'Could not save. Try again.'
-          : 'Stewards only. Applies to the whole society.'
+          : `Admins only. Turns on AI for all ${memberCount} members.`
   const noteId = `${uid}-note`
   const labelId = `${uid}-label`
   const stage = steps[at].demo
   const current = steps[at]
 
+  const swipe = (offset: number) => {
+    if (Math.abs(offset) < 40) return
+    const to = at + (offset < 0 ? 1 : -1)
+    if (to >= 0 && to < steps.length) go(to, true)
+  }
+
   return (
     <section ref={root} data-house className={cx(styles.root, className)} aria-label={current.title} onPointerEnter={() => setHover(true)} onPointerLeave={() => setHover(false)} onKeyDownCapture={() => setTouched(true)}>
-      <div className={styles.card}>
-        <header className={styles.head}>
-          <h3 className={styles.heading}>New in the register</h3>
-          <span className={styles.actions}>
-            <Button type="button" variant="primary" onClick={() => void tryIt()} loading={trying}>
-              {tryLabel}
-            </Button>
-          </span>
-        </header>
+      <motion.div className={styles.stage} aria-hidden="true" drag={reduced ? false : 'x'} dragConstraints={{ left: 0, right: 0 }} dragElastic={0.2} onDragEnd={(_, info) => swipe(info.offset.x)}>
+        <AnimatePresence mode="popLayout" initial={false} custom={dir}>
+          <motion.div key={current.id} className={styles.demo} initial={reduced ? false : { opacity: 0, x: 32 * dir }} animate={{ opacity: 1, x: 0 }} exit={reduced ? { opacity: 0 } : { opacity: 0, x: -32 * dir }} transition={reduced ? transitions.instant : transitions.enter}>
+            {typeof stage === 'function' ? stage(clock) : stage}
+          </motion.div>
+        </AnimatePresence>
+      </motion.div>
 
-        <div className={styles.body}>
-          <div className={styles.side}>
-          <div className={styles.index} role="group" aria-label="Tour" onKeyDown={indexKey}>
-            {steps.map((s, i) => (
-              // reuse-ok: each tour step is a full-width row with its own autoplay progress rule, all one hit area
-              <button key={s.id} type="button" className={styles.entry} data-on={i === at || undefined} aria-label={`${i + 1} ${s.title}, step ${i + 1} of ${steps.length}`} aria-current={i === at ? 'step' : undefined} tabIndex={i === at ? 0 : -1} onClick={() => go(i, true)}>
-                <span className={styles.rule} aria-hidden="true">
-                  <span className={styles.ruleFill} style={{ transform: `scaleY(${i === at ? progress : 0})` }} />
-                </span>
-                <span className={styles.num} aria-hidden="true">{i + 1}</span>{' '}
-                <span className={styles.entryTitle} aria-hidden="true">{s.title}</span>
-              </button>
-            ))}
-          </div>
-          <div className={styles.setting}>
-            <span id={labelId} className={styles.settingLabel}>{enableLabel}</span>
-            <Switch checked={shown} disabled={!canManage} aria-labelledby={labelId} aria-describedby={noteId} onCheckedChange={(v) => void toggle(v)} />
-            <p id={noteId} className={styles.note} data-state={pending !== null ? 'saving' : noteState} data-busy={pending !== null || undefined}>
-              {noteState === 'saved' && pending === null && <Check size={iconSize.sm} aria-hidden="true" />}
-              {noteState === 'error' && pending === null && <AlertCircle size={iconSize.sm} aria-hidden="true" />}
-              {note}
-            </p>
-          </div>
-          </div>
-
-          <div className={styles.main}>
-            <div className={styles.stage} aria-hidden="true">
-              <div key={current.id} className={styles.demo}>
-                {typeof stage === 'function' ? stage(clock) : stage}
-              </div>
-            </div>
-            <div className={styles.copy}>
-              {steps.map((s, i) => (
-                <div key={s.id} className={styles.stepCopy} data-on={i === at || undefined} aria-hidden={i !== at} inert={i !== at}>
-                  <h4 className={styles.title}>{s.title}</h4>
-                  <p className={styles.desc}>{s.description}</p>
-                  <ul className={styles.benefits}>
-                    {s.benefits.map((b) => (
-                      <li key={b.label}>
-                        <b.icon size={iconSize.md} aria-hidden={true} />
-                        {b.label}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <footer className={styles.foot}>
-          <span className={styles.credit}>
-            <span className={styles.creditMark}>{modelMark ?? <StreakMark />}</span>
-            Read by {modelName}
-          </span>
-          <Button type="button" variant="ghost" size="sm" className={styles.learn} onClick={learn}>{learnMoreLabel}</Button>
-          <p className={styles.status} role="status" aria-live="polite">{message}</p>
-        </footer>
+      <div className={styles.dots} role="group" aria-label="Tour" onKeyDown={indexKey}>
+        {steps.map((s, i) => (
+          // reuse-ok: a tour dot that stretches into its own progress bar
+          <button key={s.id} type="button" className={styles.dot} data-on={i === at || undefined} aria-label={`${s.title}, step ${i + 1} of ${steps.length}`} aria-current={i === at ? 'step' : undefined} tabIndex={i === at ? 0 : -1} onClick={() => go(i, true)}>
+            <span><i style={{ transform: `scaleX(${i !== at ? 0 : progress || 1})` }} /></span>
+          </button>
+        ))}
       </div>
+
+      <div className={styles.copy}>
+        {steps.map((s, i) => (
+          <div key={s.id} className={styles.stepCopy} data-on={i === at || undefined} aria-hidden={i !== at} inert={i !== at}>
+            <h3 className={styles.title}>{s.title}</h3>
+            <p className={styles.desc}>{s.description}</p>
+            <ul className={styles.benefits}>
+              {s.benefits.map((b) => (
+                <li key={b.label}>
+                  <b.icon size={iconSize.md} aria-hidden={true} />
+                  {b.label}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+
+      <div className={styles.setting}>
+        <span id={labelId} className={styles.settingLabel}>{enableLabel}</span>
+        <Switch checked={shown} disabled={!canManage} aria-labelledby={labelId} aria-describedby={noteId} onCheckedChange={(v) => void toggle(v)} />
+        <p id={noteId} className={styles.note} data-state={pending !== null ? 'saving' : noteState}>
+          {noteState === 'saved' && pending === null && <Check size={iconSize.sm} aria-hidden="true" />}
+          {noteState === 'error' && pending === null && <AlertCircle size={iconSize.sm} aria-hidden="true" />}
+          {pending !== null ? <TextShimmer>Saving</TextShimmer> : note}
+        </p>
+      </div>
+
+      <footer className={styles.foot}>
+        <span className={styles.credit}>{modelMark ?? <ProviderMark provider="anthropic" size="sm" />}Runs on {modelName}</span>
+        <span className={styles.actions}>
+          <Button type="button" variant="secondary" onClick={learn}>{learnMoreLabel}</Button>
+          <Button type="button" variant="primary" onClick={() => void tryIt()} loading={trying}>{tryLabel}</Button>
+        </span>
+        <p className={styles.status} role="status" aria-live="polite">{message}</p>
+      </footer>
     </section>
   )
 }

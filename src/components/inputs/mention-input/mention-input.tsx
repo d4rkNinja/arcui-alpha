@@ -81,6 +81,8 @@ export interface MentionInputProps {
   "aria-label"?: string;
   "aria-describedby"?: string;
   className?: string;
+  /** Actions drawn under the text inside the same surface, such as mention buttons and a send button, so the field reads as one composer. */
+  footer?: ReactNode;
 }
 
 type Suggestion = { kind: "person"; item: MentionPerson } | { kind: "channel"; item: MentionChannel };
@@ -169,7 +171,7 @@ function Highlight({ text, query }: { text: string; query: string }) {
 export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(function MentionInput({
   value: valueProp, defaultValue, onChange, people, channels, onMentionAdd, onSubmit, submitOnEnter = false,
   placeholder, minRows = 1, maxRows = 8, placement = "auto", maxSuggestions = 6, disabled, name, id,
-  "aria-label": ariaLabel, "aria-describedby": describedBy, className,
+  "aria-label": ariaLabel, "aria-describedby": describedBy, className, footer,
 }, ref) {
   const reduced = !!useReducedMotion();
   const uid = useId();
@@ -452,6 +454,7 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
   const countLabel = open ? (suggestions.length ? `${suggestions.length} ${trigger?.kind === "person" ? (suggestions.length === 1 ? "person" : "people") : (suggestions.length === 1 ? "channel" : "channels")}` : "No matches") : "";
 
   return <div ref={rootRef} className={[styles.root, className].filter(Boolean).join(" ")} data-disabled={disabled || undefined}>
+    <div className={footer ? styles.composer : undefined} data-focused={focused || undefined}>
     <motion.div ref={fieldRef} className={styles.field} style={{ height }} data-focused={focused || undefined}>
       <div ref={backdropRef} className={styles.backdrop} aria-hidden="true">{mirror}{"\u200b"}</div>
       <textarea
@@ -464,12 +467,10 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
         disabled={disabled}
         rows={minRows}
         spellCheck
-        role="combobox"
         aria-label={ariaLabel}
         aria-describedby={describedBy}
         aria-autocomplete="list"
         aria-haspopup="listbox"
-        aria-expanded={open}
         aria-controls={open ? listId : undefined}
         aria-activedescendant={open && suggestions.length ? optionId(activeIndex) : undefined}
         onChange={onInput}
@@ -480,6 +481,8 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
         onBlur={() => { setFocused(false); setCaret(null); }}
       />
     </motion.div>
+    {footer && <div className={styles.footer}>{footer}</div>}
+    </div>
     <span className={styles.srOnly} aria-live="polite">{countLabel}</span>
     <AnimatePresence>
       {open && anchor && <motion.div

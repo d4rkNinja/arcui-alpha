@@ -1,12 +1,12 @@
 import type { SVGAttributes } from 'react'
 
-/** Drawn shapes for the workshop scene. The chair takes its wood colour from the --wood variable set by the viewer. */
+/** Drawn shapes for the sample product: a dome table lamp on a sideboard. The lamp takes its colour from the --wood variable set by the viewer. */
 export interface SceneShape {
   /** SVG element name. */
   tag: 'rect' | 'path' | 'ellipse' | 'circle' | 'polygon'
   /** Geometry attributes of the element. */
   attrs: SVGAttributes<SVGElement>
-  /** Fill colour. */
+  /** Fill colour. `shade` paints the side light that rounds a surface, `glow` the pool of lamp light. */
   fill?: string
   /** Stroke colour. */
   stroke?: string
@@ -16,56 +16,53 @@ export interface SceneShape {
   opacity?: number
 }
 
-/** Finish swatches offered for the chair. */
+/** Finish swatches offered for the lamp. */
 export const FINISH_SWATCHES = {
-  natural: 'oklch(0.74 0.09 78)',
-  walnut: 'oklch(0.4 0.07 55)',
-  ink: 'oklch(0.27 0.012 60)',
+  pine: 'oklch(0.48 0.09 180)',
+  clay: 'oklch(0.63 0.13 42)',
+  graphite: 'oklch(0.34 0.012 250)',
 } as const
 
-const wood = 'var(--wood)'
-const woodHi = 'color-mix(in oklab, var(--wood) 78%, white)'
-const woodLo = 'color-mix(in oklab, var(--wood) 78%, black)'
-const steel = 'oklch(0.62 0.01 250)'
-const steelLo = 'oklch(0.45 0.015 250)'
-const redPaint = 'oklch(0.55 0.17 28)'
+const body = 'var(--wood)'
 
 const rect = (x: number, y: number, width: number, height: number, fill: string, rx = 0, opacity?: number): SceneShape =>
   ({ tag: 'rect', attrs: { x, y, width, height, rx }, fill, opacity })
-const path = (d: string, fill: string, extra: Partial<SceneShape> = {}): SceneShape => ({ tag: 'path', attrs: { d }, fill, ...extra })
-const line = (d: string, stroke: string, strokeWidth: number, opacity?: number): SceneShape =>
-  ({ tag: 'path', attrs: { d }, fill: 'none', stroke, strokeWidth, opacity })
+const path = (d: string, fill: string, opacity?: number): SceneShape => ({ tag: 'path', attrs: { d }, fill, opacity })
+const oval = (cx: number, cy: number, rx: number, ry: number, fill: string, opacity?: number): SceneShape =>
+  ({ tag: 'ellipse', attrs: { cx, cy, rx, ry }, fill, opacity })
 
-/** The restoration bench: pegboard, window, a ladder back chair mid repair, a bar clamp and curled shavings. */
-export const WORKSHOP_SCENE: SceneShape[] = [
-  rect(0, 0, 400, 500, 'oklch(0.89 0.018 85)'),
-  rect(0, 418, 400, 82, 'oklch(0.72 0.03 70)'),
-  rect(18, 36, 176, 150, 'oklch(0.8 0.03 80)'),
-  line('M30 58h152M30 96h152M30 134h152M30 172h152', 'oklch(0.7 0.03 80)', 2, 0.7),
-  rect(48, 62, 8, 78, 'oklch(0.5 0.07 60)', 3),
-  rect(34, 54, 36, 14, steelLo, 3),
-  path('M100 70l54 6v38l-54 -6z', steel),
-  rect(96, 104, 10, 34, 'oklch(0.5 0.07 60)', 3),
-  line('M168 60v96M168 64h14M168 150h14', redPaint, 5),
-  rect(276, 34, 96, 132, 'oklch(0.95 0.045 95)', 4),
-  line('M324 34v132M276 100h96', 'oklch(0.82 0.03 85)', 3),
-  path('M276 166l60 -72h36v72z', 'oklch(0.98 0.05 95)', { opacity: 0.45 }),
-  { tag: 'ellipse', attrs: { cx: 200, cy: 468, rx: 112, ry: 11 }, fill: 'oklch(0.3 0.02 60)', opacity: 0.2 },
-  rect(130, 150, 14, 316, wood, 3),
-  rect(256, 150, 14, 316, wood, 3),
-  path('M130 150h14v10h-14zM256 150h14v10h-14z', woodHi),
-  rect(144, 176, 112, 15, woodHi, 3),
-  rect(144, 214, 112, 15, woodHi, 3),
-  rect(144, 252, 112, 15, woodHi, 3),
-  rect(110, 316, 180, 28, woodLo, 5),
-  rect(112, 344, 14, 122, wood, 3),
-  rect(274, 344, 14, 122, wood, 3),
-  rect(126, 396, 148, 8, woodLo, 2),
-  rect(126, 428, 148, 6, woodLo, 2, 0.8),
-  line('M286 306v50M286 306h26M286 356h26', redPaint, 7),
-  rect(300, 300, 26, 12, steelLo, 3),
-  rect(300, 350, 26, 12, steelLo, 3),
-  line('M332 444c10 -10 22 -8 20 2s-14 8 -8 -4', 'oklch(0.84 0.05 85)', 3),
-  line('M52 452c8 -10 20 -8 18 2s-12 8 -6 -4', 'oklch(0.84 0.05 85)', 3),
-  line('M356 470c8 -8 16 -6 14 2', 'oklch(0.84 0.05 85)', 3),
+const dome = 'M92 262C92 172 140 118 200 118s108 54 108 144c0 12-10 18-22 18H114c-12 0-22-6-22-18z'
+const stem = 'M184 278h32l8 118h-48z'
+const base = 'M136 396h128c8 0 14 6 14 14v8c0 6-4 10-10 10H132c-6 0-10-4-10-10v-8c0-8 6-14 14-14z'
+
+export const LAMP_SCENE: SceneShape[] = [
+  rect(0, 0, 400, 500, 'oklch(0.92 0.014 80)'),
+  path('M0 0h150L60 420H0z', 'oklch(0.97 0.02 85)', 0.7),
+  path('M178 0h62L150 420h-62z', 'oklch(0.97 0.02 85)', 0.5),
+  oval(200, 300, 170, 140, 'glow'),
+  rect(0, 418, 400, 82, 'oklch(0.66 0.055 62)'),
+  rect(0, 418, 400, 8, 'oklch(0.76 0.05 68)'),
+  oval(214, 430, 118, 10, 'oklch(0.25 0.03 60)', 0.28),
+  path(stem, body),
+  path(stem, 'shade'),
+  path(base, body),
+  path(base, 'shade'),
+  oval(200, 279, 92, 9, 'oklch(0.97 0.07 90)'),
+  path(dome, body),
+  path(dome, 'shade'),
+  path('M122 232c6-48 34-82 68-92', 'none'),
+  { tag: 'path', attrs: { d: 'M120 236c6-50 32-82 66-94' }, fill: 'none', stroke: 'oklch(1 0 0 / .45)', strokeWidth: 7 },
+  { tag: 'path', attrs: { d: 'M236 290v54' }, fill: 'none', stroke: 'oklch(0.55 0.06 80)', strokeWidth: 2 },
+  { tag: 'circle', attrs: { cx: 236, cy: 349, r: 6 }, fill: 'oklch(0.74 0.09 82)' },
+  rect(306, 392, 66, 12, 'oklch(0.42 0.05 250)', 2),
+  rect(312, 404, 66, 14, 'oklch(0.86 0.03 85)', 2),
+  oval(62, 418, 26, 5, 'oklch(0.25 0.03 60)', 0.25),
+  path('M46 372h32l-5 46H51z', 'oklch(0.8 0.04 75)'),
+  { tag: 'path', attrs: { d: 'M62 372c-4-34-18-52-34-60M62 372c2-44 14-70 30-84M62 372c0-30 0-60-6-86' }, fill: 'none', stroke: 'oklch(0.48 0.07 150)', strokeWidth: 3 },
+  oval(28, 311, 11, 6, 'oklch(0.55 0.08 150)'),
+  oval(93, 287, 11, 6, 'oklch(0.55 0.08 150)'),
+  oval(55, 283, 9, 7, 'oklch(0.55 0.08 150)'),
 ]
+
+/** Colour of the light the lamp throws. */
+export const LAMP_GLOW = 'oklch(0.95 0.11 85)'

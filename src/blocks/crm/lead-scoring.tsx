@@ -1,23 +1,25 @@
 'use client'
-import { AnimatePresence, animate, motion, useMotionValue, useTransform } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { BookOpen, Briefcase, CalendarCheck, Check, ChevronRight, Droplets, Eye, KeyRound, Mail, RotateCw, Sprout, TriangleAlert, Users, type LucideIcon } from 'lucide-react'
+import { BookOpen, Briefcase, CalendarCheck, Check, ChevronDown, Eye, GitBranch, KeyRound, Layers, Mail, RotateCw, Users, type LucideIcon } from 'lucide-react'
 import { Button } from '../../components/actions/button/button'
-import { fade, transitions } from '../../design-system/motion/presets'
-import { iconSize, duration, easing, stagger } from '../../design-system/tokens/tokens'
+import { GlideHighlight } from '../../design-system/motion/indicator'
+import { transitions } from '../../design-system/motion/presets'
+import { iconSize, stagger } from '../../design-system/tokens/tokens'
+import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
+import { ToggleGroup, ToggleGroupItem } from '../../components/inputs/toggle-group/toggle-group'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
 import { cx } from '../../utilities/cx'
-import { leadEmptyArtSvg, leadLedgerSvg, leadMarkSvg } from './lead-scoring-art'
-import { GlideHighlight } from '../../design-system/motion/indicator'
-import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
-import { ToggleGroup, ToggleGroupItem } from '../../components/inputs/toggle-group/toggle-group'
+import { shapePaths, type LogoShape } from '../marketing/customer-logos-data'
+import { leadLedgerSvg, leadMarkSvg } from './lead-scoring-art'
+import { ScoreRing } from './lead-scoring-ring'
 import s from './lead-scoring.module.css'
 
 export type LeadSort = 'score' | 'newest'
-/** The two sample ledgers a lead can be pushed to. */
-export type LeadCrmId = 'sprigbook' | 'rowledger'
-/** Built in farm marks. */
+/** Sample destinations a lead can be pushed to. */
+export type LeadCrmId = 'relay' | 'stackline' | 'sprigbook' | 'rowledger'
+/** Earlier built in marks, still accepted. */
 export type LeadCompanyMarkId = 'leaf' | 'sprout' | 'tunnel' | 'drop' | 'terrace' | 'bloom'
 export type LeadSignalKind = 'pricing' | 'team' | 'hiring' | 'email' | 'demo' | 'stack' | 'docs' | 'repo' | 'security'
 
@@ -30,7 +32,7 @@ export interface LeadBreakdownItem {
   weight: number
 }
 
-/** One inbound enquiry from a grower. */
+/** One inbound lead. */
 export interface Lead {
   /** Stable id, used as the React key and for push state. */
   id: string
@@ -38,46 +40,46 @@ export interface Lead {
   name: string
   /** Job title. Hidden in the row on narrow cards. */
   title: string
-  /** Farm or nursery name. */
+  /** Company name. */
   company: string
-  /** A built in mark id or your own 20px logo node. Falls back to a monogram. */
-  mark?: LeadCompanyMarkId | ReactNode
+  /** A built in shape or your own 24px logo node. Falls back to a monogram. */
+  mark?: LeadCompanyMarkId | LogoShape | ReactNode
   /** Arrival time, already formatted. */
   received: string
   /** The scoring model's one line reason for the score. */
   reason: string
-  /** Evidence lines in the detail column. */
+  /** Evidence shown when the lead is open. */
   signals?: { kind: LeadSignalKind; label: string }[]
   /** Score factors that add up to the score. */
   breakdown?: LeadBreakdownItem[]
   /** 0 to 100. Overrides the breakdown sum. */
   score?: number
-  /** Still being scored: the track slides and the reason pulses. */
+  /** Still being scored: the ring turns and the reason pulses. */
   scoring?: boolean
-  /** Ledgers the lead already lives in. */
+  /** Destinations the lead already lives in. */
   pushedTo?: LeadCrmId[]
 }
 
 const factors = (a: number, b: number, c: number, d: number): LeadBreakdownItem[] => [
-  { id: 'fit', label: 'Growing area', value: a, weight: 0.35 },
-  { id: 'intent', label: 'Purchase appetite', value: b, weight: 0.3 },
-  { id: 'engagement', label: 'Responsiveness', value: c, weight: 0.2 },
-  { id: 'timing', label: 'Season timing', value: d, weight: 0.15 },
+  { id: 'fit', label: 'Company fit', value: a, weight: 0.35 },
+  { id: 'intent', label: 'Buying intent', value: b, weight: 0.3 },
+  { id: 'engagement', label: 'Engagement', value: c, weight: 0.2 },
+  { id: 'timing', label: 'Timing', value: d, weight: 0.15 },
 ]
 
-/** Sample enquiries to a greenhouse irrigation startup, newest first. */
+/** Sample inbound leads for a team software product, newest first. All people and companies are fictional. */
 export const leadScoringSamples: Lead[] = [
-  { id: 'oskar', name: 'Oskar Brennan', title: 'Hobby grower', company: 'Larkhill Seedlings', mark: 'sprout', received: '2m ago', reason: 'One 3 m bench, only downloaded the starter guide', breakdown: factors(38, 45, 44, 52), signals: [{ kind: 'docs', label: 'Downloaded the starter guide' }, { kind: 'pricing', label: 'Opened the timer price once' }] },
-  { id: 'rosalind', name: 'Rosalind Achterberg', title: 'Head grower', company: 'Brightfen Tomatoes', mark: 'tunnel', received: '6m ago', reason: '4 ha under glass, priced a 40 zone kit three times', breakdown: factors(92, 88, 86, 85), signals: [{ kind: 'pricing', label: 'Priced a 40 zone kit 3 times' }, { kind: 'team', label: '14 staff on the night shift' }, { kind: 'hiring', label: 'Hiring an irrigation technician' }] },
-  { id: 'kaito', name: 'Kaito Verhoeven', title: 'Site engineer', company: 'Saltmarsh Herbs', mark: 'leaf', received: '27m ago', reason: 'Asked for the valve datasheet, opened 2 of 3 emails', breakdown: factors(64, 62, 60, 62), signals: [{ kind: 'repo', label: 'Requested the valve datasheet' }, { kind: 'email', label: 'Opened 2 of 3 emails' }] },
-  { id: 'lucia', name: 'Lucía Fontaine', title: 'Operations manager', company: 'Kestrel Orchid House', mark: 'bloom', received: '52m ago', reason: 'Read 6 sensor pages, asked about mist cycles', breakdown: factors(74, 72, 70, 68), signals: [{ kind: 'docs', label: 'Read 6 sensor pages' }, { kind: 'security', label: 'Asked about remote shutoff keys' }] },
-  { id: 'ibrahim', name: 'Ibrahim Osei', title: 'Farm director', company: 'Pinewick Berry Co', mark: 'drop', received: '1h ago', reason: 'Two sites, wants the same schedule on both', breakdown: factors(84, 82, 80, 78), signals: [{ kind: 'stack', label: 'Uses a drip timer on 2 sites' }, { kind: 'team', label: '3 colleagues opened the quote' }] },
-  { id: 'tamsin', name: 'Tamsin Aldous', title: 'Estate manager', company: 'Hollowmere Nurseries', mark: 'terrace', received: '3h ago', reason: 'Booked a site visit, 11 houses, current kit fails in May', breakdown: factors(96, 95, 92, 90), signals: [{ kind: 'demo', label: 'Site visit booked 14 Mar' }, { kind: 'pricing', label: 'Compared the two kit sizes' }, { kind: 'team', label: '6 staff on site' }, { kind: 'security', label: 'Asked about manual override' }] },
+  { id: 'alex', name: 'Alex Kim', title: 'Product designer', company: 'Tessera', mark: 'tiles', received: '2m ago', reason: 'One seat, downloaded the starter kit only', breakdown: factors(38, 45, 54, 62), signals: [{ kind: 'docs', label: 'Downloaded starter kit' }, { kind: 'pricing', label: 'Viewed pricing once' }] },
+  { id: 'sofia', name: 'Sofia Lindqvist', title: 'Engineering manager', company: 'Halcyon', mark: 'halves', received: '6m ago', reason: '40 engineers, visited pricing three times', breakdown: factors(92, 88, 86, 82), signals: [{ kind: 'pricing', label: 'Pricing page, 3 visits' }, { kind: 'team', label: '40 engineers' }, { kind: 'hiring', label: 'Hiring platform engineers' }] },
+  { id: 'tomas', name: 'Tomás Herrera', title: 'Design engineer', company: 'Meridian', mark: 'orbit', received: '14m ago', reason: 'Starred the repository, opened 2 of 3 emails', breakdown: factors(66, 60, 62, 64), signals: [{ kind: 'repo', label: 'Starred the repository' }, { kind: 'email', label: 'Opened 2 of 3 emails' }] },
+  { id: 'daniel', name: 'Daniel Okafor', title: 'Staff engineer', company: 'Cobalt', mark: 'cube', received: '38m ago', reason: 'Read six docs pages, asked about single sign on', breakdown: factors(74, 72, 72, 68), signals: [{ kind: 'docs', label: 'Read 6 docs pages' }, { kind: 'security', label: 'Asked about SAML' }] },
+  { id: 'priya', name: 'Priya Nair', title: 'Director of platform', company: 'Northwind', mark: 'peak', received: '1h ago', reason: 'Enterprise page twice, three teammates signed up', breakdown: factors(86, 82, 80, 76), signals: [{ kind: 'stack', label: 'Visited enterprise page' }, { kind: 'team', label: '3 teammates signed up' }] },
+  { id: 'maya', name: 'Maya Chen', title: 'VP of engineering', company: 'Relayline', mark: 'chevrons', received: '3h ago', reason: 'Booked a demo, 120 engineers, contract ends in December', breakdown: factors(96, 95, 92, 90), signals: [{ kind: 'demo', label: 'Demo booked Mar 29' }, { kind: 'pricing', label: 'Compared plans' }, { kind: 'team', label: '12 trial seats' }, { kind: 'security', label: 'Asked about SSO' }] },
 ]
 
-const crmNames: Record<LeadCrmId, string> = { sprigbook: 'Sprigbook', rowledger: 'Rowledger' }
-const signalIcons: Record<LeadSignalKind, LucideIcon> = { pricing: Eye, team: Users, hiring: Briefcase, email: Mail, demo: CalendarCheck, stack: Droplets, docs: BookOpen, repo: Sprout, security: KeyRound }
-
+const crmNames: Record<LeadCrmId, string> = { relay: 'Relay CRM', stackline: 'Stackline', sprigbook: 'Sprigbook', rowledger: 'Rowledger' }
+const signalIcons: Record<LeadSignalKind, LucideIcon> = { pricing: Eye, team: Users, hiring: Briefcase, email: Mail, demo: CalendarCheck, stack: Layers, docs: BookOpen, repo: GitBranch, security: KeyRound }
+const markTones = ['tone-orchid', 'tone-amber', 'tone-violet', 'tone-blue', 'tone-teal', 'tone-rose'] as const
 /** Weighted sum of the breakdown, or the explicit score. */
 function leadScore(lead: Lead) {
   if (typeof lead.score === 'number') return Math.round(lead.score)
@@ -87,56 +89,18 @@ function leadScore(lead: Lead) {
 const band = (score: number) => (score >= 80 ? 'Strong fit' : score >= 60 ? 'Good fit' : 'Weak fit')
 const bandKey = (score: number) => (score >= 80 ? 'strong' : score >= 60 ? 'good' : 'weak')
 
-function FarmMark({ lead }: { lead: Lead }) {
+function CompanyMark({ lead }: { lead: Lead }) {
   const mark = lead.mark
-  if (mark && typeof mark === 'object') return <>{mark}</>
-  if (typeof mark === 'string' && mark in leadMarkSvg) return <span className={s.markArt} aria-hidden="true" dangerouslySetInnerHTML={{ __html: leadMarkSvg[mark as LeadCompanyMarkId] }} />
-  return <span aria-hidden="true" className={s.monogram}>{lead.company.slice(0, 1)}</span>
+  if (mark && typeof mark === 'object') return <span className={s.mark}>{mark}</span>
+  const tone = { color: `var(--${markTones[[...lead.company].reduce((sum, c) => sum + c.charCodeAt(0), 0) % markTones.length]})` }
+  if (typeof mark === 'string' && mark in leadMarkSvg) return <span className={s.mark} style={tone} aria-hidden="true" dangerouslySetInnerHTML={{ __html: leadMarkSvg[mark as LeadCompanyMarkId] }} />
+  if (typeof mark === 'string' && mark in shapePaths) return <span className={s.mark} style={tone} aria-hidden="true"><svg viewBox="0 0 24 24"><path d={shapePaths[mark as LogoShape]} fill="currentColor" fillRule="evenodd" /></svg></span>
+  return <span aria-hidden="true" className={cx(s.mark, s.monogram)}>{lead.company.slice(0, 1)}</span>
 }
 
-function LedgerGlyph({ crm }: { crm: LeadCrmId }) {
+function CrmGlyph({ crm }: { crm: LeadCrmId }) {
   return <span className={s.glyph} aria-hidden="true" dangerouslySetInnerHTML={{ __html: leadLedgerSvg[crm] }} />
 }
-
-/** The number and the track under the row share one motion value, so they count up together. */
-function ScoreTrack({ score, scoring, replay, reduced }: { score: number; scoring: boolean; replay: number; reduced: boolean }) {
-  const value = useMotionValue(score)
-  const fill = useTransform(value, (v) => v / 100)
-  const label = useRef<HTMLSpanElement>(null)
-  const seen = useRef<number | null>(null)
-
-  useEffect(() => {
-    const write = (v: number) => {
-      if (label.current) label.current.textContent = scoring ? '' : String(Math.round(v))
-    }
-    write(value.get())
-    return value.on('change', write)
-  }, [value, scoring])
-
-  useEffect(() => {
-    if (scoring) return
-    if (reduced) {
-      value.set(score)
-      return
-    }
-    if (seen.current !== replay) {
-      value.jump(0)
-      seen.current = replay
-    }
-    const controls = animate(value, score, transitions.number)
-    return () => controls.stop()
-  }, [score, scoring, replay, reduced, value])
-
-  return (
-    <>
-      <span ref={label} className={s.scoreNum} aria-hidden="true" />
-      <span className={s.track} data-band={bandKey(score)} data-busy={scoring} aria-hidden="true">
-        {scoring ? <span className={s.trackBusy} /> : <motion.span className={s.trackFill} style={{ scaleX: fill }} />}
-      </span>
-    </>
-  )
-}
-
 type PushStatus = 'pending' | 'done' | 'error'
 
 const simulate = (signal: AbortSignal, ms: number) =>
@@ -149,20 +113,7 @@ const simulate = (signal: AbortSignal, ms: number) =>
   })
 
 function SortControl({ value, onChange }: { value: LeadSort; onChange: (sort: LeadSort) => void }) {
-  return <SegmentedControl label="Order enquiries" value={value} onValueChange={(next) => onChange(next as LeadSort)} options={[{ value: 'score', label: 'Highest score' }, { value: 'newest', label: 'Latest' }]} />
-}
-
-function LedgerPicker({ crms, value, onChange, label }: { crms: LeadCrmId[]; value: LeadCrmId; onChange: (crm: LeadCrmId) => void; label: string }) {
-  return (
-    <ToggleGroup label={label} size="sm" value={value} onValueChange={(next) => onChange(next as LeadCrmId)}>
-      {crms.map((crm) => (
-        <ToggleGroupItem key={crm} value={crm}>
-          <LedgerGlyph crm={crm} />
-          {crmNames[crm]}
-        </ToggleGroupItem>
-      ))}
-    </ToggleGroup>
-  )
+  return <SegmentedControl label="Order leads" value={value} onValueChange={(next) => onChange(next as LeadSort)} options={[{ value: 'score', label: 'Score' }, { value: 'newest', label: 'Newest' }]} />
 }
 
 export interface LeadScoringProps {
@@ -178,25 +129,24 @@ export interface LeadScoringProps {
   defaultSort?: LeadSort
   /** Called when the sort control changes. */
   onSortChange?: (sort: LeadSort) => void
-  /** Ledgers a lead can be pushed to. The first is the default destination; one entry hides the picker. */
+  /** Destinations a lead can be pushed to. The first is the default; one entry hides the picker. */
   crms?: LeadCrmId[]
-  /** Creates the contact and quote. Resolve for done, reject for the error state with a retry. Without it pushes are simulated. */
+  /** Creates the contact and deal. Resolve for done, reject for the error state with a retry. Without it pushes are simulated. */
   onPush?: (lead: Lead, crm: LeadCrmId, signal: AbortSignal) => Promise<void>
-  /** Shows a rescore button. Mark leads scoring while you rescore them. The sample ledger rescores on its own. */
+  /** Shows a rescore button. Mark leads scoring while you rescore them. The sample list rescores on its own. */
   onRescore?: () => void
-  /** Plays the intro once when the ledger scrolls into view: scores land, the top lead opens and is pushed. */
+  /** Plays the intro once when the card scrolls into view: the top lead opens and is pushed. */
   autoPlay?: boolean
-  /** Lead open on first render. */
+  /** Lead open on first render. The sample list opens its top lead. */
   defaultExpandedId?: string | null
   /** Class on the root. */
   className?: string
 }
 
-/** Grower enquiries ranked by fit score, with the reason, a weighted breakdown and a push to a sales ledger. Sample data, simulated pushes. */
-export function LeadScoring({ leads: leadsProp, title = 'Grower enquiries', description, sort: sortProp, defaultSort = 'score', onSortChange, crms = ['sprigbook', 'rowledger'], onPush, onRescore, autoPlay, defaultExpandedId = null, className }: LeadScoringProps) {
+/** Inbound leads ranked by fit score, each with a ring, a one line reason, its signals and weighted breakdown, and a push to a CRM. Sample data, simulated pushes. */
+export function LeadScoring({ leads: leadsProp, title = 'Inbound leads', description, sort: sortProp, defaultSort = 'score', onSortChange, crms = ['relay', 'stackline'], onPush, onRescore, autoPlay = false, defaultExpandedId, className }: LeadScoringProps) {
   const sample = !leadsProp
   const leads = leadsProp ?? leadScoringSamples
-  const play = autoPlay ?? sample
   const reduced = useReducedMotion()
   const baseId = useId()
   const later = useTimeout()
@@ -206,7 +156,7 @@ export function LeadScoring({ leads: leadsProp, title = 'Grower enquiries', desc
 
   const [innerSort, setInnerSort] = useState<LeadSort>(defaultSort)
   const sort = sortProp ?? innerSort
-  const [openId, setOpenId] = useState<string | null>(defaultExpandedId)
+  const [openId, setOpenId] = useState<string | null>(defaultExpandedId !== undefined ? defaultExpandedId : sample ? 'maya' : null)
   const [pushes, setPushes] = useState<Record<string, PushStatus>>({})
   const [picked, setPicked] = useState<Record<string, LeadCrmId>>({})
   const [rescoring, setRescoring] = useState(false)
@@ -248,15 +198,14 @@ export function LeadScoring({ leads: leadsProp, title = 'Grower enquiries', desc
     pushRef.current = push
   })
 
-  // Intro: once the ledger is on screen, the top lead opens and is pushed to the first ledger, unless the user got there first.
+  // Intro: once the card is on screen, the top lead opens and is pushed, unless the user got there first.
   useEffect(() => {
-    if (!play || !cardRef.current) return
+    if (!autoPlay || !cardRef.current || typeof IntersectionObserver === 'undefined') return
     const top = [...leads].sort((a, b) => leadScore(b) - leadScore(a))[0]
     if (!top) return
-    let started = false
-    const run = () => {
-      if (started) return
-      started = true
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return
+      observer.disconnect()
       later(() => {
         if (touched.current) return
         setOpenId(top.id)
@@ -264,22 +213,12 @@ export function LeadScoring({ leads: leadsProp, title = 'Grower enquiries', desc
           if (!touched.current && !top.pushedTo?.includes(crms[0])) void pushRef.current(top, crms[0])
         }, 700)
       }, 900)
-    }
-    if (typeof IntersectionObserver === 'undefined') {
-      run()
-      return
-    }
-    const observer = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting)) {
-        run()
-        observer.disconnect()
-      }
     })
     observer.observe(cardRef.current)
     return () => observer.disconnect()
     // The intro is meant to run once for the first set of leads.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [play])
+  }, [autoPlay])
 
   const changeSort = (next: LeadSort) => {
     touched.current = true
@@ -292,13 +231,12 @@ export function LeadScoring({ leads: leadsProp, title = 'Grower enquiries', desc
   }
   const rescore = () => {
     touched.current = true
+    setNote('Rescoring leads')
     if (onRescore) {
       onRescore()
-      setNote('Rescoring leads')
       return
     }
     setRescoring(true)
-    setNote('Rescoring leads')
     later(() => {
       setRescoring(false)
       setReplay((n) => n + 1)
@@ -308,6 +246,12 @@ export function LeadScoring({ leads: leadsProp, title = 'Grower enquiries', desc
 
   const onListKey = (event: KeyboardEvent<HTMLUListElement>) => {
     const target = event.target as HTMLElement
+    if (event.key === 'Escape' && openId) {
+      const trigger = event.currentTarget.querySelector<HTMLElement>('[data-lead-trigger][aria-expanded="true"]')
+      setOpenId(null)
+      trigger?.focus()
+      return
+    }
     if (!target.hasAttribute('data-lead-trigger')) return
     const triggers = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('[data-lead-trigger]'))
     const at = triggers.indexOf(target)
@@ -318,99 +262,70 @@ export function LeadScoring({ leads: leadsProp, title = 'Grower enquiries', desc
   }
 
   const showRescore = Boolean(onRescore) || sample
-  const detailId = `${baseId}-detail`
-  const openLead = ordered.find((l) => l.id === openId) ?? null
-  const swap = reduced ? { ...fade, transition: transitions.instant, exit: { opacity: 0, transition: transitions.instant } } : fade
 
   const renderDetail = (lead: Lead) => {
-    const score = leadScore(lead)
     const crm = crmOf(lead)
     const status = statusOf(lead, crm)
     return (
-      <motion.div key={lead.id} className={s.detailInner} {...swap}>
-        <header className={s.detailHead}>
-          <div className={s.detailWho}>
-            <h4 className={s.detailName}>{lead.name}</h4>
-            <p className={s.detailRole}>{lead.title}, {lead.company}</p>
-          </div>
-          <span className={s.badge} data-band={bandKey(score)}>{score} {band(score).toLowerCase()}</span>
-        </header>
-        <p className={s.why}>{lead.reason}</p>
-
+      <div className={s.detail}>
         {lead.signals && lead.signals.length > 0 && (
-          <section className={s.block}>
-            <h5 className={s.blockTitle}>Evidence</h5>
-            <ul className={s.signals} aria-label="Supporting facts">
-              {lead.signals.map((signal, i) => {
-                const Icon = signalIcons[signal.kind]
-                return (
-                  <motion.li key={signal.label} className={s.signal} initial={reduced ? false : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={reduced ? transitions.instant : { duration: duration.standard, ease: easing.enter, delay: i * stagger.item }}>
-                    <Icon size={iconSize.sm} aria-hidden="true" />
-                    {signal.label}
-                  </motion.li>
-                )
-              })}
-            </ul>
-          </section>
+          <ul className={s.signals} aria-label="Signals">
+            {lead.signals.map((signal, i) => {
+              const Icon = signalIcons[signal.kind]
+              return (
+                <motion.li key={signal.label} className={s.signal} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={reduced ? transitions.instant : { ...transitions.enter, delay: i * stagger.item }}>
+                  <Icon size={iconSize.sm} aria-hidden="true" />
+                  {signal.label}
+                </motion.li>
+              )
+            })}
+          </ul>
         )}
 
         {lead.breakdown && (
-          <section className={s.block}>
-            <h5 className={s.blockTitle}>How the score adds up</h5>
-            <ul className={s.bars} aria-label={`Score breakdown, ${score} of 100, ${band(score)}`}>
-              {lead.breakdown.map((f, i) => (
-                <li key={f.id} className={s.bar}>
-                  <span>{f.label}</span>
-                  <span className={s.barTrack} role="meter" aria-label={f.label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={f.value}>
-                    <motion.span className={s.barFill} initial={reduced ? false : { scaleX: 0 }} animate={{ scaleX: f.value / 100 }} transition={reduced ? transitions.instant : { ...transitions.spring, delay: i * stagger.item }} />
-                  </span>
-                  <span className={s.barValue}>{f.value}</span>
-                  <span className={s.barWeight}>{Math.round(f.weight * 100)}%</span>
-                </li>
-              ))}
-            </ul>
-          </section>
+          <ul className={s.bars} aria-label={`Score breakdown, ${leadScore(lead)} of 100`}>
+            {lead.breakdown.map((f, i) => (
+              <li key={f.id} className={s.bar}>
+                <span>{f.label}</span>
+                <span className={s.barTrack} role="meter" aria-label={`${f.label}, weighted ${Math.round(f.weight * 100)}%`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={f.value}>
+                  <motion.span className={s.barFill} initial={reduced ? false : { scaleX: 0 }} animate={{ scaleX: f.value / 100 }} transition={reduced ? transitions.instant : { ...transitions.spring, delay: i * stagger.item }} />
+                </span>
+                <span className={s.barValue}>{f.value}</span>
+              </li>
+            ))}
+          </ul>
         )}
 
         <div className={s.foot}>
-          <span className={s.status}>
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.span key={status} className={s.statusInner} {...swap}>
-                {status === 'done' && <Check size={iconSize.sm} className={s.ok} aria-hidden="true" />}
-                {status === 'error' && <TriangleAlert size={iconSize.sm} className={s.bad} aria-hidden="true" />}
-                <span>
-                  {status === 'done' && `Contact and quote created in ${crmNames[crm]}`}
-                  {status === 'pending' && `Creating contact and quote in ${crmNames[crm]}`}
-                  {status === 'error' && `Push to ${crmNames[crm]} failed`}
-                  {status === 'idle' && `Create a contact and quote in ${crmNames[crm]}`}
-                </span>
-              </motion.span>
-            </AnimatePresence>
-          </span>
-          {crms.length > 1 && <LedgerPicker crms={crms} value={crm} label={`Ledger for ${lead.name}`} onChange={(c) => setPicked((p) => ({ ...p, [lead.id]: c }))} />}
+          {crms.length > 1 && (
+            <ToggleGroup label={`Destination for ${lead.name}`} size="sm" value={crm} onValueChange={(next) => setPicked((p) => ({ ...p, [lead.id]: next as LeadCrmId }))}>
+              {crms.map((c) => (
+                <ToggleGroupItem key={c} value={c}>
+                  <span className={s.choice}><CrmGlyph crm={c} />{crmNames[c]}</span>
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          )}
           <Button
-            size="sm"
-            variant={status === 'done' ? 'secondary' : 'primary'}
-            className={cx(s.pushBtn, status === 'done' && s.doneBtn)}
-            loading={status === 'pending'}
-            disabled={status === 'done'}
+            className={s.push}
+            variant={status === 'done' ? 'soft' : 'primary'}
+            status={status === 'pending' ? 'loading' : status === 'error' ? 'error' : undefined}
             onClick={() => {
+              if (status === 'done') return
               touched.current = true
               void push(lead, crm)
             }}
           >
-            {status === 'done' ? (
-              <>
-                <Check size={iconSize.sm} aria-hidden="true" /> In {crmNames[crm]}
-              </>
-            ) : status === 'error' ? (
-              'Retry'
-            ) : (
-              `Push to ${crmNames[crm]}`
-            )}
+            {status === 'done' ? <><Check size={iconSize.md} aria-hidden="true" /> In {crmNames[crm]}</> : `Push to ${crmNames[crm]}`}
           </Button>
+          <p className={s.status} data-tone={status === 'error' ? 'error' : undefined}>
+            {status === 'done' && `Contact and deal created${onPush ? '' : '. Sample, nothing was sent.'}`}
+            {status === 'pending' && 'Creating contact and deal'}
+            {status === 'error' && 'The push failed. Try again.'}
+            {status === 'idle' && 'Creates a contact and a deal'}
+          </p>
         </div>
-      </motion.div>
+      </div>
     )
   }
 
@@ -419,80 +334,56 @@ export function LeadScoring({ leads: leadsProp, title = 'Grower enquiries', desc
       <header className={s.header}>
         <div className={s.headText}>
           <h3 className={s.title}>{title}</h3>
-          <p className={s.description}>
-            {description ?? (
-              <>
-                <Sprout size={iconSize.sm} className={s.descIcon} aria-hidden="true" />
-                {leads.length} new since the morning watering
-              </>
-            )}
-          </p>
+          <p className={s.description}>{description ?? `${leads.length} new today`}</p>
         </div>
         <div className={s.tools}>
           <SortControl value={sort} onChange={changeSort} />
           {showRescore && (
-            <Button type="button" variant="ghost" size="sm" className={s.textBtn} aria-label="Recalculate scores" onClick={rescore}>
-              <RotateCw size={iconSize.sm} className={rescoring && !reduced ? s.spin : undefined} aria-hidden="true" />
-              Recalculate
+            <Button type="button" variant="ghost" iconOnly aria-label="Recalculate scores" onClick={rescore}>
+              <RotateCw size={iconSize.md} className={rescoring ? s.spin : undefined} aria-hidden="true" />
             </Button>
           )}
         </div>
       </header>
 
-      <div className={s.body}>
-        <ul className={s.list} onKeyDown={onListKey}>
-          <GlideHighlight hover="[data-glide-row]" className={s.glide} />
-          {ordered.map((lead) => {
-            const score = leadScore(lead)
-            const open = openId === lead.id
-            const synced = crms.some((c) => statusOf(lead, c) === 'done') || Boolean(lead.pushedTo?.length)
-            const scoring = Boolean(lead.scoring) || rescoring
-            return (
-              <motion.li key={lead.id} className={s.item} data-open={open} layout={reduced ? false : 'position'} transition={transitions.layout}>
-                {/* reuse-ok: the whole ranked row is one hit area */}
-                <button type="button" data-glide-row="" className={s.row} data-lead-trigger="" aria-expanded={open} aria-controls={detailId} onClick={() => toggle(lead.id)}>
-                  <span className={s.mark}><FarmMark lead={lead} /></span>
-                  <span className={s.head}>
+      <ul className={s.list} onKeyDown={onListKey}>
+        <GlideHighlight hover="[data-glide-row]" className={s.glide} />
+        {ordered.map((lead) => {
+          const score = leadScore(lead)
+          const open = openId === lead.id
+          const syncedTo = crms.find((c) => statusOf(lead, c) === 'done') ?? lead.pushedTo?.[0]
+          const scoring = Boolean(lead.scoring) || rescoring
+          const detailId = `${baseId}-${lead.id}`
+          return (
+            <motion.li key={lead.id} className={s.item} data-open={open || undefined} layout={reduced ? false : 'position'} transition={transitions.layout}>
+              {/* reuse-ok: the whole ranked row is one hit area. */}
+              <button type="button" data-glide-row="" className={s.row} data-lead-trigger="" aria-expanded={open} aria-controls={open ? detailId : undefined} onClick={() => toggle(lead.id)}>
+                <CompanyMark lead={lead} />
+                <span className={s.main}>
+                  <span className={s.who}>
                     <span className={s.name}>{lead.name}</span>{' '}
                     <span className={s.role}>{lead.title}, {lead.company}</span>
                   </span>{' '}
-                  <span className={s.reason} data-scoring={scoring}>{lead.reason}</span>{' '}
-                  <span className={s.when}>
-                    <AnimatePresence mode="popLayout" initial={false}>
-                      <motion.span key={synced ? 'synced' : 'time'} className={cx(s.whenSwap, synced && s.synced)} {...swap}>
-                        {synced ? (
-                          <>
-                            <LedgerGlyph crm={crms.find((c) => statusOf(lead, c) === 'done') ?? lead.pushedTo?.[0] ?? crms[0]} />
-                            In ledger
-                          </>
-                        ) : (
-                          lead.received
-                        )}
-                      </motion.span>
-                    </AnimatePresence>
+                  <span className={s.reason} data-scoring={scoring || undefined}>{lead.reason}</span>{' '}
+                  <span className={s.when} data-synced={syncedTo ? '' : undefined}>
+                    {syncedTo ? <><CrmGlyph crm={syncedTo} />Synced</> : lead.received}
                   </span>
-                  <ScoreTrack score={score} scoring={scoring} replay={replay} reduced={reduced} />
-                  <span className={s.srOnly}> {scoring ? 'Scoring' : `Score ${score}, ${band(score)}`}</span>
-                  <ChevronRight className={s.chev} size={iconSize.sm} aria-hidden="true" />
-                </button>
-              </motion.li>
-            )
-          })}
-        </ul>
-
-        <div id={detailId} className={s.detail} role="region" aria-label={openLead ? `${openLead.name} score details` : 'Lead details'}>
-          <AnimatePresence mode="wait" initial={false}>
-            {openLead ? (
-              renderDetail(openLead)
-            ) : (
-              <motion.div key="empty" className={s.empty} {...swap}>
-                <span className={s.emptyArt} aria-hidden="true" dangerouslySetInnerHTML={{ __html: leadEmptyArtSvg }} />
-                <p className={s.emptyText}>Pick an enquiry to see why it scored this way.</p>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-      </div>
+                </span>
+                <ScoreRing score={score} band={bandKey(score)} scoring={scoring} replay={replay} />
+                <span className={s.srOnly}> {scoring ? 'Scoring' : `Score ${score}, ${band(score)}`}</span>
+                <ChevronDown className={s.chev} size={iconSize.md} aria-hidden="true" />
+              </button>
+              <AnimatePresence initial={false}>
+                {open && (
+                  <motion.div key="detail" id={detailId} className={s.fold} role="region" aria-label={`${lead.name} score details`} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={reduced ? transitions.instant : transitions.collapse}>
+                    {renderDetail(lead)}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.li>
+          )
+        })}
+      </ul>
       <span className={s.srOnly} role="status" aria-live="polite">{note}</span>
     </section>
   )

@@ -33,6 +33,7 @@ export function NoResults({ onClear }: { onClear: () => void }) {
 ## Variants
 
 - `size`: `"default" | "compact"`
+- `tone`: `"neutral" | "success"`
 
 ## Props
 
@@ -48,20 +49,21 @@ export function NoResults({ onClear }: { onClear: () => void }) {
 | `label` | `string` |  | Optional accessible label for the state region. |
 | `secondaryAction` | `ReactNode` |  | A quieter way forward beside the main action, such as "Import" or "Learn more". |
 | `size` | `"default" \| "compact"` | `"default"` | "compact" lays the state out in a row, for side panels, table bodies and cards. |
+| `tone` | `"neutral" \| "success"` | `"neutral"` | "success" tints the glyph once the action has worked, so the same region can report the result. |
 
 ## Composition
 
 Each data region has `skeleton` while loading, `empty-state` when there is nothing, `alert` with a retry when it fails. `toast` confirms results that leave no other trace.
 
-Used by: `file-manager`.
+Used by: `account-clusters`, `activity-feed`, `crm-contacts`, `file-manager`, `gantt-timeline`, `help-center`, `inbox-triage`, `invoice-studio`, `kanban-board`, `mail-sidebar`, `metric-explorer`, `metrics-dashboard` and 10 more.
 
 ## Tokens
 
-`--control-height-md`, `--foreground`, `--radius-control`, `--radius-panel`, `--ring`, `--shadow-raised`, `--surface-muted`, `--surface-raised`, `--text-muted`
+`--control-height-md`, `--foreground`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--radius-control`, `--radius-panel`, `--space-10`, `--space-12`, `--space-16`, `--space-3`, `--space-4`, `--space-8`.
+Follows the density mode through `--control-height-md`, `--space-12`, `--space-4`, `--space-8`.
 
 ## Motion
 

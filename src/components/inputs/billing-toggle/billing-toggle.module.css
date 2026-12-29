@@ -2,8 +2,8 @@
 /* Override --billing-accent on any ancestor to recolor the savings note. */
 .root {
   --_accent: var(--billing-accent, var(--success));
-  --_h: 34px;
-  --_pad: 3px;
+  --_h: calc(var(--control-height-sm) + var(--space-0-5));
+  --_pad: calc(var(--space-0-5) + var(--space-px));
   position: relative;
   isolation: isolate;
   display: inline-flex;
@@ -18,7 +18,7 @@
   letter-spacing: var(--tracking-body);
   line-height: var(--leading-none);
 }
-.root[data-size="lg"] { --_h: 42px; --_pad: 4px; font-size: var(--text-base); }
+.root[data-size="lg"] { --_h: calc(var(--control-height-md) + var(--space-0-5)); --_pad: var(--space-1); font-size: var(--text-base); }
 
 /* One thumb for the whole track. Its position and width are measured from the selected option. */
 .thumb,
@@ -27,14 +27,14 @@
   z-index: -1;
   border-radius: var(--radius-pill);
   background: var(--surface-raised);
-  box-shadow: 0 0 0 1px var(--border-subtle), 0 1px calc(var(--unit) * 0.5) color-mix(in oklab, var(--static-black) 6%, transparent), 0 calc(var(--unit) * 0.5) calc(var(--unit) * 1.5) color-mix(in oklab, var(--static-black) 4%, transparent);
+  box-shadow: 0 0 0 var(--border-width) var(--border-subtle), 0 var(--space-px) calc(var(--unit) * 0.5) color-mix(in oklab, var(--static-black) 6%, transparent), 0 calc(var(--unit) * 0.5) calc(var(--unit) * 1.5) color-mix(in oklab, var(--static-black) 4%, transparent);
   pointer-events: none;
 }
 .thumb { top: var(--_pad); bottom: var(--_pad); left: 0; will-change: transform, width; }
 .thumbStatic { inset: 0; }
 :global(:root[data-theme="dark"]) .thumb,
 :global(:root[data-theme="dark"]) .thumbStatic {
-  box-shadow: 0 0 0 1px var(--border), inset 0 1px 0 color-mix(in oklab, var(--static-white) 5%, transparent), 0 1px calc(var(--unit) * 0.5) color-mix(in oklab, var(--static-black) 30%, transparent);
+  box-shadow: 0 0 0 var(--border-width) var(--border), inset 0 var(--border-width) 0 color-mix(in oklab, var(--static-white) 5%, transparent), 0 var(--space-px) calc(var(--unit) * 0.5) color-mix(in oklab, var(--static-black) 30%, transparent);
 }
 
 .option {
@@ -71,7 +71,7 @@
   gap: var(--space-2);
   transition: transform var(--duration-fast) var(--ease-standard);
 }
-.option:not([data-selected]):active .content { transform: scale(var(--press-scale, .97)); }
+.option:not([data-selected]):active .content { transform: scale(var(--press-scale)); }
 
 .label { font-weight: var(--weight-medium); }
 
@@ -99,7 +99,7 @@
 }
 
 /* Stacked swap: every candidate reserves the cell, the visible one crossfades on top. */
-.swap { position: relative; display: inline-grid; justify-items: center; overflow-y: clip; overflow-clip-margin: 2px; }
+.swap { position: relative; display: inline-grid; justify-items: center; overflow-y: clip; overflow-clip-margin: var(--space-0-5); }
 .swapSizer { grid-area: 1 / 1; visibility: hidden; }
 .swapText { grid-area: 1 / 1; display: inline-block; }
 
@@ -134,11 +134,15 @@
   white-space: nowrap;
 }
 .wasSlot { display: inline-block; overflow-x: clip; }
-.was { display: inline-block; padding-right: var(--space-2); color: var(--text-muted); font-variant-numeric: tabular-nums; text-decoration-thickness: 1px; }
-.period { position: relative; display: inline-block; overflow-x: clip; overflow-clip-margin: 2px; }
+.was { display: inline-block; padding-right: var(--space-2); color: var(--text-muted); font-variant-numeric: tabular-nums; text-decoration-thickness: var(--border-width); }
+.period { position: relative; display: inline-block; overflow-x: clip; overflow-clip-margin: var(--space-0-5); }
 .periodSizer { display: inline-block; visibility: hidden; }
 .periodText { position: absolute; top: 0; left: 0; display: inline-block; }
 
 :root .root { --_accent: var(--billing-accent, var(--link-accent)); }
 :root .root .badge { height: calc(var(--unit) * 6); color: var(--v2-ink); background: var(--v2-bg); }
-@media (pointer: coarse) { :root .root { --_h: 44px; } }
+@media (pointer: coarse) { :root .root { --_h: var(--touch-target); } }
+
+/* Dragging across the track scrubs the options; vertical swipes still scroll the page. */
+:root .root { touch-action: pan-y; }
+:root .root[data-dragging], :root .root[data-dragging] .option { cursor: grabbing; user-select: none; }

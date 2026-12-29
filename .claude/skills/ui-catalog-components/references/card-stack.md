@@ -49,6 +49,8 @@ export function Shortlist() {
 | `outcomes` | `{ left: string; right: string }` |  | Past tense of each action for announcements, such as "skipped" and "shortlisted". |
 | `label` | `string` | `"Cards"` | Accessible name for the stack. |
 | `renderEmpty` | `(reset: () => void) => ReactNode` |  | Shown once every card has been decided. Receives a function that brings all cards back. |
+| `showProgress` | `boolean` | `false` | Shows "2 of 6" above the deck with one segment per card, filled by the decision it got. |
+| `cardHeight` | `string` |  | Height of one card as a CSS length, for cards with more or less content than the default. |
 | `className` | `string` |  |  |
 
 ## Composition
@@ -59,7 +61,7 @@ Built from: `button`.
 
 ## Tokens
 
-`--accent-strong`, `--card-height`, `--control-height-md`, `--foreground`, `--radius-surface`, `--shadow-floating`, `--success`, `--surface`, `--surface-raised`, `--text-secondary`
+`--accent`, `--accent-line`, `--accent-strong`, `--card-height`, `--card-height-prop`, `--control-height-md`, `--foreground`, `--radius-surface`, `--ring`, `--shadow-floating`, `--shadow-resting`, `--success`, `--surface`, `--surface-raised`, `--surface-sunken`, `--text-muted`, `--text-secondary`
 
 ## Density
 

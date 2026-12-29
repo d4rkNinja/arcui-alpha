@@ -46,5 +46,9 @@
 
 :root .shape:is([data-tone="accent"], [data-tone="ink"], [data-tone="shade"]) { stroke: var(--link-accent); }
 :root .shape[data-tone="shade"] { fill: var(--accent-soft); }
-:root .stage { width: min(100%, calc(var(--unit) * 72)); }
-:root .title { font-size: var(--v2-text-heading); }
+:root .stage { width: min(100%, calc(var(--unit) * 90)); }
+:root .title { font-size: var(--text-xl); }
+/* Tighter card edges on the narrowest phones. */
+@container (max-width: 340px) {
+  .card { padding-inline: var(--space-1); }
+}

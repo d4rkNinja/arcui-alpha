@@ -1,305 +1,270 @@
 'use client'
-import { iconSize } from '../../design-system/tokens/tokens'
-import { AnimatePresence, motion, type PanInfo } from 'motion/react'
-import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
-import { Archive, Check, ChevronRight, CircleSlash, Flag, FileText, FolderInput, Inbox, PanelLeft, PenLine, Send, Trash2, X, Hourglass } from 'lucide-react'
-import { InlineCounter } from '../../components/kit/kit'
-import { Button } from '../../components/actions/button/button'
+import { AnimatePresence, motion, useMotionValue } from 'motion/react'
+import { Archive, AlarmClock, FileText, Inbox, PanelLeft, PenLine, Reply, Send, ShieldAlert, Star, Trash2, FolderInput } from 'lucide-react'
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { ActionMenu } from '../../components/actions/action-menu/action-menu'
-import { Input } from '../../components/inputs/input/input'
-import { Textarea } from '../../components/inputs/textarea/textarea'
+import { Button } from '../../components/actions/button/button'
+import { Avatar } from '../../components/data-display/avatar/avatar'
+import { EmptyState } from '../../components/feedback/empty-state/empty-state'
+import { InlineCounter } from '../../components/kit/kit'
+import { Tooltip } from '../../components/overlays/tooltip/tooltip'
 import { GlideHighlight } from '../../design-system/motion/indicator'
-import { collapse, enter, fade, transitions } from '../../design-system/motion/presets'
+import { collapse, enter, swap, transitions } from '../../design-system/motion/presets'
+import { duration, iconSize } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
-import { v2Avatar } from '../../utilities/arc/v2-avatars'
-import { emptyStandArt } from './mail-sidebar-art'
+import { AppShellMark } from './app-shell-mark'
+import { MailComposer } from './mail-sidebar-composer'
+import { mailLabels, sampleAccount, sampleMail, type MailDraft, type MailFolderId, type MailMessage } from './mail-sidebar-data'
 import s from './mail-sidebar.module.css'
 
-type FolderId = 'inbox' | 'snoozed' | 'sent' | 'drafts' | 'archive' | 'spam' | 'trash'
-type LabelId = 'rehearsal' | 'travel' | 'venues' | 'auditions'
-interface Mail { id: number; from: string; label: LabelId; time: string; subject: string; snippet: string; body: string; folder: FolderId; unread: boolean; starred: boolean }
+export type { MailDraft, MailFolderId, MailLabelId, MailMessage } from './mail-sidebar-data'
 
-const me = { name: 'Henrik Valloran', address: 'henrik@cobbleton-brass.example' }
+type Props = {
+  /** The mailbox at first. */
+  messages?: MailMessage[]
+  /** The signed in person, shown under the folders and used as the sender. */
+  account?: { name: string; address: string }
+  /** Called with a sent draft. Sending is simulated on screen either way. */
+  onSend?: (draft: MailDraft) => void
+  /** Called when a message changes folder. */
+  onMove?: (id: number, to: MailFolderId) => void
+}
 
-const labels: Array<{ id: LabelId; name: string; tone: string }> = [
-  { id: 'rehearsal', name: 'Practice nights', tone: 'var(--tone-violet)' },
-  { id: 'travel', name: 'Away days', tone: 'var(--tone-teal)' },
-  { id: 'venues', name: 'Halls', tone: 'var(--tone-sky)' },
-  { id: 'auditions', name: 'Newcomers', tone: 'var(--tone-amber)' },
+const folders: { id: MailFolderId | 'starred'; name: string; icon: ReactNode }[] = [
+  { id: 'inbox', name: 'Inbox', icon: <Inbox size={iconSize.md} /> },
+  { id: 'starred', name: 'Starred', icon: <Star size={iconSize.md} /> },
+  { id: 'snoozed', name: 'Snoozed', icon: <AlarmClock size={iconSize.md} /> },
+  { id: 'sent', name: 'Sent', icon: <Send size={iconSize.md} /> },
+  { id: 'drafts', name: 'Drafts', icon: <FileText size={iconSize.md} /> },
+  { id: 'archive', name: 'Archive', icon: <Archive size={iconSize.md} /> },
+  { id: 'spam', name: 'Spam', icon: <ShieldAlert size={iconSize.md} /> },
+  { id: 'trash', name: 'Trash', icon: <Trash2 size={iconSize.md} /> },
 ]
-const folderMeta: Array<{ id: FolderId; name: string; icon: ReactNode }> = [
-  { id: 'inbox', name: 'Arrivals', icon: <Inbox size={iconSize.md} /> },
-  { id: 'snoozed', name: 'Parked', icon: <Hourglass size={iconSize.md} /> },
-  { id: 'sent', name: 'Outgoing', icon: <Send size={iconSize.md} /> },
-  { id: 'drafts', name: 'Half written', icon: <FileText size={iconSize.md} /> },
-  { id: 'archive', name: 'Shelved', icon: <Archive size={iconSize.md} /> },
-]
-const extraFolders: Array<{ id: FolderId; name: string; icon: ReactNode }> = [
-  { id: 'spam', name: 'Unwanted', icon: <CircleSlash size={iconSize.md} /> },
-  { id: 'trash', name: 'Discarded', icon: <Trash2 size={iconSize.md} /> },
-]
-const moveTargets: Array<{ id: FolderId; name: string }> = [{ id: 'inbox', name: 'Arrivals' }, { id: 'snoozed', name: 'Parked' }, { id: 'archive', name: 'Shelved' }, { id: 'trash', name: 'Discarded' }]
+const targets: MailFolderId[] = ['inbox', 'snoozed', 'archive', 'spam', 'trash']
+const folderName = (id: string) => folders.find((f) => f.id === id)?.name ?? id
+const labelName = (id: string) => mailLabels.find((l) => l.id === id)?.name ?? id
+const emptyDraft: MailDraft = { to: '', subject: '', body: '' }
 
-const seed: Mail[] = [
-  { id: 1, from: 'Ingrid Solheim', label: 'venues', time: '9:48', subject: 'Loading bay at the town hall', snippet: 'The bay is free from five, but the lift only takes two cases at a time.', body: 'The bay is free from five, but the lift only takes two cases at a time. The percussion would need to come up the back stairs, so please send two extra pairs of hands.', folder: 'inbox', unread: true, starred: false },
-  { id: 2, from: 'Kasimir Adeyemi', label: 'rehearsal', time: '9:12', subject: 'Cornets need the second room', snippet: 'Seven of us on one stand is too many for the front room.', body: 'Seven of us on one stand is too many for the front room. Can the cornets move to the second room on Thursdays, with the door propped open for the conductor?', folder: 'inbox', unread: true, starred: true },
-  { id: 3, from: 'Wilhelmina Tran', label: 'travel', time: '8:30', subject: 'Minibus insurance certificate', snippet: 'The hire company will not release the keys without it.', body: 'The hire company will not release the keys without it. I have the policy number but not the certificate, so could the treasurer scan it before Friday?', folder: 'inbox', unread: true, starred: false },
-  { id: 4, from: 'Rafael Oduya', label: 'auditions', time: 'Yesterday', subject: 'Two trombonists want a trial night', snippet: 'They have played in a school band and can bring their own slides.', body: 'They have played in a school band and can bring their own slides. Would the second Wednesday suit, after the main rehearsal has finished?', folder: 'inbox', unread: false, starred: false },
-  { id: 5, from: 'Bettina Marsh', label: 'rehearsal', time: 'Yesterday', subject: 'Mouthpiece order for the juniors', snippet: 'Nine shallow cups and three deep, all in the standard size.', body: 'Nine shallow cups and three deep, all in the standard size. The shop will hold the price until the end of the month.', folder: 'inbox', unread: false, starred: true },
-  { id: 6, from: 'Sunniva Petrov', label: 'venues', time: 'Mon', subject: 'Quote for the Easter bandstand', snippet: 'Roof repairs push the hire fee up by a fifth this year.', body: 'Roof repairs push the hire fee up by a fifth this year. The council will hold the date until the first of March if we confirm in writing.', folder: 'inbox', unread: false, starred: false },
-  { id: 7, from: 'Lucan Whitcombe', label: 'travel', time: 'Thu', subject: 'Ferry crossing prices', snippet: 'Parked until the festival confirms the date.', body: 'Parked until the festival confirms the date. Group fares drop by a quarter if we book more than forty days ahead.', folder: 'snoozed', unread: false, starred: false },
-  { id: 8, from: me.name, label: 'rehearsal', time: 'Wed', subject: 'Re: Uniform fittings', snippet: 'Draft: the tailor can see six players per evening.', body: 'Draft: the tailor can see six players per evening, so I will split the band into three groups and post the rota on the board.', folder: 'drafts', unread: false, starred: false },
-  { id: 9, from: 'Odilia Strand', label: 'auditions', time: '14 Oct', subject: 'Autumn subscriptions summary', snippet: 'Forty-one members have paid, five are still to come.', body: 'Forty-one members have paid, five are still to come. Shelved for the annual meeting in the spring.', folder: 'archive', unread: false, starred: true },
-  { id: 10, from: me.name, label: 'venues', time: '12 Oct', subject: 'Thank you to the Corn Exchange', snippet: 'We left the hall tidy and returned the keys on Monday.', body: 'We left the hall tidy and returned the keys on Monday. Thank you for the extra hour on the night.', folder: 'sent', unread: false, starred: false },
-]
-
-const noun = (n: number) => `${n} ${n === 1 ? 'message' : 'messages'}`
-const labelOf = (id: LabelId) => labels.find((l) => l.id === id) ?? labels[0]
-const allFolders = [...folderMeta, ...extraFolders]
-
-/** A brass band office mailbox. A folder rail on the left holds the Write button, folder counts and topic chips. Messages sit in a list of two line cards that can be dragged onto a folder, moved from a keyboard menu or opened in place. Write opens an inline composer. All mail is sample data. */
-export function MailSidebar() {
+/** A mailbox: folders and labels in a sidebar, two line message rows that drag onto a folder or move from a menu, and a composer that grows out of the Compose button. Sample data; nothing is sent. */
+export function MailSidebar({ messages = sampleMail, account = sampleAccount, onSend, onMove }: Props) {
   const reduced = useReducedMotion()
   const uid = useId()
-  const [mail, setMail] = useState<Mail[]>(seed)
+  const [mail, setMail] = useState(messages)
   const [view, setView] = useState('inbox')
-  const [collapsed, setCollapsed] = useState(false)
-  const [moreOpen, setMoreOpen] = useState(false)
+  const [rail, setRail] = useState(false)
   const [openId, setOpenId] = useState<number | null>(null)
-  const [over, setOver] = useState<string | null>(null)
-  const [dragId, setDragId] = useState<number | null>(null)
-  const [composing, setComposing] = useState(false)
-  const [subject, setSubject] = useState('')
-  const [text, setText] = useState('')
-  const [status, setStatus] = useState('')
-  const [nextId, setNextId] = useState(100)
-  const targets = useRef<Record<string, HTMLElement | null>>({})
-  const composeRef = useRef<HTMLButtonElement>(null)
-  const wasComposing = useRef(false)
+  const [draft, setDraft] = useState<MailDraft | null>(null)
+  const [toast, setToast] = useState<{ key: number; text: string; undo?: MailMessage[] } | null>(null)
+  const [drag, setDrag] = useState<{ id: number; subject: string } | null>(null)
+  const [over, setOver] = useState<MailFolderId | null>(null)
+  const [pulse, setPulse] = useState<{ id: MailFolderId; key: number } | null>(null)
+  const x = useMotionValue(0)
+  const y = useMotionValue(0)
+  const root = useRef<HTMLDivElement>(null)
+  const compose = useRef<HTMLDivElement>(null)
+  const dragged = useRef(false)
+  const composing = draft !== null
+  const layoutId = `${uid}compose`
 
   useEffect(() => {
-    if (wasComposing.current && !composing) composeRef.current?.focus({ preventScroll: true })
-    wasComposing.current = composing
-  }, [composing])
+    if (!toast) return
+    const timer = window.setTimeout(() => setToast(null), duration.considered * 20000)
+    return () => window.clearTimeout(timer)
+  }, [toast])
 
-  const inView = (m: Mail) => (view === 'starred' ? m.starred && m.folder !== 'trash' : view.startsWith('label:') ? m.label === view.slice(6) && m.folder !== 'trash' : m.folder === view)
+  const inView = (m: MailMessage) => (view === 'starred' ? m.starred && m.folder !== 'trash' : view.startsWith('label:') ? m.label === view.slice(6) && m.folder !== 'trash' : m.folder === view)
   const visible = mail.filter(inView)
   const unread = visible.filter((m) => m.unread).length
-  const folderName = allFolders.find((f) => f.id === view)?.name
-  const title = view === 'starred' ? 'Flagged' : view.startsWith('label:') ? labelOf(view.slice(6) as LabelId).name : folderName ?? 'Arrivals'
-  const count = (f: FolderId) => mail.filter((m) => m.folder === f).length
+  const title = view.startsWith('label:') ? labelName(view.slice(6)) : folderName(view)
+  const badge = (id: string) => (id === 'inbox' ? mail.filter((m) => m.folder === 'inbox' && m.unread).length : id === 'drafts' || id === 'snoozed' ? mail.filter((m) => m.folder === id).length : 0)
+  const announce = (text: string, undo?: MailMessage[]) => setToast((t) => ({ key: (t?.key ?? 0) + 1, text, undo }))
 
-  const move = (id: number, to: FolderId) => {
-    const m = mail.find((x) => x.id === id)
-    if (!m || m.folder === to) return
-    setMail((list) => list.map((x) => (x.id === id ? { ...x, folder: to } : x)))
+  const move = (id: number, to: MailFolderId) => {
+    const message = mail.find((m) => m.id === id)
+    if (!message || message.folder === to) return
+    announce(`Moved to ${folderName(to)}`, mail)
+    setMail(mail.map((m) => (m.id === id ? { ...m, folder: to } : m)))
+    setPulse((p) => ({ id: to, key: (p?.key ?? 0) + 1 }))
     if (openId === id) setOpenId(null)
-    const name = allFolders.find((f) => f.id === to)?.name ?? to
-    setStatus(`"${m.subject}" is now in ${name}.`)
+    onMove?.(id, to)
   }
-  const open = (m: Mail) => {
-    setOpenId(openId === m.id ? null : m.id)
-    if (m.unread) setMail((list) => list.map((x) => (x.id === m.id ? { ...x, unread: false } : x)))
+  const toggle = (message: MailMessage) => {
+    setOpenId(openId === message.id ? null : message.id)
+    if (message.unread) setMail((all) => all.map((m) => (m.id === message.id ? { ...m, unread: false } : m)))
   }
-  const flag = (m: Mail) => {
-    setMail((list) => list.map((x) => (x.id === m.id ? { ...x, starred: !x.starred } : x)))
-    setStatus(m.starred ? 'Flag removed.' : 'Message flagged.')
+  const star = (message: MailMessage) => setMail((all) => all.map((m) => (m.id === message.id ? { ...m, starred: !m.starred } : m)))
+  const closeComposer = () => {
+    setDraft(null)
+    window.requestAnimationFrame(() => compose.current?.querySelector('button')?.focus({ preventScroll: true }))
   }
-  const hit = (info: PanInfo) => {
-    const x = info.point.x - window.scrollX
-    const y = info.point.y - window.scrollY
-    const found = Object.entries(targets.current).find(([, node]) => {
-      const r = node?.getBoundingClientRect()
-      return r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom
-    })
-    return found ? found[0] : null
+  const send = (value: MailDraft) => {
+    setMail((all) => [{ id: Math.max(0, ...all.map((m) => m.id)) + 1, from: account.name, label: 'product', time: 'Now', subject: value.subject.trim(), body: value.body.trim() || 'No message text.', folder: 'sent', unread: false, starred: false }, ...all])
+    announce('Added to Sent. Nothing left this page.')
+    onSend?.(value)
+    closeComposer()
   }
-  const dropOn = (id: number, info: PanInfo) => {
-    const target = hit(info)
-    setOver(null)
-    setDragId(null)
-    if (target) move(id, target as FolderId)
+
+  // Mouse drag onto a folder. Touch and keyboard use the move menu, so scrolling is never captured.
+  const grab = (event: ReactPointerEvent, message: MailMessage) => {
+    dragged.current = false
+    if (event.pointerType !== 'mouse' || event.button !== 0) return
+    const from = { x: event.clientX, y: event.clientY }
+    let active = false
+    let target: MailFolderId | null = null
+    const moveTo = (e: PointerEvent) => {
+      if (!active && Math.hypot(e.clientX - from.x, e.clientY - from.y) < 6) return
+      const box = root.current?.getBoundingClientRect()
+      if (!box) return
+      x.set(e.clientX - box.left)
+      y.set(e.clientY - box.top)
+      if (!active) { active = true; dragged.current = true; setDrag({ id: message.id, subject: message.subject }) }
+      const folder = document.elementFromPoint?.(e.clientX, e.clientY)?.closest<HTMLElement>('[data-folder]')?.dataset.folder as MailFolderId | undefined
+      target = folder && targets.includes(folder) && root.current?.contains(document.elementFromPoint(e.clientX, e.clientY)) ? folder : null
+      setOver(target)
+    }
+    const end = (commit: boolean) => {
+      window.removeEventListener('pointermove', moveTo)
+      window.removeEventListener('pointerup', up)
+      window.removeEventListener('keydown', cancel)
+      setDrag(null)
+      setOver(null)
+      if (commit && active && target) move(message.id, target)
+    }
+    const up = () => end(true)
+    const cancel = (e: globalThis.KeyboardEvent) => { if (e.key === 'Escape') end(false) }
+    window.addEventListener('pointermove', moveTo)
+    window.addEventListener('pointerup', up)
+    window.addEventListener('keydown', cancel)
   }
-  const send = (e: FormEvent) => {
-    e.preventDefault()
-    if (!subject.trim()) return
-    setMail((list) => [{ id: nextId, from: me.name, label: 'travel', time: 'Now', subject: subject.trim(), snippet: text.trim() || 'No message text.', body: text.trim() || 'No message text.', folder: 'sent', unread: false, starred: false }, ...list])
-    setNextId(nextId + 1)
-    setSubject('')
-    setText('')
-    setComposing(false)
-    setStatus('Message sent. This is a simulation, nothing left the page.')
-  }
+
   const rootKey = (e: KeyboardEvent<HTMLDivElement>) => {
     const t = e.target as HTMLElement
     // reuse-ok: this is a selector string that skips the [ shortcut inside menus and dialogs, not a hand-rolled one
-    if (e.key === '[' && !t.closest('input, textarea, [role="menu"], [role="dialog"]')) setCollapsed((c) => !c)
+    if (e.key === '[' && !t.closest('input, textarea, [role="menu"], [role="dialog"]')) setRail((r) => !r)
   }
 
-  const still = transitions.instant
-  const fadeMotion = reduced ? fade : enter
-  const expand = reduced ? fade : collapse
-  const navButton = (id: string, name: string, icon: ReactNode, badge: number | null, drop?: boolean) => (
-    <li key={id}>
-      {/* reuse-ok: the whole folder row is one hit area and a drop target; Button centres one label */}
-      <button ref={drop ? (n) => { targets.current[id] = n } : undefined} type="button" className={s.navBtn} title={collapsed ? name : undefined} aria-current={view === id} data-drop={over === id || undefined} onClick={() => { setView(id); setOpenId(null) }}>
-        <span className={s.navIcon} aria-hidden="true">{icon}</span>
+  const row = (id: string, name: string, icon: ReactNode, count: number) => {
+    const button = (
+      // reuse-ok: the whole folder row is one hit area and a drop target; Button centres one label
+      <button type="button" className={s.navRow} data-folder={id} data-drop={over === id || undefined} aria-current={view === id ? 'page' : undefined} onClick={() => { setView(id); setOpenId(null) }}>
+        <motion.span key={pulse?.id === id ? pulse.key : 'still'} className={s.navIcon} aria-hidden="true" initial={pulse?.id === id && !reduced ? { scale: 1.35 } : false} animate={{ scale: 1 }} transition={transitions.gesture}>{icon}</motion.span>
         <span className={s.navLabel}>{name}</span>
-        {badge ? <span className={s.navCount}><InlineCounter value={badge} /></span> : null}
+        {count > 0 && <span className={s.navCount}><InlineCounter value={count} /></span>}
       </button>
-    </li>
-  )
-  const inboxUnread = mail.filter((m) => m.folder === 'inbox' && m.unread).length
-  const folderBadge = (f: FolderId) => (f === 'inbox' ? inboxUnread : f === 'snoozed' || f === 'drafts' ? count(f) : 0)
+    )
+    return <li key={id}>{rail ? <Tooltip content={name} side="right">{button}</Tooltip> : button}</li>
+  }
 
   return (
-    <div className={s.shell} data-house>
-      <div className={s.root} data-collapsed={collapsed} onKeyDown={rootKey}>
-        <aside className={s.side} aria-label="Band office mail">
-          <div className={s.sideHead}>
-            <Button ref={composeRef} size="sm" variant={composing ? 'soft' : 'primary'} aria-expanded={composing} title={collapsed ? 'Write' : undefined} onClick={() => setComposing((c) => !c)}>
-              <PenLine size={iconSize.md} aria-hidden="true" /><span className={s.composeText}>Write</span>
-            </Button>
-            <Button iconOnly size="sm" variant="ghost" aria-label={collapsed ? 'Expand folder rail' : 'Collapse folder rail'} aria-pressed={collapsed} onClick={() => setCollapsed((c) => !c)}><PanelLeft size={iconSize.md} aria-hidden="true" /></Button>
+    <div className={s.shell} data-house="">
+      <div ref={root} className={s.root} data-rail={rail || undefined} data-dragging={drag ? '' : undefined} onKeyDown={rootKey}>
+        <aside className={s.side} aria-label="Mailbox">
+          <div ref={compose} className={s.composeSlot}>
+            {/* reuse-ok: the button's surface is a shared layout element that grows into the composer, which Button cannot hand over */}
+            <button type="button" className={s.compose} data-open={composing || undefined} aria-haspopup="dialog" aria-expanded={composing} aria-label={rail ? 'Compose' : undefined} onClick={() => (composing ? closeComposer() : setDraft(emptyDraft))}>
+              {/* reuse-ok: the compose surface grows into the composer, not a selection marker */}
+              {!composing && <motion.span aria-hidden="true" className={s.composeSurface} layoutId={reduced ? undefined : layoutId} transition={transitions.layout} />}
+              <span className={s.composeLabel}><PenLine size={iconSize.md} aria-hidden="true" />{!rail && <span>Compose</span>}</span>
+            </button>
           </div>
           <div className={s.scroll}>
-              <nav aria-label="Folders">
-                <ul className={s.nav}>
-                  {folderMeta.slice(0, 1).map((f) => navButton(f.id, f.name, f.icon, folderBadge(f.id), true))}
-                  {navButton('starred', 'Flagged', <Flag size={iconSize.md} />, mail.filter((m) => m.starred && m.folder !== 'trash').length)}
-                  {folderMeta.slice(1).map((f) => navButton(f.id, f.name, f.icon, folderBadge(f.id), true))}
-                  <AnimatePresence initial={false}>
-                    {moreOpen && extraFolders.map((f) => (
-                      <motion.li key={f.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={reduced ? still : transitions.enter}>
-                        {/* reuse-ok: the whole folder row is one hit area; Button centres one label */}
-                        <button type="button" className={s.navBtn} title={collapsed ? f.name : undefined} aria-current={view === f.id} onClick={() => { setView(f.id); setOpenId(null) }}>
-                          <span className={s.navIcon} aria-hidden="true">{f.icon}</span><span className={s.navLabel}>{f.name}</span>
-                        </button>
-                      </motion.li>
-                    ))}
-                  </AnimatePresence>
-                </ul>
-                <GlideHighlight selector='[aria-current="true"]' className={s.navPick} />
-              </nav>
-              {/* reuse-ok: left-aligned rail row that lines up with the folder rows above it */}
-              <button type="button" className={s.more} aria-expanded={moreOpen} title={collapsed ? 'More folders' : undefined} onClick={() => setMoreOpen((o) => !o)}>
-                <ChevronRight className={s.chev} size={iconSize.sm} aria-hidden="true" /><span className={s.moreText}>{moreOpen ? 'Fewer folders' : 'More folders'}</span>
-              </button>
-              <div className={s.topics}>
-                <p className={s.topicsLabel} id={`${uid}-topics`}>Topics</p>
-                <ul className={s.chips} aria-labelledby={`${uid}-topics`}>
-                  {labels.map((l) => {
-                    const id = `label:${l.id}`
-                    const n = mail.filter((m) => m.label === l.id && m.folder !== 'trash').length
-                    return (
-                      <li key={l.id}>
-                        <Button size="xs" variant="secondary" className={s.chipBtn} aria-current={view === id} title={collapsed ? l.name : undefined} style={{ '--tone': l.tone } as CSSProperties} onClick={() => { setView(id); setOpenId(null) }}>
-                          <i className={s.swatch} aria-hidden="true" /><span className={s.chipText}>{l.name}</span><span className={s.chipCount}>{n}</span>
-                        </Button>
-                      </li>
-                    )
-                  })}
-                </ul>
-              </div>
+            <nav aria-label="Folders" className={s.nav}>
+              <GlideHighlight hover="[data-folder]" className={s.glide} />
+              <AppShellMark className={s.mark} />
+              <ul className={s.list}>{folders.map((f) => row(f.id, f.name, f.icon, badge(f.id)))}</ul>
+              {!rail && <p className={s.groupLabel} id={`${uid}labels`}>Labels</p>}
+              <ul className={s.list} aria-label="Labels">
+                {mailLabels.map((l) => row(`label:${l.id}`, l.name, <span className={s.swatch} data-label={l.id} />, 0))}
+              </ul>
+            </nav>
           </div>
-          <div className={s.me}>
-            <span className={s.avatarWrap}><img className={s.avatar} src={v2Avatar(me.name)} alt="" width={38} height={38} /><i className={s.online} /></span>
-            <span className={s.meText}><span className={s.meName}>{me.name}</span><span className={s.meMail}>{me.address}</span></span>
+          <div className={s.account}>
+            <Avatar name={account.name} size="sm" />
+            <span className={s.accountText}><span className={s.accountName}>{account.name}</span><span className={s.accountMail}>{account.address}</span></span>
           </div>
         </aside>
 
         <section className={s.main} aria-label={title}>
-          <header className={s.mainHead}>
-            <h3 className={s.heading}><AnimatePresence mode="popLayout" initial={false}><motion.span key={title} style={{ display: 'inline-block' }} {...fadeMotion}>{title}</motion.span></AnimatePresence></h3>
-            <span className={s.count}>{noun(visible.length)}{unread ? `, ${unread} unread` : ''}</span>
-          </header>
-          <AnimatePresence initial={false}>
-            {composing && (
-              <motion.form key="dock" className={s.dock} style={{ overflow: 'hidden' }} aria-label="New message" onSubmit={send} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setComposing(false) } }} {...expand}>
-                <div className={s.dockHead}><span>New message</span><Button iconOnly size="sm" variant="ghost" type="button" aria-label="Close composer" onClick={() => setComposing(false)}><X size={iconSize.md} aria-hidden="true" /></Button></div>
-                <Input label="Subject" placeholder="Subject line" value={subject} onChange={(e) => setSubject(e.target.value)} autoFocus />
-                <Textarea label="Message" placeholder="Message to the band" value={text} onChange={(e) => setText(e.target.value)} />
-                <div className={s.dockActions}><Button size="sm" type="submit" disabled={!subject.trim()}>Send</Button><Button size="sm" type="button" variant="secondary" onClick={() => setComposing(false)}>Discard</Button></div>
-              </motion.form>
-            )}
-          </AnimatePresence>
-          <ul className={s.list} aria-label={`${title} messages`}>
-            <AnimatePresence initial={false} mode="popLayout">
-              {visible.map((m) => {
-                const label = labelOf(m.label)
-                const isOpen = openId === m.id
-                return (
-                  <motion.li
-                    key={m.id}
-                    layout="position"
-                    className={s.card}
-                    data-unread={m.unread}
-                    data-drag={dragId === m.id || undefined}
-                    drag
-                    dragSnapToOrigin
-                    dragMomentum={false}
-                    dragElastic={0.2}
-                    onDragStart={() => setDragId(m.id)}
-                    onDrag={(_e, info) => setOver(hit(info))}
-                    onDragEnd={(_e, info) => dropOn(m.id, info)}
-                    initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0 }}
-                    transition={reduced ? still : transitions.layout}
-                    style={{ '--tone': label.tone } as CSSProperties}
-                  >
-                    {/* reuse-ok: the whole message card is one hit area with avatar and several lines */}
-                    <button type="button" className={s.cardBtn} aria-expanded={isOpen} onClick={() => open(m)}>
-                      <img className={s.mAvatar} src={v2Avatar(m.from)} alt="" width={36} height={36} draggable={false} />
-                      <span className={s.cardText}>
-                        <span className={s.topLine}>
-                          {m.unread && <i className={s.dot} aria-hidden="true" />}
-                          <span className={s.sender}>{m.from}</span>
-                          {m.unread && <span className={s.sr}>Unread</span>}
-                          <span className={s.time}>{m.time}</span>
-                        </span>
-                        <span className={s.subject}>{m.subject}</span>
-                        <span className={s.snippet}>{m.snippet}</span>
-                        <AnimatePresence initial={false}>
-                          {isOpen && <motion.span className={s.full} style={{ overflow: 'hidden' }} {...expand}>{m.body}</motion.span>}
-                        </AnimatePresence>
-                        <span className={s.tag}><i className={s.swatch} aria-hidden="true" /><span>{label.name}</span></span>
-                      </span>
-                    </button>
-                    <div className={s.acts}>
-                      <ActionMenu
-                        align="end"
-                        shortcuts={false}
-                        announce={false}
-                        trigger={<Button iconOnly size="xs" variant="ghost" className={s.mini} aria-label={`Move to: ${m.subject}`}><FolderInput size={iconSize.md} aria-hidden="true" /></Button>}
-                        actions={moveTargets.map((t) => ({
-                          id: t.id,
-                          label: t.name,
-                          group: 'Move to',
-                          icon: m.folder === t.id ? <Check size={iconSize.sm} aria-hidden="true" /> : <span className={s.menuGap} />,
-                          disabled: m.folder === t.id,
-                          run: () => move(m.id, t.id),
-                        }))}
-                      />
-                      <Button iconOnly size="xs" variant="ghost" className={s.mini} aria-pressed={m.starred} aria-label={`Flag: ${m.subject}`} onClick={() => flag(m)}><Flag size={iconSize.md} fill={m.starred ? 'currentColor' : 'none'} aria-hidden="true" /></Button>
-                    </div>
-                  </motion.li>
-                )
-              })}
-            </AnimatePresence>
-          </ul>
-          {!visible.length && (
-            <div className={s.empty}>
-              <img className={s.emptyArt} src={emptyStandArt} alt="" width={160} height={96} />
-              <p>Nothing in {title} right now.</p>
+          <header className={s.head}>
+            <Button iconOnly size="sm" variant="ghost" aria-label={rail ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={!rail} onClick={() => setRail(!rail)}><PanelLeft size={iconSize.md} aria-hidden="true" /></Button>
+            <div className={s.headText}>
+              <h3><AnimatePresence mode="popLayout" initial={false}><motion.span key={title} {...swap(1)}>{title}</motion.span></AnimatePresence></h3>
+              <p>{visible.length} {visible.length === 1 ? 'message' : 'messages'}{unread > 0 && <>, {unread} unread</>}</p>
             </div>
-          )}
-          <footer className={s.foot}>
-            <p role="status" aria-live="polite" style={{ margin: 0 }}>
-              <AnimatePresence mode="popLayout" initial={false}><motion.span key={status || 'idle'} style={{ display: 'inline-block' }} {...fadeMotion}>{status || 'Open a card to read the whole message.'}</motion.span></AnimatePresence>
-            </p>
-          </footer>
+          </header>
+
+          <div className={s.body}>
+            <ul className={s.messages} aria-label={`${title} messages`}>
+              <AnimatePresence initial={false} mode="popLayout">
+                {visible.map((m) => {
+                  const open = openId === m.id
+                  return (
+                    <motion.li key={m.id} layout={reduced ? false : 'position'} className={s.message} data-unread={m.unread || undefined} data-open={open || undefined} data-lifted={drag?.id === m.id || undefined} {...enter} exit={{ opacity: 0, transition: transitions.exit }} transition={transitions.layout}>
+                      {/* reuse-ok: the whole message row is one hit area with avatar and two lines */}
+                      <button type="button" className={s.messageButton} aria-expanded={open} onPointerDown={(e) => grab(e, m)} onClick={() => { if (dragged.current) { dragged.current = false; return } toggle(m) }}>
+                        <Avatar name={m.from} size="md" />
+                        <span className={s.messageText}>
+                          <span className={s.line}>
+                            <span className={s.from}>{m.from}</span>
+                            <span className={s.swatch} data-label={m.label} aria-hidden="true" />
+                            <span className={s.srOnly}>{labelName(m.label)}{m.unread ? ', unread' : ''}{m.starred ? ', starred' : ''}</span>
+                            <span className={s.meta}>{m.starred && <Star size={iconSize.sm} className={s.starred} fill="currentColor" aria-hidden="true" />}{m.time}</span>
+                          </span>
+                          <span className={s.summary}><span className={s.subject}>{m.subject}</span>{!open && <span className={s.snippet}>{m.body}</span>}</span>
+                        </span>
+                      </button>
+                      <div className={s.actions}>
+                        {m.folder !== 'archive' && <Button iconOnly size="sm" variant="ghost" className={s.hoverAction} aria-label={`Archive: ${m.subject}`} onClick={() => move(m.id, 'archive')}><Archive size={iconSize.md} aria-hidden="true" /></Button>}
+                        <Button iconOnly size="sm" variant="ghost" className={s.hoverAction} aria-pressed={m.starred} aria-label={`Star: ${m.subject}`} onClick={() => star(m)}><Star size={iconSize.md} fill={m.starred ? 'currentColor' : 'none'} aria-hidden="true" /></Button>
+                        <ActionMenu
+                          align="end"
+                          shortcuts={false}
+                          announce={false}
+                          trigger={<Button iconOnly size="sm" variant="ghost" aria-label={`Move to: ${m.subject}`}><FolderInput size={iconSize.md} aria-hidden="true" /></Button>}
+                          actions={targets.filter((t) => t !== m.folder).map((t) => ({ id: t, label: folderName(t), group: 'Move to', icon: folders.find((f) => f.id === t)?.icon, run: () => move(m.id, t) }))}
+                        />
+                      </div>
+                      <AnimatePresence initial={false}>
+                        {open && (
+                          <motion.div className={s.full} {...collapse}>
+                            <div className={s.fullInner}>
+                              <p>{m.body}</p>
+                              <Button size="sm" variant="secondary" onClick={() => setDraft({ to: m.from, subject: m.subject.startsWith('Re: ') ? m.subject : `Re: ${m.subject}`, body: '' })}><Reply size={iconSize.md} aria-hidden="true" /> Reply</Button>
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </motion.li>
+                  )
+                })}
+              </AnimatePresence>
+            </ul>
+            {visible.length === 0 && (
+              <EmptyState title={`Nothing in ${title}`} description="Messages moved here will show up in this list." icon={<Inbox size={iconSize.lg} aria-hidden="true" />} action={<Button size="sm" variant="secondary" onClick={() => setView('inbox')}>Back to Inbox</Button>} />
+            )}
+          </div>
+
+          <div className={s.toastSlot} role="status" aria-live="polite">
+            <AnimatePresence mode="popLayout">
+              {toast && (
+                <motion.div key={toast.key} className={s.toast} {...enter}>
+                  <span>{toast.text}</span>
+                  {toast.undo && <Button size="sm" variant="ghost" onClick={() => { setMail(toast.undo!); setToast(null) }}>Undo</Button>}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
         </section>
+
+        <AnimatePresence>
+          {/* reuse-ok: an element flying between two places through a shared layout, not a selection marker */}
+          {draft && <MailComposer key={`${draft.to}${draft.subject}`} draft={draft} layoutId={layoutId} onSend={send} onClose={closeComposer} />}
+        </AnimatePresence>
+        {drag && (
+          <motion.div aria-hidden="true" className={s.ghost} style={{ x, y }} data-over={over || undefined}>
+            <span>{over ? `Move to ${folderName(over)}` : drag.subject}</span>
+          </motion.div>
+        )}
       </div>
     </div>
   )

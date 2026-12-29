@@ -42,7 +42,7 @@ export function AssistantStatus({ busy }: { busy: boolean }) {
 
 Use once per view, on the thing that changed or the thing to read first. Body text stays still.
 
-Used by: `agent-session`.
+Used by: `agent-session`, `ai-insight-card`, `assistant-panel`, `batch-column`, `chat-workspace`, `feature-launch`, `inline-ai-edit`, `mcp-servers`, `model-compare`, `orchestration`, `prompt-composer`, `prompt-lab` and 4 more.
 
 ## Tokens
 

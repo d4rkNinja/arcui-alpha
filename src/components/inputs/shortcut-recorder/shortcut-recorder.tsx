@@ -272,7 +272,8 @@ export function ShortcutRecorder({
     return () => { observer.disconnect(); setMessageHeight(null); };
   }, []);
 
-  const spoken = (shortcut: string | null) => shortcut ? formatShortcut(shortcut, platform).spoken : "none";
+  /** The button is named with what its caps show (WCAG 2.5.3); only bare symbols are spelled out. */
+  const capName = (shortcut: string) => shortcutTokens(shortcut, platform).map(token => /[a-z0-9]/i.test(token.label) ? token.label : token.spoken).join(" ");
 
   const commit = useCallback((next: string | null, replaced?: ShortcutBinding) => {
     setPending(null);
@@ -312,7 +313,8 @@ export function ShortcutRecorder({
 
   function onKeyDown(event: ReactKeyboardEvent<HTMLButtonElement>) {
     if (!recording) {
-      if ((event.key === "Backspace" || event.key === "Delete") && current) { event.preventDefault(); commit(null); }
+      if (event.key === "Escape" && pending) { event.preventDefault(); event.stopPropagation(); setPending(null); setAnnouncement("Kept the previous shortcut"); }
+      else if ((event.key === "Backspace" || event.key === "Delete") && current) { event.preventDefault(); commit(null); }
       return;
     }
     if (event.key === "Tab" && !event.shiftKey && !event.metaKey && !event.ctrlKey && !event.altKey) { stop(); return; }
@@ -366,13 +368,13 @@ export function ShortcutRecorder({
         aria-pressed={recording}
         onClick={event => { if (recording) { if (event.detail !== 0) { stop(); setAnnouncement("Recording canceled"); } return; } start(); }}
         onKeyDown={onKeyDown} onKeyUp={onKeyUp} onBlur={() => { if (recording) { stop(); setNudge(null); } }}>
-        <span className={styles.srOnly}>{recording ? "Recording" : shown ? spoken(shown) : placeholder}</span>
+        <span className={styles.srOnly}>{recording ? "Recording" : shown ? capName(shown) : placeholder}</span>
         <span className={styles.row} aria-hidden="true">
           {recording && <Icon icon={KeyboardIcon} className={styles.recording} />}
           <AnimatePresence initial={false} mode="popLayout">
             {tokens.map((token, index) => <motion.span key={`${token.id}`} layout={reduced ? false : "position"} custom={recording ? 0 : index} variants={reduced ? chipFade : chip} initial="enter" animate="rest" exit="exit"
               transition={reduced ? { duration: 0 } : { layout: motionTokens.spring.snappy }} className={styles.chipSlot}>
-              <ShortcutKbd pressed={recording || (settled > 0 && !pending)} data-tone={pending ? "warning" : undefined}>{token.label}</ShortcutKbd>
+              <ShortcutKbd pressed={recording || (settled > 0 && !pending)} data-tone={pending ? "warning" : undefined}>{token.label}</ShortcutKbd>{/* Keeps "Ctrl" and "K" separate words in the visible text the name is checked against. */" "}
             </motion.span>)}
             {tokens.length === 0 && <motion.span key={recording ? "prompt" : "placeholder"} className={styles.placeholder} data-recording={recording || undefined}
               initial={reduced ? { opacity: 0 } : { opacity: 0, y: 4, filter: `blur(${motionTokens.blur.subtle}px)` }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}

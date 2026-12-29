@@ -106,8 +106,9 @@ export function TextShimmer({ children, active = true, duration = loop.shimmer, 
     <span ref={ref} className={styles.stage}>
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.span key={children} className={styles.label} style={{ backgroundImage }}
-          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: reduced ? 0 : motionTokens.duration.exit } }}
-          transition={{ duration: reduced ? 0 : motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }}>{children}</motion.span>
+          // The old label leaves upward as the new one rises, so two long labels never sit on top of each other.
+          initial={{ opacity: 0, y: reduced ? "0em" : "0.8em" }} animate={{ opacity: 1, y: "0em" }} exit={{ opacity: 0, y: reduced ? "0em" : "-0.8em", transition: { duration: reduced ? 0 : motionTokens.duration.fast } }}
+          transition={{ duration: reduced ? 0 : motionTokens.duration.standard, delay: reduced ? 0 : motionTokens.duration.instant, ease: [...motionTokens.ease.enter] }}>{children}</motion.span>
       </AnimatePresence>
     </span>
   </Tag>;

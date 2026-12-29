@@ -1,18 +1,20 @@
 'use client'
 import { iconSize } from '../../design-system/tokens/tokens'
-import { AlertCircle, Check, Eye, Key as KeyRound, Pencil, Plus, Search, Trash2, Undo2, X } from 'lucide-react'
+import { AlertCircle, Check, ChevronDown, Eye, KeyRound, LoaderCircle, Pencil, Plus, Search, Trash2, Undo2, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
-import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
-import { transitions } from '../../design-system/motion/presets'
+import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
+import { collapse, transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { cx } from '../../utilities/cx'
 import { Switch } from '../../components/inputs/switch/switch'
-import { Roll, Shimmer, type Brand } from '../ai/agent-approvals-marks'
+import type { Brand } from '../ai/agent-approvals-marks'
 import { connectorArt, skeinEmpty, type ConnectorArt } from './mcp-servers-art'
 import { Button } from '../../components/actions/button/button'
 import { Input } from '../../components/inputs/input/input'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '../../components/inputs/input-group/input-group'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
+import { TextShimmer } from '../../components/typography/text-shimmer/text-shimmer'
+import { InlineCounter } from '../../components/kit/kit'
 import { GlideHighlight } from '../../design-system/motion/indicator'
 import s from './mcp-servers.module.css'
 
@@ -71,21 +73,20 @@ export interface McpConnectRequest {
 
 const tool = (name: string, access: 'read' | 'write', tokens: number, enabled = true): McpTool => ({ id: name, name, access, tokens, enabled })
 
-/** Five sample connectors for a dye studio: three connected, one that needs sign in and one in error. */
+/** Five sample servers: three connected, one that needs sign in and one in error. */
 export const sampleServers: McpServer[] = [
-  { id: 'dye-lots', name: 'Dye lot ledger', art: 'vat', transport: 'remote', endpoint: 'https://hub.larkspur-dyeworks.example/lots/mcp', status: 'connected', permission: 'allow-reads', tools: [tool('find_lot', 'read', 380), tool('get_recipe', 'read', 310), tool('list_lots_by_colour', 'read', 420), tool('record_lot', 'write', 460), tool('retire_lot', 'write', 300, false)] },
-  { id: 'pattern-shelf', name: 'Pattern shelf', art: 'needles', transport: 'remote', endpoint: 'https://hub.larkspur-dyeworks.example/patterns/mcp', status: 'connected', permission: 'ask', tools: [tool('search_patterns', 'read', 400), tool('get_pattern', 'read', 290), tool('estimate_yardage', 'read', 340), tool('save_pattern', 'write', 380, false), tool('annotate_pattern', 'write', 350, false)] },
-  { id: 'fibre-mill', name: 'Fibre mill orders', art: 'fleece', transport: 'remote', endpoint: 'https://orders.eastfold-mill.example/mcp', status: 'needs-auth', tools: [] },
-  { id: 'guild-hall', name: 'Guild hall rooms', art: 'calendar', transport: 'remote', endpoint: 'https://hub.larkspur-dyeworks.example/rooms/mcp', status: 'connected', permission: 'allow-reads', tools: [tool('list_workshops', 'read', 330), tool('check_room', 'read', 280), tool('book_room', 'write', 390), tool('cancel_booking', 'write', 300, false)] },
-  { id: 'vat-sensors', name: 'Vat sensors', art: 'thermometer', transport: 'remote', endpoint: 'https://sensors.larkspur-dyeworks.example/mcp', status: 'error', error: 'The sensor hub closed the connection while listing tools.', tools: [] },
+  { id: 'code-host', name: 'Code host', art: 'code', transport: 'remote', endpoint: 'https://mcp.northwind.example/code', status: 'connected', permission: 'allow-reads', tools: [tool('search_code', 'read', 420), tool('get_file', 'read', 310), tool('list_pull_requests', 'read', 380), tool('create_pull_request', 'write', 640), tool('merge_pull_request', 'write', 360, false)] },
+  { id: 'issue-tracker', name: 'Issue tracker', art: 'tickets', transport: 'remote', endpoint: 'https://mcp.northwind.example/issues', status: 'connected', permission: 'ask', tools: [tool('search_issues', 'read', 400), tool('get_issue', 'read', 290), tool('create_issue', 'write', 520), tool('close_issue', 'write', 240, false)] },
+  { id: 'team-wiki', name: 'Team wiki', art: 'wiki', transport: 'remote', endpoint: 'https://mcp.northwind.example/wiki', status: 'needs-auth', tools: [] },
+  { id: 'team-chat', name: 'Team chat', art: 'chat', transport: 'remote', endpoint: 'https://mcp.northwind.example/chat', status: 'connected', permission: 'allow-reads', tools: [tool('search_messages', 'read', 380), tool('read_thread', 'read', 280), tool('post_message', 'write', 390)] },
+  { id: 'error-monitor', name: 'Error monitor', art: 'monitor', transport: 'remote', endpoint: 'https://mcp.northwind.example/errors', status: 'error', error: 'The server closed the connection while listing tools.', tools: [] },
 ]
 
-/** Connectors offered by Add connector. Names and descriptions are sample values. */
+/** Servers offered by Add server. Names and descriptions are sample values. */
 export const sampleDirectory: McpDirectoryEntry[] = [
-  { id: 'fleece-auctions', name: 'Fleece auction board', art: 'fleece', description: 'See lots on offer and reserve a bid', transport: 'remote', endpoint: 'https://bids.highmoor-wool.example/mcp', auth: 'oauth', tools: [tool('list_auctions', 'read', 300), tool('get_lot_notes', 'read', 280), tool('place_bid', 'write', 420, false)] },
-  { id: 'swatch-library', name: 'Swatch library', art: 'swatch', description: 'Match a colour to swatches kept on this computer', transport: 'local', auth: 'none', tools: [tool('match_swatch', 'read', 360), tool('list_swatches', 'read', 220), tool('add_swatch', 'write', 480, false)] },
-  { id: 'parcel-desk', name: 'Parcel desk', art: 'parcel', description: 'Follow outgoing yarn parcels', transport: 'remote', endpoint: 'https://post.quillcross-couriers.example/mcp', auth: 'oauth', tools: [tool('track_parcel', 'read', 300), tool('list_parcels', 'read', 340), tool('print_label', 'write', 360, false)] },
-  { id: 'workshop-signups', name: 'Workshop sign ups', art: 'spool', description: 'Read class lists and waiting lists', transport: 'remote', endpoint: 'https://hub.larkspur-dyeworks.example/signups/mcp', auth: 'oauth', tools: [tool('list_signups', 'read', 320), tool('get_waitlist', 'read', 380), tool('add_signup', 'write', 420, false)] },
+  { id: 'calendar', name: 'Calendar', art: 'calendar', description: 'Read and book meetings', transport: 'remote', endpoint: 'https://mcp.northwind.example/calendar', auth: 'oauth', tools: [tool('list_events', 'read', 300), tool('find_free_time', 'read', 280), tool('create_event', 'write', 420, false)] },
+  { id: 'database', name: 'Database', art: 'database', description: 'Query a database on this computer', transport: 'local', auth: 'none', tools: [tool('run_query', 'read', 360), tool('list_tables', 'read', 220), tool('update_rows', 'write', 480, false)] },
+  { id: 'payments', name: 'Payments', art: 'generic', description: 'Look up invoices and refunds', transport: 'remote', endpoint: 'https://mcp.northwind.example/payments', auth: 'oauth', tools: [tool('search_invoices', 'read', 340), tool('get_customer', 'read', 300), tool('issue_refund', 'write', 420, false)] },
 ]
 
 const discovered = (name: string): McpTool[] => [tool(`list_${name.toLowerCase().replace(/\W+/g, '_')}`, 'read', 300), tool('get_item', 'read', 260), tool('update_item', 'write', 360, false)]
@@ -101,14 +102,19 @@ type Panel =
   | { step: 'failed'; entry: McpDirectoryEntry; kind: McpConnectRequest['kind']; reconnectId?: string; message: string }
 
 function Mark({ art }: { art?: ConnectorArt }) {
-  return <span className={s.mark} aria-hidden="true" dangerouslySetInnerHTML={{ __html: connectorArt[art ?? 'spool'] }} />
+  return <span className={s.mark} aria-hidden="true" dangerouslySetInnerHTML={{ __html: connectorArt[art ?? 'generic'] }} />
 }
 
-const statusInfo: Record<McpStatus, { label: string; icon: ReactNode }> = {
-  connected: { label: 'Online', icon: <Check aria-hidden="true" /> },
-  'needs-auth': { label: 'Sign in required', icon: <KeyRound aria-hidden="true" /> },
-  error: { label: 'Not responding', icon: <AlertCircle aria-hidden="true" /> },
-  connecting: { label: 'Connecting', icon: <span className={s.dotSpin} aria-hidden="true" /> },
+const statusLabel: Record<McpStatus, string> = { connected: 'Connected', 'needs-auth': 'Needs sign in', error: 'Error', connecting: 'Connecting' }
+
+function Status({ status }: { status: McpStatus }) {
+  const Icon = status === 'connected' ? Check : status === 'needs-auth' ? KeyRound : status === 'error' ? AlertCircle : LoaderCircle
+  return (
+    <span className={s.status} data-status={status}>
+      <Icon size={iconSize.sm} className={status === 'connecting' ? s.spin : undefined} aria-hidden="true" />
+      {statusLabel[status]}
+    </span>
+  )
 }
 
 export interface McpServersProps {
@@ -138,15 +144,15 @@ export interface McpServersProps {
   className?: string
 }
 
-/** Manage the studio helper's connectors: a list on the left, the selected connector's tools on the right, and a context allowance at the foot. Simulated with sample data. */
-export function McpServers({ servers: initial = sampleServers, directory = sampleDirectory, budget = 6000, builtin = { tools: 5, tokens: 1400 }, title = 'Studio connectors', clientName = 'Larkspur helper', account = { name: 'Wren Alderidge', email: 'wren@larkspur-dyeworks.example' }, onToggleTool, onConnect, onRemove, onPermissionChange, className }: McpServersProps) {
+/** Manage the MCP servers that give an agent its tools: what they cost in context, connecting, and switching single tools on or off. Simulated with sample data. */
+export function McpServers({ servers: initial = sampleServers, directory = sampleDirectory, budget = 8000, builtin = { tools: 5, tokens: 1400 }, title = 'MCP servers', clientName = 'Northwind agent', account = { name: 'Sam Rivera', email: 'sam@northwind.example' }, onToggleTool, onConnect, onRemove, onPermissionChange, className }: McpServersProps) {
   const reduced = useReducedMotion()
   const uid = useId()
   const root = useRef<HTMLElement>(null)
   const opener = useRef<HTMLButtonElement>(null)
   const search = useRef<HTMLInputElement>(null)
   const [servers, setServers] = useState(initial)
-  const [sel, setSel] = useState<string | null>(initial[0]?.id ?? null)
+  const [sel, setSel] = useState<string | null>(null)
   const [hover, setHover] = useState<string | null>(null)
   const [panel, setPanel] = useState<Panel | null>(null)
   const [query, setQuery] = useState('')
@@ -165,8 +171,7 @@ export function McpServers({ servers: initial = sampleServers, directory = sampl
   const tokenTotal = builtin.tokens + servers.reduce((a, sv) => a + costOf(sv), 0)
   const over = Math.max(0, tokenTotal - budget)
   const segments = [...servers.map((sv) => ({ id: sv.id, tokens: costOf(sv) })).filter((x) => x.tokens > 0), { id: 'builtin', tokens: builtin.tokens }]
-  const activeId = hover ?? sel
-  const current = servers.find((x) => x.id === sel) ?? null
+  const activeId = panel ? null : hover ?? sel
 
   const patchServer = (id: string, p: Partial<McpServer>) => setServers((l) => l.map((x) => (x.id === id ? { ...x, ...p } : x)))
   const toggleTool = (server: McpServer, t: McpTool, enabled: boolean) => {
@@ -184,8 +189,7 @@ export function McpServers({ servers: initial = sampleServers, directory = sampl
   }
   const openPanel = () => { setPanel({ step: 'directory' }); requestAnimationFrame(() => search.current?.focus()) }
   const choose = (id: string) => {
-    if (panel) closePanel(false)
-    setSel(id)
+    setSel((open) => (open === id ? null : id))
   }
 
   const finishConnect = useCallback((entry: McpDirectoryEntry, reconnectId: string | undefined, tools: McpTool[]) => {
@@ -221,7 +225,7 @@ export function McpServers({ servers: initial = sampleServers, directory = sampl
       }
     } catch (e) {
       if (mine !== ticket.current) return
-      setPanel({ step: 'failed', entry, kind, reconnectId, message: e instanceof Error ? e.message : 'The connector did not answer.' })
+      setPanel({ step: 'failed', entry, kind, reconnectId, message: e instanceof Error ? e.message : 'The server did not answer.' })
       return
     }
     if (mine !== ticket.current) return
@@ -248,6 +252,7 @@ export function McpServers({ servers: initial = sampleServers, directory = sampl
   }
   const retry = async (server: McpServer) => {
     patchServer(server.id, { status: 'connecting' })
+    root.current?.querySelector<HTMLButtonElement>(`[data-toggle="${server.id}"]`)?.focus()
     let tools = server.tools.length ? server.tools : discovered(server.name)
     try {
       if (onConnect) { const got = await onConnect({ kind: 'retry', serverId: server.id, name: server.name, transport: server.transport, endpoint: server.endpoint }); if (got) tools = got }
@@ -255,7 +260,7 @@ export function McpServers({ servers: initial = sampleServers, directory = sampl
       patchServer(server.id, { status: 'connected', error: undefined, tools, permission: server.permission ?? 'ask' })
       setNote(`${server.name} connected with ${tools.length} tools.`)
     } catch (e) {
-      patchServer(server.id, { status: 'error', error: e instanceof Error ? e.message : 'The connector did not answer.' })
+      patchServer(server.id, { status: 'error', error: e instanceof Error ? e.message : 'The server did not answer.' })
       setNote(`${server.name} is still not responding.`)
     }
   }
@@ -266,7 +271,9 @@ export function McpServers({ servers: initial = sampleServers, directory = sampl
     if (undo) onRemove?.(undo.server.id)
     setServers(rest)
     setUndo({ server, index })
-    setSel(rest[Math.min(index, rest.length - 1)]?.id ?? null)
+    setSel(null)
+    // The removed row takes focus with it, so hand it to a neighbour.
+    requestAnimationFrame(() => root.current?.querySelector<HTMLButtonElement>(`[data-toggle="${rest[Math.min(index, rest.length - 1)]?.id}"]`)?.focus())
     setNote(`Removed ${server.name}. Press Control Z to undo.`)
     window.clearTimeout(undoTimer.current)
     undoTimer.current = window.setTimeout(() => { onRemove?.(server.id); setUndo(null) }, 6000)
@@ -279,6 +286,8 @@ export function McpServers({ servers: initial = sampleServers, directory = sampl
     setSel(server.id)
     setUndo(null)
     setNote(`Restored ${server.name}`)
+    // The Undo button leaves with the notice, so focus goes to the restored row.
+    requestAnimationFrame(() => root.current?.querySelector<HTMLButtonElement>(`[data-toggle="${server.id}"]`)?.focus())
   }
 
   const rowKey = (e: KeyboardEvent<HTMLButtonElement>, id: string) => {
@@ -303,73 +312,54 @@ export function McpServers({ servers: initial = sampleServers, directory = sampl
     if (e.key === 'ArrowUp') { e.preventDefault(); if (at <= 0) search.current?.focus(); else list[at - 1]?.focus() }
   }
 
-  const swap = reduced ? transitions.instant : transitions.enter
-  const paneKey = panel ? `add-${panel.step}` : `server-${current?.id ?? 'none'}`
+  const still = reduced ? transitions.instant : undefined
+  const grow = { ...collapse, transition: still ?? collapse.transition }
 
   const detail = (server: McpServer) => {
-    const st = statusInfo[server.status]
-    const on = enabledOf(server)
     const perm = server.permission ?? 'ask'
     const setPerm = (p: McpPermission) => { patchServer(server.id, { permission: p }); onPermissionChange?.(server.id, p) }
     return (
-      <>
-        <div className={s.paneHead}>
-          <Mark art={server.art} />
-          <div className={s.paneTitle}>
-            <h4 className={s.paneName}>{server.name}</h4>
-            <p className={s.paneMeta}>
-              <span className={s.status} data-status={server.status}>{st.icon}{server.status === 'connecting' ? <Shimmer>Connecting</Shimmer> : st.label}</span>
-              <span aria-hidden="true">·</span>
-              <span>{server.transport === 'remote' ? 'Hosted online' : 'On this computer'}</span>
-              {server.status === 'connected' && <><span aria-hidden="true">·</span><span><Roll value={on.length} /> of {server.tools.length} tools on</span></>}
-            </p>
-          </div>
-          <div className={s.paneActions}>
-            {server.status === 'needs-auth' && <Button type="button" variant="primary" size="sm" className={s.primary} onClick={() => signIn(server)}><KeyRound aria-hidden="true" />Sign in</Button>}
-            {(server.status === 'error' || server.status === 'connecting') && <Button type="button" variant="primary" size="sm" className={s.primary} disabled={server.status === 'connecting'} onClick={() => void retry(server)}>Retry</Button>}
-            <Button type="button" variant="ghost" size="sm" className={s.quiet} onClick={() => remove(server)}><Trash2 aria-hidden="true" />Remove</Button>
-          </div>
-        </div>
+      <div className={s.detail}>
         {server.status === 'connected' ? (
           <>
-            <div className={s.toolHead} aria-hidden="true"><span>Tool</span><span>Access</span><span className={s.num}>Weight</span><span /></div>
             <ul className={s.tools} aria-label={`${server.name} tools`}>
               {server.tools.map((t) => (
-                <li key={t.id} className={s.tool} data-off={!t.enabled}>
+                <li key={t.id} className={s.tool} data-off={!t.enabled || undefined}>
                   <label className={s.toolName} htmlFor={`${uid}-${server.id}-${t.id}`}>{t.name}</label>
-                  <span className={s.access} data-access={t.access}>{t.access === 'read' ? <Eye aria-hidden="true" /> : <Pencil aria-hidden="true" />}<span>{t.access === 'read' ? 'Read' : 'Write'}</span></span>
-                  <span className={cx(s.tokens, s.num)}>{t.tokens}</span>
+                  <span className={s.access} data-access={t.access}>{t.access === 'read' ? <Eye size={iconSize.sm} aria-hidden="true" /> : <Pencil size={iconSize.sm} aria-hidden="true" />}<span className={s.accessWord}>{t.access === 'read' ? 'Read' : 'Write'}</span></span>
+                  <span className={s.tokens}>{t.tokens}</span>
                   <Switch id={`${uid}-${server.id}-${t.id}`} aria-label={`${t.name}, ${t.access}, ${t.tokens} tokens`} checked={t.enabled} onCheckedChange={(v) => toggleTool(server, t, v)} />
                 </li>
               ))}
             </ul>
             <div className={s.permRow}>
-              <span className={s.permLabel}>When the helper calls a tool</span>
-              <SegmentedControl label="When the helper calls a tool" value={perm} onValueChange={(v) => setPerm(v as McpPermission)} options={[{ value: 'ask', label: 'Ask me first' }, { value: 'allow-reads', label: 'Allow reads, ask for writes' }]} />
+              <span className={s.permLabel} aria-hidden="true">Tool calls</span>
+              <SegmentedControl label="Tool calls" value={perm} onValueChange={(v) => setPerm(v as McpPermission)} options={[{ value: 'ask', label: 'Always ask' }, { value: 'allow-reads', label: 'Allow reads' }]} />
             </div>
           </>
         ) : (
-          <div className={s.problem}>
-            <p className={s.problemText} role={server.status === 'error' ? 'alert' : undefined}>{server.status === 'needs-auth' ? 'Sign in to load the tools this connector offers.' : server.status === 'connecting' ? 'Waiting for the connector to answer.' : server.error ?? 'The connector did not answer.'}</p>
-          </div>
+          <p className={s.problem}>{server.status === 'needs-auth' ? 'Sign in to load the tools this server offers.' : server.status === 'connecting' ? 'Waiting for the server to answer.' : server.error ?? 'The server did not answer.'}</p>
         )}
-        {server.endpoint && <p className={s.endpoint}>{server.endpoint}</p>}
-      </>
+        <div className={s.detailFoot}>
+          <span className={s.endpoint}>{server.endpoint ?? 'Runs on this computer'}</span>
+          <Button type="button" variant="ghost" size="sm" className={s.remove} onClick={() => remove(server)}><Trash2 size={iconSize.md} aria-hidden="true" />Remove</Button>
+        </div>
+      </div>
     )
   }
 
   const adding = (p: Panel) => (
-    <>
-      <div className={s.paneHead}>
+    <div className={s.panel} role="group" aria-labelledby={`${uid}-panel`}>
+      <div className={s.panelHead}>
         {p.step !== 'directory' && <Mark art={p.entry.art} />}
-        <div className={s.paneTitle}><h4 className={s.paneName} id={`${uid}-panel`}>{p.step === 'directory' ? 'Add a connector' : p.entry.name}</h4></div>
-        <div className={s.paneActions}><Button type="button" variant="ghost" size="sm" iconOnly className={s.iconButton} aria-label="Close" onClick={() => closePanel()}><X aria-hidden="true" /></Button></div>
+        <h4 className={s.panelTitle} id={`${uid}-panel`}>{p.step === 'directory' ? 'Add a server' : p.entry.name}</h4>
+        <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Close" onClick={() => closePanel()}><X size={iconSize.md} aria-hidden="true" /></Button>
       </div>
       {p.step === 'directory' && (
-        <div className={s.stepBody}>
+        <>
           <InputGroup>
             <InputGroupAddon><Search size={iconSize.md} aria-hidden="true" /></InputGroupAddon>
-            <InputGroupInput ref={search} autoFocus type="search" aria-label="Search connectors" placeholder="Search connectors" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'ArrowDown') { e.preventDefault(); root.current?.querySelector<HTMLButtonElement>('[data-entry]:not(:disabled)')?.focus() } }} />
+            <InputGroupInput ref={search} autoFocus type="search" aria-label="Search servers" placeholder="Search servers" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'ArrowDown') { e.preventDefault(); root.current?.querySelector<HTMLButtonElement>('[data-entry]:not(:disabled)')?.focus() } }} />
           </InputGroup>
           <ul className={s.entries} onKeyDown={entryKey}>
             <GlideHighlight hover="[data-glide-row]" className={s.glide} />
@@ -380,131 +370,129 @@ export function McpServers({ servers: initial = sampleServers, directory = sampl
                   {/* reuse-ok: the whole directory row (mark, name, description, tag) is one hit area */}
                   <button type="button" data-entry data-glide-row="" className={s.entry} disabled={added} onClick={() => pick(d)}>
                     <Mark art={d.art} />
-                    <span className={s.entryText}><span className={s.entryName}>{d.name}</span><span className={s.entryDesc}>{d.description}</span></span>
-                    <span className={s.entryTag}>{added ? 'Added' : d.transport === 'remote' ? 'Hosted online' : 'On this computer'}</span>
+                    <span className={s.info}><span className={s.name}>{d.name}</span><span className={s.quiet}>{d.description}</span></span>
+                    <span className={s.quiet}>{added ? 'Added' : d.transport === 'remote' ? 'Remote' : 'Local'}</span>
                   </button>
                 </li>
               )
             })}
-            {!entries.length && <li className={s.entryDesc}>No connector matches that search.</li>}
+            {!entries.length && <li className={s.quiet}>No server matches that search.</li>}
           </ul>
           <form className={s.urlForm} onSubmit={(e) => { e.preventDefault(); connectUrl() }}>
-            <div className={s.urlRow}>
-              <div className={s.urlField}>
-                <Input id={`${uid}-url`} className={s.urlInput} label="Or paste a connector address" placeholder="https://hub.example.com/mcp" value={url} onChange={(e) => setUrl(e.target.value)} aria-invalid={url.length > 0 && !validUrl} />
-              </div>
-              <Button variant="primary" type="submit" className={s.primary} disabled={!validUrl}>Connect</Button>
+            <div className={s.urlField}>
+              <Input id={`${uid}-url`} label="Or paste a server address" placeholder="https://mcp.example.com" value={url} onChange={(e) => setUrl(e.target.value)} aria-invalid={url.length > 0 && !validUrl} />
             </div>
+            <Button variant="primary" type="submit" className={s.connect} disabled={!validUrl}>Connect</Button>
           </form>
-        </div>
+        </>
       )}
       {p.step === 'authorize' && (
-        <div className={s.stepBody}>
+        <>
           <p className={s.stepTitle}>{clientName} wants to connect to {p.entry.name}</p>
-          <p className={s.entryDesc}>{account.name} ({account.email}) is signed in. The helper can use only the tools you leave switched on.</p>
-          <p className={s.simulated}>This step is simulated. No account is contacted.</p>
+          <p className={s.quiet}>Signed in as {account.name} ({account.email}). The agent can use only the tools you leave switched on. This step is simulated and no account is contacted.</p>
           <div className={s.stepActions}>
-            <Button type="button" variant="ghost" size="sm" className={s.quiet} onClick={() => closePanel()}>Cancel</Button>
-            <Button type="button" variant="primary" size="sm" className={s.primary} autoFocus onClick={() => void discover(p.entry, p.kind, p.reconnectId)}>Allow access</Button>
+            <Button type="button" variant="primary" autoFocus onClick={() => void discover(p.entry, p.kind, p.reconnectId)}>Allow access</Button>
+            <Button type="button" variant="ghost" onClick={() => closePanel()}>Cancel</Button>
           </div>
-        </div>
+        </>
       )}
       {p.step === 'discover' && (
-        <div className={s.stepBody} aria-live="polite">
-          <p className={s.stepTitle}>{p.finished ? `Found ${p.total} tools` : <Shimmer>Looking for tools</Shimmer>}</p>
+        <div aria-live="polite">
+          <p className={s.stepTitle}>{p.finished ? `Found ${p.total} tools` : <TextShimmer>Discovering tools</TextShimmer>}</p>
           <ul className={s.found}>
             {p.found.map((t) => (
-              <motion.li key={t.id} className={s.foundItem} initial={reduced ? false : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={transitions.enter}><Check aria-hidden="true" /><span className={s.mono}>{t.name}</span><span className={s.entryDesc}>{t.access === 'read' ? 'Read' : 'Write'}</span></motion.li>
+              <motion.li key={t.id} className={s.foundItem} initial={reduced ? false : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={still ?? transitions.enter}><Check size={iconSize.md} className={s.ok} aria-hidden="true" /><span className={s.toolName}>{t.name}</span><span className={s.quiet}>{t.access === 'read' ? 'Read' : 'Write'}</span></motion.li>
             ))}
           </ul>
         </div>
       )}
       {p.step === 'failed' && (
-        <div className={s.stepBody}>
-          <p className={s.stepTitle}><AlertCircle className={s.failIcon} aria-hidden="true" />Could not connect to {p.entry.name}</p>
-          <p className={s.entryDesc} role="alert">{p.message}</p>
+        <>
+          <p className={s.stepTitle}><AlertCircle size={iconSize.md} className={s.failIcon} aria-hidden="true" />Could not connect to {p.entry.name}</p>
+          <p className={s.quiet} role="alert">{p.message}</p>
           <div className={s.stepActions}>
-            <Button type="button" variant="ghost" size="sm" className={s.quiet} onClick={() => closePanel()}>Cancel</Button>
-            <Button type="button" variant="primary" size="sm" className={s.primary} autoFocus onClick={() => void discover(p.entry, p.kind, p.reconnectId)}>Try again</Button>
+            <Button type="button" variant="primary" autoFocus onClick={() => void discover(p.entry, p.kind, p.reconnectId)}>Try again</Button>
+            <Button type="button" variant="ghost" onClick={() => closePanel()}>Cancel</Button>
           </div>
-        </div>
+        </>
       )}
-    </>
+    </div>
   )
 
   return (
     <section ref={root} data-house className={cx(s.root, className)} aria-labelledby={`${uid}-title`} onKeyDown={onRootKey}>
       <header className={s.head}>
         <h3 id={`${uid}-title`} className={s.heading}>{title}</h3>
-        <span className={s.headNote}><Roll value={servers.length} /> connectors</span>
-        <span className={s.spacer} />
-        <Button variant="secondary" size="sm" ref={opener} type="button" className={s.addButton} aria-expanded={Boolean(panel)} onClick={() => (panel ? closePanel() : openPanel())}><Plus aria-hidden="true" />Add connector</Button>
+        <Button variant="secondary" ref={opener} type="button" aria-expanded={Boolean(panel)} onClick={() => (panel ? closePanel() : openPanel())}><Plus size={iconSize.md} className={s.plus} data-open={panel ? true : undefined} aria-hidden="true" />Add server</Button>
       </header>
 
-      <div className={s.body}>
-        <ul className={s.index} aria-label="Connectors">
-          <GlideHighlight hover="[data-glide-row]" className={s.glide} />
-          <AnimatePresence initial={false}>
-            {servers.map((server, i) => {
-              const picked = !panel && sel === server.id
-              const st = statusInfo[server.status]
-              const cost = costOf(server)
-              return (
-                <motion.li key={server.id} className={s.item} data-picked={picked} data-fresh={fresh === server.id} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={reduced ? transitions.instant : transitions.collapse} onPointerEnter={() => setHover(server.id)} onPointerLeave={() => setHover(null)}>
-                  {/* reuse-ok: the whole connector row (swatch, mark, name, status, cost) is one hit area */}
-                  <button type="button" data-toggle={server.id} data-glide-row="" className={s.row} aria-current={picked ? 'true' : undefined} aria-controls={`${uid}-pane`} onClick={() => choose(server.id)} onKeyDown={(e) => rowKey(e, server.id)} onFocus={() => setHover(server.id)} onBlur={() => setHover(null)}>
-                    <span className={s.swatch} style={{ '--n': i } as CSSProperties} aria-hidden="true" />
-                    <Mark art={server.art} />
-                    <span className={s.info}>
-                      <span className={s.name}>{server.name}</span>
-                      <AnimatePresence mode="popLayout" initial={false}>
-                        <motion.span key={server.status} className={s.status} data-status={server.status} initial={reduced ? false : { opacity: 0, y: 2 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={transitions.enter}>{st.icon}{server.status === 'connecting' ? <Shimmer>Connecting</Shimmer> : st.label}</motion.span>
-                      </AnimatePresence>
-                    </span>
-                    {server.status === 'connected' && <span className={s.cost}><Roll value={k(cost)} /><span className={s.srOnly}> tokens</span></span>}
-                  </button>
-                </motion.li>
-              )
-            })}
-          </AnimatePresence>
-          {!servers.length && <li className={s.emptyItem}>No connectors yet.</li>}
-        </ul>
-
-        <div className={s.pane} id={`${uid}-pane`} role="region" aria-label={panel ? 'Add a connector' : current ? `${current.name} details` : 'Connector details'}>
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div key={paneKey} className={s.paneInner} initial={reduced ? false : { opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} transition={swap}>
-              {panel ? adding(panel) : current ? detail(current) : (
-                <div className={s.empty}>
-                  <span className={s.emptyArt} aria-hidden="true" dangerouslySetInnerHTML={{ __html: skeinEmpty }} />
-                  <p className={s.emptyText}>Nothing connected. Add a connector to give the helper tools for the studio.</p>
-                </div>
-              )}
-            </motion.div>
-          </AnimatePresence>
+      <div className={s.context}>
+        <p className={s.summary}>
+          <span><strong><InlineCounter value={toolTotal} label="" /></strong> tools</span>
+          <span><strong><InlineCounter value={tokenTotal / 1000} decimals={1} suffix="k" label="" /></strong> tokens of context</span>
+          <span className={s.budget} data-over={over > 0 || undefined}>{over > 0 ? <><AlertCircle size={iconSize.sm} aria-hidden="true" />{k(over)} over the {kBudget(budget)} budget</> : `${kBudget(budget)} budget`}</span>
+        </p>
+        <div className={s.bar} role="meter" aria-label="Context taken by tool definitions" aria-valuemin={0} aria-valuemax={Math.max(budget, tokenTotal)} aria-valuenow={tokenTotal} aria-valuetext={`${tokenTotal.toLocaleString('en-US')} of ${budget.toLocaleString('en-US')} budgeted tokens${over ? `, ${over.toLocaleString('en-US')} over` : ''}`}>
+          {segments.map((seg) => <motion.span key={seg.id} className={s.segment} data-dim={(activeId !== null && activeId !== seg.id && segments.some((x) => x.id === activeId)) || undefined} data-active={activeId === seg.id || undefined} data-over={over > 0 || undefined} data-builtin={seg.id === 'builtin' || undefined} title={seg.id === 'builtin' ? 'Built-in tools' : servers.find((x) => x.id === seg.id)?.name} initial={false} animate={{ flexGrow: seg.tokens }} transition={still ?? transitions.collapse} />)}
+          <motion.span className={s.rest} initial={false} animate={{ flexGrow: Math.max(0, budget - tokenTotal) }} transition={still ?? transitions.collapse} />
         </div>
       </div>
 
-      <footer className={s.foot}>
-        <p className={s.summaryLine}>
-          <strong><Roll value={toolTotal} /></strong> tools, <strong><Roll value={k(tokenTotal)} /></strong> of {kBudget(budget)} token allowance for tool definitions
-          {over > 0 && <span className={s.over}><AlertCircle aria-hidden="true" />{k(over)} over the allowance</span>}
-        </p>
-        <div className={s.bar} role="meter" aria-label="Allowance taken by tool definitions" aria-valuemin={0} aria-valuemax={Math.max(budget, tokenTotal)} aria-valuenow={tokenTotal} aria-valuetext={`${tokenTotal.toLocaleString('en-US')} of ${budget.toLocaleString('en-US')} allowed tokens${over ? `, ${over.toLocaleString('en-US')} over` : ''}`}>
-          {segments.map((seg) => {
-            const at = servers.findIndex((x) => x.id === seg.id)
-            return <motion.span key={seg.id} className={s.segment} style={{ '--n': at < 0 ? servers.length : at } as CSSProperties} data-dim={activeId !== null && activeId !== seg.id} data-over={over > 0} data-builtin={seg.id === 'builtin' || undefined} initial={false} animate={{ flexGrow: seg.tokens }} transition={reduced ? transitions.instant : transitions.collapse} />
-          })}
-          <motion.span className={s.rest} initial={false} animate={{ flexGrow: Math.max(0, budget - tokenTotal) }} transition={reduced ? transitions.instant : transitions.collapse} />
+      <AnimatePresence initial={false} mode="popLayout">
+        {panel ? (
+          <motion.div key={`add-${panel.step}`} initial={reduced ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: still ?? transitions.exit }} transition={still ?? transitions.enter}>
+            {adding(panel)}
+          </motion.div>
+        ) : (
+          <motion.ul key="list" className={s.list} aria-label="Servers" initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={still ?? transitions.enter}>
+            <AnimatePresence initial={false}>
+              {servers.map((server) => {
+                const isOpen = sel === server.id
+                const on = enabledOf(server).length
+                return (
+                  <motion.li key={server.id} className={s.item} data-fresh={fresh === server.id || undefined} {...grow} onPointerEnter={() => setHover(server.id)} onPointerLeave={() => setHover(null)}>
+                    <div className={s.row}>
+                      <Mark art={server.art} />
+                      <span className={s.info}>
+                        {/* reuse-ok: the server name stretches over its row and opens the tools */}
+                        <button type="button" data-toggle={server.id} className={s.open} aria-expanded={isOpen} aria-controls={`${uid}-${server.id}`} onClick={() => choose(server.id)} onKeyDown={(e) => rowKey(e, server.id)} onFocus={() => setHover(server.id)} onBlur={() => setHover(null)}>{server.name}</button>
+                        <span className={s.sub}><Status status={server.status} /><span className={s.quiet}>{server.transport === 'remote' ? 'Remote' : 'Local'}</span></span>
+                      </span>
+                      {server.status === 'connected' && (
+                        <span className={s.cost}>
+                          <span className={s.count}><InlineCounter value={on} label="" /> of {server.tools.length}<span className={s.sr}> tools on</span></span>
+                          <strong><InlineCounter value={costOf(server) / 1000} decimals={1} suffix="k" label="" /><span className={s.sr}> tokens</span></strong>
+                        </span>
+                      )}
+                      {server.status === 'needs-auth' && <Button type="button" variant="secondary" size="sm" className={s.fix} onClick={() => signIn(server)}><KeyRound size={iconSize.md} aria-hidden="true" />Sign in</Button>}
+                      {(server.status === 'error' || server.status === 'connecting') && <Button type="button" variant="secondary" size="sm" className={s.fix} loading={server.status === 'connecting'} onClick={() => void retry(server)}>Retry</Button>}
+                      <ChevronDown size={iconSize.md} className={s.chevron} data-open={isOpen || undefined} aria-hidden="true" />
+                    </div>
+                    <AnimatePresence initial={false}>
+                      {isOpen && <motion.div key="detail" id={`${uid}-${server.id}`} className={s.reveal} {...grow}>{detail(server)}</motion.div>}
+                    </AnimatePresence>
+                  </motion.li>
+                )
+              })}
+            </AnimatePresence>
+          </motion.ul>
+        )}
+      </AnimatePresence>
+
+      {!servers.length && !panel && (
+        <div className={s.empty}>
+          <span className={s.emptyArt} aria-hidden="true" dangerouslySetInnerHTML={{ __html: skeinEmpty }} />
+          <p>No servers yet. Add one to give the agent tools.</p>
         </div>
-        <AnimatePresence initial={false}>
-          {undo && (
-            <motion.p key="undo" className={s.undo} initial={reduced ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={transitions.enter}>
-              Removed {undo.server.name}. <Button type="button" variant="ghost" size="xs" className={s.link} onClick={restore}><Undo2 aria-hidden="true" />Undo</Button>
-            </motion.p>
-          )}
-        </AnimatePresence>
-      </footer>
-      <span className={s.srOnly} role="status" aria-live="polite">{note}</span>
+      )}
+      <AnimatePresence initial={false}>
+        {undo && (
+          <motion.p key="undo" className={s.undo} initial={reduced ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={still ?? transitions.enter}>
+            Removed {undo.server.name}. <Button type="button" variant="ghost" size="sm" onClick={restore}><Undo2 size={iconSize.md} aria-hidden="true" />Undo</Button>
+          </motion.p>
+        )}
+      </AnimatePresence>
+      <span className={s.sr} role="status" aria-live="polite">{note}</span>
     </section>
   )
 }

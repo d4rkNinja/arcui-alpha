@@ -16,6 +16,8 @@
 .switch { display: inline-flex; min-width: 0; align-items: center; gap: var(--space-1); margin: 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-body); white-space: nowrap; }
 .switchPrompt { position: relative; display: inline-grid; justify-items: end; }
 .switchPrompt > span, .switchButton > span { grid-area: 1 / 1; }
+/* A long product name leaves no room for the question on the narrowest cards; the link says enough. */
+@container login-centered (max-width: 320px) { .switchPrompt { display: none; } }
 
 .stage { display: grid; min-width: 0; place-items: center; padding: var(--space-8) var(--space-4); }
 .card { width: min(100%, calc(var(--unit) * 105)); min-width: 0; overflow: hidden; border: var(--border-width) solid var(--border); border-radius: var(--radius-surface); background: var(--surface); box-shadow: var(--shadow-resting); }
@@ -40,6 +42,8 @@
 .divider::before, .divider::after { flex: 1; height: 1px; background: var(--border); content: ""; }
 .sso { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
 .sso .ssoButton { min-width: 0; padding-inline: var(--space-2); }
+/* Three names do not fit a very narrow card: the marks stay, the buttons keep their accessible names. */
+@container login-centered (max-width: 320px) { .providerLabel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
 
 .resendLabel { display: inline-flex; align-items: baseline; gap: .3em; white-space: nowrap; }
 .time { display: inline-flex; font-variant-numeric: tabular-nums; }

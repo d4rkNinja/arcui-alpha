@@ -1,10 +1,11 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
-import { useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { animate, motion, useMotionValue, useTransform, type MotionValue } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
+import { AnimatedCounter } from "../../data-display/animated-counter/animated-counter";
 import styles from "./range-histogram-slider.module.css";
 
 export interface RangeHistogramSliderProps {
@@ -29,6 +30,8 @@ export interface RangeHistogramSliderProps {
   minStepsBetweenThumbs?: number;
   /** Formats the readout and the spoken values. */
   format?: (value: number) => string;
+  /** What the data counts, such as "stays". Shows a rolling "348 of 480 stays" under the track and announces it. */
+  countLabel?: string;
   thumbLabels?: [string, string];
   /** Submits the range with a form, one hidden input per thumb. */
   name?: string;
@@ -64,7 +67,7 @@ export function histogram(data: number[], min: number, max: number, bins: number
  * press anywhere on the histogram or track springs the nearest thumb there. Arrows step, Shift+arrows and PageUp or PageDown move one
  * bar, and Home or End go to a thumb's limit.
  */
-export function RangeHistogramSlider({ label, data, value, defaultValue, onValueChange, onValueCommit, min: minProp, max: maxProp, step: stepProp = 1, bins = 32, snapToBins = true, minStepsBetweenThumbs = 1, format, thumbLabels, name, disabled, className }: RangeHistogramSliderProps) {
+export function RangeHistogramSlider({ label, data, value, defaultValue, onValueChange, onValueCommit, min: minProp, max: maxProp, step: stepProp = 1, bins = 32, snapToBins = true, minStepsBetweenThumbs = 1, format, countLabel, thumbLabels, name, disabled, className }: RangeHistogramSliderProps) {
   const reduced = useReducedMotion() ?? false;
   const labelId = useId();
   const step = stepProp > 0 ? stepProp : 1;
@@ -130,7 +133,12 @@ export function RangeHistogramSlider({ label, data, value, defaultValue, onValue
     const low = Math.abs(at - pct(current[0])), high = Math.abs(at - pct(current[1]));
     return low === high ? (at < pct(current[0]) ? 0 : 1) : low < high ? 0 : 1;
   };
-  const focusThumb = (index: number) => thumbsRef.current?.querySelector<HTMLElement>(`[data-index="${index}"]`)?.focus({ preventScroll: true });
+  const focusThumb = (index: number) => {
+    const node = thumbsRef.current?.querySelector<HTMLElement>(`[data-index="${index}"]`);
+    if (!node) return;
+    node.dataset.quiet = "";
+    node.focus({ preventScroll: true });
+  };
 
   function begin(state: Drag, index: number, at: number, press: boolean) {
     const thumb = thumbs[index]!;
@@ -223,6 +231,7 @@ export function RangeHistogramSlider({ label, data, value, defaultValue, onValue
   }
 
   function onKeyDown(index: number, event: KeyboardEvent<HTMLDivElement>) {
+    delete event.currentTarget.dataset.quiet;
     if (disabled) return;
     const current = latest.current, now = current[index]!;
     // A large move goes to the next bar edge in that direction, so keys walk the histogram bar by bar.
@@ -241,8 +250,17 @@ export function RangeHistogramSlider({ label, data, value, defaultValue, onValue
     onValueCommit?.(latest.current);
   }
 
+  const [peek, setPeek] = useState<number | null>(null);
+  const matching = countLabel ? data.reduce((sum, item) => sum + (item >= values[0] && item <= values[1] ? 1 : 0), 0) : 0;
+  /** A mouse resting on a bar names its slice of the data. */
+  function peekAt(event: PointerEvent<HTMLDivElement>) {
+    if (event.pointerType !== "mouse" || drag.current) return setPeek(null);
+    const rect = event.currentTarget.getBoundingClientRect();
+    setPeek(clamp(Math.floor(((event.clientX - rect.left) / (rect.width || 1)) * bins), 0, bins - 1));
+  }
+
   const names = thumbLabels ?? [`${label}, minimum`, `${label}, maximum`];
-  const bars = counts.map((count, index) => <span key={index} className={styles.bar} style={{ height: `${count ? Math.max(4, (count / tallest) * 100) : 0}%` }} />);
+  const bars = counts.map((count, index) => <span key={index} className={styles.bar} data-peek={peek === index || undefined} style={{ height: `${count ? Math.max(4, (count / tallest) * 100) : 0}%`, "--i": index } as CSSProperties} />);
 
   return <div className={[styles.root, className].filter(Boolean).join(" ")} data-disabled={disabled || undefined} data-dragging={dragging !== null || undefined}>
     <div className={styles.header}>
@@ -250,18 +268,26 @@ export function RangeHistogramSlider({ label, data, value, defaultValue, onValue
       <span className={styles.readout} aria-hidden="true">{formatValue(values[0])}<span className={styles.dash}>–</span>{formatValue(values[1])}</span>
     </div>
     <div className={styles.control} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd} onLostPointerCapture={onPointerEnd} onMouseDown={event => event.preventDefault()}>
-      <div className={styles.chart} aria-hidden="true">
+      <div className={styles.chart} aria-hidden="true" onPointerMove={peekAt} onPointerLeave={() => setPeek(null)}>
         <div className={styles.bars}>{bars}</div>
         <motion.div className={`${styles.bars} ${styles.lit}`} style={{ clipPath }}>{bars}</motion.div>
+        {peek !== null && dragging === null && <span className={styles.tip} style={{ "--at": `${((peek + .5) / bins) * 100}%`, "--top": `${(counts[peek]! / tallest) * 100}%` } as CSSProperties}>
+          <span className={styles.tipRange}>{formatValue(Number((min + peek * binSpan).toFixed(decimals)))} to {formatValue(Number((min + (peek + 1) * binSpan).toFixed(decimals)))}</span>{counts[peek]}
+        </span>}
       </div>
       <div className={styles.row}>
         <div ref={trackRef} className={styles.track}><motion.div className={styles.fill} style={{ clipPath }} /></div>
-        <div ref={thumbsRef} className={styles.thumbs}>
+        <div ref={thumbsRef} className={styles.thumbs}><div className={styles.lane}>
           {values.map((item, index) => <Thumb key={index} index={index} shown={thumbs[index]!.shown} value={item} text={formatValue(item)} low={lowOf(index, values)} high={highOf(index, values)} label={names[index]!}
             active={lastActive === index} lifted={dragging === index} disabled={disabled} reduced={reduced} onKeyDown={event => onKeyDown(index, event)} />)}
-        </div>
+        </div></div>
       </div>
     </div>
+    {countLabel && <div className={styles.summary} aria-hidden="true">
+      <span className={styles.matching}><AnimatedCounter value={matching} /></span>
+      <span>of {data.length.toLocaleString("en-US")} {countLabel}</span>
+    </div>}
+    {countLabel && <span className={styles.srOnly} role="status">{dragging === null ? `${matching} of ${data.length} ${countLabel}` : ""}</span>}
     {name && values.map((item, index) => <input key={index} type="hidden" name={name} value={item} disabled={disabled} />)}
   </div>;
 }
@@ -274,7 +300,7 @@ function Thumb({ index, shown, value, text, low, high, label, active, lifted, di
   return <motion.div className={styles.layer} style={{ x, zIndex: active ? 2 : 1 }}>
     <span className={styles.guide} data-on={lifted || undefined} aria-hidden="true" />
     <motion.div role="slider" data-thumb="" data-index={index} className={styles.thumb} tabIndex={disabled ? -1 : 0} aria-label={label} aria-valuemin={low} aria-valuemax={high} aria-valuenow={value} aria-valuetext={text} aria-orientation="horizontal" aria-disabled={disabled || undefined}
-      initial={false} animate={{ scale: lifted && !reduced ? .97 : 1 }} transition={reduced ? { duration: 0 } : spring.snappy} onKeyDown={onKeyDown} />
+      initial={false} animate={{ scale: lifted && !reduced ? .97 : 1 }} transition={reduced ? { duration: 0 } : spring.snappy} onKeyDown={onKeyDown} onBlur={event => { delete event.currentTarget.dataset.quiet; }} />
   </motion.div>;
 }
 

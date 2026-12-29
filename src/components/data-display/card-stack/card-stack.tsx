@@ -4,7 +4,7 @@
 import { iconSize } from "../../../design-system/tokens/tokens";
 import { Button } from "../../actions/button/button";
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { KeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode } from "react";
+import type { CSSProperties, KeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import type { MotionValue } from "motion/react";
@@ -37,6 +37,10 @@ export interface CardStackProps<T> {
   label?: string;
   /** Shown once every card has been decided. Receives a function that brings all cards back. */
   renderEmpty?: (reset: () => void) => ReactNode;
+  /** Shows "2 of 6" above the deck with one segment per card, filled by the decision it got. */
+  showProgress?: boolean;
+  /** Height of one card as a CSS length, for cards with more or less content than the default. */
+  cardHeight?: string;
   className?: string;
 }
 
@@ -250,7 +254,7 @@ function Control({ children, onClick, disabled, tone }: { children: ReactNode; o
 /** Renders a custom empty state; the reset handler travels as a prop so render never touches the stack's refs. */
 function EmptySlot({ render, onReset }: { render: (reset: () => void) => ReactNode; onReset: () => void }) { return <>{render(onReset)}</>; }
 
-export function CardStack<T>({ items, getKey, getLabel, renderCard, onDecide, onUndo, onReset, labels = { left: "Pass", right: "Keep" }, outcomes, label = "Cards", renderEmpty, className }: CardStackProps<T>) {
+export function CardStack<T>({ items, getKey, getLabel, renderCard, onDecide, onUndo, onReset, labels = { left: "Pass", right: "Keep" }, outcomes, label = "Cards", renderEmpty, showProgress = false, cardHeight, className }: CardStackProps<T>) {
   const hydrated = useSyncExternalStore(noop, () => true, () => false);
   const reduced = !!useReducedMotion() && hydrated;
   const hintId = useId();
@@ -331,7 +335,13 @@ export function CardStack<T>({ items, getKey, getLabel, renderCard, onDecide, on
   const rendered = items.filter(item => windowKeys.has(getKey(item)) || flying.includes(getKey(item)));
   const empty = position >= items.length && flying.length === 0;
 
-  return <div className={[styles.root, className].filter(Boolean).join(" ")}>
+  const kept = history.filter(entry => entry.decision === "right").length;
+
+  return <div className={[styles.root, className].filter(Boolean).join(" ")} style={cardHeight ? { "--card-height-prop": cardHeight } as CSSProperties : undefined}>
+    {showProgress && items.length > 0 && <div className={styles.progress} aria-hidden="true">
+      <span className={styles.count}>{remaining ? `${position + 1} of ${items.length}` : `${items.length} of ${items.length}`}</span>
+      <span className={styles.segments}>{items.map((item, index) => <span key={getKey(item)} className={styles.segment} data-state={history[index]?.decision ?? (index === position ? "current" : undefined)}><i /></span>)}</span>
+    </div>}
     <div className={styles.stage} role="group" aria-roledescription="card stack" aria-label={label} aria-describedby={hintId} tabIndex={0} onKeyDown={key}>
       {rendered.map(item => {
         const id = getKey(item), index = items.indexOf(item), decision = decided.get(id) ?? null;
@@ -358,6 +368,7 @@ export function CardStack<T>({ items, getKey, getLabel, renderCard, onDecide, on
         {empty && <motion.div key="empty" className={styles.empty} initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8, filter: `blur(${motionTokens.blur.subtle}px)` }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, transition: { duration: motionTokens.duration.instant } }} transition={reduced ? reducedFade : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }}>
           {renderEmpty ? <EmptySlot render={renderEmpty} onReset={reset} /> : <>
             <p className={styles.emptyTitle}>All cards reviewed</p>
+            <p className={styles.emptyDetail}>{kept} {outcomes?.right ?? labels.right.toLowerCase()}, {history.length - kept} {outcomes?.left ?? labels.left.toLowerCase()}</p>
             <Button variant="secondary" size="sm" type="button" className={styles.control} onClick={reset}><Icon icon={RotateCcwIcon} size={iconSize.md} />Start over</Button>
           </>}
         </motion.div>}

@@ -21,8 +21,8 @@ export interface ReplayMoment {
   effect?: string
 }
 
-/** The sample replay clock starts at noon. Minute 0 is 12:00 pm. */
-const CLOCK_START = 720
+/** The sample replay clock starts at midnight. */
+const CLOCK_START = 0
 
 export const formatClock = (minutes: number) => {
   const total = Math.floor(minutes + CLOCK_START)
@@ -34,41 +34,47 @@ export const formatHour = (minutes: number) => {
   const h = Math.floor((minutes + CLOCK_START) / 60) % 24
   return `${h % 12 || 12} ${h < 12 ? 'am' : 'pm'}`
 }
-export const formatCount = (value: number) => Math.round(value).toLocaleString('en-GB')
-/** A rate of visitors, such as "1,750/h". */
+export const formatCount = (value: number) => Math.round(value).toLocaleString('en-US')
+/** An hourly rate, such as "1,750/h". */
 export const formatRate = (value: number) => `${formatCount(value)}/h`
 /** Kept for older imports. It formats a rate the same way as formatRate. */
 export const formatKilos = formatRate
 
-/** Key points (minutes after noon, visitors per hour through the quay gate) the sample evening passes through. */
+/** Key points (minutes after midnight, people on the site) the sample launch day passes through. */
 const key: [number, number][] = [
-  [0, 10], [60, 30], [115, 40], [120, 160], [180, 330], [240, 380], [265, 470], [270, 820], [300, 900], [330, 760], [370, 830],
-  [390, 1300], [420, 1750], [450, 1650], [465, 1500], [480, 820], [495, 640], [515, 1100], [550, 1850], [570, 2250], [600, 1700],
-  [640, 900], [680, 300], [705, 90], [720, 40],
+  [0, 190], [180, 160], [300, 210], [360, 260], [375, 920], [405, 1090], [450, 1130], [465, 1700], [500, 2250], [580, 2370],
+  [595, 5100], [625, 6040], [650, 5550], [680, 5100], [690, 4050], [720, 4000], [750, 3600], [780, 3480], [800, 4950], [830, 4150],
+  [900, 2900], [990, 2050], [1080, 1450], [1140, 1100], [1195, 990], [1215, 1480], [1260, 1330], [1350, 950], [1435, 750],
 ]
 
-const usual = (minutes: number) => 18 + 1250 * Math.exp(-(((minutes - 400) / 150) ** 2))
+const usual = (minutes: number) => 150 + 800 * Math.exp(-(((minutes - 780) / 250) ** 2))
 
 const build = (): ReplayPoint[] => {
   const r = seeded(58)
-  return Array.from({ length: 145 }, (_, i) => {
+  return Array.from({ length: 288 }, (_, i) => {
     const time = i * 5
     const at = key.findIndex(([t]) => t >= time)
     const [t1, v1] = key[at === -1 ? key.length - 1 : at]
     const [t0, v0] = key[Math.max(0, at - 1)]
     const base = t1 === t0 ? v1 : v0 + ((v1 - v0) * (time - t0)) / (t1 - t0)
     const keep = key.some(([t]) => t === time)
-    const value = keep ? base : base * (1 + (r() - 0.5) * 0.08)
+    const value = keep ? base : base * (1 + (r() - 0.5) * 0.07)
     return { time, value: Math.round(value), baseline: Math.round(usual(time)) }
   })
 }
 
 export const replayPoints: ReplayPoint[] = build()
 
+const change = (from: number, minutes: number) => {
+  const delta = replayPoints[(from + minutes) / 5].value - replayPoints[from / 5].value
+  return `${delta < 0 ? '\u2212' : '+'}${formatCount(Math.abs(delta))} in ${minutes === 60 ? 'the next hour' : `${minutes} minutes`}`
+}
+
 export const replayMoments: ReplayMoment[] = [
-  { id: 'stalls', time: 120, title: 'Quay stalls open', detail: 'Mulled cider and chestnut stands light up at 2:00 pm', kind: 'launch', effect: 'Up 120 an hour in 5 minutes' },
-  { id: 'choir', time: 270, title: 'Harbour school choir sings', detail: 'Parents and grandparents fill the steps by the clock tower', kind: 'press', effect: 'Up 350 an hour in 5 minutes' },
-  { id: 'boats', time: 390, title: 'Paper lantern boats lowered', detail: 'Sixty hand made boats set afloat from the slipway at 6:30 pm', kind: 'email', effect: 'Up 450 an hour in 30 minutes' },
-  { id: 'fog', time: 465, title: 'Sea fog rolls in', detail: 'The gate team paused entry until the lamps were lit along the wall', kind: 'incident', effect: 'Down 45% in 15 minutes' },
-  { id: 'eight', time: 570, title: 'Eight thousandth visitor', detail: 'Greeted by the harbour master during the weir fireworks', kind: 'milestone', effect: 'Down 24% in 30 minutes' },
+  { id: 'post', time: 360, title: 'Launch post published', detail: 'Blog and social accounts, same minute', kind: 'launch', effect: change(360, 60) },
+  { id: 'community', time: 450, title: 'Featured in a developer community', detail: 'Maintainer comment pinned at 7:34 am', kind: 'press', effect: change(450, 60) },
+  { id: 'news', time: 580, title: 'Front page of a news site', detail: 'Reached third place within 40 minutes', kind: 'press', effect: change(580, 60) },
+  { id: 'slow', time: 680, title: 'Pages slowed under load', detail: 'Load time hit 3.8 s until the cache scaled out', kind: 'incident', effect: change(680, 20) },
+  { id: 'letter', time: 780, title: 'Newsletter sent', detail: '32,400 subscribers', kind: 'email', effect: change(780, 60) },
+  { id: 'record', time: 1200, title: 'Daily signup record passed', detail: 'Previous best was set in June', kind: 'milestone', effect: change(1200, 60) },
 ]

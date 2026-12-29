@@ -1,17 +1,15 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
-import { AlertTriangle, ArrowRight, Check, Crosshair, FileText, Maximize2, Pencil, ScanLine, Square, ZoomIn, ZoomOut } from 'lucide-react'
-import { useCallback, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { AlertTriangle, Check, FileText, Pencil, ScanLine, Square } from 'lucide-react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { iconSize, duration, easing } from '../../design-system/tokens/tokens'
 import { transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval } from '../../hooks/use-timers'
-import { InlineCounter } from '../../components/kit/kit'
-import { ModelMark } from './model-picker'
-import { crestPaths } from './document-extract-art'
+import { AnimatedCounter } from '../../components/data-display/animated-counter/animated-counter'
 import { Button } from '../../components/actions/button/button'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/disclosure/tabs/tabs'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
+import { ProviderMark } from './agent-approvals-marks'
 import s from './document-extract.module.css'
 
 export type FieldType = 'string' | 'date' | 'money' | 'currency' | 'iban'
@@ -31,24 +29,23 @@ export interface ExtractSchema {
 export type ExtractOutput = Record<string, string | number | null | Array<Record<string, string | number | null>>>
 
 export const invoiceSchema: ExtractSchema = {
-  name: 'fruit-intake-slip',
-  title: 'Fruit intake slip',
-  groups: ['Arrival', 'Fruit lots', 'Payout'],
+  name: 'invoice',
+  title: 'Invoice',
+  groups: ['Details', 'Line items', 'Totals'],
   fields: [
-    { key: 'grower', label: 'Orchard', type: 'string', group: 0 },
-    { key: 'slipNumber', label: 'Slip no.', type: 'string', group: 0 },
-    { key: 'deliveredOn', label: 'Arrived on', type: 'date', group: 0 },
-    { key: 'payBy', label: 'Pay run date', type: 'date', group: 0 },
+    { key: 'vendor', label: 'Vendor', type: 'string', group: 0 },
+    { key: 'invoiceNumber', label: 'Invoice no.', type: 'string', group: 0 },
+    { key: 'issuedOn', label: 'Issue date', type: 'date', group: 0 },
+    { key: 'dueOn', label: 'Due date', type: 'date', group: 0 },
     { key: 'currency', label: 'Currency', type: 'currency', group: 2 },
-    { key: 'gross', label: 'Fruit value', type: 'money', group: 2 },
-    { key: 'haulage', label: 'Haulage deducted', type: 'money', group: 2 },
-    { key: 'netPayable', label: 'To be paid', type: 'money', group: 2 },
-    { key: 'bankRef', label: 'Payee account', type: 'iban', group: 2 },
+    { key: 'subtotal', label: 'Subtotal', type: 'money', group: 2 },
+    { key: 'tax', label: 'Tax', type: 'money', group: 2 },
+    { key: 'total', label: 'Total due', type: 'money', group: 2 },
+    { key: 'bankRef', label: 'Account', type: 'iban', group: 2 },
   ],
-  table: { key: 'loads', label: 'Fruit lots', group: 1, columns: ['Lot', 'Crates', 'Rate', 'Amount'] },
+  table: { key: 'lines', label: 'Line items', group: 1, columns: ['Item', 'Qty', 'Price', 'Amount'] },
 }
 
-const outName = { json: 'Typed data', schema: 'Schema' } as const
 const jsonType: Record<FieldType, string> = { string: 'string', date: 'string', money: 'number', currency: 'string', iban: 'string' }
 
 /** The JSON Schema sent to the engine as its structured output format. */
@@ -84,22 +81,19 @@ interface ScriptEvent {
   note?: string
 }
 const script: ScriptEvent[] = [
-  { path: 'grower', value: 'Quillon Fold Orchard', source: 'grower', confidence: 0.99 },
-  { path: 'slipNumber', value: 'BH-4072', source: 'slip', confidence: 0.99 },
-  { path: 'deliveredOn', value: 'November 3, 2027', source: 'delivered', confidence: 0.98 },
-  { path: 'payBy', value: 'November 24, 2027', source: 'terms', confidence: 0.7, note: 'Counted forward from the 21 day terms. The slip prints no pay run date.' },
-  { path: 'loads', row: ['Dabinett, crate', '32', '16.20', '518.40'], source: 'lines', confidence: 0.97 },
-  { path: 'loads', row: ['Kingston Black, crate', '12', '24.50', '294.00'], source: 'lines', confidence: 0.96 },
-  { path: 'loads', row: ['Cull fruit, bulk bin', '2', '48.00', '96.00'], source: 'lines', confidence: 0.94 },
-  { path: 'currency', value: 'HLM', source: 'totals', confidence: 0.99 },
-  { path: 'gross', value: '908.40', source: 'totals', confidence: 0.99 },
-  { path: 'haulage', value: '54.50', source: 'totals', confidence: 0.92 },
-  { path: 'netPayable', value: '853.90', source: 'totals', confidence: 0.99 },
-  { path: 'bankRef', value: 'GB29 BHCO 3920 4418 7260 51', source: 'bank', confidence: 0.61, note: 'The last two digits are smudged and may be misread.' },
+  { path: 'vendor', value: 'Fernwood Studio', source: 'vendor', confidence: 0.99 },
+  { path: 'invoiceNumber', value: 'INV-2041', source: 'number', confidence: 0.99 },
+  { path: 'issuedOn', value: 'March 3, 2026', source: 'issued', confidence: 0.98 },
+  { path: 'dueOn', value: 'April 2, 2026', source: 'terms', confidence: 0.7, note: 'Counted 30 days from the issue date. The invoice prints no due date.' },
+  { path: 'lines', row: ['Design sprint', '2', '4,800.00', '9,600.00'], source: 'lines', confidence: 0.97 },
+  { path: 'lines', row: ['Prototype build', '1', '3,200.00', '3,200.00'], source: 'lines', confidence: 0.96 },
+  { path: 'lines', row: ['Usability testing', '6', '250.00', '1,500.00'], source: 'lines', confidence: 0.94 },
+  { path: 'currency', value: 'USD', source: 'totals', confidence: 0.99 },
+  { path: 'subtotal', value: '14,300.00', source: 'totals', confidence: 0.99 },
+  { path: 'tax', value: '1,144.00', source: 'totals', confidence: 0.92 },
+  { path: 'total', value: '15,444.00', source: 'totals', confidence: 0.99 },
+  { path: 'bankRef', value: 'GB29 NWBK 6016 1331 9268 19', source: 'bank', confidence: 0.61, note: 'The last two digits are smudged and may be misread.' },
 ]
-
-/** Where each source sits on the slip, in words. */
-const sourceName: Record<string, string> = { grower: 'Orchard line', slip: 'Slip number', delivered: 'Arrival line', terms: 'Payout terms', lines: 'Lot table', totals: 'Settlement box', bank: 'Payment line' }
 
 const months = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december']
 /** Parses a display value into its typed form, or null (with a message) when it does not fit. */
@@ -111,11 +105,11 @@ export function parseValue(type: FieldType, text: string): { value: string | num
     const m = /^([A-Za-z]+)\s+(\d{1,2}),\s*(\d{4})$/.exec(t)
     const mi = m ? months.indexOf(m[1].toLowerCase()) : -1
     if (m && mi >= 0) return { value: `${m[3]}-${String(mi + 1).padStart(2, '0')}-${m[2].padStart(2, '0')}` }
-    return { value: null, error: 'Write the date as November 3, 2027 or 2027-11-03.' }
+    return { value: null, error: 'Write the date as March 3, 2026 or 2026-03-03.' }
   }
   if (type === 'money') {
     const n = Number(t.replace(/[$,\s]/g, ''))
-    return Number.isFinite(n) ? { value: n } : { value: null, error: 'Type an amount such as 853.90.' }
+    return Number.isFinite(n) ? { value: n } : { value: null, error: 'Type an amount such as 1,250.00.' }
   }
   if (type === 'iban') {
     const c = t.replace(/\s+/g, '').toUpperCase()
@@ -125,60 +119,37 @@ export function parseValue(type: FieldType, text: string): { value: string | num
 }
 
 const num = (t: string) => Number(t.replace(/[,$\s]/g, '')) || 0
-const MODEL_NAME = 'Crate Reader 3'
-const TOKENS_IN = 1660
-const TICK_MS = 420
+const MODEL_NAME = 'Atlas Mini'
+const TICK_MS = 340
 
-/** Cross fades a status label. Instant when motion is reduced. */
-function Swap({ id, children }: { id: string; children: ReactNode }) {
-  const reduce = useReducedMotion()
-  return (
-    <AnimatePresence mode="popLayout" initial={false}>
-      <motion.span
-        key={id}
-        className={s.swap}
-        initial={reduce ? false : { opacity: 0, y: 2 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={reduce ? { opacity: 0, transition: transitions.instant } : { opacity: 0, transition: { duration: duration.instant, ease: easing.exit } }}
-        transition={reduce ? transitions.instant : { duration: duration.fast, ease: easing.enter }}
-      >
-        {children}
-      </motion.span>
-    </AnimatePresence>
-  )
-}
-
-type Tab = 'values' | 'slip' | 'output'
-const tabs: { id: Tab; label: string }[] = [{ id: 'values', label: 'Values' }, { id: 'slip', label: 'Source slip' }, { id: 'output', label: 'Output' }]
+type View = 'fields' | 'json' | 'schema'
+const views: { value: View; label: string }[] = [{ value: 'fields', label: 'Fields' }, { value: 'json', label: 'JSON' }, { value: 'schema', label: 'Schema' }]
 
 export interface DocumentExtractProps {
   /** The fields to fill. */
   schema?: ExtractSchema
   /** Values with a confidence below this are flagged for a check. */
   reviewThreshold?: number
-  /** Called by the hand over step with the typed data. */
+  /** Called by the accept step with the typed data. */
   onAccept?: (data: ExtractOutput) => void
   /** Class on the root element. */
   className?: string
 }
 
-/** A co-op intake desk run as three steps: read the delivery slip, check the doubtful values, hand over typed data. Values, the source slip and the output sit on their own tabs, and any value can be found on the slip. Simulated extraction. */
+/** A document beside the typed fields it fills. Values appear as the page is read, hovering or focusing one lights its source, and doubtful ones ask for a check before you accept. Simulated extraction. */
 export function DocumentExtract({ schema = invoiceSchema, reviewThreshold = 0.8, onAccept, className }: DocumentExtractProps) {
   const reduce = useReducedMotion()
   const uid = useId()
   const root = useRef<HTMLDivElement>(null)
-  const canvas = useRef<HTMLDivElement>(null)
+  const page = useRef<HTMLDivElement>(null)
   const [phase, setPhase] = useState<'idle' | 'running' | 'done' | 'stopped'>('idle')
   const [step, setStep] = useState(0)
   const [ticks, setTicks] = useState(0)
   const [values, setValues] = useState<Record<string, Value>>({})
   const [rows, setRows] = useState<Row[]>([])
-  const [tab, setTab] = useState<Tab>('values')
-  const [outTab, setOutTab] = useState<'json' | 'schema'>('json')
-  const [active, setActive] = useState<string | null>(null)
-  const [lit, setLit] = useState<string | null>(null)
-  const [zoom, setZoom] = useState(1)
-  const [fit, setFit] = useState(0.5)
+  const [view, setView] = useState<View>('fields')
+  const [focused, setFocused] = useState<string | null>(null)
+  const [hovered, setHovered] = useState<string | null>(null)
   const [accepted, setAccepted] = useState(false)
   const [live, setLive] = useState('')
 
@@ -189,19 +160,31 @@ export function DocumentExtract({ schema = invoiceSchema, reviewThreshold = 0.8,
     return !!v && v.confidence < reviewThreshold && v.status === 'read'
   })
   const flagged = needs.length
-  const tokensOut = filled * 24
   const running = phase === 'running'
+  const lit = hovered ?? focused
 
   const sourceOf = useCallback((key: string) => (key === schema.table.key ? 'lines' : script.find((e) => e.path === key)?.source), [schema.table.key])
+  const litSource = running ? script[Math.max(0, step - 1)]?.source : lit ? sourceOf(lit) : undefined
 
   useInterval(() => {
     setTicks((t) => t + 1)
     const ev = script[step]
-    if (!ev) { setPhase('done'); setLive(`Finished. ${flagged} values need a look.`); return }
+    if (!ev) { setPhase('done'); setLive(`Finished. ${flagged} values need a check.`); return }
     if (ev.row) setRows((r) => [...r, { cells: ev.row ?? [], confidence: ev.confidence }])
     else setValues((v) => ({ ...v, [ev.path]: { text: ev.value ?? '', source: ev.source, confidence: ev.confidence, note: ev.note, status: 'read' } }))
     setStep(step + 1)
   }, running ? TICK_MS : null)
+
+  // Keep the lit source in view inside the document, without moving the page around it.
+  useEffect(() => {
+    const el = page.current
+    const target = el && litSource ? el.querySelector<HTMLElement>(`[data-span="${litSource}"]`) : null
+    if (!el || !target) return
+    const box = el.getBoundingClientRect()
+    const at = target.getBoundingClientRect()
+    if (at.top >= box.top && at.bottom <= box.bottom) return
+    el.scrollTo({ top: el.scrollTop + at.top - box.top - box.height / 3, behavior: reduce ? 'auto' : 'smooth' })
+  }, [litSource, reduce])
 
   const start = () => {
     setValues({})
@@ -209,43 +192,18 @@ export function DocumentExtract({ schema = invoiceSchema, reviewThreshold = 0.8,
     setStep(0)
     setTicks(0)
     setAccepted(false)
-    setLit(null)
+    setFocused(null)
+    setView('fields')
     setPhase('running')
-    setLive('Reading the slip. This run is simulated.')
+    setLive('Reading the document. This run is simulated.')
   }
   const stop = () => { setPhase('stopped'); setLive('Reading stopped') }
-
-  // Scale: fit the A4 sheet to the canvas width, then apply the zoom. The canvas exists only on the slip tab.
-  useLayoutEffect(() => {
-    const el = canvas.current
-    if (tab !== 'slip' || !el) return
-    const measure = () => setFit(Math.max(0.3, (el.clientWidth - 32) / 595))
-    measure()
-    const ro = new ResizeObserver(measure)
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [tab])
-  const scale = fit * zoom
-
-  // Scroll the lit part of the slip into view once the slip tab is showing.
-  useLayoutEffect(() => {
-    const el = canvas.current
-    if (tab !== 'slip' || !el || !lit) return
-    const src = sourceOf(lit)
-    const target = src ? el.querySelector<HTMLElement>(`[data-span="${src}"]`) : null
-    if (!target) return
-    const top = target.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop - 48
-    el.scrollTo({ top: Math.max(0, top), behavior: reduce ? 'auto' : 'smooth' })
-  }, [tab, lit, sourceOf, reduce, scale])
-
-  const find = (key: string) => {
-    setLit(key)
-    setTab('slip')
-    setLive(`Showing ${sourceName[sourceOf(key) ?? ''] ?? 'the source'} on the slip`)
-  }
-
   const edit = (key: string, text: string) => setValues((v) => ({ ...v, [key]: { ...(v[key] ?? { confidence: 1 }), text, status: 'edited' } as Value }))
-  const check = (key: string) => setValues((v) => ({ ...v, [key]: { ...v[key], status: 'checked' } }))
+  const check = (key: string) => {
+    setValues((v) => ({ ...v, [key]: { ...v[key], status: 'checked' } }))
+    setLive('Marked as checked')
+    requestAnimationFrame(() => root.current?.querySelector<HTMLElement>(`[id="${uid}-${key}"]`)?.focus({ preventScroll: true }))
+  }
   const errors = schema.fields.filter((f) => values[f.key] && parseValue(f.type, values[f.key].text).error)
   const output = useMemo<ExtractOutput>(() => {
     const out: ExtractOutput = {}
@@ -254,276 +212,183 @@ export function DocumentExtract({ schema = invoiceSchema, reviewThreshold = 0.8,
     return out
   }, [values, rows, schema])
   const accept = () => {
-    if (errors.length) { setTab('values'); setLive(`Fix ${errors[0].label} first: ${parseValue(errors[0].type, values[errors[0].key].text).error}`); return }
+    if (errors.length) { setView('fields'); setLive(`Fix ${errors[0].label} first: ${parseValue(errors[0].type, values[errors[0].key].text).error}`); return }
     setValues((v) => Object.fromEntries(Object.entries(v).map(([k, x]) => [k, { ...x, status: 'accepted' as const }])))
     setAccepted(true)
     onAccept?.(output)
-    setLive('Typed data handed over. The hand over is simulated.')
+    setLive('Data accepted. Saving is simulated.')
   }
-  const confidenceAvg = filled ? Math.round((([...Object.values(values).map((v) => v.confidence), ...rows.map((r) => r.confidence)].reduce((a, b) => a + b, 0)) / (Object.keys(values).length + rows.length)) * 100) : 0
-
   const goNext = () => {
     const f = needs[0]
     if (!f) return
-    setTab('values')
-    setActive(f.key)
-    requestAnimationFrame(() => root.current?.querySelector<HTMLInputElement>(`[id="${uid}-${f.key}"]`)?.focus())
+    setView('fields')
+    requestAnimationFrame(() => requestAnimationFrame(() => root.current?.querySelector<HTMLInputElement>(`[id="${uid}-${f.key}"]`)?.focus()))
   }
 
-  const fieldRow = (f: ExtractField, i: number) => {
+  const lightOn = (key: string) => ({ onPointerEnter: () => setHovered(key), onPointerLeave: () => setHovered(null), onFocus: () => setFocused(key), onBlur: () => setFocused(null) })
+  const expand = { initial: { height: 0, opacity: 0 }, animate: { height: 'auto', opacity: 1 }, exit: { height: 0, opacity: 0 }, transition: reduce ? transitions.instant : transitions.collapse }
+
+  const fieldRow = (f: ExtractField) => {
     const v = values[f.key]
     const parsed = v ? parseValue(f.type, v.text) : null
     const low = !!v && v.confidence < reviewThreshold && v.status === 'read'
-    const pct = v ? Math.round(v.confidence * 100) : 0
-    const src = sourceOf(f.key)
+    const reading = running && script[step]?.path === f.key
     return (
-      <div key={f.key} className={s.row} data-field={f.key} data-active={active === f.key || undefined} data-low={low || undefined}>
-        <div className={s.labelCell}>
-          <label className={s.label} htmlFor={`${uid}-${f.key}`}>{f.label}</label>
-          {v && src ? <span className={s.where}>{sourceName[src]}</span> : null}
-        </div>
-        <div className={s.valueCell}>
-          {v ? (
-            // reuse-ok: the visible label sits in its own grid column with the source note; Input draws a label above the field
-            <motion.input
-              id={`${uid}-${f.key}`}
-              className={s.input}
-              value={v.text}
-              initial={reduce ? false : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={reduce ? transitions.instant : { duration: duration.fast, ease: easing.enter }}
-              onFocus={() => setActive(f.key)}
-              onBlur={() => setActive(null)}
-              onChange={(e) => edit(f.key, e.target.value)}
-              aria-invalid={!!parsed?.error || undefined}
-              aria-describedby={parsed?.error ? `${uid}-${f.key}-err` : low ? `${uid}-${f.key}-note` : undefined}
-            />
-          ) : (
-            <span className={s.placeholder} aria-hidden data-busy={(running && step === i) || undefined} />
-          )}
-          <AnimatePresence initial={false}>
-            {parsed?.error ? (
-              <motion.p id={`${uid}-${f.key}-err`} className={s.error} initial={reduce ? false : { height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={reduce ? transitions.instant : transitions.collapse}>
-                <AlertTriangle size={iconSize.sm} aria-hidden />
-                <span>{parsed.error}</span>
-              </motion.p>
-            ) : null}
-          </AnimatePresence>
-        </div>
+      <div key={f.key} className={s.field} data-field={f.key} data-lit={lit === f.key || undefined} {...lightOn(f.key)}>
+        <label className={s.label} htmlFor={`${uid}-${f.key}`}>{f.label}</label>
+        {v ? (
+          // reuse-ok: the label sits in its own column beside the field; Input draws a label above it
+          <motion.input
+            id={`${uid}-${f.key}`}
+            className={s.input}
+            data-low={low || undefined}
+            value={v.text}
+            initial={reduce ? false : { opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={reduce ? transitions.instant : { duration: duration.standard, ease: easing.enter }}
+            onChange={(e) => edit(f.key, e.target.value)}
+            aria-invalid={!!parsed?.error || undefined}
+            aria-describedby={parsed?.error ? `${uid}-${f.key}-err` : low ? `${uid}-${f.key}-note` : undefined}
+          />
+        ) : (
+          <span className={s.placeholder} aria-hidden data-busy={reading || undefined} />
+        )}
         <span className={s.mark}>
-          {v?.status === 'accepted' || v?.status === 'checked' ? <span className={s.markDone}><Check size={iconSize.sm} aria-hidden />Checked</span> : v?.status === 'edited' ? <span className={s.markDone}><Pencil size={iconSize.sm} aria-hidden />Edited</span> : v ? (
-            <span className={s.confWrap}>
-              <span className={s.conf} role="img" aria-label={`Confidence ${pct} percent`} data-low={low || undefined}><span className={s.confFill} style={{ width: `${pct}%` }} /></span>
-              <span className={s.pct} aria-hidden>{pct}%</span>
-            </span>
-          ) : null}
+          {!v ? <span>{f.type === 'money' ? 'Amount' : f.type === 'date' ? 'Date' : f.type === 'iban' ? 'IBAN' : f.type === 'currency' ? 'Code' : 'Text'}</span>
+            : v.status === 'edited' ? <Pencil size={iconSize.sm} role="img" aria-label="Edited" />
+            : v.status === 'checked' || v.status === 'accepted' ? <Check size={iconSize.sm} className={s.ok} role="img" aria-label="Checked" />
+            : <span data-low={low || undefined}><span className={s.srOnly}>Confidence </span>{Math.round(v.confidence * 100)}%</span>}
         </span>
-        {v ? <Button type="button" variant="ghost" size="xs" iconOnly className={s.find} aria-label={`Find ${f.label} on the slip`} title="Find on the slip" onClick={() => find(f.key)}><Crosshair size={iconSize.md} aria-hidden /></Button> : <span className={s.findSpace} aria-hidden />}
+        <AnimatePresence initial={false}>
+          {parsed?.error ? (
+            <motion.p key="err" id={`${uid}-${f.key}-err`} className={s.note} data-tone="danger" {...expand}>
+              <span className={s.noteBody}><AlertTriangle size={iconSize.sm} aria-hidden />{parsed.error}</span>
+            </motion.p>
+          ) : low ? (
+            <motion.div key="low" className={s.note} {...expand}>
+              <div className={s.noteBody}>
+                <AlertTriangle size={iconSize.sm} aria-hidden />
+                <span id={`${uid}-${f.key}-note`}>{v.note}</span>
+                <Button type="button" variant="soft" size="sm" className={s.looks} aria-label={`${f.label} looks right`} onClick={() => check(f.key)}>Looks right</Button>
+              </div>
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
       </div>
     )
   }
 
   const jsonText = JSON.stringify(output, null, 2)
   const schemaText = JSON.stringify(toJsonSchema(schema), null, 2)
-  const isRead = (src: string) => script.filter((e) => e.source === src).some((e) => (e.row ? rows.length > 0 : !!values[e.path])) || undefined
-  const litSource = lit ? sourceOf(lit) : undefined
-  const groupOfSrc = (src: string) => (src === 'lines' ? schema.table.group : ['grower', 'slip', 'delivered', 'terms'].includes(src) ? 0 : 2)
-  const spanProps = (src: string) => ({
+  const statusText = accepted ? 'Accepted' : running ? `Reading ${filled} of ${total}` : !filled ? 'No values yet' : flagged ? `${flagged} to check` : 'Ready to accept'
+  const span = (src: string) => ({
     'data-span': src,
-    'data-read': isRead(src),
     'data-lit': litSource === src || undefined,
-    style: { ['--tone' as string]: `var(--series-${groupOfSrc(src) + 1})` },
+    'data-read': script.some((e) => e.source === src && (e.row ? rows.length > 0 : !!values[e.path])) || undefined,
   })
 
-  const statusText = !filled ? 'Waiting for the first read' : accepted ? 'Handed over' : flagged ? `${flagged} to check` : `${confidenceAvg}% average confidence`
-  const readState: 'todo' | 'now' | 'done' = running ? 'now' : phase === 'done' || phase === 'stopped' ? 'done' : 'todo'
-  const checkState: 'todo' | 'now' | 'done' = accepted ? 'done' : phase === 'done' ? (flagged ? 'now' : 'done') : 'todo'
-  const handState: 'todo' | 'now' | 'done' = accepted ? 'done' : phase === 'done' && !flagged ? 'now' : 'todo'
-
   return (
-    <div ref={root} className={`${s.root} ${className ?? ''}`} data-house onKeyDown={(e) => { if (e.key === 'Escape') { if (running) stop(); else { setActive(null); setLit(null) } } }}>
+    <div ref={root} className={`${s.root} ${className ?? ''}`} data-house onKeyDown={(e) => { if (e.key === 'Escape' && running) stop() }}>
       <header className={s.head}>
-        <h3 className={s.title}>{schema.title} desk</h3>
-        <span className={s.file}><FileText size={iconSize.sm} aria-hidden />bh-slip-4072.pdf</span>
+        <div className={s.titles}>
+          <h3 className={s.title}>{schema.title} extraction</h3>
+          <p className={s.file}><FileText size={iconSize.sm} aria-hidden />fernwood-inv-2041.pdf</p>
+        </div>
+        <Button type="button" variant={running || phase === 'idle' ? 'primary' : 'secondary'} onClick={running ? stop : start}>
+          {running ? <><Square size={iconSize.sm} fill="currentColor" aria-hidden />Stop</> : <><ScanLine size={iconSize.md} aria-hidden />{phase === 'idle' ? 'Extract' : 'Extract again'}</>}
+        </Button>
       </header>
 
       <div className={s.body}>
-        <ol className={s.steps} aria-label="Intake steps">
-          <li className={s.stepItem} data-state={readState}>
-            <span className={s.stepMark} aria-hidden>{readState === 'done' ? <Check size={iconSize.sm} /> : 1}</span>
-            <div className={s.stepBody}>
-              <p className={s.stepTitle}>Read the slip</p>
-              <p className={s.stepNote}><Swap id={filled ? 'n' : '0'}>{filled ? `${filled} of ${total} values read` : 'Nothing read yet'}</Swap></p>
-              <Button type="button" variant="primary" size="sm" className={s.extract} onClick={running ? stop : start}>
-                <Swap id={running ? 'stop' : phase === 'idle' ? 'go' : 'again'}>
-                  {running ? <><Square size={iconSize.sm} fill="currentColor" aria-hidden />Stop</> : <><ScanLine size={iconSize.md} aria-hidden />{phase === 'idle' ? 'Read slip' : 'Read again'}</>}
-                </Swap>
-              </Button>
-              <div className={s.track} aria-hidden>
-                <motion.span className={s.trackFill} data-done={accepted || undefined} initial={false} animate={{ scaleX: filled / total }} transition={reduce ? transitions.instant : transitions.spring} />
-              </div>
+        <div ref={page} className={s.page} tabIndex={0} role="region" aria-label="Source document">
+          <div className={s.paper}>
+            <div className={s.masthead}>
+              <span className={s.vendor} {...span('vendor')}>Fernwood Studio</span>
+              <span className={s.docTitle}>Invoice</span>
             </div>
-          </li>
-          <li className={s.stepItem} data-state={checkState}>
-            <span className={s.stepMark} aria-hidden>{checkState === 'done' ? <Check size={iconSize.sm} /> : 2}</span>
-            <div className={s.stepBody}>
-              <p className={s.stepTitle}>Check doubtful values</p>
-              <p className={s.stepNote}><Swap id={statusText}>{statusText}</Swap></p>
-              <Button type="button" variant="secondary" size="sm" className={s.next} disabled={!flagged} onClick={goNext}>Next to check<ArrowRight size={iconSize.sm} aria-hidden /></Button>
-            </div>
-          </li>
-          <li className={s.stepItem} data-state={handState}>
-            <span className={s.stepMark} aria-hidden>{handState === 'done' ? <Check size={iconSize.sm} /> : 3}</span>
-            <div className={s.stepBody}>
-              <p className={s.stepTitle}>Hand over</p>
-              <Button type="button" variant="secondary" size="sm" className={s.accept} disabled={!filled || running || accepted} onClick={accept}>
-                <Swap id={accepted ? 'ok' : 'all'}>{accepted ? <><Check size={iconSize.md} aria-hidden />Handed over</> : 'Hand over data'}</Swap>
-              </Button>
-            </div>
-          </li>
-          <li className={s.readout}>
-            <ModelMark mark="bolt" size={14} />
-            <span className={s.modelName}>{MODEL_NAME}</span>
-            <span><InlineCounter value={phase === 'idle' ? 0 : TOKENS_IN + tokensOut} decimals={0} /> tokens used</span>
-            <span>{(ticks * 0.42).toFixed(1)} s on the clock</span>
-          </li>
-        </ol>
-
-        <Tabs className={s.main} value={tab} onValueChange={(value) => setTab(value as Tab)}>
-          <div className={s.tabs}>
-            <TabsList variant="line" aria-label="Desk views">
-              {tabs.map((t) => <TabsTrigger key={t.id} value={t.id}>{t.label}</TabsTrigger>)}
-            </TabsList>
+            <dl className={s.meta}>
+              <div><dt>Invoice no.</dt><dd {...span('number')}>INV-2041</dd></div>
+              <div><dt>Issued</dt><dd {...span('issued')}>March 3, 2026</dd></div>
+              <div><dt>Terms</dt><dd {...span('terms')}>Net 30</dd></div>
+              <div><dt>Bill to</dt><dd>Northwind Labs</dd></div>
+            </dl>
+            {/* reuse-ok: a static table drawn as part of the scanned page */}
+            <table className={s.sheetTable} {...span('lines')}>
+              <thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Amount</th></tr></thead>
+              <tbody>
+                {script.filter((e) => e.row).map((e) => <tr key={e.row?.[0]}>{e.row?.map((c, i) => <td key={i}>{c}</td>)}</tr>)}
+              </tbody>
+            </table>
+            <dl className={s.totals} {...span('totals')}>
+              <dt>Subtotal</dt><dd>14,300.00</dd>
+              <dt>Tax, 8%</dt><dd>1,144.00</dd>
+              <dt className={s.strong}>Total due, USD</dt><dd className={s.strong}>15,444.00</dd>
+            </dl>
+            <p className={s.pay}>Pay by bank transfer to <span {...span('bank')}>GB29 NWBK 6016 1331 9268 19</span></p>
+            <AnimatePresence>
+              {running && !reduce && <motion.span key="scan" className={s.scan} aria-hidden initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} exit={{ opacity: 0 }} transition={{ duration: (script.length * TICK_MS) / 1000, ease: 'linear' }} />}
+            </AnimatePresence>
           </div>
+        </div>
 
-          <TabsContent value="values" className={s.panel}>
-                <div className={s.values} tabIndex={0} role="group" aria-label="Extracted values">
-                  <AnimatePresence initial={false}>
-                    {needs.length > 0 && (
-                      <motion.section key="review" className={s.review} aria-label="Check first" initial={reduce ? false : { height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={reduce ? transitions.instant : transitions.collapse}>
-                        <h4 className={s.reviewTitle}>Check first</h4>
-                        <ul className={s.reviewList}>
-                          {needs.map((f) => (
-                            <li key={f.key} className={s.reviewItem}>
-                              <p className={s.reviewHead}><span className={s.reviewLabel}>{f.label}</span><span className={s.reviewValue}>{values[f.key].text}</span></p>
-                              <p id={`${uid}-${f.key}-note`} className={s.reviewNote}><AlertTriangle size={iconSize.sm} aria-hidden /><span>{values[f.key].note}</span></p>
-                              <Button type="button" variant="soft" size="xs" className={s.looks} onClick={() => check(f.key)}>Looks right</Button>
-                            </li>
-                          ))}
-                        </ul>
-                      </motion.section>
-                    )}
-                  </AnimatePresence>
-                  {schema.groups.map((g, gi) => (
-                    <section key={g} className={s.group} aria-label={g} style={{ ['--tone' as string]: `var(--series-${gi + 1})` }}>
-                      <h4 className={s.groupTitle}>{g}</h4>
-                      {gi === schema.table.group ? (
-                        <div className={s.tableWrap}>
-                          {/* reuse-ok: a grid of chromeless in-cell editors; the library tables do not edit cells in place like this */}
-                          <table className={s.table} aria-label={schema.table.label}>
-                            <thead><tr>{schema.table.columns.map((c, i) => <th key={c} scope="col" data-end={i > 0 || undefined}>{c}</th>)}<th scope="col"><span className={s.srOnly}>Find on the slip</span></th></tr></thead>
-                            <tbody>
-                              <AnimatePresence initial={false}>
-                                {rows.length === 0 ? (
-                                  <tr key="none"><td colSpan={schema.table.columns.length + 1} className={s.empty}>Lots show here as they are read</td></tr>
-                                ) : (
-                                  rows.map((r, ri) => (
-                                    <motion.tr key={ri} initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={reduce ? transitions.instant : { duration: duration.fast, ease: easing.enter }}>
-                                      {r.cells.map((c, ci) => (
-                                        <td key={ci} data-end={ci > 0 || undefined}>
-                                          {/* reuse-ok: a chromeless in-cell editor named by its column and row */}
-                                          <input className={s.cell} aria-label={`${schema.table.columns[ci]}, lot ${ri + 1}`} value={c} onChange={(e) => setRows((all) => all.map((x, k) => (k === ri ? { ...x, cells: x.cells.map((y, m) => (m === ci ? e.target.value : y)) } : x)))} />
-                                        </td>
-                                      ))}
-                                      <td className={s.findCell}>{ri === 0 ? <Button type="button" variant="ghost" size="xs" iconOnly className={s.find} aria-label={`Find ${schema.table.label} on the slip`} title="Find on the slip" onClick={() => find(schema.table.key)}><Crosshair size={iconSize.md} aria-hidden /></Button> : null}</td>
-                                    </motion.tr>
-                                  ))
-                                )}
-                              </AnimatePresence>
-                            </tbody>
-                          </table>
-                        </div>
-                      ) : (
-                        <div className={s.rowList}>{schema.fields.map((f, i) => (f.group === gi ? fieldRow(f, i) : null))}</div>
-                      )}
-                    </section>
-                  ))}
-                </div>
-          </TabsContent>
-
-          <TabsContent value="slip" className={s.panel}>
-                <div className={s.viewer}>
-                  <div className={s.toolbar}>
-                    <span className={s.hintLine}>{lit ? `Showing: ${sourceName[litSource ?? ''] ?? 'the source'}` : 'Use Find on a value to light its source here.'}</span>
-                    <div className={s.zoomTools} role="group" aria-label="Page zoom">
-                      <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Shrink page" onClick={() => setZoom((z) => Math.max(0.5, +(z - 0.25).toFixed(2)))}><ZoomOut size={iconSize.md} aria-hidden /></Button>
-                      <span className={s.zoom} role="status">{Math.round(zoom * 100)}%</span>
-                      <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Enlarge page" onClick={() => setZoom((z) => Math.min(3, +(z + 0.25).toFixed(2)))}><ZoomIn size={iconSize.md} aria-hidden /></Button>
-                      <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Fit page to width" aria-pressed={zoom === 1} onClick={() => setZoom(1)}><Maximize2 size={iconSize.md} aria-hidden /></Button>
+        <div className={s.panel}>
+          <div className={s.panelHead}>
+            <SegmentedControl label="View" value={view} onValueChange={(v) => setView(v as View)} options={views} />
+          </div>
+          {view === 'fields' ? (
+            <div className={s.values} tabIndex={0} role="group" aria-label="Extracted values">
+              {schema.groups.map((g, gi) => (
+                <section key={g} className={s.group} aria-label={g}>
+                  <h4 className={s.groupTitle}>{g}</h4>
+                  {gi === schema.table.group ? (
+                    <div className={s.tableWrap} data-lit={lit === schema.table.key || undefined} {...lightOn(schema.table.key)}>
+                      {/* reuse-ok: a grid of chromeless in-cell editors; the library tables do not edit cells in place */}
+                      <table className={s.table} aria-label={schema.table.label}>
+                        <thead><tr>{schema.table.columns.map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>
+                        <tbody>
+                          {rows.length === 0 ? (
+                            <tr><td colSpan={schema.table.columns.length} className={s.empty}>No rows yet</td></tr>
+                          ) : (
+                            rows.map((r, ri) => (
+                              <motion.tr key={ri} initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={reduce ? transitions.instant : { duration: duration.standard, ease: easing.enter }}>
+                                {r.cells.map((c, ci) => (
+                                  <td key={ci}>
+                                    {/* reuse-ok: a chromeless in-cell editor named by its column and row */}
+                                    <input className={s.cell} aria-label={`${schema.table.columns[ci]}, row ${ri + 1}`} value={c} onChange={(e) => setRows((all) => all.map((x, k) => (k === ri ? { ...x, cells: x.cells.map((y, m) => (m === ci ? e.target.value : y)) } : x)))} />
+                                  </td>
+                                ))}
+                              </motion.tr>
+                            ))
+                          )}
+                        </tbody>
+                      </table>
                     </div>
-                  </div>
-                  <div
-                    ref={canvas}
-                    className={s.canvas}
-                    tabIndex={0}
-                    role="region"
-                    aria-label={`Slip page, zoom ${Math.round(zoom * 100)} percent`}
-                    onKeyDown={(e) => {
-                      if ((e.ctrlKey || e.metaKey) && (e.key === '=' || e.key === '+')) { e.preventDefault(); setZoom((z) => Math.min(3, z + 0.25)) }
-                      else if ((e.ctrlKey || e.metaKey) && e.key === '-') { e.preventDefault(); setZoom((z) => Math.max(0.5, z - 0.25)) }
-                      else if ((e.ctrlKey || e.metaKey) && e.key === '0') { e.preventDefault(); setZoom(1) }
-                    }}
-                  >
-                    <div className={s.sizer} style={{ width: 595 * scale, height: 770 * scale }}>
-                      <motion.div className={s.sheet} style={{ transformOrigin: '0 0' }} animate={{ scale }} transition={reduce ? transitions.instant : transitions.spring} initial={false}>
-                        <div className={s.masthead}>
-                          <span className={s.logo}>
-                            <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden focusable={false}>
-                              {crestPaths.map((d) => <path key={d} d={d} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />)}
-                            </svg>
-                            <span className={s.logoName}>Brindle Hollow Cider Co-op</span>
-                          </span>
-                          <span className={s.stamp}><span className={s.stampLabel}>Slip</span><span {...spanProps('slip')} className={s.span}>BH-4072</span></span>
-                        </div>
-                        <dl className={s.leaders}>
-                          <div className={s.leader}><dt>Received from</dt><span className={s.fill} aria-hidden /><dd {...spanProps('grower')} className={s.span}>Quillon Fold Orchard</dd></div>
-                          <div className={s.leader}><dt>Arrived</dt><span className={s.fill} aria-hidden /><dd {...spanProps('delivered')} className={s.span}>November 3, 2027</dd></div>
-                          <div className={s.leader}><dt>Payout terms</dt><span className={s.fill} aria-hidden /><dd {...spanProps('terms')} className={s.span}>21 days</dd></div>
-                          <div className={s.leader}><dt>Weighbridge</dt><span className={s.fill} aria-hidden /><dd>Bay 1, tare 3,980 kg</dd></div>
-                        </dl>
-                        {/* reuse-ok: a static table drawn as part of the scanned paper slip */}
-                        <table className={s.sheetTable} {...spanProps('lines')}>
-                          <thead><tr><th>Lot</th><th>Crates</th><th>Rate</th><th>Amount</th></tr></thead>
-                          <tbody>
-                            {script.filter((e) => e.row).map((e) => <tr key={e.row?.[0]}>{e.row?.map((c, i) => <td key={i}>{c}</td>)}</tr>)}
-                          </tbody>
-                        </table>
-                        <div className={s.lower}>
-                          <p className={s.pay}>Thank you for the fruit. Payment goes to account <span {...spanProps('bank')} className={s.span}>GB29 BHCO 3920 4418 7260 51</span>.</p>
-                          <dl className={s.totals} {...spanProps('totals')}>
-                            <dt>Fruit value</dt><dd>908.40</dd>
-                            <dt>Haulage, 6%</dt><dd>54.50</dd>
-                            <dt className={s.strong}>To be paid, HLM</dt><dd className={s.strong}>853.90</dd>
-                          </dl>
-                        </div>
-                        <AnimatePresence>
-                          {running && !reduce && <motion.span key="scan" className={s.scan} aria-hidden initial={{ y: 0, opacity: 0 }} animate={{ y: 760, opacity: [0, 1, 1, 0] }} transition={{ duration: duration.considered * 12, ease: easing.standard }} />}
-                        </AnimatePresence>
-                      </motion.div>
-                    </div>
-                  </div>
-                </div>
-          </TabsContent>
-
-          <TabsContent value="output" className={s.panel}>
-            <div className={s.out}>
-              <SegmentedControl label="Output views" className={s.segments} value={outTab} onValueChange={(value) => setOutTab(value as 'json' | 'schema')} options={(['json', 'schema'] as const).map((k) => ({ value: k, label: outName[k] }))} />
-              <pre className={s.json} tabIndex={0} aria-label={outTab === 'json' ? 'Typed JSON output' : 'JSON schema'}><code>{outTab === 'json' ? jsonText : schemaText}</code></pre>
+                  ) : (
+                    schema.fields.filter((f) => f.group === gi).map(fieldRow)
+                  )}
+                </section>
+              ))}
             </div>
-          </TabsContent>
-        </Tabs>
+          ) : (
+            <pre className={s.json} tabIndex={0} aria-label={view === 'json' ? 'Typed JSON output' : 'JSON schema'}><code>{view === 'json' ? jsonText : schemaText}</code></pre>
+          )}
+        </div>
       </div>
-      <p className={s.sr} role="status" aria-live="polite">{live}</p>
+
+      <footer className={s.foot}>
+        <span className={s.progress} aria-hidden>
+          <motion.i data-done={(accepted || (phase === 'done' && !flagged)) || undefined} initial={false} animate={{ scaleX: filled / total }} transition={reduce ? transitions.instant : transitions.spring} />
+        </span>
+        <span className={s.status}>{statusText}</span>
+        <span className={s.model}><ProviderMark provider="anthropic" size="sm" />{MODEL_NAME}<span className={s.clock}><AnimatedCounter value={Number((ticks * TICK_MS / 1000).toFixed(1))} decimals={1} suffix=" s" /></span></span>
+        <span className={s.actions}>
+          {flagged > 0 && <Button type="button" variant="secondary" onClick={goNext}>Next to check</Button>}
+          <Button type="button" variant={phase === 'done' && !flagged ? 'primary' : 'secondary'} disabled={!filled || running || accepted} onClick={accept}>
+            {accepted ? <><Check size={iconSize.md} aria-hidden />Accepted</> : 'Accept all'}
+          </Button>
+        </span>
+      </footer>
+      <p className={s.srOnly} role="status" aria-live="polite">{live}</p>
     </div>
   )
 }

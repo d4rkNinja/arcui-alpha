@@ -3,7 +3,7 @@
 .collapse { overflow: hidden; container-type: inline-size; font-family: var(--font-body); letter-spacing: var(--tracking-body); }
 
 /* The side column mirrors the controls, so the message stays centered on the page rather than in the leftover space. */
-.bar { --icon: var(--control-height-sm); --control-gap: calc(var(--unit) * 0.5); --muted: var(--text-secondary); display: grid; grid-template-columns: calc(var(--controls, 0) * var(--icon) + max(var(--controls, 0) - 1, 0) * var(--control-gap)) minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); border-bottom: var(--border-width) solid var(--border); background: var(--surface-muted); color: var(--foreground); }
+.bar { --icon: var(--control-height-sm); --control-gap: var(--space-0-5); --muted: var(--text-secondary); display: grid; grid-template-columns: calc(var(--controls, 0) * var(--icon) + max(var(--controls, 0) - 1, 0) * var(--control-gap)) minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); border-bottom: var(--border-width) solid var(--border); background: var(--surface-muted); color: var(--foreground); }
 .bar[data-tone="inverted"] { --muted: color-mix(in oklab, var(--accent-foreground) 88%, transparent); border-bottom-color: transparent; background: var(--accent); color: var(--accent-foreground); }
 
 .side { min-width: 0; }
@@ -20,11 +20,11 @@
 .time { display: inline-flex; align-items: baseline; color: var(--foreground); font-variant-numeric: tabular-nums; font-weight: var(--weight-medium); line-height: inherit; }
 .time[data-pending] { opacity: 0; }
 .bar[data-tone="inverted"] .time { color: inherit; }
-.digit { mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent); position: relative; display: inline-block; overflow: hidden; overflow: clip; text-align: center; }
+.digit { mask-image: linear-gradient(to bottom, transparent, var(--static-black) 12%, var(--static-black) 88%, transparent); position: relative; display: inline-block; overflow: hidden; overflow: clip; text-align: center; }
 .unit { display: inline-flex; align-items: baseline; }
-.unitMark { margin-left: 1px; color: var(--muted); font-weight: var(--weight-regular); }
+.unitMark { margin-left: var(--space-px); color: var(--muted); font-weight: var(--weight-regular); }
 /* "case" lifts the colon to the middle of the figures, which it loses once the digits are split into cells. */
-.sep { display: inline-block; padding-inline: 1px; color: var(--muted); font-feature-settings: "case"; font-weight: var(--weight-regular); }
+.sep { display: inline-block; padding-inline: var(--space-px); color: var(--muted); font-feature-settings: "case"; font-weight: var(--weight-regular); }
 .gap { display: inline-block; width: .4em; }
 
 .cta { display: inline-flex; align-items: center; gap: var(--space-1); padding: 0; border: 0; background: none; color: inherit; cursor: pointer; font: inherit; font-weight: var(--weight-medium); text-decoration: none; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
@@ -59,11 +59,15 @@
 .bar button.cta { padding-inline: var(--space-2); }
 .bar[data-tone="inverted"] :is(.icon, .ring, .cta) { color: inherit; }
 @media (hover: hover) and (pointer: fine) { .bar[data-tone="inverted"] :is(.icon, .ring, .cta):hover { background: color-mix(in oklab, currentColor 12%, transparent); color: inherit; } }
-@media (pointer: coarse) {
-  .bar { --icon: var(--touch-target); }
-  @container (max-width: 520px) {
-    .bar:has(.ring) { grid-template-columns: minmax(0, 1fr); justify-items: center; }
-    .bar:has(.ring) .viewport { width: 100%; }
-    .bar:has(.ring) .message { justify-content: center; text-align: center; }
-  }
+@media (pointer: coarse) { .bar { --icon: var(--touch-target); } }
+/* Three controls and a close need room of their own: first the mirror column goes, then they move under the message. */
+@container (max-width: 45rem) {
+  .bar:has(.ring) { grid-template-columns: 0 minmax(0, 1fr) auto; gap: 0 var(--space-2); }
+  .bar:has(.ring) .face, .bar:has(.ring) .message { justify-content: flex-start; text-align: left; }
+}
+@container (max-width: 32.5rem) {
+  .bar:has(.ring) { grid-template-columns: minmax(0, 1fr); justify-items: center; padding-left: var(--space-2); }
+  .bar:has(.ring) .side { display: none; }
+  .bar:has(.ring) .viewport { width: 100%; }
+  .bar:has(.ring) .face, .bar:has(.ring) .message { justify-content: center; text-align: center; }
 }

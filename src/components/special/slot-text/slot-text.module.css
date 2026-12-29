@@ -11,8 +11,8 @@
   position: absolute;
   inset: -.22em -.08em;
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 .24em, #000 calc(100% - .24em), transparent);
-  mask-image: linear-gradient(to bottom, transparent, #000 .24em, #000 calc(100% - .24em), transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, var(--static-black) .24em, var(--static-black) calc(100% - .24em), transparent);
+  mask-image: linear-gradient(to bottom, transparent, var(--static-black) .24em, var(--static-black) calc(100% - .24em), transparent);
 }
 .strip { position: absolute; top: calc(.22em - .225em); right: .08em; left: .08em; display: flex; flex-direction: column; align-items: center; will-change: transform; }
 .cell { display: block; height: 1.6em; padding-top: .225em; box-sizing: border-box; line-height: var(--leading-display); white-space: pre; }

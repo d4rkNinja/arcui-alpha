@@ -56,7 +56,7 @@
   background: var(--field-bg);
   transition: border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
 }
-.root[data-layout="grid"] .indicator { margin-top: 1px; }
+.root[data-layout="grid"] .indicator { margin-top: var(--space-px); }
 .card[data-checked] .indicator { border-color: var(--control-on); background: var(--control-on); }
 .indicatorDot { width: calc(var(--check-size) * .375); height: calc(var(--check-size) * .375); border-radius: 50%; background: var(--control-glyph); }
 .card[aria-disabled="true"] .indicator { border-color: var(--border); }
@@ -67,10 +67,10 @@
 .icon { display: grid; width: calc(var(--unit) * 4.5); height: calc(var(--unit) * 4.5); flex: none; place-items: center; color: var(--text-secondary); }
 .icon > svg { width: calc(var(--unit) * 4.5); height: calc(var(--unit) * 4.5); }
 .card[data-checked] .icon { color: var(--accent); }
-.description { color: var(--text-secondary); font-size: var(--text-xs); line-height: var(--leading-body); text-wrap: pretty; }
+.description { color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-body); text-wrap: pretty; }
 
 .meta { grid-area: meta; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.root[data-layout="grid"] .meta { margin-top: var(--space-3); font-size: var(--v2-text-numeric); font-weight: var(--weight-medium); }
+.root[data-layout="grid"] .meta { margin-top: var(--space-4); font-family: var(--font-display); font-size: var(--text-2xl); line-height: var(--leading-tight); font-weight: var(--weight-medium); letter-spacing: var(--tracking-display); }
 .root[data-layout="list"] .meta { font-weight: var(--weight-medium); }
 
 @media (hover: hover) and (pointer: fine) {

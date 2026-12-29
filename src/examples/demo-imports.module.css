@@ -1,6 +1,20 @@
 .stack {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: var(--space-4);
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-body);
+}
+
+/* A filtered section folds away; the clip has room for the field's focus edge. */
+.slot {
+  overflow: clip;
+  overflow-clip-margin: var(--space-1);
 }
 
 .field {
@@ -16,10 +30,31 @@
 
 .hint {
   margin: 0;
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   color: var(--text-muted);
 }
 
 .mono {
   font-family: var(--font-mono);
+}
+
+/* The stack sits on one card; select menus must not be clipped. */
+.card.card {
+  gap: var(--space-6);
+  padding: var(--space-6);
+  overflow: visible;
+}
+
+.save {
+  align-self: flex-end;
+}
+
+@media (max-width: 480px) {
+  .card.card {
+    padding: var(--space-4);
+  }
+
+  .save {
+    align-self: stretch;
+  }
 }

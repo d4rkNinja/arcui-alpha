@@ -1,14 +1,16 @@
 'use client'
-import { AnimatePresence, MotionConfig, motion } from 'motion/react'
-import { CalendarCheck, Check, Clock, Download, Fuel, Loader, Plus, Ship, Trash2, Users } from 'lucide-react'
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode, type RefObject } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
+import { Check, Clock, Code, Database, Download, Globe, Plus, TriangleAlert, Trash2, Users } from 'lucide-react'
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type RefObject } from 'react'
+import { Button, type ButtonStatus } from '../../components/actions/button/button'
+import { Badge, type BadgeTone } from '../../components/data-display/badge/badge'
+import { Switch } from '../../components/inputs/switch/switch'
+import { Announce, Collapse, InlineCounter, Swap } from '../../components/kit/kit'
+import { transitions } from '../../design-system/motion/presets'
 import { iconSize, stagger } from '../../design-system/tokens/tokens'
-import { collapse, transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
-import { InlineCounter } from '../../components/kit/kit'
-import { Button } from '../../components/actions/button/button'
-import { Switch } from '../../components/inputs/switch/switch'
+import { cx } from '../../utilities/cx'
 import s from './usage-billing.module.css'
 
 export type MeterUnit = 'requests' | 'gigabytes' | 'minutes' | 'invocations' | 'seats'
@@ -53,38 +55,38 @@ export interface BillingPeriod {
   today: number
 }
 
-const billingPeriod: BillingPeriod = { label: 'Sep 1 to Sep 30', start: 'Sep 1', days: 30, today: 17 }
-const dailySpend = [14, 19, 23, 17, 28, 31, 22, 18, 26, 33, 29, 24, 36, 31, 27, 38, 34.5]
+const billingPeriod: BillingPeriod = { label: 'Sep 1 to Sep 30', start: 'Sep 1', days: 30, today: 23 }
+const dailySpend = [34, 41, 39, 52, 48, 31, 29, 57, 61, 55, 63, 58, 36, 33, 66, 71, 64, 69, 62, 41, 38, 74, 72]
 const sampleMeters: BillingMeter[] = [
-  { id: 'launch', name: 'Coached launch outings', unit: 'requests', used: 96, limit: 120, overage: '7.50 per outing' },
-  { id: 'fuel', name: 'Launch fuel', unit: 'gigabytes', used: 133, limit: 250, overage: '1.75 per litre' },
-  { id: 'erg', name: 'Erg room time', unit: 'minutes', used: 4210, limit: 5400, overage: '0.18 per minute' },
-  { id: 'bookings', name: 'Boat bookings', unit: 'invocations', used: 361, limit: 450, overage: '0.95 per booking' },
-  { id: 'rowers', name: 'Rowers on the roll', unit: 'seats', used: 13, limit: 14, overage: '15 per rower' },
+  { id: 'api', name: 'API requests', unit: 'requests', used: 8_420_000, limit: 10_000_000, overage: '0.40 per 10K' },
+  { id: 'bandwidth', name: 'Bandwidth', unit: 'gigabytes', used: 1840, limit: 2000, overage: '0.08 per GB' },
+  { id: 'build', name: 'Build minutes', unit: 'minutes', used: 3120, limit: 6000, overage: '0.01 per minute' },
+  { id: 'functions', name: 'Function invocations', unit: 'invocations', used: 21_400_000, limit: 50_000_000, overage: '0.60 per million' },
+  { id: 'seats', name: 'Seats', unit: 'seats', used: 18, limit: 20, overage: '12 per seat' },
 ]
 const currentPlan: BillingPlan = {
-  id: 'squad', name: 'Club crew', price: 385,
-  limits: { launch: 120, fuel: 250, erg: 5400, bookings: 450, rowers: 14 },
-  perks: ['120 coached outings', '250 litres of fuel', '5,400 erg room minutes', 'Evening coach cover'],
+  id: 'pro', name: 'Pro', price: 249,
+  limits: { api: 10_000_000, bandwidth: 2000, build: 6000, functions: 50_000_000, seats: 20 },
+  perks: ['10M API requests', '2 TB bandwidth', '6,000 build minutes', 'Email support'],
 }
 const upgradePlan: BillingPlan = {
-  id: 'performance', name: 'Regatta crew', price: 640,
-  limits: { launch: 260, fuel: 500, erg: 10_000, bookings: 900, rowers: 30 },
-  perks: ['260 coached outings', '500 litres of fuel', '10,000 erg room minutes', 'Dawn and evening coach cover'],
+  id: 'scale', name: 'Scale', price: 599,
+  limits: { api: 25_000_000, bandwidth: 5000, build: 12_000, functions: 150_000_000, seats: 50 },
+  perks: ['25M API requests', '5 TB bandwidth', '12,000 build minutes', 'Priority support'],
 }
 const spendAlerts: SpendAlert[] = [
-  { id: 'a1', amount: 600, email: true, slack: false },
-  { id: 'a2', amount: 850, email: true, slack: true },
+  { id: 'a1', amount: 1500, email: true, slack: false },
+  { id: 'a2', amount: 1800, email: true, slack: true },
 ]
 const invoices: BillingInvoice[] = [
-  { id: 'i3', number: 'HL-0342', period: 'Aug 1 to Aug 31', issued: 'Sep 1', amount: 731.4, status: 'open' },
-  { id: 'i2', number: 'HL-0309', period: 'Jul 1 to Jul 31', issued: 'Aug 1', amount: 668.85, status: 'paid' },
-  { id: 'i1', number: 'HL-0274', period: 'Jun 1 to Jun 30', issued: 'Jul 1', amount: 590.2, status: 'failed' },
+  { id: 'i3', number: 'INV-2041', period: 'Aug 1 to Aug 31', issued: 'Sep 1', amount: 1412.6, status: 'open' },
+  { id: 'i2', number: 'INV-1988', period: 'Jul 1 to Jul 31', issued: 'Aug 1', amount: 1306.15, status: 'paid' },
+  { id: 'i1', number: 'INV-1934', period: 'Jun 1 to Jun 30', issued: 'Jul 1', amount: 1187.4, status: 'paid' },
 ]
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const dateAt = (start: string, offset: number) => {
   const [m, d] = start.split(' ')
-  const t = new Date(Date.UTC(2000, Math.max(0, months.indexOf(m)), Number(d) + offset))
+  const t = new Date(Date.UTC(2001, Math.max(0, months.indexOf(m)), Number(d) + offset))
   return `${months[t.getUTCMonth()]} ${t.getUTCDate()}`
 }
 
@@ -95,7 +97,7 @@ export interface UsageBillingProps {
   daily?: number[]
   /** Monthly budget drawn on the chart. */
   budget?: number
-  /** Metered shed resources with usage and limits. */
+  /** Metered resources with usage and limits. */
   meters?: BillingMeter[]
   /** The current plan. */
   plan?: BillingPlan
@@ -107,7 +109,7 @@ export interface UsageBillingProps {
   onAlertsChange?: (alerts: SpendAlert[]) => void
   /** Past invoices. */
   invoices?: BillingInvoice[]
-  /** Card shown in the plan strip and in the upgrade panel. */
+  /** Card shown with the plan and in the upgrade panel. */
   payment?: { brand: string; last4: string; expires: string }
   /** Runs the upgrade. Reject to show a declined message. Without it the upgrade is simulated. */
   onUpgrade?: (plan: BillingPlan) => Promise<void> | void
@@ -119,15 +121,13 @@ export interface UsageBillingProps {
   className?: string
 }
 
-const unitIcon = { requests: Ship, gigabytes: Fuel, minutes: Clock, invocations: CalendarCheck, seats: Users } as const
-const SEGMENTS = 20
-const trim = (n: number) => String(Number(n.toFixed(2)))
+const unitIcon = { requests: Globe, gigabytes: Database, minutes: Clock, invocations: Code, seats: Users } as const
+const compact = (n: number) => new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 2 }).format(n)
 function fmtValue(unit: MeterUnit, n: number) {
-  if (unit === 'requests') return `${Math.round(n)} outings`
-  if (unit === 'gigabytes') return `${trim(n)} L`
+  if (unit === 'gigabytes') return n >= 1000 ? `${Number((n / 1000).toFixed(2))} TB` : `${Math.round(n)} GB`
   if (unit === 'minutes') return `${Math.round(n).toLocaleString('en-US')} min`
-  if (unit === 'invocations') return `${Math.round(n).toLocaleString('en-US')} bookings`
-  return `${Math.round(n)} ${Math.round(n) === 1 ? 'rower' : 'rowers'}`
+  if (unit === 'seats') return `${Math.round(n)} ${Math.round(n) === 1 ? 'seat' : 'seats'}`
+  return compact(n)
 }
 
 function useWidth(ref: RefObject<HTMLElement | null>, fallback = 320) {
@@ -142,33 +142,21 @@ function useWidth(ref: RefObject<HTMLElement | null>, fallback = 320) {
   return w
 }
 
-function Section({ title, aside, id, children }: { title: string; aside?: ReactNode; id: string; children: ReactNode }) {
-  return (
-    <section className={s.sec} aria-labelledby={id}>
-      <div className={s.secMargin}>
-        <h3 className={s.h3} id={id}>{title}</h3>
-        {aside}
-      </div>
-      <div className={s.secBody}>{children}</div>
-    </section>
-  )
-}
-
-/** Running costs for a rowing club: allowances drawn as segmented gauges in a two column grid, a spend chart with a pace forecast, budget alerts, an inline plan change and past invoices. */
+/** Usage based billing: spend with a projected line, meters against limits, spend alerts, an upgrade that opens into a confirm step, and past invoices. Charges are simulated. */
 export function UsageBilling({
   period = billingPeriod,
   daily = dailySpend,
-  budget = 900,
+  budget = 2000,
   meters = sampleMeters,
   plan: planProp = currentPlan,
   upgrade: upgradeProp = upgradePlan,
   defaultAlerts = spendAlerts,
   onAlertsChange,
   invoices: invoiceList = invoices,
-  payment = { brand: 'Quay Card', last4: '7314', expires: '08/28' },
+  payment = { brand: 'Visa', last4: '4242', expires: '08/28' },
   onUpgrade,
   onDownloadInvoice,
-  currency = 'GBP',
+  currency = 'USD',
   className,
 }: UsageBillingProps) {
   const reduced = useReducedMotion()
@@ -190,16 +178,15 @@ export function UsageBilling({
   const [alerts, setAlerts] = useState(defaultAlerts)
   const [drafts, setDrafts] = useState<Record<string, string>>({})
   const [sheet, setSheet] = useState(false)
-  const [upState, setUpState] = useState<'idle' | 'pending' | 'error'>('idle')
+  const [upgrading, setUpgrading] = useState<ButtonStatus>('idle')
   const [note, setNote] = useState('')
-  const [alertFocus, setAlertFocus] = useState(false)
   const upTitle = useRef<HTMLHeadingElement>(null)
   const upButton = useRef<HTMLButtonElement>(null)
-  const planHeading = useRef<HTMLParagraphElement>(null)
+  const planHeading = useRef<HTMLHeadingElement>(null)
 
   const elapsed = Math.min(daily.length, period.days)
   const cumulative = useMemo(() => daily.slice(0, elapsed).reduce<number[]>((a, v) => [...a, (a[a.length - 1] ?? 0) + v], []), [daily, elapsed])
-  const spent = cumulative[cumulative.length - 1] ?? 0
+  const spent = Math.round((cumulative[cumulative.length - 1] ?? 0) * 100) / 100
   const last7 = daily.slice(Math.max(0, elapsed - 7), elapsed)
   const avg7 = last7.length ? last7.reduce((a, b) => a + b, 0) / last7.length : 0
   const projected = spent + avg7 * Math.max(0, period.days - elapsed)
@@ -210,10 +197,10 @@ export function UsageBilling({
     const proj = m.unit === 'seats' ? m.used : m.used * ratio
     const share = m.used / limit
     const level: 'ok' | 'warning' | 'danger' = share >= 0.9 ? 'danger' : proj > limit || share >= 0.8 ? 'warning' : 'ok'
-    const over = Math.round((proj / limit - 1) * 100)
-    const left = limit - m.used
-    const caption = proj > limit ? `At this pace the club reaches ${fmtValue(m.unit, proj)}, ${over}% past the allowance` : share >= 0.9 ? `Only ${fmtValue(m.unit, left)} still unused` : `Pace points to ${fmtValue(m.unit, proj)} by the end`
-    return { m, limit, proj, level, caption }
+    const caption = m.unit === 'seats'
+      ? `${fmtValue(m.unit, Math.max(0, limit - m.used))} left`
+      : proj > limit ? `Projected ${fmtValue(m.unit, proj)}, ${Math.round((proj / limit - 1) * 100)}% over` : `Projected ${fmtValue(m.unit, proj)}`
+    return { m, limit, proj, share, level, caption }
   })
 
   const setAlertList = (next: SpendAlert[]) => { setAlerts(next); onAlertsChange?.(next) }
@@ -222,159 +209,153 @@ export function UsageBilling({
     const d = drafts[a.id]
     if (d === undefined) return
     const n = Math.max(0, Math.round(Number(d) || 0))
-    setDrafts((cur) => {
-      const rest = { ...cur }
-      delete rest[a.id]
-      return rest
-    })
-    setAlertList([...alerts.map((x) => (x.id === a.id ? { ...x, amount: n } : x))].sort((x, y) => x.amount - y.amount))
+    setDrafts((cur) => { const rest = { ...cur }; delete rest[a.id]; return rest })
+    setAlertList(alerts.map((x) => (x.id === a.id ? { ...x, amount: n } : x)).sort((x, y) => x.amount - y.amount))
   }
+  const addAlert = () => setAlertList([...alerts, { id: `n${alerts.length + 1}-${Date.now()}`, amount: Math.round(budget * 0.9), email: true, slack: false }])
 
-  useEffect(() => {
-    if (!sheet) return
-    const t = window.requestAnimationFrame(() => upTitle.current?.focus())
-    return () => window.cancelAnimationFrame(t)
-  }, [sheet])
+  const openSheet = () => {
+    setUpgrading('idle')
+    setSheet(true)
+    later(() => upTitle.current?.focus(), 30)
+  }
   const closeSheet = () => {
     setSheet(false)
-    window.requestAnimationFrame(() => upButton.current?.focus())
+    later(() => upButton.current?.focus(), 30)
   }
   const confirm = async () => {
-    if (!offer) return
-    setUpState('pending')
+    if (!offer || upgrading === 'loading' || upgrading === 'success') return
+    setUpgrading('loading')
     try {
       if (onUpgrade) await onUpgrade(offer)
       else await new Promise<void>((resolve) => later(resolve, 1000))
       if (!alive.current) return
-      setPlan(offer)
-      setOffer(null)
-      setSheet(false)
-      setNote(`Now on ${offer.name}. The larger allowances apply straight away.`)
-      window.requestAnimationFrame(() => planHeading.current?.focus())
+      setUpgrading('success')
+      setNote(`Now on ${offer.name}. The higher limits apply straight away.${onUpgrade ? '' : ' Simulated.'}`)
+      later(() => {
+        setPlan(offer)
+        setOffer(null)
+        setSheet(false)
+        later(() => planHeading.current?.focus(), 30)
+      }, 900)
     } catch {
-      if (alive.current) setUpState('error')
+      if (alive.current) setUpgrading('error')
     }
   }
 
   return (
-    <MotionConfig reducedMotion={reduced ? 'always' : 'never'}>
-      <div data-house className={`${s.root} ${className ?? ''}`}>
-        <header className={s.head}>
-          <h2 className={s.h2}>Boathouse running costs</h2>
-          <p className={s.sub}>{period.label}. {period.today} days in, {Math.max(0, period.days - period.today)} to go.</p>
-        </header>
-
-        <section className={s.planStrip} aria-label="Plan">
-          <div className={s.planMain}>
-            <p className={s.planName} ref={planHeading} tabIndex={-1}><span className={s.big}>{plan.name}</span> <span className={s.sub}>{money.whole(plan.price)} a month</span></p>
-            <p className={s.sub}>Next charge {dateAt(period.start, period.days)} to {payment.brand} ending {payment.last4}</p>
+    <div className={cx(s.root, className)}>
+      <section className={s.block} aria-labelledby={`${uid}-spend`}>
+        <div className={s.head}>
+          <div>
+            <h2 id={`${uid}-spend`} className={s.heading}>Spend this period</h2>
+            <p className={s.muted}>{period.label}, day {period.today} of {period.days}. Sample data.</p>
           </div>
-          <ul className={s.perks}>{plan.perks.map((p) => <li key={p}><Check size={iconSize.sm} aria-hidden="true" />{p}</li>)}</ul>
-          {offer
-            ? <Button ref={upButton} onClick={() => { setUpState('idle'); setSheet((o) => !o) }} aria-expanded={sheet} aria-controls={`${uid}-up`} className={s.upgradeBtn}>Move up to {offer.name}</Button>
-            : <p className={s.sub}>No larger plan is on offer.</p>}
-        </section>
-
-        <AnimatePresence initial={false}>
-          {sheet && offer && (
-            <motion.section id={`${uid}-up`} className={s.upgrade} aria-labelledby={`${uid}-uptitle`} {...collapse}
-              onKeyDown={(e) => { if (e.key === 'Escape' && upState !== 'pending') { e.stopPropagation(); closeSheet() } }}>
-              <div className={s.upInner}>
-                <h3 id={`${uid}-uptitle`} ref={upTitle} tabIndex={-1} className={s.upTitle}>Move up to {offer.name}</h3>
-                <p className={s.sub}>{money.whole(offer.price)} a month, billed to {payment.brand} ending {payment.last4}. Nothing is charged in this preview.</p>
-                <ul className={s.limits}>
-                  {meters.map((m) => (
-                    <li key={m.id}><span>{m.name}</span><span className={s.limitVals}>{fmtValue(m.unit, plan.limits[m.id] ?? m.limit)} to <strong className={s.used}>{fmtValue(m.unit, offer.limits[m.id] ?? m.limit)}</strong>{m.overage && <span className={`${s.hideNarrow} ${s.sub}`}>, then {money.symbol}{m.overage}</span>}</span></li>
-                  ))}
-                </ul>
-                <p className={s.srOnly} role="status">{upState === 'pending' ? 'Processing the upgrade' : ''}</p>
-                {upState === 'error' && <p className={s.error} role="alert">The bank declined that card. Try another card.</p>}
-                <div className={s.upActions}>
-                  <Button variant="secondary" disabled={upState === 'pending'} onClick={closeSheet}>Cancel</Button>
-                  <Button loading={upState === 'pending'} onClick={() => void confirm()}>Confirm upgrade</Button>
-                </div>
-              </div>
-            </motion.section>
-          )}
-        </AnimatePresence>
-
-        <Section id={`${uid}-usage`} title="Allowances" aside={<span className={s.sub}>Reset on {dateAt(period.start, period.days)}</span>}>
-          <ul className={s.meters}>
-            {rows.map(({ m, limit, proj, level, caption }, i) => {
-              const Icon = unitIcon[m.unit]
-              const filled = Math.min(SEGMENTS, Math.round((m.used / limit) * SEGMENTS))
-              const reach = Math.min(SEGMENTS, Math.max(filled, Math.round((proj / limit) * SEGMENTS)))
-              return (
-                <li key={m.id} className={s.meter} data-level={level}>
-                  <span className={s.meterName}><Icon size={iconSize.sm} aria-hidden="true" />{m.name}</span>
-                  <span className={s.meterValue}><span className={s.used}>{fmtValue(m.unit, m.used)}</span> <span className={s.of}>of {fmtValue(m.unit, limit)}</span></span>
-                  <div className={s.track} role="meter" aria-label={m.name} aria-valuemin={0} aria-valuemax={limit} aria-valuenow={m.used}
-                    aria-valuetext={`${fmtValue(m.unit, m.used)} of ${fmtValue(m.unit, limit)}. ${caption}${level !== 'ok' ? '. Near the limit' : ''}`}>
-                    {Array.from({ length: SEGMENTS }, (_, k) => (
-                      <motion.span
-                        key={k}
-                        className={s.cell}
-                        data-state={k < filled ? 'used' : k < reach ? 'pace' : 'free'}
-                        initial={{ scaleY: 0.2, opacity: 0 }}
-                        animate={{ scaleY: 1, opacity: 1 }}
-                        transition={{ ...transitions.spring, delay: i * stagger.item + k * (stagger.item / 4) }}
-                      />
-                    ))}
-                  </div>
-                  <p className={s.caption} data-level={level}>{level === 'ok' ? '' : <span className={s.flag}>{level === 'danger' ? 'Almost used' : 'Running high'}</span>}{caption}</p>
-                </li>
-              )
-            })}
-          </ul>
-        </Section>
-
-        <Section id={`${uid}-spend`} title="Spend this period">
           <dl className={s.stats}>
-            <div><dt className={s.label}>Spent</dt><dd className={s.big}><InlineCounter value={Math.round(spent * 100) / 100} prefix={money.symbol} decimals={2} /></dd></div>
-            <div><dt className={s.label}>Forecast at this pace</dt><dd>{money.full(projected)}</dd></div>
-            <div><dt className={s.label}>Spending cap</dt><dd>{money.full(budget)}</dd></div>
+            <div><dt>Projected</dt><dd>{money.full(projected)}</dd></div>
+            <div><dt>Budget</dt><dd>{money.full(budget)}</dd></div>
           </dl>
-          <SpendChart period={period} cumulative={cumulative} avg7={avg7} budget={budget} projected={projected}
-            alerts={alerts.map((a) => ({ id: a.id, amount: amountOf(a) }))} money={money} reduced={reduced} showAlerts={alertFocus} />
-        </Section>
+        </div>
+        <p className={s.headline}><InlineCounter value={spent} prefix={money.symbol} decimals={2} /></p>
+        <SpendChart period={period} cumulative={cumulative} avg7={avg7} budget={budget} projected={projected} alerts={alerts.map((a) => ({ id: a.id, amount: amountOf(a) }))} money={money} reduced={reduced} />
+      </section>
 
-        <Section id={`${uid}-alerts`} title="Budget alerts" aside={
-          <Button size="sm" variant="secondary" onClick={() => setAlertList([...alerts, { id: `n${alerts.length + 1}${Math.round(budget)}`, amount: Math.round(budget * 0.9), email: true, slack: false }].sort((x, y) => x.amount - y.amount))}><Plus size={iconSize.sm} aria-hidden="true" />Add alert</Button>
-        }>
-          <ul className={s.alerts} onFocus={() => setAlertFocus(true)} onBlur={() => setAlertFocus(false)} onPointerEnter={() => setAlertFocus(true)} onPointerLeave={() => setAlertFocus(false)}>
-            <AnimatePresence initial={false}>
-              {alerts.map((a) => (
-                <motion.li key={a.id} layout={!reduced ? 'position' : false} className={s.alert} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={transitions.layout}>
-                  <label className={s.amount}><span className={s.srOnly}>Alert amount</span>{money.symbol}
-                    {/* reuse-ok: compact amount cell inside the alert row; Input and MoneyInput add a visible label that breaks the row */}
-                    <input inputMode="numeric" value={drafts[a.id] ?? String(a.amount)} onChange={(e) => setDrafts((d) => ({ ...d, [a.id]: e.target.value.replace(/[^\d]/g, '') }))}
-                      onBlur={() => commitAmount(a)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commitAmount(a) } }} />
-                  </label>
+      <section className={s.block} aria-labelledby={`${uid}-usage`}>
+        <div className={s.head}>
+          <h2 id={`${uid}-usage`} className={s.heading}>Usage</h2>
+          <p className={s.muted}>Resets {dateAt(period.start, period.days)}</p>
+        </div>
+        <ul className={s.meters}>
+          {rows.map(({ m, limit, proj, share, level, caption }, i) => {
+            const Icon = level === 'ok' ? unitIcon[m.unit] : TriangleAlert
+            const move = reduced ? transitions.instant : { ...transitions.chart, delay: i * stagger.item }
+            return (
+              <li key={m.id} className={s.meter} data-level={level}>
+                <span className={s.meterName}><Icon size={iconSize.md} aria-hidden="true" />{m.name}</span>
+                <span className={s.meterValue}><strong>{fmtValue(m.unit, m.used)}</strong> <span className={s.muted}>of {fmtValue(m.unit, limit)}</span></span>
+                <div className={s.track} role="meter" aria-label={m.name} aria-valuemin={0} aria-valuemax={limit} aria-valuenow={Math.min(m.used, limit)} aria-valuetext={`${fmtValue(m.unit, m.used)} of ${fmtValue(m.unit, limit)}. ${caption}`}>
+                  <motion.span className={cx(s.fill, s.pace)} initial={reduced ? false : { scaleX: 0 }} animate={{ scaleX: Math.min(1, proj / limit) }} transition={move} />
+                  <motion.span className={s.fill} initial={reduced ? false : { scaleX: 0 }} animate={{ scaleX: Math.min(1, share) }} transition={move} />
+                </div>
+                <p className={s.caption}>{level === 'danger' ? 'Near limit. ' : ''}{caption}</p>
+              </li>
+            )
+          })}
+        </ul>
+      </section>
+
+      <section className={s.plan} aria-labelledby={`${uid}-plan`}>
+        <div className={s.head}>
+          <div>
+            <p className={s.muted}>Current plan</p>
+            <h2 id={`${uid}-plan`} ref={planHeading} tabIndex={-1} className={s.planName}><Swap id={plan.id}>{plan.name}</Swap> <span className={s.muted}>{money.whole(plan.price)} a month</span></h2>
+            <p className={s.muted}>Renews {dateAt(period.start, period.days)} on {payment.brand} ending {payment.last4}</p>
+          </div>
+          {offer && !sheet && <Button ref={upButton} aria-expanded={false} onClick={openSheet}>Upgrade to {offer.name}</Button>}
+          {!offer && <Badge tone="success">Upgraded</Badge>}
+        </div>
+        <Collapse open={!sheet}>
+          <ul className={s.perks}>{plan.perks.map((p) => <li key={p}><Check size={iconSize.sm} aria-hidden="true" />{p}</li>)}</ul>
+        </Collapse>
+        <Collapse open={sheet && !!offer}>
+          {offer && (
+            <div className={s.sheet} role="group" aria-labelledby={`${uid}-uptitle`} onKeyDown={(e) => { if (e.key === 'Escape' && upgrading !== 'loading') { e.stopPropagation(); closeSheet() } }}>
+              <h3 id={`${uid}-uptitle`} ref={upTitle} tabIndex={-1} className={s.heading}>Move up to {offer.name}</h3>
+              <p className={s.muted}>{money.whole(offer.price)} a month on {payment.brand} ending {payment.last4}. Nothing is charged in this preview.</p>
+              <ul className={s.changes}>
+                {meters.map((m) => (
+                  <li key={m.id}><span>{m.name}</span><span><span className={s.muted}>{fmtValue(m.unit, plan.limits[m.id] ?? m.limit)} to </span><strong>{fmtValue(m.unit, offer.limits[m.id] ?? m.limit)}</strong></span></li>
+                ))}
+              </ul>
+              {upgrading === 'error' && <p className={s.error} role="alert">The bank declined that card. Try another card.</p>}
+              <div className={s.actions}>
+                <Button variant="ghost" disabled={upgrading === 'loading'} onClick={closeSheet}>Cancel</Button>
+                <Button status={upgrading} successLabel="Upgraded" errorLabel="Try again" onClick={() => void confirm()}>Confirm upgrade</Button>
+              </div>
+            </div>
+          )}
+        </Collapse>
+      </section>
+
+      <section className={s.block} aria-labelledby={`${uid}-alerts`}>
+        <div className={s.head}>
+          <h2 id={`${uid}-alerts`} className={s.heading}>Spend alerts</h2>
+          <Button size="sm" variant="secondary" onClick={addAlert}><Plus size={iconSize.sm} aria-hidden="true" />Add alert</Button>
+        </div>
+        <ul className={s.list}>
+          <AnimatePresence initial={false}>
+            {alerts.map((a) => (
+              <motion.li key={a.id} layout={reduced ? false : 'position'} className={s.alert} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.layout}>
+                <label className={s.amount}><span className={s.srOnly}>Alert amount</span><span aria-hidden="true">{money.symbol}</span>
+                  {/* reuse-ok: compact amount cell inside the alert row; Input and MoneyInput add a visible label that breaks the row */}
+                  <input inputMode="numeric" value={drafts[a.id] ?? String(a.amount)} onChange={(e) => setDrafts((d) => ({ ...d, [a.id]: e.target.value.replace(/[^\d]/g, '') }))} onBlur={() => commitAmount(a)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commitAmount(a) } }} />
+                </label>
+                <span className={s.channels}>
                   <Switch label="Email" checked={a.email} onCheckedChange={(v) => setAlertList(alerts.map((x) => (x.id === a.id ? { ...x, email: v } : x)))} />
-                  <Switch label="Crew chat" checked={a.slack} onCheckedChange={(v) => setAlertList(alerts.map((x) => (x.id === a.id ? { ...x, slack: v } : x)))} />
-                  <Button iconOnly size="sm" variant="ghost" className={s.iconBtn} aria-label={`Remove alert at ${money.whole(a.amount)}`} onClick={() => setAlertList(alerts.filter((x) => x.id !== a.id))}><Trash2 size={iconSize.sm} aria-hidden="true" /></Button>
-                </motion.li>
-              ))}
-            </AnimatePresence>
-            {!alerts.length && <li className={s.sub}>No alerts set. Add one to be told when spend crosses an amount.</li>}
-          </ul>
-        </Section>
+                  <Switch label="Slack" checked={a.slack} onCheckedChange={(v) => setAlertList(alerts.map((x) => (x.id === a.id ? { ...x, slack: v } : x)))} />
+                </span>
+                <Button iconOnly size="sm" variant="ghost" className={s.remove} aria-label={`Remove alert at ${money.whole(a.amount)}`} onClick={() => setAlertList(alerts.filter((x) => x.id !== a.id))}><Trash2 size={iconSize.sm} aria-hidden="true" /></Button>
+              </motion.li>
+            ))}
+          </AnimatePresence>
+          {!alerts.length && <li className={s.muted}>No alerts set. Add one to hear when spend crosses an amount.</li>}
+        </ul>
+      </section>
 
-        <Section id={`${uid}-inv`} title="Invoices" aside={<span className={s.sub}>{payment.brand} ending {payment.last4}</span>}>
-          {/* reuse-ok: static invoice list with row headers, a column hidden on narrow screens and a per-row download; SortableDataTable has no per-column hiding */}
-          <table className={s.table}>
-            <thead><tr><th scope="col">Invoice</th><th scope="col" className={s.hideNarrow}>Issued</th><th scope="col" className={s.right}>Amount</th><th scope="col">Status</th><th scope="col"><span className={s.srOnly}>Download</span></th></tr></thead>
-            <tbody>{invoiceList.map((inv) => <InvoiceRow key={inv.id} inv={inv} money={money.full} onDownload={onDownloadInvoice} />)}</tbody>
-          </table>
-        </Section>
-        <p className={s.srOnly} role="status">{note}</p>
-      </div>
-    </MotionConfig>
+      <section className={s.block} aria-labelledby={`${uid}-inv`}>
+        <h2 id={`${uid}-inv`} className={s.heading}>Invoices</h2>
+        <ul className={s.list}>{invoiceList.map((inv) => <InvoiceRow key={inv.id} inv={inv} money={money.full} onDownload={onDownloadInvoice} />)}</ul>
+      </section>
+      <Announce>{note}</Announce>
+    </div>
   )
 }
 
+const invoiceTone: Record<BillingInvoice['status'], BadgeTone> = { paid: 'success', open: 'warning', failed: 'danger' }
+const invoiceLabel: Record<BillingInvoice['status'], string> = { paid: 'Paid', open: 'Open', failed: 'Failed' }
+
 function InvoiceRow({ inv, money, onDownload }: { inv: BillingInvoice; money: (n: number) => string; onDownload?: (i: BillingInvoice) => Promise<void> | void }) {
-  const [st, setSt] = useState<'idle' | 'busy' | 'done'>('idle')
+  const [status, setStatus] = useState<ButtonStatus>('idle')
   const later = useTimeout()
   const alive = useRef(true)
   useEffect(() => {
@@ -382,52 +363,50 @@ function InvoiceRow({ inv, money, onDownload }: { inv: BillingInvoice; money: (n
     return () => { alive.current = false }
   }, [])
   const go = async () => {
-    if (st === 'busy') return
-    setSt('busy')
+    if (status === 'loading') return
+    setStatus('loading')
     try {
       if (onDownload) await onDownload(inv)
-      else await new Promise<void>((r) => later(r, 900))
+      else await new Promise<void>((resolve) => later(resolve, 900))
       if (!alive.current) return
-      setSt('done')
-      later(() => setSt('idle'), 1600)
+      setStatus('success')
+      later(() => setStatus('idle'), 1600)
     } catch {
-      if (alive.current) setSt('idle')
+      if (alive.current) setStatus('error')
     }
   }
-  const icon: ReactNode = st === 'busy' ? <Loader size={iconSize.sm} className={s.spin} /> : st === 'done' ? <Check size={iconSize.sm} /> : <Download size={iconSize.sm} />
   return (
-    <tr>
-      <th scope="row" className={s.invNo}>{inv.number}<span className={s.subBlock}>{inv.period}</span></th>
-      <td className={s.hideNarrow}>{inv.issued}</td>
-      <td className={s.right}>{money(inv.amount)}</td>
-      <td><span className={s.status} data-s={inv.status}><span className={s.dot} aria-hidden="true" />{inv.status === 'paid' ? 'Paid' : inv.status === 'open' ? 'Open' : 'Failed'}</span></td>
-      <td className={s.right}>
-        <Button iconOnly size="sm" variant="ghost" aria-label={`Download ${inv.number}`} aria-busy={st === 'busy'} onClick={() => void go()}>{icon}</Button>
-        <span className={s.srOnly} role="status">{st === 'done' ? `${inv.number} downloaded` : ''}</span>
-      </td>
-    </tr>
+    <li className={s.invoice}>
+      <span className={s.invoiceName}>
+        <span>{inv.number}</span>
+        <span className={s.muted}>{inv.period}, issued {inv.issued}</span>
+      </span>
+      <span className={s.figure}>{money(inv.amount)}</span>
+      <span className={s.state}><Badge tone={invoiceTone[inv.status]}>{invoiceLabel[inv.status]}</Badge></span>
+      <Button iconOnly size="sm" variant="ghost" aria-label={`Download ${inv.number}`} status={status} successLabel="" errorLabel="" onClick={() => void go()}><Download size={iconSize.sm} aria-hidden="true" /></Button>
+      <Announce>{status === 'success' ? `${inv.number} downloaded${onDownload ? '' : ', simulated'}` : ''}</Announce>
+    </li>
   )
 }
 
-function SpendChart({ period, cumulative, avg7, budget, projected, alerts, money, reduced, showAlerts }: {
-  period: BillingPeriod; cumulative: number[]; avg7: number; budget: number; projected: number; showAlerts: boolean
+function SpendChart({ period, cumulative, avg7, budget, projected, alerts, money, reduced }: {
+  period: BillingPeriod; cumulative: number[]; avg7: number; budget: number; projected: number
   alerts: { id: string; amount: number }[]; money: { full: (n: number) => string; whole: (n: number) => string }; reduced: boolean
 }) {
   const box = useRef<HTMLDivElement>(null)
   const w = useWidth(box)
-  const h = 150
-  const top = 22
-  const bottom = 4
+  const h = 180
+  const top = 20
   const [cursor, setCursor] = useState<number | null>(null)
   const n = cumulative.length
   const days = period.days
   const max = Math.max(budget, projected, ...alerts.map((a) => a.amount)) * 1.02
   const x = (i: number) => (i / Math.max(1, days - 1)) * w
-  const y = (v: number) => top + (1 - v / max) * (h - top - bottom)
+  const y = (v: number) => top + (1 - v / max) * (h - top - 2)
   const line = cumulative.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(' ')
   const area = `${line} L${x(n - 1).toFixed(1)} ${h} L0 ${h} Z`
   const last = cumulative[n - 1] ?? 0
-  const proj = `M${x(n - 1).toFixed(1)} ${y(last).toFixed(1)} L${x(days - 1).toFixed(1)} ${y(last + avg7 * (days - n)).toFixed(1)}`
+  const forecast = `M${x(n - 1).toFixed(1)} ${y(last).toFixed(1)} L${x(days - 1).toFixed(1)} ${y(last + avg7 * (days - n)).toFixed(1)}`
   const valueAt = (i: number) => (i < n ? cumulative[i] : last + avg7 * (i - n + 1))
   const ticks = [0, 7, 14, 21, days - 1]
   const summary = `Spend so far ${money.full(last)}, projected ${money.full(projected)} against a budget of ${money.full(budget)}.`
@@ -445,31 +424,26 @@ function SpendChart({ period, cumulative, avg7, budget, projected, alerts, money
   const fade = reduced ? {} : { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { ...transitions.enter, delay: stagger.item * 6 } }
   return (
     <div ref={box} className={s.chart} tabIndex={0} role="img" aria-label={`${summary}${cursor !== null ? ` ${dateAt(period.start, cursor)}: ${money.full(valueAt(cursor))}.` : ' Use the left and right arrow keys to read each day.'}`}
-      onKeyDown={onKey} onPointerMove={fromPointer} onPointerLeave={() => setCursor(null)} onBlur={() => setCursor(null)}>
+      onKeyDown={onKey} onPointerMove={fromPointer} onPointerDown={fromPointer} onPointerLeave={() => setCursor(null)} onBlur={() => setCursor(null)}>
       <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden="true" className={s.svg}>
-        {[0.33, 0.66].map((g) => <line key={g} x1={0} x2={w} y1={y(max * g)} y2={y(max * g)} className={s.grid} />)}
-        <line x1={0} x2={w} y1={y(budget)} y2={y(budget)} className={s.budget} />
-        <text x={w} y={y(budget) - 6} textAnchor="end" className={s.axis}>{money.whole(budget)}</text>
-        {alerts.map((a) => (
-          <motion.g key={a.id} initial={false} animate={{ y: y(a.amount), opacity: showAlerts ? 1 : 0 }} transition={transitions.layout}>
-            <line x1={0} x2={w} y1={0} y2={0} className={s.alertLine} />
-            <text x={0} y={-4} className={s.axisSmall}>{`Alert ${money.whole(a.amount)}`}</text>
-          </motion.g>
-        ))}
-        <motion.path d={area} className={s.area} {...(reduced ? {} : { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: transitions.enter })} />
+        {[0.25, 0.5, 0.75].map((g) => <line key={g} x1={0} x2={w} y1={y(max * g)} y2={y(max * g)} className={s.grid} />)}
+        <line x1={0} x2={w} y1={y(budget)} y2={y(budget)} className={s.budgetLine} />
+        <text x={w} y={y(budget) - 6} textAnchor="end" className={s.axis}>{money.whole(budget)} budget</text>
+        {alerts.map((a) => <motion.line key={a.id} x1={0} x2={w} y1={0} y2={0} className={s.alertLine} initial={false} animate={{ y: y(a.amount) }} transition={reduced ? transitions.instant : transitions.layout} />)}
+        <motion.path d={area} className={s.area} {...fade} />
         <motion.path d={line} className={s.line} fill="none" {...draw} />
-        <motion.path d={proj} className={s.projLine} fill="none" {...fade} />
-        <circle cx={x(n - 1)} cy={y(last)} r={3.5} className={s.today} />
+        <motion.path d={forecast} className={s.forecast} fill="none" {...fade} />
+        <circle cx={x(n - 1)} cy={y(last)} r={4} className={s.today} />
         {cursor !== null && (
-          <g>
-            <line x1={x(cursor)} x2={x(cursor)} y1={top} y2={h} className={s.cursor} />
-            <circle cx={x(cursor)} cy={y(valueAt(cursor))} r={4} className={s.cursorDot} />
-          </g>
+          <motion.g initial={false} animate={{ x: x(cursor) }} transition={reduced ? transitions.instant : transitions.glide}>
+            <line x1={0} x2={0} y1={top} y2={h} className={s.cursor} />
+            <circle cx={0} cy={y(valueAt(cursor))} r={4} className={s.cursorDot} />
+          </motion.g>
         )}
       </svg>
       {cursor !== null && (
-        <div className={s.tip} style={{ left: Math.min(Math.max(x(cursor), 56), w - 56) }}>
-          {dateAt(period.start, cursor)}<strong>{money.full(valueAt(cursor))}</strong>{cursor >= n && <span> projected</span>}
+        <div className={s.tip} style={{ left: Math.min(Math.max(x(cursor), 72), w - 72) }}>
+          {dateAt(period.start, cursor)}<strong>{money.full(valueAt(cursor))}</strong>{cursor >= n && <span>projected</span>}
         </div>
       )}
       <div className={s.ticks} aria-hidden="true">

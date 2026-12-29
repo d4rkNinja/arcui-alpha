@@ -56,6 +56,10 @@ export interface TimelineProps {
   /** Heading level for the day labels. */
   headingLevel?: 2 | 3 | 4 | 5 | 6;
   className?: string;
+  /** Shows placeholder rows while the first updates are on their way. */
+  loading?: boolean;
+  /** Shown when there are no updates. */
+  emptyMessage?: ReactNode;
 }
 
 type Row = TimelineEvent & { time: number; day: string };
@@ -170,17 +174,18 @@ function TimelineRow({ row, last, expanded, onToggle, timeLabel, timeFull }: { r
   </motion.li>;
 }
 
-export function Timeline({ events, now, label, timeZone = "UTC", locale = "en-US", maxHeight, scrollToNew = true, defaultExpanded = [], headingLevel = 3, className }: TimelineProps) {
+export function Timeline({ events, now, label, timeZone = "UTC", locale = "en-US", maxHeight, scrollToNew = true, defaultExpanded = [], headingLevel = 3, className, loading = false, emptyMessage = "No updates yet." }: TimelineProps) {
   const reduced = useReducedMotionSafe();
   const id = useId();
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState(() => new Set(defaultExpanded));
 
   // Rows added after the first render are fresh: they slide in and the rest glide down. Their titles are announced.
+  // Updates that arrive with the end of a load are the first page, not news, so they do not count as fresh.
   const ids = events.map(event => event.id).join("|");
   const [known, setKnown] = useState(() => ({ ids, set: new Set(events.map(event => event.id)), fresh: new Set<string>(), announcement: "" }));
   if (known.ids !== ids) {
-    const added = events.filter(event => !known.set.has(event.id));
+    const added = loading || !known.ids ? [] : events.filter(event => !known.set.has(event.id));
     setKnown({ ids, set: new Set(events.map(event => event.id)), fresh: new Set([...known.fresh, ...added.map(event => event.id)]), announcement: added.length ? `New update: ${added.map(event => [event.actor, event.title].filter(Boolean).join(" ")).join(". ")}` : known.announcement });
   }
   // The bottom edge feathers while more updates wait below, and clears once the end is in view.
@@ -237,10 +242,12 @@ export function Timeline({ events, now, label, timeZone = "UTC", locale = "en-US
   }
 
   return <RevealClock.Provider value={clock}>
-    <div className={[styles.root, className].filter(Boolean).join(" ")} role="region" aria-label={label}>
+    <div className={[styles.root, className].filter(Boolean).join(" ")} role="region" aria-label={label} aria-busy={loading || undefined}>
       <div ref={scrollerRef} className={styles.scroller} data-scrolls={scrolls || undefined} style={scrolls ? { "--timeline-height": typeof maxHeight === "number" ? `${maxHeight}px` : maxHeight } as CSSProperties : undefined} onKeyDown={onKeyDown}>
         {/* Presence starts enabled so markers keep their hidden first frame; rows and days present at mount opt out of entering themselves. */}
-        <div ref={trackRef}><AnimatePresence>
+        {loading && <div className={styles.skeleton} aria-hidden="true">{[0, 1, 2, 3].map(row => <div key={row}><span /><span /><span /></div>)}</div>}
+        {!loading && events.length === 0 && <p className={styles.empty}>{emptyMessage}</p>}
+        <div ref={trackRef}>{!loading && <AnimatePresence>
           {groups.map(group => <DaySection key={group.day} id={`${id}-${group.day}`} fresh={!initialDays.has(group.day)} reduced={reduced}>
             <div className={styles.day} role="heading" aria-level={headingLevel} id={`${id}-${group.day}`}>
               <span>{group.label}</span>
@@ -258,9 +265,9 @@ export function Timeline({ events, now, label, timeZone = "UTC", locale = "en-US
               </AnimatePresence>
             </ol>
           </DaySection>)}
-        </AnimatePresence></div>
+        </AnimatePresence>}</div>
       </div>
-      <span className={styles.srOnly} role="status">{known.announcement}</span>
+      <span className={styles.srOnly} role="status">{loading ? "Loading updates" : known.announcement}</span>
     </div>
   </RevealClock.Provider>;
 }

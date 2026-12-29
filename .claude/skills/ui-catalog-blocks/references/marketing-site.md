@@ -24,7 +24,7 @@ import { MarketingSite } from './components/ui-system/templates/marketing-site'
 
 Start here for a new app. Pass `brand`, replace pages with your blocks, keep the shell.
 
-Built from: `cta-section`, `customer-logos`, `faq-section`, `pricing-calculator`, `site-footer`, `stats-band`, `testimonial-stories`.
+Built from: `contact-section`, `cta-section`, `customer-logos`, `faq-section`, `pricing-calculator`, `site-footer`, `stats-band`, `testimonial-stories`.
 
 ## Density
 

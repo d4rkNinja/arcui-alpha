@@ -20,7 +20,7 @@ export function buildCss(t: typeof Tokens, type: string): string {
   const curve = (c: readonly number[]) => `cubic-bezier(${c.join(', ')})`
   const zero = (record: Record<string, string>) => Object.fromEntries(Object.keys(record).map((k) => [k, '0ms']))
   const motionOff = [
-    '  --press-scale: 1;', '  --press-scale-icon: 1;', '  --hover-lift: 0px;',
+    '  --scale-press: 1;', '  --scale-press-wide: 1;', '  --scale-press-icon: 1;', '  --hover-lift: 0px;',
     vars(zero(durations), 'duration-'), vars(zero(delays), 'delay-'),
   ].join('\n')
 
@@ -35,11 +35,21 @@ export function buildCss(t: typeof Tokens, type: string): string {
   const densityKeys = [...new Set(Object.values(t.density).flatMap((o) => Object.keys(o)))]
   const densityBlocks = Object.entries(t.density).map(([name, over]) =>
     `:root[data-density="${name}"], [data-density="${name}"] {\n${vars(Object.fromEntries(densityKeys.map((k) => [k, over[k] ?? base[k]])))}\n}`)
+  // Match the specificity of the density blocks on <html> as well as on nested panels.
+  const touchBlocks = Object.entries(t.density).map(([name, over]) => {
+    const selector = `[data-density="${name}"]`
+    const root = name === t.defaultDensity ? ':root, ' : ''
+    return `  ${root}:root${selector}, ${selector} {
+    --control-height-md: max(var(--touch-target), ${over['control-height-md'] ?? t.controlHeight.md});
+    --control-height-lg: max(var(--touch-target), ${over['control-height-lg'] ?? t.controlHeight.lg});
+  }`
+  })
   /* Component tokens that are pure references re-resolve at every scope; the ones density sets live in the density blocks. */
   const scoped = Object.fromEntries(Object.entries(t.component).filter(([k]) => !densityKeys.includes(k)))
   const sized = Object.fromEntries(Object.entries(t.component).filter(([k]) => densityKeys.includes(k)))
 
   const transitions = {
+    'transition-field': 'border-color var(--duration-fast) var(--ease-standard), background-size var(--duration-considered) var(--ease-enter), background-color var(--duration-fast) var(--ease-standard)',
     'transition-colors': ['color', 'background-color', 'border-color', 'opacity', 'fill', 'stroke'].map((p) => `${p} var(--duration-fast) var(--ease-standard)`).join(', '),
     'transition-control': [...['color', 'background-color', 'border-color', 'opacity'].map((p) => `${p} var(--duration-fast) var(--ease-standard)`), 'box-shadow var(--duration-standard) var(--ease-standard)'].join(', '),
     'transition-surface': ['border-color', 'background-color', 'box-shadow', 'translate'].map((p) => `${p} var(--duration-standard) var(--ease-enter)`).join(', '),
@@ -51,8 +61,11 @@ export function buildCss(t: typeof Tokens, type: string): string {
 
   const accentBlocks = Object.entries(t.accent).map(([name, set]) => {
     const isDefault = name === t.defaultAccent
-    const light = isDefault ? `:root:where(:not([data-accent]), [data-accent="${name}"]), [data-accent="${name}"]` : `:root[data-accent="${name}"], [data-accent="${name}"]`
-    const nested = `[data-theme="dark"][data-accent="${name}"], [data-theme="dark"] [data-accent="${name}"]`
+    // A section with its own theme takes the accent of its nearest accent scope, shaded for that theme.
+    const themed = (theme: string) =>
+      `[data-accent="${name}"] [data-theme="${theme}"]:not([data-accent])${isDefault ? `, [data-theme="${theme}"]:not([data-accent], [data-accent] *)` : ''}`
+    const light = `${isDefault ? `:root:where(:not([data-accent]), [data-accent="${name}"]), [data-accent="${name}"]` : `:root[data-accent="${name}"], [data-accent="${name}"]`}, ${themed('light')}`
+    const nested = `[data-theme="dark"][data-accent="${name}"], [data-theme="dark"] [data-accent="${name}"], ${themed('dark')}`
     const dark = isDefault ? `:root[data-theme="dark"]:where(:not([data-accent]), [data-accent="${name}"]), ${nested}` : `:root[data-theme="dark"][data-accent="${name}"], ${nested}`
     return `${light} {\n${accentVars(set.light)}\n}\n${dark} {\n${accentVars(set.dark)}\n}`
   })
@@ -76,8 +89,8 @@ ${vars(t.borderWidth)}
 ${vars(t.fontFamily, 'font-')}
 ${vars(t.fontWeight, 'weight-')}
 ${vars(t.fontSize, 'text-')}
-  --text-field: max(var(--text-sm), var(--text-field-floor, 0px));
   --text-field-floor: 0px;
+${vars(t.typeMetrics, 'v2-leading-')}
 ${vars(t.tracking, 'tracking-')}
 ${vars(t.leading, 'leading-')}
 ${vars(t.lineBox, 'line-')}
@@ -97,13 +110,6 @@ ${vars(Object.fromEntries(Object.entries(t.blur).map(([k, v]) => [k, `${v}px`]))
 ${vars(t.scale, 'scale-')}
 /* component sizes that density changes */
 ${vars(sized)}
-  --v2-text-display: var(--text-4xl);
-  --v2-text-title: var(--text-2xl);
-  --v2-text-heading: var(--text-lg);
-  --v2-text-body: var(--text-sm);
-  --v2-text-label: var(--text-sm);
-  --v2-text-caption: var(--text-xs);
-  --v2-text-numeric: var(--text-base);
 }
 /* semantic: light */
 :root, [data-theme="light"] {
@@ -135,14 +141,15 @@ ${seriesVars(t.seriesFromAccent.dark)}
 ${densityBlocks.join('\n')}
 ${brandBlocks.join('\n')}
 @media (max-width: 640px) {
-  :root { --text-field: 1rem; --text-field-floor: 1rem; }
+  :root { --text-field-floor: var(--touch-field-size); }
 }
-/* Touch screens: anything a finger operates is at least 44px, in every density. */
+/* Keep comfortable controls roomy and enforce a minimum on touch screens. */
 @media (pointer: coarse) {
-  :root, [data-density] {
-    --control-height-md: var(--touch-target);
-    --control-height-lg: max(var(--touch-target), 3rem);
+${touchBlocks.join('\n')}
+  ${scopes} {
     --menu-item-height: var(--touch-target);
+    --tab-height: var(--touch-target);
+    --nav-item-height: var(--touch-target);
   }
 }
 :where(::selection) { background: color-mix(in oklab, var(--accent) 24%, transparent); }

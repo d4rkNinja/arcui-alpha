@@ -22,6 +22,8 @@ export interface TimePickerProps {
   format?: "12h" | "24h";
   disabled?: boolean;
   className?: string;
+  /** A quiet note beside an option, such as a duration from a start time. */
+  getOptionHint?: (value: string) => string | undefined;
 }
 
 const pad = (value: number) => String(value).padStart(2, "0");
@@ -34,7 +36,7 @@ const valueFade: Variants = {
   exit: { opacity: 0, transition: { duration: motionTokens.duration.exit, ease: standard } },
 };
 
-export function TimePicker({ label, value, defaultValue = "09:00", onChange, description, placeholder = "Select a time", minuteStep = 15, format = "12h", disabled = false, className }: TimePickerProps) {
+export function TimePicker({ label, value, defaultValue = "09:00", onChange, description, placeholder = "Select a time", minuteStep = 15, format = "12h", disabled = false, className, getOptionHint }: TimePickerProps) {
   const id = useId();
   const labelId = `${id}-label`;
   const valueId = `${id}-value`;
@@ -117,7 +119,7 @@ export function TimePicker({ label, value, defaultValue = "09:00", onChange, des
         animate={{ opacity: 1, y: 0, scale: 1, transition: reduce ? { duration: 0 } : { ...motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast, ease: enter } } }}
         exit={{ opacity: 0, ...(reduce ? {} : { y: -4, scale: .98 }), transition: { duration: reduce ? 0 : motionTokens.duration.instant, ease: standard } }}>
         <GlideHighlight selector='[data-active="true"]' className={styles.glide} />
-        {options.map((option, index) => <button ref={node => { optionRefs.current[index] = node; }} id={`${id}-option-${index}`} type="button" role="option" tabIndex={-1} onMouseDown={event => event.preventDefault()} aria-selected={option === selected} data-active={activeIndex === index || undefined} data-hour={option.endsWith(":00") || undefined} className={styles.option} key={option} onPointerMove={event => { if (event.pointerType !== "touch" && activeIndex !== index) { pointerMove.current = true; setActiveIndex(index); } }} onClick={() => choose(option)}>{display(option)}{option === selected && <Glyph icon={Tick02Icon} />}</button>)}
+        {options.map((option, index) => <button ref={node => { optionRefs.current[index] = node; }} id={`${id}-option-${index}`} type="button" role="option" tabIndex={-1} onMouseDown={event => event.preventDefault()} aria-selected={option === selected} data-active={activeIndex === index || undefined} data-hour={option.endsWith(":00") || undefined} className={styles.option} key={option} onPointerMove={event => { if (event.pointerType !== "touch" && activeIndex !== index) { pointerMove.current = true; setActiveIndex(index); } }} onClick={() => choose(option)}><span>{display(option)}</span>{getOptionHint?.(option) && <span className={styles.hint}>{getOptionHint(option)}</span>}{option === selected && <Glyph icon={Tick02Icon} />}</button>)}
       </motion.div>}</AnimatePresence>
     </div>
     {description && <span className={styles.description}>{description}</span>}

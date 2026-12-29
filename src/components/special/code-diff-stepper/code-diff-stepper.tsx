@@ -1,8 +1,10 @@
 'use client'
 import { animate } from 'motion/react'
-import { ChevronLeft, ChevronRight, ScrollText, Pause, Play } from 'lucide-react'
+import { ChevronLeft, ChevronRight, FileCode2, Pause, Play } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { iconSize, duration, spring } from '../../../design-system/tokens/tokens'
+import { ElasticIndicator } from '../../../design-system/motion/indicator'
+import { AnimatedCounter } from '../../data-display/animated-counter/animated-counter'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { clamp } from '../../../utilities/cx'
 import { caretAt, clamp01, frameAt, lineDiff, linesAt, movingModel, snapshot, staticModel, toPTok, tokenize, type Model } from './code-diff-engine'
@@ -11,9 +13,9 @@ import s from './code-diff-stepper.module.css'
 export interface CodeStep {
   /** The code as it reads at this revision. Tabs are shown as two spaces. */
   code: string
-  /** Name of the revision, listed in the index beside the code. */
+  /** Name of the revision, shown under the code. */
   title: string
-  /** Optional sentence explaining what changed, shown above the code. */
+  /** Optional sentence explaining what changed, shown under the title. */
   description?: string
   /** File name for this revision when it differs from the default. */
   filename?: string
@@ -24,7 +26,7 @@ export interface CodeDiffStepperProps {
   steps?: CodeStep[]
   /** Language hint for the light syntax colouring. */
   language?: string
-  /** File name in the header band when a revision does not set one. */
+  /** File name in the header when a revision does not set one. */
   filename?: string
   /** Index of the revision on show, for controlled use. */
   value?: number
@@ -42,7 +44,7 @@ export interface CodeDiffStepperProps {
   speed?: number
   /** Holds autoplay in place. Manual steps still animate. */
   paused?: boolean
-  /** Colour of the caret, the changed line bands and the active index entry. */
+  /** Colour of the caret, the changed line bands and the active step dot. */
   accent?: string
   /** Accessible name of the region. */
   label?: string
@@ -56,18 +58,18 @@ const LH = 1.7
 const MOVE_SECONDS = duration.deliberate * 2 + duration.fast
 
 const sample: CodeStep[] = [
-  { title: 'Fade the house lights', description: 'The first cue only knows how to drop the house to black.', code: 'function fadeHouse() {\n  return lights.set("house", 0)\n}' },
-  { title: 'Read the fade time from the cue', description: 'The stage manager now sets how long the fade takes.', code: 'function fadeHouse(cue) {\n  return lights.set("house", 0, cue.seconds)\n}' },
-  { title: 'Warm the stage as the house goes dark', description: 'One extra line brings the stage up before the fade starts.', code: 'function fadeHouse(cue) {\n  lights.set("stage", 60)\n  return lights.set("house", 0, cue.seconds)\n}' },
-  { title: 'Tell the prompt desk it is done', description: 'The cue now reports back so the desk can call the next one.', code: 'function fadeHouse(cue) {\n  lights.set("stage", 60)\n  lights.set("house", 0, cue.seconds)\n  return report("Cue " + cue.id + " done")\n}' },
+  { title: 'Load the invoices', description: 'One request returns every invoice.', code: 'async function getInvoices() {\n  const res = await fetch("/invoices")\n  return res.json()\n}' },
+  { title: 'Filter by status', description: 'The caller chooses which invoices to ask for.', code: 'async function getInvoices(s) {\n  const url = "/invoices?s=" + s\n  const res = await fetch(url)\n  return res.json()\n}' },
+  { title: 'Handle a failed request', description: 'A bad response now raises an error.', code: 'async function getInvoices(s) {\n  const url = "/invoices?s=" + s\n  const res = await fetch(url)\n  if (!res.ok) throw Error("Failed")\n  return res.json()\n}' },
+  { title: 'Allow cancelling', description: 'Pass a signal to drop a request you no longer need.', code: 'async function getInvoices(s, signal) {\n  const url = "/invoices?s=" + s\n  const res = await fetch(url, {signal})\n  if (!res.ok) throw Error("Failed")\n  return res.json()\n}' },
 ]
 
 const kindClass: Record<string, string> = { kw: s.kw, fn: s.fn, tag: s.tag, attr: s.attr, str: s.str, num: s.num2, com: s.com, plain: s.plain, punct: '' }
 
-/** Walk through revisions of a snippet from an index in the margin. Words that stay glide to their new place, removed words lift away and new words are typed in. */
+/** Walk through revisions of a snippet with step dots, arrows or a sideways drag. Words that stay glide to their new place, removed words lift away and new words are typed in. */
 export function CodeDiffStepper({
   steps = sample,
-  filename = 'house-fade.js',
+  filename = 'get-invoices.js',
   value,
   defaultValue = 1,
   onValueChange,
@@ -77,7 +79,7 @@ export function CodeDiffStepper({
   speed = 1,
   paused = false,
   accent,
-  label = 'Lighting cue revisions',
+  label = 'Code revisions',
   className,
   style,
 }: CodeDiffStepperProps) {
@@ -412,92 +414,90 @@ export function CodeDiffStepper({
   const active = steps[index]
   const rows = Math.max(model.lines0, model.lines1)
   const initialLines = model.moving ? model.lines0 : model.lines1
+  const tallest = Math.max(...meta.map((m) => m.lines))
   const rootStyle = { ...(accent ? { '--accent': accent } : null), '--rest': `${interval}s`, ...style } as CSSProperties
 
   return (
-    <div ref={rootRef} data-house className={[s.root, className].filter(Boolean).join(' ')} style={rootStyle} role="region" aria-label={label} onPointerEnter={(e) => e.pointerType === 'mouse' && setHold(true)} onPointerLeave={() => setHold(false)}>
-      <div className={s.frame}>
-        <div className={s.header}>
-          <span className={s.file}>
-            <ScrollText size={iconSize.md} aria-hidden="true" />
-            <span className={s.fileName}>{active.filename ?? filename}</span>
-          </span>
-          <span className={s.counts} aria-label={`${shownMeta.added.length} lines added, ${shownMeta.removed} lines removed`}>
-            <span className={s.added}>+{shownMeta.added.length}</span>
-            <span className={s.removed}>&minus;{shownMeta.removed}</span>
-          </span>
-          <div className={s.controls}>
-            {autoPlay && (
-              <button type="button" className={s.icon} aria-label={playing ? 'Pause autoplay' : 'Play autoplay'} onClick={() => setPlaying((v) => !v)}>
-                {playing ? <Pause size={iconSize.md} aria-hidden="true" /> : <Play size={iconSize.md} aria-hidden="true" />}
-              </button>
-            )}
-            <button type="button" className={s.icon} aria-label="Earlier revision" disabled={index === 0} onClick={() => step(-1)}>
-              <ChevronLeft size={iconSize.md} aria-hidden="true" />
-            </button>
-            <button type="button" className={s.icon} aria-label="Later revision" disabled={index === count - 1} onClick={() => step(1)}>
-              <ChevronRight size={iconSize.md} aria-hidden="true" />
-            </button>
+    <div ref={rootRef} data-house="" className={[s.root, className].filter(Boolean).join(' ')} style={rootStyle} role="region" aria-label={label} onPointerEnter={(e) => e.pointerType === 'mouse' && setHold(true)} onPointerLeave={() => setHold(false)}>
+      <div className={s.header}>
+        <span className={s.file}>
+          <FileCode2 size={iconSize.md} aria-hidden="true" />
+          <span className={s.fileName}>{active.filename ?? filename}</span>
+        </span>
+        <span className={s.counts} role="img" aria-label={`${shownMeta.added.length} lines added, ${shownMeta.removed} lines removed`}>
+          <span className={s.added} aria-hidden="true"><AnimatedCounter value={shownMeta.added.length} prefix="+" size="sm" /></span>
+          <span className={s.removed} aria-hidden="true"><AnimatedCounter value={shownMeta.removed} prefix={'\u2212'} size="sm" /></span>
+        </span>
+        {autoPlay && (
+          <button type="button" className={s.icon} aria-label={playing ? 'Pause autoplay' : 'Play autoplay'} onClick={() => setPlaying((v) => !v)}>
+            {playing ? <Pause size={iconSize.md} aria-hidden="true" /> : <Play size={iconSize.md} aria-hidden="true" />}
+          </button>
+        )}
+      </div>
+      <div
+        ref={areaRef}
+        className={s.area}
+        data-drag={dragging}
+        style={{ '--cols': cols, '--lh': LH, '--tallest': tallest } as CSSProperties}
+        role="group"
+        tabIndex={0}
+        aria-label={`Revision ${index + 1} of ${count}: ${active.title}`}
+        onKeyDown={onKeyDown}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={endPress}
+        onPointerCancel={endPress}
+      >
+        <div ref={rowsRef} className={s.rows} aria-hidden="true" style={{ height: `calc(var(--lh) * ${initialLines.toFixed(2)} * 1em)` }}>
+          {bandLines.map((line) => (
+            <span key={`band-${model.to}-${line}`} ref={(el) => { if (el) bands.current.set(line, el); else bands.current.delete(line) }} className={s.band} style={{ transform: `translateY(${(line * LH).toFixed(3)}em)`, opacity: model.moving ? 0 : 1 }} />
+          ))}
+          {Array.from({ length: rows }, (_, i) => (
+            <span key={`n${i}`} ref={(el) => { nums.current[i] = el }} className={s.num} style={{ transform: `translateY(${(i * LH).toFixed(3)}em)` }}>{i + 1}</span>
+          ))}
+          <div ref={codeRef} className={s.code}>
+            {model.tokens.map((t) => {
+              const f = frameAt(t, model, initialP)
+              return (
+                <span
+                  key={t.id}
+                  ref={(el) => { if (el) toks.current.set(t.id, el); else toks.current.delete(t.id) }}
+                  className={`${s.tok} ${kindClass[t.kind]}`}
+                  style={{ transform: `translate(${f.x.toFixed(2)}ch, ${(f.y * LH).toFixed(3)}em)`, opacity: f.o, clipPath: f.shown >= 1 ? undefined : `inset(0 ${((1 - f.shown) * 100).toFixed(1)}% 0 0)` }}
+                >
+                  {t.text}
+                </span>
+              )
+            })}
+            <span ref={caretRef} className={s.caret} />
           </div>
         </div>
-        <div className={s.body}>
-          <ol className={s.index}>
+        <pre className={s.sr}>{active.code}</pre>
+      </div>
+      <div className={s.foot}>
+        <div className={s.note}>
+          <p key={`t${index}`} className={s.title}>{active.title}</p>
+          {active.description && <p key={`d${index}`} className={s.description}>{active.description}</p>}
+        </div>
+        <div className={s.nav} onKeyDown={onKeyDown}>
+          <button type="button" className={s.icon} aria-label="Earlier revision" disabled={index === 0} onClick={() => step(-1)}>
+            <ChevronLeft size={iconSize.md} aria-hidden="true" />
+          </button>
+          <ol className={s.dots}>
+            <ElasticIndicator selector='[aria-current="step"] > span' className={s.indicator} />
             {steps.map((st, i) => (
               <li key={`${st.title}-${i}`}>
-                <button type="button" className={s.entry} aria-current={i === index ? 'step' : undefined} onClick={() => request(i, true)}>
-                  <span className={s.entryNum} aria-hidden="true">{i + 1}</span>
-                  <span className={s.entryTitle}>{st.title}</span>
-                  {i === index && <span key={index} className={s.fill} aria-hidden="true" data-run={running || (playing && !reduced && !paused && count > 1)} data-hold={!running} />}
+                <button type="button" className={s.dot} aria-label={`Revision ${i + 1}: ${st.title}`} aria-current={i === index ? 'step' : undefined} onClick={() => request(i, true)}>
+                  <span className={s.mark}>
+                    {i === index && <span key={index} className={s.fill} data-run={playing && !reduced && !paused && count > 1} data-hold={!running} />}
+                  </span>
                 </button>
               </li>
             ))}
           </ol>
-          <div className={s.stage}>
-            <div className={s.note}>
-              <p className={s.title}>{active.title}</p>
-              {active.description && <p className={s.description}>{active.description}</p>}
-            </div>
-            <div
-              ref={areaRef}
-              className={s.area}
-              data-drag={dragging}
-              style={{ '--cols': cols, '--lh': LH } as CSSProperties}
-              role="group"
-              tabIndex={0}
-              aria-label={`Revision ${index + 1} of ${count}: ${active.title}`}
-              onKeyDown={onKeyDown}
-              onPointerDown={onPointerDown}
-              onPointerMove={onPointerMove}
-              onPointerUp={endPress}
-              onPointerCancel={endPress}
-            >
-              <div ref={rowsRef} className={s.rows} aria-hidden="true" style={{ height: `calc(var(--lh) * ${initialLines.toFixed(2)} * 1em)` }}>
-                {bandLines.map((line) => (
-                  <span key={`band-${model.to}-${line}`} ref={(el) => { if (el) bands.current.set(line, el); else bands.current.delete(line) }} className={s.band} style={{ transform: `translateY(${(line * LH).toFixed(3)}em)`, opacity: model.moving ? 0 : 1 }} />
-                ))}
-                {Array.from({ length: rows }, (_, i) => (
-                  <span key={`n${i}`} ref={(el) => { nums.current[i] = el }} className={s.num} style={{ transform: `translateY(${(i * LH).toFixed(3)}em)` }}>{i + 1}</span>
-                ))}
-                <div ref={codeRef} className={s.code}>
-                  {model.tokens.map((t) => {
-                    const f = frameAt(t, model, initialP)
-                    return (
-                      <span
-                        key={t.id}
-                        ref={(el) => { if (el) toks.current.set(t.id, el); else toks.current.delete(t.id) }}
-                        className={`${s.tok} ${kindClass[t.kind]}`}
-                        style={{ transform: `translate(${f.x.toFixed(2)}ch, ${(f.y * LH).toFixed(3)}em)`, opacity: f.o, clipPath: f.shown >= 1 ? undefined : `inset(0 ${((1 - f.shown) * 100).toFixed(1)}% 0 0)` }}
-                      >
-                        {t.text}
-                      </span>
-                    )
-                  })}
-                  <span ref={caretRef} className={s.caret} />
-                </div>
-              </div>
-              <pre className={s.sr}>{active.code}</pre>
-            </div>
-          </div>
+          <button type="button" className={s.icon} aria-label="Later revision" disabled={index === count - 1} onClick={() => step(1)}>
+            <ChevronRight size={iconSize.md} aria-hidden="true" />
+          </button>
         </div>
       </div>
       <span className={s.live} role="status" aria-live="polite">{announce}</span>
@@ -505,12 +505,11 @@ export function CodeDiffStepper({
   )
 }
 
-/** Preview: a patch review fragment at rest. Step manually, drag across the code, or deliberately press play. */
+/** Preview: the snippet at rest. Step with the dots or arrows, drag across the code, or press play. */
 export function CodeDiffStepperDemo() {
   return (
     <div className={s.demoShell}>
-      <CodeDiffStepper autoPlay defaultPlaying={false} />
-      <p className={s.sampleNote}>Sample revisions. Drag sideways, use arrow keys, or press play.</p>
+      <CodeDiffStepper defaultPlaying={false} />
     </div>
   )
 }

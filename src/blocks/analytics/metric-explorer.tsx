@@ -1,352 +1,313 @@
 'use client'
-import { LayoutGroup, motion } from 'motion/react'
-import { ArrowDownRight, ArrowUpRight, X } from 'lucide-react'
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
-import { iconSize, duration, easing } from '../../design-system/tokens/tokens'
-import { transitions } from '../../design-system/motion/presets'
+import { AnimatePresence, motion } from 'motion/react'
+import { ArrowDownRight, ArrowUpRight, RotateCw, TriangleAlert, X } from 'lucide-react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { iconSize } from '../../design-system/tokens/tokens'
+import { fade, transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
-import { clamp, seeded } from '../../utilities/cx'
+import { seeded } from '../../utilities/cx'
 import { InlineCounter } from '../../components/kit/kit'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
-import { Swap } from '../../components/kit/kit'
-import { ElasticIndicator, GlideHighlight } from '../../design-system/motion/indicator'
+import { Sparkline } from '../../components/charts/sparkline/sparkline'
+import { LineChart, type LineChartDatum } from '../../components/charts/line-chart/line-chart'
+import { EmptyState } from '../../components/feedback/empty-state/empty-state'
 import { Button } from '../../components/actions/button/button'
 import s from './metric-explorer.module.css'
 
 export type MetricKey = 'mrr' | 'accounts' | 'activation' | 'nrr'
 export type MetricRange = '30' | '90' | '12'
 
-interface MetricDef {
-  key: MetricKey
+export interface ExplorerMetric {
+  /** Stable identity, also used by `defaultOpen`. */
+  key: string
+  /** Full name on the card and above the chart. */
   label: string
-  /** Latest value. */
-  value: number
-  /** Change over 30 days: percent for money and counts, points for rates. */
-  change: number
-  kind: 'rel' | 'pts'
-  /** Noise as a share of the value. */
-  noise: number
-  note: string
-}
-
-// The keys keep their old names so other code can still pass them. Here they stand for takings, pints, sell-through and repeat buyers.
-const METRICS: MetricDef[] = [
-  { key: 'mrr', label: 'Daily takings', value: 4280, change: 4.2, kind: 'rel', noise: 0.022, note: 'Money taken at the counter, on the vans and through pre-orders each day, before refunds and vouchers.' },
-  { key: 'accounts', label: 'Pints sold', value: 612, change: 6.8, kind: 'rel', noise: 0.03, note: 'Pints handed over to customers each day, from the counter, the vans and pre-order pickups.' },
-  { key: 'activation', label: 'Sell-through', value: 71.4, change: 2.1, kind: 'pts', noise: 0.006, note: 'Share of each churned batch that sells before its best-before date.' },
-  { key: 'nrr', label: 'Repeat buyers', value: 38.6, change: -1.4, kind: 'pts', noise: 0.008, note: 'Share of this period\'s customers who also bought in the period before.' },
-]
-const ORDER = METRICS.map((m) => m.key)
-const POINTS: Record<MetricRange, number> = { '30': 30, '90': 90, '12': 12 }
-const DRIFT: Record<MetricRange, number> = { '30': 1, '90': 2.4, '12': 6 }
-const VS: Record<MetricRange, string> = { '30': 'against 30 days ago', '90': 'against 90 days ago', '12': 'against 12 months ago' }
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-const MINUS = '\u2212'
-const H = 170
-const MT = 10
-const PH = 144
-
-interface Series { cur: number[]; prev: number[]; start: number }
-
-function build(def: MetricDef, range: MetricRange): Series {
-  const n = POINTS[range]
-  const drift = def.change * DRIFT[range]
-  const start = def.kind === 'rel' ? def.value / (1 + drift / 100) : def.value - drift
-  const rand = seeded(53 + ORDER.indexOf(def.key) * 29 + n)
-  const amp = Math.abs(def.value) * def.noise * (range === '12' ? 1.5 : 1)
-  const wave = (t: number) => t * t * (3 - 2 * t) * 0.6 + t * 0.4
-  const cur = Array.from({ length: n }, (_, i) => {
-    const t = i / (n - 1)
-    return start + (def.value - start) * wave(t) + (rand() - 0.5) * 2 * amp
-  })
-  cur[0] = start
-  cur[n - 1] = def.value
-  const pStart = start - (def.value - start) * 0.9
-  const prev = Array.from({ length: n }, (_, i) => {
-    const t = i / (n - 1)
-    return pStart + (start - pStart) * (t * 0.85 + 0.15 * wave(t)) + (rand() - 0.5) * 2 * amp * 0.7
-  })
-  return { cur, prev, start }
-}
-
-const fmt = (def: MetricDef, v: number) => (def.key === 'mrr' ? `$${(v / 1000).toFixed(2)}k` : def.key === 'accounts' ? Math.round(v).toLocaleString('en-US') : `${v.toFixed(1)}%`)
-const counter = (def: MetricDef, v: number) => (def.key === 'mrr' ? { value: v / 1000, decimals: 2, prefix: '$', suffix: 'k' } : def.key === 'accounts' ? { value: Math.round(v), decimals: 0, prefix: '', suffix: '' } : { value: v, decimals: 1, prefix: '', suffix: '%' })
-function changeOf(def: MetricDef, ser: Series) {
-  const end = ser.cur[ser.cur.length - 1]
-  const diff = def.kind === 'rel' ? ((end - ser.start) / ser.start) * 100 : end - ser.start
-  const neg = diff < 0
-  return { neg, text: `${neg ? MINUS : '+'}${Math.abs(diff).toFixed(1)}${def.kind === 'rel' ? '%' : ' pts'}` }
-}
-
-function niceStep(raw: number) {
-  const p = 10 ** Math.floor(Math.log10(raw))
-  const f = raw / p
-  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p
-}
-
-const END = Date.UTC(2026, 8, 22)
-function dateAt(range: MetricRange, i: number, long = false) {
-  const n = POINTS[range]
-  if (range === '12') {
-    const d = new Date(Date.UTC(2026, 8 - (n - 1 - i), 1))
-    return long ? `${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}` : MONTHS[d.getUTCMonth()]
-  }
-  const d = new Date(END - (n - 1 - i) * 86400000)
-  return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`
-}
-
-function Spark({ values, reduced }: { values: number[]; reduced: boolean }) {
-  const lo = Math.min(...values)
-  const hi = Math.max(...values)
-  const y = (v: number) => 4 + (1 - (v - lo) / (hi - lo || 1)) * 32
-  const d = values.map((v, i) => `${i ? 'L' : 'M'}${(i / (values.length - 1)) * 100} ${y(v)}`).join(' ')
-  return (
-    <div className={s.spark} aria-hidden="true">
-      <svg className={s.sparkSvg} viewBox="0 0 100 40" preserveAspectRatio="none">
-        <motion.path className={s.sparkLine} d={d} initial={reduced ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={reduced ? transitions.instant : { duration: duration.considered * 2, ease: easing.enter }} />
-      </svg>
-      <motion.span className={s.sparkDot} style={{ left: '100%', top: `${(y(values[values.length - 1]) / 40) * 100}%` }} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={reduced ? transitions.instant : { duration: duration.standard, delay: duration.considered * 2 }} />
-    </div>
-  )
+  /** One or two words for the switch above the chart. */
+  short: string
+  /** How values are written. */
+  format: 'currency' | 'number' | 'percent' | 'milliseconds'
+  /** Which direction is good news. Defaults to up. */
+  better?: 'up' | 'down'
+  /** One line that says how the figure is counted. */
+  description: string
+  /** Values oldest first for each range, with the same span of the period before. */
+  series: Record<MetricRange, { current: number[]; previous: number[] }>
 }
 
 export interface MetricExplorerProps {
-  /** Heading in the header band. */
+  /** Heading above the cards. */
   title?: string
-  /** Last count label on the right of the header band. */
+  /** Quiet line under the heading: where the figures come from and how fresh they are. */
   updated?: string
-  /** Metric whose chart is open at first, or null for the full width list. */
+  /** Metric whose chart is open at first, or null for the cards. */
   defaultOpen?: MetricKey | null
   /** Range shown in the chart. */
   defaultRange?: MetricRange
+  /** The measures to show. The default is labelled sample data. */
+  metrics?: ExplorerMetric[]
+  /** Date of the last point in every series, as `YYYY-MM-DD`. */
+  asOf?: string
+  /** `loading` holds the layout with skeletons, `error` offers a retry. */
+  status?: 'ready' | 'loading' | 'error'
+  /** Called by the retry button of the error state. */
+  onRetry?: () => void
 }
 
-/** A ledger of creamery measures that narrows to an index beside a scrubbable chart. Arrow keys switch measure and the range changes the period. All series are sample data. */
-export function MetricExplorer({ title = 'Autumn menu numbers', updated = 'Counted at closing on Sep 22, 2026', defaultOpen = null, defaultRange = '30' }: MetricExplorerProps) {
-  const uid = useId().replace(/:/g, '')
+const RANGES: { value: MetricRange; label: string; points: number }[] = [
+  { value: '30', label: '30 days', points: 30 },
+  { value: '90', label: '90 days', points: 90 },
+  { value: '12', label: '12 months', points: 12 },
+]
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const MINUS = '\u2212'
+const DAY = 86_400_000
+
+/** A repeatable walk from `from` to `to`, with the period before leading up to `from`. */
+function walk(seed: number, n: number, from: number, to: number, noise: number) {
+  const rand = seeded(seed)
+  const amp = Math.abs(to) * noise
+  let drift = 0
+  const line = (a: number, b: number) => Array.from({ length: n }, (_, i) => {
+    const t = i / (n - 1)
+    drift = drift * 0.6 + (rand() - 0.5) * amp
+    return a + (b - a) * (t * t * (3 - 2 * t) * 0.5 + t * 0.5) + drift
+  })
+  const current = line(from, to)
+  current[0] = from
+  current[n - 1] = to
+  const previous = line(from - (to - from) * 0.8, from - (to - from) * 0.06)
+  return { current, previous }
+}
+
+function sample(seed: number, latest: number, from30: number, from90: number, from12: number, noise: number): ExplorerMetric['series'] {
+  return {
+    '30': walk(seed, 30, from30, latest, noise),
+    '90': walk(seed + 1, 90, from90, latest, noise),
+    '12': walk(seed + 2, 12, from12, latest, noise * 1.6),
+  }
+}
+
+const SAMPLE: ExplorerMetric[] = [
+  { key: 'mrr', label: 'Recurring revenue', short: 'Revenue', format: 'currency', description: 'Monthly value of active subscriptions, before refunds and credits.', series: sample(11, 86420, 82180, 74900, 51300, 0.012) },
+  { key: 'accounts', label: 'Active workspaces', short: 'Workspaces', format: 'number', description: 'Workspaces where at least one member signed in during the last 7 days.', series: sample(23, 1846, 1761, 1602, 1104, 0.014) },
+  { key: 'activation', label: 'Trial conversion', short: 'Conversion', format: 'percent', description: 'Share of trials that became a paid plan within 14 days of signing up.', series: sample(37, 24.6, 22.9, 21.4, 17.8, 0.028) },
+  { key: 'nrr', label: 'API response time', short: 'Latency', format: 'milliseconds', better: 'down', description: 'Median time to the first byte across all public endpoints.', series: sample(41, 184, 171, 196, 238, 0.024) },
+]
+
+const decimalsOf = (m: ExplorerMetric) => (m.format === 'percent' ? 1 : 0)
+const affix = (m: ExplorerMetric) => ({ prefix: m.format === 'currency' ? '$' : '', suffix: m.format === 'percent' ? '%' : m.format === 'milliseconds' ? '\u00a0ms' : '' })
+function fmt(m: ExplorerMetric, v: number) {
+  const { prefix, suffix } = affix(m)
+  return `${prefix}${v.toLocaleString('en-US', { minimumFractionDigits: decimalsOf(m), maximumFractionDigits: decimalsOf(m) })}${suffix}`
+}
+function tick(m: ExplorerMetric, v: number) {
+  if (m.format === 'currency') return `$${Number((v / 1000).toFixed(1))}k`
+  if (m.format === 'percent') return `${Number(v.toFixed(1))}%`
+  return v.toLocaleString('en-US', { maximumFractionDigits: 0 })
+}
+/**
+ * A round floor under the lowest value. The line chart starts its axis at zero, which flattens a measure that moves by a few percent,
+ * so the values are plotted above this floor and every label adds it back.
+ */
+/** Change from `from` to `to`: percent for amounts, points for rates. */
+function change(m: ExplorerMetric, from: number, to: number) {
+  const diff = m.format === 'percent' ? to - from : ((to - from) / (from || 1)) * 100
+  const flat = Math.abs(diff) < 0.05
+  const good = flat || (diff > 0) === ((m.better ?? 'up') === 'up')
+  return { good, down: diff < 0, text: `${diff < 0 && !flat ? MINUS : '+'}${Math.abs(diff).toFixed(1)}${m.format === 'percent' ? ' pts' : '%'}` }
+}
+
+function dates(range: MetricRange, asOf: string, n: number) {
+  const [y, m, d] = asOf.split('-').map(Number)
+  const end = Date.UTC(y, m - 1, d)
+  const stride = range === '30' ? 7 : range === '90' ? 21 : 2
+  return Array.from({ length: n }, (_, i) => {
+    const back = n - 1 - i
+    const date = range === '12' ? new Date(Date.UTC(y, m - 1 - back, 1)) : new Date(end - back * DAY)
+    const month = MONTHS[date.getUTCMonth()]
+    const label = range === '12' ? `${month} ${date.getUTCFullYear()}` : `${month} ${date.getUTCDate()}`
+    return { key: date.toISOString().slice(0, 10), label, axisLabel: back % stride === 0 ? (range === '12' ? month : label) : undefined }
+  })
+}
+
+interface Box { top: number; left: number; width: number; height: number }
+
+/** Metric cards that open into a scrubbable chart. The chart keeps its lines while you move between measures and ranges, so they morph. Escape returns to the cards. */
+export function MetricExplorer({ title = 'Workspace health', updated = 'Sample data, last synced Sep 22, 2026', defaultOpen = null, defaultRange = '30', metrics = SAMPLE, asOf = '2026-09-22', status = 'ready', onRetry }: MetricExplorerProps) {
   const reduced = useReducedMotion()
-  const [open, setOpen] = useState<MetricKey | null>(defaultOpen)
-  const [origin, setOrigin] = useState<MetricKey>(defaultOpen ?? 'mrr')
+  const [open, setOpen] = useState<string | null>(defaultOpen)
   const [range, setRange] = useState<MetricRange>(defaultRange)
   const [scrub, setScrub] = useState<number | null>(null)
-  const [width, setWidth] = useState(560)
-  const [note, setNote] = useState('')
-  const chartRef = useRef<HTMLDivElement>(null)
-  const rowRefs = useRef<Partial<Record<MetricKey, HTMLButtonElement | null>>>({})
-  const wasOpen = useRef(defaultOpen !== null)
-  const panelId = `${uid}-panel`
+  const [height, setHeight] = useState<number | 'auto'>('auto')
+  const [from, setFrom] = useState<Box | null>(null)
+  const inner = useRef<HTMLDivElement>(null)
+  const panel = useRef<HTMLDivElement>(null)
+  const cards = useRef(new Map<string, HTMLElement>())
+  const returnTo = useRef<string | null>(null)
+  const focusPanel = useRef(false)
 
-  const def = METRICS.find((m) => m.key === open) ?? METRICS[0]
-  const ser = build(def, range)
-  const n = POINTS[range]
+  const metric = metrics.find((m) => m.key === open) ?? null
 
-  // Measure the chart whenever the pane mounts.
-  const hasPanel = open !== null
-  useEffect(() => {
-    const node = chartRef.current
-    if (!node) return
-    setWidth(Math.max(240, node.clientWidth))
-    if (typeof ResizeObserver === 'undefined') return
-    const ro = new ResizeObserver(() => setWidth(Math.max(240, node.clientWidth)))
+  useLayoutEffect(() => {
+    const node = inner.current
+    if (!node || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => { if (node.offsetHeight) setHeight(node.offsetHeight) })
     ro.observe(node)
     return () => ro.disconnect()
-  }, [hasPanel])
+  }, [])
 
-  // Return focus to the row that was open when the chart closes.
+  // Focus follows the swap: into the chart when a card opens, back to that card when it closes.
   useEffect(() => {
-    if (open === null && wasOpen.current) rowRefs.current[origin]?.focus({ preventScroll: true })
-    wasOpen.current = open !== null
-  }, [open, origin])
+    if (open !== null && focusPanel.current) {
+      focusPanel.current = false
+      panel.current?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus({ preventScroll: true })
+    } else if (open === null && returnTo.current) {
+      cards.current.get(returnTo.current)?.querySelector('button')?.focus({ preventScroll: true })
+      returnTo.current = null
+    }
+  }, [open])
 
-  const openRow = (key: MetricKey) => {
-    setOrigin(key)
+  const boxOf = (key: string): Box | null => {
+    const node = cards.current.get(key)
+    return node ? { top: node.offsetTop, left: node.offsetLeft, width: node.offsetWidth, height: node.offsetHeight } : null
+  }
+  const openCard = (key: string) => {
+    setFrom(boxOf(key))
     setScrub(null)
+    focusPanel.current = true
     setOpen(key)
-    setNote(`${METRICS.find((m) => m.key === key)?.label} chart opened.`)
   }
   const close = () => {
+    returnTo.current = open
     setScrub(null)
     setOpen(null)
-    setNote('Chart closed.')
   }
-  const onBodyKey = (e: KeyboardEvent) => {
-    if (e.key !== 'Escape' || open === null) return
-    e.preventDefault()
-    e.stopPropagation()
-    if (scrub !== null) setScrub(null)
-    else close()
-  }
-  const onRowKey = (e: KeyboardEvent, i: number) => {
-    const k = e.key
-    const next = k === 'ArrowDown' ? Math.min(ORDER.length - 1, i + 1) : k === 'ArrowUp' ? Math.max(0, i - 1) : k === 'Home' ? 0 : k === 'End' ? ORDER.length - 1 : null
-    if (next === null) return
-    e.preventDefault()
-    if (open !== null) {
-      setOrigin(ORDER[next])
-      setOpen(ORDER[next])
-      setScrub(null)
-      setNote(`${METRICS[next].label} selected.`)
-    }
-    rowRefs.current[ORDER[next]]?.focus()
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape' || event.defaultPrevented || open === null) return
+    event.preventDefault()
+    close()
   }
 
-  // Chart geometry. The value axis sits on the right edge.
-  const ml = 4
-  const mr = width < 420 ? 48 : 56
-  const pw = width - ml - mr
-  const all = [...ser.cur, ...ser.prev]
-  const dataLo = Math.min(...all)
-  const dataHi = Math.max(...all)
-  const step = niceStep((dataHi - dataLo || 1) / 4)
-  const lo = Math.floor(dataLo / step) * step
-  const hi = Math.ceil(dataHi / step) * step
-  const ticks: number[] = []
-  for (let t = lo; t <= hi + step / 2; t += step) ticks.push(Number(t.toFixed(6)))
-  const x = (i: number) => ml + (i / (n - 1)) * pw
-  const y = (v: number) => MT + PH * (1 - (v - lo) / (hi - lo))
-  const path = (vals: number[]) => vals.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(2)} ${y(v).toFixed(2)}`).join(' ')
-  const axis = (t: number) => (def.key === 'mrr' ? `$${(t / 1000).toFixed(1)}k` : def.key === 'accounts' ? Math.round(t).toLocaleString('en-US') : `${t.toFixed(step < 1 ? 1 : 0)}%`)
-  const stride = range === '30' ? 7 : range === '90' ? (width < 420 ? 28 : 14) : width < 420 ? 4 : 2
-  const tickIdx: number[] = []
-  for (let i = range === '12' ? n - 1 : n - 2; i >= 0; i -= stride) tickIdx.push(i)
+  const points = metric?.series[range]
+  const data = useMemo<LineChartDatum[]>(() => {
+    if (!points) return []
+    return dates(range, asOf, points.current.length).map((d, i) => ({ ...d, values: { current: points.current[i], previous: points.previous[i] } }))
+  }, [points, range, asOf])
 
-  const change = changeOf(def, ser)
-  const at = scrub ?? n - 1
-  const shown = ser.cur[at]
-  const c = counter(def, shown)
-  const rangeText = `${dateAt(range, 0, true)} to ${dateAt(range, n - 1, true)}`
-  const spring = reduced ? transitions.instant : transitions.chart
-  const press = reduced ? transitions.instant : transitions.press
+  const lines = useMemo(() => [
+    { key: 'current', label: 'This period', color: 'var(--accent)', area: false },
+    { key: 'previous', label: 'Period before', color: 'var(--text-muted)', dashed: true, area: false },
+  ], [])
 
-  const idxFromPointer = (e: PointerEvent<HTMLElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect()
-    return clamp(Math.round(((e.clientX - rect.left) / rect.width) * (n - 1)), 0, n - 1)
-  }
-  const onPlotKey = (e: KeyboardEvent) => {
-    const cur = scrub ?? n - 1
-    const k = e.key
-    const next = k === 'ArrowRight' || k === 'ArrowUp' ? cur + 1 : k === 'ArrowLeft' || k === 'ArrowDown' ? cur - 1 : k === 'Home' ? 0 : k === 'End' ? n - 1 : null
-    if (next === null) return
-    e.preventDefault()
-    setScrub(clamp(next, 0, n - 1))
-  }
+  // Grows the panel out of the card that was pressed. The text never scales, only the clip moves.
+  const stage = inner.current
+  const clip = from && stage
+    ? `inset(${from.top}px ${Math.max(0, stage.offsetWidth - from.left - from.width)}px ${Math.max(0, (panel.current?.offsetHeight || stage.offsetHeight) - from.top - from.height)}px ${from.left}px round var(--radius-surface))`
+    : 'inset(0px 0px 0px 0px round var(--radius-surface))'
+  const full = 'inset(0px 0px 0px 0px round var(--radius-surface))'
+
+  const at = points ? Math.min(scrub ?? points.current.length - 1, points.current.length - 1) : 0
+  const value = points?.current[at] ?? 0
+  const delta = metric && points ? change(metric, scrub === null ? points.current[0] : points.previous[at], value) : null
+  const rangeLabel = RANGES.find((r) => r.value === range)!.label
 
   return (
-    <div className={s.frame} data-house>
-      <LayoutGroup id={uid}>
-        <section className={s.root} aria-label={title}>
-          <div className={s.head}>
-            <h3 className={s.title}>{title}</h3>
-            <span className={s.updated}>{updated}</span>
-          </div>
+    <section className={s.root} aria-label={title} onKeyDown={onKeyDown}>
+      <header className={s.head}>
+        <h3 className={s.title}>{title}</h3>
+        <p className={s.sub}>{updated}</p>
+      </header>
 
-          <div className={s.body} data-open={open !== null || undefined} onKeyDown={onBodyKey}>
-            <ul className={s.ledger} aria-label="Measures">
-              <GlideHighlight hover="[data-glide-row]" className={s.glide} />
-              <ElasticIndicator selector='[data-active] > button' className={s.mark} />
-              {METRICS.map((m, i) => {
-                const sr = build(m, '30')
-                const ch = changeOf(m, sr)
-                const cc = counter(m, m.value)
-                const active = open === m.key
-                return (
-                  <li key={m.key} className={s.item} data-active={active || undefined}>
-                    {/* reuse-ok: the whole metric row is one disclosure hit area. */}
-                    <button
-                      ref={(node) => { rowRefs.current[m.key] = node }}
-                      type="button"
-                      data-glide-row="" className={s.row}
-                      aria-expanded={active}
-                      aria-controls={active ? panelId : undefined}
-                      onClick={() => (active ? close() : openRow(m.key))}
-                      onKeyDown={(e) => onRowKey(e, i)}
-                    >
-                      <span className={s.rowLabel}>{m.label}</span>
-                      <span className={s.value}><InlineCounter value={cc.value} decimals={cc.decimals} prefix={cc.prefix} suffix={cc.suffix} /></span>
-                      <span className={s.delta} data-neg={ch.neg || undefined}>
-                        {ch.neg ? <ArrowDownRight size={iconSize.sm} aria-hidden="true" /> : <ArrowUpRight size={iconSize.sm} aria-hidden="true" />}
-                        {ch.text}
-                        <span className={s.deltaNote}>in 30 days</span>
-                      </span>
-                      {open === null && <Spark values={sr.cur} reduced={reduced} />}
-                      {open === null && <span className={s.sr}>Open chart</span>}
-                    </button>
-                  </li>
-                )
-              })}
-            </ul>
-
-            {open !== null && (
-              <motion.div id={panelId} className={s.pane} role="region" aria-label={`${def.label} chart`} initial={reduced ? false : { opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={spring}>
-                <div className={s.paneHead}>
-                  <div>
-                    <span className={s.paneLabel}>{def.label}</span>
-                    <div className={s.bigValue}><InlineCounter value={c.value} decimals={c.decimals} prefix={c.prefix} suffix={c.suffix} /></div>
-                    <div className={s.delta} data-neg={scrub === null ? change.neg || undefined : undefined}>
-                      {scrub === null ? (
-                        <Swap id={`${change.text}${range}`}>
-                          {change.neg ? <ArrowDownRight size={iconSize.sm} aria-hidden="true" /> : <ArrowUpRight size={iconSize.sm} aria-hidden="true" />} {change.text} <span className={s.deltaNote}>{VS[range]}</span>
-                        </Swap>
-                      ) : (
-                        <span className={s.deltaNote}>{dateAt(range, scrub, true)}</span>
-                      )}
-                    </div>
-                  </div>
-                  <div className={s.paneTools}>
-                    <SegmentedControl label="Range" value={range} onValueChange={(v) => { setRange(v as MetricRange); setScrub(null) }} options={[{ value: '30', label: '30 days' }, { value: '90', label: '90 days' }, { value: '12', label: '12 months' }]} />
-                    <Button type="button" variant="ghost" size="sm" iconOnly className={s.close} aria-label="Close chart" aria-keyshortcuts="Escape" onClick={close}><X size={iconSize.md} aria-hidden="true" /></Button>
-                  </div>
-                </div>
-
-                <div ref={chartRef} className={s.chart}>
-                  <svg className={s.svg} role="img" aria-label={`${def.label} from ${rangeText}: ${fmt(def, ser.start)} to ${fmt(def, def.value)}, ${change.text} ${VS[range]}.`}>
-                    {ticks.map((t) => (
-                      <g key={t}>
-                        <line className={s.grid} x1={ml} x2={width - mr} y1={y(t)} y2={y(t)} />
-                        <text className={s.tick} x={width - mr + 8} y={y(t)} textAnchor="start" dominantBaseline="central">{axis(t)}</text>
-                      </g>
-                    ))}
-                    {tickIdx.map((i) => <text key={`${range}-${i}`} className={s.tick} x={x(i)} y={H - 8} textAnchor="middle">{dateAt(range, i)}</text>)}
-                    <motion.path key={`prev-${range}`} className={s.prev} initial={false} animate={{ d: path(ser.prev) }} transition={spring} />
-                    <motion.path key={`cur-${range}`} className={s.line} initial={reduced ? false : { pathLength: 0, d: path(ser.cur) }} animate={{ pathLength: 1, d: path(ser.cur) }} transition={spring} />
-                    <motion.circle className={s.endDot} r={3.5} initial={false} animate={{ cx: x(n - 1), cy: y(ser.cur[n - 1]) }} transition={spring} />
-                    {scrub !== null && (
-                      <g>
-                        <line className={s.scrubLine} x1={x(scrub)} x2={x(scrub)} y1={MT} y2={MT + PH} />
-                        <circle className={s.scrubPrev} cx={x(scrub)} cy={y(ser.prev[scrub])} r={3.5} />
-                        <circle className={s.scrubDot} cx={x(scrub)} cy={y(ser.cur[scrub])} r={4.5} />
-                      </g>
-                    )}
-                  </svg>
-                  <div
-                    className={s.plot}
-                    style={{ left: ml, top: MT, width: pw, height: PH }}
-                    role="slider"
-                    tabIndex={0}
-                    aria-label={`${def.label} by date`}
-                    aria-valuemin={0}
-                    aria-valuemax={n - 1}
-                    aria-valuenow={at}
-                    aria-valuetext={`${dateAt(range, at, true)}, ${fmt(def, ser.cur[at])}`}
-                    onPointerMove={(e) => { if (e.pointerType !== 'touch' || e.buttons) setScrub(idxFromPointer(e)) }}
-                    onPointerDown={(e) => setScrub(idxFromPointer(e))}
-                    onPointerLeave={(e) => { if (e.pointerType === 'mouse') setScrub(null) }}
-                    onKeyDown={onPlotKey}
-                  />
-                </div>
-
-                <motion.dl className={s.readout} aria-hidden="true" animate={{ opacity: scrub === null ? 0.7 : 1 }} transition={press}>
-                  <div><dt>{scrub === null ? 'Latest' : 'Selected'}</dt><dd>{dateAt(range, at, true)}</dd></div>
-                  <div><dt><i className={s.swSolid} aria-hidden="true" />This period</dt><dd>{fmt(def, ser.cur[at])}</dd></div>
-                  <div><dt><i className={s.swDash} aria-hidden="true" />Period before</dt><dd>{fmt(def, ser.prev[at])}</dd></div>
-                </motion.dl>
-                <p className={s.note}>{def.note} Use the left and right arrow keys on the chart to step through it.</p>
+      <motion.div className={s.stage} initial={false} animate={{ height }} transition={reduced ? transitions.instant : transitions.layout}>
+        <div ref={inner} className={s.inner}>
+          <AnimatePresence initial={false} mode="popLayout">
+            {status === 'error' ? (
+              <motion.div key="error" className={s.panel} {...fade}>
+                <EmptyState
+                  title="Metrics did not load"
+                  description="The figures could not be fetched. Nothing has changed in your workspace."
+                  icon={<TriangleAlert size={iconSize.lg} aria-hidden="true" />}
+                  action={onRetry && <Button onClick={onRetry}><RotateCw size={iconSize.sm} aria-hidden="true" />Try again</Button>}
+                />
               </motion.div>
+            ) : metric && points && delta ? (
+              <motion.div
+                key="chart"
+                ref={panel}
+                className={s.panel}
+                role="region"
+                aria-label={`${metric.label} chart`}
+                initial={reduced ? { opacity: 0 } : { clipPath: clip, opacity: 0.4 }}
+                animate={{ clipPath: full, opacity: 1 }}
+                exit={{ opacity: 0, transition: reduced ? transitions.instant : transitions.exit }}
+                transition={reduced ? transitions.instant : transitions.layout}
+              >
+                <div className={s.tools}>
+                  <SegmentedControl label="Metric" value={metric.key} onValueChange={(key) => { setScrub(null); setOpen(key) }} options={metrics.map((m) => ({ value: m.key, label: m.short }))} />
+                  <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Close chart" aria-keyshortcuts="Escape" onClick={close}><X size={iconSize.md} aria-hidden="true" /></Button>
+                </div>
+
+                <div className={s.summary}>
+                  <div className={s.reading}>
+                    <span className={s.label}>{metric.label}</span>
+                    <span className={s.value}><InlineCounter value={Number(value.toFixed(decimalsOf(metric)))} decimals={decimalsOf(metric)} {...affix(metric)} /></span>
+                    <span className={s.delta}>
+                      <span className={s.change} data-bad={!delta.good || undefined}>
+                        {delta.down ? <ArrowDownRight size={iconSize.sm} aria-hidden="true" /> : <ArrowUpRight size={iconSize.sm} aria-hidden="true" />}
+                        {delta.text}
+                      </span>
+                      {scrub === null ? `over ${rangeLabel}` : `on ${data[at]?.label} against ${fmt(metric, points.previous[at])} before`}
+                    </span>
+                  </div>
+                  <SegmentedControl label="Range" value={range} onValueChange={(v) => { setRange(v as MetricRange); setScrub(null) }} options={RANGES} />
+                </div>
+
+                <LineChart
+                  data={data}
+                  series={lines}
+                  label={metric.label}
+                  categoryLabel="Date"
+                  height={260}
+                  curve="linear"
+                  loading={status === 'loading'}
+                  domain="data"
+                  formatValue={(v) => fmt(metric, v)}
+                  formatTick={(v) => tick(metric, v)}
+                  onActiveChange={setScrub}
+                />
+                <p className={s.description}>{metric.description}</p>
+              </motion.div>
+            ) : (
+              <motion.ul key="cards" className={s.grid} aria-label="Measures" aria-busy={status === 'loading' || undefined} {...fade}>
+                {metrics.map((m) => {
+                  const month = m.series['30'].current
+                  const last = month[month.length - 1]
+                  const d = change(m, month[0], last)
+                  return (
+                    <li key={m.key} ref={(node) => { if (node) cards.current.set(m.key, node) }} className={s.card} data-loading={status === 'loading' || undefined}>
+                      <Sparkline
+                        size="lg"
+                        label={m.label}
+                        value={fmt(m, last)}
+                        change={`${d.text} in 30 days`}
+                        tone={d.good ? 'accent' : 'danger'}
+                        data={month}
+                        height={44}
+                        interactive={false}
+                        loading={status === 'loading'}
+                      />
+                      {status !== 'loading' && (
+                        // reuse-ok: the whole card is one hit area that opens the chart.
+                        <button type="button" className={s.cover} aria-label={`${m.label}, ${fmt(m, last)}, ${d.text} in 30 days. Open chart`} onClick={() => openCard(m.key)} />
+                      )}
+                    </li>
+                  )
+                })}
+              </motion.ul>
             )}
-          </div>
-          <span className={s.sr} role="status" aria-live="polite">{note}</span>
-        </section>
-      </LayoutGroup>
-    </div>
+          </AnimatePresence>
+        </div>
+      </motion.div>
+    </section>
   )
 }

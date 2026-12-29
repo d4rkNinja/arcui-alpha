@@ -1,9 +1,9 @@
 'use client'
 import { motion } from 'motion/react'
 import { item, list } from '../../design-system/motion/presets'
-import { Pill } from '../../components/kit/kit'
-import { AnimatedCounter } from '../../components/data-display/animated-counter/animated-counter'
+import { InlineCounter, Pill } from '../../components/kit/kit'
 import { Sparkline } from '../../components/charts/sparkline/sparkline'
+import { Skeleton } from '../../components/feedback/skeleton/skeleton'
 import s from './stat-row.module.css'
 
 export type Stat = {
@@ -21,6 +21,15 @@ export type Stat = {
   trendLabels?: string[]
 }
 
+export interface StatRowProps {
+  /** The figures, left to right. The default is sample data. */
+  stats?: Stat[]
+  /** What each change is measured against. Pass an empty string to show the change alone. */
+  period?: string
+  /** Hold one skeleton card per figure while they are fetched. */
+  loading?: boolean
+}
+
 const MONTHS = ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep']
 const sample: Stat[] = [
   { label: 'Revenue', value: 48200, prefix: '$', change: 12, trend: [34100, 36800, 36200, 40900, 43000, 48200], trendLabels: MONTHS },
@@ -29,32 +38,37 @@ const sample: Stat[] = [
 ]
 
 const format = (stat: Stat, value: number) => `${stat.prefix ?? ''}${value.toLocaleString('en-US')}${stat.suffix ?? ''}`
-const signed = (change: number) => `${change >= 0 ? '+' : ''}${change}%`
+const signed = (change: number) => `${change < 0 ? '\u2212' : '+'}${Math.abs(change)}%`
 /** Colour follows whether the change is welcome, not its sign. */
-const tone = (stat: Stat) => ((stat.change ?? 0) >= 0 === (stat.goodWhen !== 'down') ? 'success' : 'danger') as 'success' | 'danger'
+const welcome = (stat: Stat) => (stat.change ?? 0) >= 0 === (stat.goodWhen !== 'down')
 
-/** One strip of headline numbers, each with its signed change and a line you can scrub to read earlier values. */
-export function StatRow({ stats = sample }: { stats?: Stat[] }) {
+/** A row of headline numbers, each with its signed change and a line you can scrub to read earlier values. */
+export function StatRow({ stats = sample, period = 'vs last month', loading = false }: StatRowProps) {
+  const changeText = (change: number) => (period ? `${signed(change)} ${period}` : signed(change))
   return (
-    <motion.ul className={s.strip} variants={list} initial="hidden" animate="shown">
+    <motion.ul className={s.row} variants={list} initial="hidden" animate="shown" aria-busy={loading || undefined}>
       {stats.map((stat) => (
         <motion.li key={stat.label} variants={item} className={s.cell}>
-          {stat.trend && stat.trend.length > 1 ? (
+          {loading ? (
+            <Skeleton lines={3} label={`Loading ${stat.label}`} />
+          ) : stat.trend && stat.trend.length > 1 ? (
             <Sparkline
+              size="lg"
               label={stat.label}
               value={format(stat, stat.value)}
-              change={stat.change === undefined ? undefined : signed(stat.change)}
-              tone={stat.change === undefined ? 'accent' : tone(stat)}
+              change={stat.change === undefined ? undefined : changeText(stat.change)}
+              tone={stat.change === undefined || welcome(stat) ? 'accent' : 'danger'}
               data={stat.trend}
               labels={stat.trendLabels}
               formatValue={(value) => format(stat, value)}
-              height={48}
+              width={320}
+              height={64}
             />
           ) : (
             <div className={s.plain}>
               <span className={s.label}>{stat.label}</span>
-              <span className={s.value}><AnimatedCounter value={stat.value} prefix={stat.prefix} suffix={stat.suffix} /></span>
-              {stat.change !== undefined && <span><Pill tone={tone(stat)}>{signed(stat.change)}</Pill></span>}
+              <span className={s.value}><InlineCounter value={stat.value} decimals={String(stat.value).split('.')[1]?.length ?? 0} prefix={stat.prefix} suffix={stat.suffix} /></span>
+              {stat.change !== undefined && <span><Pill tone={welcome(stat) ? 'success' : 'danger'}>{changeText(stat.change)}</Pill></span>}
             </div>
           )}
         </motion.li>

@@ -1,0 +1,4 @@
+.scene { display: grid; width: 100%; max-width: calc(var(--unit) * 190); min-width: 0; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); margin-inline: auto; text-align: center; }
+.title { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-medium); letter-spacing: var(--tracking-snug); line-height: var(--leading-snug); }
+.sub { margin: var(--space-1) 0 0; color: var(--text-secondary); font-size: var(--text-sm); }
+.controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-2); }

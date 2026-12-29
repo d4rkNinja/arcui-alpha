@@ -1,8 +1,8 @@
 .root {
   position: relative;
   flex: none;
-  width: calc(var(--unit) * 14);
-  height: calc(var(--unit) * 14);
+  width: calc(var(--unit) * 16);
+  height: calc(var(--unit) * 16);
   margin-inline: auto;
   color: var(--foreground);
 }
@@ -18,27 +18,29 @@
   color: var(--accent-foreground);
   background: var(--accent);
   border: 0;
-  border-radius: var(--frame-radius);
+  border-radius: 50%;
+  box-shadow: var(--shadow-floating);
   cursor: pointer;
   touch-action: none;
   user-select: none;
   transition: background-color var(--duration-fast) var(--ease-standard), transform var(--duration-instant) var(--ease-standard);
 }
 
-.trigger:hover,
 .trigger[data-open] {
   background: var(--accent-strong);
 }
+@media (hover: hover) and (pointer: fine) { .trigger:hover {
+  background: var(--accent-strong);
+} }
 
 .trigger:active {
   transform: scale(var(--press-scale));
 }
 
 .trigger:focus-visible,
-.action:focus-visible,
-.reset:focus-visible {
-  outline: var(--border-width-thick) solid var(--accent);
-  outline-offset: calc(var(--unit) * 0.5);
+.action:focus-visible {
+  outline: var(--focus-outline-width) solid var(--accent);
+  outline-offset: var(--focus-outline-offset);
 }
 
 .trigger[aria-disabled='true'] {
@@ -95,12 +97,12 @@
 
 .lens {
   position: absolute;
-  left: calc(-1 * calc(var(--unit) * 7));
-  top: calc(-1 * calc(var(--unit) * 7));
-  width: calc(var(--unit) * 14);
-  height: calc(var(--unit) * 14);
+  left: calc(var(--unit) * -8);
+  top: calc(var(--unit) * -8);
+  width: calc(var(--unit) * 16);
+  height: calc(var(--unit) * 16);
   background: var(--accent-subtle);
-  border-radius: var(--frame-radius);
+  border-radius: 50%;
 }
 
 .action {
@@ -114,8 +116,8 @@
   padding: 0;
   color: var(--foreground);
   background: var(--surface);
-  border: var(--frame-border);
-  border-radius: var(--frame-radius);
+  border: var(--border-width) solid var(--ring);
+  border-radius: var(--radius-pill);
   box-shadow: var(--shadow-floating);
   cursor: pointer;
   touch-action: none;
@@ -123,17 +125,25 @@
   transition: color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
 }
 
-.action:hover {
-  border-color: var(--border-strong);
+@media (hover: hover) and (pointer: fine) { .action:hover:not([data-active]) {
   background: var(--surface-muted);
-}
+} }
 
 .action[data-tone='danger'] {
   color: var(--danger);
 }
 
-.action[data-active]:not([data-tone='danger']) {
-  color: var(--accent);
+/* The targeted action fills, so the choice is unmistakable under a finger. */
+.action[data-active] {
+  color: var(--accent-foreground);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.action[data-active][data-tone='danger'] {
+  color: var(--surface);
+  background: var(--danger);
+  border-color: var(--danger);
 }
 
 .pillAnchor {
@@ -152,7 +162,7 @@
   font-size: var(--text-sm);
   background: var(--surface);
   border: var(--frame-border);
-  border-radius: var(--frame-radius);
+  border-radius: var(--radius-pill);
   box-shadow: var(--shadow-floating);
 }
 
@@ -174,35 +184,19 @@
 
 .demo {
   position: relative;
+  box-sizing: border-box;
   width: 100%;
-  max-width: calc(var(--unit) * 160);
+  max-width: calc(var(--unit) * 100);
   margin-inline: auto;
-  border: var(--frame-border);
-  border-radius: var(--frame-radius);
-  background: var(--surface);
   color: var(--foreground);
   font-family: var(--font-body);
 }
 
-.head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-2) var(--space-4);
-  border-bottom: var(--frame-border);
-  border-radius: var(--frame-radius) var(--frame-radius) 0 0;
-  background: var(--frame-head);
-}
-
-.heading {
-  margin: 0;
-  font-size: var(--text-base);
-  font-weight: var(--weight-medium);
-}
-
 .body {
-  display: grid;
+  overflow: hidden;
+  border-radius: var(--radius-surface);
+  background: var(--surface);
+  box-shadow: var(--shadow-raised);
   transition: opacity var(--duration-standard) var(--ease-standard);
 }
 
@@ -213,78 +207,31 @@
 .photo {
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 16 / 10;
   object-fit: cover;
-  border-bottom: var(--frame-border);
 }
 
-.ledger {
+.caption {
   display: grid;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-5);
+}
+
+.heading {
   margin: 0;
-  padding-inline: var(--space-4);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-medium);
 }
 
-.ledger > div {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding: var(--space-3) 0;
-  border-bottom: var(--frame-border);
-}
+.meta { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); }
+.tags { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-2) 0 0; }
+.tag { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-0-5) var(--space-3); border-radius: var(--radius-pill); background: var(--surface-muted); color: var(--text-secondary); font-size: var(--text-xs); }
+.tag[data-accent] { background: var(--accent-soft); color: var(--foreground); }
 
-.ledger > div:last-child {
-  border-bottom: 0;
-}
-
-.ledger dt {
-  font-size: var(--text-sm);
-  color: var(--text-secondary);
-}
-
-.ledger dd {
-  margin: 0;
-  font-size: var(--text-sm);
-  font-variant-numeric: tabular-nums;
-}
-
-.foot {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding: var(--space-4);
-  border-top: var(--frame-border);
-}
-
-.foot > .root {
-  margin-inline: 0;
-}
-
-.hint {
-  align-self: center;
-  margin: 0;
-  font-size: var(--text-sm);
-  color: var(--text-secondary);
-}
-
-.reset {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: var(--touch-target);
-  padding: 0 var(--space-3);
-  font: inherit;
-  font-size: var(--text-sm);
-  color: var(--text-secondary);
-  background: var(--surface);
-  border: var(--frame-border);
-  border-radius: var(--frame-radius);
-  cursor: pointer;
-}
-
-.reset:hover {
-  background: var(--surface-muted);
-}
+/* Room for the arc above the button. */
+.dock { display: flex; justify-content: center; padding-top: var(--space-20); }
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-1) var(--space-3); margin-top: var(--space-5); }
+.hint { margin: 0; color: var(--text-muted); font-size: var(--text-xs); text-align: center; }
 
 @media (prefers-reduced-motion: reduce) {
   .trigger,

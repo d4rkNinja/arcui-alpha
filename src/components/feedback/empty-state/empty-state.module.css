@@ -1,34 +1,26 @@
-/* Vendored from Arc (https://uiarc.dev), MIT. Restyled: an icon tile resting on the blank sheets of what will be here. */
+/* Vendored from Arc (https://uiarc.dev), MIT. Restyled: one glyph on a soft disc that turns into the result of the action. */
 .root { display: flex; width: 100%; flex-direction: column; align-items: center; gap: var(--space-4); padding: var(--space-8) var(--space-4); text-align: center; }
-.art { position: relative; display: grid; width: calc(var(--unit) * 36); height: calc(var(--unit) * 18); flex: none; place-items: center; }
-.ghost { position: absolute; top: var(--space-1); display: grid; width: calc(var(--unit) * 20); height: calc(var(--unit) * 14); align-content: center; gap: var(--space-2); padding-inline: var(--space-3); border-radius: var(--radius-control); background: var(--surface-muted); box-shadow: inset 0 0 0 var(--border-width) var(--ring); rotate: -9deg; translate: -44% 0; transition: rotate var(--duration-considered) var(--ease-bounce), translate var(--duration-considered) var(--ease-bounce); animation: ghost-fan var(--duration-deliberate) var(--ease-enter) var(--delay-follow) backwards; }
-.ghost + .ghost { rotate: 9deg; translate: 44% 0; }
-.ghost i { height: var(--space-1); border-radius: var(--radius-pill); background: var(--highlight-strong); }
-.ghost i + i { width: 60%; }
-.root:has(.action > :hover, .action > :focus-visible) .ghost { rotate: -14deg; translate: -58% 0; }
-.root:has(.action > :hover, .action > :focus-visible) .ghost + .ghost { rotate: 14deg; translate: 58% 0; }
-.icon { position: relative; display: grid; width: var(--space-12); height: var(--space-12); place-items: center; border-radius: var(--radius-panel); background: var(--surface-raised); box-shadow: 0 0 0 var(--border-width) var(--ring), var(--shadow-raised); color: var(--link-accent); animation: tile-settle var(--duration-considered) var(--ease-bounce) both; }
+.art { display: grid; flex: none; place-items: center; }
+.icon { position: relative; display: grid; width: var(--space-12); height: var(--space-12); place-items: center; border-radius: var(--radius-pill); background: var(--surface-muted); color: var(--text-secondary); animation: tile-settle var(--duration-considered) var(--ease-bounce) both; transition: background-color var(--duration-standard) var(--ease-standard), color var(--duration-standard) var(--ease-standard); }
+.root[data-tone="success"] .icon { background: color-mix(in oklab, var(--success) var(--v2-tint), var(--surface)); color: var(--success); }
 .glyph { display: grid; grid-area: 1 / 1; place-items: center; }
 .icon svg { width: var(--icon-xl); height: var(--icon-xl); }
 .body { display: flex; width: 100%; min-width: 0; flex-direction: column; align-items: center; }
 .frame { width: 100%; max-width: 100%; }
 .copy { display: flow-root; }
-.root h3 { position: relative; margin: 0; color: var(--foreground); font-size: var(--text-base); font-weight: var(--weight-medium); line-height: var(--leading-snug); }
-.root p { position: relative; max-width: calc(var(--unit) * 72); margin: var(--space-1) auto 0; color: var(--text-muted); font-size: var(--text-sm); line-height: var(--leading-body); }
+.root h3 { position: relative; margin: 0; color: var(--foreground); font-size: var(--text-lg); font-weight: var(--weight-medium); line-height: var(--leading-snug); }
+.root p { position: relative; max-width: calc(var(--unit) * 72); margin: var(--space-1) auto 0; color: var(--text-muted); font-size: var(--text-base); line-height: var(--leading-body); }
 /* Centered copy wraps into even lines, so a new description never leaves a single word hanging. */
 .line { display: block; text-wrap: balance; }
 .action { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); margin-top: var(--space-4); }
 
 .root[data-size="compact"] { flex-direction: row; align-items: center; padding: var(--space-4); text-align: left; }
-.root[data-size="compact"] .art { width: var(--space-16); height: var(--space-12); }
-.root[data-size="compact"] .ghost { width: var(--space-10); height: var(--control-height-md); padding-inline: var(--space-2); }
-.root[data-size="compact"] .icon { width: var(--control-height-md); height: var(--control-height-md); border-radius: var(--radius-control); }
+.root[data-size="compact"] .icon { width: var(--control-height-md); height: var(--control-height-md); }
 .root[data-size="compact"] .icon svg { width: var(--icon-md); height: var(--icon-md); }
 .root[data-size="compact"] .body { flex: 1; align-items: flex-start; }
 .root[data-size="compact"] p { margin-inline: 0; }
 .root[data-size="compact"] .action { justify-content: flex-start; margin-top: var(--space-2); }
 
 @keyframes tile-settle { from { opacity: 0; scale: var(--scale-enter); translate: 0 var(--distance-md); } }
-@keyframes ghost-fan { from { opacity: 0; rotate: 0deg; translate: 0 0; } }
 @media (pointer: coarse), (max-width: 640px) { .action button { min-height: var(--touch-target); } }
-@media (prefers-reduced-motion: reduce) { .icon, .ghost { animation: none; } .ghost { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .icon { animation: none; transition: none; } }

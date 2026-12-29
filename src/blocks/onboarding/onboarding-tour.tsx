@@ -1,34 +1,37 @@
 'use client'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowRight, Check, Minus, Plus, UserPlus } from 'lucide-react'
+import { ArrowRight, Bell, BellRing, GitBranch, Minus, Plus, UserPlus } from 'lucide-react'
 import { Button } from '../../components/actions/button/button'
-import { transitions } from '../../design-system/motion/presets'
-import { iconSize, duration } from '../../design-system/tokens/tokens'
+import { SearchField } from '../../components/inputs/search-field/search-field'
+import { InlineCounter } from '../../components/kit/kit'
+import { GlideHighlight } from '../../design-system/motion/indicator'
+import { draw, transitions } from '../../design-system/motion/presets'
+import { distance, duration, iconSize } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
 import { clamp, cx } from '../../utilities/cx'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
-import { bladeMark, tagMark } from './onboarding-tour-art'
+import { brandMark } from './onboarding-tour-art'
 import s from './onboarding-tour.module.css'
-import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 
 export interface TourStep {
   id: string
   title: string
-  /** One or two sentences about the outcome. */
+  /** One or two sentences shown in the tooltip. */
   body: string
-  /** Value of the data-tour attribute on the element to highlight. */
+  /** Value of the data-tour attribute on the element to point at. */
   target: string
   /** Already finished before the tour loads. */
   done?: boolean
 }
 
 export const tourSteps: TourStep[] = [
-  { id: 'hours', title: 'Set shift hours', body: 'Saw slots are laid out inside these hours.', target: 'hours', done: true },
-  { id: 'slot', title: 'Book a saw slot', body: 'A slot reserves one saw for one block, so nobody cuts over it. Book the first one here.', target: 'book' },
-  { id: 'mason', title: 'Put a mason on the rota', body: 'A mason you add sees the rota and can take a free slot from the shop floor.', target: 'masons' },
-  { id: 'reader', title: 'Pair the slab tag reader', body: 'Each slab tag is read as it reaches a saw, so the block log fills itself.', target: 'reader' },
+  { id: 'workspace', title: 'Set up your workspace', body: 'Your workspace name and address are ready.', target: 'workspace', done: true },
+  { id: 'project', title: 'Create a project', body: 'Projects hold tasks, files and due dates. Press New to add one.', target: 'project' },
+  { id: 'invite', title: 'Invite your team', body: 'Teammates you invite can comment and pick up tasks.', target: 'invite' },
+  { id: 'repo', title: 'Connect a repository', body: 'Linked pull requests update their tasks as they merge.', target: 'repo' },
+  { id: 'notify', title: 'Turn on notifications', body: 'Hear about mentions and due dates without checking in.', target: 'notify' },
 ]
 
 export interface OnboardingTourProps {
@@ -40,33 +43,28 @@ export interface OnboardingTourProps {
   onProgress?: (completed: string[]) => void
   /** Called when someone skips, with the step they left on. */
   onSkip?: (stepId: string) => void
+  /** Heading of the setup checklist. */
+  title?: string
   /** Class on the root. */
   className?: string
 }
 
-interface Booking {
-  id: string
-  saw: number
-  day: number
-  label: string
-  /** Hours after the shift starts. */
-  at: number
+interface Project {
+  name: string
+  status: 'On track' | 'At risk' | 'Planning'
+  due: string
+  people: string[]
 }
-const saws = ['Bridge saw', 'Wire saw', 'Hand bay']
-const days = ['Mon 9', 'Tue 10', 'Wed 11', 'Thu 12', 'Fri 13']
-const shifts = [
-  { id: 'early', label: 'Early', from: 6 },
-  { id: 'late', label: 'Late', from: 12 },
+const initialProjects: Project[] = [
+  { name: 'Billing revamp', status: 'On track', due: 'Due Apr 18', people: ['Amara Osei', 'Jonas Weber', 'Priya Nair'] },
+  { name: 'Mobile sign in', status: 'At risk', due: 'Due May 2', people: ['Luis Ortega', 'Hana Suzuki'] },
+  { name: 'Help centre', status: 'Planning', due: 'Due Jun 9', people: ['Nia Clarke'] },
 ]
-const initialBookings: Booking[] = [
-  { id: 'b1', saw: 0, day: 0, label: 'Quay steps', at: 0 },
-  { id: 'b2', saw: 1, day: 1, label: 'Chapel sill', at: 2 },
-  { id: 'b3', saw: 2, day: 3, label: 'Gate cap', at: 1 },
-]
-const bookable = ['Weir coping', 'Well kerb', 'Stile post', 'Arch voussoir', 'Mill step']
-const startMasons = ['Odalys Fenn', 'Corwin Tate']
-const newcomers = ['Ines Marrow', 'Wystan Dray', 'Brannoch Lowe']
+const newProjects = ['API usage page', 'Audit log export', 'Status page']
+const startMembers = ['Amara Osei', 'Jonas Weber']
+const newcomers = ['Priya Nair', 'Luis Ortega', 'Hana Suzuki']
 const PAD = 4
+const GAP = 12
 
 interface Rect {
   x: number
@@ -75,76 +73,91 @@ interface Rect {
   h: number
 }
 
-function Face({ name }: { name: string }) {
-  return <img className={s.face} src={v2Avatar(name)} alt="" />
-}
-
-/** A row of short segments, one per step, that fill as steps finish. */
-function Segments({ value, max }: { value: number; max: number }) {
-  const reduced = useReducedMotion()
+function Faces({ names }: { names: string[] }) {
   return (
-    <span className={s.segments} aria-hidden>
-      {Array.from({ length: max }, (_, i) => (
-        <span key={i} className={s.segment}>
-          <motion.span className={s.segmentFill} initial={false} animate={{ scaleX: i < value ? 1 : 0 }} transition={reduced ? transitions.instant : transitions.spring} />
-        </span>
-      ))}
+    <span className={s.faces} aria-hidden="true">
+      {names.map((name) => <img key={name} className={s.face} src={v2Avatar(name)} alt="" />)}
     </span>
   )
 }
 
-function StepBox({ done }: { done: boolean }) {
+/** Progress as a ring that fills, then turns into a tick. */
+function Ring({ done, total }: { done: number; total: number }) {
+  const reduced = useReducedMotion()
+  const complete = done >= total
+  return (
+    <span className={cx(s.ring, complete && s.ringDone)} aria-hidden="true">
+      <svg viewBox="0 0 32 32">
+        <circle className={s.ringTrack} cx="16" cy="16" r="13" />
+        <motion.circle className={s.ringFill} cx="16" cy="16" r="13" initial={false} animate={{ pathLength: total ? done / total : 0, opacity: done ? 1 : 0 }} transition={reduced ? transitions.instant : transitions.spring} />
+        {complete && <motion.path className={s.ringTick} d="M10.5 16.5l4 4 7-8" {...(reduced ? {} : draw)} />}
+      </svg>
+    </span>
+  )
+}
+
+function StepDot({ done }: { done: boolean }) {
   const reduced = useReducedMotion()
   return (
-    <span className={cx(s.box, done && s.boxDone)} aria-hidden>
+    <span className={cx(s.dot, done && s.dotDone)} aria-hidden="true">
       {done && (
-        <svg viewBox="0 0 16 16" width="100%" height="100%">
-          <motion.path d="M4 8.5l2.5 2.5L12 5.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" initial={reduced ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={reduced ? transitions.instant : { duration: duration.considered }} />
+        <svg viewBox="0 0 24 24">
+          <motion.path d="M6 12.5l4 4 8-9" {...(reduced ? {} : draw)} />
         </svg>
       )}
     </span>
   )
 }
 
-/** A weekly saw rota with a setup list docked in a right column. The list becomes a tooltip that points at each part of the screen, and folds to a pill you can reopen. */
-export function OnboardingTour({ steps = tourSteps, defaultCompleted = [], onProgress, onSkip, className }: OnboardingTourProps) {
+/** A corner checklist that flies to each part of the app and becomes the tour tooltip. It keeps a progress ring, folds to a pill and resumes where you left. */
+export function OnboardingTour({ steps = tourSteps, defaultCompleted = [], onProgress, onSkip, title = 'Get started', className }: OnboardingTourProps) {
   const uid = useId()
   const reduced = useReducedMotion()
   const later = useTimeout()
   const frame = useRef<HTMLDivElement>(null)
+  const shell = useRef<HTMLElement>(null)
   const primary = useRef<HTMLButtonElement>(null)
+  const cta = useRef<HTMLButtonElement>(null)
+  const cardHeight = useRef(0)
+  const returnFocus = useRef(false)
   const [completed, setCompleted] = useState<string[]>(() => [...new Set([...steps.filter((x) => x.done).map((x) => x.id), ...defaultCompleted])])
   const [active, setActive] = useState<number | null>(null)
   const [single, setSingle] = useState(false)
-  const [justDone, setJustDone] = useState(false)
   const [minimized, setMinimized] = useState(false)
   const [resume, setResume] = useState<string | null>(null)
   const [note, setNote] = useState('')
-  const [size, setSize] = useState({ w: 0, h: 0 })
-  const [rect, setRect] = useState<Rect | null>(null)
-  const [bookings, setBookings] = useState(initialBookings)
-  const [masons, setMasons] = useState<string[]>(startMasons)
-  const [reader, setReader] = useState(false)
-  const [shift, setShift] = useState('early')
+  const [spot, setSpot] = useState<{ rect: Rect; frame: { w: number; h: number }; tip: number } | null>(null)
+  const [projects, setProjects] = useState(initialProjects)
+  const [members, setMembers] = useState(startMembers)
+  const [repo, setRepo] = useState(false)
+  const [alerts, setAlerts] = useState(false)
+  const [query, setQuery] = useState('')
 
   const step = active !== null ? steps[active] : null
   const total = steps.length
   const doneCount = steps.filter((x) => completed.includes(x.id)).length
-  const nextOpen = steps.find((x) => !completed.includes(x.id))
-  const from = shifts.find((x) => x.id === shift)?.from ?? 6
+  const allDone = doneCount >= total
+  const shown = projects.filter((p) => p.name.toLowerCase().includes(query.trim().toLowerCase()))
 
   const measure = useCallback(() => {
     const f = frame.current
-    if (!f) return
-    setSize((p) => (p.w === f.clientWidth && p.h === f.clientHeight ? p : { w: f.clientWidth, h: f.clientHeight }))
-    if (!step) return setRect(null)
-    const el = f.querySelector(`[data-tour="${typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(step.target) : step.target}"]`)
-    if (!el) return setRect(null)
+    if (!f || !step) return setSpot(null)
+    const el = f.querySelector(`[data-tour="${step.target}"]`)
+    if (!el) return setSpot(null)
     const fr = f.getBoundingClientRect()
     const r = el.getBoundingClientRect()
-    setRect({ x: r.left - fr.left, y: r.top - fr.top, w: r.width, h: r.height })
+    setSpot({
+      rect: { x: r.left - fr.left, y: r.top - fr.top, w: r.width, h: r.height },
+      frame: { w: f.clientWidth, h: f.clientHeight },
+      tip: shell.current?.offsetHeight ?? 0,
+    })
   }, [step])
-  useLayoutEffect(() => measure(), [measure, bookings.length, masons.length, reader, minimized, shift])
+  useLayoutEffect(() => measure(), [measure, projects.length, members.length, repo, shown.length])
+  // The tooltip's own height is only known once it has rendered, so place it again then.
+  const placed = spot !== null
+  useLayoutEffect(() => {
+    if (placed) measure()
+  }, [placed, measure])
   useEffect(() => {
     const f = frame.current
     if (!f || typeof ResizeObserver === 'undefined') return
@@ -153,244 +166,228 @@ export function OnboardingTour({ steps = tourSteps, defaultCompleted = [], onPro
     return () => ro.disconnect()
   }, [measure])
   useEffect(() => {
-    if (step) primary.current?.focus({ preventScroll: true })
+    if (step && placed) primary.current?.focus({ preventScroll: true })
+  }, [step, placed])
+  useEffect(() => {
+    if (step || !returnFocus.current) return
+    returnFocus.current = false
+    cta.current?.focus({ preventScroll: true })
   }, [step])
 
-  const advance = (fromIndex: number, done: string[], one: boolean) => {
-    setJustDone(false)
-    const next = one ? -1 : steps.findIndex((x, i) => i > fromIndex && !done.includes(x.id))
+  const announce = (i: number) => setNote(`Step ${i + 1} of ${total}. ${steps[i].title}. ${steps[i].body}`)
+  const close = (message: string) => {
+    returnFocus.current = true
+    setActive(null)
+    setSingle(false)
+    setSpot(null)
+    setNote(message)
+  }
+  const show = (index: number, one = false) => {
+    const card = shell.current
+    if (card && active === null) cardHeight.current = card.offsetHeight
+    setSingle(one)
+    setMinimized(false)
+    setActive(index)
+    announce(index)
+  }
+  const advance = (from: number, done: string[]) => {
+    const next = single ? -1 : steps.findIndex((x, i) => i > from && !done.includes(x.id))
     if (next >= 0) {
       setActive(next)
-      setNote(`${steps[next].title}. ${steps[next].body}`)
+      announce(next)
     } else {
-      setActive(null)
-      setSingle(false)
       setResume(null)
-      setNote(done.length >= total ? 'Walkthrough finished. Every step is done.' : 'Walkthrough finished.')
+      close(done.length >= total ? 'Tour finished. Every step is done.' : 'Tour finished.')
     }
   }
   const complete = (id: string) => {
-    const already = completed.includes(id)
-    const nextDone = already ? completed : [...completed, id]
-    if (!already) {
-      setCompleted(nextDone)
-      onProgress?.(nextDone)
-      setNote(`${steps.find((x) => x.id === id)?.title ?? id} done. ${nextDone.length} of ${total} steps done.`)
-    }
-    if (active !== null && steps[active].id === id) {
-      if (already) advance(active, nextDone, single)
-      else {
-        setJustDone(true)
-        later(() => advance(active, nextDone, single), duration.considered * 1000 * 2)
-      }
-    }
-  }
-  const start = (index: number, one = false) => {
-    setSingle(one)
-    setJustDone(false)
-    setMinimized(false)
-    setActive(index)
-    setNote(`${steps[index].title}. ${steps[index].body}`)
-  }
-  const skip = () => {
-    if (!step) return
-    onSkip?.(step.id)
-    setResume(step.id)
-    setActive(null)
-    setSingle(false)
-    setJustDone(false)
-    setNote('Walkthrough skipped. Resume it from the setup list.')
-  }
-  const startTour = () => {
-    const resumeAt = resume ? steps.findIndex((x) => x.id === resume) : -1
-    const open = steps.findIndex((x) => !completed.includes(x.id))
-    start(resumeAt >= 0 ? resumeAt : open >= 0 ? open : 0)
+    if (completed.includes(id)) return
+    const nextDone = [...completed, id]
+    setCompleted(nextDone)
+    onProgress?.(nextDone)
+    setNote(`${steps.find((x) => x.id === id)?.title ?? id} done. ${nextDone.length} of ${total} steps done.`)
+    // Let the tick land before moving on.
+    if (active !== null && steps[active].id === id) later(() => advance(active, nextDone), duration.considered * 1000 * 2)
   }
   const act = (target: string) => {
     const hit = steps.find((x) => x.target === target)
     if (hit) complete(hit.id)
   }
-  const book = () => {
-    const taken = new Set(bookings.map((b) => `${b.saw}-${b.day}`))
-    let free: { saw: number; day: number } | null = null
-    for (let d = 0; d < days.length && !free; d++) for (let w = 0; w < saws.length && !free; w++) if (!taken.has(`${w}-${d}`)) free = { saw: w, day: d }
-    if (free) {
-      const made: Booking = { id: `b${bookings.length + 1}`, saw: free.saw, day: free.day, label: bookable[(bookings.length - initialBookings.length) % bookable.length], at: bookings.length % 4 }
-      setBookings((p) => [...p, made])
-      setNote(`Booked ${made.label} on the ${saws[made.saw].toLowerCase()}, ${days[made.day]}.`)
-    }
-    act('book')
+  const skip = () => {
+    if (!step) return
+    onSkip?.(step.id)
+    setResume(step.id)
+    close('Tour paused. Resume it from the checklist.')
   }
-
-  const shellKeys = (e: KeyboardEvent) => {
+  const back = () => {
+    if (active === null || active === 0) return
+    setActive(active - 1)
+    announce(active - 1)
+  }
+  const startTour = () => {
+    const resumeAt = resume ? steps.findIndex((x) => x.id === resume) : -1
+    const open = steps.findIndex((x) => !completed.includes(x.id))
+    show(resumeAt >= 0 ? resumeAt : open >= 0 ? open : 0)
+  }
+  const keys = (e: KeyboardEvent) => {
     if (step && e.key === 'Escape') {
       e.stopPropagation()
       skip()
     }
   }
 
-  const tw = Math.min(280, Math.max(size.w - 24, 0))
-  let place: { left?: number; top?: number; bottom?: number; width: number } | null = null
-  if (step && rect && size.w) {
-    const below = rect.y + rect.h + 12 + 176 <= size.h
-    place = { left: clamp(rect.x + rect.w / 2 - tw / 2, 12, Math.max(12, size.w - tw - 12)), width: tw, ...(below ? { top: rect.y + rect.h + 12 } : { bottom: size.h - rect.y + 12 }) }
+  const tipWidth = spot ? Math.min(296, Math.max(spot.frame.w - GAP * 2, 0)) : 0
+  let place: { left: number; top: number; width: number } | null = null
+  let below = true
+  let arrow = 0
+  if (step && spot) {
+    const { rect, tip } = spot
+    below = rect.y + rect.h + GAP + tip <= spot.frame.h || rect.y < tip + GAP
+    const left = clamp(rect.x + rect.w / 2 - tipWidth / 2, GAP, Math.max(GAP, spot.frame.w - tipWidth - GAP))
+    place = { left, top: below ? rect.y + rect.h + GAP : rect.y - GAP - tip, width: tipWidth }
+    arrow = clamp(rect.x + rect.w / 2 - left, GAP * 2, tipWidth - GAP * 2)
   }
-  const mode = step && place ? 'tip' : minimized ? 'pill' : 'card'
-  const cta = doneCount >= total ? 'Replay walkthrough' : resume ? 'Resume walkthrough' : 'Begin walkthrough'
+  const mode = step ? 'tip' : minimized ? 'pill' : 'card'
+  const ctaLabel = allDone ? 'Replay tour' : resume ? 'Resume tour' : 'Start tour'
   const morph = reduced ? transitions.instant : transitions.morph
   const fade = reduced ? transitions.instant : transitions.enter
-  const shellStyle = mode === 'tip' && place ? place : undefined
-  const nextText = nextOpen ? `Next: ${nextOpen.title}` : 'Setup complete'
+  const isLast = active !== null && (single || active === total - 1)
+  const stepDone = step ? completed.includes(step.id) : false
 
   return (
     <div data-house="" className={cx(s.frame, className)} ref={frame}>
-      {/* The dock margin eases out, so the highlighted control is measured again once it has landed. */}
-      <div className={s.app} data-dock={mode === 'card' ? '' : undefined} onTransitionEnd={(e) => { if (e.target === e.currentTarget) measure() }}>
+      <div className={s.app}>
         <header className={s.top}>
-          <span className={s.brand}>
-            <span className={s.logo} aria-hidden dangerouslySetInnerHTML={{ __html: bladeMark }} />
-            <span className={s.brandName}>Hollowtor stoneworks</span>
-          </span>
-          <div data-tour="hours">
-            <SegmentedControl
-              label="Shift hours"
-              value={shift}
-              onValueChange={(value) => { setShift(value as typeof shift); act('hours') }}
-              options={shifts.map((x) => ({ value: x.id, label: `${x.label} ${String(x.from).padStart(2, '0')}:00` }))}
-            />
+          <span className={s.logo} data-tour="workspace" role="img" aria-label="Sample workspace" dangerouslySetInnerHTML={{ __html: brandMark }} />
+          <div className={s.search}>
+            <SearchField label="Search projects" placeholder="Search" value={query} onValueChange={setQuery} />
           </div>
-        </header>
-        <main className={s.body}>
-          <div className={s.headRow}>
-            <h2 className={s.heading}>Saw rota <span className={s.muted}>week of Jun 9, {bookings.length} slots booked</span></h2>
-            <Button type="button" variant="soft" size="sm" data-tour="book" aria-label="Book slot" onClick={book}>
-              <Plus size={iconSize.md} aria-hidden />
-              <span className={s.createLabel}>Book slot</span>
+          <div className={s.tools}>
+            <Button type="button" variant="ghost" iconOnly data-tour="notify" aria-label="Notifications" aria-pressed={alerts} onClick={() => { setAlerts(!alerts); if (!alerts) act('notify') }}>
+              {alerts ? <BellRing size={iconSize.md} aria-hidden /> : <Bell size={iconSize.md} aria-hidden />}
             </Button>
-          </div>
-          <div className={s.rotaWrap} tabIndex={0} role="region" aria-label="Saw rota, scrolls sideways on narrow screens">
-            {/* reuse-ok: a read only week grid with row headers and animated bookings */}
-            <table className={s.rota}>
-              <caption className={s.sr}>Saw bookings for the week of Jun 9</caption>
-              <thead>
-                <tr>
-                  <th scope="col"><span className={s.sr}>Saw</span></th>
-                  {days.map((d) => <th key={d} scope="col">{d}</th>)}
-                </tr>
-              </thead>
-              <tbody>
-                {saws.map((saw, w) => (
-                  <tr key={saw}>
-                    <th scope="row">{saw}</th>
-                    {days.map((d, di) => {
-                      const b = bookings.find((x) => x.saw === w && x.day === di)
-                      return (
-                        <td key={d}>
-                          <AnimatePresence initial={false}>
-                            {b && (
-                              <motion.span key={b.id} className={s.slot} initial={reduced ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={reduced ? transitions.instant : transitions.spring}>
-                                <span className={s.slotName}>{b.label}</span>
-                                <span className={s.slotTime}>{String(from + b.at).padStart(2, '0')}:00</span>
-                              </motion.span>
-                            )}
-                          </AnimatePresence>
-                        </td>
-                      )
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <div className={s.lower}>
-            <div className={s.masons}>
-              <span className={s.faces} role="img" aria-label={`Masons on the rota: ${masons.join(', ')}`}>{masons.map((n) => <Face key={n} name={n} />)}</span>
-              <span className={s.muted}>{masons.length} masons</span>
-              <Button type="button" variant="secondary" size="sm" data-tour="masons" aria-label="Add mason" onClick={() => { setMasons((t) => (t.length < startMasons.length + newcomers.length ? [...t, newcomers[t.length - startMasons.length]] : t)); act('mason') }}>
+            <div className={s.team} data-tour="invite">
+              <Faces names={members} />
+              <Button type="button" variant="ghost" size="sm" iconOnly aria-label={`Invite a teammate. ${members.length} members`} onClick={() => { setMembers((m) => (m.length < startMembers.length + newcomers.length ? [...m, newcomers[m.length - startMembers.length]] : m)); act('invite') }}>
                 <UserPlus size={iconSize.md} aria-hidden />
-                <span>Add mason</span>
               </Button>
             </div>
-            {/* reuse-ok: the whole ruled row is one toggle */}
-            <button type="button" className={cx(s.reader, reader && s.readerOn)} data-tour="reader" aria-pressed={reader} onClick={() => { setReader(!reader); if (!reader) act('reader') }}>
-              <span className={s.readMark} aria-hidden dangerouslySetInnerHTML={{ __html: tagMark }} />
-              <span className={s.readText}>
-                <span className={s.readTitle}>Slab tag reader{reader ? ' paired' : ''}</span>
-                <span className={s.muted}>{reader ? 'Tags are logged at each saw' : 'Log slabs as they reach a saw'}</span>
-              </span>
-            </button>
+            <Button type="button" variant="soft" data-tour="project" aria-label="New project" onClick={() => { setQuery(''); setProjects((p) => (p.length < initialProjects.length + newProjects.length ? [...p, { name: newProjects[p.length - initialProjects.length], status: 'Planning', due: 'No due date', people: ['Amara Osei'] }] : p)); act('project') }}>
+              <Plus size={iconSize.md} aria-hidden />
+              <span className={s.newLabel}>New</span>
+            </Button>
           </div>
-        </main>
+        </header>
+
+        <div className={s.body}>
+          <h2 className={s.heading}>Projects <span className={s.muted}><InlineCounter value={projects.length} /> active</span></h2>
+          <ul className={s.grid}>
+            <AnimatePresence initial={false}>
+              {shown.map((p) => (
+                <motion.li key={p.name} className={s.project} initial={reduced ? false : { opacity: 0, y: distance.md }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: reduced ? transitions.instant : transitions.exit }} transition={fade}>
+                  <h3 className={s.projectName}>{p.name}</h3>
+                  <p className={s.projectMeta}>
+                    <span className={s.status} data-status={p.status}>{p.status}</span>
+                    <span>{p.due}</span>
+                  </p>
+                  <Faces names={p.people} />
+                </motion.li>
+              ))}
+            </AnimatePresence>
+          </ul>
+          {shown.length === 0 && <p className={s.empty}>No project matches “{query}”.</p>}
+          <div className={s.repo} data-tour="repo">
+            <GitBranch size={iconSize.lg} aria-hidden />
+            <span className={s.repoText}>
+              <span className={s.repoName}>{repo ? 'acme/web connected' : 'Repository'}</span>
+              <span className={s.muted}>{repo ? 'Sample connection' : 'Link pull requests to tasks'}</span>
+            </span>
+            <Button type="button" variant="secondary" size="sm" aria-pressed={repo} onClick={() => { setRepo(!repo); if (!repo) act('repo') }}>
+              {repo ? 'Disconnect' : 'Connect'}
+            </Button>
+          </div>
+        </div>
       </div>
 
       <AnimatePresence>
-        {step && rect && size.w > 0 && (
+        {step && spot && (
           <motion.div
-            key="iris"
+            key="spot"
             className={s.spot}
-            aria-hidden
-            initial={{ x: 0, y: 0, width: size.w, height: size.h }}
-            animate={{ x: rect.x - PAD, y: rect.y - PAD, width: rect.w + PAD * 2, height: rect.h + PAD * 2 }}
-            exit={{ x: 0, y: 0, width: size.w, height: size.h }}
+            aria-hidden="true"
+            initial={{ opacity: 0, x: spot.rect.x - PAD, y: spot.rect.y - PAD, width: spot.rect.w + PAD * 2, height: spot.rect.h + PAD * 2 }}
+            animate={{ opacity: 1, x: spot.rect.x - PAD, y: spot.rect.y - PAD, width: spot.rect.w + PAD * 2, height: spot.rect.h + PAD * 2 }}
+            exit={{ opacity: 0 }}
             transition={morph}
           />
         )}
       </AnimatePresence>
 
+      {/* Keeps the page from jumping while the checklist is away on the tour (narrow layouts, where it sits in flow). */}
+      {mode === 'tip' && <div className={s.hold} style={{ height: cardHeight.current }} aria-hidden="true" />}
+
       <motion.section
-        layout
+        ref={shell}
+        layout={!reduced}
         transition={morph}
         className={cx(s.shell, mode === 'card' && s.cardMode, mode === 'pill' && s.pillMode, mode === 'tip' && s.tipMode)}
-        style={shellStyle}
+        style={mode === 'tip' ? place ?? { visibility: 'hidden' } : undefined}
         role={mode === 'tip' ? 'dialog' : 'region'}
         aria-modal={mode === 'tip' ? false : undefined}
-        aria-label={mode === 'tip' && step ? step.title : 'Shop setup'}
-        onKeyDown={shellKeys}
+        aria-label={step ? step.title : title}
+        onKeyDown={keys}
       >
-        {mode === 'tip' && step ? (
-          <motion.div key="tip" className={s.tip} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={fade}>
-            <h3 className={s.tipTitle}>{step.title}</h3>
+        {step ? (
+          <motion.div key="tip" layout={reduced ? false : 'position'} className={s.tip} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={fade}>
+            <span className={s.arrow} data-side={below ? 'top' : 'bottom'} style={{ left: arrow }} aria-hidden="true" />
+            <div className={s.tipHead}>
+              <StepDot done={stepDone} />
+              <h3 className={s.tipTitle}>{step.title}</h3>
+            </div>
             <p className={s.tipBody}>{step.body}</p>
             <div className={s.tipActions}>
-              <span className={s.tipCount}>Step {(active ?? 0) + 1} of {total}</span>
+              <span className={s.tipCount}><InlineCounter value={(active ?? 0) + 1} /> of {total}</span>
               <Button type="button" variant="ghost" size="sm" onClick={skip}>Skip</Button>
-              <Button ref={primary} size="sm" onClick={() => complete(step.id)}>
-                {justDone ? <><Check size={iconSize.sm} aria-hidden /> Done</> : single || (active ?? 0) === total - 1 ? 'Finish' : 'Next'}
+              {!single && (active ?? 0) > 0 && <Button type="button" variant="secondary" size="sm" onClick={back}>Back</Button>}
+              <Button ref={primary} type="button" size="sm" onClick={() => advance(active ?? 0, completed)}>
+                {isLast ? 'Finish' : 'Next'}
               </Button>
             </div>
           </motion.div>
         ) : mode === 'pill' ? (
-          <motion.button key="pill" type="button" className={s.pillButton} onClick={() => setMinimized(false)} aria-label={`Open setup list. ${nextText}, ${doneCount} of ${total} steps done`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={fade}>
-            <Segments value={doneCount} max={total} />
-            <span className={s.pillText}>{nextText}</span>
+          <motion.button key="pill" layout={reduced ? false : 'position'} type="button" className={s.pill} onClick={() => setMinimized(false)} aria-label={`Open ${title}, ${doneCount} of ${total} steps done`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={fade}>
+            <Ring done={doneCount} total={total} />
+            <span>{title}</span>
+            <span className={s.muted}>{doneCount}/{total}</span>
           </motion.button>
         ) : (
-          <motion.div key="card" className={s.card} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={fade}>
+          <motion.div key="card" layout={reduced ? false : 'position'} className={s.card} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={fade}>
             <div className={s.cardHead}>
-              <h3 className={s.cardTitle} id={`${uid}-t`}>Shop setup</h3>
-              <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Tuck away the setup list" onClick={() => setMinimized(true)}><Minus size={iconSize.md} aria-hidden /></Button>
+              <Ring done={doneCount} total={total} />
+              <div className={s.cardTitles}>
+                <h3 className={s.cardTitle} id={`${uid}-t`}>{allDone ? 'You are set up' : title}</h3>
+                <p className={s.muted}><InlineCounter value={doneCount} /> of {total} done</p>
+              </div>
+              <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Minimize the checklist" onClick={() => setMinimized(true)}><Minus size={iconSize.md} aria-hidden /></Button>
             </div>
-            <Segments value={doneCount} max={total} />
-            <p className={s.next}>{nextText}<span className={s.sr}>. {doneCount} of {total} steps done.</span></p>
             <ol className={s.list} aria-labelledby={`${uid}-t`}>
-              {steps.map((x) => {
+              <GlideHighlight hover="li" className={s.glide} />
+              {steps.map((x, i) => {
                 const done = completed.includes(x.id)
                 return (
                   <li key={x.id} className={s.item}>
-                    <StepBox done={done} />
-                    <span className={s.itemText}>
-                      <span className={cx(s.itemTitle, done && s.itemDone)}>{x.title}<span className={s.sr}>{done ? ', done' : ''}</span></span>
-                      {!done && (
-                        <Button type="button" variant="ghost" size="xs" className={s.show} aria-label={`Point out: ${x.title}`} onClick={() => start(steps.indexOf(x), true)}>
-                          Point out <ArrowRight size={iconSize.sm} aria-hidden />
-                        </Button>
-                      )}
-                    </span>
+                    <StepDot done={done} />
+                    <span className={cx(s.itemTitle, done && s.itemDone)}>{x.title}<span className={s.sr}>{done ? ', done' : ''}</span></span>
+                    {!done && (
+                      <Button type="button" variant="ghost" size="sm" className={s.show} aria-label={`Show me: ${x.title}`} onClick={() => show(i, true)}>
+                        Show me <ArrowRight size={iconSize.sm} aria-hidden />
+                      </Button>
+                    )}
                   </li>
                 )
               })}
             </ol>
-            <Button className={s.cta} onClick={startTour}>{cta}</Button>
+            <Button ref={cta} type="button" className={s.cta} onClick={startTour}>{ctaLabel}</Button>
           </motion.div>
         )}
       </motion.section>

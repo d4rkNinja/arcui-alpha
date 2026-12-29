@@ -2,7 +2,7 @@
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
 import { useEffect, useRef, useState, type ButtonHTMLAttributes } from "react";
-import { ArrowRight02Icon, Loading03Icon } from "@hugeicons/core-free-icons";
+import { ArrowRight02Icon, Cancel01Icon, Loading03Icon } from "@hugeicons/core-free-icons";
 import { iconSize } from "../../../design-system/tokens/tokens";
 import { Icon } from "../../../utilities/arc/icons";
 import { Button, type ButtonSize, type ButtonVariant } from "../button/button";
@@ -21,9 +21,19 @@ export interface ActionButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonE
   size?: ButtonSize;
 }
 
+type State = "idle" | "pending" | "success" | "error";
+
+/** The trailing slot: an arrow that invites the press, then a spinner, then a drawn tick or a cross. */
+function Glyph({ state }: { state: State }) {
+  if (state === "pending") return <Icon icon={Loading03Icon} size={iconSize.md} className={styles.spinner} />;
+  if (state === "success") return <svg className={styles.check} viewBox="0 0 24 24" aria-hidden="true"><path pathLength={1} d="M5 13l4 4L19 7" /></svg>;
+  if (state === "error") return <Icon icon={Cancel01Icon} size={iconSize.md} />;
+  return <Icon icon={ArrowRight02Icon} size={iconSize.md} />;
+}
+
 /** A button that runs a promise and reports it in place: working, done with a drawn tick, or failed and ready to retry. */
 export function ActionButton({ label, successLabel = "Saved", pendingLabel = "Saving", errorLabel = "Try again", onAction, resetAfterMs = 2400, onActionError, className, disabled, variant = "primary", size = "md", ...props }: ActionButtonProps) {
-  const [state, setState] = useState<"idle" | "pending" | "success" | "error">("idle");
+  const [state, setState] = useState<State>("idle");
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => () => { if (resetTimer.current) clearTimeout(resetTimer.current); }, []);
@@ -47,12 +57,12 @@ export function ActionButton({ label, successLabel = "Saved", pendingLabel = "Sa
   }
 
   const pending = state === "pending";
+  const text = state === "pending" ? pendingLabel : state === "success" ? successLabel : state === "error" ? errorLabel : label;
   return <Button {...props} type={props.type ?? "button"} variant={variant} size={size} className={[styles.button, className].filter(Boolean).join(" ")} disabled={disabled}
-    status={state === "success" || state === "error" ? state : "idle"} successLabel={successLabel} errorLabel={errorLabel}
-    aria-disabled={pending || props["aria-disabled"]} aria-busy={pending} data-state={state} onClick={run}>
-    {pending
-      ? <><Icon icon={Loading03Icon} size={iconSize.md} className={styles.spinner} />{pendingLabel}</>
-      : <>{label}<Icon icon={ArrowRight02Icon} size={iconSize.md} data-nudge="" /></>}
+    aria-live="polite" data-status={state === "error" ? "error" : undefined} data-phase={state}
+    aria-disabled={pending || props["aria-disabled"]} aria-busy={pending} onClick={run}>
+    {text}
+    <span className={styles.glyph} data-nudge={state === "idle" ? "" : undefined}><Glyph state={state} /></span>
   </Button>;
 }
 

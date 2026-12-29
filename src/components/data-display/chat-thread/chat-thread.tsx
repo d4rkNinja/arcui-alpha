@@ -51,6 +51,11 @@ export interface ChatMessage {
   reactions?: ChatReaction[];
   /** Delivery state of the current user's own messages. */
   status?: ChatMessageStatus;
+  /**
+   * `message` (the default) is a bubble sent to everyone. `note` is an internal note: a tinted bubble marked as such, without delivery status.
+   * `event` is a system line such as "Priya assigned this to Dana": `text` is the whole sentence, centred, with no avatar, attachments or reactions.
+   */
+  kind?: "message" | "note" | "event";
 }
 
 export interface ChatDraft {
@@ -88,6 +93,8 @@ export interface ChatThreadLabels extends ChatComposerLabels {
   /** The pill when new messages land out of view. The count inside it rolls. */
   newMessages?: (count: number) => string;
   jumpToLatest?: string;
+  /** Marks a message of kind `note`. */
+  note?: string;
   /** Name shown for a message whose author is not in `participants`. */
   unknownAuthor?: string;
   addReaction?: string;
@@ -119,6 +126,7 @@ const THREAD_LABELS: Omit<Required<ChatThreadLabels>, "today" | "yesterday"> = {
   typing: names => names.length === 1 ? `${firstName(names[0]!)} is typing` : names.length === 2 ? `${firstName(names[0]!)} and ${firstName(names[1]!)} are typing` : "Several people are typing",
   newMessages: count => `${count} new ${count === 1 ? "message" : "messages"}`,
   jumpToLatest: "Jump to latest",
+  note: "Internal note",
   unknownAuthor: "Unknown",
   addReaction: "Add reaction",
   reactions: "Reactions",
@@ -158,6 +166,8 @@ export interface ChatThreadProps {
   /** Emoji offered by the reaction picker. */
   reactions?: string[];
   placeholder?: string;
+  /** Ready-made replies shown above the composer. Choosing one sends it and removes the chip. */
+  suggestions?: string[];
   /** Show the composer. Defaults to true. */
   composer?: boolean;
   allowAttachments?: boolean;
@@ -175,6 +185,7 @@ export interface ChatThreadProps {
 
 type Row =
   | { type: "day"; key: string; label: string }
+  | { type: "event"; key: string; message: ChatMessage }
   | { type: "message"; key: string; message: ChatMessage; author: ChatParticipant; mine: boolean; first: boolean; last: boolean; index: number };
 
 const { spring, duration, ease, blur } = motionTokens;
@@ -195,6 +206,7 @@ function useHydrated() {
 }
 
 const toDate = (value: ChatMessage["createdAt"]) => value instanceof Date ? value : new Date(value);
+const kindOf = (message: ChatMessage) => message.kind ?? "message";
 const dayKey = (date: Date) => `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
 
 function dayLabel(date: Date, locale: string, words: { today: string; yesterday: string }) {
@@ -400,7 +412,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
  */
 export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function ChatThread({
   participants, currentUserId, messages: messagesProp, defaultMessages, typing = [], readBy, onSend, onReact, onRetry,
-  reactions = DEFAULT_REACTIONS, placeholder = "Message", composer = true, allowAttachments = true, accept,
+  reactions = DEFAULT_REACTIONS, suggestions = [], placeholder = "Message", composer = true, allowAttachments = true, accept,
   groupWindow = 5 * 60_000, locale = "en-US", label = "Conversation", labels, className,
 }, ref) {
   const t = useMemo(() => withDefaults({ ...THREAD_LABELS, today: relativeDay(locale, 0), yesterday: relativeDay(locale, -1) }, labels), [labels, locale]);
@@ -420,7 +432,8 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
       const date = toDate(message.createdAt);
       const key = dayKey(date);
       if (key !== lastDay) { out.push({ type: "day", key: `day-${key}`, label: hydrated ? dayLabel(date, locale, t) : "" }); lastDay = key; }
-      const joins = (other: ChatMessage | undefined) => !!other && other.authorId === message.authorId && dayKey(toDate(other.createdAt)) === key && Math.abs(toDate(other.createdAt).getTime() - date.getTime()) <= groupWindow;
+      if (message.kind === "event") { out.push({ type: "event", key: message.id, message }); return; }
+      const joins = (other: ChatMessage | undefined) => !!other && kindOf(other) === kindOf(message) && other.authorId === message.authorId && dayKey(toDate(other.createdAt)) === key && Math.abs(toDate(other.createdAt).getTime() - date.getTime()) <= groupWindow;
       out.push({
         type: "message", key: message.id, message, index,
         author: people.get(message.authorId) ?? { id: message.authorId, name: t.unknownAuthor },
@@ -435,10 +448,13 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
     const map = new Map<string, ChatParticipant[]>();
     for (const [personId, messageId] of Object.entries(readBy ?? {})) {
       const who = people.get(personId);
-      const read = messages.find(message => message.id === messageId);
+      // A position on a system line belongs to the message above it, which is the last thing that can carry an avatar.
+      let at = messages.findIndex(message => message.id === messageId);
+      while (at >= 0 && messages[at]!.kind === "event") at--;
+      const read = messages[at];
       // A reader's avatar under their own message says nothing new, so it stays hidden until they read past it.
       if (!who || personId === currentUserId || !read || read.authorId === personId) continue;
-      map.set(messageId, [...(map.get(messageId) ?? []), who]);
+      map.set(read.id, [...(map.get(read.id) ?? []), who]);
     }
     return map;
   }, [currentUserId, messages, people, readBy]);
@@ -447,7 +463,7 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
     receipts.forEach((_, messageId) => { furthest = Math.max(furthest, messages.findIndex(message => message.id === messageId)); });
     return furthest;
   }, [messages, receipts]);
-  const lastMine = useMemo(() => { for (let index = messages.length - 1; index >= 0; index--) if (messages[index]!.authorId === currentUserId) return index; return -1; }, [currentUserId, messages]);
+  const lastMine = useMemo(() => { for (let index = messages.length - 1; index >= 0; index--) if (messages[index]!.authorId === currentUserId && kindOf(messages[index]!) === "message") return index; return -1; }, [currentUserId, messages]);
 
   const time = useMemo(() => new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit" }), [locale]);
 
@@ -511,7 +527,7 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
 
   useImperativeHandle(ref, () => ({ scrollToBottom, focusComposer: () => composerRef.current?.focus() }), [scrollToBottom]);
 
-  const unread = atBottom ? 0 : messages.slice(seen).filter(message => message.authorId !== currentUserId).length;
+  const unread = atBottom ? 0 : messages.slice(seen).filter(message => message.authorId !== currentUserId && message.kind !== "event").length;
   const pill = !atBottom && (unread > 0 || far);
 
   /* Reactions and the picker. */
@@ -545,6 +561,9 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
     setInner(current => [...current, { id: `local-${Date.now()}-${++counter.current}`, authorId: currentUserId, text: draft.text || undefined, attachments, createdAt: new Date(), status: "sent" }]);
   };
 
+  const [used, setUsed] = useState<string[]>([]);
+  const replies = composer ? suggestions.filter(text => !used.includes(text)) : [];
+
   const typers = typing.map(id => people.get(id)).filter((entry): entry is ChatParticipant => !!entry && entry.id !== currentUserId);
   const typingLabel = typers.length ? t.typing(typers.map(entry => entry.name)) : "";
 
@@ -559,14 +578,23 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
               <AnimatePresence initial={false}>
                 {rows.map(row => {
                   if (row.type === "day") return <li key={row.key} className={styles.day}><span suppressHydrationWarning>{row.label}</span></li>;
+                  if (row.type === "event") {
+                    const at = toDate(row.message.createdAt);
+                    return <motion.li key={row.key} className={styles.event} initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: duration.exit } }}
+                      transition={reduced ? { duration: duration.fast } : { duration: duration.standard, ease: enter }}>
+                      <span>{row.message.text}</span>
+                      <time dateTime={at.toISOString()} suppressHydrationWarning>{hydrated ? time.format(at) : ""}</time>
+                    </motion.li>;
+                  }
                   const { message, author, mine, first, last, index } = row;
+                  const note = message.kind === "note";
                   const date = toDate(message.createdAt);
                   const seenBy = receipts.get(message.id) ?? [];
                   const showStatus = index === lastMine && mine;
                   const status = message.status === "failed" ? "failed" : message.status === "sending" ? "sending" : readIndex >= index ? "read" : message.status ?? "sent";
                   const images = message.attachments?.filter(entry => entry.kind === "image" && entry.url) ?? [];
                   const files = message.attachments?.filter(entry => entry.kind !== "image" || !entry.url) ?? [];
-                  return <motion.li key={row.key} className={styles.row} data-mine={mine || undefined} data-first={first || undefined} data-last={last || undefined} data-failed={message.status === "failed" || undefined}
+                  return <motion.li key={row.key} className={styles.row} data-mine={mine || undefined} data-first={first || undefined} data-last={last || undefined} data-failed={message.status === "failed" || undefined} data-note={note || undefined}
                     initial={arrive(mine)} animate={{ opacity: 1, scale: 1, y: 0, x: 0, filter: "blur(0px)" }} exit={{ opacity: 0, transition: { duration: duration.exit } }}
                     transition={reduced ? { duration: duration.fast } : { ...ARRIVE, opacity: { duration: duration.standard, ease: enter }, filter: { duration: duration.standard, ease: enter } }}
                     style={{ transformOrigin: mine ? "100% 100%" : "0 100%" }}>
@@ -574,6 +602,7 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
                     <div className={styles.stack}>
                       {first && <p className={styles.meta}>
                         {!mine && <span className={styles.author}>{author.name}</span>}
+                        {note && <span className={styles.noteMark}>{t.note}</span>}
                         <time dateTime={date.toISOString()} suppressHydrationWarning>{hydrated ? time.format(date) : ""}</time>
                       </p>}
                       <div className={styles.line}>
@@ -648,6 +677,13 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
         </motion.div>}
       </AnimatePresence>
     </div>
+    {replies.length > 0 && <div className={styles.suggestions} role="group" aria-label="Suggested replies">
+      <AnimatePresence initial={false} mode="popLayout">
+        {replies.map(text => <motion.span key={text} layout={reduced ? false : "position"} exit={{ opacity: 0, scale: reduced ? 1 : .96, transition: { duration: reduced ? 0 : duration.exit } }} transition={reduced ? { duration: 0 } : spring.morph}>
+          <Button type="button" variant="secondary" size="sm" className={styles.suggestion} onClick={() => { setUsed(current => [...current, text]); void send({ text, files: [] }); composerRef.current?.focus(); }}>{text}</Button>
+        </motion.span>)}
+      </AnimatePresence>
+    </div>}
     {composer && <ChatComposer ref={composerRef} onSend={send} placeholder={placeholder} allowAttachments={allowAttachments} accept={accept} labels={t} />}
   </div>;
 });

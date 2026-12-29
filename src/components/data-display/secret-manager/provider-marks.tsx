@@ -1,16 +1,13 @@
 'use client'
-import { SERVICE_MARKS, type ServiceMarkId } from './secret-manager-art'
+import { KEY_MARK, SERVICE_MARKS, type ServiceMarkId } from './secret-manager-art'
 
-export type ProviderMarkId = ServiceMarkId
+export type ProviderMarkId = ServiceMarkId | (string & {})
 
-/** Small drawn marks for the invented services. They use theme colours. */
+/** A small line mark for a service. Unknown services get a key. */
 export function ProviderMark({ id, size = 20 }: { id: ProviderMarkId; size?: number }) {
-  const art = SERVICE_MARKS[id]
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable={false} style={{ flex: 'none' }} fill="none" stroke={art.tone} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      {art.shapes.map((shape) => (
-        <path key={shape.d} d={shape.d} fill={shape.filled ? art.tone : 'none'} />
-      ))}
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable={false} style={{ flex: 'none' }} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+      <path d={SERVICE_MARKS[id as ServiceMarkId] ?? KEY_MARK} />
     </svg>
   )
 }

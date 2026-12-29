@@ -35,6 +35,10 @@ export function IssueFilters() {
 }
 ```
 
+## Variants
+
+- `variant`: `"surface" | "plain"`
+
 ## Props
 
 ### FilterToolbar
@@ -46,6 +50,7 @@ export function IssueFilters() {
 | `onClearAll` | `() => void` |  |  |
 | `children` | `ReactNode` |  |  |
 | `label` | `string` | `"Active filters"` |  |
+| `variant` | `"surface" \| "plain"` | `"surface"` | "plain" drops the border and padding, for a toolbar that already sits inside a card. |
 | `addFilter` | `{ fields: FilterField[]; onAdd: (filter: FilterChip, field: FilterField) => void; label?: string; align?: "start" \| "end" }` |  | Adds an Add filter trigger that morphs into a two step field and value menu. |
 
 ### FilterMenu
@@ -63,14 +68,15 @@ export function IssueFilters() {
 A heading row with filters, then the table or list, then the selection bar. Numbers right aligned with tabular figures. Set `data-density="compact"` on the data region when people scan many rows.
 
 Built from: `button`.
+Used by: `crm-contacts`, `kanban-board`, `product-listing`.
 
 ## Tokens
 
-`--accent-soft`, `--control-height-lg`, `--control-height-sm`, `--foreground`, `--radius-control`, `--radius-panel`, `--shadow-floating`, `--shadow-resting`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent-soft`, `--control-height-lg`, `--control-height-sm`, `--control-height-xs`, `--foreground`, `--radius-control`, `--radius-panel`, `--shadow-floating`, `--shadow-resting`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-lg`, `--control-height-sm`, `--radius-control`, `--radius-panel`, `--space-3`, `--space-4`, `--space-8`.
+Follows the density mode through `--control-height-lg`, `--control-height-sm`, `--control-height-xs`, `--radius-control`, `--radius-panel`, `--space-3`, `--space-4`, `--space-8`.
 
 ## Motion
 

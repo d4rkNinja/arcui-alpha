@@ -1,12 +1,15 @@
 'use client'
-import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
+import { motion } from 'motion/react'
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { transitions } from '../../../design-system/motion/presets'
-import { duration } from '../../../design-system/tokens/tokens'
+import { duration, iconSize } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import SegmentedControl from '../../inputs/segmented-control/segmented-control'
-import { ChartFrame, DataTable, useWidth } from '../core/chart'
+import { ChartState, chartStyles, DataTable, useWidth } from '../core/chart'
 import { arc, polar, seriesColor } from '../core/scale'
+import { ChartCard, ChartHeadline } from '../radial-chart/radial-chart-card'
+import { percentChange } from '../sparkline/sparkline-delta'
 import s from './radial-hierarchy.module.css'
 
 export type SunburstNode = { id: string; label: string; value?: number; children?: SunburstNode[] }
@@ -36,78 +39,82 @@ function flatten(root: SunburstNode): Flat[] {
   return out
 }
 
-const leafScale = (n: SunburstNode, k: { i: number }): SunburstNode =>
-  n.children ? { ...n, children: n.children.map((c) => leafScale(c, k)) } : { ...n, value: Math.round(((n.value ?? 0) * (0.86 + 0.05 * ((k.i++ * 3) % 5))) / 10) * 10 }
-
-/** One desk group with its rehearsal hours by kind of session. */
-const desk = (id: string, label: string, items: [string, number][]): SunburstNode => ({
+/** A team with its services, each split into production and staging. */
+const team = (id: string, label: string, services: [string, number, number][]): SunburstNode => ({
   id,
   label,
-  children: items.map(([name, value], i) => ({ id: `${id}/${i}`, label: name, value })),
+  children: services.map(([name, production, staging]) => ({
+    id: `${id}/${name}`,
+    label: name,
+    children: [{ id: `${id}/${name}/prod`, label: 'Production', value: production }, { id: `${id}/${name}/staging`, label: 'Staging', value: staging }],
+  })),
 })
-const mix = (a: number, b: number, c: number): [string, number][] => [['Sectionals', a], ['Full rehearsals', b], ['Coaching', c]]
-
-const sampleData: SunburstNode = {
-  id: 'orchestra',
-  label: 'Whole orchestra',
-  children: [
-    { id: 'strings', label: 'Strings', children: [desk('violin1', 'First violins', mix(130, 220, 60)), desk('violin2', 'Second violins', mix(100, 220, 50)), desk('low-strings', 'Violas and cellos', mix(150, 220, 70)), desk('basses', 'Basses', mix(60, 220, 30))] },
-    { id: 'woodwinds', label: 'Woodwinds', children: [desk('flutes', 'Flutes and oboes', mix(70, 180, 40)), desk('reeds', 'Clarinets and bassoons', mix(60, 180, 30))] },
-    { id: 'brass', label: 'Brass', children: [desk('horns', 'Horns', mix(60, 160, 30)), desk('trumpets', 'Trumpets and trombones', mix(80, 160, 40)), desk('tuba', 'Tuba', mix(20, 160, 10))] },
-    { id: 'percussion', label: 'Percussion', children: [desk('timpani', 'Timpani', mix(40, 120, 20)), desk('mallets', 'Drum kit and mallets', mix(60, 120, 30))] },
-    { id: 'crew', label: 'Concert crew', children: [desk('stage', 'Stage team', [['Load-ins', 90], ['Sound checks', 60]]), desk('house', 'Front of house', [['Ushers', 40], ['Programmes', 30]])] },
-  ],
+/** Each month scales every amount by its team's factor, so the change differs from team to team. */
+const month = (factors: number[]): SunburstNode => {
+  const teams: [string, string, [string, number, number][]][] = [
+    ['platform', 'Platform', [['Compute', 6200, 1400], ['Storage', 2100, 500], ['Network', 1500, 300]]],
+    ['data', 'Data', [['Warehouse', 4300, 900], ['Pipelines', 2400, 700]]],
+    ['payments', 'Payments', [['Compute', 3100, 800], ['Database', 1900, 400]]],
+    ['mobile', 'Mobile', [['Builds', 1700, 600], ['Delivery', 900, 200]]],
+    ['tools', 'Shared tools', [['Logging', 1300, 300], ['Monitoring', 800, 200]]],
+  ]
+  return {
+    id: 'all',
+    label: 'All teams',
+    children: teams.map(([id, label, services], i) => team(id, label, services.map(([n, p, st]) => [n, Math.round(p * (factors[i] ?? 1)), Math.round(st * (factors[i] ?? 1))]))),
+  }
 }
 const sampleDatasets: SunburstDataset[] = [
-  { id: 'autumn', label: 'Autumn', subtitle: 'Autumn term 2026', data: leafScale(sampleData, { i: 0 }) },
-  { id: 'spring', label: 'Spring', subtitle: 'Spring term 2027', data: sampleData },
+  { id: 'jul', label: 'Jul', subtitle: 'July', data: month([0.88, 0.8, 0.96, 1.04, 0.95]) },
+  { id: 'aug', label: 'Aug', subtitle: 'August', data: month([0.95, 0.9, 1.02, 1.08, 0.98]) },
+  { id: 'sep', label: 'Sep', subtitle: 'September', data: month([1, 1, 1, 1, 1]) },
 ]
 
-const hours = (v: number) => `${Math.round(v).toLocaleString('en-US')} h`
+const money = (v: number) => `$${Math.round(v).toLocaleString('en-US')}`
 const GLIDE = (duration.considered * 1000) / 3
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
-const SHADE = [100, 72, 48, 34]
+const SHADE = [100, 68, 42, 30]
 const percent = (v: number) => `${Math.round(v * 1000) / 10}%`
 
-function useGlide(target: number[], instant: boolean, initial: number[]) {
-  const [value, setValue] = useState(initial)
+/** Eases every angle and radius towards its target, so a zoom swings the arcs round, even mid-flight. */
+function useGlide(target: number[], instant: boolean) {
+  const start = () => target.map((v, i) => (i % 5 === 4 ? 0 : v))
+  const [value, setValue] = useState(start)
+  const latest = useRef(value)
   useEffect(() => {
-    if (instant) {
-      setValue(target)
-      return
-    }
+    if (instant) return
     let raf = 0
     let prev = performance.now()
-    let current = value
     const tick = (now: number) => {
-      const dt = Math.min(now - prev, 64)
+      const k = 1 - Math.exp(-Math.min(now - prev, 64) / GLIDE)
       prev = now
-      const k = 1 - Math.exp(-dt / GLIDE)
       let done = true
       const next = target.map((x, i) => {
-        const y = current[i] ?? x
-        const d = x - y
-        if (Math.abs(d) > 1e-4 * Math.max(1, Math.abs(x))) done = false
-        return y + d * k
+        const y = latest.current[i] ?? x
+        if (Math.abs(x - y) > 1e-4 * Math.max(1, Math.abs(x))) done = false
+        return y + (x - y) * k
       })
-      current = done ? target : next
-      setValue(current)
+      latest.current = done ? target : next
+      setValue(latest.current)
       if (!done) raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [target, instant])
-  return value
+  return instant ? target : value
 }
 
 export type RadialHierarchyProps = {
-  /** Terms or periods to switch between. Each has a root: { id, label, value?, children? }. A branch's value is the sum of its children. */
+  /** Periods to switch between, oldest first. Each has a root: { id, label, value?, children? }. A branch's value is the sum of its children. */
   datasets?: SunburstDataset[]
   /** What the chart counts. Shown as the title and names the chart for assistive technology. */
   label?: string
-  /** Formats the centre value, ledger, tooltip and table. */
+  /** One quiet line under the title. The path takes its place while zoomed in. */
+  detail?: string
+  /** Formats the headline, ledger and table. */
   formatValue?: (value: number) => string
+  /** Which way a change since the previous period is good news. */
+  goodDirection?: 'up' | 'down'
   /** Rings shown around the centre at once. Fewer levels below a zoomed node fill the full radius. */
   depth?: number
   /** Largest diameter in pixels. The chart scales down to fit its container. */
@@ -124,23 +131,25 @@ export type RadialHierarchyProps = {
   defaultPeriod?: string
   /** Called when the dataset changes. */
   onPeriodChange?: (id: string) => void
-  /** Shows the ledger of the centre's children with values, shares and share tracks, synced with the arcs. */
+  /** Shows the ledger of the centre's children with values and shares, synced with the arcs. */
   legend?: boolean
-  /** Shown in the centre when the total is zero. */
+  /** Shown when the total is zero. */
   emptyLabel?: string
-  /** Extra class on the root. */
+  /** Extra class on the card. */
   className?: string
   /** Show a skeleton in the shape of the chart while data arrives. */
   loading?: boolean
 }
 
-/** Rehearsal time in rings: pick a segment and the arcs swing around it, while a ledger beside the ring lists the same groups with share tracks. */
+/** A hierarchy in rings: the headline reads whatever is under the pointer, and picking a segment swings the arcs around it. */
 export function RadialHierarchy({
   datasets = sampleDatasets,
-  label = 'Rehearsal hours',
-  formatValue = hours,
+  label = 'Cloud spend',
+  detail = 'By team, service and environment',
+  formatValue = money,
+  goodDirection = 'down',
   depth = 3,
-  size = 340,
+  size = 320,
   focus: focusProp,
   defaultFocus,
   onFocusChange,
@@ -148,83 +157,80 @@ export function RadialHierarchy({
   defaultPeriod = datasets[datasets.length - 1]?.id,
   onPeriodChange,
   legend = true,
-  emptyLabel = 'No rehearsals logged',
-  className, loading = false,
+  emptyLabel = 'No spend recorded',
+  className,
+  loading = false,
 }: RadialHierarchyProps) {
   const reduced = useReducedMotion()
   const hintId = useId()
-  const [stageRef, stageWidth] = useWidth(340)
-  const ringRef = useRef<HTMLDivElement>(null)
+  const [stageRef, stageWidth] = useWidth(320)
   const [innerFocus, setInnerFocus] = useState<string | undefined>(defaultFocus)
   const [innerPeriod, setInnerPeriod] = useState(defaultPeriod)
   const [hover, setHover] = useState<string | null>(null)
   const [kb, setKb] = useState<string | null>(null)
-  const [pointer, setPointer] = useState<{ x: number; y: number } | null>(null)
 
-  const dataset = datasets.find((d) => d.id === (periodProp ?? innerPeriod)) ?? datasets[0]
+  const index = Math.max(0, datasets.findIndex((d) => d.id === (periodProp ?? innerPeriod)))
+  const dataset = datasets[index]
   const flat = useMemo(() => (dataset ? flatten(dataset.data) : []), [dataset])
   const byId = useMemo(() => new Map(flat.map((f) => [f.id, f])), [flat])
+  const before = datasets[index - 1]
+  const previous = useMemo(() => new Map(before ? flatten(before.data).map((f) => [f.id, f.value]) : []), [before])
   const root = flat[0]
   const wanted = focusProp ?? innerFocus
   const focusNode = (wanted && byId.get(wanted)) || root
   const rootTotal = root?.value ?? 0
+  const empty = rootTotal <= 0
 
   const setFocus = (id: string) => {
     if (focusProp === undefined) setInnerFocus(id)
     onFocusChange?.(id)
     setKb(null)
+    setHover(null)
   }
 
   const px = clamp(Math.min(stageWidth, size), 200, size)
   const cx = px / 2
-  const R = px / 2 - 2
+  const R = px / 2 - 1
   const hole = R * 0.42
+  const levelsBelow = (f: Flat | undefined) => (f ? clamp(flat.reduce((m, n) => (n.chain.includes(f.id) ? Math.max(m, n.depth - f.depth) : m), 0), 1, depth) : 1)
+  const levelsNow = levelsBelow(focusNode)
 
   const target = useMemo(() => {
     const f = focusNode
-    if (!f) return [0]
-    const height = flat.reduce((m, n) => (n.chain.includes(f.id) ? Math.max(m, n.depth - f.depth) : m), 0)
-    const levels = Math.max(1, Math.min(depth, height))
-    const w = (R - hole) / levels
+    if (!f) return []
+    const w = (R - hole) / levelsNow
     const span = f.b0 - f.a0
     const vec: number[] = []
     for (const n of flat) {
-      const inside = n.id !== f.id && n.chain.includes(f.id)
-      if (!inside) {
+      if (n.id === f.id || !n.chain.includes(f.id)) {
         vec.push(n.a0, n.b0, hole, hole, 0)
         continue
       }
       const a = span > 0 ? (n.a0 - f.a0) / span : 0
       const b = span > 0 ? (n.b0 - f.a0) / span : 0
       const rel = n.depth - f.depth
-      if (rel > levels) vec.push(a, b, R, R, 0)
+      if (rel > levelsNow) vec.push(a, b, R, R, 0)
       else vec.push(a, b, hole + (rel - 1) * w, hole + rel * w, 1)
     }
-    vec.push(f.value)
     return vec
-  }, [flat, focusNode, depth, R, hole])
-  const initial = useMemo(() => (reduced ? target : target.map((v, i) => (i % 5 === 4 || i === target.length - 1 ? 0 : i % 5 >= 2 ? hole : v))), []) // eslint-disable-line react-hooks/exhaustive-deps
-  const vec = useGlide(target, reduced, initial)
-  const centreValue = vec[vec.length - 1] ?? 0
+  }, [flat, focusNode, levelsNow, R, hole])
+  const vec = useGlide(target, reduced)
 
   const hot = hover ?? kb
+  const hotNode = hot ? byId.get(hot) : undefined
+  const read = hotNode ?? focusNode
   const related = (n: Flat) => !hot || n.chain.includes(hot) || (byId.get(hot)?.chain.includes(n.id) ?? false)
   const hueFor = (n: Flat) => (n.top >= 0 && n.top < 4 ? seriesColor(n.top) : 'var(--text-muted)')
-  const fillFor = (n: Flat) => `color-mix(in oklab, ${hueFor(n)} ${SHADE[Math.min(n.depth - 1, SHADE.length - 1)] ?? 34}%, var(--surface))`
+  const fillFor = (n: Flat) => `color-mix(in oklab, ${hueFor(n)} ${SHADE[Math.min(n.depth - 1, SHADE.length - 1)] ?? 30}%, var(--surface))`
 
   const kids = (id: string) => byId.get(id)?.kids ?? []
   const visibleKids = focusNode ? kids(focusNode.id) : []
   const share = (n: Flat, of: Flat | undefined) => (of && of.value > 0 ? n.value / of.value : 0)
-  const levelsNow = (() => {
-    if (!focusNode) return 1
-    const height = flat.reduce((m, n) => (n.chain.includes(focusNode.id) ? Math.max(m, n.depth - focusNode.depth) : m), 0)
-    return Math.max(1, Math.min(depth, height))
-  })()
+  const path = (n: Flat) => n.chain.slice(1).map((c) => byId.get(c)?.node.label).join(', ')
 
   const describe = (n: Flat) => {
     const parent = n.parent ? byId.get(n.parent) : undefined
-    const path = n.chain.map((c) => byId.get(c)?.node.label).join(', ')
-    return `${path}: ${formatValue(n.value)}, ${percent(share(n, parent))} of ${parent?.node.label ?? 'the total'}${n.kids.length ? '. Enter opens it' : ''}`
+    return `${path(n)}: ${formatValue(n.value)}, ${percent(share(n, parent))} of ${parent?.node.label ?? 'the total'}${n.kids.length ? '. Enter opens it' : ''}`
   }
   const announce = kb && byId.get(kb) ? describe(byId.get(kb)!) : ''
 
@@ -238,9 +244,8 @@ export function RadialHierarchy({
       case 'ArrowLeft': {
         if (!cur) setKb(visibleKids[0] ?? null)
         else {
-          const i = siblings.indexOf(cur.id)
           const step = e.key === 'ArrowRight' ? 1 : -1
-          setKb(siblings[(i + step + siblings.length) % siblings.length] ?? cur.id)
+          setKb(siblings[(siblings.indexOf(cur.id) + step + siblings.length) % siblings.length] ?? cur.id)
         }
         break
       }
@@ -269,103 +274,72 @@ export function RadialHierarchy({
     if (handled) e.preventDefault()
   }
 
-  const track = (e: PointerEvent) => {
-    const box = ringRef.current?.getBoundingClientRect()
-    if (box) setPointer({ x: e.clientX - box.left + Math.max(0, (stageWidth - px) / 2), y: e.clientY - box.top })
-  }
-
-  const hoverNode = hover ? byId.get(hover) : undefined
   const crumbs = focusNode ? focusNode.chain.map((c) => byId.get(c)!).filter(Boolean) : []
-  const empty = rootTotal <= 0
-  const centreSub = !focusNode ? '' : focusNode.parent ? `${percent(share(focusNode, root))} of the orchestra` : `${visibleKids.length} sections`
-  const fade = reduced ? transitions.instant : transitions.enter
+  const change = read ? percentChange(read.value, previous.get(read.id)) : null
+  const parent = focusNode?.parent ? byId.get(focusNode.parent) : undefined
+  const caption = !read ? '' : `${read.depth === 0 ? read.node.label : path(read)}${hotNode ? `, ${percent(share(hotNode, root))} of the total` : ''}${before ? `. Compared with ${before.subtitle ?? before.label}` : ''}`
 
   return (
-    <ChartFrame loading={loading} shape="ring"><div className={[s.root, className].filter(Boolean).join(' ')} data-house>
-      <figure className={s.card}>
-        <figcaption className={s.head}>
-          <h3 className={s.title}>{label}</h3>
-          {dataset?.subtitle && <p className={s.subtitle}>{dataset.subtitle}</p>}
-        </figcaption>
-
-        <nav className={s.pathBand} aria-label="Where you are">
-          <span className={s.pathLabel} aria-hidden="true">Viewing</span>
+    <ChartCard
+      title={label}
+      className={className}
+      detail={crumbs.length > 1 ? (
+        <nav aria-label="Where you are">
           <ol className={s.crumbs}>
             {crumbs.map((c, i) => (
-              <motion.li key={c.id} initial={reduced ? false : { opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} transition={fade}>
+              <motion.li key={c.id} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={transitions.enter}>
                 {i === crumbs.length - 1 ? (
                   <span className={s.current} aria-current="page">{c.node.label}</span>
                 ) : (
-                  <button type="button" className={s.crumb} onClick={() => setFocus(c.id)}>{c.node.label}</button>
+                  <>
+                    <button type="button" className={s.crumb} onClick={() => setFocus(c.id)}>{c.node.label}</button>
+                    <ChevronRight size={iconSize.sm} aria-hidden="true" />
+                  </>
                 )}
               </motion.li>
             ))}
           </ol>
         </nav>
+      ) : <span className={s.detail}>{detail}</span>}
+      actions={datasets.length > 1 && (
+        <SegmentedControl
+          label="Period"
+          options={datasets.map((d) => ({ value: d.id, label: d.label }))}
+          value={dataset?.id ?? ''}
+          onValueChange={(v) => {
+            if (periodProp === undefined) setInnerPeriod(v)
+            onPeriodChange?.(v)
+          }}
+        />
+      )}
+    >
+      <ChartHeadline
+        loading={loading}
+        empty={empty}
+        value={read?.value ?? 0}
+        text={read ? formatValue(read.value) : undefined}
+        goodDirection={goodDirection}
+        change={change}
+        caption={caption}
+      />
 
-        <div className={s.body}>
-          {legend && (
-            <div className={s.ledger}>
-              <div className={s.ledgerHead} aria-hidden="true">
-                <span />
-                <span>Group</span>
-                <span>Hours</span>
-                <span>Share</span>
-              </div>
-              <ul className={s.list} aria-label="Groups in view">
-                {visibleKids.map((id) => {
-                  const n = byId.get(id)
-                  if (!n) return null
-                  const zoomable = n.kids.length > 0
-                  const fraction = share(n, focusNode)
-                  return (
-                    <li key={id}>
-                      <button
-                        type="button"
-                        className={[s.row, zoomable ? s.rowZoom : '', hot === id ? s.rowOn : ''].filter(Boolean).join(' ')}
-                        style={{ '--hue': fillFor(n) } as CSSProperties}
-                        onClick={() => zoomable && setFocus(id)}
-                        onPointerEnter={() => setHover(id)}
-                        onPointerLeave={() => setHover(null)}
-                        onFocus={() => setHover(id)}
-                        onBlur={() => setHover(null)}
-                      >
-                        <span className={s.dot} aria-hidden="true" />
-                        <span className={s.rowName}>{n.node.label}</span>
-                        <span className={s.rowValue}>{formatValue(n.value)}</span>
-                        <span className={s.rowShare}>{percent(fraction)}</span>
-                        <span className={s.trackLine} aria-hidden="true">
-                          <span className={s.trackFill} style={{ transform: `scaleX(${fraction})` }} />
-                        </span>
-                        {zoomable && <span className={s.srText}>, open</span>}
-                      </button>
-                    </li>
-                  )
-                })}
-              </ul>
-            </div>
-          )}
-
-          <div className={s.stage} ref={stageRef} style={{ height: px }}>
+      <div className={s.body}>
+        <div className={s.stage} ref={stageRef} style={{ minHeight: px }}>
+          {loading ? <ChartState state="loading" shape="ring" height={px} /> : empty ? <ChartState state="empty" shape="ring" height={px} message={emptyLabel} /> : (
             <div
-              ref={ringRef}
               className={s.ring}
               role="group"
               tabIndex={0}
-              aria-label={`${label}, ${dataset?.label ?? ''}`}
+              aria-label={`${label}, ${dataset?.subtitle ?? dataset?.label ?? ''}`}
               aria-describedby={hintId}
               style={{ width: px, height: px }}
               onKeyDown={onKey}
-              onFocus={(e) => e.target === e.currentTarget && !kb && setKb(visibleKids[0] ?? null)}
+              onFocus={(e) => e.target === e.currentTarget && e.currentTarget.matches(':focus-visible') && !kb && setKb(visibleKids[0] ?? null)}
               onBlur={() => setKb(null)}
-              onPointerMove={track}
-              onPointerLeave={() => {
-                setHover(null)
-                setPointer(null)
-              }}
+              onPointerLeave={(e) => e.pointerType === 'mouse' && setHover(null)}
             >
-              <span id={hintId} className={s.live}>
-                Left and right arrows move between neighbouring segments. Down arrow goes inward to the first child, up arrow back to the parent. Enter opens a segment. Escape goes up one level.
+              <span id={hintId} className={chartStyles.srTable}>
+                Left and right arrows move between neighbouring segments. Down arrow goes to the first child, up arrow back to the parent. Enter opens a segment. Escape goes up one level.
               </span>
               <svg className={s.svg} width={px} height={px} viewBox={`0 0 ${px} ${px}`} aria-hidden="true">
                 {flat.map((n, idx) => {
@@ -376,19 +350,13 @@ export function RadialHierarchy({
                   const rm = (r0 + r1) / 2
                   const [x, y] = polar(cx, cx, rm, mid)
                   const flip = mid > 0.25 && mid < 0.75
-                  const fits = (b - a) * 2 * Math.PI * rm > n.node.label.length * 6.4 + 10 && r1 - r0 > 20
+                  const fits = (b - a) * 2 * Math.PI * rm > n.node.label.length * 7 + 12 && r1 - r0 > 20
                   const zoomable = n.kids.length > 0
                   return (
-                    <g
-                      key={n.id}
-                      className={[s.node, zoomable ? s.zoomable : ''].filter(Boolean).join(' ')}
-                      style={{ opacity: related(n) ? 1 : 0.4 }}
-                      onPointerEnter={() => setHover(n.id)}
-                      onClick={() => zoomable && setFocus(n.id)}
-                    >
+                    <g key={n.id} className={s.node} data-zoom={zoomable || undefined} data-dim={!related(n) || undefined} onPointerEnter={() => setHover(n.id)} onPointerDown={() => setHover(n.id)} onClick={() => zoomable && setFocus(n.id)}>
                       <path d={arc(cx, cx, r1, r0, a, b)} fill={fillFor(n)} stroke="var(--surface)" strokeWidth={2} opacity={op} />
                       {fits && (
-                        <text className={s.label} x={x} y={y} textAnchor="middle" dominantBaseline="middle" transform={`rotate(${mid * 360 + (flip ? 180 : 0)} ${x} ${y})`} opacity={op}>
+                        <text className={s.label} data-solid={n.depth === 1 || undefined} x={x} y={y} textAnchor="middle" dominantBaseline="middle" transform={`rotate(${mid * 360 + (flip ? 180 : 0)} ${x} ${y})`} opacity={op}>
                           {n.node.label}
                         </text>
                       )}
@@ -396,87 +364,61 @@ export function RadialHierarchy({
                   )
                 })}
               </svg>
-              {focusNode &&
-                (() => {
-                  const content = (
-                    <>
-                      <span className={s.cText}>
-                        <AnimatePresence initial={false}>
-                          <motion.span
-                            key={focusNode.id}
-                            className={s.cLabel}
-                            initial={reduced ? false : { opacity: 0, y: 6, filter: 'blur(4px)' }}
-                            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                            exit={{ opacity: 0 }}
-                            transition={fade}
-                          >
-                            {focusNode.node.label}
-                          </motion.span>
-                        </AnimatePresence>
-                      </span>
-                      {empty ? <span className={s.empty}>{emptyLabel}</span> : <span className={s.cValue}>{formatValue(centreValue)}</span>}
-                      <span className={s.cText}>
-                        <AnimatePresence initial={false}>
-                          <motion.span key={centreSub} className={s.cSub} initial={reduced ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={fade}>
-                            {centreSub}
-                          </motion.span>
-                        </AnimatePresence>
-                      </span>
-                    </>
-                  )
-                  const style: CSSProperties = { width: hole * 1.8, height: hole * 1.8 }
-                  return focusNode.parent ? (
-                    <button type="button" className={s.center} style={style} aria-label={`Back out to ${byId.get(focusNode.parent)?.node.label ?? ''}`} onClick={() => setFocus(focusNode.parent!)}>
-                      {content}
-                    </button>
-                  ) : (
-                    <div className={s.center} style={style}>{content}</div>
-                  )
-                })()}
+              {focusNode && (parent ? (
+                <button type="button" className={s.center} style={{ width: hole * 1.7, height: hole * 1.7 }} aria-label={`Back out to ${parent.node.label}`} onClick={() => setFocus(parent.id)}>
+                  <ChevronLeft size={iconSize.md} aria-hidden="true" />
+                  <span>{parent.node.label}</span>
+                </button>
+              ) : (
+                <div className={s.center} style={{ width: hole * 1.7, height: hole * 1.7 }} aria-hidden="true">
+                  <span className={s.count}>{visibleKids.length}</span>
+                  <span>teams</span>
+                </div>
+              ))}
             </div>
-            <AnimatePresence>
-              {hoverNode && pointer && (
-                <motion.div
-                  key="tip"
-                  className={s.tip}
-                  style={{ left: pointer.x, top: pointer.y }}
-                  initial={reduced ? false : { opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={reduced ? transitions.instant : transitions.press}
-                  aria-hidden="true"
-                >
-                  <b>{hoverNode.node.label}</b> {formatValue(hoverNode.value)}, {percent(share(hoverNode, hoverNode.parent ? byId.get(hoverNode.parent) : undefined))} of {hoverNode.parent ? byId.get(hoverNode.parent)?.node.label : 'the total'}
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
+          )}
         </div>
 
-        {datasets.length > 1 && (
-          <div className={s.foot}>
-            <SegmentedControl
-              label="Term"
-              options={datasets.map((d) => ({ value: d.id, label: d.label }))}
-              value={dataset?.id ?? ''}
-              onValueChange={(v) => {
-                if (periodProp === undefined) setInnerPeriod(v)
-                onPeriodChange?.(v)
-              }}
-            />
-          </div>
+        {legend && !empty && !loading && (
+          <ul className={s.list} aria-label="Groups in view">
+            {visibleKids.map((id) => {
+              const n = byId.get(id)
+              if (!n) return null
+              const zoomable = n.kids.length > 0
+              return (
+                <li key={id}>
+                  <button
+                    type="button"
+                    className={s.row}
+                    data-zoom={zoomable || undefined}
+                    data-on={hot === id || undefined}
+                    style={{ '--series': focusNode?.depth ? fillFor(n) : hueFor(n) } as CSSProperties}
+                    onClick={() => zoomable && setFocus(id)}
+                    onPointerEnter={(e) => e.pointerType !== 'touch' && setHover(id)}
+                    onPointerLeave={() => setHover(null)}
+                    onFocus={(e) => e.currentTarget.matches(':focus-visible') && setHover(id)}
+                    onBlur={() => setHover(null)}
+                  >
+                    <span className={chartStyles.swatch} aria-hidden="true" />
+                    <span className={s.rowName}>{n.node.label}</span>
+                    <span className={s.rowValue}>{formatValue(n.value)}</span>
+                    <span className={s.rowShare}>{percent(share(n, focusNode))}</span>
+                    {zoomable && <span className={chartStyles.srTable}>, open</span>}
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
         )}
+      </div>
 
-        <div className={s.live} role="status" aria-live="polite">
-          {announce}
-        </div>
-        <DataTable
-          caption={`${label}, ${dataset?.label ?? ''}`}
-          head={['Branch', 'Hours', 'Portion of the level above']}
-          rows={flat.slice(1).map((n) => [n.chain.map((c) => byId.get(c)?.node.label).join(' / '), formatValue(n.value), percent(share(n, n.parent ? byId.get(n.parent) : undefined))])}
-        />
-      </figure>
-    </div></ChartFrame>
+      <div className={chartStyles.srTable} role="status" aria-live="polite">{announce}</div>
+      <DataTable
+        caption={`${label}, ${dataset?.subtitle ?? dataset?.label ?? ''}`}
+        head={['Branch', 'Value', 'Portion of the level above']}
+        rows={flat.slice(1).map((n) => [path(n), formatValue(n.value), percent(share(n, n.parent ? byId.get(n.parent) : undefined))])}
+      />
+    </ChartCard>
   )
 }
 

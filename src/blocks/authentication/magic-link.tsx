@@ -1,28 +1,30 @@
 'use client'
-import { iconSize } from '../../design-system/tokens/tokens'
-import { AlertTriangle, Check, ChevronRight, ExternalLink, Mail } from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
+import { ArrowLeft, Mail } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { collapse, draw, success, transitions } from '../../design-system/motion/presets'
+import { iconSize } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval } from '../../hooks/use-timers'
 import { cx } from '../../utilities/cx'
-import { Button } from '../../components/actions/button/button'
-import { InputGroup, InputGroupInput } from '../../components/inputs/input-group/input-group'
-import { coopGlyph, crateStack, harvestGlyph, tagArt } from './magic-link-art'
+import { Button, type ButtonStatus } from '../../components/actions/button/button'
+import { Input } from '../../components/inputs/input/input'
+import { GITHUB_PATH, GOOGLE_PATHS } from './magic-link-art'
 import s from './magic-link.module.css'
 
 export type MagicLinkProvider = 'google' | 'github'
 export type MagicLinkMailApp = 'gmail' | 'outlook'
 
-/** Misspelled domains of the two sample mail hosts, mapped to the right one. */
+/** Common slips in mail domains, mapped to what was meant. */
 const typos: Record<string, string> = {
-  'larderlne.org': 'larderlane.org', 'larderlan.org': 'larderlane.org', 'lardrlane.org': 'larderlane.org', 'larderlane.ogr': 'larderlane.org', 'larderlane.or': 'larderlane.org',
-  'harvestmial.net': 'harvestmail.net', 'harvstmail.net': 'harvestmail.net', 'harvestmail.nte': 'harvestmail.net', 'harvestmai.net': 'harvestmail.net',
+  'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gmail.co': 'gmail.com', 'gamil.com': 'gmail.com',
+  'outlok.com': 'outlook.com', 'outloo.com': 'outlook.com', 'hotmial.com': 'hotmail.com', 'yaho.com': 'yahoo.com',
+  'northlne.example': 'northline.example', 'nothline.example': 'northline.example',
 }
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
-const providerLabel: Record<MagicLinkProvider, string> = { google: 'Harvest ID', github: 'Co-op ID' }
-const providerGlyph: Record<MagicLinkProvider, string> = { google: harvestGlyph, github: coopGlyph }
-const mailLabel: Record<MagicLinkMailApp, string> = { gmail: 'Larder Mail', outlook: 'Bushel Mail' }
-const PROGRESS = ['Enter your email', 'Open the link we send']
+const providerLabel: Record<MagicLinkProvider, string> = { google: 'Google', github: 'GitHub' }
+const mailLabel: Record<MagicLinkMailApp, string> = { gmail: 'Gmail', outlook: 'Outlook' }
+const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
 
 /** Resolves after `ms`, or rejects when the signal aborts. */
 function pause(ms: number, signal: AbortSignal) {
@@ -35,29 +37,42 @@ function pause(ms: number, signal: AbortSignal) {
   })
 }
 
-function Art({ svg, className }: { svg: string; className?: string }) {
-  return <span className={className} aria-hidden="true" dangerouslySetInnerHTML={{ __html: svg }} />
+function ProviderMark({ provider }: { provider: MagicLinkProvider }) {
+  return (
+    <svg className={s.mark} viewBox="0 0 24 24" aria-hidden="true">
+      {provider === 'google' ? GOOGLE_PATHS.map((path) => <path key={path.d} fill={path.fill} d={path.d} />) : <path d={GITHUB_PATH} />}
+    </svg>
+  )
 }
 
-/** Volunteer sign in without a password. A left margin tracks the two steps. The email field and its send button share one row, other accounts sit below as a list, and the second step is a ledger with a draining bar for the resend wait. */
-export function MagicLink({
-  appName = 'Larder Lane',
-  sender = 'shifts@larderlane.org',
-  defaultEmail = '',
-  emailLabel = 'Volunteer email',
-  providers = ['google', 'github'],
-  mailApps = ['gmail', 'outlook'],
-  resendAfter = 30,
-  expiresInMinutes = 15,
-  onSendLink,
-  onProviderSignIn,
-  onOpenMail,
-  validateEmail,
-  termsHref = '#',
-  privacyHref = '#',
-  className,
-}: {
-  /** The warehouse or program name shown in the heading and the card's accessible name. */
+/** The letter drops in, the flap folds shut and a tick settles on the corner. Replays for every link sent. */
+function Envelope({ still }: { still: boolean }) {
+  return (
+    <svg className={s.envelope} viewBox="0 0 96 72" aria-hidden="true">
+      <rect className={s.envelopeBack} x="8" y="14" width="72" height="50" rx="8" />
+      <motion.g initial={still ? false : { y: -14, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={transitions.page}>
+        <rect className={s.letter} x="18" y="20" width="52" height="34" rx="4" />
+        <path className={s.letterLine} d="M26 30h36M26 38h24" />
+      </motion.g>
+      <path className={s.pocket} d="M8 26l36 24 36-24v30a8 8 0 0 1-8 8H16a8 8 0 0 1-8-8z" />
+      <motion.path
+        className={s.flap}
+        d="M10 17l34 24 34-24"
+        initial={still ? false : { scaleY: -0.6, opacity: 0 }}
+        animate={{ scaleY: 1, opacity: 1 }}
+        transition={still ? transitions.instant : { ...transitions.spring, delay: transitions.page.duration }}
+        style={{ originY: 0 }}
+      />
+      <motion.g initial={still ? false : success.initial} animate={success.animate} transition={still ? transitions.instant : { ...success.transition, delay: transitions.page.duration * 2 }}>
+        <circle className={s.badge} cx="78" cy="56" r="13" />
+        <motion.path className={s.badgeTick} d="M72 56.5l4 4 8-8.5" initial={still ? false : draw.initial} animate={draw.animate} transition={still ? transitions.instant : { ...draw.transition, delay: transitions.page.duration * 2 }} />
+      </motion.g>
+    </svg>
+  )
+}
+
+export interface MagicLinkProps {
+  /** Product name shown in the heading and the card's accessible name. */
   appName?: string
   /** The address the link is sent from. */
   sender?: string
@@ -65,7 +80,7 @@ export function MagicLink({
   defaultEmail?: string
   /** Label for the email field. */
   emailLabel?: string
-  /** Other accounts people can use, listed in order. An empty array hides the list. */
+  /** Other accounts people can use, listed in order. An empty array hides them. */
   providers?: MagicLinkProvider[]
   /** Inbox shortcuts on the second step. An empty array hides them. */
   mailApps?: MagicLinkMailApp[]
@@ -77,22 +92,27 @@ export function MagicLink({
   onSendLink?: (email: string, signal: AbortSignal) => Promise<void> | void
   /** Starts sign in with another account. Throw to show an inline error. Simulated when omitted. */
   onProviderSignIn?: (provider: MagicLinkProvider, signal: AbortSignal) => Promise<void> | void
-  /** Opens the chosen inbox. Without it the shortcut only announces that it is simulated. */
+  /** Opens the chosen inbox. Without it the shortcut only says that it is simulated. */
   onOpenMail?: (app: MagicLinkMailApp, email: string) => void
   /** Extra check after the format check. Return the message to show, or nothing to accept. */
   validateEmail?: (email: string) => string | null | undefined
-  /** Where the volunteer terms link goes. */
+  /** Where the terms link goes. */
   termsHref?: string
-  /** Where the privacy notice link goes. */
+  /** Where the privacy link goes. */
   privacyHref?: string
   /** Extra class on the root. */
   className?: string
-}) {
+}
+
+/** Passwordless sign in. The card turns into a check your inbox step in place, without changing size. */
+export function MagicLink({
+  appName = 'Northline', sender = 'login@northline.example', defaultEmail = '', emailLabel = 'Work email',
+  providers = ['google', 'github'], mailApps = ['gmail', 'outlook'], resendAfter = 30, expiresInMinutes = 15,
+  onSendLink, onProviderSignIn, onOpenMail, validateEmail, termsHref = '#terms', privacyHref = '#privacy', className,
+}: MagicLinkProps) {
   const reduced = useReducedMotion()
   const titleId = useId()
   const sentTitleId = useId()
-  const fieldId = useId()
-  const hintId = useId()
   const input = useRef<HTMLInputElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const ctl = useRef<AbortController | null>(null)
@@ -101,30 +121,24 @@ export function MagicLink({
   const [email, setEmail] = useState(defaultEmail)
   const [error, setError] = useState('')
   const [warned, setWarned] = useState('')
-  const [busy, setBusy] = useState<'' | 'send' | 'resend' | MagicLinkProvider>('')
+  const [busy, setBusy] = useState<'' | 'send' | MagicLinkProvider>('')
+  const [resend, setResend] = useState<ButtonStatus>('idle')
   const [wait, setWait] = useState(0)
   const [sends, setSends] = useState(0)
-  const [resendError, setResendError] = useState(false)
   const [notice, setNotice] = useState('')
 
   useEffect(() => () => ctl.current?.abort(), [])
   useEffect(() => {
-    if (!stepped.current) {
-      stepped.current = true
-      return
-    }
-    if (step === 'sent') heading.current?.focus()
-    else {
-      input.current?.focus()
-      input.current?.select()
-    }
+    if (!stepped.current) { stepped.current = true; return }
+    if (step === 'sent') heading.current?.focus({ preventScroll: true })
+    else input.current?.focus({ preventScroll: true })
   }, [step])
   useInterval(() => setWait((w) => Math.max(0, w - 1)), wait > 0 ? 1000 : null)
 
   const value = email.trim()
   const at = value.lastIndexOf('@')
-  const fix = at > 0 && typos[value.slice(at + 1).toLowerCase()] ? `${value.slice(0, at)}@${typos[value.slice(at + 1).toLowerCase()]}` : ''
-  const showFix = !!fix && !error
+  const domain = at > 0 ? typos[value.slice(at + 1).toLowerCase()] : undefined
+  const fix = domain ? `${value.slice(0, at)}@${domain}` : ''
 
   const begin = () => {
     ctl.current?.abort()
@@ -132,55 +146,53 @@ export function MagicLink({
     ctl.current = controller
     return controller
   }
+  const deliver = (signal: AbortSignal) => (onSendLink ? onSendLink(value, signal) : pause(700, signal))
 
-  const send = async (resend = false) => {
-    if (!resend) {
-      const message = !emailPattern.test(value) ? 'Enter an email address like name@larderlane.org.' : validateEmail?.(value) || ''
-      if (message) {
-        setError(message)
-        input.current?.focus()
-        return
-      }
-      if (fix && warned !== value) {
-        setWarned(value)
-        return
-      }
-    }
+  const send = async (event: FormEvent) => {
+    event.preventDefault()
+    if (busy) return
+    const message = !emailPattern.test(value) ? 'Enter an email address like you@company.com.' : validateEmail?.(value) || ''
+    if (message) { setError(message); input.current?.focus(); return }
+    // A likely typo stops once, so the correction can be seen before the link goes to the wrong place.
+    if (fix && warned !== value) { setWarned(value); return }
     const controller = begin()
-    setBusy(resend ? 'resend' : 'send')
-    setError('')
-    setResendError(false)
+    setBusy('send'); setError(''); setNotice(''); setResend('idle')
     try {
-      if (onSendLink) await onSendLink(value, controller.signal)
-      else await pause(reduced ? 0 : 700, controller.signal)
+      await deliver(controller.signal)
       if (controller.signal.aborted) return
-      setBusy('')
-      setStep('sent')
-      setWait(resendAfter)
-      setSends((n) => n + 1)
-      setNotice(onSendLink ? `Sign-in link sent to ${value}.` : 'Simulated. No link was sent.')
+      setBusy(''); setStep('sent'); setWait(resendAfter); setSends((n) => n + 1)
     } catch {
       if (controller.signal.aborted) return
-      setBusy('')
-      if (resend) setResendError(true)
-      else setError('The link did not go out. Check the address and send it again.')
+      setBusy(''); setError('The link did not go out. Try sending it again.')
+    }
+  }
+
+  const again = async () => {
+    if (wait > 0 || resend === 'loading') return
+    const controller = begin()
+    setResend('loading'); setNotice('')
+    try {
+      await deliver(controller.signal)
+      if (controller.signal.aborted) return
+      setResend('idle'); setWait(resendAfter); setSends((n) => n + 1); setNotice('A new link is on its way.')
+    } catch {
+      if (controller.signal.aborted) return
+      setResend('error'); setNotice('The new link did not go out.')
     }
   }
 
   const provider = async (name: MagicLinkProvider) => {
+    if (busy) return
     const controller = begin()
-    setBusy(name)
-    setError('')
+    setBusy(name); setError(''); setNotice('')
     try {
       if (onProviderSignIn) await onProviderSignIn(name, controller.signal)
-      else await pause(reduced ? 0 : 700, controller.signal)
+      else await pause(700, controller.signal)
       if (controller.signal.aborted) return
-      setBusy('')
-      setNotice(onProviderSignIn ? `Signing in with ${providerLabel[name]}.` : 'Simulated. No account was contacted.')
+      setBusy(''); setNotice(onProviderSignIn ? `Signing in with ${providerLabel[name]}.` : `Simulated. ${providerLabel[name]} was not contacted.`)
     } catch {
       if (controller.signal.aborted) return
-      setBusy('')
-      setError(`${providerLabel[name]} did not answer. Try again in a moment.`)
+      setBusy(''); setError(`${providerLabel[name]} did not answer. Try again in a moment.`)
     }
   }
 
@@ -189,152 +201,77 @@ export function MagicLink({
     setNotice(`Simulated. ${mailLabel[app]} was not opened.`)
   }
 
-  const back = () => {
-    ctl.current?.abort()
-    setBusy('')
-    setStep('email')
-  }
-
-  const submit = (e: FormEvent) => {
-    e.preventDefault()
-    void send()
-  }
-  const sentStep = step === 'sent'
-  const current = sentStep ? 1 : 0
-  const anyBusy = busy !== ''
+  const back = () => { ctl.current?.abort(); setBusy(''); setResend('idle'); setNotice(''); setStep('email') }
+  const sent = step === 'sent'
 
   return (
     <div className={cx(s.root, className)} data-house="">
-      <section className={s.card} aria-labelledby={sentStep ? sentTitleId : titleId}>
-        <aside className={s.aside}>
-          <Art svg={crateStack} className={s.crates} />
-          <ol className={s.progress} aria-label="Sign in progress">
-            {PROGRESS.map((label, i) => (
-              <li key={label} className={s.stage} data-state={i < current ? 'done' : i === current ? 'current' : 'todo'} aria-current={i === current ? 'step' : undefined}>
-                <span className={s.index}>{i < current ? <Check size={iconSize.xs} aria-hidden="true" /> : i + 1}</span>
-                <span>{label}</span>
-              </li>
-            ))}
-          </ol>
-        </aside>
-
-        <div className={s.steps}>
-          <div className={s.step} data-active={!sentStep || undefined} inert={sentStep} aria-hidden={sentStep || undefined}>
-            <header className={s.band}>
-              <h3 id={titleId} className={s.title}>Welcome to {appName}</h3>
-            </header>
-            <div className={s.body}>
-              <p className={s.lead}>Enter the email on your volunteer card and we will send a one-time link for your next shift.</p>
-              <form className={s.form} onSubmit={submit} noValidate>
-                <label className={s.label} htmlFor={fieldId}>{emailLabel}</label>
-                <div className={s.row}>
-                  <InputGroup className={s.field}>
-                    <InputGroupInput
-                      ref={input}
-                      id={fieldId}
-                      type="email"
-                      name="email"
-                      autoComplete="email"
-                      inputMode="email"
-                      placeholder="name@larderlane.org"
-                      value={email}
-                      aria-invalid={error ? true : undefined}
-                      aria-describedby={hintId}
-                      onChange={(e) => {
-                        setEmail(e.target.value)
-                        setError('')
-                      }}
-                    />
-                  </InputGroup>
-                  <Button type="submit" className={s.send} loading={busy === 'send'} disabled={anyBusy && busy !== 'send'}>Email me a link</Button>
-                </div>
-                <div className={s.message} id={hintId}>
-                  {error ? (
-                    <span key="error" className={cx(s.note, s.noteError)} role="alert"><AlertTriangle size={iconSize.sm} aria-hidden="true" />{error}</span>
-                  ) : showFix ? (
-                    // reuse-ok: sentence-shaped correction that wraps with a long address; Button labels never wrap
-                    <button key="fix" type="button" className={cx(s.note, s.fix)} onClick={() => { setEmail(fix); setWarned('') }}>
-                      Did you mean <strong>{fix}</strong>?
-                    </button>
-                  ) : null}
-                </div>
-              </form>
-              {providers.length > 0 && (
-                <div className={s.others}>
-                  <p className={s.othersHead}>Or use another account</p>
-                  <ul className={s.list}>
-                    {providers.map((p) => (
-                      <li key={p}>
-                        {/* reuse-ok: the whole row is one hit area */}
-                        <button type="button" className={s.rowBtn} aria-busy={busy === p || undefined} disabled={anyBusy && busy !== p} onClick={() => void provider(p)}>
-                          <Art svg={providerGlyph[p]} className={s.glyph} />
-                          <span className={s.rowLabel}>{providerLabel[p]}</span>
-                          <span className={s.rowEnd}>{busy === p ? 'Opening' : <ChevronRight size={iconSize.md} aria-hidden="true" />}</span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className={s.step} data-active={sentStep || undefined} inert={!sentStep} aria-hidden={!sentStep || undefined}>
-            <header className={s.band}>
-              <h3 id={sentTitleId} ref={heading} tabIndex={-1} className={s.title}>Look for our email</h3>
-            </header>
-            <div className={s.body}>
-              <div className={s.receipt}>
-                <Art key={sends} svg={tagArt} className={s.tag} />
-                <dl className={s.ledger}>
-                  <div><dt>Sent to</dt><dd className={s.address} title={value}>{value}</dd></div>
-                  <div><dt>Sent by</dt><dd>{sender}</dd></div>
-                  <div><dt>Link works for</dt><dd>{expiresInMinutes} minutes</dd></div>
-                </dl>
-              </div>
-              {mailApps.length > 0 && (
-                <ul className={s.list} aria-label="Open your inbox">
-                  {mailApps.map((app) => (
-                    <li key={app}>
-                      {/* reuse-ok: the whole row is one hit area */}
-                      <button type="button" className={s.rowBtn} onClick={() => openMail(app)}>
-                        <Mail size={iconSize.md} aria-hidden="true" />
-                        <span className={s.rowLabel}>Open {mailLabel[app]}</span>
-                        <span className={s.rowEnd}><ExternalLink size={iconSize.sm} aria-hidden="true" /></span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <div className={s.wait}>
-                <span className={s.track} aria-hidden="true"><span className={s.fill} style={{ transform: `scaleX(${wait / Math.max(1, resendAfter)})` }} /></span>
-                <div className={s.waitRow}>
-                  <Button type="button" variant="ghost" onClick={back}>Use a different email</Button>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    aria-disabled={wait > 0 || busy === 'resend' || undefined}
-                    loading={busy === 'resend'}
-                    className={s.resend}
-                    onClick={() => {
-                      if (wait > 0 || busy === 'resend') return
-                      void send(true)
-                    }}
-                  >
-                    {wait > 0 ? <>Another link in <span className={s.count}>{wait}s</span></>  : resendError ? 'Retry sending' : 'Send another link'}
+      <section className={s.card} aria-labelledby={sent ? sentTitleId : titleId}>
+        <div className={s.step} data-active={!sent || undefined} inert={sent}>
+          <header>
+            <h3 id={titleId} className={s.title}>Sign in to {appName}</h3>
+            <p className={s.lead}>Get a sign in link by email.</p>
+          </header>
+          {providers.length > 0 && (
+            <>
+              <div className={s.pair}>
+                {providers.map((name) => (
+                  <Button key={name} type="button" variant="secondary" className={s.wide} aria-label={`Continue with ${providerLabel[name]}`} loading={busy === name} disabled={!!busy && busy !== name} onClick={() => void provider(name)}>
+                    <span className={s.face}><ProviderMark provider={name} />{providerLabel[name]}</span>
                   </Button>
-                </div>
-                <div className={s.message}>
-                  {resendError && <span className={cx(s.note, s.noteError)} role="alert"><AlertTriangle size={iconSize.sm} aria-hidden="true" />The new link did not go out.</span>}
-                </div>
+                ))}
               </div>
-            </div>
-          </div>
-          <footer className={s.footer}>
-            Signing in means you accept the <a href={termsHref}>volunteer terms</a> and the <a href={privacyHref}>privacy notice</a>.
-          </footer>
+              <div className={s.or} role="separator" aria-label="or"><span>or</span></div>
+            </>
+          )}
+          <form className={s.form} onSubmit={send} noValidate>
+            <Input ref={input} label={emailLabel} type="email" name="email" autoComplete="email" placeholder="you@company.com" value={email} error={error || undefined} onChange={(event) => { setEmail(event.target.value); setError('') }} />
+            <AnimatePresence initial={false}>
+              {fix && !error && (
+                <motion.div key="fix" className={s.clip} {...(reduced ? { ...collapse, transition: transitions.instant } : collapse)}>
+                  {/* reuse-ok: a sentence that wraps with a long address; Button labels never wrap */}
+                  <button type="button" className={s.fix} onClick={() => { setEmail(fix); setWarned(''); input.current?.focus() }}>
+                    Did you mean <span>{fix}</span>?
+                  </button>
+                </motion.div>
+              )}
+            </AnimatePresence>
+            <Button type="submit" size="lg" className={s.wide} loading={busy === 'send'} disabled={!!busy && busy !== 'send'}>Email me a link</Button>
+          </form>
+          <p className={s.note} role="status">{sent ? '' : notice}</p>
+          <p className={s.terms}>
+            By continuing, you agree to the <a href={termsHref}>Terms</a> and <a href={privacyHref}>Privacy Policy</a>.
+          </p>
         </div>
-        <span className={s.srOnly} role="status" aria-live="polite">{notice}</span>
+
+        <div className={cx(s.step, s.sentStep)} data-active={sent || undefined} inert={!sent}>
+          <div className={s.sentBody}>
+            {sent ? <Envelope key={sends} still={reduced} /> : <span className={s.envelope} />}
+            <h3 id={sentTitleId} ref={heading} tabIndex={-1} className={s.title}>Check your inbox</h3>
+            <p className={s.lead}>
+              We sent a sign in link to <span className={s.address}>{value}</span>
+            </p>
+            <p className={s.meta}>From {sender}, expires in {expiresInMinutes} minutes</p>
+          </div>
+          {mailApps.length > 0 && (
+            <div className={s.pair}>
+              {mailApps.map((app) => (
+                <Button key={app} type="button" variant="secondary" className={s.wide} onClick={() => openMail(app)}>
+                  <span className={s.face}><Mail size={iconSize.md} aria-hidden="true" />Open {mailLabel[app]}</span>
+                </Button>
+              ))}
+            </div>
+          )}
+          <p className={s.note} role="status">{sent ? notice || (onSendLink ? '' : 'Simulated. No email was sent.') : ''}</p>
+          <div className={s.foot}>
+            <Button type="button" variant="ghost" size="sm" onClick={back}>
+              <span className={s.face}><ArrowLeft size={iconSize.sm} aria-hidden="true" />Change email</span>
+            </Button>
+            <Button type="button" variant="ghost" size="sm" className={s.resend} status={resend === 'error' ? 'idle' : resend} aria-disabled={wait > 0 || undefined} onClick={() => void again()}>
+              {wait > 0 ? `Resend in ${clock(wait)}` : resend === 'error' ? 'Try sending again' : 'Resend link'}
+            </Button>
+          </div>
+        </div>
       </section>
     </div>
   )

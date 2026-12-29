@@ -46,9 +46,10 @@ export function LabelPicker() {
 | `onValueChange` | `(value: string[]) => void` |  |  |
 | `placeholder` | `string` | `"Select options"` |  |
 | `description` | `string` |  |  |
-| `maxVisible` | `number` | `2` |  |
+| `maxVisible` | `number` |  | Most chips shown before the rest fold into "+N". By default the field shows as many as fit its width. |
 | `selectAll` | `boolean` | `true` | Offers select all and clear above the options. On by default. |
 | `disabled` | `boolean` | `false` |  |
+| `error` | `string` |  | Message under the field when the choice needs fixing. Marks the field invalid. |
 | `className` | `string` |  |  |
 
 ## Composition
@@ -59,11 +60,11 @@ Built from: `button`.
 
 ## Tokens
 
-`--accent-line`, `--accent-soft`, `--chip-height`, `--chip-pad-x`, `--control-height-xs`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-gap`, `--field-height`, `--field-pad-x`, `--field-shadow`, `--foreground`, `--menu-item-height`, `--menu-item-pad-x`, `--menu-item-radius`, `--menu-pad`, `--radius-control`, `--radius-panel`, `--shadow-floating`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent-line`, `--accent-soft`, `--check-size`, `--chip-height`, `--chip-pad-x`, `--control-height-xs`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-gap`, `--field-height`, `--field-pad-x`, `--field-shadow`, `--foreground`, `--menu-item-height`, `--menu-item-pad-x`, `--menu-item-radius`, `--menu-pad`, `--radius-control`, `--radius-panel`, `--shadow-floating`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--chip-height`, `--control-height-xs`, `--field-height`, `--menu-item-height`, `--radius-control`, `--radius-panel`, `--space-3`.
+Follows the density mode through `--check-size`, `--chip-height`, `--control-height-xs`, `--field-height`, `--menu-item-height`, `--radius-control`, `--radius-panel`, `--space-3`.
 
 ## Motion
 
@@ -78,6 +79,7 @@ Follows the density mode through `--chip-height`, `--control-height-xs`, `--fiel
 - The menu is role="listbox" with aria-multiselectable; options carry aria-selected and aria-disabled.
 - Clear button is labelled "Clear selections"; chips are aria-hidden in favor of the spoken summary.
 - Handles `Enter`, `Space`, `Escape`, `ArrowDown`, `ArrowUp`.
+- Announces results to screen readers.
 
 ## Responsive
 

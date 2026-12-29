@@ -43,7 +43,7 @@ export function EmailField() {
 | `leading` | `ReactNode` |  | Icon or short text before the value, such as a search glyph or a currency. |
 | `trailing` | `ReactNode` |  | Short text or a control after the value, such as a unit. |
 | `clearable` | `boolean` |  | Show a clear button while there is a value. Clearing fires onChange like typing does. |
-| `showCount` | `boolean` |  | Show a ring that fills towards maxLength. |
+| `showCount` | `boolean` |  | Show the used and allowed character count beside the label. Needs maxLength. |
 | `success` | `boolean` |  | Draw a tick in the field once the value has been accepted. |
 
 ## Composition
@@ -51,15 +51,15 @@ export function EmailField() {
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
 Built from: `animated-counter`.
-Used by: `api-keys`, `billing-overview`, `contact-section`, `env-variables`, `goal-tracker`, `login-centered`, `login-split`, `mail-sidebar`, `mcp-servers`, `member-profile`, `model-compare`, `multi-step-form` and 12 more.
+Used by: `api-keys`, `batch-column`, `billing-overview`, `contact-section`, `crm-contacts`, `domain-verify`, `env-variables`, `gantt-timeline`, `goal-tracker`, `help-center`, `invite-people`, `invoice-studio` and 29 more.
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--control-height-xs`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-gap`, `--field-height`, `--field-pad-x`, `--field-shadow`, `--foreground`, `--radius-control`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent-line`, `--control-height-xs`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-gap`, `--field-height`, `--field-pad-x`, `--field-shadow`, `--foreground`, `--radius-control`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
-Follows the density mode through `--control-height-xs`, `--field-height`, `--radius-control`.
+Follows the density mode through `--control-height-xs`, `--field-height`, `--radius-control`, `--space-3`.
 
 ## Motion
 
@@ -72,6 +72,10 @@ Follows the density mode through `--control-height-xs`, `--field-height`, `--rad
 - Renders a native input with a real label, so focus and form behavior are native.
 - Description and error ids are merged into aria-describedby alongside any caller value.
 - Errors set aria-invalid and announce through role="alert"; animated words are aria-hidden with a plain screen reader copy.
+
+## Responsive
+
+- Grows targets to 44px on touch screens.
 
 ## Anti-patterns
 

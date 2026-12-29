@@ -1,11 +1,12 @@
 'use client'
 import { animate, AnimatePresence, motion, useMotionValue, useTransform, type AnimationPlaybackControls } from 'motion/react'
-import { CalendarDays, Inbox, Repeat2, Sprout } from 'lucide-react'
+import { FolderKanban, House, Inbox, UserRound } from 'lucide-react'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
-import { transitions } from '../../../design-system/motion/presets'
-import { iconSize, duration } from '../../../design-system/tokens/tokens'
+import { page, pop, transitions } from '../../../design-system/motion/presets'
+import { duration, iconSize, spring } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { clamp, cx } from '../../../utilities/cx'
+import { Button } from '../../actions/button/button'
 import SegmentedControl from '../../inputs/segmented-control/segmented-control'
 import css from './mobile-tab-bar.module.css'
 
@@ -26,10 +27,10 @@ export type TabItem = {
 export type TabLabels = 'active' | 'always' | 'none'
 
 const sample: TabItem[] = [
-  { value: 'shelves', label: 'Shelves', icon: <Sprout size={iconSize.lg} strokeWidth={1.5} />, panel: 'Fourteen varieties are running low. Runner beans and chard need repacking.' },
-  { value: 'swaps', label: 'Swaps', icon: <Repeat2 size={iconSize.lg} strokeWidth={1.5} />, panel: 'Six seed swaps were logged this week. The newest was a bag of saved squash seed.' },
-  { value: 'requests', label: 'Requests', icon: <Inbox size={iconSize.lg} strokeWidth={1.5} />, badge: 3, badgeLabel: '3 waiting', panel: 'Three packet requests are waiting for a volunteer to pack them.' },
-  { value: 'rota', label: 'Rota', icon: <CalendarDays size={iconSize.lg} strokeWidth={1.5} />, panel: 'You are on the front desk on Saturday from nine until noon.' },
+  { value: 'home', label: 'Home', icon: <House size={iconSize.lg} strokeWidth={1.5} />, panel: 'Three deploys went out today and all checks passed.' },
+  { value: 'projects', label: 'Projects', icon: <FolderKanban size={iconSize.lg} strokeWidth={1.5} />, panel: 'Four projects are active. Billing portal is due on Friday.' },
+  { value: 'inbox', label: 'Inbox', icon: <Inbox size={iconSize.lg} strokeWidth={1.5} />, badge: 3, badgeLabel: '3 unread', panel: 'Three messages are waiting for a reply.' },
+  { value: 'account', label: 'Account', icon: <UserRound size={iconSize.lg} strokeWidth={1.5} />, panel: 'Signed in as Maya Okafor on the Team plan.' },
 ]
 
 /** Id of a tab, for aria-labelledby on its panel. */
@@ -39,26 +40,27 @@ export const liquidPanelId = (id: string, value: string) => `${id}-panel-${value
 
 const SLOT = 44
 const LABEL_EXTRA = 8
+const STACK_PAD = 12
 const estimate = (label: string) => label.length * 7
 
 function Badge({ count, inverted }: { count: number; inverted?: boolean }) {
   return (
-    <span className={cx(css.badge, inverted && css.badgeInverted)} aria-hidden="true">
+    <motion.span className={cx(css.badge, inverted && css.badgeInverted)} aria-hidden="true" {...pop}>
       <AnimatePresence initial={false} mode="popLayout">
         <motion.span key={count} className={css.digit} initial={{ y: '70%', opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: '-70%', opacity: 0 }} transition={transitions.press}>{count}</motion.span>
       </AnimatePresence>
-    </span>
+    </motion.span>
   )
 }
 
-/** Docked tab strip with ruled cells. A filled block slides to the chosen tab, opens its label and redraws the cells it passes over in the selected colors. */
+/** Pill tab bar for app sections. A liquid lens slides to the chosen tab, its leading edge first, opens the label and fills the icons it passes over. The lens can be dragged. */
 export function MobileTabBar({
   items = sample,
   value: controlled,
   defaultValue,
   onChange,
   labels = 'active',
-  label = 'Library sections',
+  label = 'App sections',
   id,
   className,
 }: {
@@ -88,6 +90,7 @@ export function MobileTabBar({
   const [labelW, setLabelW] = useState<number[]>(() => items.map((i) => estimate(i.label)))
   const [avail, setAvail] = useState(Infinity)
   const wrap = useRef<HTMLDivElement>(null)
+  const shell = useRef<HTMLDivElement>(null)
   const measures = useRef<(HTMLSpanElement | null)[]>([])
   const tabs = useRef<(HTMLButtonElement | null)[]>([])
 
@@ -97,32 +100,41 @@ export function MobileTabBar({
   useLayoutEffect(() => {
     const el = wrap.current
     if (!el) return
-    const measure = () => setAvail(el.clientWidth)
+    const measure = () => {
+      const pad = shell.current ? getComputedStyle(shell.current) : null
+      setAvail(el.clientWidth - (pad ? parseFloat(pad.paddingLeft) + parseFloat(pad.paddingRight) : 0))
+    }
     measure()
     const ro = new ResizeObserver(measure)
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
 
-  const natural = (mode: TabLabels) => items.reduce((sum, _, i) => sum + SLOT + (mode === 'always' || (mode === 'active' && i === selected) ? (labelW[i] ?? 0) + LABEL_EXTRA : 0), 0)
-  const mode: TabLabels = labels === 'always' && natural('always') > avail ? 'active' : labels
-  const shows = (i: number) => mode === 'always' || (mode === 'active' && i === selected)
-  const widths = items.map((_, i) => SLOT + (shows(i) ? (labelW[i] ?? 0) + LABEL_EXTRA : 0))
+  // With every label showing, labels sit under their icons so four tabs still fit a phone.
+  const under = items.map((_, i) => Math.max(SLOT, (labelW[i] ?? 0) + STACK_PAD))
+  const mode: TabLabels = labels === 'always' && under.reduce((a, b) => a + b, 0) > avail ? 'active' : labels
+  const stacked = mode === 'always'
+  const shows = (i: number) => stacked || (mode === 'active' && i === selected)
+  const widths = stacked ? under : items.map((_, i) => SLOT + (shows(i) ? (labelW[i] ?? 0) + LABEL_EXTRA : 0))
   const xs = widths.map((_, i) => widths.slice(0, i).reduce((a, b) => a + b, 0))
   const total = widths.reduce((a, b) => a + b, 0)
 
-  const lensX = useMotionValue(xs[selected] ?? 0)
-  const lensW = useMotionValue(widths[selected] ?? SLOT)
+  // The lens is two edges, so the one facing the way it travels can arrive first and the other catch up.
+  const lensStart = useMotionValue(xs[selected] ?? 0)
+  const lensEnd = useMotionValue((xs[selected] ?? 0) + (widths[selected] ?? SLOT))
+  const lensW = useTransform(() => Math.max(0, lensEnd.get() - lensStart.get()))
   const runs = useRef<AnimationPlaybackControls[]>([])
   const dragging = useRef(false)
   const first = useRef(true)
-  const clip = useTransform([lensX, lensW], ([x, w]: number[]) => `inset(var(--space-1) calc(100% - ${x + w}px + var(--space-1)) var(--space-1) calc(${x}px + var(--space-1)) round var(--indicator-radius))`)
+  const [held, setHeld] = useState(false)
+  const clip = useTransform(() => `inset(0 calc(100% - ${lensEnd.get()}px) 0 ${lensStart.get()}px round var(--radius-pill))`)
 
   const settle = useCallback((x: number, w: number) => {
     runs.current.forEach((r) => r.stop())
-    if (reduced || first.current) { lensX.set(x); lensW.set(w); return }
-    runs.current = [animate(lensX, x, transitions.layout), animate(lensW, w, transitions.layout)]
-  }, [lensX, lensW, reduced])
+    if (reduced || first.current) { lensStart.jump(x); lensEnd.jump(x + w); return }
+    const forward = x > lensStart.get()
+    runs.current = [animate(lensStart, x, forward ? spring.trail : spring.lead), animate(lensEnd, x + w, forward ? spring.lead : spring.trail)]
+  }, [lensStart, lensEnd, reduced])
   const targetX = xs[selected] ?? 0
   const targetW = widths[selected] ?? SLOT
   useEffect(() => {
@@ -147,39 +159,43 @@ export function MobileTabBar({
     tabs.current[next]?.focus()
   }
 
-  const drag = useRef<{ x: number; lens: number; last: number; time: number; v: number; moved: boolean } | null>(null)
+  const drag = useRef<{ x: number; lens: number; width: number; last: number; time: number; v: number; moved: boolean } | null>(null)
   const swallow = useRef(false)
   const onDown = (e: PointerEvent<HTMLDivElement>) => {
     swallow.current = false
     const r = e.currentTarget.getBoundingClientRect()
     const x = e.clientX - r.left
-    if (x < lensX.get() || x > lensX.get() + lensW.get()) return
-    drag.current = { x: e.clientX, lens: lensX.get(), last: e.clientX, time: e.timeStamp, v: 0, moved: false }
+    if (x < lensStart.get() || x > lensEnd.get()) return
+    setHeld(true)
+    drag.current = { x: e.clientX, lens: lensStart.get(), width: lensW.get(), last: e.clientX, time: e.timeStamp, v: 0, moved: false }
   }
   const onMove = (e: PointerEvent<HTMLDivElement>) => {
     const d = drag.current
     if (!d) return
     const dx = e.clientX - d.x
     if (!d.moved && Math.abs(dx) < 4) return
-    if (!d.moved) { d.moved = true; dragging.current = true; runs.current.forEach((r) => r.stop()); e.currentTarget.setPointerCapture(e.pointerId) }
+    if (!d.moved) { d.moved = true; dragging.current = true; e.currentTarget.setPointerCapture(e.pointerId) }
     const dt = Math.max(1, e.timeStamp - d.time)
     d.v = ((e.clientX - d.last) / dt) * 1000
     d.last = e.clientX
     d.time = e.timeStamp
     const raw = d.lens + dx
-    const min = 0
-    const max = total - lensW.get()
-    lensX.set(raw < min ? raw * 0.35 : raw > max ? max + (raw - max) * 0.35 : raw)
+    const max = total - d.width
+    const at = raw < 0 ? raw * 0.35 : raw > max ? max + (raw - max) * 0.35 : raw
+    runs.current.forEach((r) => r.stop())
+    if (reduced) { lensStart.set(at); lensEnd.set(at + d.width); return }
+    runs.current = [animate(lensStart, at, d.v > 0 ? spring.trail : spring.lead), animate(lensEnd, at + d.width, d.v > 0 ? spring.lead : spring.trail)]
   }
   const onUp = () => {
     const d = drag.current
     drag.current = null
+    setHeld(false)
     if (!d?.moved) return
     dragging.current = false
     swallow.current = true
-    const centre = clamp(lensX.get() + d.v * 0.12, 0, total) + lensW.get() / 2
+    const centre = clamp(lensStart.get() + d.v * 0.12, 0, total) + d.width / 2
     let idx = xs.findIndex((x, i) => centre >= x && centre < x + widths[i])
-    if (idx < 0) idx = centre < 0 ? 0 : items.length - 1
+    if (idx < 0) idx = centre < total / 2 ? 0 : items.length - 1
     if (idx === selected && Math.abs(d.v) > 300) idx = clamp(selected + (d.v > 0 ? 1 : -1), 0, items.length - 1)
     if (idx === selected) settle(targetX, targetW)
     else choose(items[idx].value)
@@ -194,7 +210,7 @@ export function MobileTabBar({
       <>
         <span className={css.iconBox}>
           {icon}
-          {it.badge ? <Badge count={it.badge} inverted={overlay} /> : null}
+          <AnimatePresence initial={false}>{it.badge ? <Badge key="badge" count={it.badge} inverted={overlay} /> : null}</AnimatePresence>
         </span>
         <motion.span className={css.label} initial={false} animate={{ opacity: show ? 1 : 0 }} transition={labelFade(show)}>{it.label}</motion.span>
       </>
@@ -227,101 +243,94 @@ export function MobileTabBar({
 
   return (
     <div ref={wrap} data-house className={css.wrap}>
-      <motion.div
-        className={cx(css.bar, className)}
-        role="tablist"
-        aria-label={label}
-        initial={false}
-        animate={{ width: total }}
-        transition={shift}
-        onKeyDown={onKey}
-        onPointerDown={onDown}
-        onPointerMove={onMove}
-        onPointerUp={onUp}
-        onPointerCancel={onUp}
-      >
-        {items.map((it, i) => renderTab(it, i, false))}
-        <motion.span className={css.lens} aria-hidden="true" style={{ x: lensX, width: lensW }}><span /></motion.span>
-        <motion.span className={css.overlay} aria-hidden="true" style={{ clipPath: clip }}>
-          {items.map((it, i) => renderTab(it, i, true))}
-        </motion.span>
-        {items.map((it, i) => (
-          <span key={it.value} ref={(el) => { measures.current[i] = el }} className={css.measure} aria-hidden="true">{it.label}</span>
-        ))}
-      </motion.div>
+      <div ref={shell} className={cx(css.bar, className)} data-held={held || undefined} data-stacked={stacked || undefined}>
+        <motion.div
+          className={css.track}
+          role="tablist"
+          aria-label={label}
+          initial={false}
+          animate={{ width: total }}
+          transition={shift}
+          onKeyDown={onKey}
+          onPointerDown={onDown}
+          onPointerMove={onMove}
+          onPointerUp={onUp}
+          onPointerCancel={onUp}
+        >
+          {items.map((it, i) => renderTab(it, i, false))}
+          <motion.span className={css.lens} aria-hidden="true" style={{ x: lensStart, width: lensW }}><span /></motion.span>
+          <motion.span className={css.overlay} aria-hidden="true" style={{ clipPath: clip }}>
+            {items.map((it, i) => renderTab(it, i, true))}
+          </motion.span>
+          {items.map((it, i) => (
+            <span key={it.value} ref={(el) => { measures.current[i] = el }} className={css.measure} aria-hidden="true">{it.label}</span>
+          ))}
+        </motion.div>
+      </div>
     </div>
   )
 }
 
-function PanelRows({ rows }: { rows: [string, string][] }) {
-  return (
-    <ul className={css.rows}>
-      {rows.map(([name, note]) => (
-        <li key={name} className={css.rowItem}><span className={css.rowName}>{name}</span><span className={css.rowNote}>{note}</span></li>
-      ))}
-    </ul>
-  )
-}
+type Screen = TabItem & { description: string; rows: [string, string][] }
 
-const desk: TabItem[] = [
-  {
-    ...sample[0],
-    panel: <PanelRows rows={[['Runner beans', 'Repack into small envelopes'], ['Chard, perpetual', 'Repack, twelve left'], ['Cosmos, mixed', 'Stock fine until spring']]} />,
-  },
-  {
-    ...sample[1],
-    panel: <PanelRows rows={[['Saved squash seed', 'In from the Tuesday box'], ['Tomato, plum', 'Out to the school garden'], ['Sweet pea, mixed', 'Logged by the desk']]} />,
-  },
-  {
-    ...sample[2],
-    panel: <PanelRows rows={[['Kestrel lane allotment', 'Three packets, waiting'], ['Tuesday gardening club', 'Two packets, waiting'], ['The seed library itself', 'Restock envelope']]} />,
-  },
-  {
-    ...sample[3],
-    panel: <PanelRows rows={[['Saturday, nine to noon', 'You are on the front desk'], ['Tuesday packing night', 'Two volunteers short'], ['AGM, first of the month', 'Bring the rota printout']]} />,
-  },
+const screens: Screen[] = [
+  { ...sample[0], description: 'Today in the Atlas workspace', rows: [['Deploy to production', '12 min ago'], ['Invoice INV-2041 paid', '1 hr ago'], ['New member, Jon Bell', '3 hr ago']] },
+  { ...sample[1], description: 'Four active', rows: [['Billing portal', 'Due Friday'], ['Mobile onboarding', 'In review'], ['API v2 migration', '68% done']] },
+  { ...sample[2], description: 'Three unread', rows: [['Priya Raman', 'Can you approve the copy?'], ['Support, ticket 482', 'Customer replied'], ['Leo Martins', 'Staging is ready']] },
+  { ...sample[3], description: 'Maya Okafor', rows: [['Plan', 'Team'], ['Seats used', '8 of 10'], ['Two-factor sign in', 'On']] },
 ]
 
-/** The reference state: the volunteer desk as a narrow app screen, the tab strip docked at the bottom and a control for how tab labels show. */
+/** The reference state: a narrow app screen with the tab bar floating at the bottom, and one control for how labels show. Sample data. */
 export function MobileTabBarDemo() {
   const id = useId()
   const reduced = useReducedMotion()
-  const [value, setValue] = useState('shelves')
+  const [value, setValue] = useState('home')
+  const [direction, setDirection] = useState(1)
   const [labels, setLabels] = useState<TabLabels>('active')
-  const current = desk.find((s) => s.value === value) ?? desk[0]
+  const [read, setRead] = useState(false)
+  const items = read ? screens.map((s) => (s.value === 'inbox' ? { ...s, badge: 0, description: 'All caught up' } : s)) : screens
+  const index = Math.max(0, items.findIndex((s) => s.value === value))
+  const current = items[index]
+  const go = (next: string) => {
+    setDirection(items.findIndex((s) => s.value === next) > index ? 1 : -1)
+    setValue(next)
+  }
   return (
     <div data-house className={css.demoWrap}>
       <div className={css.demo}>
-        <div className={css.screenHead}>
-          <span className={css.screenTitle}>Volunteer desk</span>
-          <span className={css.screenMeta}>Seed library</span>
+        <div className={css.screen}>
+          <AnimatePresence initial={false} mode="popLayout">
+            <motion.div
+              key={value}
+              className={css.panel}
+              role="tabpanel"
+              id={liquidPanelId(id, value)}
+              aria-labelledby={liquidTabId(id, value)}
+              {...(reduced ? {} : page(direction))}
+            >
+              <div className={css.screenHead}>
+                <div>
+                  <h3 className={css.screenTitle}>{current.label}</h3>
+                  <p className={css.screenMeta}>{current.description}</p>
+                </div>
+                {current.value === 'inbox' && !read && <Button type="button" variant="ghost" size="sm" onClick={() => setRead(true)}>Mark all read</Button>}
+              </div>
+              <ul className={css.rows}>
+                {current.rows.map(([name, note]) => (
+                  <li key={name} className={css.rowItem}><span className={css.rowName}>{name}</span><span className={css.rowNote}>{note}</span></li>
+                ))}
+              </ul>
+            </motion.div>
+          </AnimatePresence>
         </div>
-        <motion.div
-          key={value}
-          className={css.panel}
-          role="tabpanel"
-          id={liquidPanelId(id, value)}
-          aria-labelledby={liquidTabId(id, value)}
-          aria-live="polite"
-          initial={reduced ? false : { opacity: 0, y: 4 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={reduced ? transitions.instant : transitions.enter}
-        >
-          {current.panel}
-        </motion.div>
-        <div className={css.dock}>
-          <MobileTabBar id={id} items={desk} value={value} onChange={setValue} labels={labels} />
-        </div>
+        <MobileTabBar id={id} items={items} value={value} onChange={go} labels={labels} />
       </div>
-      <div className={css.demoFoot}>
-        <span className={css.demoNote}>Sample screen. Drag the strip or use the arrow keys.</span>
-        <SegmentedControl
-          label="Tab labels"
-          value={labels}
-          onValueChange={(v) => setLabels(v as TabLabels)}
-          options={[{ value: 'active', label: 'Selected' }, { value: 'always', label: 'Every tab' }, { value: 'none', label: 'Icons' }]}
-        />
-      </div>
+      <SegmentedControl
+        label="Tab labels"
+        value={labels}
+        onValueChange={(v) => setLabels(v as TabLabels)}
+        options={[{ value: 'active', label: 'Selected' }, { value: 'always', label: 'Every tab' }, { value: 'none', label: 'Icons' }]}
+      />
     </div>
   )
 }

@@ -1,259 +1,162 @@
 .demo {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  justify-items: start;
-  gap: var(--space-4);
-  width: 100%;
+  justify-items: center;
+  gap: var(--space-5);
+  width: min(100%, calc(var(--unit) * 208));
+  margin-inline: auto;
 }
-
 .root {
-  --gap: var(--space-1);
+  --gap: var(--space-1-5);
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-5);
   width: 100%;
   min-width: 0;
-}
-
-.panel {
-  min-width: 0;
-  overflow: hidden;
-  border: var(--frame-border);
-  border-radius: var(--frame-radius);
-  background: var(--surface-raised);
-}
-
-.head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
-  padding: var(--space-2) var(--space-4);
-  background: var(--frame-head);
-  border-bottom: var(--frame-border);
-}
-
-.title {
-  color: var(--foreground);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
-}
-
-.count {
-  color: var(--text-secondary);
-  font-size: var(--text-xs);
-}
-
-.chips {
-  display: inline-flex;
-  gap: var(--space-2);
-}
-
-.chip {
-  padding: var(--space-1) var(--space-2);
-  color: var(--text-secondary);
-  font-size: var(--text-xs);
-  border: var(--frame-border);
-  border-radius: var(--radius-pill);
-  transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
-}
-
-.chip[data-on] {
-  color: var(--accent-strong);
-  background: var(--accent-subtle);
-  border-color: var(--accent);
+  outline: none;
 }
 
 .output {
-  position: relative;
-  min-height: var(--space-16);
+  min-height: calc(var(--unit) * 20);
   max-height: calc(var(--space-16) * 2);
   overflow-y: auto;
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-3);
   color: var(--foreground);
-  font-size: var(--text-lg);
-  font-weight: var(--weight-regular);
+  font-size: var(--text-3xl);
   line-height: var(--leading-snug);
-  text-align: left;
+  text-align: center;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  border-radius: var(--radius-panel);
 }
-
 .output:focus-visible {
+  outline: var(--border-width-thick) solid var(--accent);
   outline-offset: calc(var(--space-1) * -1);
 }
-
-.placeholder {
-  position: absolute;
-  inset: var(--space-3) var(--space-4);
-  color: var(--text-secondary);
-  pointer-events: none;
-}
-
-.text {
-  display: block;
-  width: 100%;
-}
-
-.line {
-  display: block;
-  min-height: 1.4em;
-}
-
-.ch {
-  animation: ch-in var(--duration-fast) var(--ease-enter) both;
-}
-
+.placeholder { color: var(--text-muted); }
+.line { display: block; min-height: 1.4em; }
+.ch { animation: ch-in var(--duration-fast) var(--ease-enter) both; }
 .caret {
   display: inline-block;
-  width: calc(var(--unit) * 0.5);
-  height: 1em;
+  width: var(--border-width-thick);
+  height: 1.05em;
+  margin-inline: var(--space-px);
   vertical-align: text-bottom;
   background: var(--accent);
   animation: blink calc(var(--loop-breathe) * 2 / 3) steps(1, end) infinite;
 }
-
-.output:not(:focus-within) .caret {
-  opacity: var(--opacity-disabled);
+.count {
+  display: block;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
 }
 
+/* The deck: one soft plate the keys stand on. */
 .frame {
   container-type: inline-size;
   width: 100%;
-  max-width: 100%;
-  padding: var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-4);
+  border-radius: var(--radius-surface);
+  background: var(--surface-muted);
+  box-shadow: inset 0 0 0 var(--border-width) var(--ring), var(--shadow-resting);
 }
-
 .board {
-  --kw: min(calc(var(--unit) * 13), calc((100cqw - 2 * var(--space-3) - (var(--cols, 15) - 1) * var(--gap)) / var(--cols, 15)));
+  --kw: min(calc(var(--unit) * 14), calc((100cqw - (var(--cols, 15) - 1) * var(--gap)) / var(--cols, 15)));
   display: grid;
   gap: var(--gap);
-  justify-items: start;
 }
-
 .row {
   display: flex;
-  justify-content: flex-start;
+  justify-content: center;
   gap: var(--gap);
   height: var(--kw);
 }
 
+/* A keycap is a skirt with a face standing above it; pressing sinks the face into the skirt. */
 .cap {
-  --travel: calc(var(--kw) * 0.08);
+  --travel: max(var(--border-width-heavy), calc(var(--kw) * 0.12));
   position: relative;
   flex: 0 0 calc(var(--w, 1) * var(--kw) + (var(--w, 1) - 1) * var(--gap));
   min-width: 0;
   height: 100%;
   padding: 0;
   border: 0;
-  border-radius: var(--frame-radius);
+  border-radius: var(--radius-control);
   background: var(--border-strong);
+  box-shadow: 0 0 0 var(--border-width) var(--ring), var(--shadow-control);
   color: var(--foreground);
   font: inherit;
-  font-size: var(--text-sm);
-  font-weight: var(--weight-regular);
+  font-size: var(--text-base);
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
-
-.bloom {
-  position: absolute;
-  inset: calc(var(--space-1) * -1);
-  border-radius: var(--frame-radius);
-  background: color-mix(in oklab, var(--accent) 28%, transparent);
-  opacity: 0;
-  transition: opacity var(--duration-considered) var(--ease-standard);
-  pointer-events: none;
-}
-
+.cap:focus-visible { outline: var(--border-width-thick) solid var(--accent); outline-offset: var(--border-width-thick); }
 .face {
   position: absolute;
-  inset: 0 0 var(--travel) 0;
+  inset: 0 var(--border-width) var(--travel);
   display: grid;
   place-items: center;
-  border: var(--frame-border);
   border-radius: inherit;
-  background: var(--surface);
-  transition: transform var(--duration-exit) var(--ease-spring), background-color var(--duration-exit) var(--ease-standard), color var(--duration-exit) var(--ease-standard);
+  background: var(--surface-raised);
+  box-shadow: inset 0 0 0 var(--border-width) var(--ring);
+  transition: transform var(--duration-exit) var(--ease-spring), background-color var(--duration-considered) var(--ease-standard), color var(--duration-considered) var(--ease-standard);
 }
-
-.legend {
-  line-height: var(--leading-none);
+@media (hover: hover) and (pointer: fine) {
+  .cap:hover .face { background: color-mix(in oklab, var(--foreground) 4%, var(--surface-raised)); }
 }
+.legend { line-height: var(--leading-none); }
+.small .face { place-items: end start; padding: var(--space-1-5) var(--space-2); }
+.small .legend { color: var(--text-secondary); font-size: var(--text-xs); }
 
-.small .face {
-  place-items: start start;
-  padding: var(--space-1) var(--space-2);
+/* The lamp on shift and caps. */
+.lamp {
+  position: absolute;
+  top: var(--space-2);
+  inset-inline-end: var(--space-2);
+  width: var(--space-1-5);
+  height: var(--space-1-5);
+  border-radius: var(--radius-pill);
+  background: var(--border-strong);
+  transition: background-color var(--duration-fast) var(--ease-standard);
 }
+.cap[data-latched] .lamp { background: var(--accent); }
 
-.small .legend {
-  font-size: var(--text-xs);
-}
+.primary { background: var(--accent-strong); }
+.primary .face, .primary:hover .face { background: var(--accent); color: var(--accent-foreground); }
+.primary .legend { color: var(--accent-foreground); }
 
-.primary .face {
-  border-color: var(--accent-strong);
-  background: var(--accent);
-  color: var(--accent-foreground);
-}
-
-.primary {
-  background: var(--accent-strong);
-}
-
-.cap[data-pressed] .bloom {
-  opacity: 1;
-  transition: none;
-}
-
-.cap[data-pressed] .face {
-  transform: translateY(calc(var(--travel) * 0.92));
-  background: var(--accent-subtle);
-  color: var(--accent-strong);
+.cap[data-pressed] .face,
+.cap[data-pressed]:hover .face {
+  transform: translateY(calc(var(--travel) - var(--border-width)));
+  background: var(--accent-soft);
+  color: var(--link-accent);
   transition: transform var(--duration-instant) var(--ease-standard), background-color var(--duration-instant) var(--ease-standard), color var(--duration-instant) var(--ease-standard);
 }
+.primary[data-pressed] .face,
+.primary[data-pressed]:hover .face { background: var(--accent-strong); color: var(--accent-foreground); }
 
-.primary[data-pressed] .face {
-  background: var(--accent-strong);
-  color: var(--accent-foreground);
-}
+@keyframes ch-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
 
-.cap[data-latched] .face {
-  background: var(--accent-subtle);
-  color: var(--accent-strong);
-}
-
-@keyframes ch-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
-}
-
-@media (max-width: 480px) {
-  .frame {
-    padding: var(--space-2);
-  }
-
-  .cap {
-    font-size: var(--text-xs);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ch { animation: none; }
-  .caret { animation: none; }
-  .chip { transition: none; }
-  .bloom { transition: none; }
-  .face,
-  .cap[data-pressed] .face { transition: background-color var(--duration-instant) linear, color var(--duration-instant) linear; transform: none; }
-}
-
-@container (max-width: 30rem) {
-  .cap { font-size: var(--text-2xs); }
+@container (max-width: 34rem) {
+  .board { --gap: var(--space-1); }
+  .cap { font-size: var(--text-xs); }
   .small .face { place-items: center; padding: 0; overflow: hidden; }
   .small .legend { font-size: var(--text-3xs); letter-spacing: var(--tracking-tight); }
+  .lamp { top: var(--space-1); inset-inline-end: var(--space-1); width: var(--space-1); height: var(--space-1); }
+  /* Narrow boards grow taller than wide so keys stay easy to hit. */
+  .row { height: max(var(--kw), var(--control-height-lg)); }
+}
+@media (max-width: 480px) {
+  .frame { padding: var(--space-2) var(--space-2) var(--space-3); }
+  .output { font-size: var(--text-2xl); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ch, .caret { animation: none; }
+  .lamp { transition: none; }
+  .face,
+  .cap[data-pressed] .face,
+  .cap[data-pressed]:hover .face { transition: background-color var(--duration-instant) linear, color var(--duration-instant) linear; }
 }

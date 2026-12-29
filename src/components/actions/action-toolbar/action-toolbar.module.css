@@ -1,22 +1,32 @@
 .root { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); width: 100%; min-width: 0; color: var(--foreground); font-size: var(--text-sm); }
-/* A sunken track: ghost keys sit in it and one highlight glides to the one under the pointer or keyboard. */
-.bar { position: relative; isolation: isolate; display: flex; min-width: 0; min-height: var(--toolbar-height); align-items: center; gap: var(--space-0-5); box-sizing: border-box; width: 100%; padding: var(--space-0-5); border-radius: var(--radius-control); background: var(--surface-muted); box-shadow: inset 0 0 0 var(--border-width) var(--ring); }
-.highlight { z-index: 0; border-radius: var(--indicator-radius); background: var(--highlight); }
-.bar:has(.danger[data-highlighted], .danger:hover) .highlight { background: color-mix(in oklab, var(--danger) var(--v2-tint), transparent); }
+/* A raised bar of quiet keys. One highlight glides to the key under the pointer or keyboard. */
+/* Clipped so a highlight left over from a wider bar can never stick out of a narrowed one. */
+.bar { position: relative; isolation: isolate; overflow: clip; overflow-clip-margin: var(--space-1); display: flex; min-width: 0; align-items: center; gap: var(--space-0-5); box-sizing: border-box; width: 100%; padding: var(--space-1); border-radius: var(--radius-panel); background: var(--surface-raised); box-shadow: inset 0 0 0 var(--border-width) var(--ring), var(--shadow-resting); }
+.highlight { z-index: 0; border-radius: var(--radius-control); background: var(--highlight); }
+.bar:has(.danger[data-highlighted]) .highlight { background: color-mix(in oklab, var(--danger) var(--v2-tint), transparent); }
+@media (hover: hover) and (pointer: fine) { .bar:has(.danger:hover):not(:has([data-highlighted])) .highlight { background: color-mix(in oklab, var(--danger) var(--v2-tint), transparent); } }
 
-.bar .item, .ghost { position: relative; z-index: var(--z-raised); flex: none; border-radius: var(--indicator-radius); color: var(--foreground); }
-.bar .item:hover:not(:disabled) { background: transparent; }
+.bar .item, .ghost { position: relative; z-index: var(--z-raised); flex: none; min-height: var(--control-height-md); border-radius: var(--radius-control); color: var(--foreground); }
+/* A key that returns from the More menu fades in where it lands. */
+.bar .item { transition: opacity var(--duration-standard) var(--ease-enter), scale var(--duration-standard) var(--ease-enter), background-color var(--duration-fast) var(--ease-standard); }
+@starting-style {
+  .bar .item { opacity: 0; scale: var(--scale-enter); }
+}
+@media (hover: hover) and (pointer: fine) { .bar .item:hover:not(:disabled) { background: transparent; } }
 .bar .item:active:not(:disabled), .bar .item[data-state='open'] { background: var(--highlight-strong); }
-.bar .item[aria-disabled='true'] { opacity: var(--opacity-disabled); cursor: default; }
+.bar .item[aria-disabled='true'] { color: var(--text-muted); opacity: 1; cursor: default; }
 .bar .item[aria-busy='true'] { cursor: progress; color: var(--text-secondary); }
 .bar .danger { color: var(--danger); }
 .bar .item[data-group-start], .ghost[data-group-start] { margin-inline-start: var(--space-2); }
-.bar .item[data-group-start]::before { content: ''; position: absolute; inset-block: 20%; inset-inline-start: calc(var(--space-2) / -2 - var(--space-0-5) / 2); width: var(--border-width); background: var(--ring-strong); }
-.count { min-width: var(--icon-md); border-radius: var(--radius-pill); background: var(--highlight-strong); color: var(--text-secondary); font-size: var(--text-2xs); font-variant-numeric: tabular-nums; line-height: var(--line-xs); text-align: center; }
+.bar .item[data-group-start]::before { content: ''; position: absolute; inset-block: var(--space-2); inset-inline-start: calc(var(--space-2) / -2 - var(--space-0-5) / 2); width: var(--border-width); background: var(--ring-strong); }
+/* The More key holds the far end of the bar. */
+.bar .item[data-tb-item='__more'] { margin-inline-start: auto; }
+.count { min-width: var(--icon-md); padding-inline: var(--space-1); border-radius: var(--radius-pill); background: var(--highlight-strong); color: var(--text-secondary); font-size: var(--text-2xs); font-variant-numeric: tabular-nums; line-height: var(--line-xs); text-align: center; }
+.status { justify-content: center; min-height: var(--control-height-sm); }
 
 /* The ruler draws every action once at its natural width; the fit is arithmetic on those boxes. */
-.ruler { position: absolute; inset-inline: 0; top: 0; display: flex; gap: var(--space-0-5); height: 0; padding-inline: var(--space-0-5); overflow: hidden; visibility: hidden; pointer-events: none; }
-.ghost { display: inline-flex; align-items: center; gap: var(--button-gap); padding-inline: var(--space-3); border: var(--border-width) solid transparent; font-size: var(--text-sm); font-weight: var(--weight-medium); white-space: nowrap; }
+.ruler { position: absolute; inset-inline: 0; top: 0; display: flex; gap: var(--space-0-5); height: 0; padding-inline: var(--space-1); overflow: hidden; visibility: hidden; pointer-events: none; }
+.ghost { display: inline-flex; box-sizing: border-box; align-items: center; gap: var(--button-gap); padding-inline: var(--space-3); border: var(--border-width) solid transparent; font-size: var(--text-sm); font-weight: var(--weight-medium); white-space: nowrap; }
 .rulerIcon { display: inline-block; flex: none; width: var(--icon-md); height: var(--icon-md); }
 .rulerIcon > svg { display: block; }
 
@@ -28,20 +38,19 @@
 .tipName { font-weight: var(--weight-medium); }
 .tipDescription { color: var(--text-secondary); }
 
-/* Demo scene: the responsive toolbar where a document workspace would put it. */
-.demo { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; min-width: 0; gap: var(--space-4); width: 100%; max-width: calc(var(--unit) * 176); margin-inline: auto; }
-.demoControl { width: min(100%, calc(var(--unit) * 136)); }
-.demoWindow { min-width: 0; max-width: 100%; overflow: hidden; border: var(--frame-border); border-radius: var(--frame-radius); background: var(--surface); box-shadow: var(--shadow-resting); color: var(--foreground); }
-.demoWindowBar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--control-height-sm); padding-inline: var(--space-3); border-bottom: var(--border-width) solid var(--border-subtle); color: var(--text-muted); font-size: var(--text-xs); }
-.demoWindowBar strong { overflow: hidden; color: var(--text-secondary); font-weight: var(--weight-medium); text-overflow: ellipsis; white-space: nowrap; }
-.demoWindowBar span { flex: none; }
-.demoToolbarBand { padding: var(--space-2); border-bottom: var(--border-width) solid var(--border); background: var(--frame-head); }
-.demoPage { display: grid; gap: var(--space-3); padding: var(--space-5) var(--space-4); }
-.demoDocTitle { width: 42%; height: var(--space-3); border-radius: var(--radius-pill); background: var(--border-strong); }
-.demoLine { display: block; width: 100%; height: var(--space-2); border-radius: var(--radius-pill); background: var(--border); }
-.demoLine:nth-of-type(3) { width: 84%; }
-.demoLine:nth-of-type(4) { width: 62%; }
+/* Demo: a document window with the toolbar between its title and its text. */
+.demo { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; min-width: 0; gap: var(--space-4); width: 100%; max-width: calc(var(--unit) * 160); margin-inline: auto; }
+.demoWindow { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); box-sizing: border-box; min-width: 0; padding: var(--space-3); border: var(--frame-border); border-radius: var(--radius-surface); background: var(--surface); box-shadow: var(--shadow-resting); color: var(--foreground); }
+.demoHead { display: grid; gap: var(--space-0-5); padding: var(--space-2) var(--space-2) 0; }
+.demoHead h3 { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-medium); line-height: var(--leading-snug); letter-spacing: var(--tracking-snug); }
+.demoHead p { margin: 0; color: var(--text-muted); font-size: var(--text-xs); }
+.demoPage { display: grid; gap: var(--space-3); padding: 0 var(--space-2) var(--space-3); font-size: var(--text-sm); }
+.demoPage h4 { margin: 0; font-size: var(--text-base); font-weight: var(--weight-medium); }
+.demoPage p { margin: 0; color: var(--text-secondary); line-height: var(--leading-relaxed); }
 
+@media (pointer: coarse) {
+  .bar .item, .ghost { min-height: var(--touch-target); }
+}
 @media (prefers-reduced-motion: reduce) {
-  .tip { transition: none; }
+  .tip, .bar .item { transition: none; }
 }

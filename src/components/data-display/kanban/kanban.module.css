@@ -1,35 +1,44 @@
-.board { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--unit) * 48)), 1fr)); align-items: start; gap: var(--space-3); width: 100%; min-width: 0; color: var(--foreground); font: var(--weight-regular) var(--text-sm) / var(--leading-body) var(--font-body); }
+.demo { display: grid; gap: var(--space-4); width: min(100%, calc(var(--unit) * 240)); min-width: 0; margin-inline: auto; color: var(--foreground); font: var(--weight-regular) var(--text-sm) / var(--leading-body) var(--font-body); }
+.demoHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.demoTitle { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-medium); line-height: var(--leading-tight); }
+.demoMeta { margin: var(--space-1) 0 0; color: var(--text-secondary); }
 
-/* A lane is a sunken track; its cards are the raised things that move between tracks. */
-.lane { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; padding: var(--space-2); border-radius: var(--radius-panel); background: var(--surface-muted); box-shadow: inset 0 0 0 var(--border-width) var(--ring); transition: background-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard); }
+.board { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--unit) * 52)), 1fr)); align-items: start; gap: var(--space-3); width: 100%; min-width: 0; color: var(--foreground); font: var(--weight-regular) var(--text-sm) / var(--leading-body) var(--font-body); }
+
+/* A lane is a soft track; its cards are the raised things that move between tracks. */
+.lane { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; padding: var(--space-2); border-radius: var(--radius-surface); background: var(--surface-muted); transition: background-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard); }
 .lane[data-over] { background: var(--accent-soft); box-shadow: inset 0 0 0 var(--border-width) var(--accent-line); }
-.head { display: flex; align-items: center; gap: var(--space-2); min-height: var(--control-height-xs); padding: 0 var(--space-1) 0 var(--space-2); }
-.title { flex: 1; min-width: 0; margin: 0; overflow: hidden; font: inherit; font-weight: var(--weight-medium); text-overflow: ellipsis; white-space: nowrap; }
+.head { display: flex; align-items: center; gap: var(--space-2); min-height: var(--control-height-sm); padding-inline: var(--space-3) var(--space-3); }
+.title { min-width: 0; margin: 0; overflow: hidden; font: inherit; font-weight: var(--weight-medium); text-overflow: ellipsis; white-space: nowrap; }
+.count { display: inline-flex; gap: var(--space-1); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 /* Hollow, half and full: where the lane sits in the flow, readable without colour. */
-.stage { flex: none; width: var(--space-2); height: var(--space-2); border-radius: var(--radius-pill); border: var(--border-width-medium) solid var(--text-muted); }
-.lane[data-stage="middle"] .stage { border-color: var(--accent); background: linear-gradient(90deg, var(--accent) 50%, transparent 50%); }
-.lane[data-stage="end"] .stage { border-color: var(--success); background: var(--success); }
-.lane[data-exceeded] { box-shadow: inset 0 0 0 var(--border-width) color-mix(in oklab, var(--warning) 45%, transparent); }
+.stage { flex: none; width: var(--space-3); height: var(--space-3); border: var(--border-width-medium) solid var(--text-muted); border-radius: var(--radius-pill); }
+.stage[data-stage='middle'] { border-color: var(--accent); background: linear-gradient(90deg, transparent 50%, var(--accent) 50%); }
+.stage[data-stage='end'] { border-color: var(--success); background: var(--success); }
+.warning { display: flex; align-items: center; gap: var(--space-2); margin: 0; padding-inline: var(--space-3); color: color-mix(in oklab, var(--warning) 70%, var(--foreground)); }
 
-.cards { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-.card { position: relative; display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; padding: var(--space-3); border-radius: max(var(--radius-sm), calc(var(--radius-panel) - var(--space-2))); background: var(--surface); box-shadow: 0 0 0 var(--border-width) var(--ring), var(--shadow-control); cursor: grab; touch-action: none; transition: box-shadow var(--duration-fast) var(--ease-standard); }
-.card[data-held] { cursor: grabbing; }
-.name { overflow-wrap: anywhere; text-wrap: pretty; }
-.foot { display: flex; align-items: center; gap: var(--space-2); min-height: var(--control-height-xs); }
-.face { width: var(--icon-lg); height: var(--icon-lg); border-radius: var(--radius-pill); }
+.cards { position: relative; display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.card { position: relative; display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; padding: var(--space-3) var(--space-3) var(--space-2); border-radius: var(--radius-panel); background: var(--surface); box-shadow: var(--shadow-resting); cursor: grab; transition: box-shadow var(--duration-fast) var(--ease-standard); }
+.card[data-held] { cursor: grabbing; box-shadow: var(--shadow-floating); }
+.name { font-weight: var(--weight-medium); overflow-wrap: anywhere; text-wrap: pretty; }
+.foot { display: flex; align-items: center; gap: var(--space-2); min-height: var(--control-height-sm); }
+.tag { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; color: var(--text-secondary); }
+.tag i { width: var(--space-2); height: var(--space-2); border-radius: var(--radius-pill); }
 .moves { display: flex; gap: var(--space-0-5); margin-inline-start: auto; }
+.face { width: var(--icon-lg); height: var(--icon-lg); border-radius: var(--radius-pill); }
 /* The arrows stay quiet until the card is pointed at or focused; on touch they are always there. */
 @media (hover: hover) and (pointer: fine) {
-  .card:hover { box-shadow: 0 0 0 var(--border-width) var(--ring-strong), var(--shadow-control-hover); }
+  .card:hover { box-shadow: var(--shadow-raised); }
   .moves { opacity: 0; transition: opacity var(--duration-fast) var(--ease-standard); }
   .card:hover .moves, .card:focus-within .moves { opacity: 1; }
+  .board[data-dragging] .moves { opacity: 0; }
 }
 
-.slot { display: grid; place-items: center; min-height: var(--control-height-lg); border: var(--border-width) dashed var(--border-strong); border-radius: max(var(--radius-sm), calc(var(--radius-panel) - var(--space-2))); color: var(--text-muted); font-size: var(--text-xs); }
+.slot { display: grid; place-items: center; min-height: var(--control-height-lg); border: var(--border-width) dashed var(--border-strong); border-radius: var(--radius-panel); color: var(--text-secondary); }
 .lane[data-over] .slot { border-color: var(--accent); color: var(--link-accent); }
-.add { justify-content: flex-start; width: 100%; color: var(--text-muted); }
+.add { justify-content: flex-start; width: 100%; color: var(--text-secondary); }
 .composer { display: flex; }
 .draft { height: var(--control-height-sm); font-size: var(--text-sm); }
 
-@media (pointer: coarse) { .moves > * { min-width: var(--touch-target); min-height: var(--touch-target); } .draft { font-size: var(--text-field); } }
+@media (pointer: coarse) { .card { cursor: auto; } .moves > * { min-width: var(--touch-target); min-height: var(--touch-target); } .draft { font-size: var(--text-field); } }
 @media (prefers-reduced-motion: reduce) { .lane, .card, .moves { transition: none; } }

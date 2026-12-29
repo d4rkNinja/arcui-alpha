@@ -9,7 +9,12 @@ import type { AnimationPlaybackControls, HTMLMotionProps, MotionValue, TargetAnd
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
 import styles from "./chip-group.module.css";
 
-export interface ChipOption { value: string; label: string; }
+export interface ChipOption {
+  value: string;
+  label: string;
+  /** How many items the chip would show, set quietly after its label. */
+  count?: number;
+}
 
 /**
  * Selectable filter chips for narrowing a list by facets people toggle often, such as topics, statuses, or tags.
@@ -176,7 +181,7 @@ function Chip({ option, selected, tabbable, reduce, onToggle, onFocusChip, ref }
       <motion.span className={styles.surface} style={{ right: edge }} aria-hidden="true" />
       <motion.span className={styles.check} style={{ scale: checkScale, opacity: checkOpacity, filter: checkBlur }} aria-hidden="true"><svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"><motion.path d="M4 12.5 9.5 18 20 6.5" style={{ pathLength: checkDraw }} /></svg></motion.span>
       <span className={styles.slot} aria-hidden="true" />
-      <motion.span className={styles.label} style={{ x: lag }}>{option.label}</motion.span>
+      <motion.span className={styles.label} style={{ x: lag }}>{option.label}{option.count === undefined ? null : <>{" "}<span className={styles.count}>{option.count}</span></>}</motion.span>
     </span>
   </motion.button>;
 }

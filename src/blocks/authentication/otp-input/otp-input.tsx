@@ -3,10 +3,12 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import type { ClipboardEvent, KeyboardEvent, ChangeEvent, FocusEvent } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, animate, motion } from "motion/react";
+import { shake } from "../../../design-system/motion/presets";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import type { Transition } from "motion/react";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
+import { distance, stagger } from "../../../design-system/tokens/tokens";
 import styles from "./otp-input.module.css";
 
 export interface OtpInputProps {
@@ -16,6 +18,8 @@ export interface OtpInputProps {
   label: string;
   description?: string;
   error?: string;
+  /** The code was accepted: the slots turn green and hop once, left to right. */
+  success?: boolean;
   autoFocus?: boolean;
   disabled?: boolean;
   inputMode?: "numeric" | "text";
@@ -54,7 +58,7 @@ function MessageRow({ id, text, className, alert }: { id?: string; text: string;
   </motion.span>;
 }
 
-export function OtpInput({ length = 6, value = "", onChange, label, description, error, autoFocus = false, disabled = false, inputMode = "numeric", className }: OtpInputProps) {
+export function OtpInput({ length = 6, value = "", onChange, label, description, error, success = false, autoFocus = false, disabled = false, inputMode = "numeric", className }: OtpInputProps) {
   const generatedId = useId();
   const reduced = useReducedMotion();
   const scope = useRef<HTMLDivElement>(null);
@@ -84,6 +88,11 @@ export function OtpInput({ length = 6, value = "", onChange, label, description,
     observer.observe(row);
     return () => observer.disconnect();
   }, [scope]);
+
+  // A rejected code shakes the row once, when the message first appears.
+  useEffect(() => {
+    if (error && !reduced && scope.current) animate(scope.current, shake.animate, shake.transition);
+  }, [error, reduced]);
 
   const updateAt = (index: number, raw: string) => {
     const next = values.slice();
@@ -116,6 +125,13 @@ export function OtpInput({ length = 6, value = "", onChange, label, description,
   };
 
   const handleKeyDown = (index: number, event: KeyboardEvent<HTMLInputElement>) => {
+    // Typed characters are applied here, so retyping the digit a slot already holds still moves on. Phone keyboards
+    // report no character and keep using the change event.
+    if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      event.preventDefault();
+      if (sanitize(event.key).trim()) updateAt(index, event.key);
+      return;
+    }
     if (event.key === "ArrowLeft") { event.preventDefault(); focusAt(index - 1); }
     if (event.key === "ArrowRight") { event.preventDefault(); focusAt(index + 1); }
     if (event.key === "Backspace" && !values[index] && index > 0) {
@@ -137,8 +153,8 @@ export function OtpInput({ length = 6, value = "", onChange, label, description,
 
   return <div className={[styles.field, className].filter(Boolean).join(" ")}>
     <span className={styles.label}>{label}</span>
-    <div ref={scope} className={styles.inputs} role="group" aria-label={label} data-invalid={error ? "true" : undefined}>
-      {values.map((character, index) => <div key={`${generatedId}-${index}`} className={styles.slot}>
+    <div ref={scope} className={styles.inputs} role="group" aria-label={label} data-invalid={error ? "true" : undefined} data-success={success && !error ? "true" : undefined}>
+      {values.map((character, index) => <motion.div key={`${generatedId}-${index}`} className={styles.slot} initial={false} animate={{ y: success && !reduced ? [0, -distance.sm, 0] : 0 }} transition={reduced ? { duration: 0 } : { duration: motionTokens.duration.standard, delay: index * stagger.item }}>
         {/* reuse-ok: this block is the one-time code field; each digit slot is its own input */}
         <input
           ref={(node) => { inputRefs.current[index] = node; }}
@@ -160,8 +176,8 @@ export function OtpInput({ length = 6, value = "", onChange, label, description,
         />
         {/* The input text is transparent; this copy of the digit rises into the slot and unblurs. */}
         <AnimatePresence initial={false}>{character ? <motion.span key={character} className={styles.glyph} aria-hidden="true" initial={reduced ? { opacity: 0 } : { opacity: 0, y: "0.35em", filter: `blur(${motionTokens.blur.subtle}px)` }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: .9, filter: `blur(${motionTokens.blur.subtle}px)`, transition: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] } }} transition={glyphTransition}>{character}</motion.span> : null}</AnimatePresence>
-      </div>)}
-      <motion.span className={styles.ring} aria-hidden="true" initial={false} animate={{ x: ring.x, width: ring.width, opacity: ring.shown ? 1 : 0, scale: ring.shown ? 1 : .94 }} transition={reduced ? { duration: 0 } : { x: ring.glide ? motionTokens.spring.snappy : { duration: 0 }, width: { duration: 0 }, scale: motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast } }} />
+      </motion.div>)}
+      <motion.span className={styles.ring} aria-hidden="true" initial={false} animate={{ x: ring.x, width: ring.width, opacity: ring.shown && !success ? 1 : 0, scale: ring.shown ? 1 : .94 }} transition={reduced ? { duration: 0 } : { x: ring.glide ? motionTokens.spring.snappy : { duration: 0 }, width: { duration: 0 }, scale: motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast } }} />
     </div>
     <FieldMessage id={hintId} text={description} className={styles.description} />
     <FieldMessage id={errorId} text={error} className={styles.error} alert />

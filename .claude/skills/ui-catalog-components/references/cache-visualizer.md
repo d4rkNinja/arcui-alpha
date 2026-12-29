@@ -28,9 +28,9 @@ import { CacheVisualizer } from './components/ui-system/components/data-display/
 | --- | --- | --- | --- |
 | `segments` | `PromptCacheSegment[]` | `defaultSegments` | The stable prefix in prompt order. |
 | `requests` | `PromptCacheRequest[]` | `defaultRequests` | One to four questions per round. |
-| `model` | `PromptCacheModel` | `defaultModel` | The assistant line and the prices behind every cost. |
-| `ttl` | `number` | `240` | Seconds the cache lives after its last use. |
-| `changeSegment` | `string \| null` | `'rota'` | Id of the segment the change toggle edits. Pass null to hide it. |
+| `model` | `PromptCacheModel` | `defaultModel` | The name shown beside the prices, and the prices behind every cost. |
+| `ttl` | `number` | `300` | Seconds the cache lives after its last use. |
+| `changeSegment` | `string \| null` | `'system'` | Id of the segment the change toggle edits. Pass null to hide it. |
 | `autoPlay` | `boolean` | `true` | Plays on its own while in view. |
 | `loop` | `boolean` | `true` | Starts a new round after the cache expires. |
 | `speed` | `number` | `1` | Multiplies the pace of the clock. 0 holds still. |
@@ -47,11 +47,11 @@ Built from: `button`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--border-strong`, `--control-height-md`, `--control-height-sm`, `--foreground`, `--radius-surface`, `--series-1`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--foreground`, `--radius-panel`, `--radius-surface`, `--series-1`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--control-height-sm`, `--radius-surface`, `--space-10`, `--space-12`, `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--space-8`.
+Follows the density mode through `--radius-panel`, `--radius-surface`, `--space-3`, `--space-4`, `--space-5`, `--space-6`.
 
 ## Motion
 

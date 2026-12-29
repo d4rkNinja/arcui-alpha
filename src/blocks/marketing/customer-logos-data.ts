@@ -1,10 +1,10 @@
-import { reelMarkPaths } from './customer-logos-art'
+import { reelMarkPaths, type ReelMarkName } from './customer-logos-art'
 
-/** Sample content for the depositor index. Every collection, person and figure is fictional. */
-export type LogoShape = 'bars' | 'ring' | 'square' | 'peak' | 'bolt' | 'drop' | 'dots' | 'petal' | 'cube' | 'wave' | 'star' | 'leaf'
+/** Sample content for the logo wall. Every company, person and figure is fictional. */
+export type LogoShape = ReelMarkName
 
 export type LogoCaseStudy = {
-  /** Headline result, such as "312 reels". */
+  /** Headline result, such as "3x". */
   stat: string
   /** What the result measures. */
   statLabel: string
@@ -26,44 +26,33 @@ export type LogoFieldBrand = {
 /** Path data for every mark on a 24 by 24 grid, filled with the mark colour. */
 export const shapePaths: Record<LogoShape, string> = reelMarkPaths
 
-const stats: [string, string][] = [
-  ['312 reels', 'saved from vinegar syndrome'],
-  ['41 hours', 'of lost newsreel found'],
-  ['1923', 'the oldest print we scanned'],
-  ['97%', 'of frames recovered after mould lifting'],
-  ['58 cans', 'rehoused in cool storage'],
-  ['6 weeks', 'from damp attic to digital master'],
-]
-const quotes = [
-  'The reels arrived curled like pastry. Three months later we watched the harvest parade in full colour.',
-  'Nobody in the village knew the club had filmed the 1951 flood. Now the school shows it every spring.',
-  'They matched each splice to the original cutting notes, which is the part we never expected.',
-  'Our donor wept at the first screening. The sound of the projector was left in on purpose.',
-  'Every can came back with a card listing what was fixed and what was left alone.',
+const stories: [string, string, string][] = [
+  ['3x', 'more releases each month', 'We stopped saving changes for a big release day. Each one goes out when it is ready.'],
+  ['42%', 'faster first reply to tickets', 'The queue shows what is waiting and who has it, so nothing sits over a weekend unnoticed.'],
+  ['6 hrs', 'saved per engineer each week', 'Status meetings turned into a five minute read of the board.'],
+  ['11 days', 'from kickoff to launch', 'Design and engineering worked from the same page for the whole project.'],
+  ['2x', 'quicker onboarding', 'A new hire can follow any decision back to the thread where we made it.'],
+  ['30%', 'fewer duplicate requests', 'People find the existing request and add their vote to it.'],
 ]
 const people: [string, string][] = [
-  ['Ines Valdane', 'Collections manager'],
-  ['Torvald Pryce', 'Honorary curator'],
-  ['Mirela Osk', 'Programme director'],
-  ['Bram Achterberg', 'Volunteer projectionist'],
-  ['Keziah Lund', 'Estate trustee'],
-  ['Hollis Wren', 'Head librarian'],
+  ['Priya Raman', 'Engineering lead'],
+  ['Daniel Okafor', 'Head of support'],
+  ['Sofia Lindqvist', 'Product manager'],
+  ['Mateo Alvarez', 'Design director'],
+  ['Hana Kobayashi', 'Operations lead'],
+  ['Owen Marsh', 'Founder'],
 ]
 
 const raw: [string, LogoShape, string][] = [
-  ['Halden Film Trust', 'bars', 'tone-rose'], ['Brightwater Cinematheque', 'ring', 'tone-violet'], ['Orrin Valley Newsreels', 'square', 'foreground'], ['Saltmarsh Cine Club', 'dots', 'tone-orchid'],
-  ['Kestrel Pictures Estate', 'cube', 'foreground'], ['Northgate Mill Archive', 'wave', 'tone-violet'], ['Pellam Harbour Board', 'peak', 'foreground'], ['Quillon Opera Society', 'drop', 'tone-amber'],
-  ['Ardent Road Studios', 'ring', 'tone-rose'], ['Vesper Lane Cinema', 'leaf', 'success'], ['Corran County Library', 'cube', 'link-accent'], ['Dunmore Railway Museum', 'bars', 'link-accent'],
-  ['Ebbfleet Schools Unit', 'dots', 'tone-violet'], ['Fallowmere Dance Company', 'petal', 'tone-amber'], ['Garnet Hill Broadcasting', 'peak', 'danger'], ['Harrow and Teale Estate', 'dots', 'tone-rose'],
-  ['Isling Fishing Co-op', 'wave', 'link-accent'], ['Juniper Street Players', 'leaf', 'success'], ['Kelda Mining Heritage', 'bolt', 'tone-amber'], ['Larkspur Home Movies', 'petal', 'tone-orchid'],
-  ['Marlow Fen Parish', 'star', 'tone-violet'], ['Nettlebed Puppet Theatre', 'star', 'danger'], ['Oakhurst Lantern Society', 'bolt', 'success'], ['Pennywhistle Newsreel', 'drop', 'link-accent'],
+  ['Northwind', 'peak', 'tone-blue'], ['Halcyon', 'halves', 'tone-amber'], ['Meridian', 'orbit', 'tone-violet'], ['Quanta', 'hex', 'foreground'], ['Fernway', 'leaf', 'tone-green'], ['Cobalt', 'cube', 'tone-blue'],
+  ['Relay', 'chevrons', 'tone-rose'], ['Lumen', 'spark', 'tone-amber'], ['Stackline', 'bars', 'tone-teal'], ['Harbor', 'arch', 'foreground'], ['Tessera', 'tiles', 'tone-orchid'], ['Vantage', 'slashes', 'tone-violet'],
+  ['Juniper', 'dots', 'tone-green'], ['Keel', 'bolt', 'tone-rose'], ['Waypoint', 'pinwheel', 'tone-sky'], ['Nimbus', 'drop', 'tone-sky'], ['Arclight', 'star', 'tone-orchid'], ['Sundial', 'crescent', 'tone-amber'],
+  ['Parallel', 'steps', 'foreground'], ['Beacon', 'ring', 'tone-rose'], ['Copperfield', 'petal', 'tone-teal'], ['Ledgerly', 'square', 'tone-violet'], ['Tidewater', 'wave', 'tone-blue'], ['Overlap', 'lens', 'tone-teal'],
 ]
 
-/** Twenty four sample collections, each with a generated restoration story. */
-export const sampleBrands: LogoFieldBrand[] = raw.map(([name, shape, tone], i) => ({
-  id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-  name,
-  shape,
-  tone,
-  caseStudy: { stat: stats[i % stats.length][0], statLabel: stats[i % stats.length][1], quote: quotes[i % quotes.length], person: { name: people[i % people.length][0], role: `${people[i % people.length][1]}, ${name}` } },
-}))
+/** Twenty four fictional customers, each with a sample story. */
+export const sampleBrands: LogoFieldBrand[] = raw.map(([name, shape, tone], i) => {
+  const [stat, statLabel, quote] = stories[i % stories.length]
+  const [person, role] = people[(i * 5) % people.length]
+  return { id: name.toLowerCase(), name, shape, tone, caseStudy: { stat, statLabel, quote, person: { name: person, role: `${role}, ${name}` } } }
+})

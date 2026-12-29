@@ -1,0 +1,261 @@
+{
+  "batch": "W1-data-b",
+  "requests": [
+    "Run `npm run skills` and the registry/catalog generation: new props on metric-card (error, onRetry), reorderable-list (item.meta), timeline (loading, emptyMessage), tree-table (title, description, action), tree-view (node.meta, defaultSelectedId, bare), sortable-data-table (title, description), plan-matrix (title, description).",
+    "src/examples/demo-data.module.css (shared with W1-data-a) has classes my old demos used that may now be unused (.nameCell, .region, .statusDot, .peopleList, .you, .youText, .treeFoot, .path, .spec, .total, .board, .dueCell is still used). Clean up after both batches finish.",
+    "New file src/examples/demo-data-b.module.css holds this batch's demo styles."
+  ],
+  "items": [
+    {
+      "name": "metric-card",
+      "catalog": [
+        "metric-card"
+      ],
+      "status": "redesigned",
+      "gaps": "Small figure and labels, no error state, goal of 30,000 read as 8% noise.",
+      "changes": "Figure at text-4xl/5xl, taller history, height-matched skeleton, new error and onRetry props with retry. Demo: period switch plus simulated refresh with loading, error and retry; own data.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction"
+      ]
+    },
+    {
+      "name": "reorderable-list",
+      "catalog": [
+        "reorderable-list"
+      ],
+      "status": "redesigned",
+      "gaps": "Small rows, handle-only mouse drag, instructional caption.",
+      "changes": "Mouse drags from anywhere on the row (touch keeps the handle so the list scrolls), spring lift with scale and shadow, larger type, new item.meta slot. Demo: titled list with owners and a Reset.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction"
+      ]
+    },
+    {
+      "name": "status-dot",
+      "catalog": [
+        "status-dot"
+      ],
+      "status": "redesigned",
+      "gaps": "Demo repeated one component in a long people list and never showed degraded.",
+      "changes": "One-shot ring when a status changes (off under reduced motion). Demo: one presence card plus three service health rows showing every shape.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction"
+      ]
+    },
+    {
+      "name": "timeline",
+      "catalog": [
+        "timeline"
+      ],
+      "status": "redesigned",
+      "gaps": "Small text, no loading or empty state, one day of data.",
+      "changes": "New loading and emptyMessage props, larger row text. Demo: two days of updates, add, expand, and an updates/loading/empty switch.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "tree-table",
+      "catalog": [
+        "tree-table"
+      ],
+      "status": "redesigned",
+      "gaps": "Grey head band, total in a detached footer, chevron crossed by a guide line at 320px.",
+      "changes": "One surface with title, description and action props, quiet header, 48px rows, narrow indent fixed, rows no longer animate from 40px on mount, 44px touch targets. Demo: running total in the heading with Clear.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction"
+      ]
+    },
+    {
+      "name": "tree-view",
+      "catalog": [
+        "tree-view"
+      ],
+      "status": "redesigned",
+      "gaps": "Six files, a lone path string, no preselection.",
+      "changes": "New node.meta, defaultSelectedId and bare props, taller rows. Demo: repository browser with expand/collapse all and a file detail pane that stacks on phones.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction"
+      ]
+    },
+    {
+      "name": "sortable-data-table",
+      "catalog": [
+        "sortable-data-table"
+      ],
+      "status": "redesigned",
+      "gaps": "Grey head and footer bars, tinted sort column, small cells.",
+      "changes": "New title and description props: count and selection actions live in the heading (footer kept, restyled, when there is no title). Removed head band and column tint, taller rows. Demo: CopyButton bulk action and projects/loading/empty switch.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "plan-matrix",
+      "catalog": [
+        "plan-matrix"
+      ],
+      "status": "redesigned",
+      "gaps": "Grey head band, small type, no buy buttons.",
+      "changes": "The component is one surface with title and description props, larger names, prices and cells, focus rings, touch targets. Demo: per-plan buttons with one primary and a chosen state.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction"
+      ]
+    },
+    {
+      "name": "in-view-title",
+      "catalog": [
+        "in-view-title"
+      ],
+      "status": "verified",
+      "gaps": "Demo showed one small heading and never scrolled, and reused the reference text.",
+      "changes": "Component unchanged. Demo: a scrollable sample page where each title arrives as it enters, with the style switch; own copy.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction"
+      ]
+    },
+    {
+      "name": "text-morph",
+      "catalog": [
+        "text-morph"
+      ],
+      "status": "verified",
+      "gaps": "Small label, reference wording.",
+      "changes": "Component unchanged. Demo: large deploy status and button label that morph through a simulated deploy.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "interaction",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "text-reveal",
+      "catalog": [
+        "text-reveal"
+      ],
+      "status": "verified",
+      "gaps": "Small headline copied from the reference.",
+      "changes": "Component unchanged. Demo: large headline with a delayed supporting line and a next button.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "interaction"
+      ]
+    },
+    {
+      "name": "text-shimmer",
+      "catalog": [
+        "text-shimmer"
+      ],
+      "status": "verified",
+      "gaps": "A lone line and button; long labels overlapped while swapping.",
+      "changes": "Component: the old label leaves upward and the new one enters after it (no travel under reduced motion). Demo: summary card with steps, Skip, and a result list that expands.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "interaction"
+      ]
+    },
+    {
+      "name": "wave-text",
+      "catalog": [
+        "wave-text"
+      ],
+      "status": "verified",
+      "gaps": "Small headline copied from the reference; no ripple on touch.",
+      "changes": "Component: a tap now ripples on touch screens (not exercised on a touch device). Demo: large headline with style switch and Play in one row.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "interaction"
+      ]
+    },
+    {
+      "name": "slot-text",
+      "catalog": [
+        "slot-text"
+      ],
+      "status": "verified",
+      "gaps": "Reference figures and layout with little to compare.",
+      "changes": "Component unchanged. Demo: larger revenue card with a second reeled comparison figure; own data.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "interaction",
+        "reduced-motion"
+      ]
+    }
+  ]
+}

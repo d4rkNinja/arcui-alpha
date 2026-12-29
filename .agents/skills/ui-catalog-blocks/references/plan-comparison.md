@@ -24,15 +24,15 @@ import { PlanComparison } from './components/ui-system/blocks/ecommerce/plan-com
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`, `segmented-control`, `switch`.
+Built from: `animated-counter`, `button`, `segmented-control`, `switch`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--foreground`, `--radius-panel`, `--radius-surface`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-soft`, `--foreground`, `--radius-panel`, `--radius-surface`, `--row-height`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--radius-panel`, `--radius-surface`, `--space-10`, `--space-3`, `--space-4`, `--space-8`.
+Follows the density mode through `--radius-panel`, `--radius-surface`, `--row-height`, `--space-3`, `--space-4`, `--space-6`, `--space-8`.
 
 ## Motion
 
@@ -47,6 +47,10 @@ Follows the density mode through `--radius-panel`, `--radius-surface`, `--space-
 - Prices are aria-live with aria-atomic so the full value is read.
 - The chosen plan is announced in a role="status" footer.
 - Announces results to screen readers.
+
+## Responsive
+
+- Adapts to its container width.
 
 ## Anti-patterns
 

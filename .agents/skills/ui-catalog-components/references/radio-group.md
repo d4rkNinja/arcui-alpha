@@ -54,11 +54,11 @@ Stack fields with `--space-4`. Every field has a visible label. Put help in `des
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--accent-soft`, `--border-strong`, `--check-size`, `--danger`, `--field-bg`, `--field-border-hover`, `--field-gap`, `--field-shadow`, `--foreground`, `--radius-control`, `--row-height`, `--shadow-accent`, `--shadow-resting`, `--surface`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-line`, `--accent-soft`, `--check-size`, `--danger`, `--field-bg`, `--field-border-hover`, `--field-gap`, `--field-shadow`, `--foreground`, `--radius-panel`, `--row-height`, `--shadow-accent`, `--shadow-resting`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--check-size`, `--radius-control`, `--row-height`, `--space-3`.
+Follows the density mode through `--check-size`, `--radius-panel`, `--row-height`, `--space-3`.
 
 ## Motion
 

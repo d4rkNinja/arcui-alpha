@@ -42,6 +42,8 @@ export interface TreemapProps {
   emptyLabel?: string;
   ref?: Ref<HTMLElement>;
   className?: string;
+  /** Prints the total of the view beside the breadcrumb. Turn it off when the surface already has a headline. */
+  showTotal?: boolean;
   /** Show a skeleton in the shape of the chart while data arrives. */
   loading?: boolean
 }
@@ -58,7 +60,7 @@ const glide = physical(spring.snappy, .01);
 const follow = { stiffness: glide.stiffness, damping: glide.damping, restDelta: .01 };
 /** Top level branches take the four series hues in order; a fifth and beyond stay neutral rather than reuse a hue. */
 const hueOf = (index: number) => index < 0 ? "var(--series-1)" : index < 4 ? `var(--series-${index + 1})` : "var(--foreground)";
-const GAP = 2, PAD = 3, HEADER = 22, TIP = 14, STEPS = 5;
+const GAP = 2, PAD = 3, HEADER = 26, TIP = 14, STEPS = 5;
 const grouped = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
 const percent = new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 1 });
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
@@ -122,7 +124,7 @@ function useReducedMotionSafe() {
   return !!useReducedMotion() && hydrated;
 }
 
-export function Treemap({ data, label, formatValue = value => grouped.format(value), colorLabel, formatColor = value => grouped.format(value), colorDomain, focus, defaultFocus, onFocusChange, height = 420, emptyLabel = "No data yet", ref, className, loading = false }: TreemapProps) {
+export function Treemap({ showTotal = true, data, label, formatValue = value => grouped.format(value), colorLabel, formatColor = value => grouped.format(value), colorDomain, focus, defaultFocus, onFocusChange, height = 420, emptyLabel = "No data yet", ref, className, loading = false }: TreemapProps) {
   const reduced = useReducedMotionSafe();
   const figure = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -178,7 +180,8 @@ export function Treemap({ data, label, formatValue = value => grouped.format(val
       el.style.pointerEvents = d.o > .6 ? "auto" : "none";
       const level = levels.current.get(node.id) ?? 0;
       el.dataset.level = String(level);
-      el.dataset.room = d.w > 64 && d.h > 38 ? (d.h > 54 ? "full" : "name") : "none";
+      el.dataset.room = d.w >= Math.max(64, node.label.length * 7 + 18) && d.h > 40 ? (d.h > 58 ? "full" : "name") : "none";
+      el.toggleAttribute("data-tight", d.w < 150);
     }
   };
   const paintRef = useRef(paint);
@@ -296,9 +299,9 @@ export function Treemap({ data, label, formatValue = value => grouped.format(val
           </AnimatePresence>
         </ol>
       </nav>
-      <p className={styles.total}><AnimatePresence mode="popLayout" initial={false}>
+      {showTotal && <p className={styles.total}><AnimatePresence mode="popLayout" initial={false}>
         <motion.span key={formatValue(center.value)} className={styles.totalValue} initial={{ opacity: 0, y: reduced ? 0 : 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduced ? 0 : -4 }} transition={{ duration: duration.standard, ease: [...ease.enter] }}>{formatValue(center.value)}</motion.span>
-      </AnimatePresence></p>
+      </AnimatePresence></p>}
     </div>
     <div ref={stage} className={styles.stage} style={{ height }} data-active={activeNode ? true : undefined} role="group" tabIndex={empty ? -1 : 0} aria-roledescription="treemap"
       aria-label={`${label}, ${center.label}. Arrow keys move between tiles, Enter zooms in, Escape zooms out.`}

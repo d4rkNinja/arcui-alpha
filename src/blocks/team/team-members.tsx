@@ -1,41 +1,42 @@
 'use client'
-import { iconSize } from '../../design-system/tokens/tokens'
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react'
+import { Crown, UserX, X } from 'lucide-react'
 import { useId, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react'
-import { Crown, Search, UserX, X } from 'lucide-react'
 import { Button } from '../../components/actions/button/button'
-import { InputGroup, InputGroupAddon, InputGroupInput } from '../../components/inputs/input-group/input-group'
+import { AnimatedCounter } from '../../components/data-display/animated-counter/animated-counter'
+import { Avatar } from '../../components/data-display/avatar/avatar'
+import { InputGroup, InputGroupInput } from '../../components/inputs/input-group/input-group'
+import { SearchField } from '../../components/inputs/search-field/search-field'
 import { Select } from '../../components/inputs/select/select'
-import { InlineCounter } from '../../components/kit/kit'
-import { enter, fade, transitions } from '../../design-system/motion/presets'
+import { TextMorph } from '../../components/typography/text-morph/text-morph'
+import { collapse, pop, transitions } from '../../design-system/motion/presets'
+import { duration, iconSize } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
-import { v2Avatar } from '../../utilities/arc/v2-avatars'
 import s from './team-members.module.css'
 
-type Role = 'Section leader' | 'Singer' | 'Reserve'
-interface Member { email: string; name: string; role: Role | 'Director'; active: string; online?: boolean; you?: boolean }
+type Role = 'Admin' | 'Member' | 'Viewer'
+interface Member { email: string; name: string; role: Role | 'Owner'; active: string; online?: boolean; you?: boolean }
 interface Invite { email: string; role: Role; sent: string }
 
-const roles: Role[] = ['Section leader', 'Singer', 'Reserve']
+const roles: Role[] = ['Admin', 'Member', 'Viewer']
 const people: Member[] = [
-  { email: 'marguerite@lanternhill.example', name: 'Marguerite Oyelaran', role: 'Director', active: 'In rehearsal now', online: true, you: true },
-  { email: 'tomas@lanternhill.example', name: 'Tomas Ivarsen', role: 'Section leader', active: 'In rehearsal now', online: true },
-  { email: 'keziah@lanternhill.example', name: 'Keziah Lindqvist', role: 'Section leader', active: 'Tuesday' },
-  { email: 'anselm@lanternhill.example', name: 'Anselm Duarte', role: 'Singer', active: 'Tuesday' },
-  { email: 'zora@lanternhill.example', name: 'Zora Beaumont', role: 'Singer', active: 'Last week' },
-  { email: 'ilario@lanternhill.example', name: 'Ilario Nakamura', role: 'Reserve', active: '3 October' },
+  { email: 'mina@northline.example', name: 'Mina Rahal', role: 'Owner', active: 'Active now', online: true, you: true },
+  { email: 'theo@northline.example', name: 'Theo Watts', role: 'Admin', active: 'Active now', online: true },
+  { email: 'june@northline.example', name: 'June Park', role: 'Member', active: '2 hours ago' },
+  { email: 'ravi@northline.example', name: 'Ravi Menon', role: 'Member', active: 'Yesterday' },
+  { email: 'priya@northline.example', name: 'Priya Shah', role: 'Viewer', active: '14 May' },
 ]
 const pendingSeed: Invite[] = [
-  { email: 'casimir.holt@lanternhill.example', role: 'Singer', sent: '19 Sept' },
-  { email: 'odette.farrow@marlowe-hall.example', role: 'Reserve', sent: '20 Sept' },
+  { email: 'lena.ortiz@northline.example', role: 'Member', sent: '12 May' },
+  { email: 'sam@harborline.example', role: 'Viewer', sent: '9 May' },
 ]
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const roleOptions = roles.map((r) => ({ value: r, label: r }))
 
-/** A tour roster for a choir: typed or pasted addresses become chips, then pending invites that hold a place on the coach. Singers, roles and invites are sample data. */
+/** A workspace members page: typed or pasted addresses become chips that move into pending invites as the seat count rolls, above a searchable member list with roles. Sample data; invites are simulated. */
 export function TeamMembers({ seats = 12 }: {
-  /** Total places on the tour coach. */
+  /** Seats on the plan. */
   seats?: number
 }) {
   const reduced = useReducedMotion()
@@ -45,31 +46,28 @@ export function TeamMembers({ seats = 12 }: {
   const [pending, setPending] = useState<Invite[]>(pendingSeed)
   const [chips, setChips] = useState<string[]>([])
   const [text, setText] = useState('')
-  const [role, setRole] = useState<Role>('Singer')
+  const [role, setRole] = useState<Role>('Member')
   const [query, setQuery] = useState('')
   const [removing, setRemoving] = useState<string | null>(null)
   const [error, setError] = useState('')
   const [status, setStatus] = useState('')
   const [resent, setResent] = useState<string | null>(null)
-  const input = useRef<HTMLInputElement>(null)
+  const list = useRef<HTMLUListElement>(null)
 
-  const used = members.length + pending.length + chips.length
-  const free = seats - used
-  const share = (n: number) => Math.min(1, Math.max(0, n / Math.max(1, seats)))
+  const used = members.length + pending.length
+  const share = (n: number) => Math.min(1, n / Math.max(1, seats))
   const q = query.trim().toLowerCase()
   const shown = members.filter((m) => !q || m.name.toLowerCase().includes(q) || m.email.includes(q))
-  const fadeMotion = reduced ? fade : enter
-  const quick = reduced ? transitions.instant : transitions.layout
-  const fill = reduced ? transitions.instant : transitions.spring
+  const spring = reduced ? transitions.instant : transitions.layout
+  const full = used + chips.length >= seats
 
   const take = (raw: string) => {
-    const parts = raw.split(/[\s,;]+/).map((p) => p.trim().toLowerCase()).filter(Boolean)
     const next: string[] = []
     let message = ''
-    for (const p of parts) {
+    for (const p of raw.split(/[\s,;]+/).map((part) => part.trim().toLowerCase()).filter(Boolean)) {
       if (!emailPattern.test(p)) { message = `${p} is not a valid email address.`; continue }
-      if (chips.includes(p) || next.includes(p) || members.some((m) => m.email === p) || pending.some((x) => x.email === p)) { message = `${p} is already on the roster.`; continue }
-      if (seats - (members.length + pending.length + chips.length + next.length) <= 0) { message = 'The coach is full. Remove someone or book a larger coach.'; break }
+      if (chips.includes(p) || next.includes(p) || members.some((m) => m.email === p) || pending.some((x) => x.email === p)) { message = `${p} is already a member or invited.`; continue }
+      if (used + chips.length + next.length >= seats) { message = `All ${seats} seats are taken. Remove someone or add seats.`; break }
       next.push(p)
     }
     setError(message)
@@ -79,150 +77,164 @@ export function TeamMembers({ seats = 12 }: {
     const next = take(raw)
     if (next.length) { setChips((c) => [...c, ...next]); setText('') }
   }
-  const send = (extra: string[] = []) => {
+  const submit = () => {
+    const extra = text.trim() ? take(text) : []
     const all = [...chips, ...extra]
     if (!all.length) return
-    setPending((list) => [...all.map((email) => ({ email, role, sent: 'today' })), ...list])
+    setPending((current) => [...all.map((email) => ({ email, role, sent: 'today' })), ...current])
     setChips([])
     setText('')
     setError('')
-    setStatus(`${all.length === 1 ? 'Invite' : `${all.length} invites`} sent. This is a simulation, no email left the page.`)
+    setStatus(`${all.length === 1 ? 'Invite' : `${all.length} invites`} sent (simulated).`)
   }
   const key = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
       e.preventDefault()
       if (text.trim()) commit()
-      else send()
-    } else if (e.key === ',' || e.key === ';' || e.key === ' ') {
-      if (text.trim()) { e.preventDefault(); commit() }
+      else submit()
+    } else if ((e.key === ',' || e.key === ';' || e.key === ' ') && text.trim()) {
+      e.preventDefault()
+      commit()
     } else if (e.key === 'Backspace' && !text && chips.length) setChips((c) => c.slice(0, -1))
   }
   const paste = (e: ClipboardEvent<HTMLInputElement>) => {
     const data = e.clipboardData.getData('text')
     if (/[\s,;]/.test(data.trim())) { e.preventDefault(); commit(data) }
   }
-  const submit = () => {
-    const extra = text.trim() ? take(text) : []
-    if (extra.length || chips.length) send(extra)
-  }
-  const confirmRemove = (m: Member) => {
-    setMembers((list) => list.filter((x) => x.email !== m.email))
+  const cancelRemove = (email: string) => {
     setRemoving(null)
-    setStatus(`${m.name} taken off the roster.`)
+    window.requestAnimationFrame(() => list.current?.querySelector<HTMLElement>(`[data-remove="${email}"]`)?.focus())
+  }
+  const remove = (m: Member) => {
+    setMembers((current) => current.filter((x) => x.email !== m.email))
+    setRemoving(null)
+    setStatus(`${m.name} was removed.`)
   }
   const resend = (email: string) => {
     setResent(email)
-    setStatus(`Invite to ${email} sent again. Simulated.`)
-    later(() => setResent(null), 1600)
+    setStatus(`Invite to ${email} sent again (simulated).`)
+    later(() => setResent(null), duration.considered * 6000)
   }
 
   return (
-    <section className={s.root} aria-labelledby={`${uid}-t`} data-house>
-      <header className={s.head}>
-        <h3 id={`${uid}-t`} className={s.title}>Lantern Hill tour roster</h3>
-        <div className={s.seats}>
-          <span className={s.seatsText}><strong><InlineCounter value={used} /></strong> of {seats} places</span>
-          <div className={s.track} data-full={free <= 0 || undefined} role="meter" aria-label="Coach places taken" aria-valuemin={0} aria-valuemax={seats} aria-valuenow={used}>
-            <motion.div className={`${s.trackLayer} ${s.trackDraft}`} initial={false} animate={{ scaleX: share(used) }} transition={fill} />
-            <motion.div className={`${s.trackLayer} ${s.trackPending}`} initial={false} animate={{ scaleX: share(members.length + pending.length) }} transition={fill} />
-            <motion.div className={`${s.trackLayer} ${s.trackMembers}`} initial={false} animate={{ scaleX: share(members.length) }} transition={fill} />
+    <section className={s.root} aria-labelledby={`${uid}-t`} data-house="">
+      <LayoutGroup id={uid}>
+        <header className={s.head}>
+          <div>
+            <h3 id={`${uid}-t`} className={s.title}>Team members</h3>
+            <p>Northline Studio, sample workspace.</p>
           </div>
-        </div>
-      </header>
-
-      <div className={s.body}>
-        <div className={s.roster}>
-          <div className={s.band}>
-            <h4 className={s.sub}>Singers <span className={s.subCount}><InlineCounter value={members.length} /></span></h4>
-            <InputGroup className={s.search}>
-              <InputGroupAddon><Search size={iconSize.md} aria-hidden="true" /></InputGroupAddon>
-              <InputGroupInput type="search" aria-label="Search singers" placeholder="Find by name or email" value={query} onChange={(e) => setQuery(e.target.value)} />
-            </InputGroup>
-          </div>
-          <div className={s.cols} aria-hidden="true"><span>Name</span><span className={s.activeHead}>Last rehearsal</span><span>Role</span><span /></div>
-          <ul className={s.list} aria-label="Singers">
-            <AnimatePresence initial={false} mode="popLayout">
-              {shown.map((m) => (
-                <motion.li key={m.email} layout="position" className={s.row} initial={reduced ? { opacity: 0 } : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={quick} onKeyDown={(e) => { if (e.key === 'Escape' && removing === m.email) { e.stopPropagation(); setRemoving(null) } }}>
-                  <div className={s.who}>
-                    <span className={s.avatarWrap}><img className={s.avatar} src={v2Avatar(m.name)} alt="" width={38} height={38} />{m.online && <i className={s.online} aria-label="In rehearsal" role="img" />}</span>
-                    <span className={s.whoText}><span className={s.name}>{m.name}{m.you && <span className={s.you}>You</span>}</span><span className={s.mail}>{m.email}</span></span>
-                  </div>
-                  {removing === m.email ? (
-                    <div className={s.confirm}>
-                      <span className={s.mail}>Take {m.name} off the roster?</span>
-                      <span className={s.confirmBtns}>
-                        <Button size="sm" variant="danger" autoFocus onClick={() => confirmRemove(m)}>Remove</Button>
-                        <Button size="sm" variant="secondary" onClick={() => setRemoving(null)}>Cancel</Button>
-                      </span>
-                    </div>
-                  ) : (
-                    <>
-                      <span className={s.active}>{m.active}</span>
-                      {m.role === 'Director' ? <span className={s.owner}><Crown size={iconSize.sm} aria-hidden="true" />Director</span> : <span className={s.role}><Select variant="inline" value={m.role} label={`Role for ${m.name}`} options={roleOptions} onValueChange={(r) => { setMembers((list) => list.map((x) => (x.email === m.email ? { ...x, role: r as Role } : x))); setStatus(`${m.name} is now ${r}.`) }} /></span>}
-                      {m.role === 'Director' ? <span /> : <Button type="button" variant="ghost" size="sm" iconOnly className={s.iconBtn} aria-label={`Remove ${m.name}`} onClick={() => setRemoving(m.email)}><UserX size={iconSize.md} aria-hidden="true" /></Button>}
-                    </>
-                  )}
-                </motion.li>
-              ))}
-            </AnimatePresence>
-          </ul>
-          {!shown.length && <p className={s.empty}>No singer matches "{query}".</p>}
-        </div>
-
-        <div className={s.side}>
-          <div className={s.band}><p className={s.label} id={`${uid}-i`}>Invite singers</p></div>
-          <div className={s.sec}>
-            <div className={s.invite}>
-              <LayoutGroup id={uid}>
-                <InputGroup className={s.field}>
-                  <AnimatePresence initial={false}>
-                    {chips.map((c) => (
-                      // reuse-ok: the address flies from the field to the waiting list; not a selection marker
-                      <motion.span key={c} layoutId={reduced ? undefined : `chip-${c}`} className={s.chip} initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={quick}>
-                        <span>{c}</span>
-                        <Button type="button" variant="ghost" size="xs" iconOnly aria-label={`Remove ${c}`} onClick={() => setChips((list) => list.filter((x) => x !== c))}><X size={iconSize.xs} aria-hidden="true" /></Button>
-                      </motion.span>
-                    ))}
-                  </AnimatePresence>
-                  <InputGroupInput ref={input} className={s.bare} aria-labelledby={`${uid}-i`} aria-invalid={!!error || undefined} aria-describedby={`${uid}-h`} placeholder={chips.length ? '' : 'singer@example.com'} value={text} onChange={(e) => { setText(e.target.value); if (error) setError('') }} onKeyDown={key} onPaste={paste} onBlur={() => { if (emailPattern.test(text.trim())) commit() }} autoComplete="off" />
-                </InputGroup>
-                <Select value={role} onValueChange={(r) => setRole(r as Role)} label="Role for new invites" options={roleOptions} />
-                <Button disabled={!chips.length && !emailPattern.test(text.trim())} onClick={submit}>Send invite</Button>
-              </LayoutGroup>
+          <div className={s.seats}>
+            <span className={s.seatsText}><strong><AnimatedCounter value={used} /></strong> of {seats} seats</span>
+            <div className={s.track} data-full={used >= seats || undefined} role="meter" aria-label="Seats used" aria-valuemin={0} aria-valuemax={seats} aria-valuenow={used}>
+              <motion.span className={s.fill} data-kind="pending" initial={false} animate={{ scaleX: share(used) }} transition={spring} />
+              <motion.span className={s.fill} initial={false} animate={{ scaleX: share(members.length) }} transition={spring} />
             </div>
-            <p className={s.hint} id={`${uid}-h`}>Separate addresses with commas. An invite lapses after 7 days.</p>
-            <p className={s.err} role="alert">{error}</p>
           </div>
+        </header>
 
-          <div className={s.band}><h4 className={s.sub}>Awaiting a reply <span className={s.subCount}><InlineCounter value={pending.length} /></span></h4></div>
-          {pending.length === 0 && <p className={s.none}>Every invite has been answered.</p>}
-          <AnimatePresence initial={false}>
-            {pending.length > 0 && (
-              <motion.div key="pending" {...fadeMotion}>
-                <ul className={s.pendingList} aria-label="Invites awaiting a reply">
-                  <AnimatePresence initial={false} mode="popLayout">
+        <div className={s.invite}>
+          <p className={s.label} id={`${uid}-i`}>Invite people</p>
+          <div className={s.inviteRow}>
+            <InputGroup className={s.field}>
+              <AnimatePresence initial={false}>
+                {chips.map((c) => (
+                  <motion.span key={c} className={s.chip} {...pop}>
+                    {/* reuse-ok: an element flying between two places through a shared layout, not a selection marker */}
+                    <motion.span className={s.chipText} layoutId={reduced ? undefined : c} transition={spring}>{c}</motion.span>
+                    <Button type="button" variant="ghost" size="xs" iconOnly aria-label={`Remove ${c}`} onClick={() => setChips((current) => current.filter((x) => x !== c))}><X size={iconSize.xs} aria-hidden="true" /></Button>
+                  </motion.span>
+                ))}
+              </AnimatePresence>
+              <InputGroupInput className={s.bare} aria-labelledby={`${uid}-i`} aria-invalid={!!error || undefined} aria-describedby={`${uid}-h`} placeholder={chips.length ? '' : 'name@example.com'} value={text} onChange={(e) => { setText(e.target.value); setError('') }} onKeyDown={key} onPaste={paste} onBlur={() => { if (emailPattern.test(text.trim())) commit() }} autoComplete="off" />
+            </InputGroup>
+            <div className={s.send}>
+              <Select value={role} onValueChange={(r) => setRole(r as Role)} label="Role for new invites" variant="inline" options={roleOptions} />
+              <Button disabled={!chips.length && !emailPattern.test(text.trim())} onClick={submit}><TextMorph>{chips.length > 1 ? `Send ${chips.length} invites` : 'Send invite'}</TextMorph></Button>
+            </div>
+          </div>
+          <p className={error ? s.error : s.hint} id={`${uid}-h`} aria-live="polite">{error || (full ? 'No seats left on this plan.' : 'Separate addresses with commas. Invites expire in 7 days.')}</p>
+        </div>
+
+        <AnimatePresence initial={false}>
+          {pending.length > 0 && (
+            <motion.div key="pending" className={s.clip} {...collapse}>
+              <div className={s.group}>
+                <h4>Pending invites <span>{pending.length}</span></h4>
+                <ul aria-label="Pending invites">
+                  <AnimatePresence initial={false}>
                     {pending.map((p) => (
-                      <motion.li key={p.email} layout="position" className={s.pending} initial={reduced ? { opacity: 0 } : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={quick}>
-                        <span className={s.whoText}>
-                          {/* reuse-ok: the address arrives from the invite field; not a selection marker */}
-                          <motion.span layoutId={reduced ? undefined : `chip-${p.email}`} className={s.pendingMail} transition={quick}>{p.email}</motion.span>
-                          <span className={s.mail}>{p.role} · Invited {p.sent}</span>
-                        </span>
-                        <span className={s.pendingBtns}>
-                          <Button size="sm" variant="ghost" onClick={() => resend(p.email)}>{resent === p.email ? 'Resent' : 'Resend'}</Button>
-                          <Button size="sm" variant="ghost" aria-label={`Revoke invite for ${p.email}`} onClick={() => { setPending((l) => l.filter((x) => x.email !== p.email)); setStatus(`Invite to ${p.email} withdrawn.`) }}>Revoke</Button>
-                        </span>
+                      <motion.li key={p.email} className={s.clip} {...collapse}>
+                        <div className={s.pending}>
+                          <Avatar name={p.email} size="md" />
+                          <span className={s.who}>
+                            {/* reuse-ok: an element flying between two places through a shared layout, not a selection marker */}
+                            <motion.span className={s.name} layoutId={reduced ? undefined : p.email} transition={spring}>{p.email}</motion.span>
+                            <span className={s.meta}>{p.role}, invited {p.sent}</span>
+                          </span>
+                          <span className={s.pendingActions}>
+                            <Button size="sm" variant="ghost" aria-label={`Resend invite to ${p.email}`} onClick={() => resend(p.email)}><TextMorph>{resent === p.email ? 'Sent' : 'Resend'}</TextMorph></Button>
+                            <Button size="sm" variant="ghost" aria-label={`Revoke invite for ${p.email}`} onClick={() => { setPending((current) => current.filter((x) => x.email !== p.email)); setStatus(`Invite to ${p.email} revoked.`) }}>Revoke</Button>
+                          </span>
+                        </div>
                       </motion.li>
                     ))}
                   </AnimatePresence>
                 </ul>
-              </motion.div>
-            )}
-          </AnimatePresence>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <div className={s.group}>
+          <div className={s.groupHead}>
+            <h4>Members <span>{members.length}</span></h4>
+            <div className={s.search}><SearchField label="Search members" placeholder="Search by name or email" value={query} onValueChange={setQuery} /></div>
+          </div>
+          <ul ref={list} aria-label="Members">
+            <AnimatePresence initial={false}>
+              {shown.map((m) => (
+                <motion.li key={m.email} className={s.clip} {...collapse} onKeyDown={(e) => { if (e.key === 'Escape' && removing === m.email) { e.stopPropagation(); cancelRemove(m.email) } }}>
+                  <div className={s.row} data-removing={removing === m.email || undefined}>
+                    <span className={s.identity}>
+                      <Avatar name={m.name} size="md" status={m.online ? 'online' : undefined} />
+                      <span className={s.who}>
+                        <span className={s.name}>{m.name}{m.you && <span className={s.you}>You</span>}</span>
+                        <span className={s.meta}>{m.email}</span>
+                      </span>
+                    </span>
+                    {removing === m.email ? (
+                      <span className={s.confirm}>
+                        <span>Remove {m.name.split(' ')[0]}?</span>
+                        <Button size="sm" variant="danger" autoFocus onClick={() => remove(m)}>Remove</Button>
+                        <Button size="sm" variant="ghost" onClick={() => cancelRemove(m.email)}>Cancel</Button>
+                      </span>
+                    ) : (
+                      <>
+                        <span className={s.active}>{m.active}</span>
+                        <span className={s.role}>
+                          {m.role === 'Owner'
+                            ? <span className={s.owner}><Crown size={iconSize.sm} aria-hidden="true" />Owner</span>
+                            : <Select variant="inline" value={m.role} label={`Role for ${m.name}`} options={roleOptions} onValueChange={(r) => { setMembers((current) => current.map((x) => (x.email === m.email ? { ...x, role: r as Role } : x))); setStatus(`${m.name} is now ${r}.`) }} />}
+                        </span>
+                        <span className={s.remove}>
+                          {m.role !== 'Owner' && <Button type="button" variant="ghost" size="sm" iconOnly data-remove={m.email} aria-label={`Remove ${m.name}`} onClick={() => setRemoving(m.email)}><UserX size={iconSize.md} aria-hidden="true" /></Button>}
+                        </span>
+                      </>
+                    )}
+                  </div>
+                </motion.li>
+              ))}
+            </AnimatePresence>
+          </ul>
+          {!shown.length && (
+            <div className={s.empty}>
+              <p>No member matches “{query.trim()}”.</p>
+              <Button size="sm" variant="secondary" onClick={() => setQuery('')}>Clear search</Button>
+            </div>
+          )}
         </div>
-      </div>
-      <footer className={s.foot}>Sample roster for a fictional choir</footer>
+      </LayoutGroup>
       <p className={s.sr} role="status" aria-live="polite">{status}</p>
     </section>
   )

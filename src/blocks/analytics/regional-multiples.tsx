@@ -2,33 +2,36 @@
 import { animate, motion, useMotionValue, useTransform, type MotionValue } from 'motion/react'
 import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react'
 import { useEffect, useId, useMemo, useState, type KeyboardEvent, type PointerEvent } from 'react'
-import { enter, transitions } from '../../design-system/motion/presets'
+import { transitions } from '../../design-system/motion/presets'
 import { iconSize, spring } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 import { Switch } from '../../components/inputs/switch/switch'
 import { cx, seeded } from '../../utilities/cx'
+import { InlineCounter } from '../../components/kit/kit'
 import s from './regional-multiples.module.css'
 
 export interface MultiplesSeries {
   id: string
   name: string
-  /** One value per period, in booked seats. */
+  /** One value per period. */
   values: number[]
 }
 export interface MultiplesPeriod {
-  /** Short label such as "A3". */
+  /** Short label such as "Sep 25". */
   short: string
-  /** Long label such as "Autumn term, week 3". */
+  /** Long label such as "September 2025". */
   long: string
 }
 export type MultiplesSort = 'latest' | 'growth' | 'name'
 export type MultiplesScale = 'independent' | 'shared'
 
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+/** October 2024 to September 2026. */
 const samplePeriods: MultiplesPeriod[] = Array.from({ length: 24 }, (_, i) => {
-  const term = i < 12 ? 'Spring' : 'Autumn'
-  const week = (i % 12) + 1
-  return { short: `${term[0]}${week}`, long: `${term} term, week ${week}` }
+  const month = (9 + i) % 12
+  const year = 2024 + Math.floor((9 + i) / 12)
+  return { short: `${MONTHS[month].slice(0, 3)} ${year}`, long: `${MONTHS[month]} ${year}` }
 })
 
 const make = (seed: number, end: number, growth: number, wave: number): number[] => {
@@ -37,26 +40,26 @@ const make = (seed: number, end: number, growth: number, wave: number): number[]
   const slope = (end - at11) / 12
   const values = Array.from({ length: 24 }, (_, i) => {
     const base = Math.max(at11 + slope * (i - 11), end * 0.4)
-    return base + (r() - 0.5) * 0.05 * end + wave * end * Math.sin(i * 0.55 + seed)
+    return Math.round(base + (r() - 0.5) * 0.06 * end + wave * end * Math.sin(i * 0.55 + seed))
   })
-  values[11] = at11
+  values[11] = Math.round(at11)
   values[23] = end
   return values
 }
 const sampleSeries: MultiplesSeries[] = [
-  { id: 'hiphop', name: 'Hip hop', values: make(3, 142, 19.9, 0.01) },
-  { id: 'ballet', name: 'Ballet', values: make(5, 84, 11.4, 0.01) },
-  { id: 'salsa', name: 'Salsa', values: make(7, 78, 0.6, 0.12) },
-  { id: 'contemporary', name: 'Contemporary', values: make(11, 64, 32.1, 0.01) },
-  { id: 'jazzfunk', name: 'Jazz funk', values: make(13, 58, -0.5, 0.12) },
-  { id: 'aerial', name: 'Aerial', values: make(17, 44, 52.7, 0.01) },
-  { id: 'tap', name: 'Tap', values: make(19, 41, -11.9, 0.02) },
-  { id: 'toddler', name: 'Toddler movement', values: make(23, 36, 3.4, 0.12) },
+  { id: 'organic', name: 'Organic search', values: make(3, 4820, 19.9, 0.01) },
+  { id: 'direct', name: 'Direct', values: make(5, 2640, 11.4, 0.02) },
+  { id: 'referral', name: 'Referral', values: make(7, 1870, 0.6, 0.11) },
+  { id: 'paid', name: 'Paid search', values: make(11, 1520, 32.1, 0.02) },
+  { id: 'partners', name: 'Partners', values: make(13, 1180, -0.5, 0.1) },
+  { id: 'social', name: 'Social', values: make(17, 940, 52.7, 0.02) },
+  { id: 'events', name: 'Events', values: make(19, 610, -11.9, 0.03) },
+  { id: 'email', name: 'Email', values: make(23, 480, 3.4, 0.11) },
 ]
 
 const minus = (text: string) => text.replace('-', '\u2212')
-const seats = (v: number) => `${Math.round(v)} seats`
-const tickSeats = (v: number) => `${Math.round(v)}`
+const count = (v: number) => Math.round(v).toLocaleString('en-US')
+const compactTick = (v: number) => (v >= 1000 ? `${Number((v / 1000).toFixed(1))}k` : `${Math.round(v)}`)
 
 const ticksFor = (lo: number, hi: number) => {
   const raw = (hi - lo) / 3
@@ -101,9 +104,12 @@ interface CellProps {
   formatValue: (v: number) => string
   formatTick: (v: number) => string
   onIndex: (i: number | null) => void
+  /** Label of the period the change is measured against. */
+  against?: string
+  ends: [string, string]
 }
 
-function Cell({ item, index, at, lag, flatBelow, dim, mode, sharedMax, ghost, formatValue, formatTick, onIndex }: CellProps) {
+function Cell({ item, index, at, lag, flatBelow, dim, mode, sharedMax, ghost, formatValue, formatTick, onIndex, against, ends }: CellProps) {
   const reduced = useReducedMotion()
   const n = item.values.length
   const [dlo, dhi] = domainFor(item.values, mode, sharedMax)
@@ -128,7 +134,8 @@ function Cell({ item, index, at, lag, flatBelow, dim, mode, sharedMax, ghost, fo
   const trackX = useTransform(x, (v) => `${(v / (n - 1)) * 100}%`)
   const dotY = useTransform([lo, hi, x], (v: number[]) => `calc(var(--plot-h) * ${(v[1] - valueAt(item.values, v[2])) / (v[1] - v[0] || 1)})`)
 
-  const growth = at >= lag ? item.values[at] / item.values[at - lag] - 1 : null
+  // Before a full year is on record, the change is read from the first period.
+  const growth = at >= lag ? item.values[at] / item.values[at - lag] - 1 : at > 0 ? item.values[at] / item.values[0] - 1 : null
   const flat = growth !== null && Math.abs(growth) < flatBelow
   const tone = growth === null || flat ? 'flat' : growth > 0 ? 'up' : 'down'
   const ticks = useMemo(() => ticksFor(dlo, dhi), [dlo, dhi])
@@ -139,33 +146,32 @@ function Cell({ item, index, at, lag, flatBelow, dim, mode, sharedMax, ghost, fo
   }
 
   return (
-    <motion.div layout={!reduced} transition={transitions.layout} className={s.cell}>
-      <div className={s.inner} data-dim={dim && flat ? '' : undefined}>
-        <div className={s.label}>
-          <span className={s.name}>{item.name}</span>
-          <div className={s.trend} data-tone={tone}>
-            {tone === 'up' ? <ArrowUpRight size={iconSize.sm} aria-hidden="true" /> : tone === 'down' ? <ArrowDownRight size={iconSize.sm} aria-hidden="true" /> : <Minus size={iconSize.sm} aria-hidden="true" />}
-            <span>{growth === null ? 'No earlier term' : `${flat ? 'Steady ' : ''}${minus(`${growth >= 0 ? '+' : ''}${(growth * 100).toFixed(1)}%`)}`}</span>
-            {growth !== null && !flat && <span className={s.vs}>on last term</span>}
-          </div>
-        </div>
-        <div className={s.chart}>
-          <div className={s.ticks} aria-hidden="true">
-            {ticks.map((t) => <Tick key={`${mode}:${t}`} value={t} lo={lo} hi={hi} format={formatTick} />)}
-          </div>
-          <div className={s.plot} onPointerMove={onMove} onPointerDown={onMove} onPointerLeave={() => onIndex(null)}>
-            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" className={s.svg}>
-              <path d={ghost} className={s.ghost} vectorEffect="non-scaling-stroke" />
-              <motion.path d={area} className={s.area} />
-              <motion.path d={line} className={s.line} vectorEffect="non-scaling-stroke" />
-            </svg>
-            <motion.div className={s.track} style={{ x: trackX }}>
-              {index !== null && <span className={s.cross} />}
-              <motion.span className={s.dot} style={{ y: dotY }} />
-            </motion.div>
-          </div>
-        </div>
+    <motion.div layout={reduced ? false : 'position'} transition={transitions.layout} className={s.cell} data-dim={dim && flat ? '' : undefined}>
+      <div className={s.label}>
+        <span className={s.name}>{item.name}</span>
         <span className={s.value}>{formatValue(item.values[at])}</span>
+        <div className={s.trend} data-tone={tone}>
+          {tone === 'up' ? <ArrowUpRight size={iconSize.sm} aria-hidden="true" /> : tone === 'down' ? <ArrowDownRight size={iconSize.sm} aria-hidden="true" /> : <Minus size={iconSize.sm} aria-hidden="true" />}
+          <span>{growth === null ? 'No earlier period' : `${flat ? 'Flat ' : ''}${minus(`${growth >= 0 ? '+' : ''}${(growth * 100).toFixed(1)}%`)}`}</span>
+          {growth !== null && !flat && <span className={s.vs}>vs {against}</span>}
+        </div>
+      </div>
+      <div className={s.chart}>
+        <div className={s.ticks} aria-hidden="true">
+          {ticks.map((t) => <Tick key={`${mode}:${t}`} value={t} lo={lo} hi={hi} format={formatTick} />)}
+        </div>
+        <div className={s.plot} onPointerMove={onMove} onPointerDown={onMove} onPointerLeave={(e) => { if (e.pointerType === 'mouse') onIndex(null) }}>
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" className={s.svg}>
+            <path d={ghost} className={s.ghost} vectorEffect="non-scaling-stroke" />
+            <motion.path d={area} className={s.area} />
+            <motion.path d={line} className={s.line} vectorEffect="non-scaling-stroke" />
+          </svg>
+          <motion.div className={s.track} style={{ x: trackX }}>
+            {index !== null && <span className={s.cross} />}
+            <motion.span className={s.dot} style={{ y: dotY }} />
+          </motion.div>
+        </div>
+        <div className={s.ends} aria-hidden="true"><span>{ends[0]}</span><span>{ends[1]}</span></div>
       </div>
     </motion.div>
   )
@@ -200,11 +206,11 @@ export interface RegionalMultiplesProps {
   className?: string
 }
 
-/** A ledger of small line charts that reads as one chart, with a synced crosshair, sorting, a shared or independent scale and dimmed steady trends. */
+/** A trellis of small line charts that reads as one chart, with a synced crosshair, sorting, a shared or independent scale and dimmed flat trends. */
 export function RegionalMultiples({
-  series = sampleSeries, periods = samplePeriods, title = 'Seats booked by dance style', description = 'Weekly booked seats across the spring and autumn terms of 2026. Sample data.',
+  series = sampleSeries, periods = samplePeriods, title = 'Signups by channel', description = 'Monthly signups, October 2024 to September 2026. Sample data.',
   defaultSort = 'latest', defaultScale = 'independent', defaultDimFlat = true, flatThreshold = 0.05, growthLag = 12,
-  formatValue = seats, formatTick = tickSeats, onIndexChange, className,
+  formatValue = count, formatTick = compactTick, onIndexChange, className,
 }: RegionalMultiplesProps) {
   const hint = useId()
   const headId = useId()
@@ -232,7 +238,7 @@ export function RegionalMultiples({
 
   const announce = (i: number) => {
     const top = [...series].sort((a, b) => b.values[i] - a.values[i])[0]
-    setNote(`${periods[i].long}. All styles ${formatValue(totals[i])}. Busiest: ${top.name}, ${formatValue(top.values[i])}`)
+    setNote(`${periods[i].long}. Total ${formatValue(totals[i])}. Highest: ${top.name}, ${formatValue(top.values[i])}`)
   }
   const move = (i: number) => { const c = Math.min(last, Math.max(0, i)); setIndex(c); announce(c) }
   const onKeys = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -242,28 +248,29 @@ export function RegionalMultiples({
   }
 
   return (
-    <motion.section className={cx(s.root, className)} data-house="" aria-labelledby={headId} {...enter}>
+    <section className={cx(s.root, className)} aria-labelledby={headId}>
       <header className={s.head}>
         <div className={s.titles}>
           <h3 id={headId} className={s.heading}>{title}</h3>
           {description && <p className={s.desc}>{description}</p>}
         </div>
         <div className={s.tools}>
-          <SegmentedControl label="Sort" value={sort} onValueChange={(v) => { setSort(v as MultiplesSort); setNote(`Sorted by ${v}`) }} options={[{ value: 'latest', label: 'Busiest' }, { value: 'growth', label: 'Gain' }, { value: 'name', label: 'Name' }]} />
-          <SegmentedControl label="Scale" value={scale} onValueChange={(v) => { setScale(v as MultiplesScale); setNote(`${v === 'shared' ? 'Common' : 'Per style'} scale`) }} options={[{ value: 'independent', label: 'Per style' }, { value: 'shared', label: 'Common' }]} />
+          <SegmentedControl label="Sort" value={sort} onValueChange={(v) => { setSort(v as MultiplesSort); setNote(`Sorted by ${v}`) }} options={[{ value: 'latest', label: 'Size' }, { value: 'growth', label: 'Growth' }, { value: 'name', label: 'Name' }]} />
+          <SegmentedControl label="Scale" value={scale} onValueChange={(v) => { setScale(v as MultiplesScale); setNote(`${v === 'shared' ? 'Shared' : 'Independent'} scale`) }} options={[{ value: 'independent', label: 'Own scale' }, { value: 'shared', label: 'Shared' }]} />
         </div>
       </header>
 
       <div className={s.bar}>
         <div className={s.when}>
-          <strong className={s.period}>{periods[at].long}</strong>
-          {index === null && <span className={s.tag}>Latest week</span>}
-          <span className={s.tag}>All styles <strong className={s.totalValue}>{formatValue(totals[at])}</strong></span>
+          <span className={s.desc}>{periods[at].long}{index === null ? ', latest' : ''}</span>
+          <span className={s.total}><InlineCounter value={Math.round(totals[at])} /></span>
         </div>
-        <Switch label="Dim steady trends" checked={dimFlat} onCheckedChange={(v) => { setDimFlat(v); setNote(v ? 'Steady trends dimmed' : 'Steady trends shown at full strength') }} />
-        <div className={s.key} aria-hidden="true">
-          <span><i className={s.swatch} />One style</span>
-          <span><i className={cx(s.swatch, s.swatchGhost)} />All styles, scaled to fit</span>
+        <div className={s.options}>
+          <div className={s.key} aria-hidden="true">
+            <span><i className={s.swatch} />Channel</span>
+            <span><i className={cx(s.swatch, s.swatchGhost)} />All channels, scaled to fit</span>
+          </div>
+          <Switch label="Dim flat trends" checked={dimFlat} onCheckedChange={(v) => { setDimFlat(v); setNote(v ? 'Flat trends dimmed' : 'Flat trends shown at full strength') }} />
         </div>
       </div>
 
@@ -271,7 +278,7 @@ export function RegionalMultiples({
         className={s.grid}
         role="group"
         tabIndex={0}
-        aria-label="Trend rows"
+        aria-label="Trend panels"
         aria-describedby={hint}
         onKeyDown={onKeys}
         onFocus={(e) => { if (index === null && e.target === e.currentTarget && e.currentTarget.matches(':focus-visible')) move(last) }}
@@ -291,16 +298,18 @@ export function RegionalMultiples({
             ghost={ghost}
             formatValue={formatValue}
             formatTick={formatTick}
+            against={periods[Math.max(0, at - growthLag)]?.short}
+            ends={[periods[0].short, periods[last].short]}
             onIndex={(i) => { setIndex(i); if (i !== null) announce(i) }}
           />
         ))}
       </div>
-      <p id={hint} className={s.sr}>Use the left and right arrow keys to move the crosshair, Page up and Page down to jump a term, Escape to clear.</p>
+      <p id={hint} className={s.sr}>Use the left and right arrow keys to move the crosshair, Page up and Page down to jump a year, Escape to clear.</p>
       <div className={s.sr}>
         {/* reuse-ok: screen-reader copy of the chart data, visually hidden with nothing to sort. */}
         <table>
           <caption>{periods[at].long}</caption>
-          <thead><tr><th scope="col">Dance style</th><th scope="col">Seats</th><th scope="col">Change on last term</th></tr></thead>
+          <thead><tr><th scope="col">Channel</th><th scope="col">Value</th><th scope="col">Change on a year earlier</th></tr></thead>
           <tbody>
             {ordered.map((x) => (
               <tr key={x.id}><th scope="row">{x.name}</th><td>{formatValue(x.values[at])}</td><td>{at >= growthLag ? minus(`${((x.values[at] / x.values[at - growthLag] - 1) * 100).toFixed(1)}%`) : 'Not available'}</td></tr>
@@ -309,6 +318,6 @@ export function RegionalMultiples({
         </table>
       </div>
       <p className={s.sr} role="status" aria-live="polite">{note}</p>
-    </motion.section>
+    </section>
   )
 }

@@ -30,10 +30,10 @@ import { SmartSearch } from './components/ui-system/blocks/ai/smart-search'
 | `answer` | `(request: AiSearchAnswerRequest) => AsyncIterable<AiSearchAnswerEvent>` |  | Streams the reader's answer: yield sources first, then text pieces. [n] cites ids[n - 1] and `code` renders inline code. |
 | `groups` | `AiSearchGroup[]` | `sampleGroups` | Sections in order. |
 | `recent` | `string[]` |  | Recent searches shown when the field is empty. |
-| `suggestions` | `string[]` | `['How do I log a new find?'` | Suggested questions shown when the field is empty. Picking one asks the reader right away. |
-| `model` | `{ name: string; mark?: ReactNode }` | `{ name: 'Perihelion Reader 2' }` | The reader model named on the answer panel. |
-| `placeholder` | `string` | `'Search finds` | Placeholder in the empty field. |
-| `defaultQuery` | `string` | `'fusion crust'` | The query in the field on first render. The sample opens on an answered search. |
+| `suggestions` | `string[]` | `['How do I rotate an API key?'` | Suggested questions shown when the field is empty. Picking one asks the reader right away. |
+| `model` | `{ name: string; mark?: ReactNode }` | `{ name: 'Atlas Medium' }` | The reader model named on the answer panel. |
+| `placeholder` | `string` | `'Search docs` | Placeholder in the empty field. |
+| `defaultQuery` | `string` | `'webhook retries'` | The query in the field on first render. The sample opens on an answered search. |
 | `onSelect` | `(result: AiSearchResult) => void` |  | Called when a result is opened with Enter or a click. |
 | `onAsk` | `(query: string) => void` |  | Called when the reader is asked, just before the answer streams. |
 | `className` | `string` |  | Class on the card. |
@@ -42,18 +42,21 @@ import { SmartSearch } from './components/ui-system/blocks/ai/smart-search'
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`, `kbd`.
+Built from: `button`, `copy-button`, `kbd`, `model-picker`, `text-shimmer`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--accent-strong`, `--accent-subtle`, `--danger`, `--foreground`, `--radius-control`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--accent-line`, `--accent-soft`, `--control-height-lg`, `--control-height-sm`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--row-height`, `--shadow-raised`, `--surface`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--radius-control`, `--space-3`, `--space-4`, `--space-8`.
+Follows the density mode through `--control-height-lg`, `--control-height-sm`, `--radius-control`, `--radius-panel`, `--row-height`, `--space-3`, `--space-4`, `--space-5`, `--space-8`.
 
 ## Motion
 
+- A `GlideHighlight` follows the pointer and keyboard between rows.
+- Presets: `collapse`, `transitions`.
+- Entrances and exits are animated and can be interrupted.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 
@@ -65,6 +68,7 @@ Follows the density mode through `--radius-control`, `--space-3`, `--space-4`, `
 ## Responsive
 
 - Adapts to its container width.
+- Grows targets to 44px on touch screens.
 
 ## Anti-patterns
 

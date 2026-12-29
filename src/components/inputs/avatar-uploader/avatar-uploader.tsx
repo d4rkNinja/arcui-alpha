@@ -1,14 +1,17 @@
 'use client'
 import { iconSize } from '../../../design-system/tokens/tokens'
-import { animate, motion, useMotionValue, type MotionStyle } from 'motion/react'
-import { AlertCircle, Check, ImagePlus, Minus, Plus } from 'lucide-react'
+import { AnimatePresence, animate, motion, useMotionValue, type MotionStyle } from 'motion/react'
+import { AlertCircle, Camera, Check, ImagePlus, Minus, Plus } from 'lucide-react'
 import { useCallback, useEffect, useId, useImperativeHandle, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type Ref } from 'react'
-import { transitions } from '../../../design-system/motion/presets'
+import { collapse, fade, shake, success, transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { v2Avatar } from '../../../utilities/arc/v2-avatars'
+import { art } from '../../../utilities/art'
 import { cx } from '../../../utilities/cx'
-import { emptyPortraitMark, portraitScenes } from './avatar-uploader-art'
+import { Button } from '../../actions/button/button'
+import { Switch } from '../switch/switch'
+import { InlineCounter } from '../../kit/kit'
 import s from './avatar-uploader.module.css'
 
 export type AvatarUploadError = { code: 'type' | 'size' | 'decode' | 'upload'; message: string }
@@ -57,7 +60,6 @@ type Pending = { file: File; url: string; nw: number; nh: number; img: HTMLImage
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
 const initialsOf = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join('')
-const statusText: Record<Phase, string> = { idle: 'Ready', crop: 'Cropping', uploading: 'Sending', settling: 'Saved', error: 'Failed' }
 
 /** Stand-in used when no onUpload is given. It reports steady progress and then resolves. */
 function simulateUpload(_image: Blob, { report, signal }: AvatarUploadContext): Promise<void> {
@@ -72,10 +74,10 @@ function simulateUpload(_image: Blob, { report, signal }: AvatarUploadContext): 
   })
 }
 
-/** Portrait uploader laid out as a small ledger: pick or drop an image, frame it in a square window with drag and zoom, then watch a progress line fill while it uploads. Actions sit in the panel header. */
+/** Portrait uploader: pick or drop an image, frame it with drag and zoom, then a ring around the portrait fills while it uploads. */
 export function AvatarUploader({
-  name = 'Odile Fenwick', src = v2Avatar('Odile Fenwick', 192), onUpload, onRemove, onError, accept = ['image/png', 'image/jpeg', 'image/webp'], maxSize = 5 * 1024 * 1024, size = 96, outputSize = 512,
-  label = 'Keeper portrait', hint, disabled, className, style, ref,
+  name = 'Maya Chen', src = v2Avatar('Maya Chen', 192), onUpload, onRemove, onError, accept = ['image/png', 'image/jpeg', 'image/webp'], maxSize = 5 * 1024 * 1024, size = 112, outputSize = 512,
+  label = 'Profile photo', hint, disabled, className, style, ref,
 }: AvatarUploaderProps) {
   const reduced = useReducedMotion()
   const uid = useId()
@@ -127,7 +129,7 @@ export function AvatarUploader({
   const busy = phase === 'uploading' || phase === 'settling' || phase === 'error'
   const typesText = accept.map((t) => typeNames[t] ?? t.replace('image/', '').toUpperCase()).join(', ').replace(/, ([^,]*)$/, ' or $1')
   const limitMb = Math.round(maxSize / 1024 / 1024)
-  const hintText = hint ?? `${typesText} files, ${limitMb} MB at most`
+  const hintText = hint ?? `${typesText}, up to ${limitMb} MB`
 
   const fail = useCallback((code: AvatarUploadError['code'], message: string) => {
     setError(message)
@@ -155,7 +157,7 @@ export function AvatarUploader({
       setNotice('')
       setPending({ file, url, nw: img.naturalWidth || 1, nh: img.naturalHeight || 1, img })
       setPhase('crop')
-      setLive('Frame the portrait. Drag to move and use the slider to zoom.')
+      setLive('Position your photo. Drag to move and use the slider to zoom.')
     }
     img.onerror = () => {
       URL.revokeObjectURL(url)
@@ -291,7 +293,7 @@ export function AvatarUploader({
     setProgress(0)
     setKnown(false)
     setError('')
-    setLive('Sending portrait')
+    setLive('Uploading photo')
     let milestone = 0
     try {
       const result = await (onUpload ?? simulateUpload)(blob, {
@@ -301,25 +303,25 @@ export function AvatarUploader({
           setKnown(true)
           setProgress(clamp(v, 0, 1))
           const step = Math.floor(clamp(v, 0, 1) * 4)
-          if (step > milestone) { milestone = step; setLive(`Sent ${step * 25}%`) }
+          if (step > milestone) { milestone = step; setLive(`Uploaded ${step * 25}%`) }
         },
       })
       if (ctl.signal.aborted) return
       setProgress(1)
       const next = typeof result === 'string' ? result : previewUrl
       setPhase('settling')
-      setLive('Portrait saved')
+      setLive('Photo saved')
       later(() => {
         if (typeof result === 'string') release(previewUrl)
         setPhoto(next)
         setPreview(null)
         setPhase('idle')
-        setNotice('Portrait saved')
+        setNotice('Photo saved')
         later(() => setNotice(''), 2400)
       }, 620)
     } catch (e) {
       if (ctl.signal.aborted) return
-      const message = e instanceof Error && e.message ? e.message : 'The upload did not finish. The current portrait is unchanged.'
+      const message = e instanceof Error && e.message ? e.message : 'The upload did not finish. Your current photo is unchanged.'
       setPhase('error')
       fail('upload', message)
     }
@@ -347,7 +349,7 @@ export function AvatarUploader({
     setPhoto(undefined)
     setNotice('')
     setError('')
-    setLive('Portrait removed')
+    setLive('Photo removed')
     onRemove?.()
   }
 
@@ -376,122 +378,102 @@ export function AvatarUploader({
   const picLabel = photo ? 'Change' : 'Add'
   const picStyle: MotionStyle = { x: mx, y: my, width: dispW, height: dispH, marginLeft: -dispW / 2, marginTop: -dispH / 2, left: '50%', top: '50%' }
   const sweeping = phase === 'uploading' && !known
-  const trackNote = phase === 'uploading' ? (known ? `${pct}%` : 'Sending') : phase === 'settling' ? '100%' : phase === 'error' ? 'Stopped' : 'Nothing queued'
 
+  const showPercent = phase === 'uploading' && known
   return (
-    <div data-house="" className={cx(s.root, className)} style={style} role="group" aria-label={label}>
+    <div
+      data-house="" className={cx(s.root, className)} style={style} role="group" aria-label={label}
+      onDragOver={(e) => { if (disabled || busy || crop) return; e.preventDefault(); setOver(true) }}
+      onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false) }}
+      onDrop={(e) => { e.preventDefault(); setOver(false); const f = e.dataTransfer.files[0]; if (f && !busy && !crop) selectFile(f) }}
+    >
       <input ref={input} type="file" className={s.file} accept={accept.join(',')} tabIndex={-1} aria-hidden="true" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) selectFile(f) }} />
-      <div className={s.panel}>
-        <header className={s.head}>
-          <div className={s.titleGroup}>
+      <div className={s.body} data-crop={crop || undefined} data-over={over || undefined}>
+        <motion.div className={s.portrait} animate={phase === 'error' && !reduced ? shake.animate : { x: 0 }} transition={shake.transition}>
+          <motion.div ref={stage} className={cx(s.stage, crop && s.stageCrop)} initial={false} animate={{ width: stageSize, height: stageSize }} transition={spring}>
+            {crop && pending && <motion.img className={cx(s.dim, dragging && s.dimLit)} src={pending.url} alt="" draggable={false} style={picStyle} />}
+            <motion.div className={cx(s.window, crop && s.windowCrop, over && s.over)} initial={false} animate={{ width: windowSize, height: windowSize }} transition={spring}>
+              {!crop && (
+                <button type="button" className={s.portraitButton} disabled={disabled || busy} aria-label={`${picLabel} ${label.toLowerCase()}`} onClick={() => input.current?.click()}>
+                  <motion.span className={s.imageWrap} initial={false} animate={{ scale: (busy || over) && !reduced ? 0.94 : 1 }} transition={reduced ? transitions.instant : transitions.press}>
+                    {shown ? <img className={s.cover} src={shown} alt="" draggable={false} /> : <span className={s.initials}>{initialsOf(name)}</span>}
+                  </motion.span>
+                  {busy && <span className={s.scrim} />}
+                  <span className={s.caption} aria-hidden="true"><ImagePlus size={iconSize.xl} aria-hidden="true" /></span>
+                </button>
+              )}
+              {crop && pending && (
+                <div
+                  ref={cropArea} className={s.cropArea} role="group" tabIndex={0} aria-label="Crop area. Arrow keys move the image, plus and minus zoom, 0 resets, Enter keeps the crop, Escape cancels." onKeyDown={onCropKey}
+                  onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
+                >
+                  <motion.img className={s.pic} src={pending.url} alt="" draggable={false} style={picStyle} />
+                  <span className={cx(s.guides, dragging && s.guidesOn)} aria-hidden="true" />
+                </div>
+              )}
+            </motion.div>
+          </motion.div>
+          {busy && (
+            <svg className={s.ring} viewBox="0 0 100 100" aria-hidden="true" data-sweep={sweeping || undefined}>
+              <circle className={s.ringTrack} cx="50" cy="50" r="48" />
+              <motion.circle className={cx(s.ringFill, phase === 'settling' && s.ringDone, phase === 'error' && s.ringFailed)} cx="50" cy="50" r="48" initial={{ pathLength: 0 }} animate={{ pathLength: sweeping ? 0.25 : progress }} transition={spring} />
+            </svg>
+          )}
+          {showPercent && <span className={s.percent} aria-hidden="true"><InlineCounter value={pct} suffix="%" /></span>}
+          <AnimatePresence initial={false} mode="popLayout">
+            {!crop && phase !== 'uploading' && (
+              <motion.span key={phase} className={cx(s.badge, phase === 'settling' && s.badgeDone, phase === 'error' && s.badgeFailed)} aria-hidden="true" {...success} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : success.transition}>
+                {phase === 'settling' ? <Check size={iconSize.md} /> : phase === 'error' ? <AlertCircle size={iconSize.md} /> : <Camera size={iconSize.md} />}
+              </motion.span>
+            )}
+          </AnimatePresence>
+        </motion.div>
+
+        <div className={s.details}>
+          <div>
             <h3 className={s.label}>{label}</h3>
-            <span className={cx(s.chip, phase === 'error' && s.chipError, phase === 'settling' && s.chipOk)}>{statusText[phase]}</span>
+            <p className={s.note}>{crop ? 'Drag to move. Scroll or pinch to zoom.' : over ? 'Drop to upload this photo.' : hintText}</p>
           </div>
+          {crop && (
+            <motion.div className={s.zoomRow} {...fade}>
+              <Button variant="ghost" size="sm" iconOnly aria-label="Zoom out" onClick={() => zoomTo(zoom - 0.25)}><Minus size={iconSize.md} aria-hidden="true" /></Button>
+              <input className={s.slider} type="range" min={1} max={3} step={0.01} value={zoom} aria-label="Zoom" aria-valuetext={`${Math.round(zoom * 100)}%`} style={{ '--zoom': (zoom - 1) / 2 } as CSSProperties} onChange={(e) => zoomTo(Number(e.target.value))} />
+              <Button variant="ghost" size="sm" iconOnly aria-label="Zoom in" onClick={() => zoomTo(zoom + 0.25)}><Plus size={iconSize.md} aria-hidden="true" /></Button>
+            </motion.div>
+          )}
           <div className={s.actions}>
             {crop ? (
               <>
-                <button type="button" className={s.primary} onClick={() => void save()}>Keep crop</button>
-                <button type="button" className={s.ghost} onClick={cancelCrop}>Cancel</button>
+                <Button onClick={() => void save()}>Save photo</Button>
+                <Button variant="ghost" onClick={cancelCrop}>Cancel</Button>
               </>
             ) : phase === 'error' ? (
               <>
-                <button type="button" className={s.action} onClick={() => last.current && void startUpload(last.current.blob, last.current.original, last.current.previewUrl)}>Try again</button>
-                <button type="button" className={s.ghost} onClick={discard}>Discard</button>
+                <Button onClick={() => last.current && void startUpload(last.current.blob, last.current.original, last.current.previewUrl)}>Try again</Button>
+                <Button variant="ghost" onClick={discard}>Discard</Button>
               </>
             ) : phase === 'uploading' ? (
-              <button type="button" className={s.ghost} onClick={discard}>Cancel upload</button>
+              <Button variant="secondary" onClick={discard}>Cancel upload</Button>
             ) : (
               <>
-                {photo && <button type="button" className={s.ghost} disabled={disabled || phase === 'settling'} onClick={remove}>Remove</button>}
-                <button ref={uploadButton} type="button" className={s.action} disabled={disabled || phase === 'settling'} onClick={() => input.current?.click()}>{photo ? 'Replace portrait' : 'Add portrait'}</button>
+                <Button ref={uploadButton} variant="secondary" disabled={disabled || phase === 'settling'} onClick={() => input.current?.click()}>{photo ? 'Replace photo' : 'Add photo'}</Button>
+                {photo && <Button variant="ghost" disabled={disabled || phase === 'settling'} onClick={remove}>Remove</Button>}
               </>
             )}
           </div>
-        </header>
-
-        <div className={s.body}>
-          <div className={s.margin}>
-            <motion.div ref={stage} className={cx(s.stage, crop && s.stageCrop)} initial={false} animate={{ width: stageSize, height: stageSize }} transition={spring}>
-              {crop && pending && <motion.img className={cx(s.dim, dragging && s.dimLit)} src={pending.url} alt="" draggable={false} style={picStyle} />}
-              <motion.div
-                className={cx(s.window, crop && s.windowCrop, over && s.over)} initial={false} animate={{ width: windowSize, height: windowSize }} transition={spring}
-                onDragOver={(e) => { if (disabled || busy || crop) return; e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)}
-                onDrop={(e) => { e.preventDefault(); setOver(false); const f = e.dataTransfer.files[0]; if (f && !busy && !crop) selectFile(f) }}
-              >
-                {!crop && (
-                  <button type="button" className={s.portraitButton} disabled={disabled || busy} aria-label={`${picLabel} ${label.toLowerCase()}`} onClick={() => input.current?.click()}>
-                    <motion.span className={s.imageWrap} initial={false} animate={{ scale: busy && !reduced ? 0.94 : 1 }} transition={reduced ? transitions.instant : transitions.press}>
-                      {shown ? <img className={s.cover} src={shown} alt="" draggable={false} /> : (
-                        <span className={s.initials}><img className={s.mark} src={emptyPortraitMark} alt="" draggable={false} /><span className={s.initialsText}>{initialsOf(name)}</span></span>
-                      )}
-                    </motion.span>
-                    {busy && <span className={s.scrim} />}
-                    <span className={s.caption}><ImagePlus size={iconSize.sm} aria-hidden="true" />{picLabel}</span>
-                  </button>
-                )}
-                {crop && pending && (
-                  <div
-                    ref={cropArea} className={s.cropArea} role="group" tabIndex={0} aria-label="Crop area. Arrow keys move the image, plus and minus zoom, 0 resets, Enter keeps the crop, Escape cancels." onKeyDown={onCropKey}
-                    onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
-                  >
-                    <motion.img className={s.pic} src={pending.url} alt="" draggable={false} style={picStyle} />
-                    <span className={cx(s.guides, dragging && s.guidesOn)} aria-hidden="true" />
-                  </div>
+          <AnimatePresence initial={false}>
+            {(error || phase === 'uploading' || notice) && (
+              <motion.div key="status" className={s.status} {...collapse} transition={reduced ? transitions.instant : collapse.transition}>
+                {error ? (
+                  <p className={s.error} role="alert"><AlertCircle size={iconSize.md} aria-hidden="true" /><span>{error}</span></p>
+                ) : phase === 'uploading' ? (
+                  <p className={s.note}>Uploading your photo</p>
+                ) : (
+                  <p className={cx(s.note, s.ok)}><Check size={iconSize.md} aria-hidden="true" />{notice}</p>
                 )}
               </motion.div>
-            </motion.div>
-          </div>
-
-          <dl className={s.ledger}>
-            <div className={s.row}>
-              <dt className={s.key}>Status</dt>
-              <dd className={s.value}>
-                {error ? (
-                  <p className={s.error} role="alert"><AlertCircle size={iconSize.sm} aria-hidden="true" /><span>{error}</span></p>
-                ) : phase === 'uploading' ? (
-                  <p className={s.note}>{known ? `Sending ${pct}%` : 'Sending'}</p>
-                ) : crop ? (
-                  <p className={s.note}>Drag to move. Scroll or pinch to zoom.</p>
-                ) : notice ? (
-                  <p className={cx(s.note, s.ok)}><Check size={iconSize.sm} aria-hidden="true" />{notice}</p>
-                ) : (
-                  <p className={s.note}>{photo ? 'Portrait on file' : 'No portrait on file'}</p>
-                )}
-              </dd>
-            </div>
-            <div className={s.row}>
-              <dt className={s.key}>Accepts</dt>
-              <dd className={s.value}><p className={s.note}>{hintText}</p></dd>
-            </div>
-            {crop && (
-              <div className={s.row}>
-                <dt className={s.key}>Zoom</dt>
-                <dd className={s.value}>
-                  <div className={s.zoomRow}>
-                    <button type="button" className={s.iconButton} aria-label="Zoom out" onClick={() => zoomTo(zoom - 0.25)}><Minus size={iconSize.sm} aria-hidden="true" /></button>
-                    <input className={s.slider} type="range" min={1} max={3} step={0.01} value={zoom} aria-label="Zoom" aria-valuetext={`${Math.round(zoom * 100)}%`} onChange={(e) => zoomTo(Number(e.target.value))} />
-                    <button type="button" className={s.iconButton} aria-label="Zoom in" onClick={() => zoomTo(zoom + 0.25)}><Plus size={iconSize.sm} aria-hidden="true" /></button>
-                  </div>
-                </dd>
-              </div>
             )}
-            <div className={s.row}>
-              <dt className={s.key}>Upload</dt>
-              <dd className={s.value}>
-                <div className={s.trackRow}>
-                  <div className={s.track} aria-hidden="true">
-                    {sweeping ? <span className={s.sweep} /> : (
-                      <motion.span
-                        className={cx(s.fill, phase === 'error' && s.fillError, phase === 'settling' && s.fillDone)} initial={false}
-                        animate={{ scaleX: busy ? progress : 0 }} transition={spring}
-                      />
-                    )}
-                  </div>
-                  <span className={s.trackNote}>{trackNote}</span>
-                </div>
-              </dd>
-            </div>
-          </dl>
+          </AnimatePresence>
         </div>
       </div>
       <p className={s.visuallyHidden} role="status" aria-live="polite" id={`${uid}-live`}>{live}</p>
@@ -499,27 +481,33 @@ export function AvatarUploader({
   )
 }
 
-/** Sample scenes are drawn to a canvas and handed to the uploader as if they were picked from disk. */
-async function sceneFile(scene: (typeof portraitScenes)[number]): Promise<File | null> {
+const samples = [
+  { id: 'mountains', name: 'Mountains', src: art.mountains },
+  { id: 'coast', name: 'Coast', src: art.coast },
+  { id: 'studio', name: 'Studio lamp', src: art.lamp },
+]
+
+/** Sample pictures are drawn to a canvas and handed to the uploader as if they were picked from disk. */
+async function sampleFile(sample: (typeof samples)[number]): Promise<File | null> {
   const img = new Image()
-  img.src = scene.src
+  img.src = sample.src
   await img.decode()
   const canvas = document.createElement('canvas')
-  canvas.width = 240
-  canvas.height = 180
-  canvas.getContext('2d')?.drawImage(img, 0, 0, 240, 180)
+  canvas.width = 640
+  canvas.height = 480
+  canvas.getContext('2d')?.drawImage(img, 0, 0, 640, 480)
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
-  return blob ? new File([blob], `${scene.id}.png`, { type: 'image/png' }) : null
+  return blob ? new File([blob], `${sample.id}.png`, { type: 'image/png' }) : null
 }
 
-/** The reference state: the uploader for a volunteer register, with sample scenes to load and switches that trigger each error. */
+/** A profile photo setting, with sample pictures to load and controls that trigger each error. Uploads are simulated. */
 export function AvatarUploaderDemo() {
   const handle = useRef<AvatarUploaderHandle>(null)
   const [fail, setFail] = useState(false)
   const failRef = useRef(false)
   failRef.current = fail
-  const sample = async (scene: (typeof portraitScenes)[number]) => {
-    const file = await sceneFile(scene)
+  const pick = async (sample: (typeof samples)[number]) => {
+    const file = await sampleFile(sample)
     if (file) handle.current?.selectFile(file)
   }
   const fake = (file: File, bytes?: number) => {
@@ -527,39 +515,33 @@ export function AvatarUploaderDemo() {
     handle.current?.selectFile(file)
   }
   const upload = async (_image: Blob, { report, signal }: AvatarUploadContext) => {
-    for (const step of [0.2, 0.5, 0.8, 1]) {
+    for (const step of [0.12, 0.34, 0.55, 0.72, 0.88, 1]) {
       await new Promise<void>((resolve) => {
-        const id = window.setTimeout(resolve, 280)
+        const id = window.setTimeout(resolve, 320)
         signal.addEventListener('abort', () => { window.clearTimeout(id); resolve() }, { once: true })
       })
       if (signal.aborted) return
-      if (failRef.current && step === 0.5) { report(step); throw new Error('The connection dropped halfway. The current portrait is unchanged.') }
       report(step)
+      if (failRef.current && step > 0.5) throw new Error('The connection dropped. Your current photo is unchanged.')
     }
   }
   return (
     <div className={s.demo} data-house="">
-      <AvatarUploader ref={handle} onUpload={upload} label="Volunteer portrait" />
-      <section className={s.tryPanel} aria-label="Try it">
-        <header className={s.head}><h3 className={s.label}>Try it</h3></header>
-        <dl className={s.tryList}>
-          <div className={s.tryRow}>
-            <dt className={s.key}>Sample scenes</dt>
-            <dd className={s.tryValue}>
-              {portraitScenes.map((scene) => (
-                <button key={scene.id} type="button" className={s.scene} aria-label={`Use scene: ${scene.name}`} onClick={() => void sample(scene)}><img src={scene.src} alt="" /></button>
-              ))}
-            </dd>
+      <AvatarUploader ref={handle} onUpload={upload} />
+      <section className={s.tryPanel} aria-label="Try it with sample files">
+        <div className={s.tryRow}>
+          <span className={s.key}>Sample photos</span>
+          <div className={s.tryValue}>
+            {samples.map((sample) => (
+              <button key={sample.id} type="button" className={s.scene} aria-label={`Use sample: ${sample.name}`} onClick={() => void pick(sample)}><img src={sample.src} alt="" /></button>
+            ))}
           </div>
-          <div className={s.tryRow}>
-            <dt className={s.key}>Errors</dt>
-            <dd className={s.tryValue}>
-              <button type="button" className={s.action} onClick={() => fake(new File(['x'], 'survey-scan.jpg', { type: 'image/jpeg' }), 12 * 1024 * 1024)}>Oversized scan</button>
-              <button type="button" className={s.action} onClick={() => fake(new File(['%PDF'], 'rota.pdf', { type: 'application/pdf' }))}>Wrong file type</button>
-              <label className={s.check}><input type="checkbox" checked={fail} onChange={(e) => setFail(e.target.checked)} />Fail the next upload</label>
-            </dd>
-          </div>
-        </dl>
+        </div>
+        <div className={s.tryRow}>
+          <Button variant="secondary" size="sm" onClick={() => fake(new File(['x'], 'scan.jpg', { type: 'image/jpeg' }), 12 * 1024 * 1024)}>12 MB photo</Button>
+          <Button variant="secondary" size="sm" onClick={() => fake(new File(['%PDF'], 'contract.pdf', { type: 'application/pdf' }))}>PDF file</Button>
+          <Switch className={s.failSwitch} label="Fail the next upload" checked={fail} onCheckedChange={setFail} />
+        </div>
       </section>
     </div>
   )

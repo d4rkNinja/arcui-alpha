@@ -5,7 +5,7 @@
 .top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: var(--space-10); }
 .intro { display: grid; align-content: start; gap: var(--space-3); min-width: 0; }
 .brandRow { display: inline-flex; align-items: center; gap: var(--space-2); }
-.brandMark { width: calc(var(--unit) * 5.5); height: calc(var(--unit) * 5.5); flex: none; color: var(--foreground); }
+.brandMark { width: calc(var(--unit) * 5.5); height: calc(var(--unit) * 5.5); flex: none; color: var(--link-accent); }
 .brand { border: 0; padding: 0; background: none; color: var(--foreground); font: inherit; font-size: var(--text-base); font-weight: var(--weight-medium); text-decoration: none; cursor: pointer; }
 .tagline { max-width: calc(var(--unit) * 80); margin: 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-body); }
 
@@ -44,10 +44,10 @@
 .minimalRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-8); }
 .minimalRow + .minimalRow { margin-top: var(--space-8); border-top: var(--border-width) solid var(--border-subtle); padding-top: var(--space-4); }
 
-/* Logo: the arch closes the page, cropped by the bottom edge and fading out in the brand gradient. */
+/* Logo: the brand name closes the page, edge to edge and fading out. */
 .logo { padding-bottom: 0; }
-.markStage { margin: var(--space-10) calc(var(--footer-pad) * -1) 0; -webkit-mask-image: linear-gradient(to bottom, #000 18%, transparent 96%); mask-image: linear-gradient(to bottom, #000 18%, transparent 96%); pointer-events: none; }
-.bigMark { display: block; width: 100%; height: auto; }
+.markStage { margin-top: var(--space-8); -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent); mask-image: linear-gradient(to bottom, #000 30%, transparent); pointer-events: none; }
+.bigMark { display: block; width: 100%; height: auto; fill: var(--accent); font-family: var(--font-display); font-size: calc(var(--unit) * 5.5); font-weight: var(--weight-medium); letter-spacing: var(--tracking-tight); }
 
 @container site-footer (max-width: 760px) {
   .top { grid-template-columns: minmax(0, 1fr); gap: var(--space-10); }

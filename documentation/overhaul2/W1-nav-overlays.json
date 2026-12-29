@@ -1,0 +1,214 @@
+{
+ "batch": "W1-nav-overlays",
+ "requests": [
+  "tests/e2e/behaviour.spec.ts:68 looks for the inline-confirm demo trigger 'Close club'. The redesigned demo is a project settings card with 'Remove', 'Revoke' and 'Delete' triggers. Change the trigger name to 'Delete'."
+ ],
+ "items": [
+  {
+   "name": "inline-confirm",
+   "catalog": [
+    "confirm-popover"
+   ],
+   "status": "verified",
+   "gaps": "Header and footer bands, whimsical stamp club demo, card could stay mounted after success and paint under later buttons, cancel wrapped while pending.",
+   "changes": "One soft card, drawn check success that sizes to its label, fold-back fallback, library Button/Avatar/Switch, realistic project settings demo.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "share-panel",
+   "catalog": [
+    "share-sheet"
+   ],
+   "status": "verified",
+   "gaps": "Grey head band, labelled two column form, checkbox demo toggle, depot sample data.",
+   "changes": "Morphing Share button into one soft panel: avatar picks, one Send button with live count, channel buttons that report outcome, link and access block, drawn sent state, shared BottomSheet on phones, panel slides up to stay on screen.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "access-panel",
+   "catalog": [
+    "share-access"
+   ],
+   "status": "verified",
+   "gaps": "Header and footer bands, three ruled sections, Spanish table sample data, separate link field.",
+   "changes": "One soft surface with chip invite, suggestions, role menus, remove with undo, segmented general access, Copy link and Done footer; project header demo.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "nested-sheets",
+   "catalog": [
+    "sheet-stack"
+   ],
+   "status": "verified",
+   "gaps": "Ruled admin chrome, type error on the layer meta, focus went to the close button on open and after Back, depth peek vanished under reduced motion.",
+   "changes": "Soft grouped rows, layers peek behind the top one, drag to go back, sheets on phones and dialogs on wide screens, save button reports outcome. Focus now lands on the first field or row and returns to the opening row.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "ask-palette",
+   "catalog": [
+    "ai-command"
+   ],
+   "status": "verified",
+   "gaps": "Press room sample data, header band with a title, ruled group labels and footnotes, mode buttons on their own row, faint small text.",
+   "changes": "One soft palette: large input with a gliding Search / Ask AI switch, gliding row highlight, key hints, streamed answer with citation chips and copy, suggested actions that report running, done and failed. Ctrl+K opens the dialog without animation.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction"
+   ]
+  },
+  {
+   "name": "file-explorer",
+   "catalog": [
+    "tree-view"
+   ],
+   "status": "verified",
+   "gaps": "Ruled two pane chrome with faint small text, no restored file, selection appeared in place, native blue clear control in the filter.",
+   "changes": "One soft surface with title and file count, name filter with match marks and empty state, indented guides, ElasticIndicator selection (instant from the keyboard) with gliding hover, height expand, restored file with numbered preview, stacked layout when narrow, token styled clear button.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "mobile-tab-bar",
+   "catalog": [
+    "liquid-tab-bar"
+   ],
+   "status": "verified",
+   "gaps": "Squared strip inside a demo card with head and dock bands, seed library sample data, instruction note, every-tab mode could not fit.",
+   "changes": "Floating pill bar with a two-edge liquid lens (leading edge first, stretches while dragged), filled icons under the lens, badge that pops and rolls, stacked labels in every-tab mode, app screen demo with directional panel change and Mark all read. Default accessible name is now App sections.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "reading-outline",
+   "catalog": [
+    "toc-progress"
+   ],
+   "status": "verified",
+   "gaps": "Wrong form: a horizontal strip of numbered dots on a grey band instead of a readable outline; balloon handbook sample data.",
+   "changes": "Vertical outline whose line steps in and out with nesting, fills with reading position and carries a marker; minutes left turns into Finished; smooth jumps; arrows move between headings; one soft surface with the outline beside the article or above it when narrow. Default title is now On this page.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "site-menu",
+   "catalog": [
+    "mega-menu-morph"
+   ],
+   "status": "verified",
+   "gaps": "Wrong form (a bottom dock), ruled cells and band footers inside the panel, tiny descriptions, kite club sample data, demo note and switch.",
+   "changes": "Top header by default (new placement prop keeps the dock), one morphing panel with a gliding caret, two-line link rows with gliding highlight, inset feature card, accordion sheet when narrow, product sample data and demo. collapseBelow default is now 660.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "step-rail",
+   "catalog": [],
+   "status": "verified",
+   "gaps": "No catalogue match. Grey head band with a segment meter, a badge and stacked button on every step, dead Review buttons, disabled buttons on future steps, a finished process could strand an unfinished step.",
+   "changes": "One soft surface with title and rolling count, drawn ticks, one primary action on the current step, Review opens details, blocked steps explain why with their own action, promise returning onAction shows loading and error on the button, focus follows to the next action, simulated demo. New optional RailStep fields blockedAction and blockedDescription; a resolved blocked step that the process passed becomes current.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "workspace-switcher",
+   "catalog": [
+    "team-switcher"
+   ],
+   "status": "verified",
+   "gaps": "Route setting gym sample data, inline ledger with grey head band inside a fake app frame, faint small text, hand rolled submit button.",
+   "changes": "Floating menu with search, two line rows with role and Ctrl shortcuts, gliding highlight, create and join forms with loading and error, trigger crossfades through a switching state to a drawn tick, narrow rows carry the role in the meta line, product sample data.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  }
+ ]
+}

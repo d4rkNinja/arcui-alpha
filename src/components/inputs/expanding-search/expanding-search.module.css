@@ -14,7 +14,7 @@
   .clear:hover { background: var(--surface-muted); color: var(--foreground); }
 }
 /* A compact press while it is still a button; the morph takes over on release. */
-.shell:not([data-expanded]):has(> .trigger:active) { transform: scale(var(--press-scale, .97)); transition-duration: var(--duration-fast), var(--duration-fast), var(--duration-fast), var(--duration-standard), var(--duration-instant); }
+.shell:not([data-expanded]):has(> .trigger:active) { transform: scale(var(--press-scale)); transition-duration: var(--duration-fast), var(--duration-fast), var(--duration-fast), var(--duration-standard), var(--duration-instant); }
 .trigger { position: absolute; z-index: var(--z-raised); inset: 0; margin: 0; padding: 0; border: 0; border-radius: inherit; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .trigger:focus-visible { outline: none; }
 /* The glass sits at the leading edge, so it is centered in the circle and rides that edge to its place in the open field. */
@@ -48,7 +48,7 @@
 .empty { display: grid; gap: var(--space-0-5); padding: var(--space-3) var(--space-3) var(--space-4); }
 .emptyTitle { margin: 0; overflow-wrap: anywhere; color: var(--foreground); font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--leading-body); }
 .emptyHint { margin: 0; color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-body); }
-.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.srOnly { position: absolute; width: var(--space-px); height: var(--space-px); overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) {
   .shell, .clear, .optionIcon { transition: none; }
   .shell:not([data-expanded]):has(> .trigger:active) { transform: none; }
@@ -65,3 +65,12 @@
 .shell .trigger { position: absolute; min-height: 0; border-radius: inherit; }
 .shell .trigger[hidden] { display: none; }
 .shell .clear { position: absolute; min-height: 0; padding: 0; }
+
+/* The way back, shown while there is nothing to clear. Keyboards only, so touch screens skip it. */
+.escape { position: absolute; top: 50%; right: var(--space-2); translate: 0 -50%; border: var(--border-width) solid var(--border); border-radius: var(--radius-sm); padding: 0 var(--space-1-5); background: var(--surface-muted); color: var(--text-muted); font: var(--weight-regular) var(--text-xs) / var(--line-md) var(--font-body); pointer-events: none; animation: escape-in var(--duration-standard) var(--ease-enter); }
+@keyframes escape-in { from { opacity: 0; } }
+@media (pointer: coarse) { .escape { display: none; } }
+@media (prefers-reduced-motion: reduce) { .escape { animation: none; } }
+
+/* While it is still a round button, keyboard focus is a ring: an underline edge does not read on a circle. */
+:root .shell:not([data-expanded]):has(> .trigger:focus-visible) { background: var(--surface); box-shadow: 0 0 0 var(--border-width-thick) var(--accent); }

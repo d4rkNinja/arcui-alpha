@@ -48,6 +48,7 @@ export function Revenue() {
 | `emptyLabel` | `string` | `"No data yet"` |  |
 | `ref` | `Ref<HTMLElement>` |  |  |
 | `className` | `string` |  |  |
+| `showTotal` | `boolean` | `true` | Prints the total of the view beside the breadcrumb. Turn it off when the surface already has a headline. |
 | `loading` | `boolean` | `false` | Show a skeleton in the shape of the chart while data arrives. |
 
 ## Composition

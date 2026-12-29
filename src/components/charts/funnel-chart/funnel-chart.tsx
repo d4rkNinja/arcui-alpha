@@ -1,29 +1,29 @@
 'use client'
-import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
-import { transitions } from '../../../design-system/motion/presets'
-import { duration } from '../../../design-system/tokens/tokens'
+import { ArrowDownRight } from 'lucide-react'
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
+import { duration, iconSize } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { seeded } from '../../../utilities/cx'
 import SegmentedControl from '../../inputs/segmented-control/segmented-control'
 import { Switch } from '../../inputs/switch/switch'
-import { ChartFrame, DataTable, useWidth } from '../core/chart'
+import { ChartState, DataTable, useWidth } from '../core/chart'
 import { seriesColor } from '../core/scale'
+import { ChartCard, ChartDemo, ChartHeadline } from '../radial-chart/radial-chart-card'
 import s from './funnel-chart.module.css'
 
 export type FunnelStage = { key: string; label: string; value?: number; values?: Record<string, number> }
 export type FunnelSegment = { key: string; label: string }
 
 const sampleStages: FunnelStage[] = [
-  { key: 'programme', label: 'Programme views', values: { returning: 4200, first: 7800 } },
-  { key: 'seatmap', label: 'Seat map opened', values: { returning: 2900, first: 3600 } },
-  { key: 'held', label: 'Seats held', values: { returning: 1500, first: 1100 } },
-  { key: 'form', label: 'Booking form', values: { returning: 1210, first: 640 } },
-  { key: 'booked', label: 'Tickets booked', values: { returning: 980, first: 410 } },
+  { key: 'pricing', label: 'Pricing page', values: { desktop: 7800, mobile: 4200 } },
+  { key: 'signup', label: 'Signed up', values: { desktop: 4700, mobile: 1800 } },
+  { key: 'verified', label: 'Email verified', values: { desktop: 3300, mobile: 1000 } },
+  { key: 'project', label: 'Project created', values: { desktop: 2300, mobile: 480 } },
+  { key: 'invited', label: 'Team invited', values: { desktop: 1190, mobile: 200 } },
 ]
 const sampleSegments: FunnelSegment[] = [
-  { key: 'returning', label: 'Returning families' },
-  { key: 'first', label: 'First-time visitors' },
+  { key: 'desktop', label: 'Desktop' },
+  { key: 'mobile', label: 'Mobile' },
 ]
 
 const GLIDE = (duration.considered * 1000) / 3
@@ -32,7 +32,7 @@ const compactFormat = new Intl.NumberFormat('en-US', { notation: 'compact', maxi
 const compact = (v: number) => compactFormat.format(v)
 const full = (v: number) => Math.round(v).toLocaleString('en-US')
 const pct = (x: number) => (x * 100 < 10 ? (x * 100).toFixed(1) : String(Math.round(x * 100)))
-const SLOT_V = 72
+const SLOT_V = 92
 const SPAN = 0.33
 const GAP = 2
 
@@ -73,8 +73,12 @@ export type FunnelChartProps = {
   stages?: FunnelStage[]
   /** Parts of every step, such as audience groups: { key, label }. Leave it out for one total per step. */
   segments?: FunnelSegment[]
-  /** What is counted. Names the chart, the summary and the table. */
+  /** The card title. Also names the chart and the table. */
   label?: string
+  /** One quiet line under the title. */
+  detail?: string
+  /** Last step over first step in the period before, from 0 to 1. Shows the change beside the headline. */
+  previous?: number
   /** Noun after counts in the tooltip and table, such as "visits". */
   unit?: string
   /** "total" draws one band, "split" stacks every segment with a gap, a segment key isolates it. Controlled. */
@@ -99,7 +103,7 @@ export type FunnelChartProps = {
   activeIndex?: number | null
   /** Called as the step in focus changes. */
   onActiveChange?: (index: number | null) => void
-  /** Shows the toolbar with the segment picker and the Split and Flow switches. */
+  /** Shows the segment picker and the Flow switch. */
   controls?: boolean
   /** Message when the first step is zero. */
   emptyLabel?: string
@@ -109,12 +113,14 @@ export type FunnelChartProps = {
   loading?: boolean
 }
 
-/** A tapered booking funnel with a ledger of counts and losses under the band, an audience split that morphs the band, and dots that stream through it. */
+/** A tapered conversion funnel under a headline rate: counts above each step, losses between them, a segment split that morphs the band and dots that stream through it. */
 export function FunnelChart({
   stages = sampleStages,
   segments = stages === sampleStages ? sampleSegments : undefined,
-  label = 'Spring concert bookings',
-  unit = 'visits',
+  label = 'Signup funnel',
+  detail = 'Pricing page to first teammate, last 30 days',
+  previous = stages === sampleStages ? 0.102 : undefined,
+  unit = 'visitors',
   view: viewProp,
   defaultView = 'total',
   onViewChange,
@@ -122,12 +128,12 @@ export function FunnelChart({
   defaultFlow = true,
   onFlowChange,
   orientation = 'auto',
-  height = 150,
+  height = 184,
   formatValue = compact,
   activeIndex: activeProp,
   onActiveChange,
   controls = true,
-  emptyLabel = 'No visits recorded',
+  emptyLabel = 'No visitors recorded',
   className, loading = false,
 }: FunnelChartProps) {
   const reduced = useReducedMotion()
@@ -136,7 +142,6 @@ export function FunnelChart({
   const [areaRef, areaW] = useWidth(612)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [innerView, setInnerView] = useState(defaultView)
-  const [lastSeg, setLastSeg] = useState('total')
   const [innerFlow, setInnerFlow] = useState(defaultFlow)
   const [innerActive, setInnerActive] = useState<number | null>(null)
   const [inView, setInView] = useState(false)
@@ -167,7 +172,7 @@ export function FunnelChart({
   const slot = vertical ? SLOT_V : areaW / Math.max(n, 1)
   const L = slot * n
   const cross = vertical ? areaW : height
-  const Tm = Math.max(cross - (vertical ? 8 : 15), 4)
+  const Tm = Math.max(cross - 8, 4)
   const bandCount = segs.length + 1
 
   const target = useMemo(() => {
@@ -268,13 +273,17 @@ export function FunnelChart({
     const total = 70
     const dots: Dot[] = Array.from({ length: total }, (_, i) => spawn(((i + rand()) / total) * (L || geo.current.L)))
     let color = getComputedStyle(canvas).color
+    let lost = getComputedStyle(canvas).caretColor
     let raf = 0
     let prev = performance.now()
     let frame = 0
     const tick = (now: number) => {
       const dt = Math.min(now - prev, 64) / 1000
       prev = now
-      if (frame++ % 90 === 0) color = getComputedStyle(canvas).color
+      if (frame++ % 90 === 0) {
+        color = getComputedStyle(canvas).color
+        lost = getComputedStyle(canvas).caretColor
+      }
       const g = geo.current
       const tops = Array.from({ length: g.n }, (_, i) => g.vec[i * 2] ?? 0)
       const bots = Array.from({ length: g.n }, (_, i) => g.vec[i * 2 + 1] ?? 0)
@@ -293,7 +302,6 @@ export function FunnelChart({
       }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       ctx.clearRect(0, 0, cw, ch)
-      ctx.fillStyle = color
       dots.forEach((dot, i) => {
         if (dot.age < 0) {
           dot.x += 70 * dt
@@ -313,10 +321,11 @@ export function FunnelChart({
         const t0 = at(tops, dot.x)
         const t1 = at(bots, dot.x)
         const off = (t0 + t1) / 2 + dot.o * (t1 - t0) + (dot.age > 0 ? dot.age * 26 : 0)
-        ctx.globalAlpha = dot.age < 0 ? 0.7 : 0.35 * (1 - dot.age / 0.8)
+        ctx.fillStyle = dot.age < 0 ? color : lost
+        ctx.globalAlpha = dot.age < 0 ? 0.8 : 0.7 * (1 - dot.age / 0.8)
         ctx.beginPath()
         const c = g.cross / 2
-        ctx.arc(g.vertical ? c + off : dot.x, g.vertical ? dot.x : c + off, 1.4, 0, Math.PI * 2)
+        ctx.arc(g.vertical ? c + off : dot.x, g.vertical ? dot.x : c + off, 1.8, 0, Math.PI * 2)
         ctx.fill()
       })
       raf = requestAnimationFrame(tick)
@@ -332,8 +341,9 @@ export function FunnelChart({
   const drop = (i: number) => Math.round((1 - kept(i)) * 100)
   const conversion = (totals[0] ?? 0) > 0 ? (totals[n - 1] ?? 0) / (totals[0] ?? 1) : 0
 
-  const describe = (i: number) => `${stages[i]?.label}: ${full(mainVals[i] ?? 0)} ${unit}${i > 0 ? `, ${pct(kept(i))}% carried on from the step before` : ''}, ${pct((mainVals[i] ?? 0) / base)}% of the first step`
-  const announce = active !== null && stages[active] ? describe(active) : ''
+  const describe = (i: number) => `${stages[i]?.label}: ${full(mainVals[i] ?? 0)} ${unit}${i > 0 ? `, ${pct(kept(i))}% carried on from the step before` : ''}${split ? `. ${segs.map((g) => `${g.label} ${full(valueOf(stages[i] as FunnelStage, g.key))}`).join(', ')}` : ''}`
+  const step = active !== null && stages[active] ? active : null
+  const announce = step !== null ? describe(step) : ''
 
   const onKey = (e: KeyboardEvent) => {
     const cur = active ?? -1
@@ -346,43 +356,28 @@ export function FunnelChart({
     setActive(next === null || next === undefined ? null : clamp(next, 0, n - 1))
   }
 
-  const segValue = split ? lastSeg : (isolated ?? 'total')
   const colors = (k: number) => seriesColor(k)
+  const shownRate = step !== null ? (mainVals[step] ?? 0) / base : (mainVals[n - 1] ?? 0) / base
+  const points = previous === undefined || step !== null || isolated ? null : Math.round((conversion - previous) * 1000) / 10
+  const caption = step !== null
+    ? describe(step)
+    : `${isolated ? `${segs.find((g) => g.key === isolated)?.label}: ` : ''}${full(mainVals[n - 1] ?? 0)} of ${full(mainVals[0] ?? 0)} ${unit} reached the ${stages[n - 1]?.label.toLowerCase()} step${points === null || previous === undefined ? '' : `, against ${(previous * 100).toFixed(1)}% before`}`
+
   const area = (
     <div className={s.area} ref={areaRef} style={{ height: vertical ? L : cross }}>
       <svg className={s.svg} width={vertical ? cross : L} height={vertical ? L : cross} aria-hidden="true">
         {Array.from({ length: n }, (_, i) => (
-          <rect key={i} className={s.focusBar} x={vertical ? 0 : i * slot} y={vertical ? i * slot : 0} width={vertical ? cross : slot} height={vertical ? slot : cross} style={{ opacity: active === i ? 1 : 0 }} />
+          <rect key={i} className={s.focusBar} rx="8" x={vertical ? 0 : i * slot} y={vertical ? i * slot : 0} width={vertical ? cross : slot} height={vertical ? slot : cross} style={{ opacity: active === i ? 1 : 0 }} />
         ))}
-        <path className={s.band} d={bandPath(0)} fill="color-mix(in oklab, var(--series-1) 28%, var(--surface))" style={{ opacity: split ? 0 : 1 }} />
+        <path className={s.band} d={bandPath(0)} fill="color-mix(in oklab, var(--series-1) 72%, var(--surface))" style={{ opacity: split ? 0 : 1 }} />
         {segs.map((g, k) => (
-          <path key={g.key} className={s.band} d={bandPath(k + 1)} fill={`color-mix(in oklab, ${colors(k)} 40%, var(--surface))`} style={{ opacity: split ? 1 : 0 }} />
+          <path key={g.key} className={s.band} d={bandPath(k + 1)} fill={`color-mix(in oklab, ${colors(k)} 76%, var(--surface))`} style={{ opacity: split ? 1 : 0 }} />
         ))}
         {Array.from({ length: n }, (_, i) => (
-          <rect key={i} className={s.hit} x={vertical ? 0 : i * slot} y={vertical ? i * slot : 0} width={vertical ? cross : slot} height={vertical ? slot : cross} onPointerEnter={() => setActive(i)} />
+          <rect key={i} className={s.hit} x={vertical ? 0 : i * slot} y={vertical ? i * slot : 0} width={vertical ? cross : slot} height={vertical ? slot : cross} onPointerEnter={() => setActive(i)} onPointerDown={() => setActive(i)} />
         ))}
       </svg>
       <canvas ref={canvasRef} className={s.canvas} aria-hidden="true" style={{ display: showDots ? 'block' : 'none' }} />
-      <AnimatePresence>
-        {active !== null && stages[active] && (
-          <motion.div
-            key="tip"
-            className={s.tip}
-            initial={reduced ? false : { opacity: 0 }}
-            animate={{ opacity: 1, left: vertical ? clamp(cross / 2, 60, Math.max(60, cross - 60)) : clamp((active + 0.5) * slot, 70, Math.max(70, L - 70)), top: vertical ? (active + 0.5) * slot - 24 : -4 }}
-            exit={{ opacity: 0 }}
-            transition={reduced ? transitions.instant : transitions.press}
-            aria-hidden="true"
-          >
-            <b>{stages[active]?.label}</b>
-            <br />
-            {full(mainVals[active] ?? 0)} {unit}
-            <br />
-            {active > 0 ? `${pct(kept(active))}% carried on, ` : ''}
-            {pct((mainVals[active] ?? 0) / base)}% of first
-          </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   )
 
@@ -392,77 +387,61 @@ export function FunnelChart({
       {stages.map((st, i) => (
         <div key={st.key} className={[s.stage, active === i ? s.stageOn : ''].filter(Boolean).join(' ')} style={{ '--row': `${SLOT_V}px` } as CSSProperties} onPointerEnter={() => setActive(i)}>
           <span className={s.stageName}>{st.label}</span>
-          <span className={s.stageValue}>{formatValue(vec[valuesAt + i] ?? 0)}</span>
-          <span className={s.stageSub}>
-            {i === 0 ? 'Entry' : `${pct((mainVals[i] ?? 0) / base)}% of start`}
-            {i > 0 ? `, ${drop(i)}% lost` : ''}
-          </span>
+          <span className={s.stageValue}>{formatValue(Math.round(vec[valuesAt + i] ?? 0))}</span>
+          <span className={s.stageSub}>{i === 0 ? 'Entry' : `${drop(i)}% lost here`}</span>
         </div>
       ))}
     </div>
   )
 
-  /** Wide layout: aligned rows under the band, with the row names in a margin column. */
-  const ledgerRows: { key: string; name: string; head?: boolean; cell: (i: number) => ReactNode }[] = [
-    { key: 'step', name: 'Step', head: true, cell: (i) => stages[i]?.label },
-    { key: 'count', name: 'Count', cell: (i) => formatValue(vec[valuesAt + i] ?? 0) },
-    { key: 'lost', name: 'Lost', cell: (i) => (i === 0 ? 'Entry' : `${drop(i)}%`) },
-    { key: 'share', name: 'Of first', cell: (i) => `${pct((mainVals[i] ?? 0) / base)}%` },
-  ]
-  const ledger = ledgerRows.map((row) => (
-    <div key={row.key} className={s.ledgerRow} aria-hidden="true">
-      <span className={s.rowName}>{row.name}</span>
-      <div className={s.cells} style={{ '--n': n } as CSSProperties}>
-        {stages.map((st, i) => (
-          <span key={st.key} className={[s.cell, row.head ? s.cellHead : '', active === i ? s.cellOn : ''].filter(Boolean).join(' ')} onPointerEnter={() => setActive(i)}>
-            {row.cell(i)}
-          </span>
-        ))}
-      </div>
+  /** Wide layout: a readout above each step of the band and the loss between steps below it. */
+  const columns = { '--n': n } as CSSProperties
+  const tops = (
+    <div className={s.cells} style={columns} aria-hidden="true">
+      {stages.map((st, i) => (
+        <div key={st.key} className={s.cell} data-on={active === i || undefined} onPointerEnter={() => setActive(i)}>
+          <span className={s.stageName}>{st.label}</span>
+          <span className={s.stageValue}>{formatValue(Math.round(vec[valuesAt + i] ?? 0))}</span>
+          <span className={s.stageSub}>{i === 0 ? 'Entry' : `${pct((mainVals[i] ?? 0) / base)}% of start`}</span>
+        </div>
+      ))}
     </div>
-  ))
+  )
+  const losses = (
+    <div className={s.losses} style={columns} aria-hidden="true">
+      {stages.slice(1).map((st, i) => (
+        <span key={st.key} className={s.loss} data-on={active === i + 1 || undefined} onPointerEnter={() => setActive(i + 1)}>
+          <ArrowDownRight size={iconSize.sm} />{drop(i + 1)}%<span className={s.lossWord}> lost</span>
+        </span>
+      ))}
+    </div>
+  )
 
   return (
-    <ChartFrame loading={loading} shape="bars"><div ref={rootRef} className={[s.root, className].filter(Boolean).join(' ')} data-house>
-      <figure className={s.card}>
-        <figcaption className={s.head}>
-          <h3 className={s.title}>{label}</h3>
-          <p className={s.subtitle}>{pct(conversion)}% of visits ended in a booking</p>
-        </figcaption>
-
-        {controls && (
-          <div className={s.toolbar}>
-            {segs.length > 0 && (
-              <SegmentedControl
-                label="Audience"
-                value={segValue}
-                options={[{ value: 'total', label: 'Everyone' }, ...segs.map((g) => ({ value: g.key, label: g.label }))]}
-                onValueChange={(v) => {
-                  setLastSeg(v)
-                  setView(v)
-                }}
-              />
-            )}
-            {segs.length > 1 && (
-              <Switch
-                label="By audience"
-                checked={split}
-                onCheckedChange={(on) => {
-                  if (on) setLastSeg(isolated ?? 'total')
-                  setView(on ? 'split' : lastSeg)
-                }}
-              />
-            )}
-            {!reduced && <Switch label="Animated bands" checked={flowOn} onCheckedChange={(on) => {
-              if (flowProp === undefined) setInnerFlow(on)
-              onFlowChange?.(on)
-            }} />}
-          </div>
-        )}
-
-        {empty ? (
-          <div className={s.empty}>{emptyLabel}</div>
-        ) : (
+    <ChartCard
+      className={className}
+      title={label}
+      detail={detail}
+      actions={controls && segs.length > 0 ? (
+        <SegmentedControl
+          label="Audience"
+          value={split ? 'split' : (isolated ?? 'total')}
+          options={[{ value: 'total', label: 'All' }, ...segs.map((g) => ({ value: g.key, label: g.label })), ...(segs.length > 1 ? [{ value: 'split', label: 'Split' }] : [])]}
+          onValueChange={setView}
+        />
+      ) : undefined}
+    >
+      <ChartHeadline
+        loading={loading}
+        empty={empty}
+        value={shownRate * 100}
+        decimals={1}
+        suffix="%"
+        change={points === null ? null : { change: points, text: `${points > 0 ? '+' : ''}${points} pts` }}
+        caption={caption}
+      />
+      <div ref={rootRef} className={s.root}>
+        {loading || empty ? <ChartState state={loading ? 'loading' : 'empty'} height={height + 112} shape="bars" message={emptyLabel} /> : (
           <div
             className={s.group}
             role="group"
@@ -471,9 +450,9 @@ export function FunnelChart({
             aria-roledescription="funnel"
             aria-describedby={hintId}
             onKeyDown={onKey}
-            onFocus={(e) => e.target === e.currentTarget && active === null && setActive(0)}
+            onFocus={(e) => e.target === e.currentTarget && e.currentTarget.matches(':focus-visible') && active === null && setActive(0)}
             onBlur={(e) => e.target === e.currentTarget && setActive(null)}
-            onPointerLeave={() => setActive(null)}
+            onPointerLeave={(e) => { if (e.pointerType !== 'touch') setActive(null) }}
           >
             <span id={hintId} className={s.live}>Arrow keys move between steps. Home and End jump to the first or last step. Escape clears.</span>
             {vertical ? (
@@ -483,33 +462,51 @@ export function FunnelChart({
               </div>
             ) : (
               <div className={s.horizontal}>
-                <div className={s.bandRow}>{area}</div>
-                {ledger}
+                {tops}
+                {area}
+                {losses}
               </div>
             )}
           </div>
         )}
+      </div>
 
-        {split && (
-          <ul className={s.legend} aria-label="Audiences">
-            {segs.map((g, k) => (
-              <li key={g.key}>
-                <span className={s.swatch} style={{ '--hue': colors(k) } as CSSProperties} aria-hidden="true" />
-                {g.label}
-              </li>
-            ))}
-          </ul>
-        )}
-
-        <div className={s.live} role="status" aria-live="polite">
-          {announce}
+      {!loading && !empty && (split || (controls && !reduced)) && (
+        <div className={s.foot}>
+          {split ? (
+            <ul className={s.legend} aria-label="Audiences">
+              {segs.map((g, k) => (
+                <li key={g.key}>
+                  <span className={s.swatch} style={{ '--hue': colors(k) } as CSSProperties} aria-hidden="true" />
+                  {g.label}
+                </li>
+              ))}
+            </ul>
+          ) : <span />}
+          {controls && !reduced && <Switch label="Show flow" checked={flowOn} onCheckedChange={(on) => {
+            if (flowProp === undefined) setInnerFlow(on)
+            onFlowChange?.(on)
+          }} />}
         </div>
-        <DataTable
-          caption={`${label}: ${unit} per step`}
-          head={['Stage', 'Total', ...segs.map((g) => g.label), 'Carried on from previous', 'Share of first']}
-          rows={stages.map((st, i) => [st.label, full(totals[i] ?? 0), ...segs.map((g) => full(valueOf(st, g.key))), i > 0 ? `${pct((totals[i] ?? 0) / (totals[i - 1] || 1))}%` : '', `${pct((totals[i] ?? 0) / (totals[0] || 1))}%`])}
-        />
-      </figure>
-    </div></ChartFrame>
+      )}
+
+      <div className={s.live} role="status" aria-live="polite">
+        {announce}
+      </div>
+      <DataTable
+        caption={`${label}: ${unit} per step`}
+        head={['Stage', 'Total', ...segs.map((g) => g.label), 'Carried on from previous', 'Share of first']}
+        rows={stages.map((st, i) => [st.label, full(totals[i] ?? 0), ...segs.map((g) => full(valueOf(st, g.key))), i > 0 ? `${pct((totals[i] ?? 0) / (totals[i - 1] || 1))}%` : '', `${pct((totals[i] ?? 0) / (totals[0] || 1))}%`])}
+      />
+    </ChartCard>
+  )
+}
+
+/** The funnel card with its loading and empty states one click away. */
+export function FunnelChartDemo() {
+  return (
+    <ChartDemo label="Funnel chart">
+      {({ loading, empty }) => <FunnelChart loading={loading} stages={empty ? [{ key: 'pricing', label: 'Pricing page', value: 0 }] : undefined} />}
+    </ChartDemo>
   )
 }

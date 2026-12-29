@@ -19,17 +19,17 @@
 
 /* Each fade is exactly as long as the content hidden past that edge, up to the fade size, so it grows in with the first pixels of scroll. */
 .viewport[data-fade="vertical"] {
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent);
-  mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, var(--static-black) var(--fade-top), var(--static-black) calc(100% - var(--fade-bottom)), transparent);
+  mask-image: linear-gradient(to bottom, transparent, var(--static-black) var(--fade-top), var(--static-black) calc(100% - var(--fade-bottom)), transparent);
 }
 .viewport[data-fade="horizontal"] {
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade-left), #000 calc(100% - var(--fade-right)), transparent);
-  mask-image: linear-gradient(to right, transparent, #000 var(--fade-left), #000 calc(100% - var(--fade-right)), transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, var(--static-black) var(--fade-left), var(--static-black) calc(100% - var(--fade-right)), transparent);
+  mask-image: linear-gradient(to right, transparent, var(--static-black) var(--fade-left), var(--static-black) calc(100% - var(--fade-right)), transparent);
 }
 .viewport[data-fade="both"] {
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent), linear-gradient(to right, transparent, #000 var(--fade-left), #000 calc(100% - var(--fade-right)), transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, var(--static-black) var(--fade-top), var(--static-black) calc(100% - var(--fade-bottom)), transparent), linear-gradient(to right, transparent, var(--static-black) var(--fade-left), var(--static-black) calc(100% - var(--fade-right)), transparent);
   -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent), linear-gradient(to right, transparent, #000 var(--fade-left), #000 calc(100% - var(--fade-right)), transparent);
+  mask-image: linear-gradient(to bottom, transparent, var(--static-black) var(--fade-top), var(--static-black) calc(100% - var(--fade-bottom)), transparent), linear-gradient(to right, transparent, var(--static-black) var(--fade-left), var(--static-black) calc(100% - var(--fade-right)), transparent);
   mask-composite: intersect;
 }
 

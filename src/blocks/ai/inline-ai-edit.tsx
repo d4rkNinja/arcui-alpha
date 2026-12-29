@@ -1,15 +1,15 @@
 'use client'
 import { iconSize } from '../../design-system/tokens/tokens'
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
-import { Check, CircleAlert, Redo2, Square, Undo2, X } from 'lucide-react'
+import { ArrowRightLeft, BriefcaseBusiness, Check, CircleAlert, CornerDownLeft, Redo2, Scissors, Smile, Sparkles, SpellCheck, Square, Type, Undo2, X } from 'lucide-react'
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval, useTimeout } from '../../hooks/use-timers'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
-import { seedPacket, sproutMark } from './inline-ai-edit-art'
 import { Button } from '../../components/actions/button/button'
 import { Kbd } from '../../components/data-display/kbd/kbd'
+import { TextShimmer } from '../../components/typography/text-shimmer/text-shimmer'
 import { GlideHighlight } from '../../design-system/motion/indicator'
 import s from './inline-ai-edit.module.css'
 
@@ -45,44 +45,46 @@ export interface CompletionRequest {
 }
 
 const sampleDocument: EditorDocument = {
-  title: 'Opening the seed shed',
+  title: 'Billing update for March',
   paragraphs: [
-    'The Orchard Lane seed library will open its new shed on Sunday 4 October, with room for three hundred packets.',
-    'Members have been asking for a dry place to sort and label seed for two seasons. Right now a rainy weekend cancel the whole swap.',
-    'Setup runs in two phases. The shelving crew and 8 early members arrive on Saturday 3 October. The labelling tables follow on 17 October.',
-    'Once the doors open we will',
+    'We are going to be launching the new billing page for all workspaces on March 18.',
+    'Customers has been asking for clearer invoices for a long time. Today, a single surprise total can lead to a support ticket.',
+    'The rollout happens in two stages. 20 pilot workspaces get access on March 18. Everyone else follows on April 1.',
+    'After launch we will',
   ],
 }
 const sampleActions: QuickAction[] = [
-  { id: 'shorten', label: 'Trim it', instruction: 'Cut the words but keep every date and number.' },
+  { id: 'shorten', label: 'Shorten', instruction: 'Cut the words but keep every date and number.' },
   { id: 'clearer', label: 'Plain words', instruction: 'Say this in simpler words.' },
-  { id: 'friendly', label: 'Friendlier', instruction: 'Make this sound like a neighbour wrote it.' },
-  { id: 'formal', label: 'Notice board tone', instruction: 'Write this as an official notice.' },
-  { id: 'grammar', label: 'Proofread', instruction: 'Correct spelling and grammar only.' },
+  { id: 'friendly', label: 'Friendlier', instruction: 'Make this sound warm and friendly.' },
+  { id: 'formal', label: 'More formal', instruction: 'Write this in a formal tone.' },
+  { id: 'grammar', label: 'Fix grammar', instruction: 'Correct spelling and grammar only.' },
 ]
+const actionIcons: Record<string, typeof Scissors> = { shorten: Scissors, clearer: Type, friendly: Smile, formal: BriefcaseBusiness, grammar: SpellCheck }
 const CHUNK_MS = 34
 
 const lowerFirst = (t: string) => t.charAt(0).toLowerCase() + t.slice(1)
 function scriptedRewrite(text: string, key: string): string {
   const swap = (t: string, rules: [RegExp, string][]) => rules.reduce((acc, [re, to]) => acc.replace(re, to), t)
+  const fixes: [RegExp, string][] = [[/Customers has been/, 'Customers have been']]
   if (key === 'shorten') {
-    const out = swap(text, [[/will open its new shed/, 'opens its shed'], [/, with room for/, ' for'], [/Right now a rainy/, 'A rainy'], [/the whole swap/, 'the swap'], [/Setup runs in two phases\. /, ''], [/\b(very|really|just|quite|actually|basically|simply)\s+/gi, ''], [/in order to/g, 'to']])
+    const out = swap(text, [...fixes, [/We are going to be launching/, 'We launch'], [/for a long time/, 'for months'], [/Today, a single surprise total can lead to/, 'One surprise total means'], [/The rollout happens in two stages\. /, ''], [/\b(very|really|just|quite|actually|basically|simply)\s+/gi, ''], [/in order to/g, 'to']])
     if (out !== text) return out
     const words = text.split(/\s+/)
     return words.length > 8 ? `${words.slice(0, Math.ceil(words.length * 0.7)).join(' ').replace(/[,;:]$/, '')}.` : text
   }
-  if (key === 'friendly') return `Good to share: ${lowerFirst(swap(text, [[/weekend cancel\b/, 'weekend cancels']]))}`
-  if (key === 'formal') return swap(text, [[/will open its/, 'will open'], [/\barrive on\b/g, 'will arrive on'], [/\bfollow on\b/g, 'will follow on'], [/don't/g, 'do not'], [/Right now a rainy/, 'At present, a rainy']])
-  if (key === 'grammar') return swap(text, [[/weekend cancel\b/, 'weekend cancels'], [/\s{2,}/g, ' '], [/\ba (?=[aeiou])/gi, 'an ']])
-  return swap(text, [[/will open its/, 'opens its'], [/weekend cancel\b/, 'weekend cancels'], [/\ba lot of\b/g, 'many'], [/\butilize\b/g, 'use'], [/for two seasons/, 'for two growing seasons']])
+  if (key === 'friendly') return `Good news: ${lowerFirst(swap(text, fixes))}`
+  if (key === 'formal') return swap(text, [...fixes, [/We are going to be launching/, 'We will launch'], [/get access/, 'will receive access'], [/follows on/, 'will follow on'], [/don't/g, 'do not']])
+  if (key === 'grammar') return swap(text, [...fixes, [/\s{2,}/g, ' '], [/\ba (?=[aeiou])/gi, 'an ']])
+  return swap(text, [...fixes, [/We are going to be launching/, 'We will launch'], [/a single surprise total can lead to/, 'one unexpected total often becomes'], [/happens in two stages/, 'has two steps'], [/\butilize\b/g, 'use']])
 }
 async function scriptedEdit(req: EditRequest): Promise<string> {
   const i = req.instruction.toLowerCase()
-  const key = req.action ?? (/short|concise|trim|tight|cut/.test(i) ? 'shorten' : /friend|warm|casual|neighbour/.test(i) ? 'friendly' : /formal|professional|notice/.test(i) ? 'formal' : /grammar|spell|fix|proof|correct/.test(i) ? 'grammar' : 'clearer')
+  const key = req.action ?? (/short|concise|trim|tight|cut/.test(i) ? 'shorten' : /friend|warm|casual/.test(i) ? 'friendly' : /formal|professional/.test(i) ? 'formal' : /grammar|spell|fix|proof|correct/.test(i) ? 'grammar' : 'clearer')
   return scriptedRewrite(req.text, key)
 }
 async function scriptedCompletion(req: CompletionRequest): Promise<string | null> {
-  return /we will$/i.test(req.text.trim()) ? ' lend packets by the spoonful and ask each borrower to bring back seed from their best plant.' : null
+  return /we will$/i.test(req.text.trim()) ? ' send every admin a short note about what changed and where to find past invoices.' : null
 }
 
 type Item = { k: 'same' | 'del' | 'ins'; w: string }
@@ -170,18 +172,20 @@ function Editable({ text, version, tag, label, ghost, onText, onKey, paraId }: {
     // Only reset the DOM when the version changes, so typing never moves the caret.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [version])
-  const Tag = tag
-  return <Tag ref={ref as never} className={tag === 'h1' ? s.title : s.para} contentEditable suppressContentEditableWarning role="textbox" aria-multiline={tag === 'p'} aria-label={label} data-para={paraId} data-ghost={ghost || undefined} spellCheck onInput={(e) => onText(e.currentTarget.textContent ?? '')} onKeyDown={onKey} />
+  // A heading may not take the textbox role, so the title keeps its h1 and edits a block inside it.
+  const Tag = tag === 'h1' ? 'span' : tag
+  const field = <Tag ref={ref as never} className={tag === 'h1' ? s.titleText : s.para} contentEditable suppressContentEditableWarning role="textbox" aria-multiline={tag === 'p'} aria-label={label} data-para={paraId} data-ghost={ghost || undefined} spellCheck onInput={(e) => onText(e.currentTarget.textContent ?? '')} onKeyDown={onKey} />
+  return tag === 'h1' ? <h1 className={s.title}>{field}</h1> : field
 }
 
-/** A seed library newsletter you rewrite with AI. Select a passage, press Ctrl or Cmd K or use the Rewrite button, and a floating toolbar opens at the selection. It takes an instruction, streams the new wording into the page for you to check change by change, and offers grey ghost text at the end of a paragraph that Tab accepts. */
+/** A document you rewrite with AI in place. Select a passage, press Ctrl or Cmd K or use the Rewrite button, and a floating toolbar opens at the selection. It takes an instruction, streams the new wording into the page for you to check change by change, and offers grey ghost text at the end of a paragraph that Tab accepts. */
 export function InlineAiEdit({
   defaultDocument = sampleDocument,
   onRequestEdit,
   onSuggest,
   actions = sampleActions,
   onChange,
-  author = { name: 'Nuala Fenwick' },
+  author = { name: 'Maya Chen' },
   className,
 }: InlineAiEditProps) {
   const reduced = useReducedMotion()
@@ -285,7 +289,7 @@ export function InlineAiEdit({
       if (!range.collapsed) { setBubble({ para: idx, start, end, ...anchorFor(range.getBoundingClientRect()) }); return }
       setBubble(null)
       const text = docRef.current.paras[idx].text
-      if (start === text.length && text.trim() && !sessionRef.current) {
+      if (start === text.length && text.trim() && (!sessionRef.current || sessionRef.current.mode === 'applied')) {
         ghostAbort.current?.abort()
         ghostTimer(async () => {
           const ctl = new AbortController()
@@ -583,20 +587,20 @@ export function InlineAiEdit({
   }
 
   const undone = past.length === 0
-  const place = session ? (session.mode === 'prompt' ? session.anchors.below : session.anchors.above) : null
+  const place = session?.mode === 'prompt' ? session.anchors.below : null
   const cardStyle = place ? ({ top: place.top, '--x': `${place.left}px` } as CSSProperties) : undefined
   return (
     <MotionConfig reducedMotion={reduced ? 'always' : 'never'}>
       <div ref={root} data-house="" className={`${s.root} ${className ?? ''}`} onKeyDown={onRootKey}>
         <header className={s.head}>
           <img className={s.avatar} src={author.photo ?? v2Avatar(author.name)} alt="" />
-          <div className={s.who}><span className={s.name}>{author.name}</span><span className={s.saved}>{saved ? 'Draft kept' : 'Keeping draft'}</span></div>
+          <div className={s.who}><span className={s.name}>{author.name}</span><span className={s.saved}>{saved ? 'Saved' : 'Saving'}</span></div>
           <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Undo" disabled={undone} onClick={undo}><Undo2 size={iconSize.md} aria-hidden="true" /></Button>
           <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Redo" disabled={future.length === 0} onClick={redo}><Redo2 size={iconSize.md} aria-hidden="true" /></Button>
         </header>
 
         <div className={s.body}>
-          <div ref={page} className={s.page} role="region" aria-label="Notebook page">
+          <div ref={page} className={s.page} role="region" aria-label="Document">
             <div className={s.col}>
               <Editable tag="h1" paraId="title" label="Title" text={doc.title} version={version} onText={(t) => { setDoc((d) => ({ ...d, title: t })); touch() }} />
               {doc.paras.map((p, idx) => (session && session.para === idx && session.mode !== 'error' && session.mode !== 'applied'
@@ -609,7 +613,7 @@ export function InlineAiEdit({
                 <motion.div key="bubble" className={s.bubble} style={{ top: bubble.top, left: bubble.left }}
                   initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={transitions.press}>
                   <Button type="button" variant="secondary" size="sm" onMouseDown={(e) => e.preventDefault()} onClick={openPrompt}>
-                    <span className={s.artSm} aria-hidden="true" dangerouslySetInnerHTML={{ __html: sproutMark }} />Rewrite
+                    <Sparkles size={iconSize.sm} aria-hidden="true" />Rewrite
                   </Button>
                 </motion.div>
               )}
@@ -617,33 +621,36 @@ export function InlineAiEdit({
 
             <AnimatePresence initial={false}>
               {session && (
-                <motion.div key="card" data-house="" className={s.card} role="group" aria-label="Rewrite toolbar" data-place={session.mode === 'prompt' ? 'below' : 'above'}
+                <motion.div key="card" data-house="" className={s.card} role="group" aria-label="Rewrite toolbar" data-place={session.mode === 'prompt' ? 'below' : 'dock'}
                   style={cardStyle}
                   initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={transitions.press}>
                   <AnimatePresence mode="popLayout" initial={false}>
                     <motion.div key={layerKey} className={s.cardBody} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.instant}>
                       {session.mode === 'prompt' && (
                         <>
-                          <p className={s.target}>
-                            <span className={s.targetLabel}><span className={s.artSm} aria-hidden="true" dangerouslySetInnerHTML={{ __html: seedPacket }} />Passage to rewrite</span>
-                            {session.orig}
-                          </p>
-                          {/* reuse-ok: chromeless combobox row of the floating toolbar; Input forces a visible label and a boxed field */}
-                          <input autoFocus className={s.promptInput} role="combobox" aria-expanded aria-controls={`${uid}-list`} aria-activedescendant={options[active] ? `${uid}-o${active}` : undefined} aria-label="Instruction for the rewrite" placeholder="Say what to change"
-                            value={query} onChange={(e) => { setQuery(e.target.value); setActive(0) }} onKeyDown={promptKey} />
+                          <div className={s.ask}>
+                            <Sparkles size={iconSize.md} aria-hidden="true" />
+                            {/* reuse-ok: chromeless combobox row of the floating toolbar; Input forces a visible label and a boxed field */}
+                            <input autoFocus className={s.promptInput} role="combobox" aria-expanded aria-controls={`${uid}-list`} aria-activedescendant={options[active] ? `${uid}-o${active}` : undefined} aria-label="Instruction for the rewrite" placeholder="Ask AI to change this"
+                              value={query} onChange={(e) => { setQuery(e.target.value); setActive(0) }} onKeyDown={promptKey} />
+                          </div>
                           <ul id={`${uid}-list`} role="listbox" aria-label="Quick rewrites" className={s.options}>
                             <GlideHighlight selector='[aria-selected="true"]' className={s.optHl} />
-                            {options.map((o, i) => (
-                              <li key={o.id} id={`${uid}-o${i}`} role="option" aria-selected={i === active} className={s.option} onMouseMove={() => setActive(i)} onMouseDown={(e) => e.preventDefault()} onClick={() => choose(i)}>
-                                <span className={s.optText}>{o.free ? <><span className={s.artSm} aria-hidden="true" dangerouslySetInnerHTML={{ __html: sproutMark }} /> {o.label}</> : o.label}</span>
-                              </li>
-                            ))}
+                            {options.map((o, i) => {
+                              const Icon = o.free ? CornerDownLeft : actionIcons[o.id] ?? ArrowRightLeft
+                              return (
+                                <li key={o.id} id={`${uid}-o${i}`} role="option" aria-selected={i === active} className={s.option} onMouseMove={() => setActive(i)} onMouseDown={(e) => e.preventDefault()} onClick={() => choose(i)}>
+                                  <Icon size={iconSize.md} aria-hidden="true" />
+                                  <span className={s.optText}>{o.label}</span>
+                                </li>
+                              )
+                            })}
                             {!options.length && <li className={s.muted}>No quick rewrite matches</li>}
                           </ul>
                         </>
                       )}
                       {session.mode === 'streaming' && (
-                        <div className={s.bar} role="status"><span className={s.spinner} aria-hidden="true" />Writing<Button type="button" variant="ghost" size="sm" autoFocus className={s.barBtn} onClick={stop}><Square size={iconSize.xs} aria-hidden="true" />Stop</Button></div>
+                        <div className={s.bar} role="status"><TextShimmer>Rewriting</TextShimmer><Button type="button" variant="ghost" size="sm" autoFocus className={s.barBtn} onClick={stop}><Square size={iconSize.xs} aria-hidden="true" />Stop</Button></div>
                       )}
                       {session.mode === 'review' && (
                         <div className={s.bar}>
@@ -653,10 +660,10 @@ export function InlineAiEdit({
                         </div>
                       )}
                       {session.mode === 'applied' && (
-                        <div className={s.bar} role="status"><Check size={iconSize.sm} aria-hidden="true" />Kept {session.applied} {session.applied === 1 ? 'edit' : 'edits'}<Button type="button" variant="ghost" size="sm" className={s.barBtn} onClick={() => { undo(); setSession(null) }}>Undo</Button></div>
+                        <div className={s.bar} role="status"><span className={s.receipt}><Check size={iconSize.sm} aria-hidden="true" />Kept {session.applied} {session.applied === 1 ? 'edit' : 'edits'}</span><Button type="button" variant="ghost" size="sm" className={s.barBtn} onClick={() => { undo(); setSession(null) }}>Undo</Button></div>
                       )}
                       {session.mode === 'error' && (
-                        <div className={s.bar} role="alert"><CircleAlert size={iconSize.sm} aria-hidden="true" />{errorMsg}<Button type="button" variant="ghost" size="sm" className={s.barBtn} onClick={() => void run(session.instruction, session.action)}>Try again</Button><Button type="button" variant="ghost" size="sm" iconOnly aria-label="Close" onClick={() => closeSession()}><X size={iconSize.sm} aria-hidden="true" /></Button></div>
+                        <div className={s.bar} role="alert"><span className={s.receipt} data-tone="danger"><CircleAlert size={iconSize.sm} aria-hidden="true" />{errorMsg}</span><Button type="button" variant="ghost" size="sm" className={s.barBtn} onClick={() => void run(session.instruction, session.action)}>Try again</Button><Button type="button" variant="ghost" size="sm" iconOnly aria-label="Close" onClick={() => closeSession()}><X size={iconSize.sm} aria-hidden="true" /></Button></div>
                       )}
                     </motion.div>
                   </AnimatePresence>
@@ -667,7 +674,7 @@ export function InlineAiEdit({
         </div>
 
         <footer className={s.foot}>
-          <p className={s.hint}>{ghost ? <>Press <Kbd size="sm" keys="tab" /> to take the grey suggestion or <Kbd size="sm" keys="esc" /> to drop it.</> : <>Select a passage and press <Kbd size="sm" keys="mod+k" />, or finish a paragraph and wait for a suggestion.</>}</p>
+          <p className={s.hint}>{ghost ? <><Kbd size="sm" keys="tab" /> accepts the suggestion, <Kbd size="sm" keys="esc" /> drops it</> : <>Select text to edit with AI, or press <Kbd size="sm" keys="mod+k" /></>}</p>
           <span className={s.count}>{words} words</span>
         </footer>
         <p className={s.srOnly} role="status" aria-live="polite">{note}</p>

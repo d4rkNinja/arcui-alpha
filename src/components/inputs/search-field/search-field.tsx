@@ -6,6 +6,7 @@ import { forwardRef, useEffect, useId, useRef } from "react";
 import type { InputHTMLAttributes } from "react";
 import { Icon } from "../../../utilities/arc/icons";
 import { Search01Icon, Cancel01Icon } from "@hugeicons/core-free-icons";
+import { AnimatedCounter } from "../../data-display/animated-counter/animated-counter";
 import styles from "./search-field.module.css";
 
 export interface SearchFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "type"> {
@@ -44,11 +45,13 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
     <div className={styles.shell} data-filled={value ? "true" : undefined} data-disabled={props.disabled || undefined} data-loading={loading || undefined}>
       <span className={styles.glass} aria-hidden="true">{loading ? <span className={styles.spinner} /> : <Icon icon={Search01Icon} size={iconSize.md} />}</span>
       <input {...props} ref={setRefs} id={controlId} type="search" value={value} aria-busy={loading || undefined} onChange={event => onValueChange(event.target.value)} onKeyDown={event => { onKeyDown?.(event); if (event.key === "Escape" && value && !event.defaultPrevented && !props.readOnly) { event.preventDefault(); clear(); } }} className={[styles.input, className].filter(Boolean).join(" ")} />
-      {count && <span className={styles.count} aria-hidden="true">{count}</span>}
-      {shortcut && !value && <kbd className={styles.kbd} aria-hidden="true">{shortcut}</kbd>}
-      {/* The clear button has a reserved slot, so the field never changes width when it appears or leaves. */}
-      <span className={styles.clearSlot} inert={!value}>
-        <Button type="button" iconOnly variant="ghost" size="xs" disabled={props.disabled || props.readOnly} aria-label="Clear search" onClick={clear}><Icon icon={Cancel01Icon} size={iconSize.sm} /></Button>
+      {count && <span className={styles.count} aria-hidden="true"><AnimatedCounter value={resultCount!} /> {resultCount === 1 ? "result" : "results"}</span>}
+      {/* The hint and the clear button share one reserved slot at the edge, so nothing shifts when they trade places. */}
+      <span className={styles.end}>
+        {shortcut && !value && <kbd className={styles.kbd} aria-hidden="true">{shortcut}</kbd>}
+        <span className={styles.clearSlot} inert={!value}>
+          <Button type="button" iconOnly variant="ghost" size="xs" disabled={props.disabled || props.readOnly} aria-label="Clear search" onClick={clear}><Icon icon={Cancel01Icon} size={iconSize.sm} /></Button>
+        </span>
       </span>
     </div>
     <span className={styles.srOnly} role="status">{count}</span>

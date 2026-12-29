@@ -63,11 +63,11 @@ Built from: `animated-counter`.
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-shadow`, `--foreground`, `--radius-control`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-line`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-shadow`, `--foreground`, `--radius-panel`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--radius-control`, `--space-3`.
+Follows the density mode through `--radius-panel`, `--space-3`.
 
 ## Motion
 

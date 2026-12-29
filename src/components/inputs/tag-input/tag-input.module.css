@@ -2,20 +2,21 @@
 /* No row gap: grid tracks clamp a negative margin at zero, so a closed message row would still pay the gap. Each row carries its own space instead. */
 /* The field fills its column, so a new tag never widens it or re-centers it inside a centered layout. */
 .field { display: grid; width: 100%; min-width: 0; }
-.field label { margin-bottom: var(--space-2); font-size: var(--text-sm); font-weight: var(--weight-medium); }
+.field label { margin-bottom: var(--field-gap); font-size: var(--text-sm); font-weight: var(--weight-medium); }
 /* The shell animates its height to .content, which carries the wrapping rows. The ring contracts onto the border on focus. */
-.control { box-sizing: content-box; overflow: hidden; border: var(--border-width) solid var(--field-border); border-radius: var(--radius-control); background: var(--focus-edge) / 0% var(--border-width-thick), var(--field-bg); box-shadow: var(--field-shadow); transition: border-color var(--duration-fast) var(--ease-standard), background-size var(--duration-considered) var(--ease-enter), background-color var(--duration-fast) var(--ease-standard); }
+.control { box-sizing: content-box; overflow: hidden; border: var(--border-width) solid var(--field-border); border-radius: var(--radius-control); background: var(--focus-edge) / 0% var(--border-width-thick), var(--field-bg); box-shadow: var(--field-shadow); transition: var(--transition-field); }
 @media (hover: hover) and (pointer: fine) { .control:hover:not(:focus-within) { border-color: var(--field-border-hover); } }
 .control:focus-within { border-color: var(--accent-line); background-size: 100% var(--border-width-thick); }
+.control:has([aria-invalid="true"]) { border-color: var(--danger); background: linear-gradient(var(--danger), var(--danger)) no-repeat center bottom / 100% var(--border-width-thick), var(--field-bg); }
 /* Equal 7px padding makes one row fill the minimum height exactly, so existing tags hold their line when a second row opens. */
-.content { position: relative; display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: var(--space-2); min-height: calc(var(--control-height-md) - calc(var(--unit) * 0.5)); box-sizing: border-box; padding: calc(var(--space-2) + var(--space-px)); cursor: text; }
-.tag { position: relative; display: inline-flex; align-items: center; gap: calc(var(--space-0-5) + var(--space-px)); min-height: calc(var(--unit) * 7); box-sizing: border-box; border: var(--border-width) solid var(--border); border-radius: var(--radius-pill); padding: 0 var(--space-1) 0 calc(var(--space-2) + var(--space-px)); background: var(--surface-muted); color: var(--foreground); font-size: var(--text-sm); white-space: nowrap; cursor: default; }
+.content { position: relative; display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: var(--space-2); min-height: calc(var(--field-height) - var(--border-width) * 2); box-sizing: border-box; padding: calc(var(--space-2) + var(--space-px)); cursor: text; }
+.tag { position: relative; display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--chip-height); box-sizing: border-box; border: var(--border-width) solid var(--border); border-radius: var(--radius-pill); padding: 0 var(--space-1) 0 calc(var(--space-2) + var(--space-px)); background: var(--surface-muted); color: var(--foreground); font-size: var(--text-sm); white-space: nowrap; cursor: default; }
 .tag button { display: grid; width: calc(var(--unit) * 5.5); height: calc(var(--unit) * 5.5); place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--text-secondary); cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), transform var(--duration-spring) var(--ease-spring); }
 @media (hover: hover) and (pointer: fine) { .tag button:hover { background: var(--surface); color: var(--foreground); } }
 .tag button:focus-visible { background: var(--surface); color: var(--foreground); outline: none; box-shadow: inset 0 0 0 calc(var(--unit) * 0.375) var(--focus-ring); }
 /* Quick press, spring release. */
-.tag button:active { transform: scale(var(--press-scale, .96)); transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), transform var(--duration-instant) var(--ease-standard); }
-.content input { flex: 1 1 calc(var(--unit) * 25); min-width: calc(var(--unit) * 20); min-height: calc(var(--unit) * 7); box-sizing: border-box; border: 0; padding: 0 calc(var(--space-1) + var(--space-px)); background: transparent; color: var(--foreground); font: inherit; font-size: var(--text-sm); }
+.tag button:active { transform: scale(var(--press-scale)); transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), transform var(--duration-instant) var(--ease-standard); }
+.content input { flex: 1 1 calc(var(--unit) * 16); min-width: calc(var(--unit) * 16); min-height: calc(var(--unit) * 7); box-sizing: border-box; border: 0; padding: 0 calc(var(--space-1) + var(--space-px)); background: transparent; color: var(--foreground); font: inherit; font-size: var(--text-sm); }
 .content input:focus, .content input:focus-visible { outline: none; }
 .content input::placeholder { color: transparent; }
 /* The visible placeholder is drawn here so it can rise in when the last tag leaves. The native one stays for assistive tech. Inset matches the content and input padding. */
@@ -27,20 +28,27 @@
 .tag[data-picked] button { color: var(--foreground); }
 /* The row's space is padding inside the clipped slot, so the height animates from a true zero. */
 .messageSlot { display: block; overflow: hidden; }
-.hint { display: block; padding-top: var(--space-2); color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-body); }
+.hint, .error { display: block; padding-top: var(--field-gap); color: var(--text-muted); font-size: var(--text-sm); line-height: var(--leading-body); }
+.error { color: var(--danger); }
+.suggestions { display: flex; flex-wrap: wrap; gap: var(--space-2); padding-top: var(--space-3); }
+.suggestion { display: inline-flex; min-height: var(--control-height-sm); align-items: center; gap: var(--space-1); padding: 0 var(--space-3) 0 var(--space-2); border: var(--border-width) dashed var(--border-strong); border-radius: var(--radius-pill); background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--text-sm); cursor: pointer; transition: var(--transition-colors); }
+.suggestion:active { scale: var(--press-scale); }
+@media (hover: hover) and (pointer: fine) { .suggestion:hover { border-color: var(--accent-line); color: var(--foreground); background: var(--highlight); } }
+@media (pointer: coarse) { .suggestion { min-height: var(--touch-target); } }
 /* Words are measured against this box when they pop out to leave, so it must be the positioned parent. */
 .words { position: relative; display: block; }
-.word { display: inline-block; white-space: pre; }
-.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.word { display: inline-block; max-width: 100%; overflow-wrap: anywhere; white-space: pre-wrap; }
+.srOnly { position: absolute; width: var(--space-px); height: var(--space-px); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .control, .tag button { transition: none; } .tag button:active { transform: none; } }
 
-:root .tag { min-width: 0; max-width: 100%; font-size: var(--text-xs); }
+:root .tag { min-width: 0; max-width: 100%; }
 :root .tagLabel { overflow-wrap: anywhere; white-space: normal; }
 :root .tag button { flex: none; }
 :root .content input { font-size: var(--text-field); }
 @media (pointer: coarse) {
   :root .tag { padding-inline: var(--space-3) 0; gap: 0; }
-  :root .tag button { width: var(--touch-target); height: var(--touch-target); }
+  /* The hit area stays a full touch target; pulling it in keeps the chip itself from growing to match. */
+  :root .tag button { width: var(--touch-target); height: var(--touch-target); margin-block: calc(-1 * var(--space-1-5)); }
   :root .content input { min-height: var(--touch-target); }
 }
 

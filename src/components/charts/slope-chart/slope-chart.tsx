@@ -119,7 +119,9 @@ export function SlopeChart({ data, label, startLabel, endLabel, formatValue, for
     return () => observer.disconnect();
   }, []);
   const narrow = width < 440;
-  const leftRoom = narrow ? (width < 300 ? 116 : 132) : 168, rightRoom = ranks ? (narrow ? 76 : 96) : (narrow ? 52 : 64);
+  // On a narrow chart the label column grows to the longest name, up to a little over half the width.
+  const longest = data.reduce((most, item) => Math.max(most, item.label.length), 0);
+  const leftRoom = narrow ? clamp(longest * 6.5 + 52, 112, Math.max(112, width * .52)) : 168, rightRoom = ranks ? (narrow ? 76 : 96) : (narrow ? 52 : 64);
   const x0 = leftRoom, x1 = Math.max(x0 + 40, width - rightRoom);
 
   // One shared value axis for both columns, padded so dots never touch the edges.

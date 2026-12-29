@@ -34,6 +34,7 @@ export function AppearanceToggle({ theme, setTheme }: { theme: Theme; setTheme: 
 ## Variants
 
 - `variant`: `"reveal" | "eclipse" | "split" | "rise"`
+- `size`: `"sm" | "md" | "lg"`
 
 ## Props
 
@@ -43,9 +44,11 @@ export function AppearanceToggle({ theme, setTheme }: { theme: Theme; setTheme: 
 | --- | --- | --- | --- |
 | `theme` (required) | `"light" \| "dark"` |  |  |
 | `variant` | `"reveal" \| "eclipse" \| "split" \| "rise"` | `"reveal"` |  |
-| `onThemeChange` (required) | `(next: Theme, variant: ThemeSwitchVariant, trigger: HTMLElement) => void` |  |  |
-| `label` | `string` |  |  |
+| `onThemeChange` (required) | `(next: Theme, variant: ThemeSwitchVariant, trigger: HTMLElement) => void` |  | Called with the next theme. Wrap the update in `runThemeTransition(update, variant, trigger)` for the matching page transition. |
+| `label` | `string` |  | Accessible name. Defaults to "Switch to dark mode" or "Switch to light mode". |
+| `text` | `string` | `"Switch theme"` | Visible text beside the icon. Ignored when `iconOnly` is set. |
 | `iconOnly` | `boolean` | `false` |  |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | Button height. |
 
 ## Composition
 
@@ -55,15 +58,14 @@ Built from: `button`.
 
 ## Tokens
 
-`--control-height-sm`, `--foreground`, `--indicator-radius`, `--ring`, `--shadow-control`, `--surface`, `--surface-muted`, `--surface-selected`, `--text-muted`
+`--shadow-control`, `--shadow-control-hover`, `--surface`
 
 ## Density
 
-Follows the density mode through `--control-height-sm`.
+Sizes are fixed artwork or inherit from its container.
 
 ## Motion
 
-- A travelling `ElasticIndicator` marks the selection.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 

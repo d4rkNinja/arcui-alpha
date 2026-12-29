@@ -1,0 +1,116 @@
+{
+  "batch": "W1-data-a",
+  "requests": [
+    "Run `npm run skills` (and the registry/inventory build): props changed on animated-counter, avatar-group, card-stack, chat-thread, code-block, filter-toolbar and kbd. tests/system.test.ts 'keeps one up to date reference per item' fails until then (other batches' items are in the same list).",
+    "Demo scenes for this batch now live in src/examples/data-a/ (not in item folders), because cli/registry.mjs counts every file in an item folder as part of the item and the demos created an avatar/badge cycle. Please keep demo files out of src/components, or teach owner() to skip `*-demo.*`.",
+    "Sample art sits in item folders as the batch instructions asked (card-art.ts, carousel-art.ts, image-compare-art.ts, chat-thread-art.ts), so the registry ships it with those items. If it should not ship, move it to src/examples/data-a/ too.",
+    "Not from this batch, seen while checking: tsc errors in overlays/inline-confirm (line 157) and overlays/nested-sheets (line 98); check:tokens undefined --focus-outline in access-panel, nested-sheets, share-panel; system.test 'pure selectors' fails on theme-switch.module.css.",
+    "Incident: a cleanup script of mine emptied the shared src/examples/demo-data.module.css. I restored it from the copy read earlier in the session, minus this batch's own classes. Every class demo-data.tsx references exists. If batch W1-data-b added rules there between my read and the restore, they need re-adding (their styles appear to be in demo-data-b.module.css)."
+  ],
+  "items": [
+    {
+      "name": "animated-counter",
+      "catalog": ["animated-counter"],
+      "status": "verified",
+      "gaps": "Demo copied the reference text and was a bare number with three buttons; no size option.",
+      "changes": "New `size` prop (sm to xl). Usage card scene: period switch rolls three counters, delta badge morphs, one simulate button.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "avatar",
+      "catalog": ["avatar"],
+      "status": "verified",
+      "gaps": "Orbs in a row with instructional caption; small initials at md.",
+      "changes": "md initials use --text-sm. Support rota scene with photo, initials and square team marks, status badges, and one 'Your status' control.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "avatar-group",
+      "catalog": ["avatar-group"],
+      "status": "verified",
+      "gaps": "Names only, no role; demo was a floating stack with a caption.",
+      "changes": "New `detail` field shown in the gliding name bubble and the +N list; hovered person lifts (off with reduced motion); wider overlap at lg. Release reviewers scene with add and remove.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "badge",
+      "catalog": ["badge"],
+      "status": "verified",
+      "gaps": "Demo copied the reference's labels; an avatar used as the badge icon grew the pill.",
+      "changes": "Avatar mark now fits inside the pill. Deploy list scene where status morphs Failed, Queued, Building, Ready; removable filter badges; soft/outline switch.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "card",
+      "catalog": ["card"],
+      "status": "verified",
+      "gaps": "Grey footer band with hairline, small byline, flat placeholder chair, copied reference text.",
+      "changes": "Footer sits on the card surface, larger byline and avatar, media leans in on hover for openable cards. Project card scene with original artwork, pin action and quick look (Escape returns focus).",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "card-stack",
+      "catalog": ["card-stack"],
+      "status": "verified",
+      "gaps": "No sense of progress, plain empty state, copied trip data.",
+      "changes": "New `showProgress` (segments filled by decision) and `cardHeight` props, resting shadow, empty state counts approved and declined. Expense approval scene.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "carousel",
+      "catalog": ["carousel"],
+      "status": "verified",
+      "gaps": "Flat art, hard-clipped side slides, copied product names.",
+      "changes": "Feathered edges above 520px (not while keyboard focused); on touch the dots sit above the arrows. Template gallery scene with five original screen illustrations.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "chat-thread",
+      "catalog": ["chat-thread"],
+      "status": "verified",
+      "gaps": "Copied conversation, placeholder sunrise image, no quick replies. check-item reports one 'squeezed' bubble at 320px: a short two-line bubble beside the reaction button, readable.",
+      "changes": "New `suggestions` prop (chips send and leave). Billing support scene with original statement image, PDF attachment, reactions, simulated delivery and replies, resolve and reopen.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "code-block",
+      "catalog": ["code-block"],
+      "status": "verified",
+      "gaps": "Line highlight was offset and broken by the number gutter; no package manager switch.",
+      "changes": "Fixed highlight position and gutter fill. New `tabs` prop using SegmentedControl; `code` is now optional. Webhook guide scene with install tabs and a collapsible handler.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "filter-toolbar",
+      "catalog": ["filter-toolbar"],
+      "status": "verified",
+      "gaps": "Bordered toolbar boxed inside a card, --text-xs chips, copied filters.",
+      "changes": "New `variant=\"plain\"`, chips use --text-sm. Support ticket scene with option counts, rows that collapse, and an empty state.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "image-compare",
+      "catalog": ["image-compare"],
+      "status": "verified",
+      "gaps": "Two flat coast drawings that barely differed.",
+      "changes": "Component unchanged. New original before and after billing page artwork and a review scene with side by side or stacked, and reset.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "json-viewer",
+      "catalog": ["json-viewer"],
+      "status": "verified",
+      "gaps": "Toolbar and path footer hairlines, copied order payload, row names did not match visible text. Remaining axe finding (label-content-name-mismatch on the active row) comes from the in-row copy buttons; tests/e2e/sweep.spec.ts already excepts it.",
+      "changes": "Row accessible names follow the visible words; toolbar hairline removed and path shown in a soft well. Webhook delivery scene.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "kbd",
+      "catalog": ["kbd"],
+      "status": "verified",
+      "gaps": "Copied shortcut list; no key sequences.",
+      "changes": "New sequence syntax (\"g then i\") where each cap stays lit as it is typed. Ticket actions scene: click or press, row highlight glides, status morphs, macOS/Windows switch.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    }
+  ]
+}

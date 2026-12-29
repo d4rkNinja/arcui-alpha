@@ -30,15 +30,16 @@ export interface LogoMarqueeProps {
 
 // Changed from upstream: fictional brands with locally generated marks replace remotely loaded third-party logos.
 const mark = (path: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="${path}"/></svg>`)}`;
+// Brand colours come from the status and accent tokens, so both tones work in either theme.
 const exampleBrands: LogoMarqueeBrand[] = [
-  { name: "Northwind", icon: mark("M4 20V4l16 16V4h-3v9L7 3H4z") },
-  { name: "Globex", icon: mark("M12 2a10 10 0 100 20 10 10 0 000-20zm0 4a6 6 0 110 12 6 6 0 010-12z") },
-  { name: "Initech", icon: mark("M4 4h16v4H4zm6 4h4v12h-4z") },
-  { name: "Umbrella", icon: mark("M2 13a10 10 0 0120 0zm9 0h2v6a3 3 0 01-6 0h2a1 1 0 002 0z") },
-  { name: "Hooli", icon: mark("M12 2l10 18H2z") },
-  { name: "Vandelay", icon: mark("M3 4h4l5 12 5-12h4l-7 16h-4z") },
-  { name: "Stark", icon: mark("M14 2L4 14h6l-1 8 11-13h-7z") },
-];
+  { name: "Ledgerline", color: "var(--accent)", icon: mark("M3 5h18v3H3zm0 5.5h12v3H3zM3 16h18v3H3z") },
+  { name: "Parcelo", color: "var(--warning)", icon: mark("M12 2l9 5v10l-9 5-9-5V7zm0 3.4L7.2 8 12 10.7 16.8 8z") },
+  { name: "Harbor CI", color: "var(--info)", icon: mark("M12 2a10 10 0 100 20 10 10 0 000-20zm0 4a6 6 0 110 12 6 6 0 010-12zm0 3.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z") },
+  { name: "Quillbase", color: "var(--success)", icon: mark("M4 20C4 10 10 4 20 4c0 10-6 16-16 16zm3-3l8-8z") },
+  { name: "Relayform", color: "var(--danger)", icon: mark("M3 4h8v8H3zm10 8h8v8h-8zM13 4h8l-8 8zM3 20l8-8v8z") },
+  { name: "Cobalt Desk", color: "var(--info)", icon: mark("M12 2l10 10-10 10L2 12zm0 6l-4 4 4 4 4-4z") },
+  { name: "Tandem Pay", color: "var(--accent)", icon: mark("M8 4a8 8 0 100 16 8 8 0 000-16zm8 0a8 8 0 00-2 .25 10 10 0 010 15.5A8 8 0 1016 4z") },
+]
 
 function BrandMark({ brand, tone }: { brand: LogoMarqueeBrand; tone: LogoMarqueeTone }) {
   if (tone === "color" && brand.colorIcon) {
@@ -56,7 +57,7 @@ function BrandMark({ brand, tone }: { brand: LogoMarqueeBrand; tone: LogoMarquee
 
 function BrandList({ brands, tone, duplicate = false }: { brands: LogoMarqueeBrand[]; tone: LogoMarqueeTone; duplicate?: boolean }) {
   return (
-    <ul className={styles.brandList} aria-label={duplicate ? undefined : "Illustrative tool logos"} aria-hidden={duplicate || undefined}>
+    <ul className={styles.brandList} aria-label={duplicate ? undefined : "Tool names"} aria-hidden={duplicate || undefined}>
       {brands.map((brand, index) => (
         <li className={styles.brand} key={`${brand.name}-${index}`}>
           <BrandMark brand={brand} tone={tone} />
@@ -69,7 +70,7 @@ function BrandList({ brands, tone, duplicate = false }: { brands: LogoMarqueeBra
 
 export function LogoMarquee({
   title = "Connected tools",
-  description = "Design, discuss and ship with the apps you use every day.",
+  description = "Send usage events from the tools you already run.",
   brands = exampleBrands,
   tone = "color",
 }: LogoMarqueeProps) {
@@ -79,8 +80,22 @@ export function LogoMarquee({
   return (
     <section className={styles.section} data-tone={tone} aria-labelledby={titleId}>
       <div className={styles.intro}>
-        <h2 id={titleId}>{title}</h2>
-        <p>{description}</p>
+        <div className={styles.copy}>
+          <h2 id={titleId}>{title}</h2>
+          <p>{description}</p>
+        </div>
+        <Button
+          iconOnly
+          variant="ghost"
+          size="sm"
+          className={styles.motionButton}
+          aria-label={paused ? "Play logo motion" : "Pause logo motion"}
+          aria-pressed={paused}
+          onClick={() => setPaused((value) => !value)}
+        >
+          <Glyph icon={paused ? Play : Pause} size={iconSize.md} />
+        </Button>
+        <span className={styles.motionStatus} aria-live="polite">{paused ? "Motion paused" : ""}</span>
       </div>
 
       <div className={styles.marquee} role="region" aria-label="Illustrative tool logos">
@@ -88,21 +103,6 @@ export function LogoMarquee({
           <BrandList brands={brands} tone={tone} />
           <BrandList brands={brands} tone={tone} duplicate />
         </div>
-      </div>
-
-      <div className={styles.footer}>
-        <Button
-          variant="ghost"
-          size="sm"
-          className={styles.motionButton}
-          aria-label={paused ? "Play logo motion" : "Pause logo motion"}
-          onClick={() => setPaused((value) => !value)}
-        >
-          {paused ? <><Glyph icon={Play} size={iconSize.md} />Play</> : <><Glyph icon={Pause} size={iconSize.md} />Pause</>}
-        </Button>
-        <span className={styles.motionStatus} aria-live="polite">
-          {paused ? "Motion paused" : ""}
-        </span>
       </div>
     </section>
   );

@@ -3,7 +3,7 @@
 .block { container: signup / inline-size; width: min(100%, calc(var(--unit) * 108)); min-width: 0; overflow: hidden; border: var(--border-width) solid var(--border); border-radius: var(--radius-surface); background: var(--surface); color: var(--foreground); font-family: var(--font-body); letter-spacing: var(--tracking-body); }
 .viewport { overflow: hidden; }
 .track { position: relative; }
-.step { display: grid; min-width: 0; padding: var(--space-8); }
+.step { display: grid; min-width: 0; padding: var(--space-8) var(--space-8) var(--space-6); }
 
 .heading { display: grid; gap: var(--space-2); margin-bottom: var(--space-8); }
 .heading h2 { margin: 0; font-family: var(--font-display); font-size: var(--text-3xl); font-weight: var(--weight-regular); letter-spacing: var(--tracking-display); line-height: var(--leading-display); text-wrap: balance; outline: none; }
@@ -13,6 +13,8 @@
 .sso { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
 .sso .ssoButton { min-width: 0; padding-inline: var(--space-2); }
 .providerMark { flex: none; }
+/* Three names do not fit a very narrow card: the marks stay, the names remain for assistive tech. */
+@container signup (max-width: 300px) { .providerLabel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
 .divider { display: flex; align-items: center; gap: var(--space-3); margin: var(--space-4) 0; color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-none); }
 .divider::before, .divider::after { flex: 1; height: 1px; background: var(--border); content: ""; }
 
@@ -31,8 +33,8 @@
 .meter[data-level="2"] span[data-on] { background: var(--warning); }
 .meter[data-level="4"] span[data-on] { background: var(--success); }
 
-/* The checkbox keeps a full size hit area; pull it out so the square lines up with the fields. */
-.updates { margin: calc(var(--space-2) * -1) 0 calc(var(--space-2) * -1) calc((var(--control-height-md) - var(--space-4)) / -2); }
+/* The checkbox square lines up with the fields; its row keeps a full size hit area. */
+.updates { margin-block: calc(var(--space-2) * -1); }
 .row { overflow: hidden; }
 .submitError { margin: 0; color: var(--danger); font-size: var(--text-xs); line-height: var(--leading-body); }
 .legal { margin: var(--space-4) 0 0; color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-body); text-wrap: pretty; }
@@ -44,7 +46,7 @@
 .details dt { color: var(--text-secondary); }
 .details dd { margin: 0; text-align: right; }
 
-.footer { display: flex; min-height: calc(var(--unit) * 12); flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-4); border-top: var(--border-width) solid var(--border); padding: var(--space-3) var(--space-8); color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-body); }
+.footer { display: flex; min-height: calc(var(--unit) * 12); flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-4); padding: 0 var(--space-8) var(--space-6); color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-body); }
 .status { position: relative; display: block; min-width: 0; flex: 1 1 calc(var(--unit) * 48); }
 .status > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .switch { color: var(--text-secondary); white-space: nowrap; }
@@ -58,7 +60,7 @@
   .step { padding: var(--space-8) var(--space-4); }
   .heading h2 { font-size: var(--text-2xl); }
   .sso .ssoButton { gap: var(--space-2); font-size: var(--text-xs); }
-  .footer { padding-inline: var(--space-4); }
+  .footer { padding: 0 var(--space-4) var(--space-4); }
   .meter span { width: calc(var(--unit) * 3.5); }
 }
 @media (max-width: 480px) { .block { border-radius: var(--radius-panel); } }

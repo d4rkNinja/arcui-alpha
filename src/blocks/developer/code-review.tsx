@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNod
 import { AnimatePresence, motion } from 'motion/react'
 import { Check, ChevronRight, FileCode2, MessageSquare, Plus } from 'lucide-react'
 import { Button } from '../../components/actions/button/button'
+import { AnimatedCounter } from '../../components/data-display/animated-counter/animated-counter'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/disclosure/tabs/tabs'
 import { Progress } from '../../components/feedback/progress/progress'
 import { Checkbox } from '../../components/inputs/checkbox/checkbox'
@@ -98,121 +99,111 @@ const adds = (prefix: string, lines: string[]): DiffLine[] => lines.map((text, i
 
 const sampleFiles: ReviewFile[] = [
   {
-    id: 'closure',
-    path: 'tide/closure.ts',
+    id: 'proration',
+    path: 'billing/proration.ts',
     language: 'ts',
     status: 'added',
     lines: [
       { id: 'c-h', kind: 'hunk', oldStart: 0, newStart: 1 },
       ...adds('c', [
-        'export const SAFETY_MARGIN_MIN = 15;',
-        'const DAY_MIN = 1440;',
+        "import type { Period } from './period';",
         '',
-        'export interface Closure {',
-        '  start: number;',
-        '  end: number;',
-        '}',
-        '',
-        '/**',
-        ' * A sailing is skipped when its slot falls inside a closure,',
-        ' * widened by a margin on both sides.',
-        ' */',
-        'export function overlaps(slot: number, closure: Closure) {',
-        '  const from = closure.start - SAFETY_MARGIN_MIN;',
-        '  const to = closure.end + SAFETY_MARGIN_MIN;',
-        '  return slot >= from && slot <= to;',
+        '/** Charges only the days left in the period. */',
+        'export function prorate(price: number, seats: number, period: Period) {',
+        '  const total = period.days;',
+        '  const left = Math.max(0, total - period.daysUsed);',
+        '  return price * seats * (left / total);',
         '}',
       ]),
     ],
   },
   {
-    id: 'sailings',
-    path: 'board/sailings.ts',
+    id: 'invoice',
+    path: 'billing/invoice.ts',
     language: 'ts',
     status: 'modified',
     lines: [
       { id: 's-h', kind: 'hunk', oldStart: 22, newStart: 22 },
-      { id: 's1', kind: 'ctx', text: 'export function visibleSailings(all: Sailing[], closures: Closure[]) {' },
-      { id: 's2', kind: 'ctx', text: '  return all.filter((sailing) => {' },
-      { id: 's3', kind: 'del', text: '    return sailing.status !== "cancelled";' },
-      { id: 's4', kind: 'add', text: '    if (sailing.status === "cancelled") return false;' },
-      { id: 's5', kind: 'add', text: '    return !closures.some((c) => overlaps(sailing.slot, c));' },
-      { id: 's6', kind: 'ctx', text: '  });' },
-      { id: 's7', kind: 'ctx', text: '}' },
+      { id: 's1', kind: 'ctx', text: 'export function seatLine(change: SeatChange) {' },
+      { id: 's2', kind: 'ctx', text: '  const { price, added, period } = change;' },
+      { id: 's3', kind: 'del', text: '  const amount = price * added;' },
+      { id: 's4', kind: 'add', text: '  const amount = prorate(price, added, period);' },
+      { id: 's5', kind: 'ctx', text: "  return { label: 'Added seats', amount };" },
+      { id: 's6', kind: 'ctx', text: '}' },
     ],
   },
   {
-    id: 'closure-test',
-    path: 'tide/closure.test.ts',
+    id: 'proration-test',
+    path: 'billing/proration.test.ts',
     language: 'ts',
     status: 'added',
     lines: [
       { id: 't-h', kind: 'hunk', oldStart: 0, newStart: 1 },
       ...adds('t', [
-        "import { overlaps } from './closure';",
+        "import { prorate } from './proration';",
         '',
-        "test('a closure is widened by the margin', () => {",
-        '  expect(overlaps(585, { start: 600, end: 660 })).toBe(true);',
+        "test('half a period costs half the price', () => {",
+        '  expect(prorate(2000, 1, { days: 30, daysUsed: 15 })).toBe(1000);',
         '});',
       ]),
     ],
   },
   {
     id: 'config',
-    path: 'board/config.ts',
+    path: 'config/billing.ts',
     language: 'ts',
     status: 'modified',
     lines: [
       { id: 'g-h', kind: 'hunk', oldStart: 4, newStart: 4 },
-      { id: 'g1', kind: 'ctx', text: 'export const boardConfig = {' },
-      { id: 'g2', kind: 'del', text: '  showClosures: false,' },
-      { id: 'g3', kind: 'add', text: '  showClosures: true,' },
+      { id: 'g1', kind: 'ctx', text: 'export const billing = {' },
+      { id: 'g2', kind: 'del', text: '  prorateSeats: false,' },
+      { id: 'g3', kind: 'add', text: '  prorateSeats: true,' },
       { id: 'g4', kind: 'ctx', text: '};' },
     ],
   },
   {
-    id: 'notes',
-    path: 'docs/closures.md',
+    id: 'docs',
+    path: 'docs/billing.md',
     language: 'md',
     status: 'modified',
     lines: [
       { id: 'n-h', kind: 'hunk', oldStart: 9, newStart: 9 },
-      { id: 'n1', kind: 'ctx', text: '## Tide closures' },
-      { id: 'n2', kind: 'del', text: 'Sailings during a closure are shown as late.' },
-      { id: 'n3', kind: 'add', text: 'Sailings inside a closure, or within fifteen minutes of one, are hidden.' },
+      { id: 'n1', kind: 'ctx', text: '## Seat changes' },
+      { id: 'n2', kind: 'del', text: 'Added seats are billed for the full period.' },
+      { id: 'n3', kind: 'add', text: 'Added seats are billed for the days left in the period.' },
     ],
   },
 ]
 
 const sampleThreads: ReviewThread[] = [
   {
-    id: 'thread-margin',
-    lineId: 'c11',
-    label: 'Lines 10 to 11',
+    id: 'thread-days',
+    lineId: 'c3',
+    label: 'Line 3',
     resolved: true,
     comments: [
-      { id: 'c1', author: { name: 'Odalys Wren' }, body: 'Say why a margin exists, nobody will guess it from the number.', when: '3 hours ago' },
-      { id: 'c2', author: { name: 'Rhea Lindqvist' }, body: 'Reworded the comment to mention the margin.', when: '2 hours ago' },
+      { id: 'c1', author: { name: 'Lena Hoffmann' }, body: 'Does the day of the change count as used?', when: '3 hours ago' },
+      { id: 'c2', author: { name: 'Amara Okafor' }, body: 'No. The period counts it as left, so it is charged.', when: '2 hours ago' },
     ],
   },
   {
-    id: 'thread-midnight',
-    lineId: 'c16',
-    label: 'Line 16',
+    id: 'thread-round',
+    lineId: 'c7',
+    label: 'Line 7',
     resolved: false,
-    comments: [{ id: 'c3', author: { name: 'Tobias Marchetti' }, body: 'Slots are minutes since midnight, so a closure that runs past midnight never matches. Can we compare around the clock instead?', when: '47 minutes ago' }],
-    suggestion: { replaces: ['c16'], lines: ['  return (slot - from + DAY_MIN) % DAY_MIN <= (to - from + DAY_MIN) % DAY_MIN;'] },
+    comments: [{ id: 'c3', author: { name: 'Daniel Ferreira' }, body: 'Amounts are in cents, so this can return a fraction of a cent. Can we round here?', when: '40 minutes ago' }],
+    suggestion: { replaces: ['c7'], lines: ['  return Math.round(price * seats * (left / total));'] },
   },
 ]
 
 const samplePull: PullRequest = {
-  title: 'Hide sailings that fall inside a tide closure',
-  number: 204,
-  repository: 'quaywell/ferry-board',
-  head: 'rhea/tide-skip',
+  title: 'Prorate seat changes within a billing period',
+  number: 482,
+  repository: 'northwind/billing-api',
+  head: 'amara/proration',
   base: 'main',
-  commits: 4,
-  author: { name: 'Rhea Lindqvist' },
+  commits: 3,
+  author: { name: 'Amara Okafor' },
   opened: '5 hours ago',
 }
 
@@ -236,7 +227,7 @@ function number(lines: DiffLine[]): Numbered[] {
         if (k !== 'add') oc++
         if (k !== 'del') nc++
       }
-      return { line, num: null, header: `Old ${line.oldStart}, ${oc} lines. New ${line.newStart}, ${nc} lines.` }
+      return { line, num: null, header: `@@ -${line.oldStart},${oc} +${line.newStart},${nc} @@` }
     }
     if (line.kind === 'del') return { line, num: o++ }
     const num = n++
@@ -246,7 +237,7 @@ function number(lines: DiffLine[]): Numbered[] {
 }
 
 const KEYWORDS = /^(export|const|function|return|async|await|import|from|new|if|else|let|type|interface|test)$/
-const TYPES = /^(number|string|boolean|void|Closure|Sailing|Math)$/
+const TYPES = /^(number|string|boolean|void|Period|SeatChange|Math)$/
 function highlight(src: string, language: 'ts' | 'md'): ReactNode {
   if (language === 'md') return src
   const trimmed = src.trimStart()
@@ -322,7 +313,7 @@ function CommentBox({ num, original, canSuggest, onPost, onClose }: BoxProps) {
   }
   return (
     <div className={s.box} onKeyDown={keys}>
-      <Textarea ref={area} rows={2} label={`Note on line ${num}`} placeholder="What should change on this line?" value={body} onChange={(e) => setBody(e.target.value)} />
+      <Textarea ref={area} rows={2} label={`Comment on line ${num}`} placeholder="What should change on this line?" value={body} onChange={(e) => setBody(e.target.value)} />
       {suggest && <Textarea className={s.mono} rows={2} label="Edited version of this line" value={code} onChange={(e) => setCode(e.target.value)} spellCheck={false} />}
       <div className={s.actions}>
         {canSuggest && (
@@ -332,7 +323,7 @@ function CommentBox({ num, original, canSuggest, onPost, onClose }: BoxProps) {
         )}
         <span className={s.grow} />
         <Button type="button" variant="ghost" size="xs" className={s.textButton} onClick={onClose}>Cancel</Button>
-        <Button size="sm" variant="soft" disabled={!body.trim()} onClick={post}>Comment</Button>
+        <Button size="sm" variant="soft" disabled={!body.trim()} onClick={post}>Add comment</Button>
       </div>
     </div>
   )
@@ -370,7 +361,7 @@ function ThreadView({ thread, expanded, suggestionRows, onToggle, onApply, onRes
       {fold ? (
         <motion.button key="fold" type="button" className={s.folded} aria-expanded={false} onClick={onToggle} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: transitions.instant }} transition={swap}>
           <Check size={iconSize.sm} aria-hidden className={s.okIcon} />
-          <span>Settled, {thread.label}</span>
+          <span className={s.foldText}><span className={s.name}>Resolved</span> · {thread.label}</span>
           <span className={s.faces}>
             {people.map((p) => <Avatar key={p} name={p} small />)}
           </span>
@@ -382,7 +373,7 @@ function ThreadView({ thread, expanded, suggestionRows, onToggle, onApply, onRes
             <span className={s.muted}>{thread.label}</span>
             {thread.resolved && (
               <Button type="button" variant="ghost" size="xs" className={s.textButton} aria-expanded onClick={onToggle}>
-                Fold
+                Hide
               </Button>
             )}
           </div>
@@ -399,7 +390,7 @@ function ThreadView({ thread, expanded, suggestionRows, onToggle, onApply, onRes
           ))}
           {thread.suggestion && (
             <div className={s.suggestion}>
-              <div className={s.suggestionHead}>Edit offered</div>
+              <div className={s.suggestionHead}>Suggested change</div>
               {suggestionRows.map((r, i) => (
                 <div key={i} className={cx(s.sRow, r.sign === '+' ? s.sAdd : s.sDel)}>
                   <span aria-hidden className={s.sSign}>{r.sign === '+' ? '+' : '−'}</span>
@@ -412,15 +403,15 @@ function ThreadView({ thread, expanded, suggestionRows, onToggle, onApply, onRes
           <div className={s.actions}>
             {thread.suggestion && !thread.resolved && (
               <Button size="sm" variant="soft" disabled={thread.suggestion.applied} onClick={onApply}>
-                {thread.suggestion.applied ? <><Check size={iconSize.sm} aria-hidden /> Applied</> : 'Take this edit'}
+                {thread.suggestion.applied ? <><Check size={iconSize.sm} aria-hidden /> Applied</> : 'Apply suggestion'}
               </Button>
             )}
             {thread.suggestion && thread.resolved && thread.suggestion.applied && <span className={s.appliedNote}><Check size={iconSize.sm} aria-hidden /> Applied</span>}
             <Button variant="ghost" size="xs" ref={replyButton} type="button" className={s.textButton} aria-expanded={replying} onClick={() => setReplying(!replying)}>
-              Answer
+              Reply
             </Button>
             <Button type="button" variant="ghost" size="xs" className={s.textButton} onClick={onResolve}>
-              {thread.resolved ? 'Reopen' : 'Settle'}
+              {thread.resolved ? 'Reopen' : 'Resolve'}
             </Button>
           </div>
           {replying && (
@@ -437,11 +428,11 @@ function ThreadView({ thread, expanded, suggestionRows, onToggle, onApply, onRes
                 }
               }}
             >
-              <Textarea ref={replyRef} rows={2} label="Answer" placeholder="Write an answer" value={draft} onChange={(e) => setDraft(e.target.value)} />
+              <Textarea ref={replyRef} rows={2} label="Reply" placeholder="Write a reply" value={draft} onChange={(e) => setDraft(e.target.value)} />
               <div className={s.actions}>
                 <span className={s.grow} />
                 <Button type="button" variant="ghost" size="xs" className={s.textButton} onClick={() => setReplying(false)}>Cancel</Button>
-                <Button size="sm" variant="soft" disabled={!draft.trim()} onClick={sendReply}>Post answer</Button>
+                <Button size="sm" variant="soft" disabled={!draft.trim()} onClick={sendReply}>Post reply</Button>
               </div>
             </div>
           )}
@@ -451,12 +442,12 @@ function ThreadView({ thread, expanded, suggestionRows, onToggle, onApply, onRes
   )
 }
 
-/** A change review in three bands. A header holds the change facts and the Approve button, a strip of file tabs follows with review progress, and the diff fills the width below. Line notes, replies and edits you can take rewrite the diff in place, and the approval button morphs to Approved. */
+/** A pull request review on one surface. The title and Approve button come first, then viewed progress, a row of file tabs and the diff. Line comments, replies and suggestions rewrite the diff in place, resolved threads fold to one line, and Approve morphs into Approved. */
 export function CodeReview({
   pull = samplePull,
   files: filesProp = sampleFiles,
   threads: threadsProp = sampleThreads,
-  viewer = { name: 'Corin Ashdown' },
+  viewer = { name: 'Jonas Weber' },
   defaultFileId,
   onComment,
   onReply,
@@ -516,7 +507,7 @@ export function CodeReview({
     const v = !isViewed
     setViewed(v ? [...viewed, file.id] : viewed.filter((x) => x !== file.id))
     onViewedChange?.(file.id, v)
-    announce(`${file.path} marked ${v ? 'as reviewed' : 'as not reviewed'}. ${viewed.length + (v ? 1 : -1)} of ${files.length} reviewed.`)
+    announce(`${file.path} marked ${v ? 'as viewed' : 'as not viewed'}. ${viewed.length + (v ? 1 : -1)} of ${files.length} viewed.`)
   }
 
   const gutterKeys = (e: KeyboardEvent, id: string) => {
@@ -547,7 +538,7 @@ export function CodeReview({
     setThreads([...threads, thread])
     setBox(null)
     onComment?.(thread)
-    announce(`Note added on line ${meta.num}.`)
+    announce(`Comment added on line ${meta.num}.`)
   }
   const patch = (id: string, fn: (t: ReviewThread) => ReviewThread) => setThreads((all) => all.map((t) => (t.id === id ? fn(t) : t)))
   const resolve = (t: ReviewThread) => {
@@ -555,13 +546,13 @@ export function CodeReview({
     patch(t.id, (x) => ({ ...x, resolved: next }))
     setExpanded((e) => e.filter((x) => x !== t.id))
     onResolve?.(t.id, next)
-    announce(next ? `Conversation on ${t.label.toLowerCase()} settled.` : `Conversation on ${t.label.toLowerCase()} reopened.`)
+    announce(next ? `Conversation on ${t.label.toLowerCase()} resolved.` : `Conversation on ${t.label.toLowerCase()} reopened.`)
   }
   const reply = (t: ReviewThread, body: string) => {
     const c: ReviewComment = { id: `${t.id}-r${++counter.current}`, author: viewer, body, when: 'Just now' }
     patch(t.id, (x) => ({ ...x, comments: [...x.comments, c], pending: true }))
     onReply?.(t.id, c)
-    announce('Answer posted.')
+    announce('Reply posted.')
   }
   const apply = (t: ReviewThread) => {
     const sug = t.suggestion
@@ -598,6 +589,7 @@ export function CodeReview({
   }
 
   const approve = async () => {
+    if (phase === 'done' || phase === 'pending') return
     setPhase('pending')
     const comments = threads.filter((t) => t.pending)
     try {
@@ -607,7 +599,7 @@ export function CodeReview({
       setThreads((all) => all.map((t) => ({ ...t, pending: false })))
       setSent(comments.length)
       setPhase('done')
-      announce(`Review approved with ${comments.length} ${comments.length === 1 ? 'note' : 'notes'} sent.`)
+      announce(`Review approved with ${comments.length} ${comments.length === 1 ? 'comment' : 'comments'} sent.`)
     } catch {
       if (alive.current) {
         setPhase('error')
@@ -628,6 +620,7 @@ export function CodeReview({
   const slash = file ? file.path.lastIndexOf('/') + 1 : 0
 
   if (!file) return null
+  const pendingCount = threads.filter((t) => t.pending).length
   const slide = reduced ? 0 : dir
 
   const items: ReactNode[] = []
@@ -641,7 +634,7 @@ export function CodeReview({
       return
     }
     const isFresh = fresh.includes(line.id)
-    const label = `Note on ${kindWord[line.kind]}line ${num}`
+    const label = `Comment on ${kindWord[line.kind]}line ${num}`
     const open = box === line.id
     items.push(
       <Band key={line.id} enter={isFresh}>
@@ -674,7 +667,7 @@ export function CodeReview({
     )
     for (const t of threads.filter((x) => x.lineId === line.id)) {
       items.push(
-        <Band key={`t-${t.id}`} track sticky label={t.resolved ? `Settled conversation, ${t.label}` : `Conversation, ${t.label}`}>
+        <Band key={`t-${t.id}`} track sticky label={t.resolved ? `Resolved conversation, ${t.label}` : `Conversation, ${t.label}`}>
           <ThreadView
             thread={t}
             expanded={expanded.includes(t.id)}
@@ -705,54 +698,64 @@ export function CodeReview({
           </h2>
           <p className={s.facts}>
             <Avatar name={pull.author.name} small />
-            <span><span className={s.name}>{pull.author.name}</span> opened this {pull.opened} in {pull.repository}.</span>
-            <span>{pull.commits} commits from <code className={s.ref}>{pull.head}</code> into <code className={s.ref}>{pull.base}</code>.</span>
+            <span>
+              {pull.author.name} wants to merge {pull.commits} commits from <code className={s.ref}>{pull.head}</code> into <code className={s.ref}>{pull.base}</code> in {pull.repository}, opened {pull.opened}.
+            </span>
           </p>
         </div>
         <div className={s.decision}>
-          <AnimatePresence initial={false}>
-            {phase === 'done' && (
-              <Band key="approved" track>
-                <p className={s.approved}>
-                  <Check size={iconSize.sm} aria-hidden /> Approved by {viewer.name}, {sent} {sent === 1 ? 'note' : 'notes'} sent.
-                </p>
-              </Band>
-            )}
-          </AnimatePresence>
-          <p className={s.decisionHint}>{phase === 'error' ? 'The review did not go through.' : phase === 'done' ? 'Nothing more to send.' : 'Your notes are sent with the approval.'}</p>
-          <Button className={s.approve} disabled={phase === 'done'} loading={phase === 'pending'} onClick={approve}>
-            {phase === 'done' ? <><Check size={iconSize.md} aria-hidden /> Approved</> : phase === 'error' ? 'Try again' : 'Approve'}
+          <Button
+            className={s.approve}
+            status={phase === 'pending' ? 'loading' : phase === 'done' ? 'success' : phase === 'error' ? 'error' : 'idle'}
+            successLabel="Approved"
+            errorLabel="Try again"
+            onClick={approve}
+          >
+            Approve
           </Button>
+          <p className={s.decisionHint}>
+            {phase === 'error'
+              ? 'The review did not go through.'
+              : phase === 'done'
+                ? `${sent} ${sent === 1 ? 'comment' : 'comments'} sent with your approval.`
+                : pendingCount
+                  ? `${pendingCount} pending ${pendingCount === 1 ? 'comment' : 'comments'}`
+                  : 'No pending comments'}
+          </p>
         </div>
       </header>
 
       <Tabs value={file.id} onValueChange={select}>
+      <div className={s.progress}>
+        <span className={s.progressText}>
+          <AnimatedCounter value={viewed.length} /> of {files.length} files viewed
+        </span>
+        <Progress size="sm" className={s.bar} aria-label="Files viewed" value={viewed.length} max={files.length} />
+      </div>
+
       <div className={s.strip}>
-        <div className={s.tabs}>
-          <TabsList variant="line" aria-label="Changed files">
-            {files.map((f) => {
-              const open = openCount(f)
-              const done = viewed.includes(f.id)
-              const cut = f.path.lastIndexOf('/') + 1
-              return (
-                <TabsTrigger key={f.id} value={f.id} aria-label={`${f.path}${done ? ', reviewed' : ''}${open ? `, ${open} open ${open === 1 ? 'conversation' : 'conversations'}` : ''}`}>
-                  <span className={s.tabInner} aria-hidden>
+        <TabsList aria-label="Changed files">
+          {files.map((f) => {
+            const open = openCount(f)
+            const done = viewed.includes(f.id)
+            const cut = f.path.lastIndexOf('/') + 1
+            return (
+              <TabsTrigger key={f.id} value={f.id} aria-label={`${f.path}${done ? ', viewed' : ''}${open ? `, ${open} open ${open === 1 ? 'conversation' : 'conversations'}` : ''}`}>
+                <span className={s.tabInner} aria-hidden>
+                  <span className={s.tabIcon} data-done={done || undefined}>
                     {done ? <Check size={iconSize.sm} /> : <FileCode2 size={iconSize.sm} />}
-                    <span className={s.tabName}>{f.path.slice(cut)}</span>
-                    {open > 0 && (
-                      <span className={s.count}>
-                        <MessageSquare size={iconSize.xs} /> {open}
-                      </span>
-                    )}
                   </span>
-                </TabsTrigger>
-              )
-            })}
-          </TabsList>
-        </div>
-        <div className={s.progress}>
-          <Progress size="sm" label={`${viewed.length}/${files.length} reviewed`} value={viewed.length} max={files.length} />
-        </div>
+                  <span className={s.tabName}>{f.path.slice(cut)}</span>
+                  {open > 0 && (
+                    <span className={s.count}>
+                      <MessageSquare size={iconSize.xs} /> {open}
+                    </span>
+                  )}
+                </span>
+              </TabsTrigger>
+            )
+          })}
+        </TabsList>
       </div>
 
       <div className={s.split}>
@@ -762,11 +765,11 @@ export function CodeReview({
               {file.path.slice(0, slash)}
               <span className={s.fileName}>{file.path.slice(slash)}</span>
             </span>
-            {file.status === 'added' && <span className={s.badge}>New file</span>}
+            {file.status === 'added' && <span className={s.badge}>New</span>}
             <span className={s.statAdd}>+{stat.a}</span>
             <span className={s.statDel}>−{stat.d}</span>
             <span className={s.viewed}>
-              <Checkbox label="Reviewed" checked={isViewed} onCheckedChange={toggleViewed} />
+              <Checkbox label="Viewed" checked={isViewed} onCheckedChange={toggleViewed} />
             </span>
           </div>
 

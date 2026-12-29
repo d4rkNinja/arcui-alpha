@@ -30,17 +30,18 @@ import { ZoomLens } from './components/ui-system/components/special/zoom-lens/zo
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `children` | `ReactNode` | `<SampleChart />` | The content to inspect. It renders once as the page and again, inert and aria-hidden, inside the lens. |
+| `children` | `ReactNode` | `<SamplePlan />` | The content to inspect. It renders once as the page and again, inert and aria-hidden, inside the lens. |
 | `zoom` | `number` |  | Controlled zoom factor. |
 | `defaultZoom` | `number` | `2.4` | Initial zoom when uncontrolled. |
 | `onZoomChange` | `(zoom: number) => void` |  | Called when scroll, pinch or keys change the zoom. |
 | `minZoom` | `number` | `1.4` | Lowest zoom. |
 | `maxZoom` | `number` | `5` | Highest zoom. |
-| `size` | `number` |  | Lens diameter in px. |
+| `size` | `number` |  | Lens diameter in px. It never takes more than about half the width of the content. |
 | `radius` | `number` |  | Lens radius in px. Older way to set size; size wins when both are given. |
 | `mode` | `'auto' \| 'follow' \| 'drag'` | `'auto'` | follow trails the mouse and hides on leave; drag keeps the lens out to drag and throw; auto follows a mouse and drags on touch screens. |
 | `defaultPosition` | `{ x: number; y: number }` | `{ x: 0.5` | Resting position before anyone moves the lens, as fractions of the content box. |
-| `label` | `string` | `'Chart lens'` | Accessible name. The current zoom is appended. |
+| `showControls` | `boolean` | `false` | Show zoom presets under the content. |
+| `label` | `string` | `'Floor plan lens'` | Accessible name. The current zoom is appended. |
 | `className` | `string` |  | Extra class on the root. |
 | `style` | `CSSProperties` |  | Inline styles on the root. |
 
@@ -48,13 +49,15 @@ import { ZoomLens } from './components/ui-system/components/special/zoom-lens/zo
 
 One signature piece per page, with a plain alternative path to the same result.
 
+Built from: `segmented-control`.
+
 ## Tokens
 
-`--accent`, `--foreground`, `--shadow-floating`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent`, `--foreground`, `--radius-surface`, `--ring-strong`, `--shadow-floating`, `--shadow-raised`, `--surface`, `--surface-raised`, `--text-muted`
 
 ## Density
 
-Follows the density mode through `--space-24`, `--space-3`, `--space-4`, `--space-5`.
+Follows the density mode through `--radius-surface`, `--space-3`, `--space-4`.
 
 ## Motion
 

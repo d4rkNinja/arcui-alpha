@@ -38,7 +38,7 @@ export interface UserMenuItem { label: string; icon?: ReactNode; keys?: string[]
 /**
  * The account menu behind a person's photo in an app's top bar. It holds a compact identity header, a short group of account
  * destinations, an inline theme switch, and sign out. On screens narrower than 640px it opens as a bottom sheet instead
- * (Arc v2 keeps the same compact dropdown on phones).
+ * with taller rows and a handle that drags it away.
  * Theme and status choices keep the menu open; everything else closes it and returns focus to the trigger.
  * When `onSignOut` returns a promise, the item shows its progress and the menu closes once it settles.
  */
@@ -75,8 +75,8 @@ type OpenReason = "first" | "last" | "pointer" | null;
 
 const compactQuery = "(max-width: 639px)";
 const subscribeCompact = (change: () => void) => { const query = window.matchMedia(compactQuery); query.addEventListener("change", change); return () => query.removeEventListener("change", change); };
-/** Phones get the bottom sheet in v1; v2 keeps the dropdown everywhere. */
-const compactSnapshot = () => window.matchMedia(compactQuery).matches && document.documentElement.dataset.arcVersion === "1";
+/** Phones get the bottom sheet; wider screens keep the dropdown. */
+const compactSnapshot = () => window.matchMedia(compactQuery).matches;
 const subscribeNothing = () => () => {};
 const statusLabel = (status: UserStatus) => userStatuses.find(option => option.value === status)?.label ?? status;
 const enter = [...motionTokens.ease.enter] as [number, number, number, number];

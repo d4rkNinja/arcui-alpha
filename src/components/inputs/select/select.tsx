@@ -22,8 +22,8 @@ export interface SelectProps extends Omit<ComponentPropsWithoutRef<typeof Select
   /** `inline` is the bare value with a small chevron, for rows that already show the label. The label stays for assistive tech. */
   variant?: "field" | "inline";
   "aria-describedby"?: string;
-  /** `icon` is an optional leading glyph or logo (16px), shown in the list and in the trigger. */
-  options: { value: string; label: string; icon?: ReactNode; disabled?: boolean }[];
+  /** `icon` is an optional leading glyph or logo (16px), shown in the list and in the trigger. `description` is one quiet line under the label in the list. */
+  options: { value: string; label: string; description?: string; icon?: ReactNode; disabled?: boolean }[];
 }
 
 export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select(
@@ -74,7 +74,10 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
               {options.map((option) => (
                 <SelectPrimitive.Item key={option.value} value={option.value} disabled={option.disabled} className={styles.item}>
                   {option.icon && <span className={styles.optionIcon} aria-hidden="true">{option.icon}</span>}
-                  <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
+                  <span className={styles.itemCopy}>
+                    <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
+                    {option.description && <span className={styles.itemDescription}>{option.description}</span>}
+                  </span>
                   <SelectPrimitive.ItemIndicator className={styles.indicator}>
                     <Icon icon={Tick02Icon} size={iconSize.md} />
                   </SelectPrimitive.ItemIndicator>

@@ -35,6 +35,7 @@ export function DiskUsage() {
 ## Variants
 
 - `tone`: `"accent" | "success" | "warning" | "danger"`
+- `size`: `"md" | "lg"`
 
 ## Props
 
@@ -50,10 +51,18 @@ export function DiskUsage() {
 | `tone` | `"accent" \| "success" \| "warning" \| "danger"` | `"accent"` |  |
 | `thresholds` | `GaugeThreshold[]` |  |  |
 | `loading` | `boolean` | `false` | Show a skeleton in the shape of the chart while data arrives. |
+| `size` | `"md" \| "lg"` | `"md"` | `lg` draws a larger ring and readout, for a gauge that leads its surface. Defaults to `md`. |
+| `change` | `{ value: number; text: string }` |  | The change since the last reading, shown under the detail line. |
+| `goodDirection` | `"up" \| "down"` | `"up"` | Which way a change is good news. |
+| `showRange` | `boolean` | `false` | Prints the two ends of the range under the ring. |
+| `unit` | `string` | `"%"` | Printed after the number; `""` hides it. With `%` the number is the value's share of the range, with any other unit it is the value itself. |
 
 ## Composition
 
 A chart card: title, the headline number, the chart, then a legend people can toggle. Keep the period control in the header.
+
+Built from: `sparkline`.
+Used by: `account-health`.
 
 ## Tokens
 

@@ -1,67 +1,96 @@
 /* Scene furniture for the first group of input demos. Tokens only. */
 
-/* Width overrides and the room floating panels need. Doubled classes beat the stage width helpers. */
-.wide.wide { max-width: calc(var(--unit) * 144); }
-/* Pickers open their panels in place, so the frame must not clip them. Bar and body are transparent, nothing bleeds past the rounded corners. */
-.roomy.roomy { overflow: visible; }
-
-/* Billing: selectable plan rows. */
-.plans { margin: 0; padding: 0; list-style: none; }
-.plans > li + li { border-top: var(--border-width) solid var(--border-subtle); }
-.planRow { display: flex; align-items: center; gap: var(--space-3); width: 100%; padding: var(--space-3) var(--space-1); background: none; border: 0; border-radius: var(--radius-control); color: inherit; font: inherit; text-align: start; cursor: pointer; }
-.planRow:hover { background: var(--surface-muted); }
-.planRow:focus-visible { outline: var(--border-width) solid var(--accent); outline-offset: var(--space-1); }
-.pick { flex: none; display: grid; place-items: center; width: calc(var(--unit) * 4); height: calc(var(--unit) * 4); border: var(--border-width) solid var(--border-strong); border-radius: var(--radius-pill); color: var(--accent-foreground); transition: background-color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard); }
-.pick[data-on] { background: var(--accent); border-color: var(--accent); }
-.tag { flex: none; padding: calc(var(--space-1) - var(--space-0-5)) var(--space-2); border-radius: var(--radius-pill); background: var(--accent-soft); color: var(--accent); font-size: var(--text-2xs); font-weight: var(--weight-medium); }
-.price { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-1); min-width: 0; margin-inline-start: auto; }
-.price > span { color: var(--text-muted); font-size: var(--text-xs); font-weight: var(--weight-regular); }
+/* The one card each scene sits on. Doubled classes beat the stage helpers; floating panels must not be clipped. */
+.card.card { gap: var(--space-5); padding: var(--space-6); overflow: visible; }
+@media (max-width: 480px) { .card.card { padding: var(--space-4); } }
+.head { display: grid; gap: var(--space-0-5); min-width: 0; }
+.heading { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-medium); line-height: var(--leading-body); }
+.detail { margin: 0; color: var(--text-muted); font-size: var(--text-sm); line-height: var(--leading-body); }
 .controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
 
-/* Calendar: the chosen day readout in the footer. */
-.dateOut { color: var(--text-secondary); font-size: var(--text-sm); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
+/* A card's closing line: the running total on one side, the one primary action on the other. */
+.total { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.totalText { display: grid; min-width: 0; margin: 0; color: var(--text-muted); font-size: var(--text-sm); line-height: var(--leading-body); }
+.totalValue { color: var(--foreground); font-size: var(--text-xl); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
 
-/* Checkbox: the child boxes indent under their parent. */
-.group { display: flex; flex-direction: column; gap: var(--space-3); }
-.indent { display: flex; flex-direction: column; gap: var(--space-3); padding-inline-start: calc(var(--space-6) + var(--space-2)); }
+.tag { flex: none; padding: var(--space-0-5) var(--space-2); border-radius: var(--radius-pill); background: var(--surface); box-shadow: inset 0 0 0 var(--border-width) var(--ring); color: var(--text-secondary); font-size: var(--text-xs); font-weight: var(--weight-regular); }
 
-/* Library rows for the chip filter. */
-.reads { margin: 0; padding: 0; list-style: none; }
-.read { display: flex; align-items: center; gap: var(--space-3); padding-block: var(--space-2); border-bottom: var(--border-width) solid var(--border-subtle); font-size: var(--text-sm); }
-.read > span:last-child { margin-inline-start: auto; color: var(--text-muted); font-size: var(--text-xs); }
-.orb { flex: none; width: var(--space-6); height: var(--space-6); overflow: hidden; border-radius: var(--radius-pill); }
-.orb img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.more { padding-block: var(--space-2); padding-inline-start: calc(var(--space-8) + var(--space-3)); color: var(--text-muted); font-size: var(--text-sm); }
+/* Billing: selectable plan rows with one selection surface that travels between them. */
+.plans { position: relative; isolation: isolate; display: grid; gap: var(--space-1); margin: 0 calc(-1 * var(--space-2)); padding: 0; list-style: none; }
+.planMark { z-index: -1; border-radius: var(--radius-control); background: var(--accent-soft); box-shadow: inset 0 0 0 var(--border-width) var(--accent-line); }
+.planRow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); width: 100%; padding: var(--space-4) var(--space-3); background: transparent; border: 0; border-radius: var(--radius-control); color: inherit; font: inherit; text-align: start; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard), scale var(--duration-spring) var(--ease-spring); }
+@media (hover: hover) and (pointer: fine) { .planRow:not([aria-pressed="true"]):hover { background: var(--highlight); } }
+.planRow:active { scale: var(--press-scale); }
+.planRow:focus-visible { outline: var(--border-width-thick) solid var(--accent); outline-offset: var(--space-0-5); }
+.radio { flex: none; width: var(--check-size); height: var(--check-size); border: var(--border-width) solid var(--field-border-hover); border-radius: var(--radius-pill); background: var(--field-bg); transition: border-width var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard); }
+.planRow[aria-pressed="true"] .radio { border-width: calc(var(--unit) * 1.25); border-color: var(--accent); }
+.planName { display: grid; flex: 1 1 calc(var(--unit) * 36); gap: var(--space-0-5); min-width: 0; }
+.planName > span:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-size: var(--text-base); font-weight: var(--weight-medium); }
+.planName > span:last-child { color: var(--text-muted); font-size: var(--text-sm); }
+.price { display: flex; min-width: 0; margin-inline-start: auto; }
 
-/* Appearance settings rows and the live preview. */
-.setrow { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding-block: var(--space-1); }
-.setval { color: var(--text-muted); font-size: var(--text-sm); }
-.previewBox { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); padding: var(--space-3); border: var(--border-width) solid var(--border-subtle); border-radius: var(--radius-control); }
-.previewLabel { color: var(--text-muted); font-size: var(--text-xs); }
-.previewText { margin: 0; font-size: var(--text-sm); line-height: var(--leading-body); }
-.previewLink { font-weight: var(--weight-medium); text-decoration: underline; text-underline-offset: var(--space-1); }
-.previewBtn { padding: var(--space-1) var(--space-3); border-radius: var(--radius-control); font-size: var(--text-xs); font-weight: var(--weight-medium); }
+/* Calendar: the month above, the chosen day's agenda below it. */
+.calendarCard { align-items: center; }
+@media (max-width: 480px) { .calendarCard.calendarCard { padding-inline: var(--space-3); } }
+.agenda { align-self: stretch; display: flex; flex-direction: column; border-top: var(--border-width) solid var(--border-subtle); padding-top: var(--space-4); }
+.agendaDay { margin: 0 0 var(--space-1); font-size: var(--text-sm); font-weight: var(--weight-medium); }
+.fold { overflow: hidden; }
+.event { display: flex; align-items: center; gap: var(--space-3); padding-block: var(--space-2); font-size: var(--text-sm); }
+.time { flex: none; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.eventTitle { flex: 1; min-width: 0; }
+.none { margin: 0; padding-block: var(--space-1); color: var(--text-muted); font-size: var(--text-sm); }
 
-/* Report stats scale with the picked range. */
-.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
-.stat { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; padding: var(--space-3); border: var(--border-width) solid var(--border-subtle); border-radius: var(--radius-control); }
-.stat strong { font-size: var(--text-lg); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
-.stat span { color: var(--text-muted); font-size: var(--text-xs); }
+/* Checkbox: each type is a row with its count; the children indent under their parent. */
+.parent { padding-bottom: var(--space-2); border-bottom: var(--border-width) solid var(--border-subtle); }
+.record { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); padding-block: var(--space-1-5); padding-inline-start: var(--space-8); }
+.recordCount { flex: none; padding-top: var(--space-2); color: var(--text-secondary); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+@media (max-width: 480px) { .record { padding-inline-start: var(--space-4); } }
 
-/* The player card the volume slider lives in. */
-.playerHead { display: flex; align-items: center; gap: var(--space-3); }
-.thumb { flex: none; width: calc(var(--unit) * 10); height: calc(var(--unit) * 10); overflow: hidden; border-radius: var(--radius-control); }
-.thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.time { margin-inline-start: auto; color: var(--text-muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
-.progress { height: var(--space-1); overflow: hidden; border-radius: var(--radius-pill); background: var(--border); }
-.progressFill { width: 62%; height: 100%; border-radius: inherit; background: var(--accent); }
+/* Ticket and file rows. */
+.tally { display: flex; gap: var(--space-1); margin: 0; color: var(--text-muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.rows { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.ticket, .file { display: flex; align-items: center; gap: var(--space-3); padding-block: var(--space-3); }
+.ticket + .ticket, .file + .file { border-top: var(--border-width) solid var(--border-subtle); }
+.ticketText { display: grid; flex: 1; min-width: 0; line-height: var(--leading-body); }
+.ticketText > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ticketText > span:first-child { font-size: var(--text-sm); font-weight: var(--weight-medium); }
+.ticketText > span:last-child { color: var(--text-muted); font-size: var(--text-xs); }
+.age { flex: none; color: var(--text-muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+.fileIcon { display: grid; flex: none; width: var(--control-height-md); height: var(--control-height-md); place-items: center; border-radius: var(--radius-control); background: var(--surface-muted); color: var(--text-secondary); }
+.file[data-open] .fileIcon { background: var(--accent-soft); color: var(--link-accent); }
+
+/* Colour: a small client portal that wears the picked accent. */
+.portal { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); border: var(--border-width) solid var(--border); border-radius: var(--radius-panel); font-size: var(--text-sm); }
+.portalTabs { position: relative; isolation: isolate; display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.portalMark { z-index: -1; border-radius: var(--radius-control); background: color-mix(in oklab, var(--brand) 14%, var(--surface)); }
+.portalTab { min-height: var(--control-height-md); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-control); background: transparent; color: var(--text-muted); font: inherit; font-weight: var(--weight-medium); cursor: pointer; transition: color var(--duration-fast) var(--ease-standard); }
+.portalTab[aria-pressed="true"] { color: var(--foreground); }
+.portalTab:focus-visible { outline: var(--border-width-thick) solid var(--accent); outline-offset: var(--space-px); }
+.portalRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.portalMuted { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.meter { display: block; height: var(--space-2); overflow: hidden; border-radius: var(--radius-pill); background: var(--surface-muted); }
+.meter > span { display: block; width: 68%; height: 100%; border-radius: inherit; background: var(--brand); }
+.portalLink { color: color-mix(in oklab, var(--brand) 72%, var(--foreground)); font-weight: var(--weight-medium); text-decoration: underline; text-underline-offset: var(--space-1); }
+.portalAction { display: inline-flex; min-height: var(--control-height-md); align-items: center; padding: 0 var(--space-4); border-radius: var(--radius-control); background: var(--brand); color: var(--brand-on); font-weight: var(--weight-medium); }
+
+.sliders.sliders { gap: var(--space-6); }
+
+/* Form: fields stacked with one primary action. */
+.form { display: flex; flex-direction: column; gap: var(--space-4); }
 
 /* The toolbar the expanding search grows out of. */
+.searchCard.searchCard { gap: var(--space-2); }
 .bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
-.searchHome { display: block; width: calc(var(--unit) * 90); max-width: 100%; min-width: var(--control-height-md); }
-.barTitle { flex: none; }
+.searchHome { display: block; width: calc(var(--unit) * 80); max-width: 100%; min-width: var(--control-height-md); }
 
-/* Profile header row. */
-.personRow { display: flex; align-items: center; gap: var(--space-3); }
-/* The sample form submits with Enter but adds no box of its own: the window body's flex layout reaches straight through. */
-.inlineForm { display: contents; }
+/* The dropzone brings its own surfaces, so it needs no card around it. */
+.bare { width: 100%; }
+
+/* Phones: the closing action takes the full width under its total. */
+@media (max-width: 480px) { .total > button { width: 100%; } }
+
+/* Narrow: the price sits under its plan, and ticket titles wrap instead of cutting off. */
+@media (max-width: 480px) {
+  .price { flex-basis: 100%; margin-inline-start: 0; padding-inline-start: calc(var(--check-size) + var(--space-3)); }
+  .ticketText > span:first-child { white-space: normal; }
+}

@@ -26,8 +26,8 @@ import { ComparisonTable } from './components/ui-system/blocks/marketing/compari
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `title` | `string` | `"How Relay compares"` |  |
-| `description` | `string` | `"Compare features and monthly prices per seat."` |  |
+| `title` | `string` | `"How Tallyhouse compares"` |  |
+| `description` | `string` | `"Features and starting prices for usage billing."` |  |
 | `columns` | `ComparisonColumn[]` | `comparisonColumns` |  |
 | `sections` | `ComparisonSection[]` | `comparisonSections` |  |
 | `differencesOnly` | `boolean` |  | Hide rows where every visible column has the same value (controlled). |
@@ -35,7 +35,7 @@ import { ComparisonTable } from './components/ui-system/blocks/marketing/compari
 | `onDifferencesOnlyChange` | `(value: boolean) => void` |  |  |
 | `compareWith` | `string` |  | Competitor shown beside yours in the stacked phone layout (controlled). |
 | `onCompareWithChange` | `(id: string) => void` |  |  |
-| `cta` | `{ label: string; href?: string; onClick?: () => void; doneLabel?: string }` |  | Call to action in your column. |
+| `cta` | `{ label: string; href?: string; onClick?: () => void; doneLabel?: string }` |  | Call to action under your name in the sticky header. |
 | `stickyTop` | `number` | `0` | Offset for the sticky header, such as the height of a fixed site header. Defaults to 0. |
 | `maxHeight` | `number \| string` |  | Caps the table height and scrolls it inside the block, with the header sticking to its top. |
 | `stackBelow` | `number` | `640` | Width below which the table stacks into a two column comparison. Defaults to 640. |
@@ -49,7 +49,7 @@ Built from: `button`, `segmented-control`, `switch`.
 
 ## Tokens
 
-`--accent`, `--accent-strong`, `--control-height-sm`, `--foreground`, `--radius-panel`, `--success`, `--surface`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--accent-strong`, `--control-height-sm`, `--foreground`, `--radius-panel`, `--success`, `--surface`, `--text-muted`, `--text-secondary`
 
 ## Density
 

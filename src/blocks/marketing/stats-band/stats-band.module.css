@@ -146,8 +146,12 @@
   .detail, .context { transition-duration: 0ms; }
 }
 
-:root .stat { --ink: var(--link-accent); --soft: color-mix(in oklab, var(--link-accent) 25%, var(--surface)); }
-:root .number { font-size: var(--v2-text-display); font-weight: var(--weight-medium); }
+:root .stat { --ink: var(--link-accent); --soft: color-mix(in oklab, var(--link-accent) 40%, var(--surface)); }
+:root .stat:focus-visible { border-radius: var(--radius-sm); --focus-outline-offset: var(--space-2); }
+/* The headline numbers lead the band: as large as their column allows. */
+:root .number { font-size: clamp(var(--text-3xl), 5cqi, var(--text-5xl)); font-weight: var(--weight-medium); }
+@container stats (max-width: 800px) { :root .number { font-size: var(--text-4xl); } }
+@container stats (max-width: 520px) { :root .number { font-size: clamp(var(--text-3xl), 11cqi, var(--text-4xl)); } }
 :root .title { max-width: none; font: var(--weight-medium) var(--v2-text-title)/var(--leading-tight) var(--font-body); letter-spacing: var(--tracking-tight); }
 :root .description { font-size: var(--v2-text-body); }
-:root .caption { font-size: var(--v2-text-caption); }
+:root .caption { font-size: var(--text-sm); }

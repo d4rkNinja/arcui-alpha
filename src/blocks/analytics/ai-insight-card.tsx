@@ -1,6 +1,6 @@
 'use client'
 import { iconSize } from '../../design-system/tokens/tokens'
-import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowDownRight, ArrowUpRight, ChevronUp, RotateCcw, Sparkles, Square } from 'lucide-react'
 import { useInterval, useTimeout } from '../../hooks/use-timers'
@@ -9,6 +9,9 @@ import { transitions } from '../../design-system/motion/presets'
 import { cx } from '../../utilities/cx'
 import { logbookMark, skeinMark } from './ai-insight-card-art'
 import { Button } from '../../components/actions/button/button'
+import { TextShimmer } from '../../components/typography/text-shimmer/text-shimmer'
+import { GlideHighlight } from '../../design-system/motion/indicator'
+import { InsightChart } from './ai-insight-card-chart'
 import styles from './ai-insight-card.module.css'
 
 export interface InsightMetric {
@@ -73,66 +76,67 @@ export interface AiInsightCardProps {
   className?: string
 }
 
-const plain = (n: number) => String(n)
+const plain = (n: number) => n.toLocaleString('en-US')
+const thousands = (n: number) => `$${(n / 1000).toFixed(1)}k`
 const signed = (n: number, format: (v: number) => string) => `${n < 0 ? '\u2212' : '+'}${format(Math.abs(n))}`
 
-/** Skeins finished each day this week against the week before, from a dye room. */
+/** Sample net revenue for one week against the week before. */
 export const sampleMetric: InsightMetric = {
-  label: 'Skeins dyed',
-  period: 'Jun 8 to 14',
-  value: 412,
-  previous: 468,
-  comparisonLabel: 'against the week before',
-  series: [62, 48, 61, 57, 66, 40, 78],
-  previousSeries: [66, 74, 70, 72, 68, 58, 60],
-  points: ['Mon, Jun 8', 'Tue, Jun 9', 'Wed, Jun 10', 'Thu, Jun 11', 'Fri, Jun 12', 'Sat, Jun 13', 'Sun, Jun 14'],
-  legend: { current: 'Current week', previous: 'Week before' },
-  format: plain,
+  label: 'Net revenue',
+  period: 'Oct 19 to 25',
+  value: 384200,
+  previous: 409800,
+  comparisonLabel: 'vs last week',
+  series: [58200, 54100, 57900, 55600, 49800, 46300, 62300],
+  previousSeries: [61500, 63800, 62100, 60400, 58900, 48200, 54900],
+  points: ['Mon, Oct 19', 'Tue, Oct 20', 'Wed, Oct 21', 'Thu, Oct 22', 'Fri, Oct 23', 'Sat, Oct 24', 'Sun, Oct 25'],
+  legend: { current: 'This week', previous: 'Last week' },
+  format: thousands,
 }
 
 export const sampleInsight: Insight = {
   segments: [
-    { text: 'Madder vat 3 sat idle for two days after its heater failed.', driver: 0 },
-    { text: ' A late weld delivery held back 26 skeins', driver: 1 },
-    { text: ', while the Sunday open dye day added 8.', driver: 2 },
+    { text: 'Fewer annual renewals closed in Europe.', driver: 0 },
+    { text: ' Failed card payments held back $9.1k', driver: 1 },
+    { text: ', while usage overages recovered $3.3k.', driver: 2 },
   ],
   drivers: [
-    { id: 'vat3', label: 'Madder vat 3 heater failure', delta: -38, point: 1 },
-    { id: 'weld', label: 'Late weld delivery', delta: -26, point: 3 },
-    { id: 'open-day', label: 'Sunday open dye day', delta: 8, point: 6 },
+    { id: 'renewals', label: 'Annual renewals, Europe', delta: -19800, point: 1 },
+    { id: 'payments', label: 'Failed card payments', delta: -9100, point: 4 },
+    { id: 'overages', label: 'Usage overages', delta: 3300, point: 6 },
   ],
 }
 
 export const sampleFollowUps: InsightFollowUp[] = [
   {
-    id: 'month',
-    label: 'Compare with last month',
+    id: 'plan',
+    label: 'Break down by plan',
     insight: {
       segments: [
-        { text: 'Against last month, the spring colourway launch added 61 skeins', driver: 0 },
-        { text: ', while the idle vat took back 38', driver: 1 },
-        { text: ' and bulk orders grew by 12.', driver: 2 },
+        { text: 'Enterprise accounts for most of the drop.', driver: 0 },
+        { text: ' Team plans fell by $10.6k', driver: 1 },
+        { text: ', and Starter added $2.4k.', driver: 2 },
       ],
       drivers: [
-        { id: 'launch', label: 'Spring colourway launch', delta: 61, point: 4 },
-        { id: 'vat3', label: 'Madder vat 3 heater failure', delta: -38, point: 1 },
-        { id: 'bulk', label: 'Bulk shop orders', delta: 12, point: 6 },
+        { id: 'enterprise', label: 'Enterprise', delta: -17400, point: 1 },
+        { id: 'team', label: 'Team', delta: -10600, point: 4 },
+        { id: 'starter', label: 'Starter', delta: 2400, point: 6 },
       ],
     },
   },
   {
-    id: 'fibre',
-    label: 'Break down by fibre',
+    id: 'accounts',
+    label: 'Which accounts moved most?',
     insight: {
       segments: [
-        { text: 'Merino carries most of the drop at 31 skeins.', driver: 0 },
-        { text: ' Bluefaced leicester fell by 17', driver: 1 },
-        { text: ' and the silk blend slipped 8.', driver: 2 },
+        { text: 'Harbor Logistics moved its renewal to November.', driver: 0 },
+        { text: ' Meridian Health dropped 40 seats', driver: 1 },
+        { text: ', and Quartz Media upgraded mid week.', driver: 2 },
       ],
       drivers: [
-        { id: 'merino', label: 'Merino base', delta: -31, point: 1 },
-        { id: 'bfl', label: 'Bluefaced leicester base', delta: -17, point: 3 },
-        { id: 'silk', label: 'Silk blend base', delta: -8, point: 5 },
+        { id: 'harbor', label: 'Harbor Logistics', delta: -11200, point: 1 },
+        { id: 'meridian', label: 'Meridian Health', delta: -8600, point: 3 },
+        { id: 'quartz', label: 'Quartz Media', delta: 4100, point: 2 },
       ],
     },
   },
@@ -142,16 +146,16 @@ const chunks = [4, 6, 3, 5, 7]
 
 type Phase = 'closed' | 'thinking' | 'streaming' | 'done' | 'error'
 
-/** A figure that explains itself: paired daily columns, a streamed reason, and numbered markers that tie each driver to its day. Sample data. */
+/** A figure that explains itself: this period against the last, a written reason that streams in, ranked drivers and numbered markers on the days they show. Sample data. */
 export function AiInsightCard({
   metric = sampleMetric,
   insight = sampleInsight,
   followUps = sampleFollowUps,
   explain,
   onExplain,
-  thinkingLabel = 'Reading the batch log and vat records',
-  source = { label: 'Dye room batch log, 86 entries' },
-  model = { label: 'Tally model 2' },
+  thinkingLabel = 'Reading invoices and payment records',
+  source = { label: 'Sample billing data, 1,284 invoices' },
+  model,
   className,
 }: AiInsightCardProps) {
   const reduced = useReducedMotion()
@@ -163,7 +167,7 @@ export function AiInsightCard({
   const [follow, setFollow] = useState<string | null>(null)
   const [read, setRead] = useState(Number.POSITIVE_INFINITY)
   const [error, setError] = useState('')
-  const [scrub, setScrub] = useState<number | null>(null)
+  const [held, setHeld] = useState<number | null>(null)
   const [announce, setAnnounce] = useState('')
   const ctl = useRef<AbortController | null>(null)
   const tick = useRef(0)
@@ -237,136 +241,104 @@ export function AiInsightCard({
   const open = phase !== 'closed'
   const onMain = () => (busy ? stop() : open ? hide() : void ask())
 
-  const n = metric.series.length
-  const hi = Math.max(...metric.series, ...metric.previousSeries, 1)
   const change = metric.previous ? ((metric.value - metric.previous) / metric.previous) * 100 : 0
   const tone = change < 0 !== Boolean(metric.lowerIsBetter) ? 'bad' : 'good'
   const maxAbs = Math.max(...current.drivers.map((d) => Math.abs(d.delta)), 1)
-
-  const move = (e: KeyboardEvent) => {
-    const at = scrub ?? n - 1
-    const to = e.key === 'ArrowRight' ? Math.min(n - 1, at + 1) : e.key === 'ArrowLeft' ? Math.max(0, at - 1) : e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : e.key === 'Escape' ? null : undefined
-    if (to === undefined) return
-    e.preventDefault()
-    setScrub(to)
-  }
-  const pointer = (e: PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== 'mouse' && e.buttons === 0) return
-    const box = e.currentTarget.getBoundingClientRect()
-    setScrub(Math.min(n - 1, Math.max(0, Math.floor(((e.clientX - box.left) / box.width) * n))))
-  }
-  const readout = scrub === null ? '' : `${metric.points[scrub]}: ${format(metric.series[scrub])} against ${format(metric.previousSeries[scrub])} ${metric.legend.previous.toLowerCase()}`
+  const engine = model === undefined ? (explain ? null : { label: 'Simulated answer' }) : model
+  const markers = current.drivers.map((d, i) => ({ key: `${i}`, point: d.point, show: open && phase !== 'error' && phase !== 'thinking' && revealed(i), lit: lit === i || held === d.point }))
 
   const label = busy ? 'Stop' : open ? 'Hide' : 'Explain'
 
   return (
-    <section data-house className={cx(styles.root, className)} aria-label={`${metric.label}, ${metric.period}`}>
+    <section data-house="" className={cx(styles.root, className)} aria-label={`${metric.label}, ${metric.period}`}>
       <header className={styles.head}>
         <p className={styles.title}>
           <span>{metric.label}</span> <span className={styles.period}>{metric.period}</span>
         </p>
-        <Button type="button" variant={open ? 'soft' : 'secondary'} size="sm" className={styles.main} aria-expanded={open} aria-controls={panelId} onClick={onMain}>
+        <Button type="button" variant={open ? 'secondary' : 'primary'} size="sm" aria-expanded={open} aria-controls={panelId} onClick={onMain}>
           {busy ? <Square size={iconSize.xs} fill="currentColor" aria-hidden="true" /> : open ? <ChevronUp size={iconSize.sm} aria-hidden="true" /> : <Sparkles size={iconSize.sm} aria-hidden="true" />}
           {label}
         </Button>
       </header>
 
-      <div className={styles.top}>
-        <div className={styles.figure}>
-          <span className={styles.value}>{format(metric.value)}</span>
-          <span className={styles.chip} data-tone={tone}>
-            {change < 0 ? '\u2212' : '+'}
-            {Math.abs(change).toFixed(1)}%
-          </span>
-          <span className={styles.vs}>{metric.comparisonLabel}</span>
-          <span className={styles.legend} aria-hidden="true">
-            <span><i className={styles.swNow} /> {metric.legend.current}</span>
-            <span><i className={styles.swWas} /> {metric.legend.previous}</span>
-          </span>
-        </div>
-
-        <div className={styles.plotWrap}>
-          <div className={styles.plot} role="group" tabIndex={0} aria-label={`${metric.label} chart. Use the arrow keys to read each day.`} onKeyDown={move} onBlur={() => setScrub(null)} onPointerMove={pointer} onPointerDown={pointer} onPointerLeave={() => setScrub(null)}>
-            <div className={styles.cols} aria-hidden="true" style={{ '--n': n } as CSSProperties}>
-              {metric.series.map((v, i) => (
-                <span key={i} className={styles.col} data-active={scrub === i || undefined} style={{ '--i': i } as CSSProperties}>
-                  <span className={styles.barWas} style={{ height: `${(metric.previousSeries[i] / hi) * 100}%` }} />
-                  <span className={styles.barNow} style={{ height: `${(v / hi) * 100}%` }} />
-                </span>
-              ))}
-              {current.drivers.map((d, i) => {
-                const show = open && phase !== 'error' && revealed(i)
-                const top = Math.max(metric.series[d.point] ?? 0, metric.previousSeries[d.point] ?? 0)
-                return (
-                  <span key={`${d.id}-${i}`} className={styles.note} data-show={show || undefined} data-lit={lit === i || undefined} style={{ left: `${((d.point + 0.5) / n) * 100}%`, bottom: `${(top / hi) * 100}%` }}>
-                    <span className={styles.badge}>{i + 1}</span>
-                  </span>
-                )
-              })}
-            </div>
-          </div>
-          <div className={styles.axis} aria-hidden="true">
-            <span>{scrub === null ? metric.points[0] : readout}</span>
-            <span>{scrub === null ? metric.points[n - 1] : ''}</span>
-          </div>
-        </div>
+      <div className={styles.figure}>
+        <span className={styles.value}>{format(metric.value)}</span>
+        <span className={styles.chip} data-tone={tone}>
+          {change < 0 ? '\u2212' : '+'}
+          {Math.abs(change).toFixed(1)}%
+        </span>
+        <span className={styles.vs}>{metric.comparisonLabel}</span>
+        <span className={styles.legend} aria-hidden="true">
+          <span><i className={styles.swNow} />{metric.legend.current}</span>
+          <span><i className={styles.swWas} />{metric.legend.previous}</span>
+        </span>
       </div>
+
+      <InsightChart series={metric.series} previousSeries={metric.previousSeries} points={metric.points} legend={metric.legend} label={metric.label} format={format} markers={markers} held={held} />
 
       <AnimatePresence initial={false}>
         {open && (
           <motion.div id={panelId} key="panel" role="region" aria-label="Explanation" aria-busy={busy} className={styles.panel} initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={reduced ? { opacity: 0 } : { height: 0, opacity: 0 }} transition={reduced ? transitions.instant : transitions.collapse}>
             <div className={styles.panelInner}>
-              <div className={styles.answerCol}>
-                {phase === 'error' ? (
-                  <p className={styles.error} role="alert">
-                    {error}{' '}
-                    <Button type="button" variant="ghost" size="sm" className={styles.retry} onClick={() => void ask(followUps.find((f) => f.id === follow))}>
-                      <RotateCcw size={iconSize.xs} aria-hidden="true" /> Retry
-                    </Button>
-                  </p>
-                ) : (
+              {phase === 'error' ? (
+                <div className={styles.error} role="alert">
+                  <p>{error}</p>
+                  <Button type="button" variant="secondary" size="sm" onClick={() => void ask(followUps.find((f) => f.id === follow))}>
+                    <RotateCcw size={iconSize.sm} aria-hidden="true" /> Retry
+                  </Button>
+                </div>
+              ) : (
+                <>
                   <div className={styles.answerBox}>
                     <p className={styles.answer} aria-hidden={phase === 'thinking'}>
                       {words.map((w, i) => (
-                        <span key={i} className={styles.w} data-read={i < readN || undefined} data-fresh={(phase === 'streaming' && i >= readN - 7) || undefined} data-driver={w.driver !== undefined || undefined} data-lit={(w.driver !== undefined && w.driver === lit) || undefined}>
+                        <span key={i} className={styles.w} data-read={i < readN || undefined} data-driver={w.driver !== undefined || undefined} data-lit={(w.driver !== undefined && (w.driver === lit || current.drivers[w.driver]?.point === held)) || undefined}>
                           {w.text}
                         </span>
                       ))}
                     </p>
-                    {phase === 'thinking' && <span className={styles.thinking} aria-hidden="true">{thinkingLabel}</span>}
+                    {phase === 'thinking' && <TextShimmer className={styles.thinking}>{thinkingLabel}</TextShimmer>}
                   </div>
-                )}
+                  <ol className={styles.drivers} aria-label="Drivers">
+                    <GlideHighlight hover="li[data-show]" className={styles.glide} />
+                    {current.drivers.map((d, i) => {
+                      const shown = revealed(i) && phase !== 'thinking'
+                      const bad = d.delta < 0 !== Boolean(metric.lowerIsBetter)
+                      return (
+                        <li key={`${d.id}-${i}`} className={styles.driver} data-show={shown || undefined} aria-hidden={!shown}>
+                          {/* reuse-ok: a full width data row that marks its day on the chart. */}
+                          <button type="button" className={styles.driverRow} data-lit={lit === i || undefined} disabled={!shown} aria-pressed={held === d.point} onClick={() => setHeld(held === d.point ? null : d.point)}>
+                            <span className={styles.dNum}>{i + 1}</span>
+                            <span className={styles.dLabel}>{d.label}</span>
+                            <span className={styles.dTrack} aria-hidden="true">
+                              <span className={styles.dFill} style={{ transform: `scaleX(${shown ? Math.abs(d.delta) / maxAbs : 0})` }} />
+                            </span>
+                            <span className={styles.chip} data-tone={bad ? 'bad' : 'good'}>
+                              {d.delta >= 0 ? <ArrowUpRight size={iconSize.sm} aria-hidden="true" /> : <ArrowDownRight size={iconSize.sm} aria-hidden="true" />}
+                              {signed(d.delta, format)}
+                            </span>
+                          </button>
+                        </li>
+                      )
+                    })}
+                  </ol>
+                </>
+              )}
+              {followUps.length > 0 && (
                 <div className={styles.follow} role="group" aria-label="Questions to ask next">
                   {followUps.map((f) => (
-                    // reuse-ok: full-width question rows, left aligned and wrapping; Button centres a single-line label.
-                    <button key={f.id} type="button" className={styles.fchip} aria-pressed={follow === f.id} disabled={phase === 'thinking' || phase === 'streaming'} onClick={() => void ask(f)}>
+                    <Button key={f.id} type="button" variant={follow === f.id ? 'soft' : 'secondary'} size="sm" aria-pressed={follow === f.id} disabled={busy} onClick={() => { setHeld(null); void ask(f) }}>
                       {f.label}
-                    </button>
+                    </Button>
                   ))}
                 </div>
-              </div>
-              <ol className={styles.drivers} aria-label="Drivers">
-                {current.drivers.map((d, i) => {
-                  const shown = phase !== 'error' && revealed(i) && phase !== 'thinking'
-                  const bad = d.delta < 0 !== Boolean(metric.lowerIsBetter)
-                  return (
-                    <li key={`${d.id}-${i}`} className={styles.driver} data-show={shown || undefined} data-lit={lit === i || undefined} aria-hidden={!shown}>
-                      <span className={styles.dNum}>{i + 1}</span>
-                      <span className={styles.dLabel}>{d.label}</span>
-                      <span className={styles.dDelta} data-tone={bad ? 'bad' : 'good'}>{d.delta >= 0 ? <ArrowUpRight size={iconSize.sm} aria-hidden="true" /> : <ArrowDownRight size={iconSize.sm} aria-hidden="true" />}{signed(d.delta, format)}</span>
-                      <span className={styles.dTrack} aria-hidden="true">
-                        <span className={styles.dFill} data-tone={bad ? 'bad' : 'good'} style={{ transform: `scaleX(${shown ? Math.abs(d.delta) / maxAbs : 0})` }} />
-                      </span>
-                    </li>
-                  )
-                })}
-              </ol>
+              )}
             </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {(source || model) && (
+      {(source || engine) && (
         <footer className={styles.foot}>
           {source ? (
             <span className={styles.meta}>
@@ -376,16 +348,15 @@ export function AiInsightCard({
           ) : (
             <span />
           )}
-          {model && (
+          {engine && (
             <span className={styles.meta}>
-              <span className={styles.metaIcon}>{model.icon ?? <span className={styles.art} aria-hidden="true" dangerouslySetInnerHTML={{ __html: skeinMark }} />}</span>
-              {model.label}
+              <span className={styles.metaIcon}>{engine.icon ?? <span className={styles.art} aria-hidden="true" dangerouslySetInnerHTML={{ __html: skeinMark }} />}</span>
+              {engine.label}
             </span>
           )}
         </footer>
       )}
       <p className={styles.sr} role="status" aria-live="polite">{announce}</p>
-      <p className={styles.sr} role="status" aria-live="polite">{readout}</p>
     </section>
   )
 }

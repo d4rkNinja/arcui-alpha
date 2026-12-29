@@ -46,8 +46,8 @@ export function MemberFilter() {
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
-Built from: `button`.
-Used by: `faq-section`, `file-manager`, `knowledge-base`, `wallet-overview`.
+Built from: `animated-counter`, `button`.
+Used by: `crm-contacts`, `faq-section`, `file-manager`, `gantt-timeline`, `help-center`, `inbox-triage`, `integration-connect`, `invoice-studio`, `kanban-board`, `knowledge-base`, `metrics-dashboard`, `month-calendar` and 7 more.
 
 ## Tokens
 
@@ -72,6 +72,7 @@ Follows the density mode through `--chip-height`, `--field-height`, `--radius-co
 
 ## Responsive
 
+- Adapts to its container width.
 - Grows targets to 44px on touch screens.
 
 ## Anti-patterns

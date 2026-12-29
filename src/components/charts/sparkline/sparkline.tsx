@@ -28,6 +28,10 @@ export interface SparklineProps {
   loading?: boolean
   /** Message when there is nothing to draw. */
   emptyLabel?: string
+  /** `lg` sets the value large under the label, for the sparkline that leads a card. Defaults to `md`. */
+  size?: "md" | "lg"
+  /** Prints the label, value and change above the line. Turn off where the surrounding row already says them; the label still names the chart. */
+  caption?: boolean
 }
 
 /** Copy that holds a number enters from the side it moved toward: a larger value rises from below, a smaller one drops from above. */
@@ -142,7 +146,7 @@ function tipAt(points: Point[], progress: number) {
   return points[points.length - 1]![0];
 }
 
-export function Sparkline({ data, label, value, change, tone = "accent", width = 160, height = 52, labels, formatValue, area = true, interactive = true, loading = false, emptyLabel = 'No data yet' }: SparklineProps) {
+export function Sparkline({ data, label, value, change, tone = "accent", width = 160, height = 52, labels, formatValue, area = true, interactive = true, loading = false, emptyLabel = 'No data yet', size: scale = "md", caption = true }: SparklineProps) {
   const safeData = data.length > 1 ? data : [data[0] ?? 0, data[0] ?? 0];
   const last = safeData.length - 1;
   const key = safeData.join(",");
@@ -238,12 +242,12 @@ export function Sparkline({ data, label, value, change, tone = "accent", width =
     onPointerUp: (event: PointerEvent<HTMLDivElement>) => { if (event.pointerType !== "mouse") setActive(null); },
     onPointerLeave: () => setActive(null), onPointerCancel: () => setActive(null), onBlur: () => setActive(null), onKeyDown,
   } : {};
-  return <ChartFrame loading={loading} shape="line" empty={data.length === 0} message={emptyLabel}><figure ref={ref} className={styles.figure} aria-label={description}>
-    <figcaption className={styles.caption}>
+  return <ChartFrame loading={loading} shape="line" empty={data.length === 0} message={emptyLabel}><figure ref={ref} className={styles.figure} data-size={scale} data-scrubbing={scrubbing || undefined} aria-label={description}>
+    {caption && <figcaption className={styles.caption}>
       <span className={styles.label}><Roll text={label} whole /></span>
       {headline !== undefined && <strong><Roll text={headline} morph /></strong>}
       <small className={styles[tone]}><Roll text={aside} direction={scrubbing ? moved.direction : undefined} tone={scrubbing ? styles.point : undefined} morph /></small>
-    </figcaption>
+    </figcaption>}
     <div ref={plot} className={styles.plot} data-interactive={interactive || undefined} {...scrub}>
       <svg className={styles.chart} viewBox={`0 0 ${box.w} ${box.h}`} aria-hidden="true" focusable="false">
         <defs>

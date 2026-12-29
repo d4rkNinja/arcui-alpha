@@ -36,6 +36,8 @@ export type FileDropzoneProps = {
   dropLabel?: string;
   /** Once the list holds this many files, the prompt folds to a slim bar so the list has room. A file dragged over brings the icon back. */
   compactAt?: number;
+  /** Adds a line under the list with the file count, their total size and a button that clears them all. */
+  showSummary?: boolean;
 };
 
 const MB = 1024 * 1024;
@@ -181,7 +183,7 @@ function FileRow({ item, reduce, canRetry, onRemove, onRetry, removeRef }: RowPr
   </motion.li>;
 }
 
-export function FileDropzone({ accept, multiple = true, maxFiles = 5, onFilesChange, label = "Add files", description = "Drop files here or choose from your device", defaultItems, onUpload, maxSize, listPlacement = "below", note, dropLabel, compactAt }: FileDropzoneProps) {
+export function FileDropzone({ accept, multiple = true, maxFiles = 5, onFilesChange, label = "Add files", description = "Drop files here or choose from your device", defaultItems, onUpload, maxSize, listPlacement = "below", note, dropLabel, compactAt, showSummary = false }: FileDropzoneProps) {
   const [items, setItems] = useState<FileDropzoneItem[]>(() => defaultItems ?? []);
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState("");
@@ -288,6 +290,20 @@ export function FileDropzone({ accept, multiple = true, maxFiles = 5, onFilesCha
     added.filter(item => item.status === "uploading").forEach(startUpload);
   }
 
+  function clearAll() {
+    controllers.current.forEach(controller => controller.abort());
+    controllers.current.clear();
+    const previews = [...ownedPreviews.current.values()];
+    ownedPreviews.current.clear();
+    if (previews.length) window.setTimeout(() => previews.forEach(url => URL.revokeObjectURL(url)), 600);
+    const hadFiles = items.some(item => item.file);
+    setItems([]);
+    setError("");
+    setAnnouncement("All files removed");
+    if (hadFiles) onFilesChange?.([]);
+    requestAnimationFrame(() => dropRef.current?.focus());
+  }
+
   // Focus stays in the list: the next row's remove button, else the previous one, else the drop target.
   function removeItem(target: FileDropzoneItem) {
     controllers.current.get(target.id)?.abort();
@@ -391,6 +407,14 @@ export function FileDropzone({ accept, multiple = true, maxFiles = 5, onFilesCha
     <input ref={inputRef} className={styles.input} type="file" accept={accept} multiple={multiple} tabIndex={-1} aria-hidden="true" onChange={event => { if (event.target.files) addFiles(event.target.files); event.target.value = ""; }} />
     <AnimatePresence initial={false}>{error ? <ErrorRow key="error" text={error} /> : null}</AnimatePresence>
     {!inside && list}
+    <AnimatePresence initial={false}>
+      {showSummary && items.length > 0 && <motion.div key="summary" className={styles.summarySlot} {...slot}>
+        <div className={styles.summary}>
+          <span><TextSwap text={`${items.length} ${items.length === 1 ? "file" : "files"} · ${formatFileSize(items.reduce((total, item) => total + item.size, 0))}`} reduce={reduce} /></span>
+          <Button size="sm" variant="ghost" type="button" onClick={clearAll}>Clear all</Button>
+        </div>
+      </motion.div>}
+    </AnimatePresence>
     <span className={styles.srOnly} role="status" aria-live="polite">{announcement}</span>
   </div>;
 }

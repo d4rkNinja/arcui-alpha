@@ -37,7 +37,7 @@
   transition: background-color var(--duration-standard) var(--ease-standard), box-shadow var(--duration-standard) var(--ease-standard);
 }
 .surface::after { content: ""; position: absolute; inset: 0; border: var(--border-width) solid var(--ring); border-radius: inherit; pointer-events: none; transition: border-color var(--duration-standard) var(--ease-standard); }
-.root[data-state="idle"]:not([data-disabled]) .surface:hover { box-shadow: var(--shadow-control-hover); }
+@media (hover: hover) and (pointer: fine) { .root[data-state="idle"]:not([data-disabled]) .surface:hover { box-shadow: var(--shadow-control-hover); } }
 .root[data-state="confirming"] .surface::after, .root[data-state="error"] .surface::after { border-color: color-mix(in oklab, var(--confirm-tone) var(--v2-edge), var(--ring)); }
 .root[data-disabled][data-state="idle"] .surface { background: var(--surface-muted); box-shadow: none; }
 /* The time left drains along the lower edge. */
@@ -55,7 +55,7 @@
 .trigger:disabled .icon { color: inherit; }
 .surface .face[data-face="idle"] .part, .surface .face[data-face="idle"] .trigger { height: 100%; }
 .surface .face .trigger { border-radius: var(--radius-control); color: var(--foreground); }
-.surface .face .trigger:hover:not(:disabled) .icon { color: var(--confirm-tone); }
+@media (hover: hover) and (pointer: fine) { .surface .face .trigger:hover:not(:disabled) .icon { color: var(--confirm-tone); } }
 
 .prompt { min-width: 0; max-width: calc(var(--unit) * 64); overflow: hidden; padding: 0 var(--space-2) 0 var(--space-2); color: var(--foreground); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
 .prompt > span { overflow: hidden; text-overflow: ellipsis; }
@@ -89,7 +89,7 @@
 .trigger { --focus-outline-offset: calc(-1 * var(--space-0-5)); }
 .confirm, .secondary { --focus-outline-offset: calc(-1 * var(--border-width)); }
 
-.srOnly { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.srOnly { position: absolute; width: var(--space-px); height: var(--space-px); margin: calc(-1 * var(--space-px)); padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   .surface, .surface::after, .icon { transition: none; }

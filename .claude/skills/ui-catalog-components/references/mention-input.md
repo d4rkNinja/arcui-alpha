@@ -72,6 +72,7 @@ export function CommentBox({ onPost }: { onPost: (body: string) => void }) {
 | `aria-label` | `string` |  |  |
 | `aria-describedby` | `string` |  |  |
 | `className` | `string` |  |  |
+| `footer` | `ReactNode` |  | Actions drawn under the text inside the same surface, such as mention buttons and a send button, so the field reads as one composer. |
 
 ## Composition
 

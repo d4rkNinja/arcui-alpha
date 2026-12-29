@@ -27,8 +27,9 @@ import { LoginCentered } from './components/ui-system/blocks/authentication/logi
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
 | `demoCode` | `string` | `"482913"` | The code the simulated email contains. |
+| `brand` | `string` | `"Tallyhouse"` | Product name shown beside the mark and in the headings. |
 | `fullScreen` | `boolean` | `false` | Fill the viewport (100dvh, no frame) when the block is the whole page. |
-| `demoEmail` | `string` | `"maya@northwind.studio"` | The account a simulated passkey or single sign-on resolves to. |
+| `demoEmail` | `string` | `"priya@tallyhouse.example"` | The account a simulated passkey or single sign-on resolves to. |
 | `termsHref` | `string` | `"#terms"` |  |
 | `privacyHref` | `string` | `"#privacy"` |  |
 | `onSignIn` | `(email: string, method: LoginMethod, mode: Mode) => void` |  | Called once the simulated sign in or sign up succeeds. |

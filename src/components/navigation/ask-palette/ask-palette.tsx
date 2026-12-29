@@ -2,14 +2,15 @@
 import { AnimatePresence, motion } from 'motion/react'
 import * as Dialog from '@radix-ui/react-dialog'
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
-import { ArrowDown, ArrowUp, CalendarDays, Check, CircleAlert, Droplet, FilePlus2, Layers, Moon, Search, Type, UserPlus } from 'lucide-react'
+import { Check, CircleAlert, Copy, CornerDownLeft, FileText, GitPullRequest, KeyRound, LoaderCircle, Moon, Receipt, Rocket, Search, SquareTerminal, Ticket, UserPlus, Users, FilePlus2 } from 'lucide-react'
 import { pop, scrim, transitions } from '../../../design-system/motion/presets'
+import { ElasticIndicator, GlideHighlight } from '../../../design-system/motion/indicator'
 import { iconSize, duration, easing } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { cx } from '../../../utilities/cx'
 import { Button } from '../../actions/button/button'
 import { Switch } from '../../inputs/switch/switch'
-import { FoldedSheet, PaperRoll, TypeSlug } from './ask-palette-art'
+import { AssistantMark } from './ask-palette-art'
 import s from './ask-palette.module.css'
 
 export type AiCommandItem = {
@@ -86,22 +87,24 @@ export type AiCommandProps = {
   'aria-label'?: string
 }
 
+const icon = (Glyph: typeof Search) => <Glyph size={iconSize.md} aria-hidden="true" />
 const sampleItems: AiCommandItem[] = [
-  { id: 'schedule', label: 'Press schedule', group: 'Pages', icon: <CalendarDays size={iconSize.md} aria-hidden="true" />, suggested: true },
-  { id: 'stock', label: 'Paper stock', group: 'Pages', icon: <Layers size={iconSize.md} aria-hidden="true" />, suggested: true, meta: 'Warehouse' },
-  { id: 'cases', label: 'Type cases', group: 'Pages', icon: <Type size={iconSize.md} aria-hidden="true" /> },
-  { id: 'inks', label: 'Ink recipes', group: 'Pages', icon: <Droplet size={iconSize.md} aria-hidden="true" />, keywords: 'pigment varnish mixing' },
-  { id: 'jam', label: 'Log a paper jam', group: 'Actions', icon: <FilePlus2 size={iconSize.md} aria-hidden="true" />, suggested: true, shortcut: 'J' },
-  { id: 'invite', label: 'Invite a compositor', group: 'Actions', icon: <UserPlus size={iconSize.md} aria-hidden="true" />, keywords: 'crew hand people' },
-  { id: 'dark', label: 'Toggle dark mode', group: 'Actions', icon: <Moon size={iconSize.md} aria-hidden="true" />, keywords: 'theme appearance' },
+  { id: 'invoices', label: 'Invoices', group: 'Pages', icon: icon(Receipt), suggested: true, shortcut: 'G I', keywords: 'billing payments' },
+  { id: 'deploys', label: 'Deploys', group: 'Pages', icon: icon(Rocket), suggested: true, shortcut: 'G D', keywords: 'releases builds' },
+  { id: 'members', label: 'Members', group: 'Pages', icon: icon(Users), shortcut: 'G M', keywords: 'team people access' },
+  { id: 'keys', label: 'API keys', group: 'Pages', icon: icon(KeyRound), meta: 'Settings', keywords: 'tokens secrets' },
+  { id: 'new-invoice', label: 'Create invoice', group: 'Actions', icon: icon(FilePlus2), suggested: true, shortcut: 'C', keywords: 'billing new' },
+  { id: 'invite', label: 'Invite teammate', group: 'Actions', icon: icon(UserPlus), suggested: true, shortcut: 'I', keywords: 'member add people' },
+  { id: 'rotate', label: 'Rotate API key', group: 'Actions', icon: icon(KeyRound), keywords: 'token secret revoke' },
+  { id: 'theme', label: 'Switch theme', group: 'Actions', icon: icon(Moon), keywords: 'dark light appearance' },
 ]
-const sampleQuestions = ['Why did Tuesday\u2019s reel run short?', 'Which presses ran past their ink budget?', 'What changed in the felt supply?']
+const sampleQuestions = ['Why did the last production deploy fail?', 'Which invoices are overdue?', 'Who still has admin access?']
 const SAMPLE_QUESTION = sampleQuestions[0]
 const sampleSources: AiCommandSource[] = [
-  { id: 's1', title: 'Reel log 4417', description: 'The wet press cut the reel after a felt tear.', mark: <PaperRoll /> },
-  { id: 's2', title: 'Shift review, Nov 9', description: 'Timeline of the stoppage and the sheets lost.', mark: <FoldedSheet /> },
+  { id: 's1', title: 'Build log 482', description: 'The type check stopped the build.', mark: icon(SquareTerminal) },
+  { id: 's2', title: 'Pull request 214', description: 'Renames the billing client.', mark: icon(GitPullRequest) },
 ]
-const sampleAnswer = 'Tuesday\u2019s reel ran short because the wet press tore a felt at 02:10 and the line stopped [1]. 38 sheets were spoiled and none reached a customer [2]. Restarting after the new felt went on at 03:25 cleared the backlog [1].'
+const sampleAnswer = 'Deploy 482 failed at the type check [1]. Pull request 214 renamed the billing client, and the invoices page still imports the old name [2]. The previous release is still serving traffic.'
 
 const pause = (ms: number, signal: AbortSignal) =>
   new Promise<void>((resolve, reject) => {
@@ -113,14 +116,14 @@ const pause = (ms: number, signal: AbortSignal) =>
 
 const sampleActions = (fail: boolean): AiCommandAction[] => [
   {
-    id: 'foreman', label: 'Add a note to the foreman\u2019s book', meta: 'Floor', mark: <FoldedSheet size={16} />,
-    runningLabel: 'Writing the note', errorLabel: 'The note was not saved. Press Enter to try again', doneMeta: 'Simulated, nothing was sent',
-    run: async (signal) => { await pause(900, signal); if (fail) throw new Error('failed'); return 'Note 2481 added' },
+    id: 'log', label: 'Open the build log', meta: 'Deploys', mark: icon(SquareTerminal),
+    runningLabel: 'Opening the build log', errorLabel: 'The log did not open. Press Enter to try again', doneMeta: 'Simulated',
+    run: async (signal) => { await pause(700, signal); if (fail) throw new Error('failed'); return 'Build log opened' },
   },
   {
-    id: 'review', label: 'Open the shift review in Reelnote', meta: 'Reviews', mark: <PaperRoll size={16} />,
-    runningLabel: 'Opening the review', errorLabel: 'The review did not open. Press Enter to try again', doneMeta: 'Simulated, nothing was sent',
-    run: async (signal) => { await pause(700, signal); if (fail) throw new Error('failed'); return 'Review opened in Reelnote' },
+    id: 'ticket', label: 'Draft a fix ticket', meta: 'Tickets', mark: icon(Ticket),
+    runningLabel: 'Drafting the ticket', errorLabel: 'The ticket was not saved. Press Enter to try again', doneMeta: 'Simulated',
+    run: async (signal) => { await pause(900, signal); if (fail) throw new Error('failed'); return 'Ticket 318 drafted' },
   },
 ]
 
@@ -133,10 +136,10 @@ type Row =
   | { key: string; kind: 'question'; q: string }
   | { key: string; kind: 'action'; action: AiCommandAction }
 
-/** A fixed-size desk for the press room: find pages and actions, or press Tab to ask the assistant and run its follow-up steps. */
+/** A command palette with an ask mode: find pages and actions, or press Tab to ask the assistant and run its suggested steps. */
 export function AiCommand({
-  items, onSelect, onAsk, onAction, onSourceSelect, suggestedQuestions = sampleQuestions, model = { name: 'Caslon Mini' }, defaultMode = 'search', defaultQuery, onModeChange, onClose,
-  placeholder, thinkingLabel = 'Checking the mill records', autoPlay, hotkey = false, autoFocus = false, height = 300, elevated = false, failures = false, className, style, 'aria-label': ariaLabel = 'Press room desk',
+  items, onSelect, onAsk, onAction, onSourceSelect, suggestedQuestions = sampleQuestions, model = { name: 'Workspace assistant' }, defaultMode = 'search', defaultQuery, onModeChange, onClose,
+  placeholder, thinkingLabel = 'Reading your workspace', autoPlay, hotkey = false, autoFocus = false, height = 320, elevated = false, failures = false, className, style, 'aria-label': ariaLabel = 'Command palette',
 }: AiCommandProps) {
   const reduced = useReducedMotion()
   const isSample = !items && !onAsk
@@ -149,6 +152,8 @@ export function AiCommand({
   const [ask, setAsk] = useState<AskState>(emptyAsk)
   const [acts, setActs] = useState<Record<string, ActState>>({})
   const [hoverSource, setHoverSource] = useState<string | null>(null)
+  const [keyed, setKeyed] = useState(false)
+  const [copied, setCopied] = useState(false)
   const [live, setLive] = useState('')
   const [playing, setPlaying] = useState(true)
   const [visible, setVisible] = useState(false)
@@ -174,7 +179,7 @@ export function AiCommand({
     actCtl.current?.abort()
     const c = new AbortController()
     askCtl.current = c
-    setModeState('ask'); setQuery(q); setActive(0); setActs({})
+    setModeState('ask'); setQuery(q); setActive(0); setActs({}); setCopied(false)
     setAsk({ ...emptyAsk, q, status: 'thinking' })
     cfg.current.onModeChange?.('ask')
     say(`Question sent: ${q}`)
@@ -191,7 +196,7 @@ export function AiCommand({
         await pause(800, c.signal)
         if (cfg.current.failures) throw new Error('The assistant did not reply.')
         tools.setSources(sampleSources)
-        const text = /reel run short/i.test(q) ? sampleAnswer : `Two records match \u201c${q}\u201d [1] and the newest one has the detail [2].`
+        const text = q === SAMPLE_QUESTION ? sampleAnswer : `Two records in this sample workspace mention \u201c${q}\u201d [1]. The newest one has the detail [2].`
         for (const word of text.split(' ')) { tools.append(`${word} `); await pause(reduced ? 0 : 34, c.signal) }
         res = { actions: sampleActions(cfg.current.failures) }
       }
@@ -227,6 +232,8 @@ export function AiCommand({
 
   const backToSearch = () => {
     askCtl.current?.abort(); actCtl.current?.abort(); actCtl.current = null
+    // A suggested question was never a search term, so the box starts empty again.
+    if (suggestedQuestions.includes(ask.q)) setQuery('')
     setAsk(emptyAsk); setActs({})
     setMode('search')
   }
@@ -246,11 +253,11 @@ export function AiCommand({
         by.get(g)?.push({ key: item.id, kind: 'item', item })
       }
       for (const g of order) out.push({ label: g, rows: by.get(g) ?? [] })
-      if (q) out.push({ label: 'Ask the desk', rows: [{ key: 'ask', kind: 'ask' }] })
+      if (q) out.push({ label: 'Ask AI', rows: [{ key: 'ask', kind: 'ask' }] })
     } else if (!ask.q) {
       out.push({ label: 'Questions to try', rows: suggestedQuestions.map((text) => ({ key: text, kind: 'question', q: text })) })
     } else if (ask.status === 'done' && ask.actions.length) {
-      out.push({ label: 'Follow-up steps', rows: ask.actions.map((action) => ({ key: action.id, kind: 'action', action })) })
+      out.push({ label: 'Suggested actions', rows: ask.actions.map((action) => ({ key: action.id, kind: 'action', action })) })
     }
     return out
   }, [mode, q, list, ask, suggestedQuestions])
@@ -268,6 +275,7 @@ export function AiCommand({
   }
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    setKeyed(true)
     if (e.key === 'ArrowDown') { e.preventDefault(); setActive(Math.min(rows.length - 1, index + 1)) }
     else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(Math.max(0, index - 1)) }
     else if (e.key === 'Tab' && !e.shiftKey) {
@@ -338,125 +346,162 @@ export function AiCommand({
   }, [walk, playing, visible, startAsk, runAction])
   const stopWalk = () => { if (playing) { setPlaying(false); walkCtl.current?.abort() } }
 
-  const place = placeholder?.[mode] ?? (mode === 'ask' ? 'Ask about the mill, the presses or the stock' : 'Find a page or an action')
+  const place = placeholder?.[mode] ?? (mode === 'ask' ? 'Ask about your workspace' : 'Search pages and actions')
   const dur = reduced ? 0 : duration.standard
   const answerParts = ask.text.split(/(\[\d+\])/g)
   const pickSource = (src: AiCommandSource) => { onSourceSelect?.(src); if (src.href) window.open(src.href, '_blank', 'noopener') }
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(ask.text.replace(/\s*\[\d+\]/g, ''))
+      setCopied(true)
+      say('Answer copied')
+    } catch {
+      say('Copying is not available here')
+    }
+  }
+  const footnote = (n: number, src: AiCommandSource) => `Footnote ${n}: ${src.title}${src.description ? `. ${src.description}` : ''}`
 
   const renderRow = (row: Row, i: number) => {
     const act = row.kind === 'action' ? acts[row.action.id] : undefined
+    const enter = i === index && <span className={s.enter} aria-hidden="true"><CornerDownLeft size={iconSize.sm} /></span>
     return (
-      <div key={row.key} id={optionId(i)} role="option" aria-selected={i === index} className={s.row} data-active={i === index} onMouseMove={() => { if (i !== index) setActive(i) }} onMouseDown={(e) => e.preventDefault()} onClick={() => choose(row)}>
-        {row.kind === 'item' && <><span className={s.rowIcon}>{row.item.icon}</span><span className={s.rowLabel}>{row.item.label}</span>{row.item.meta && <span className={s.rowMeta}>{row.item.meta}</span>}{row.item.shortcut && <span className={s.kbd}>{row.item.shortcut}</span>}</>}
-        {row.kind === 'ask' && <><span className={s.rowIcon} data-mark="true"><TypeSlug /></span><span className={s.rowLabel}>Ask <em>{`\u201c${query.trim()}\u201d`}</em></span><span className={s.kbd}>Tab</span></>}
-        {row.kind === 'question' && <><span className={s.rowIcon} data-mark="true"><TypeSlug /></span><span className={s.rowLabel}>{row.q}</span><span className={s.kbd}>Return</span></>}
+      <div key={row.key} id={optionId(i)} role="option" aria-selected={i === index} className={s.row} data-active={i === index} data-status={act?.status} onMouseMove={() => { if (i !== index) setActive(i) }} onMouseDown={(e) => e.preventDefault()} onClick={() => choose(row)}>
+        {row.kind === 'item' && (
+          <>
+            <span className={s.rowIcon}>{row.item.icon}</span>
+            <span className={s.rowLabel}>{row.item.label}</span>
+            {row.item.meta && <span className={s.rowMeta}>{row.item.meta}</span>}
+            {row.item.shortcut ? <span className={s.keys}>{row.item.shortcut.split(' ').map((k, n) => <kbd key={n} className={s.kbd}>{k}</kbd>)}</span> : enter}
+          </>
+        )}
+        {row.kind === 'ask' && <><span className={s.rowIcon} data-mark="true"><AssistantMark /></span><span className={s.rowLabel}>Ask <em>{`\u201c${query.trim()}\u201d`}</em></span><kbd className={s.kbd}>Tab</kbd></>}
+        {row.kind === 'question' && <><span className={s.rowIcon} data-mark="true"><AssistantMark /></span><span className={s.rowLabel} data-wrap="true">{row.q}</span>{enter}</>}
         {row.kind === 'action' && (
           <>
-            <span className={s.rowIcon}>{row.action.mark}</span>
-            <span className={s.rowLabel}>{act?.status === 'running' ? `${row.action.runningLabel ?? row.action.label}\u2026` : act?.status === 'done' ? act.label : row.action.label}</span>
-            <span className={s.rowState} data-s={act?.status}>
-              {act?.status === 'running' && <span className={s.pulse}>Working</span>}
-              {act?.status === 'done' && <><Check size={iconSize.sm} aria-hidden="true" />{row.action.doneMeta ?? 'Done'}</>}
-              {act?.status === 'error' && <><CircleAlert size={iconSize.sm} aria-hidden="true" />{act.label}</>}
-              {!act && row.action.meta && <span className={s.rowMeta}>{row.action.meta}</span>}
+            <span className={s.rowIcon} data-state={act?.status}>
+              <AnimatePresence mode="popLayout" initial={false}>
+                <motion.span key={act?.status ?? 'idle'} className={s.glyph} initial={{ opacity: 0, scale: reduced ? 1 : 0.7 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={reduced ? { duration: 0 } : transitions.press}>
+                  {act?.status === 'running' ? <LoaderCircle className={s.spin} size={iconSize.md} aria-hidden="true" />
+                    : act?.status === 'done' ? <Check size={iconSize.md} aria-hidden="true" />
+                      : act?.status === 'error' ? <CircleAlert size={iconSize.md} aria-hidden="true" />
+                        : row.action.mark ?? <FileText size={iconSize.md} aria-hidden="true" />}
+                </motion.span>
+              </AnimatePresence>
             </span>
+            <span className={s.rowLabel} data-wrap="true">{act?.status === 'running' ? `${row.action.runningLabel ?? row.action.label}\u2026` : act?.label ?? row.action.label}</span>
+            {act?.status === 'done' && <span className={s.rowMeta}>{row.action.doneMeta ?? 'Done'}</span>}
+            {!act && row.action.meta && <span className={s.rowMeta}>{row.action.meta}</span>}
+            {!act && enter}
           </>
         )}
       </div>
     )
   }
 
+  const waiting = ask.status === 'thinking' || (ask.status === 'streaming' && !ask.text)
   let counter = 0
   return (
-    <div ref={rootRef} data-house="" className={cx(s.root, className)} style={{ ...style, '--ac-height': `${height}px` } as CSSProperties} onPointerDownCapture={stopWalk} onKeyDownCapture={stopWalk}>
+    <div ref={rootRef} data-house="" className={cx(s.root, className)} style={{ ...style, '--ac-height': `${height}px` } as CSSProperties} onPointerDownCapture={(e) => { stopWalk(); if (e.isTrusted) setKeyed(false) }} onKeyDownCapture={stopWalk}>
       <div className={s.card} role="search" aria-label={ariaLabel} data-elevated={elevated}>
-        <div className={s.head}>
-          <span className={s.title}>Press room desk</span>
-          <span className={s.model}><span className={s.modelMark}>{model.mark ?? <TypeSlug size={14} />}</span><span>{model.name}</span></span>
+        <div className={s.top}>
+          <span className={s.lead} data-ask={mode === 'ask'}>{mode === 'ask' ? <AssistantMark size={iconSize.lg} /> : <Search size={iconSize.lg} aria-hidden="true" />}</span>
+          <input
+            ref={inputRef}
+            className={s.input}
+            role="combobox"
+            aria-expanded="true"
+            aria-controls={`${uid}-list`}
+            aria-activedescendant={rows.length ? optionId(index) : undefined}
+            aria-autocomplete="list"
+            aria-label={mode === 'ask' ? 'Ask the assistant' : 'Find a command'}
+            placeholder={place}
+            value={query}
+            onChange={(e) => { setQuery(e.target.value); setActive(0) }}
+            onKeyDown={onKeyDown}
+            autoComplete="off"
+            spellCheck={false}
+          />
+          <div className={s.modes} role="group" aria-label="Palette mode">
+            <ElasticIndicator selector='[aria-pressed="true"]' instant={keyed} className={s.modePill} />
+            <button type="button" className={s.mode} aria-pressed={mode === 'search'} onClick={() => { if (mode !== 'search') backToSearch(); inputRef.current?.focus() }}>Search</button>
+            <button type="button" className={s.mode} aria-pressed={mode === 'ask'} onClick={() => { if (mode !== 'ask') { if (q) void startAsk(query); else setMode('ask') } inputRef.current?.focus() }}>Ask AI</button>
+          </div>
         </div>
 
-        <div className={s.body}>
-          <div className={s.rail} role="group" aria-label="Desk view">
-            <button type="button" className={s.tab} aria-pressed={mode === 'search'} onClick={() => { if (mode !== 'search') backToSearch(); inputRef.current?.focus() }}><Search size={iconSize.sm} aria-hidden="true" />Find</button>
-            <button type="button" className={s.tab} aria-pressed={mode === 'ask'} onClick={() => { if (mode !== 'ask') { if (q) void startAsk(query); else setMode('ask') } inputRef.current?.focus() }}><TypeSlug size={14} />Ask</button>
-            <span className={s.hints} aria-hidden="true">
-              <span className={s.hint}><span className={s.kbd} data-round="true"><ArrowUp size={iconSize.xs} /></span><span className={s.kbd} data-round="true"><ArrowDown size={iconSize.xs} /></span></span>
-              <span className={s.hint}><span className={s.kbd}>Return</span></span>
-              <span className={s.hint}><span className={s.kbd}>Tab</span></span>
-            </span>
-          </div>
-
-          <div className={s.main}>
-            <div className={s.top}>
-              <span className={s.lead} data-ask={mode === 'ask'}>{mode === 'ask' ? <TypeSlug /> : <Search size={iconSize.md} aria-hidden="true" />}</span>
-              <input
-                ref={inputRef}
-                className={s.input}
-                role="combobox"
-                aria-expanded="true"
-                aria-controls={`${uid}-list`}
-                aria-activedescendant={rows.length ? optionId(index) : undefined}
-                aria-autocomplete="list"
-                aria-label={mode === 'ask' ? 'Ask the press desk' : 'Find a command'}
-                placeholder={place}
-                value={query}
-                onChange={(e) => { setQuery(e.target.value); setActive(0) }}
-                onKeyDown={onKeyDown}
-                autoComplete="off"
-                spellCheck={false}
-              />
-            </div>
-
-            <div className={s.results}>
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div key={`${mode}-${ask.q ? 'a' : 'q'}`} className={s.pane} initial={{ opacity: 0, y: reduced ? 0 : 2 }} animate={{ opacity: 1, y: 0, transition: { duration: dur, ease: [...easing.enter] } }} exit={{ opacity: 0, transition: { duration: reduced ? 0 : duration.exit } }}>
-                  {mode === 'ask' && ask.q && (
-                    <div className={s.answer}>
-                      <p className={s.question}>{ask.q}</p>
-                      {(ask.status === 'thinking' || (ask.status === 'streaming' && !ask.text)) && <span className={s.think}><span className={s.inkbar} aria-hidden="true" />{thinkingLabel}</span>}
-                      {ask.status === 'error' && <div className={s.error}><CircleAlert size={iconSize.sm} aria-hidden="true" />{ask.error} Press Enter to try again.</div>}
-                      {ask.text && (
-                        <p className={s.text} aria-busy={ask.status === 'streaming'}>
-                          {answerParts.map((part, n) => {
-                            const m = /^\[(\d+)\]$/.exec(part)
-                            if (!m) return <span key={n}>{part}</span>
-                            const src = ask.sources[Number(m[1]) - 1]
-                            if (!src) return <span key={n}>{part}</span>
-                            return <button key={n} type="button" className={s.cite} data-on={hoverSource === src.id} aria-label={`Footnote ${m[1]}: ${src.title}${src.description ? `. ${src.description}` : ''}`} onMouseDown={(e) => e.preventDefault()} onMouseEnter={() => setHoverSource(src.id)} onMouseLeave={() => setHoverSource(null)} onClick={() => pickSource(src)}>{m[1]}</button>
-                          })}
-                        </p>
-                      )}
-                      {ask.sources.length > 0 && (
-                        <ol className={s.notes} aria-label="Footnotes">
-                          {ask.sources.map((src, n) => (
-                            <li key={src.id} className={s.note} data-on={hoverSource === src.id}>
-                              <span className={s.noteNum}>{n + 1}</span>
-                              <button type="button" className={s.noteBtn} aria-label={`Footnote ${n + 1}: ${src.title}${src.description ? `. ${src.description}` : ''}`} onMouseDown={(e) => e.preventDefault()} onMouseEnter={() => setHoverSource(src.id)} onMouseLeave={() => setHoverSource(null)} onClick={() => pickSource(src)}>
-                                <span className={s.noteMark}>{src.mark}</span>
-                                <span className={s.noteTitle}>{src.title}</span>
-                                {src.description && <span className={s.noteText}>{src.description}</span>}
-                              </button>
-                            </li>
-                          ))}
-                        </ol>
-                      )}
+        <div className={s.results}>
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.div key={`${mode}-${ask.q ? 'a' : 'q'}`} className={s.pane} initial={{ opacity: 0, x: reduced ? 0 : mode === 'ask' ? 12 : -12 }} animate={{ opacity: 1, x: 0, transition: { duration: dur, ease: [...easing.enter] } }} exit={{ opacity: 0, transition: { duration: reduced ? 0 : duration.instant } }}>
+              <GlideHighlight selector='[role="option"][data-active="true"]' className={s.glide} />
+              {mode === 'ask' && ask.q && (
+                <div className={s.answer}>
+                  <div className={s.answerHead}>
+                    <span className={s.answerState}><span className={s.modelMark}><AssistantMark size={14} /></span>{ask.status === 'done' ? 'Answered' : ask.status === 'error' ? 'No answer' : 'Answering'}</span>
+                    {ask.status === 'done' && (
+                      <Button type="button" variant="ghost" size="sm" iconOnly aria-label={copied ? 'Answer copied' : 'Copy answer'} onMouseDown={(e) => e.preventDefault()} onClick={copy}>
+                        {copied ? <Check size={iconSize.sm} aria-hidden="true" /> : <Copy size={iconSize.sm} aria-hidden="true" />}
+                      </Button>
+                    )}
+                  </div>
+                  {waiting && (
+                    <div className={s.think}>
+                      <span className={s.thinkLabel}><LoaderCircle className={s.spin} size={iconSize.sm} aria-hidden="true" />{thinkingLabel}</span>
+                      <span className={s.bone} /><span className={s.bone} /><span className={s.bone} />
                     </div>
                   )}
-                  {groups.length > 0 && (
-                    <div id={`${uid}-list`} role="listbox" aria-label={mode === 'ask' ? 'Suggestions' : 'Matches'}>
-                      {groups.map((g) => (
-                        <div key={g.label} role="group" aria-label={g.label}>
-                          {g.label && <div className={s.group} aria-hidden="true">{g.label}</div>}
-                          {g.rows.map((row) => renderRow(row, counter++))}
-                        </div>
+                  {ask.status === 'error' && (
+                    <div className={s.error}>
+                      <CircleAlert size={iconSize.md} aria-hidden="true" />
+                      <span>{ask.error}</span>
+                      <Button type="button" variant="secondary" size="sm" onMouseDown={(e) => e.preventDefault()} onClick={() => void startAsk(ask.q)}>Try again</Button>
+                    </div>
+                  )}
+                  {ask.text && (
+                    <p className={s.text} aria-busy={ask.status === 'streaming'}>
+                      {answerParts.map((piece, n) => {
+                        const m = /^\[(\d+)\]$/.exec(piece)
+                        const src = m ? ask.sources[Number(m[1]) - 1] : undefined
+                        if (!m || !src) return <span key={n}>{piece}</span>
+                        return <button key={n} type="button" className={s.cite} data-on={hoverSource === src.id} aria-label={footnote(Number(m[1]), src)} onMouseDown={(e) => e.preventDefault()} onMouseEnter={() => setHoverSource(src.id)} onMouseLeave={() => setHoverSource(null)} onClick={() => pickSource(src)}>{m[1]}</button>
+                      })}
+                    </p>
+                  )}
+                  {ask.sources.length > 0 && (
+                    <ol className={s.notes} aria-label="Footnotes">
+                      {ask.sources.map((src, n) => (
+                        <li key={src.id}>
+                          <button type="button" className={s.note} data-on={hoverSource === src.id} title={src.description} aria-label={footnote(n + 1, src)} onMouseDown={(e) => e.preventDefault()} onMouseEnter={() => setHoverSource(src.id)} onMouseLeave={() => setHoverSource(null)} onClick={() => pickSource(src)}>
+                            <span className={s.noteNum}>{n + 1}</span>
+                            <span className={s.noteMark}>{src.mark}</span>
+                            <span className={s.noteTitle}>{src.title}</span>
+                          </button>
+                        </li>
                       ))}
-                    </div>
+                    </ol>
                   )}
-                  {!groups.length && mode === 'search' && <div className={s.empty}>Nothing in the mill matches that.</div>}
-                </motion.div>
-              </AnimatePresence>
-            </div>
-          </div>
+                </div>
+              )}
+              {!groups.length && mode === 'search' && <div className={s.empty}>No pages or actions match.</div>}
+              {mode === 'search' && q && groups.length === 1 && <div className={s.empty}>{`No pages or actions match \u201c${query.trim()}\u201d.`}</div>}
+              {groups.length > 0 && (
+                <div id={`${uid}-list`} role="listbox" aria-label={mode === 'ask' ? 'Suggestions' : 'Matches'}>
+                  {groups.map((g) => (
+                    <div key={g.label} role="group" aria-label={g.label}>
+                      {g.label && <div className={s.group} aria-hidden="true">{g.label}</div>}
+                      {g.rows.map((row) => renderRow(row, counter++))}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        <div className={s.foot}>
+          <span className={s.model}><span className={s.modelMark}>{model.mark ?? <AssistantMark size={14} />}</span><span>{model.name}</span></span>
+          <span className={s.hints} aria-hidden="true">
+            <span className={s.hint}><kbd className={s.kbd}>Enter</kbd>{mode === 'ask' ? 'Run' : 'Open'}</span>
+            <span className={s.hint}><kbd className={s.kbd}>{mode === 'ask' ? 'Esc' : 'Tab'}</kbd>{mode === 'ask' ? 'Back' : 'Ask AI'}</span>
+          </span>
         </div>
       </div>
       <div className={s.sr} role="status" aria-live="polite">{live}</div>
@@ -464,62 +509,50 @@ export function AiCommand({
   )
 }
 
-/** The preview: the walkthrough desk with a switch that makes the simulated reply and steps fail. */
+/** The preview: the palette with sample workspace data and a switch that makes the simulated reply and steps fail. */
 export function AskPaletteDemo(props: AiCommandProps) {
   const [fail, setFail] = useState(false)
   return (
     <div className={s.demo} data-house="">
-      <div className={s.appFrame}>
-        <div className={s.appBar}>
-          <span className={s.appBrand}><TypeSlug size={14} />Reelnote</span>
-          <span className={s.appBarAction} aria-hidden="true"><Search size={iconSize.sm} aria-hidden="true" />Find or ask<span className={s.kbd}>Ctrl K</span></span>
-        </div>
-        <div className={s.appBody} aria-hidden="true">
-          <div className={s.appHeading}><span className={s.appTitle}>Press schedule, week 45</span><span className={s.appMeta}>Night shift</span></div>
-          <ul className={s.appRows}>
-            <li><span>Press two</span><span>Posters, heavy coverage</span><span>Running</span></li>
-            <li><span>Press five</span><span>Reel 4417, felt change</span><span>Held</span></li>
-            <li><span>Press seven</span><span>Letterpress cards</span><span>Ink up</span></li>
-          </ul>
-        </div>
-        <div className={s.scrim} aria-hidden="true" />
-        <div className={s.paletteLayer}>
-          <AiCommand height={204} elevated autoPlay={false} {...props} failures={fail} />
-        </div>
-      </div>
+      <AiCommand elevated autoPlay={false} {...props} failures={fail} />
       <div className={s.demoFoot}>
-        <p className={s.demoNote}>Sample desk. Answers and steps are simulated; press Tab inside the box to ask.</p>
-        <label className={s.appSwitch}><Switch checked={fail} onCheckedChange={setFail} aria-label="Force failures" />Force failures</label>
+        <p className={s.demoNote}>Sample data. Answers and actions are simulated.</p>
+        <label className={s.appSwitch}><Switch checked={fail} onCheckedChange={setFail} aria-label="Simulate failure" />Simulate failure</label>
       </div>
     </div>
   )
 }
 
-const sample = ['Open press schedule', 'Invite a compositor', 'Log a paper jam', 'Toggle dark mode', 'View billing']
+const sample = ['Open deploys', 'Invite teammate', 'Create invoice', 'Switch theme', 'View billing']
 
-/** A dialog trigger around the desk: Cmd or Ctrl+K opens it, Tab asks, and the chosen command is reported. */
-export function AskPalette({ commands = sample, answer = (q: string) => `Sample reply for \u201c${q}\u201d: two records match. Check the schedule first, then the paper stock.`, onRun }: { /** Command names to find. */ commands?: string[]; /** Builds the simulated reply for a question. */ answer?: (question: string) => string; /** Called with the chosen command. */ onRun?: (command: string) => void }) {
+/** A dialog trigger around the palette: Cmd or Ctrl+K opens it, Tab asks, and the chosen command is reported. */
+export function AskPalette({ commands = sample, answer = (q: string) => `Sample reply for \u201c${q}\u201d: two records match. Check the latest deploy first, then the open invoices.`, onRun }: { /** Command names to find. */ commands?: string[]; /** Builds the simulated reply for a question. */ answer?: (question: string) => string; /** Called with the chosen command. */ onRun?: (command: string) => void }) {
   const [open, setOpen] = useState(false)
   const [ran, setRan] = useState('')
-  const items = useMemo<AiCommandItem[]>(() => commands.map((c) => ({ id: c, label: c, group: 'Commands' })), [commands])
+  // A shortcut opens the palette at once. A click lets it rise into place.
+  const [byKey, setByKey] = useState(false)
+  const items = useMemo<AiCommandItem[]>(() => commands.map((c) => ({ id: c, label: c, group: 'Commands', suggested: true })), [commands])
   const ask = useCallback(async (question: string, tools: AiCommandTools) => {
     const text = answer(question)
     for (const word of text.split(' ')) { tools.append(`${word} `); await pause(30, tools.signal) }
   }, [answer])
   useEffect(() => {
-    const key = (e: globalThis.KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setOpen((o) => !o) } }
+    const key = (e: globalThis.KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setByKey(true); setOpen((o) => !o) } }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
   }, [])
   const run = (item: AiCommandItem) => { setRan(item.label); setOpen(false); onRun?.(item.label) }
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
-      <div className={s.trigger} data-house=""><Dialog.Trigger asChild><Button variant="secondary">Find or ask</Button></Dialog.Trigger><span role="status" className={s.status}>{ran && `Ran: ${ran}`}</span></div>
+      <div className={s.trigger} data-house="">
+        <Dialog.Trigger asChild><Button variant="secondary" shortcut="Ctrl K" onClick={() => setByKey(false)}><Search size={iconSize.sm} aria-hidden="true" />Find or ask</Button></Dialog.Trigger>
+        <span role="status" className={s.status}>{ran && `Ran: ${ran}`}</span>
+      </div>
       <Dialog.Portal>
-        <Dialog.Overlay asChild><motion.div data-house="" {...scrim} style={{ position: 'fixed', inset: 0, background: 'var(--scrim)', zIndex: 'var(--z-overlay)' }} /></Dialog.Overlay>
-        <Dialog.Content data-house="" aria-describedby={undefined} style={{ position: 'fixed', top: '15%', left: 0, right: 0, marginInline: 'auto', width: 'min(100% - var(--space-8), var(--width-dialog))', zIndex: 'var(--z-modal)' }}>
-          <motion.div {...pop} transition={transitions.press}>
-            <Dialog.Title className={s.sr}>Press room desk</Dialog.Title>
+        <Dialog.Overlay asChild><motion.div data-house="" className={s.overlay} {...(byKey ? {} : scrim)} /></Dialog.Overlay>
+        <Dialog.Content data-house="" aria-describedby={undefined} className={s.dialog}>
+          <motion.div {...(byKey ? {} : { ...pop, transition: transitions.press })}>
+            <Dialog.Title className={s.sr}>Command palette</Dialog.Title>
             <AiCommand items={items} onSelect={run} onAsk={ask} autoFocus elevated autoPlay={false} onClose={() => setOpen(false)} suggestedQuestions={['Which command should I use first?']} />
           </motion.div>
         </Dialog.Content>

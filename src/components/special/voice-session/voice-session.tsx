@@ -7,18 +7,18 @@ import { iconSize, blur, spring, stagger } from '../../../design-system/tokens/t
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval, useStream } from '../../../hooks/use-timers'
 import { clamp, cx } from '../../../utilities/cx'
-import { FALLBACK_TINT, FOAM, drawPorthole, mix, resolveTint, type Params } from './voice-session-art'
+import { FALLBACK_TINT, FOAM, drawOrb, mix, resolveTint, type Params } from './voice-session-art'
 import styles from './voice-session.module.css'
 
 export type VoiceOrbState = 'idle' | 'listening' | 'thinking' | 'speaking'
 export type VoiceSessionProps = {
   /** Steps through listening, thinking and speaking while a session is live, like a scripted exchange. */
   autoAdvance?: boolean
-  /** Width and height of the porthole drawing in px. */
+  /** Width and height of the orb drawing in px. */
   orbSize?: number
 }
 
-/* ---------- porthole ---------- */
+/* ---------- orb ---------- */
 const targets: Record<VoiceOrbState | 'muted', Params> = {
   idle: { amp: 0.02, wob: 0.02, swirl: 0.4, ripple: 0, bright: 0.9, scale: 1, band: 0, calm: 0 },
   listening: { amp: 0.03, wob: 0.045, swirl: 0.9, ripple: 1, bright: 1, scale: 1.02, band: 0, calm: 0 },
@@ -34,9 +34,9 @@ export type VoiceOrbProps = {
   inputLevel?: MotionValue<number>
   /** Voice level from 0 to 1 while speaking. A deterministic speech envelope is used when omitted. */
   outputLevel?: MotionValue<number>
-  /** Calms and fades the porthole while listening and ignores the input level. */
+  /** Calms and fades the orb while listening and ignores the input level. */
   muted?: boolean
-  /** Rendered width and height in px. The porthole fills about 70% of it. */
+  /** Rendered width and height in px. The orb fills about 60% of it and its echoes use the rest. */
   size?: number
   /** Accessible description. Defaults to a short phrase about the state. */
   label?: string
@@ -44,8 +44,8 @@ export type VoiceOrbProps = {
   className?: string
 }
 
-/** A round porthole onto a moving sea surface in the accent colour. The swell, rings and radar arm follow idle, listening, thinking and speaking, and live audio levels. */
-export function VoiceOrb({ state = 'idle', inputLevel, outputLevel, muted = false, size = 208, label, className }: VoiceOrbProps) {
+/** A soft organic orb in the accent colour. Its outline, echoes and arc follow idle, listening, thinking and speaking, and live audio levels. */
+export function VoiceOrb({ state = 'idle', inputLevel, outputLevel, muted = false, size = 192, label, className }: VoiceOrbProps) {
   const reduced = useReducedMotion()
   const canvas = useRef<HTMLCanvasElement>(null)
   const live = useRef({ state, muted, inputLevel, outputLevel })
@@ -85,7 +85,7 @@ export function VoiceOrb({ state = 'idle', inputLevel, outputLevel, muted = fals
     }
     const render = () => {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      drawPorthole(ctx, size, p, t, level, colours.base, colours.second)
+      drawOrb(ctx, size, p, t, level, colours.base, colours.second)
     }
     const snap = () => { const tg = targetOf(); keys.forEach((k) => { p[k] = tg[k]; v[k] = 0 }) }
     const step = (dt: number) => {
@@ -114,7 +114,7 @@ export function VoiceOrb({ state = 'idle', inputLevel, outputLevel, muted = fals
     return () => { stop(); io?.disconnect(); mo?.disconnect(); document.removeEventListener('visibilitychange', onVisibility); redraw.current = null }
   }, [size, reduced])
 
-  const text = label ?? (muted && state === 'listening' ? 'Muted' : { idle: 'Forecast desk ready', listening: 'Listening', thinking: 'Checking the charts', speaking: 'Answering' }[state])
+  const text = label ?? (muted && state === 'listening' ? 'Muted' : { idle: 'Voice assistant ready', listening: 'Listening', thinking: 'Thinking', speaking: 'Speaking' }[state])
   return <canvas ref={canvas} className={cx(styles.orb, className)} data-house="" role="img" aria-label={text} style={{ width: size, height: size }} />
 }
 
@@ -176,14 +176,14 @@ export type VoiceTranscriptProps = {
   text: string
   /** Change it when a new turn begins so the old line fades out. */
   turn?: string | number
-  /** Desk replies read in the foreground colour, the caller in secondary, system notes smaller and muted. */
+  /** Assistant replies read in the foreground colour, the caller in secondary, system notes smaller and muted. */
   speaker?: 'user' | 'assistant' | 'system'
   /** Set when the turn is finished to announce it to screen readers. */
   complete?: boolean
   /** Extra class on the wrapper. */
   className?: string
 }
-const speakerName = { user: 'You', assistant: 'Desk', system: 'Note' } as const
+const speakerName = { user: 'You', assistant: 'Assistant', system: 'Note' } as const
 
 /** One line of live transcript beside a speaker tag. Words settle in from a soft blur and a new turn fades in. */
 export function VoiceTranscript({ text, turn = 0, speaker = 'assistant', complete = false, className }: VoiceTranscriptProps) {
@@ -191,7 +191,7 @@ export function VoiceTranscript({ text, turn = 0, speaker = 'assistant', complet
   const words = text.split(/\s+/).filter(Boolean)
   return (
     <div className={cx(styles.transcript, className)} data-speaker={speaker}>
-      <span className={styles.who} aria-hidden="true">{speakerName[speaker]}</span>
+      <span className={styles.who} aria-hidden="true" data-empty={words.length === 0 || undefined}>{speakerName[speaker]}</span>
       <div className={styles.lineWrap}>
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.p key={turn} className={styles.line} aria-hidden="true" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.enter}>
@@ -228,29 +228,30 @@ export type VoiceControlsProps = {
   className?: string
 }
 
-/** Session controls in one framed bar: a start button at rest, and mute, a running clock and end once the session is live. */
-export function VoiceControls({ active = false, muted = false, elapsed = 0, onStart, onMuteChange, onEnd, startLabel = 'Ask the desk', className }: VoiceControlsProps) {
+/** Session controls in one pill: a start button at rest, and mute, a running clock and end once the session is live. */
+export function VoiceControls({ active = false, muted = false, elapsed = 0, onStart, onMuteChange, onEnd, startLabel = 'Start talking', className }: VoiceControlsProps) {
   const reduced = useReducedMotion()
   const muteRef = useRef<HTMLButtonElement>(null)
   const startRef = useRef<HTMLButtonElement>(null)
-  const mounted = useRef(false)
+  const was = useRef(active)
   useEffect(() => {
-    if (!mounted.current) { mounted.current = true; return }
+    // Move focus only when the session really starts or ends, never on mount (effects run twice in StrictMode).
+    if (was.current === active) return
+    was.current = active
     ;(active ? muteRef : startRef).current?.focus()
   }, [active])
   const m = Math.floor(elapsed / 60), s = Math.floor(elapsed % 60)
   const face = reduced ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } } : { initial: { opacity: 0, x: 8, filter: `blur(${blur.subtle}px)` }, animate: { opacity: 1, x: 0, filter: 'blur(0px)' }, exit: { opacity: 0, x: -8, filter: `blur(${blur.subtle}px)` } }
   return (
-    <motion.div layout={!reduced} className={cx(styles.bar, className)} data-active={active || undefined} style={{ borderRadius: 'var(--frame-radius)' }} transition={spring.morph}>
+    <motion.div layout={!reduced} className={cx(styles.bar, className)} data-active={active || undefined} style={{ borderRadius: 'var(--radius-pill)' }} transition={spring.morph}>
       <AnimatePresence mode="popLayout" initial={false}>
         {active ? (
           <motion.div key="live" className={styles.live} {...face} transition={transitions.press}>
             <button ref={muteRef} type="button" className={styles.action} aria-pressed={muted} aria-label={muted ? 'Unmute microphone' : 'Mute microphone'} onClick={() => onMuteChange?.(!muted)}>
               {muted ? <MicOff size={iconSize.md} aria-hidden="true" /> : <Mic size={iconSize.md} aria-hidden="true" />}
-              <span>{muted ? 'Unmute' : 'Mute'}</span>
-            </button>
+                          </button>
             <span className={styles.clock} role="timer" aria-label={`${m} minutes ${s} seconds`}>{m}:{String(s).padStart(2, '0')}</span>
-            <button type="button" className={styles.action} data-end="" aria-label="End session" onClick={onEnd}><PhoneOff size={iconSize.md} aria-hidden="true" /><span>End</span></button>
+            <button type="button" className={styles.action} data-end="" aria-label="End session" onClick={onEnd}><PhoneOff size={iconSize.md} aria-hidden="true" /></button>
           </motion.div>
         ) : (
           <motion.div key="start" className={styles.live} {...face} transition={transitions.press}>
@@ -265,14 +266,14 @@ export function VoiceControls({ active = false, muted = false, elapsed = 0, onSt
 /* ---------- session ---------- */
 const phases: VoiceOrbState[] = ['listening', 'thinking', 'speaking']
 const lines: Record<VoiceOrbState, { text: string; speaker: 'user' | 'assistant' }> = {
-  idle: { text: 'Ask about the tides or the weather.', speaker: 'user' },
-  listening: { text: 'When is the next low tide at Skerry pier?', speaker: 'user' },
+  idle: { text: 'Ask about your calendar or your tasks.', speaker: 'user' },
+  listening: { text: 'What is on my calendar after lunch?', speaker: 'user' },
   thinking: { text: '', speaker: 'assistant' },
-  speaking: { text: 'Low water is at 14:20, about 0.4 metres. Winds stay light until the evening front.', speaker: 'assistant' },
+  speaking: { text: 'A design review at 2:00, then a one to one with Priya at 4:30.', speaker: 'assistant' },
 }
-const phaseName: Record<VoiceOrbState, string> = { idle: 'Ready', listening: 'Listening', thinking: 'Checking the charts', speaking: 'Answering' }
+const phaseName: Record<VoiceOrbState, string> = { idle: 'Ready', listening: 'Listening', thinking: 'Thinking', speaking: 'Speaking' }
 
-/** A forecast desk voice panel: a header with the controls, the porthole in a side column and a left aligned transcript. Microphone level only, with permission. */
+/** A voice assistant panel: the orb, a live transcript and one control beneath. Microphone level only, with permission. */
 export function VoiceSession({ autoAdvance = true, orbSize = 208 }: VoiceSessionProps) {
   const [phase, setPhase] = useState<VoiceOrbState>('idle')
   const [muted, setMuted] = useState(false)
@@ -283,30 +284,21 @@ export function VoiceSession({ autoAdvance = true, orbSize = 208 }: VoiceSession
   const stream = useStream(line.text, active && !!line.text, 2, 55)
   const shown = active ? stream.text : line.text
   useInterval(() => setElapsed((n) => n + 1), active ? 1000 : null)
-  useInterval(() => setPhase((p) => phases[(phases.indexOf(p) + 1) % phases.length]), autoAdvance && active && !muted ? 3600 : null)
-  const status = muted ? 'Muted' : phaseName[phase]
+  useInterval(() => setPhase((p) => phases[(phases.indexOf(p) + 1) % phases.length]), autoAdvance && active && !(muted && phase === 'listening') ? 3600 : null)
+  // A muted microphone only holds up the caller's turn. The assistant still thinks and answers.
+  const status = muted && phase === 'listening' ? 'Muted' : phaseName[phase]
   return (
-    <section className={styles.card} data-house="" aria-label="Forecast desk voice session">
-      <header className={styles.head}>
-        <h3 className={styles.title}>Forecast desk</h3>
-        <p className={styles.status} role="status" data-state={muted ? 'muted' : phase}>{status}</p>
-        <VoiceControls
-          className={styles.controls}
-          active={active} muted={muted} elapsed={elapsed}
-          onStart={() => { setPhase('listening'); setElapsed(0) }}
-          onMuteChange={setMuted}
-          onEnd={() => { setPhase('idle'); setMuted(false); setElapsed(0) }}
-        />
-      </header>
-      <div className={styles.body}>
-        <div className={styles.orbCol}>
-          <VoiceOrb state={phase} muted={muted} inputLevel={mic.level} size={orbSize} />
-        </div>
-        <div className={styles.talk}>
-          <VoiceTranscript text={shown} turn={phase === 'idle' ? 'idle' : phase} speaker={line.speaker} complete={!active || stream.done} />
-          <p className={styles.caption}>Only the microphone level is read. Nothing is recorded. Replies here are scripted sample text.</p>
-        </div>
-      </div>
+    <section className={styles.card} data-house="" aria-label="Voice assistant">
+      <p className={styles.status} role="status" data-state={status.toLowerCase()}>{status}</p>
+      <VoiceOrb state={phase} muted={muted} inputLevel={mic.level} size={orbSize} className={styles.orb} />
+      <VoiceTranscript className={styles.talk} text={shown} turn={phase} speaker={line.speaker} complete={!active || stream.done} />
+      <VoiceControls
+        active={active} muted={muted} elapsed={elapsed}
+        onStart={() => { setPhase('listening'); setElapsed(0) }}
+        onMuteChange={setMuted}
+        onEnd={() => { setPhase('idle'); setMuted(false); setElapsed(0) }}
+      />
+      <p className={styles.caption}>Only the microphone level is read. Replies are scripted samples.</p>
     </section>
   )
 }

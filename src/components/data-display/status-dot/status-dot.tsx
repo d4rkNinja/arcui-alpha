@@ -1,7 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties, HTMLAttributes } from "react";
 import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, type HTMLMotionProps, type Transition } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
@@ -94,6 +94,10 @@ export function StatusDot({ status, label, showLabel = true, tone, shape, pulse,
   const resolvedShape = shape ?? preset?.shape ?? "dot";
   const live = pulse ?? preset?.pulse ?? false;
   const classes = [styles.root, styles[size], className].filter(Boolean).join(" ");
+  // One ring answers a change, so a status that flips while you look elsewhere is still noticed. Nothing on first render.
+  const [first] = useState(status);
+  const [changed, setChanged] = useState(false);
+  if (!changed && status !== first) setChanged(true);
   return <span
     {...props}
     className={classes}
@@ -107,6 +111,7 @@ export function StatusDot({ status, label, showLabel = true, tone, shape, pulse,
   >
     <span className={styles.mark} aria-hidden="true">
       <span className={styles.halo} />
+      {changed && <span key={status} className={styles.ping} />}
       <span className={styles.dot}><span className={styles.bar} /><span className={styles.moon} /></span>
     </span>
     {showLabel ? <Label text={text} /> : <span className={styles.hidden}>{text}</span>}

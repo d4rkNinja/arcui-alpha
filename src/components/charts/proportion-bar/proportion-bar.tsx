@@ -1,31 +1,27 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useId, useMemo, useState, type CSSProperties, type KeyboardEvent } from 'react'
+import { useEffect, useId, useMemo, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
 import { duration } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { cx } from '../../../utilities/cx'
 import SegmentedControl from '../../inputs/segmented-control/segmented-control'
 import s from './proportion-bar.module.css'
-import { ChartFrame } from '../core/chart'
+import { ChartState } from '../core/chart'
+import { ChartCard, ChartDemo, ChartHeadline } from '../radial-chart/radial-chart-card'
+import { percentChange } from '../sparkline/sparkline-delta'
 
 export type SplitSegment = { id: string; label: string; value: number; color?: string }
 
-const palette = ['var(--tone-sky)', 'var(--tone-orchid)', 'var(--tone-amber)', 'var(--tone-teal)', 'var(--text-muted)', 'var(--border-strong)']
-const periods: Record<string, SplitSegment[]> = {
-  '7d': [
-    { id: 'spanish', label: 'Spanish', value: 128 }, { id: 'mandarin', label: 'Mandarin', value: 96 }, { id: 'portuguese', label: 'Portuguese', value: 74 },
-    { id: 'arabic', label: 'Arabic', value: 41 }, { id: 'korean', label: 'Korean', value: 33 }, { id: 'mixed', label: 'Mixed tables', value: 18 },
-  ],
-  '30d': [
-    { id: 'spanish', label: 'Spanish', value: 540 }, { id: 'mandarin', label: 'Mandarin', value: 402 }, { id: 'portuguese', label: 'Portuguese', value: 331 },
-    { id: 'arabic', label: 'Arabic', value: 176 }, { id: 'korean', label: 'Korean', value: 158 }, { id: 'mixed', label: 'Mixed tables', value: 87 },
-  ],
-  '90d': [
-    { id: 'spanish', label: 'Spanish', value: 1510 }, { id: 'mandarin', label: 'Mandarin', value: 1184 }, { id: 'portuguese', label: 'Portuguese', value: 902 },
-    { id: 'arabic', label: 'Arabic', value: 466 }, { id: 'korean', label: 'Korean', value: 431 }, { id: 'mixed', label: 'Mixed tables', value: 240 },
-  ],
+const palette = ['var(--series-1)', 'var(--series-2)', 'var(--series-3)', 'var(--series-4)', 'var(--text-muted)', 'var(--border-strong)']
+const plans = [['business', 'Business'], ['team', 'Team'], ['pro', 'Pro'], ['starter', 'Starter'], ['addons', 'Add-ons'], ['services', 'Services']]
+const period = (values: number[]): SplitSegment[] => plans.map(([id, label], i) => ({ id, label, value: values[i] }))
+const periods: Record<string, { segments: SplitSegment[]; previous: number; span: string }> = {
+  month: { segments: period([34200, 24800, 14600, 6900, 4100, 2300]), previous: 79400, span: 'Monthly recurring revenue, December' },
+  quarter: { segments: period([98700, 72100, 43900, 21400, 11800, 8600]), previous: 229800, span: 'Recurring revenue, October to December' },
+  year: { segments: period([342000, 261500, 168200, 88400, 41300, 30900]), previous: 741000, span: 'Recurring revenue in 2025' },
 }
+const usd: Intl.NumberFormatOptions = { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }
 
 /** A value that rolls vertically when its text changes. */
 function Roll({ value, reduced }: { value: string; reduced: boolean }) {
@@ -39,15 +35,15 @@ function Roll({ value, reduced }: { value: string; reduced: boolean }) {
 }
 
 export interface ProportionBarProps {
-  /** The shares from top to bottom: id, label, value and an optional CSS color. Zero and negative values are left out. */
+  /** The shares in order: id, label, value and an optional CSS color. Zero and negative values are left out. */
   segments?: readonly SplitSegment[]
   /** Earlier name for segments: name and value pairs. Used when segments is not given. */
   parts?: { name: string; value: number }[]
-  /** Heading in the header band and the accessible name. */
+  /** The card title and the accessible name. */
   title?: string
   /** One line under the title. */
   description?: string
-  /** Number format for values in the readout and the ledger, such as currency. */
+  /** Number format for values in the readout and the rows, such as currency. */
   format?: Intl.NumberFormatOptions
   /** Word after values in the readout. */
   unit?: string
@@ -71,12 +67,18 @@ export interface ProportionBarProps {
   style?: CSSProperties
   /** Show a skeleton in the shape of the chart while data arrives. */
   loading?: boolean
+  /** Controls on the right of the header, such as a period switch. */
+  actions?: ReactNode
+  /** Total of the period before. Shows the change beside the headline. */
+  previous?: number
+  /** Message when there is nothing to split. */
+  emptyLabel?: string
 }
 
-/** One column split into shares beside a ledger of rows. Hover or focus a share to widen it, switch rows off and the rest reflow. */
+/** A headline total over one bar split into shares, with a row per share. Hover or focus a share to widen it; switch rows off and the rest reflow. */
 export function ProportionBar({
-  segments: segmentsProp, parts, title = 'Seats filled by table language', description, format, unit = 'seats', totalLabel = 'All tables', hidden: hiddenProp, defaultHidden = [], onHiddenChange,
-  legend = true, locale = 'en-US', label, className, style, loading = false,
+  segments: segmentsProp, parts, title = 'Revenue by plan', description = segmentsProp || parts ? undefined : periods.month.span, format = segmentsProp || parts ? undefined : usd, unit = '', totalLabel = 'All plans', previous = segmentsProp || parts ? undefined : periods.month.previous, emptyLabel = 'Nothing to split yet', hidden: hiddenProp, defaultHidden = [], onHiddenChange,
+  legend = true, locale = 'en-US', label, className, style, loading = false, actions,
 }: ProportionBarProps) {
   const reduced = useReducedMotion()
   const uid = useId()
@@ -87,7 +89,7 @@ export function ProportionBar({
   const [live, setLive] = useState('')
 
   const all = useMemo<SplitSegment[]>(
-    () => (segmentsProp ? [...segmentsProp] : parts ? parts.map((p) => ({ id: p.name, label: p.name, value: p.value })) : periods['7d']).filter((x) => x.value > 0),
+    () => (segmentsProp ? [...segmentsProp] : parts ? parts.map((p) => ({ id: p.name, label: p.name, value: p.value })) : periods.month.segments).filter((x) => x.value > 0),
     [segmentsProp, parts],
   )
   const colorOf = (id: string) => {
@@ -100,12 +102,12 @@ export function ProportionBar({
   const pctFormat = useMemo(() => new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1, style: 'percent' }), [locale])
   const pct = (value: number) => pctFormat.format(value / total)
 
-  // Shares in percent of the column height, with the highlighted one widened and the others giving way.
+  // Shares in percent of the bar, with a highlighted sliver widened so it can be read.
   const base = visible.map((x) => (x.value / total) * 100)
   const activeIndex = visible.findIndex((x) => x.id === active)
   const shares = base.map((b, i) => {
     if (activeIndex < 0 || visible.length < 2) return b
-    const target = Math.min(70, Math.max(b + 4.5, 16))
+    const target = Math.min(70, Math.max(b + 2, 14))
     if (i === activeIndex) return target
     return b * ((100 - target) / (100 - base[activeIndex]))
   })
@@ -124,10 +126,10 @@ export function ProportionBar({
       }
       setHidden([...hidden, id])
       if (active === id) setActive(null)
-      setLive(`${name} taken out of the column`)
+      setLive(`${name} taken out of the bar`)
     } else {
       setHidden(hidden.filter((h) => h !== id))
-      setLive(`${name} put back in the column`)
+      setLive(`${name} put back in the bar`)
     }
   }
   useEffect(() => {
@@ -149,23 +151,33 @@ export function ProportionBar({
     e.preventDefault()
     const seg = visible[next]
     setActive(seg.id)
-    setLive(`${seg.label}, ${pct(seg.value)}, ${number.format(seg.value)} ${unit}`)
+    setLive(`${seg.label}, ${pct(seg.value)}, ${number.format(seg.value)}${unit ? ` ${unit}` : ''}`)
   }
 
   const current = visible.find((x) => x.id === active)
   const summary = visible.map((x) => `${x.label} ${pct(x.value)}`).join(', ')
   const spring = reduced ? transitions.instant : transitions.spring
 
-  return (
-    <ChartFrame loading={loading} shape="rows"><figure data-house="" className={cx(s.root, className)} style={style}>
-      <figcaption className={s.head}>
-        <span className={s.title}>{title}</span>
-        {description && <span className={s.description}>{description}</span>}
-      </figcaption>
+  const empty = all.length === 0
+  const shownTotal = empty ? 0 : visible.reduce((sum, x) => sum + x.value, 0)
+  const headline = current ? current.value : shownTotal
+  // A change only compares like with like: the whole, against the whole of the period before.
+  const change = !current && visible.length === all.length && previous ? percentChange(shownTotal, previous) : null
 
-      <div className={s.body}>
-        <div
-          className={s.column} role="group" tabIndex={0} aria-roledescription="split column" aria-label={`${label ?? title}: ${summary}. Arrow keys step through the shares and Enter takes one out.`}
+  return (
+    <ChartCard className={className} title={title} detail={description} actions={actions}>
+      <ChartHeadline
+        loading={loading}
+        empty={empty}
+        figure={<Roll value={number.format(headline)} reduced={reduced} />}
+        unit={unit || undefined}
+        change={change}
+        caption={current ? `${current.label}, ${pct(current.value)} of the total` : visible.length === all.length ? totalLabel : `${visible.length} of ${all.length} shares`}
+      />
+      {loading || empty ? <ChartState state={loading ? 'loading' : 'empty'} height={320} shape="rows" message={emptyLabel} /> : (
+        <figure className={s.root} style={style}>
+    <div
+          className={s.bar} role="group" tabIndex={0} aria-roledescription="split bar" aria-label={`${label ?? title}: ${summary}. Arrow keys step through the shares and Enter takes one out.`}
           onKeyDown={onKeyDown} onPointerLeave={() => setActive(null)} onBlur={() => setActive(null)}
         >
           {all.map((x) => {
@@ -174,28 +186,22 @@ export function ProportionBar({
             const dim = active !== null && active !== x.id
             return (
               <motion.div
-                key={x.id} className={s.segment} style={{ '--c': colorOf(x.id), flexBasis: 0 } as CSSProperties}
-                initial={false} animate={{ flexGrow: on ? shares[i] : 0, opacity: on ? (dim ? 0.55 : 1) : 0 }} transition={spring}
-                onPointerEnter={() => on && setActive(x.id)} onClick={() => on && setActive((cur) => (cur === x.id ? null : x.id))}
+                key={x.id} className={s.segment} style={{ '--c': colorOf(x.id) } as CSSProperties} data-out={!on || undefined}
+                initial={false} animate={{ flexGrow: on ? shares[i] : 0, opacity: on ? (dim ? 0.45 : 1) : 0 }} transition={spring}
+                onPointerEnter={() => on && setActive(x.id)} onClick={() => on && setActive(x.id)}
               >
-                <span className={s.fill} aria-hidden="true" />
-                <span className={s.cap} aria-hidden="true" />
-                {on && (
-                  <span className={s.inside} aria-hidden="true">
-                    <Roll value={pct(x.value)} reduced={reduced} />
-                  </span>
-                )}
+                {on && shares[i] >= 14 && <span className={s.inside} aria-hidden="true"><Roll value={pct(x.value)} reduced={reduced} /></span>}
               </motion.div>
             )
           })}
         </div>
-
+  
         <ul className={s.ledger} aria-label={`${title} by share`}>
           {all.map((x) => {
             const on = !hidden.includes(x.id)
             const cells = (
               <>
-                <span className={s.swatch} aria-hidden="true"><span className={s.swatchCap} /></span>
+                <span className={s.swatch} aria-hidden="true" />
                 <span className={s.name}>{x.label}</span>
                 <span className={s.count}>{on ? number.format(x.value) : ''}</span>
                 <span className={s.share}>{on ? <Roll value={pct(x.value)} reduced={reduced} /> : 'Out'}</span>
@@ -216,30 +222,29 @@ export function ProportionBar({
             )
           })}
         </ul>
-      </div>
-
-      <div className={s.foot} aria-hidden="true">
-        <AnimatePresence mode="popLayout" initial={false}>
-          <motion.span key={current?.id ?? 'total'} className={s.readoutInner} initial={reduced ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6 }} transition={reduced ? transitions.instant : transitions.enter}>
-            <span className={s.readoutLabel}>{current ? current.label : totalLabel}</span>
-            <span className={s.readoutValue}>{number.format(current ? current.value : total)}</span>
-            <span className={s.readoutLabel}>{unit}</span>
-            {current && <span className={s.readoutPct}>{pct(current.value)}</span>}
-          </motion.span>
-        </AnimatePresence>
-      </div>
+        </figure>
+      )}
       <p className={s.visuallyHidden} role="status" aria-live="polite" id={`${uid}-live`}>{live}</p>
-    </figure></ChartFrame>
+    </ChartCard>
   )
 }
 
-/** The reference state: the column and ledger with a period switch that reflows the shares. */
+/** The revenue split with a period switch that reflows the shares, plus loading and empty states. */
 export function ProportionBarDemo() {
-  const [period, setPeriod] = useState('7d')
+  const [range, setRange] = useState('month')
+  const data = periods[range] ?? periods.month
   return (
-    <div data-house="" className={s.demo}>
-      <SegmentedControl label="Period" options={[{ value: '7d', label: 'This week' }, { value: '30d', label: 'Four weeks' }, { value: '90d', label: 'This term' }]} value={period} onValueChange={setPeriod} />
-      <ProportionBar segments={periods[period]} />
-    </div>
+    <ChartDemo label="Proportion bar">
+      {({ loading, empty }) => (
+        <ProportionBar
+          loading={loading}
+          segments={empty ? [] : data.segments}
+          description={data.span}
+          format={usd}
+          previous={data.previous}
+          actions={<SegmentedControl label="Period" options={[{ value: 'month', label: 'Month' }, { value: 'quarter', label: 'Quarter' }, { value: 'year', label: 'Year' }]} value={range} onValueChange={setRange} />}
+        />
+      )}
+    </ChartDemo>
   )
 }

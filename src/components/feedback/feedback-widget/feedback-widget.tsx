@@ -1,42 +1,46 @@
 'use client'
-import { iconSize } from '../../../design-system/tokens/tokens'
 import { animate, AnimatePresence, motion, useAnimate, useMotionValue } from 'motion/react'
-import { Check, PenLine, X } from 'lucide-react'
+import { ArrowUp, MessageSquare, X } from 'lucide-react'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { ElasticIndicator } from '../../../design-system/motion/indicator'
 import { morphFade } from '../../../design-system/motion/motion-tokens'
-import { draw, shake, transitions } from '../../../design-system/motion/presets'
+import { draw, fade, press, pressIcon, shake, swap, transitions } from '../../../design-system/motion/presets'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { cx } from '../../../utilities/cx'
-import { potPath } from './feedback-widget-art'
+import { Button } from '../../actions/button/button'
+import { AnimatedCounter } from '../../data-display/animated-counter/animated-counter'
+import SegmentedControl from '../../inputs/segmented-control/segmented-control'
+import { facePaths } from './feedback-widget-art'
 import styles from './feedback-widget.module.css'
 
-/** One option on the class rating list. */
+/** One face in the rating row. */
 export interface FeedbackMood {
   /** Value reported to onSubmit. */
   value: string
-  /** Accessible name and the text printed on the row. */
+  /** Accessible name, also shown under the row once picked. */
   label: string
-  /** The drawing beside the label. */
+  /** The drawing on the button. */
   icon: ReactNode
   /** Replaces the empty note's placeholder once this option is picked. */
   prompt: string
 }
 
-function Pot({ value }: { value: string }) {
+function Face24({ d }: { d: string }) {
   return (
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-      <path d={potPath(value)} />
+    <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <path d={d} />
     </svg>
   )
 }
 
 export const defaultFeedbackMoods: FeedbackMood[] = [
-  { value: 'cracked', label: 'It fell apart', icon: <Pot value="cracked" />, prompt: 'What went wrong in the session?' },
-  { value: 'lopsided', label: 'Wobbly start', icon: <Pot value="lopsided" />, prompt: 'Where did you get stuck?' },
-  { value: 'plain', label: 'Solid enough', icon: <Pot value="plain" />, prompt: 'What would round it out?' },
-  { value: 'glazed', label: 'Nicely glazed', icon: <Pot value="glazed" />, prompt: 'What worked for you?' },
-  { value: 'gleaming', label: 'Fresh from the kiln', icon: <Pot value="gleaming" />, prompt: 'What should we keep exactly as it is?' },
+  { value: 'awful', label: 'Broken', icon: <Face24 d={facePaths.awful} />, prompt: 'What stopped you?' },
+  { value: 'poor', label: 'Frustrating', icon: <Face24 d={facePaths.poor} />, prompt: 'Where did you get stuck?' },
+  { value: 'okay', label: 'It works', icon: <Face24 d={facePaths.okay} />, prompt: 'What would make it better?' },
+  { value: 'good', label: 'Good', icon: <Face24 d={facePaths.good} />, prompt: 'What worked well?' },
+  { value: 'great', label: 'Excellent', icon: <Face24 d={facePaths.great} />, prompt: 'What should we keep?' },
 ]
 
 /** What the panel hands to onSubmit. */
@@ -50,11 +54,11 @@ export interface FeedbackWidgetProps {
   label?: string
   /** Question in the panel header. */
   title?: string
-  /** Rating rows, listed top to bottom. Five read best, three or more work. */
+  /** Faces, listed left to right. Five read best, three or more work. */
   moods?: FeedbackMood[]
-  /** Prompt in the empty note before a rating is picked. */
+  /** Prompt in the empty note before a face is picked. */
   placeholder?: string
-  /** Line above the list before a rating is picked. */
+  /** Line under the faces before one is picked. */
   hint?: string
   /** Character limit of the note. */
   maxLength?: number
@@ -95,36 +99,15 @@ function Face({ id, onSize, className, children, reduced }: { id: Phase; onSize:
   )
 }
 
-function Counter({ value, max, reduced }: { value: number; max: number; reduced: boolean }) {
-  return (
-    <span className={styles.counter} aria-hidden="true">
-      <span className={styles.counterSlot}>
-        <AnimatePresence initial={false} mode="popLayout">
-          <motion.span
-            key={value}
-            initial={reduced ? { opacity: 0 } : { opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6 }}
-            transition={transitions.enter}
-          >
-            {value}
-          </motion.span>
-        </AnimatePresence>
-      </span>
-      {' '}of {max}
-    </span>
-  )
-}
-
-/** A "Rate your class" button that grows into a panel with a list of ratings and a note, folds into a thank-you strip once sent, then back into the button. */
+/** A feedback button that grows into a panel with five faces and a note, becomes a thank you once sent, then folds back into the button. */
 export function FeedbackWidget({
-  label = 'Rate your class',
-  title = 'How was tonight’s class?',
+  label = 'Share feedback',
+  title = 'How is this page working?',
   moods = defaultFeedbackMoods,
-  placeholder = 'Tell the studio what you think',
-  hint = 'Choose the line that fits best',
+  placeholder = 'Tell us more (optional)',
+  hint = 'Choose a face',
   maxLength = 500,
-  successLabel = 'Thank you, the teachers read every note',
+  successLabel = 'Thanks, your feedback was sent',
   onSubmit,
   resetAfter = 3200,
   side = 'top',
@@ -139,16 +122,17 @@ export function FeedbackWidget({
   const [sending, setSending] = useState(false)
   const [error, setError] = useState(false)
   const [status, setStatus] = useState('')
+  const [keyed, setKeyed] = useState(false)
   const [sizes, setSizes] = useState<Partial<Record<Phase, Size>>>({})
   const later = useTimeout()
+  const root = useRef<HTMLDivElement>(null)
   const pill = useRef<HTMLButtonElement>(null)
-  const area = useRef<HTMLTextAreaElement>(null)
   const radios = useRef<(HTMLButtonElement | null)[]>([])
   const refocus = useRef(false)
   const aliveRef = useRef(true)
-  const [sendScope, animateSend] = useAnimate<HTMLButtonElement>()
-  const width = useMotionValue(0)
-  const height = useMotionValue(0)
+  const [actions, animateActions] = useAnimate<HTMLSpanElement>()
+  const width = useMotionValue<number | string>('auto')
+  const height = useMotionValue<number | string>('auto')
   const placed = useRef(false)
 
   useEffect(() => {
@@ -180,11 +164,26 @@ export function FeedbackWidget({
   }, [target, reduced, width, height])
 
   useEffect(() => {
-    if (phase === 'open') area.current?.focus({ preventScroll: true })
+    if (phase === 'open') {
+      const at = Math.max(0, moods.findIndex((m) => m.value === mood))
+      radios.current[at]?.focus({ preventScroll: true })
+    }
     if (phase === 'idle' && refocus.current) {
       refocus.current = false
       pill.current?.focus({ preventScroll: true })
     }
+    // Focus follows the phase only; a new pick must not move it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase])
+
+  // A click elsewhere closes the panel and keeps the draft for next time.
+  useEffect(() => {
+    if (phase !== 'open') return
+    const away = (event: PointerEvent) => {
+      if (!root.current?.contains(event.target as Node)) setPhase('idle')
+    }
+    document.addEventListener('pointerdown', away)
+    return () => document.removeEventListener('pointerdown', away)
   }, [phase])
 
   const active = moods.find((m) => m.value === mood)
@@ -199,19 +198,20 @@ export function FeedbackWidget({
   const send = async () => {
     if (sending) return
     if (!canSend) {
-      if (!reduced && sendScope.current) void animateSend(sendScope.current, { x: [...shake.animate.x] }, shake.transition)
+      if (!reduced && actions.current) void animateActions(actions.current, { x: [...shake.animate.x] }, shake.transition)
+      setStatus('Choose a face or write a note first')
       return
     }
     setSending(true)
     setError(false)
-    setStatus('Sending your note to the studio')
+    setStatus('Sending your feedback')
     try {
       if (onSubmit) await onSubmit({ mood, message: message.trim() })
       else await new Promise<void>((resolve) => window.setTimeout(resolve, 800))
       if (!aliveRef.current) return
       setSending(false)
       setStatus(successLabel)
-      refocus.current = true
+      refocus.current = root.current?.contains(document.activeElement) ?? false
       setPhase('success')
       later(() => {
         setMood(null)
@@ -222,7 +222,7 @@ export function FeedbackWidget({
       if (!aliveRef.current) return
       setSending(false)
       setError(true)
-      setStatus('The note did not go through. Your words are still in the box.')
+      setStatus('Your feedback did not send. The note is still here.')
     }
   }
 
@@ -238,7 +238,7 @@ export function FeedbackWidget({
     }
   }
   const onMoodKey = (e: KeyboardEvent) => {
-    const i = moods.findIndex((m) => m.value === (mood ?? moods[0]?.value))
+    const i = Math.max(0, radios.current.indexOf(document.activeElement as HTMLButtonElement))
     let next = -1
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (i + 1) % moods.length
     else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (i - 1 + moods.length) % moods.length
@@ -246,19 +246,20 @@ export function FeedbackWidget({
     else if (e.key === 'End') next = moods.length - 1
     if (next < 0) return
     e.preventDefault()
+    setKeyed(true)
     setMood(moods[next]?.value ?? null)
     radios.current[next]?.focus()
   }
 
   return (
-    <div className={cx(styles.root, className)} data-house data-side={side} data-align={align}>
+    <div ref={root} className={cx(styles.root, className)} data-house data-side={side} data-align={align}>
       <div className={styles.anchor}>
         <motion.div className={styles.shape} data-phase={phase} style={{ width, height }}>
           <AnimatePresence initial={false}>
             {phase === 'idle' && (
               <Face key="idle" id="idle" onSize={onSize} reduced={reduced}>
                 <button ref={pill} type="button" className={styles.pill} aria-haspopup="dialog" aria-expanded="false" onClick={() => setPhase('open')}>
-                  <PenLine size={iconSize.md} className={styles.pillIcon} aria-hidden="true" />
+                  <MessageSquare size={iconSize.md} className={styles.pillIcon} aria-hidden="true" />
                   {label}
                 </button>
               </Face>
@@ -268,54 +269,80 @@ export function FeedbackWidget({
                 <div role="dialog" aria-labelledby={titleId} className={styles.dialog} onKeyDown={onPanelKey}>
                   <div className={styles.head}>
                     <h2 id={titleId} className={styles.title}>{title}</h2>
-                    <button type="button" className={styles.close} aria-label="Close the rating panel" onClick={close}>
+                    <motion.button type="button" className={styles.close} aria-label="Close feedback" {...(reduced ? {} : pressIcon)} onClick={close}>
                       <X size={iconSize.md} aria-hidden="true" />
-                    </button>
+                    </motion.button>
                   </div>
-                  <div className={styles.body}>
-                    <p className={styles.caption}>{active ? `You chose: ${active.label}` : hint}</p>
-                    <div role="radiogroup" aria-label="Rating" className={styles.moods} onKeyDown={onMoodKey}>
-                      {moods.map((m, i) => {
-                        const selected = m.value === mood
-                        const stop = mood === null ? i === 0 : selected
-                        return (
-                          <button
-                            key={m.value}
-                            ref={(el) => {
-                              radios.current[i] = el
-                            }}
-                            type="button"
-                            role="radio"
-                            aria-checked={selected}
-                            tabIndex={stop ? 0 : -1}
-                            className={styles.mood}
-                            onClick={() => setMood(m.value)}
-                          >
-                            {selected && <motion.span layoutId={`${titleId}-mood`} className={styles.moodBg} transition={reduced ? { duration: 0 } : transitions.layout} />}
-                            <span className={styles.moodIcon}>{m.icon}</span>
-                            <span className={styles.moodLabel}>{m.label}</span>
-                            <span className={styles.moodCheck} aria-hidden="true">{selected && <Check size={iconSize.md} />}</span>
-                          </button>
-                        )
-                      })}
-                    </div>
-                    <textarea
-                      ref={area}
-                      className={styles.note}
-                      aria-label="Your note"
-                      rows={3}
-                      maxLength={maxLength}
-                      value={message}
-                      placeholder={active?.prompt ?? placeholder}
-                      onChange={(e) => setMessage(e.target.value)}
-                    />
-                    {error && <p className={styles.error}>The note did not go through. Your words are still here.</p>}
+                  <div role="radiogroup" aria-label="Rating" className={styles.moods} onKeyDown={onMoodKey}>
+                    <ElasticIndicator selector='[aria-checked="true"]' className={styles.marker} instant={keyed} />
+                    {moods.map((m, i) => {
+                      const selected = m.value === mood
+                      const stop = mood === null ? i === 0 : selected
+                      return (
+                        <motion.button
+                          key={m.value}
+                          ref={(el) => {
+                            radios.current[i] = el
+                          }}
+                          type="button"
+                          role="radio"
+                          aria-checked={selected}
+                          aria-label={m.label}
+                          tabIndex={stop ? 0 : -1}
+                          className={styles.mood}
+                          {...(reduced ? {} : press)}
+                          onClick={(e) => {
+                            setKeyed(e.detail === 0)
+                            setMood(m.value)
+                          }}
+                        >
+                          <motion.span className={styles.moodIcon} initial={false} animate={{ scale: selected && !reduced ? 1.15 : 1 }} transition={reduced ? transitions.instant : transitions.gesture}>
+                            {m.icon}
+                          </motion.span>
+                        </motion.button>
+                      )
+                    })}
                   </div>
+                  <p className={styles.caption} aria-hidden="true">
+                    <AnimatePresence initial={false} mode="popLayout">
+                      <motion.span key={active?.value ?? 'hint'} className={active ? styles.chosen : undefined} {...(reduced ? fade : swap())}>
+                        {active?.label ?? hint}
+                      </motion.span>
+                    </AnimatePresence>
+                  </p>
+                  <textarea
+                    className={styles.note}
+                    aria-label="Your note"
+                    rows={3}
+                    maxLength={maxLength}
+                    value={message}
+                    placeholder={active?.prompt ?? placeholder}
+                    onChange={(e) => setMessage(e.target.value)}
+                  />
+                  <AnimatePresence initial={false}>
+                    {error && (
+                      <motion.p key="error" className={styles.error} {...fade}>
+                        Your feedback did not send. The note is still here.
+                      </motion.p>
+                    )}
+                  </AnimatePresence>
                   <div className={styles.foot}>
-                    {message.length > 0 ? <Counter value={message.length} max={maxLength} reduced={reduced} /> : <span />}
-                    <button ref={sendScope} type="button" className={styles.send} aria-disabled={!canSend || sending} aria-keyshortcuts="Control+Enter Meta+Enter" onClick={() => void send()}>
-                      {sending ? 'Sending' : 'Send note'}
-                    </button>
+                    <span className={styles.counter} aria-hidden="true">
+                      <AnimatedCounter value={maxLength - message.length} transition={reduced ? { duration: 0 } : transitions.number} /> left
+                    </span>
+                    <span ref={actions} className={styles.actions}>
+                      <Button
+                        className={styles.send}
+                        status={sending ? 'loading' : 'idle'}
+                        aria-disabled={!canSend || undefined}
+                        data-empty={!canSend || undefined}
+                        aria-keyshortcuts="Control+Enter Meta+Enter"
+                        onClick={() => void send()}
+                      >
+                        {error ? 'Try again' : 'Send'}
+                        <ArrowUp size={iconSize.sm} aria-hidden="true" />
+                      </Button>
+                    </span>
                   </div>
                 </div>
               </Face>
@@ -323,10 +350,12 @@ export function FeedbackWidget({
             {phase === 'success' && (
               <Face key="success" id="success" onSize={onSize} reduced={reduced}>
                 <div className={styles.thanks}>
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={styles.check} aria-hidden="true">
-                    <motion.path d="M5 12.5l4.5 4.5L19 7.5" initial={reduced ? false : draw.initial} animate={draw.animate} transition={draw.transition} />
-                  </svg>
-                  {successLabel}
+                  <span className={styles.badge} aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <motion.path d="M5 12.5l4.5 4.5L19 7.5" initial={reduced ? false : draw.initial} animate={draw.animate} transition={draw.transition} />
+                    </svg>
+                  </span>
+                  <span>{successLabel}</span>
                 </div>
               </Face>
             )}
@@ -338,61 +367,27 @@ export function FeedbackWidget({
   )
 }
 
-/** A class summary page with the feedback widget resting in its footer. The small options disclosure controls the growth direction and the simulated result. */
+/** The button on its own, with a choice of growth direction and whether the simulated send succeeds. */
 export function FeedbackWidgetDemo() {
-  const [up, setUp] = useState(false)
-  const [fails, setFails] = useState(false)
+  const [side, setSide] = useState<'top' | 'bottom'>('top')
+  const [result, setResult] = useState('success')
   const submit = useCallback(
     () =>
       new Promise<void>((resolve, reject) => {
-        window.setTimeout(() => (fails ? reject(new Error('Simulated failure')) : resolve()), 900)
+        window.setTimeout(() => (result === 'failure' ? reject(new Error('Simulated failure')) : resolve()), 900)
       }),
-    [fails],
+    [result],
   )
-  const side = up ? 'top' : 'bottom'
-  const uid = useId()
   return (
     <div className={styles.demo} data-house>
-      <details className={styles.options} data-side={side}>
-        <summary className={styles.optionsSummary}>Preview options</summary>
-        <div className={styles.optionsBody}>
-          <div className={styles.optionRow}>
-            <span id={`${uid}-up`}>Open the panel upward</span>
-            <button type="button" role="switch" aria-checked={up} aria-labelledby={`${uid}-up`} className={styles.toggle} onClick={() => setUp(!up)} />
-          </div>
-          <div className={styles.optionRow}>
-            <span id={`${uid}-fail`}>Make sending fail</span>
-            <button type="button" role="switch" aria-checked={fails} aria-labelledby={`${uid}-fail`} className={styles.toggle} onClick={() => setFails(!fails)} />
-          </div>
-        </div>
-      </details>
-      <section className={styles.classCard} aria-label="Thursday throwing class">
-        <header className={styles.classHead}>
-          <div className={styles.classTitle}>
-            <h3>Thursday throwing class</h3>
-            <p>Sample class. Feedback goes nowhere.</p>
-          </div>
-          <span className={styles.classChip}>Attended</span>
-        </header>
-        <div className={styles.classBody}>
-          <dl className={styles.classFacts}>
-            <div><dt>Studio</dt><dd>Wheel room 2</dd></div>
-            <div><dt>Teacher</dt><dd>Mirela Dunsmore</dd></div>
-            <div><dt>Time</dt><dd>18:30 to 20:30</dd></div>
-          </dl>
-          <div className={styles.classNotes} aria-hidden="true">
-            <span />
-            <span />
-            <span />
-          </div>
-        </div>
-        <footer className={styles.classFoot}>
-          <span className={styles.classFootNote}>Finished 40 minutes ago</span>
-          <div className={styles.widgetDock}>
-            <FeedbackWidget side={side} align="end" onSubmit={submit} />
-          </div>
-        </footer>
-      </section>
+      <div className={styles.stage} data-side={side}>
+        <FeedbackWidget side={side} align="center" onSubmit={submit} />
+      </div>
+      <div className={styles.controls}>
+        <SegmentedControl label="Panel direction" value={side} onValueChange={(value) => setSide(value as 'top' | 'bottom')} options={[{ value: 'top', label: 'Opens up' }, { value: 'bottom', label: 'Opens down' }]} />
+        <SegmentedControl label="Send result" value={result} onValueChange={setResult} options={[{ value: 'success', label: 'Success' }, { value: 'failure', label: 'Failure' }]} />
+      </div>
+      <p className={styles.demoNote}>Sending is simulated.</p>
     </div>
   )
 }

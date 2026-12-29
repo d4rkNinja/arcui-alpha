@@ -5,8 +5,11 @@ import { transitions } from '../../../design-system/motion/presets'
 import { duration, spring } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { clamp, compact, cx, seeded } from '../../../utilities/cx'
-import { ChartFrame, useWidth } from '../core/chart'
+import SegmentedControl from '../../inputs/segmented-control/segmented-control'
+import { ChartState, useWidth } from '../core/chart'
 import { niceTicks } from '../core/scale'
+import { ChartCard, ChartHeadline } from '../radial-chart/radial-chart-card'
+import { percentChange } from '../sparkline/sparkline-delta'
 import styles from './swarm-plot.module.css'
 
 /** A plain named item with one number per metric. Used by SwarmPlot when you pass your own items. */
@@ -28,7 +31,7 @@ export function pack(xs: number[], radius: number): number[] {
 }
 
 export type BeeswarmItem = { id: string; label: string; category: string; values: Record<string, number>; groups?: Record<string, string> }
-export type BeeswarmMetric = { key: string; label: string; scale?: 'linear' | 'log'; format?: (v: number) => string; formatTick?: (v: number) => string }
+export type BeeswarmMetric = { key: string; label: string; scale?: 'linear' | 'log'; format?: (v: number) => string; formatTick?: (v: number) => string; /** Axis values to label, in place of the automatic ones. */ ticks?: number[] }
 export type BeeswarmCategory = { key: string; label: string; color?: string }
 export type BeeswarmProps = {
   /** One entry per dot. Stable ids let dots flow between layouts. */
@@ -65,11 +68,13 @@ export type BeeswarmProps = {
   emptyLabel?: string
   /** Extra class on the figure. */
   className?: string
+  /** The live line above the plot. Turn it off when the surrounding card states the same thing. */
+  showSummary?: boolean
 }
 
 const PAD = 14
 const AXIS = 30
-const MAX_R = 4.2
+const MAX_R = 5.5
 const MIN_R = 1.4
 const WAVE_MS = Math.round((duration.considered + duration.spring) * 1000)
 const palette = ['var(--series-1)', 'var(--tone-orchid)', 'var(--tone-amber)', 'var(--tone-teal)']
@@ -77,7 +82,7 @@ type Dot = { x: number; y: number; r: number; vx: number; vy: number; vr: number
 type Place = { x: number; y: number; r: number; row: number; shown: boolean; cy: number }
 
 /* The metric value as a pixel position along one row. */
-function makeScale(kind: 'linear' | 'log', values: number[], width: number) {
+function makeScale(kind: 'linear' | 'log', values: number[], width: number, chosen?: number[]) {
   const pos = kind === 'log' ? values.filter((v) => v > 0) : values
   const lo = pos.length ? Math.min(...pos) : 0, hi = pos.length ? Math.max(...pos) : 1
   const f = (v: number) => (kind === 'log' ? Math.log10(Math.max(v, lo || 1)) : v)
@@ -86,6 +91,7 @@ function makeScale(kind: 'linear' | 'log', values: number[], width: number) {
   const fwd = (v: number) => PAD + ((f(v) - a) / span) * Math.max(1, width - PAD * 2)
   const inv = (x: number) => { const t = a + ((x - PAD) / Math.max(1, width - PAD * 2)) * span; return kind === 'log' ? 10 ** t : t }
   const ticks = (): number[] => {
+    if (chosen) return chosen.filter((t) => t >= lo && t <= hi)
     if (kind === 'log') {
       const out: number[] = []
       for (let e = Math.ceil(Math.log10(lo || 1)); e <= Math.floor(Math.log10(hi || 1)); e++) out.push(10 ** e)
@@ -98,7 +104,7 @@ function makeScale(kind: 'linear' | 'log', values: number[], width: number) {
 
 function layoutSwarm(items: BeeswarmItem[], metric: BeeswarmMetric, groupBy: string | null, groupOrder: Record<string, string[]> | undefined, hidden: string[], width: number, height: number) {
   const values = items.map((i) => i.values[metric.key]).filter((v) => Number.isFinite(v))
-  const scale = makeScale(metric.scale ?? 'linear', values, width)
+  const scale = makeScale(metric.scale ?? 'linear', values, width, metric.ticks)
   const rowOf = (i: BeeswarmItem) => (groupBy ? i.groups?.[groupBy] ?? 'Other' : '')
   const seen: string[] = []
   for (const i of items) if (!seen.includes(rowOf(i))) seen.push(rowOf(i))
@@ -128,7 +134,7 @@ function layoutSwarm(items: BeeswarmItem[], metric: BeeswarmMetric, groupBy: str
 }
 
 /** Every item as a dot, packed so none overlap. Dots glide to their new place when the measure or the rows change, and a drag across the plot selects a range. */
-export function Beeswarm({ data, metrics, metric, categories, groupBy = null, groupOrder, label, brush: brushProp, defaultBrush = null, onBrushChange, hiddenCategories, defaultHiddenCategories = [], onHiddenCategoriesChange, summarize, height = 340, emptyLabel = 'Every group is switched off', className }: BeeswarmProps) {
+export function Beeswarm({ data, metrics, metric, categories, groupBy = null, groupOrder, label, brush: brushProp, defaultBrush = null, onBrushChange, hiddenCategories, defaultHiddenCategories = [], onHiddenCategoriesChange, summarize, height = 340, emptyLabel = 'Every group is switched off', className, showSummary = true }: BeeswarmProps) {
   const reduced = useReducedMotion()
   const uid = useId()
   const [wrap, width] = useWidth(560)
@@ -300,10 +306,10 @@ export function Beeswarm({ data, metrics, metric, categories, groupBy = null, gr
 
   return (
     <figure className={cx(styles.figure, className)} data-house>
-      <p className={styles.summary} role="status" aria-live="polite">{summary}</p>
+      {showSummary && <p className={styles.summary} role="status" aria-live="polite">{summary}</p>}
       <div ref={wrap} className={styles.plot} style={{ height: height + AXIS }}>
         <div className={styles.surface} role="group" tabIndex={0} aria-label={`${label}. ${shown.length} dots plotted by ${m.label}. Arrow keys step between dots. Shift with left or right arrow selects a range.`} onKeyDown={onKey}
-          onFocus={() => { if (!focusId) { const id = rowIds.find((r) => r.length)?.[0]; if (id) setFocusId(id) } }} onBlur={() => { setFocusId(null) }}
+          onFocus={(e) => { if (!focusId && e.currentTarget.matches(':focus-visible')) { const id = rowIds.find((r) => r.length)?.[0]; if (id) setFocusId(id) } }} onBlur={() => { setFocusId(null) }}
           onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onPointerLeave={() => setHover(null)}>
           <svg className={styles.svg} width={width} height={height + AXIS} viewBox={`0 0 ${width} ${height + AXIS}`} aria-hidden="true">
             {ticks.map((t) => (
@@ -331,7 +337,7 @@ export function Beeswarm({ data, metrics, metric, categories, groupBy = null, gr
           </svg>
           <AnimatePresence>
             {activeItem && activePlace?.shown && (
-              <motion.div key="tip" className={styles.tip} role="presentation" initial={{ opacity: 0, left: clamp(activePlace.x, 70, Math.max(70, width - 70)), top: activePlace.y - activePlace.r - 12 }} animate={{ opacity: 1, left: clamp(activePlace.x, 70, Math.max(70, width - 70)), top: activePlace.y - activePlace.r - 12 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : spring.snappy}>
+              <motion.div key="tip" className={styles.tip} role="presentation" initial={{ opacity: 0, left: clamp(activePlace.x, 112, Math.max(112, width - 112)), top: activePlace.y - activePlace.r - 12 }} animate={{ opacity: 1, left: clamp(activePlace.x, 112, Math.max(112, width - 112)), top: activePlace.y - activePlace.r - 12 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : spring.snappy}>
                 <span className={styles.tipName}>{activeItem.label}</span>
                 <span className={styles.tipMeta}>{fmt(activeItem.values[m.key])} {m.label} · {catLabel(activeItem.category)}{groupBy ? ` · ${layout.rows[activePlace.row]}` : ''}</span>
               </motion.div>
@@ -352,118 +358,128 @@ export function Beeswarm({ data, metrics, metric, categories, groupBy = null, gr
         ))}
       </ul>
       <span className={styles.sr} role="status" aria-live="polite">{liveText}</span>
-      <table className={styles.sr}>
+      <div className={styles.sr}><table>
         <caption>{label}</caption>
         <thead><tr><th scope="col">Name</th><th scope="col">Category</th>{metrics.map((x) => <th key={`${uid}-${x.key}`} scope="col">{x.label}</th>)}</tr></thead>
         <tbody>{sorted.map((i) => <tr key={i.id}><th scope="row">{i.label}</th><td>{catLabel(i.category)}</td>{metrics.map((x) => <td key={x.key}>{(x.format ?? ((n: number) => compact(n)))(i.values[x.key])}</td>)}</tr>)}</tbody>
-      </table>
+      </table></div>
     </figure>
   )
 }
 
-/* ---------- sample courier runs ---------- */
-const vehicles = [
-  { key: 'road', label: 'Road bike', count: 150 },
-  { key: 'trike', label: 'Cargo trike', count: 90 },
-  { key: 'assist', label: 'Assist bike', count: 60 },
+/* ---------- sample support tickets ---------- */
+const channels = [
+  { key: 'email', label: 'Email', count: 150 },
+  { key: 'chat', label: 'Chat', count: 90 },
+  { key: 'phone', label: 'Phone', count: 60 },
 ]
-const zoneNames = ['Harbour flats', 'Old rail yards', 'Hillside terraces', 'Market quarter']
-const shiftNames = ['Early', 'Midday', 'Evening']
-const stems = ['Fennel Bakery', 'Tarn Print Shop', 'Quill Pharmacy', 'Lowmarket Florist', 'Copper Kettle Cafe', 'Ember Hardware', 'Saltmarsh Books', 'Wren Tailors', 'Anchor Optician', 'Plover Records', 'Kiln Studio', 'Hollis Dental', 'Marrow Butcher', 'Tansy Apothecary', 'Gantry Bike Parts', 'Orrin Law Office', 'Pearl Laundry', 'Sedge Garden Supply', 'Cobble Toys', 'Dovecote Cheese']
+const teamNames = ['Billing', 'Technical', 'Accounts', 'Onboarding']
+const priorityNames = ['Urgent', 'High', 'Normal']
 
-/** Three hundred sample courier runs with vehicle, zone, shift, distance, minutes on the road and parcel load. Deterministic. */
+/** Three hundred sample support tickets with channel, team, priority, first reply, resolution time and messages. Deterministic. */
 export function sampleCustomers(): BeeswarmItem[] {
   const r = seeded(29)
   const bell = () => (r() + r() + r() - 1.5) / 0.5
   const out: BeeswarmItem[] = []
   let n = 0
-  for (const v of vehicles) {
-    for (let k = 0; k < v.count; k++, n++) {
+  for (const channel of channels) {
+    for (let k = 0; k < channel.count; k++, n++) {
       const g = bell()
-      const km = v.key === 'road' ? clamp(6 * Math.exp(g * 0.5), 1, 22) : v.key === 'trike' ? clamp(4 * Math.exp(g * 0.45), 1, 12) : clamp(11 * Math.exp(g * 0.4), 4, 30)
-      const pace = v.key === 'road' ? 4.2 : v.key === 'trike' ? 6.5 : 3.1
-      const kg = v.key === 'road' ? clamp(2.5 * Math.exp(g * 0.7), 0.3, 12) : v.key === 'trike' ? clamp(40 * Math.exp(g * 0.5), 12, 160) : clamp(5 * Math.exp(g * 0.6), 0.5, 25)
+      const reply = channel.key === 'email' ? clamp(95 * Math.exp(g * 0.55), 20, 600) : channel.key === 'chat' ? clamp(6 * Math.exp(g * 0.55), 1, 30) : clamp(2.4 * Math.exp(g * 0.45), 0.6, 9)
+      const hours = channel.key === 'email' ? clamp(14 * Math.exp(g * 0.45 + bell() * 0.25), 2, 60) : channel.key === 'chat' ? clamp(5 * Math.exp(g * 0.5 + bell() * 0.3), 0.5, 30) : clamp(8 * Math.exp(g * 0.45 + bell() * 0.3), 1, 40)
       out.push({
-        id: `r${n + 1}`, label: `${stems[n % stems.length]} drop ${Math.floor(n / stems.length) + 1}`, category: v.key,
-        values: { km: Math.round(km * 10) / 10, minutes: Math.max(6, Math.round(km * pace + r() * 8)), kg: Math.round(kg * 10) / 10 },
-        groups: { zone: zoneNames[Math.floor(r() * zoneNames.length)], shift: shiftNames[Math.floor(r() * shiftNames.length)] },
+        id: `t${n + 1}`, label: `Ticket ${4800 + n}`, category: channel.key,
+        values: { reply: Math.round(reply * 10) / 10, hours: Math.round(hours * 10) / 10, messages: Math.max(2, Math.round(7 + bell() * 2.6 + (channel.key === 'chat' ? 5 : 0))) },
+        groups: { team: teamNames[Math.floor(r() * teamNames.length)]!, priority: priorityNames[Math.floor(r() * priorityNames.length)]! },
       })
     }
   }
   return out
 }
 const num = (v: number) => `${Math.round(v * 10) / 10}`
-const runMetrics: BeeswarmMetric[] = [
-  { key: 'km', label: 'Distance', scale: 'linear', format: (v) => `${num(v)} km`, formatTick: num },
-  { key: 'minutes', label: 'Time on road', scale: 'linear', format: (v) => `${Math.round(v)} min`, formatTick: (v) => `${Math.round(v)}` },
-  { key: 'kg', label: 'Parcel load', scale: 'log', format: (v) => `${num(v)} kg`, formatTick: num },
+const minutes = (v: number) => (v >= 60 ? `${num(v / 60)} h` : `${num(v)} min`)
+const ticketMetrics: BeeswarmMetric[] = [
+  { key: 'reply', label: 'First reply', scale: 'log', format: minutes, formatTick: minutes, ticks: [1, 5, 15, 60, 240] },
+  { key: 'hours', label: 'Resolution', scale: 'linear', format: (v) => `${num(v)} h`, formatTick: (v) => `${num(v)} h` },
+  { key: 'messages', label: 'Messages', scale: 'linear', format: (v) => `${num(v)} messages`, formatTick: num },
 ]
-const runCategories: BeeswarmCategory[] = vehicles.map((p) => ({ key: p.key, label: p.label }))
-const groupOrderPreset = { zone: zoneNames, shift: shiftNames }
-const groupChoices = [{ value: 'all', label: 'One row' }, { value: 'zone', label: 'Zone' }, { value: 'shift', label: 'Shift' }]
+/* Last week's medians, so the headline has something to be compared with. */
+const lastWeek: Record<string, number> = { reply: 24, hours: 10.4, messages: 8 }
+const ticketCategories: BeeswarmCategory[] = channels.map((p) => ({ key: p.key, label: p.label }))
+const groupOrderPreset = { team: teamNames, priority: priorityNames }
+const groupChoices = [{ value: 'all', label: 'One row' }, { value: 'team', label: 'Team' }, { value: 'priority', label: 'Priority' }]
 
 export type SwarmPlotProps = {
-  /** Plain items to plot instead of the sample runs. Each has a name and one number per metric. */
+  /** Plain items to plot instead of the sample tickets. Each has a name and one number per metric. */
   items?: Item[]
   /** Plot height in px. */
   height?: number
-  /** Heading of the panel. */
+  /** Card title. */
   title?: string
+  /** One quiet line under the title. */
+  detail?: string
+  /** Median of each metric in the previous period, by metric key. Gives the headline its change. */
+  previousMedian?: Record<string, number>
+  /** Which way is good news for the headline median. */
+  goodDirection?: 'up' | 'down'
   /** Show a skeleton in the shape of the chart while data arrives. */
   loading?: boolean
 }
 
-/** One vertical set of choices in the side index. Exactly one option is pressed. */
-function Pick({ label, value, options, onChange }: { label: string; value: string; options: { value: string; label: string }[]; onChange: (v: string) => void }) {
-  return (
-    <div className={styles.pick} role="group" aria-label={label}>
-      <p className={styles.pickLabel}>{label}</p>
-      <ul className={styles.pickList}>
-        {options.map((o) => (
-          <li key={o.value}>
-            <button type="button" className={styles.pickBtn} aria-pressed={o.value === value} onClick={() => onChange(o.value)}>{o.label}</button>
-          </li>
-        ))}
-      </ul>
-    </div>
-  )
+function median(values: number[]) {
+  const sorted = [...values].sort((a, b) => a - b)
+  const mid = sorted.length >> 1
+  return sorted.length % 2 ? sorted[mid]! : ((sorted[mid - 1] ?? 0) + (sorted[mid] ?? 0)) / 2
 }
 
-/** A ledger of courier runs: a side index picks the measure and the rows, and every run is a dot you can brush to select a range. */
-export function SwarmPlot({ items, height = 260, title = 'Courier runs', loading = false }: SwarmPlotProps) {
+/** Every item as a dot in a card: the headline is the median, a switch changes the measure, and a drag selects a range to read. */
+export function SwarmPlot({ items, height = 300, title = 'Support tickets', detail = items ? undefined : 'This week, one dot per ticket', previousMedian = items ? undefined : lastWeek, goodDirection = 'down', loading = false }: SwarmPlotProps) {
   const custom = useMemo(() => {
     if (!items?.length) return null
-    const keys = Object.keys(items[0].values)
+    const keys = Object.keys(items[0]!.values)
     return {
       data: items.map((it) => ({ id: it.name, label: it.name, category: 'all', values: it.values })),
       metrics: keys.map((k): BeeswarmMetric => ({ key: k, label: k, scale: 'linear' })),
       categories: [{ key: 'all', label: title }],
     }
   }, [items, title])
-  const runs = useMemo(() => sampleCustomers(), [])
-  const data = custom?.data ?? runs
-  const metrics = custom?.metrics ?? runMetrics
-  const categories = custom?.categories ?? runCategories
-  const [metric, setMetric] = useState(metrics[0].key)
+  const tickets = useMemo(() => sampleCustomers(), [])
+  const data = custom?.data ?? (items ? [] : tickets)
+  const metrics = custom?.metrics ?? ticketMetrics
+  const categories = custom?.categories ?? ticketCategories
+  const [metric, setMetric] = useState(metrics[0]!.key)
   const [group, setGroup] = useState('all')
-  const active = metrics.some((m) => m.key === metric) ? metric : metrics[0].key
-  const summarize = (list: BeeswarmItem[], brushed: boolean) => {
-    if (custom) return brushed ? `${list.length} of ${data.length} selected` : `${list.length} items`
-    const total = list.reduce((s, i) => s + i.values.km, 0)
-    return brushed ? `${list.length} runs selected, ${num(total)} km` : `${list.length} runs, ${num(total)} km`
-  }
+  const [brush, setBrush] = useState<[number, number] | null>(null)
+  const [hidden, setHidden] = useState<string[]>([])
+  const current = metrics.find((m) => m.key === metric) ?? metrics[0]!
+  const shown = data.filter((i) => !hidden.includes(i.category))
+  const picked = brush ? shown.filter((i) => i.values[current.key]! >= brush[0] && i.values[current.key]! <= brush[1]) : shown
+  const empty = data.length === 0
+  const format = current.format ?? ((v: number) => compact(v))
+  const value = picked.length ? median(picked.map((i) => i.values[current.key]!)) : 0
+  const compare = brush ? (shown.length ? median(shown.map((i) => i.values[current.key]!)) : undefined) : hidden.length ? undefined : previousMedian?.[current.key]
+  const caption = brush
+    ? `Median ${current.label.toLowerCase()} of ${picked.length} selected, compared with all ${shown.length}`
+    : `Median ${current.label.toLowerCase()} of ${shown.length}${compare === undefined ? '' : ', compared with last week'}`
+
   return (
-    <ChartFrame loading={loading} shape="cells"><section className={styles.card} aria-label={title} data-house>
-      <header className={styles.head}>
-        <h3 className={styles.title}>{title}</h3>
-      </header>
-      <div className={styles.body}>
-        <nav className={styles.index} aria-label="Plot settings">
-          <Pick label="Measure" value={active} onChange={setMetric} options={metrics.map((m) => ({ value: m.key, label: m.label }))} />
-          {!custom && <Pick label="Split rows by" value={group} onChange={setGroup} options={groupChoices} />}
-        </nav>
-        <Beeswarm data={data} metrics={metrics} metric={active} categories={categories} groupBy={custom || group === 'all' ? null : group} groupOrder={groupOrderPreset} label={`${title} by ${metrics.find((m) => m.key === active)?.label ?? active}`} height={height} summarize={summarize} />
-      </div>
-    </section></ChartFrame>
+    <ChartCard
+      title={title}
+      detail={detail}
+      actions={metrics.length > 1 && <SegmentedControl label="Measure" value={current.key} onValueChange={(v) => { setMetric(v); setBrush(null) }} options={metrics.map((m) => ({ value: m.key, label: m.label }))} />}
+    >
+      <ChartHeadline loading={loading} empty={empty} value={value} text={picked.length ? format(value) : 'None'} goodDirection={goodDirection} change={picked.length ? percentChange(value, compare) : null} caption={caption} />
+      {loading || empty ? <ChartState state={loading ? 'loading' : 'empty'} shape="cells" height={height} message="Nothing to plot" /> : (
+        <Beeswarm data={data} metrics={metrics} metric={current.key} categories={categories} groupBy={custom || group === 'all' ? null : group} groupOrder={groupOrderPreset} label={`${title} by ${current.label}`} height={height} showSummary={false} brush={brush} onBrushChange={setBrush} hiddenCategories={hidden} onHiddenCategoriesChange={setHidden} />
+      )}
+      {!custom && !empty && !loading && (
+        <div className={styles.foot}>
+          <span>{brush ? <button type="button" className={styles.clear} onClick={() => setBrush(null)}>Clear selection</button> : 'Drag across the dots to select'}</span>
+          <SegmentedControl label="Split rows by" value={group} onValueChange={setGroup} options={groupChoices} />
+        </div>
+      )}
+    </ChartCard>
   )
 }
+
+export { SwarmPlotDemo } from './swarm-plot-demo'

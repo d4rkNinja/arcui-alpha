@@ -1,5 +1,19 @@
-/** Line drawings for the night train tool glyphs. Each is a set of stroked paths on a 24 by 24 grid. */
+/** Line drawings for tool glyphs, original artwork rather than brand logos. Each is a set of stroked paths on a 24 by 24 grid. */
 export const connectorArt = {
+  /** A speech bubble, for chat. */
+  chat: { tone: 'var(--tone-violet)', paths: ['M4 5h16v11H9l-5 4z', 'M8 9h8', 'M8 12h5'] },
+  /** Angle brackets, for code. */
+  code: { tone: 'var(--foreground)', paths: ['M9 7l-5 5 5 5', 'M15 7l5 5-5 5'] },
+  /** A written page. */
+  docs: { tone: 'var(--tone-sky)', paths: ['M6 3h8l4 4v14H6z', 'M14 3v4h4', 'M9 12h6', 'M9 16h6'] },
+  /** A cloud. */
+  drive: { tone: 'var(--tone-teal)', paths: ['M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.500 4.200 4.200 0 0 0 7 18z'] },
+  /** A ticked circle, for issues. */
+  issues: { tone: 'var(--tone-orchid)', paths: ['M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z', 'M8 12.500l3 3 5-6'] },
+  /** A headset, for support. */
+  support: { tone: 'var(--tone-rose)', paths: ['M5 14v-2a7 7 0 0 1 14 0v2', 'M5 13h3v5H5z', 'M16 13h3v5h-3z', 'M18 18c0 2-2 3-6 3'] },
+  /** A contact card. */
+  crm: { tone: 'var(--tone-amber)', paths: ['M3 5h18v14H3z', 'M9 9a2 2 0 1 0 0 4a2 2 0 0 0 0-4z', 'M6 16c1-2 5-2 6 0', 'M14 10h4', 'M14 14h4'] },
   /** A hand lantern, for the crew chat. */
   dispatch: { tone: 'var(--tone-amber)', paths: ['M9 3h6', 'M10 3v2', 'M14 3v2', 'M8 9a4 4 0 0 1 8 0v8H8z', 'M7 17h10', 'M10 21h4', 'M12 9v4'] },
   /** A guard's cap, for rosters. */

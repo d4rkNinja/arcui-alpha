@@ -21,7 +21,9 @@ const previewTheme = (params: URLSearchParams) =>
     reducedMotion: params.get('motion') === 'reduced',
   }) as Partial<ThemeState>
 
-const root = createRoot(document.getElementById('root')!)
+// Kept on the container so a dev server hot update reuses the root instead of creating a second one.
+const container = document.getElementById('root') as HTMLElement & { reactRoot?: ReturnType<typeof createRoot> }
+const root = (container.reactRoot ??= createRoot(container))
 
 // Hash-only navigation never reloads the page, so the light preview path re-parses the route on every hashchange.
 function PreviewRoot() {

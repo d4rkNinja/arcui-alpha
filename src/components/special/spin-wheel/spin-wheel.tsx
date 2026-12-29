@@ -1,13 +1,14 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
-import { Check, Copy } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
+import { Check, ChevronDown, Copy } from 'lucide-react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { iconSize, duration, easing, spring } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { clamp } from '../../../utilities/cx'
+import { collapse } from '../../../design-system/motion/presets'
 import { Button } from '../../actions/button/button'
-import { PENNANT_PATH, STUB_FILL, STUB_PATH } from './spin-wheel-art'
+import { POINTER_PATH } from './spin-wheel-art'
 import s from './spin-wheel.module.css'
 
 export interface PrizeSegment {
@@ -49,7 +50,7 @@ export interface PrizeWheelLabels {
 export interface SpinWheelProps {
   /** Prizes in clockwise order from the pointer, two to twelve. */
   segments?: PrizeSegment[]
-  /** Heading in the header band of the ledger. */
+  /** Heading under the wheel before a spin. */
   title?: string
   /** Extra line under the hint or the result. */
   description?: string
@@ -69,7 +70,7 @@ export interface SpinWheelProps {
   speed?: number
   /** Stops the drift. A spin the visitor starts still runs to the end. */
   paused?: boolean
-  /** Colour of the pennant, the featured prize, the wind-up ring and the winning slice. */
+  /** Colour of the pointer, the featured prize, the wind-up ring and the winning slice. */
   accent?: string
   /** Accessible name of the whole component. */
   label?: string
@@ -80,31 +81,33 @@ export interface SpinWheelProps {
 }
 
 const sample: PrizeSegment[] = [
-  { label: 'Sourdough loaf', detail: 'One loaf of the day from the front counter', code: 'MILL-LOAF', weight: 28 },
-  { label: 'Bun pair', detail: 'Two cinnamon buns, collected before noon', code: 'MILL-BUNS', weight: 24 },
-  { label: 'Filter coffee', detail: 'A large filter coffee with any order', code: 'MILL-COFFEE', weight: 22 },
-  { label: 'Baking class', detail: 'A seat at the Sunday morning bread class', code: 'MILL-CLASS', weight: 10 },
-  { label: 'Flour hamper', detail: 'Three bags of stone ground flour and a starter jar', code: 'MILL-HAMPER', weight: 6 },
-  { label: 'Bread all year', detail: 'One free loaf every Friday for twelve months', code: 'MILL-YEAR', weight: 1, featured: true },
+  { label: '10% off', detail: 'Ten percent off your next invoice', code: 'REF-10OFF', weight: 24 },
+  { label: 'Free month', detail: 'One month of your current plan', code: 'REF-MONTH', weight: 14 },
+  { label: '5 extra seats', detail: 'Five more seats until your renewal', code: 'REF-SEATS', weight: 16 },
+  { label: 'Double storage', detail: 'Twice the storage for three months', code: 'REF-STORE', weight: 16 },
+  { label: '25% off', detail: 'A quarter off your next invoice', code: 'REF-25OFF', weight: 8 },
+  { label: 'Setup call', detail: 'A 45 minute onboarding call for your team', code: 'REF-CALL', weight: 12 },
+  { label: '15% off', detail: 'Fifteen percent off your next invoice', code: 'REF-15OFF', weight: 18 },
+  { label: 'A year free', detail: 'Twelve months of your current plan', code: 'REF-YEAR', weight: 1, featured: true },
 ]
 
 const defaultLabels: Required<PrizeWheelLabels> = {
-  spin: 'Draw',
-  again: 'Draw again',
-  done: 'Drawn',
+  spin: 'Spin',
+  again: 'Spin again',
+  done: 'Spun',
   copy: 'Copy code',
   copied: 'Copied',
   copyFailed: 'Copy failed',
   odds: 'Chances',
-  hint: 'Give the wheel a swipe, or hold the draw button and let go when the bar is full.',
+  hint: 'Flick the wheel, or hold Spin and let go.',
   weak: 'That swipe was too soft to count. Try a quicker one.',
 }
 
 const SIZE = 440
 const C = SIZE / 2
 const FACE = 196
-/** Where the tag sits on the wheel, in degrees clockwise from the top. 90 is the right edge. */
-const TAG_DEG = 90
+/** Where the pointer sits, in degrees clockwise from the top. */
+const TAG_DEG = 0
 const wrap180 = (a: number) => ((((a + 180) % 360) + 360) % 360) - 180
 const mod360 = (a: number) => ((a % 360) + 360) % 360
 const point = (deg: number, r: number) => ({ x: C + r * Math.sin((deg * Math.PI) / 180), y: C - r * Math.cos((deg * Math.PI) / 180) })
@@ -139,10 +142,10 @@ const lookup = (table: Float32Array, x: number) => {
   return table[i] + (table[i + 1] - table[i]) * (f - i)
 }
 
-/** A counter draw wheel with the tag on its right edge. Swipe the wheel or hold the draw button to charge a throw. The winner is picked first, then the wheel settles on that slice and the result appears in the panel beside it. */
+/** A prize wheel with a hub button and a flexing pointer. Flick the wheel or hold the hub to charge a throw. The winner is picked first, then the wheel settles on that slice and the result appears underneath. */
 export function SpinWheel({
   segments = sample,
-  title = 'Counter draw',
+  title = 'Referral reward',
   description,
   labels,
   pickWinner,
@@ -153,7 +156,7 @@ export function SpinWheel({
   speed = 1,
   paused = false,
   accent,
-  label = 'Prize wheel',
+  label = 'Referral prize wheel',
   className,
   style,
 }: SpinWheelProps) {
@@ -167,6 +170,8 @@ export function SpinWheel({
   const [copy, setCopy] = useState<'idle' | 'copied' | 'failed'>('idle')
   const [announce, setAnnounce] = useState('')
   const later = useTimeout()
+  const [oddsOpen, setOddsOpen] = useState(false)
+  const oddsId = useId()
 
   const stageRef = useRef<HTMLDivElement>(null)
   const wheelRef = useRef<HTMLDivElement>(null)
@@ -231,7 +236,7 @@ export function SpinWheel({
     }
     const bar = chargeRef.current
     if (bar) {
-      const v = `scaleX(${m.charge.toFixed(3)})`
+      const v = `scale(${(0.001 + m.charge * 0.999).toFixed(3)})`
       put(bar, 'transform', v, (e) => { (e as HTMLElement).style.transform = v })
     }
   }, [])
@@ -538,53 +543,42 @@ export function SpinWheel({
   return (
     <div data-house className={[s.root, className].filter(Boolean).join(' ')} style={rootStyle} role="group" aria-label={label}>
       <div className={s.layout}>
-      <div ref={stageRef} className={s.stage}>
-        <div ref={pointerRef} className={s.pointer} aria-hidden="true">
-          <svg viewBox="0 0 38 28">
-            <path d={PENNANT_PATH} fill="currentColor" />
-            <path d={STUB_PATH} fill={STUB_FILL} />
-          </svg>
-        </div>
-        <div ref={wheelRef} className={s.wheel} role="img" aria-label={wheelLabel} onPointerDown={onWheelDown} onPointerMove={onWheelMove} onPointerUp={onWheelUp} onPointerCancel={onWheelUp}>
-          <svg className={s.face} viewBox={`0 0 ${SIZE} ${SIZE}`} aria-hidden="true">
-            <circle className={s.rim} cx={C} cy={C} r={C - 0.5} />
-            <circle className={s.rimInner} cx={C} cy={C} r={FACE + 2} />
-            {segments.map((g, i) => {
-              const { a0, a1 } = spans[i]
-              const p0 = point(a0, FACE)
-              const p1 = point(a1, FACE)
-              const mid = (a0 + a1) / 2
-              const arc = ((a1 - a0) * Math.PI * 120) / 180
-              const isWon = won === i && !spinning
-              return (
-                <g key={g.id ?? g.label}>
-                  <path className={s.slice} data-tone={i % 2 ? 'odd' : 'even'} data-featured={!!g.featured} data-won={isWon} d={`M${C} ${C}L${p0.x.toFixed(2)} ${p0.y.toFixed(2)}A${FACE} ${FACE} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${p1.x.toFixed(2)} ${p1.y.toFixed(2)}Z`} />
-                  {arc >= 18 && (
-                    <text className={s.text} data-featured={!!g.featured} data-won={isWon} x={C + 178} y={C} textAnchor="end" transform={`rotate(${(mid - 90).toFixed(2)} ${C} ${C})`}>{g.label}</text>
-                  )}
-                </g>
-              )
-            })}
-            {spans.map((span, i) => {
-              const p0 = point(span.a0, FACE)
-              const p1 = point(span.a0, FACE + 14)
-              return <line key={`tick${i}`} className={s.tick} x1={p0.x.toFixed(2)} y1={p0.y.toFixed(2)} x2={p1.x.toFixed(2)} y2={p1.y.toFixed(2)} />
-            })}
-            <circle className={s.axle} cx={C} cy={C} r={10} />
-          </svg>
-        </div>
-      </div>
-      <section className={s.ledger} aria-label={title}>
-        <div className={s.head}>
-          <h3 className={s.heading}>{title}</h3>
-          <span className={s.chip} data-state={spinning ? 'turning' : prize ? 'drawn' : 'ready'}>{spinning ? 'Turning' : prize ? 'Drawn' : 'Ready'}</span>
-        </div>
-        <div className={s.drawRow}>
+        <div ref={stageRef} className={s.stage}>
+          <div ref={pointerRef} className={s.pointer} aria-hidden="true">
+            <svg viewBox="0 0 24 36">
+              <path d={POINTER_PATH} fill="currentColor" />
+            </svg>
+          </div>
+          <div ref={wheelRef} className={s.wheel} role="img" aria-label={wheelLabel} onPointerDown={onWheelDown} onPointerMove={onWheelMove} onPointerUp={onWheelUp} onPointerCancel={onWheelUp}>
+            <svg className={s.face} viewBox={`0 0 ${SIZE} ${SIZE}`} aria-hidden="true">
+              <circle className={s.rim} cx={C} cy={C} r={C - 1} />
+              {segments.map((g, i) => {
+                const { a0, a1 } = spans[i]
+                const p0 = point(a0, FACE)
+                const p1 = point(a1, FACE)
+                const mid = (a0 + a1) / 2
+                const arc = ((a1 - a0) * Math.PI * 120) / 180
+                const isWon = won === i && !spinning
+                return (
+                  <g key={g.id ?? g.label}>
+                    <path className={s.slice} data-tone={i % 2 ? 'odd' : 'even'} data-featured={!!g.featured} data-won={isWon} d={`M${C} ${C}L${p0.x.toFixed(2)} ${p0.y.toFixed(2)}A${FACE} ${FACE} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${p1.x.toFixed(2)} ${p1.y.toFixed(2)}Z`} />
+                    {arc >= 18 && (
+                      <text className={s.text} data-featured={!!g.featured} data-won={isWon} x={C + 182} y={C} textAnchor="end" transform={`rotate(${(mid - 90).toFixed(2)} ${C} ${C})`}>{g.label}</text>
+                    )}
+                  </g>
+                )
+              })}
+              {spans.map((span, i) => {
+                const p = point(span.a0, (C + FACE) / 2)
+                return <circle key={`peg${i}`} className={s.peg} cx={p.x.toFixed(2)} cy={p.y.toFixed(2)} r={5} />
+              })}
+            </svg>
+          </div>
           <button
             type="button"
             className={s.draw}
             data-winding={winding}
-            aria-label={locked ? words.done : `${words.spin} a prize`}
+            aria-label={locked ? words.done : `${words.spin} for a prize`}
             aria-disabled={blocked}
             onPointerDown={onHubPointerDown}
             onPointerUp={releaseWind}
@@ -597,71 +591,74 @@ export function SpinWheel({
             <span className={s.drawText}>{hubLabel}</span>
           </button>
         </div>
-        <div className={s.bodyArea}>
+        <section className={s.result} aria-label={title}>
           <AnimatePresence mode="wait" initial={false}>
             {prize && !spinning ? (
               <motion.div
                 key="reward"
                 className={s.reward}
-                initial={reduced ? { opacity: 0 } : { opacity: 0, x: 24 }}
-                animate={{ opacity: 1, x: 0 }}
+                data-card
+                initial={reduced ? { opacity: 0 } : { opacity: 0, y: -28, scale: 0.94 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, transition: { duration: duration.exit, ease: easing.exit } }}
                 transition={reduced ? { duration: duration.standard, ease: easing.standard } : spring.playful}
               >
                 <h4 className={s.prize}>{prize.label}</h4>
-                {prize.detail && <p className={s.detail}>{prize.detail}</p>}
-                {description && <p className={s.detail}>{description}</p>}
-                {prize.code && (
-                  <div className={s.code}>
-                    <span>{prize.code}</span>
-                    <Button size="sm" variant="secondary" onClick={copyCode}>
+                {prize.detail && <p className={s.hint}>{prize.detail}</p>}
+                {description && <p className={s.hint}>{description}</p>}
+                <div className={s.actions}>
+                  {prize.code && (
+                    <Button onClick={copyCode} aria-label={copy === 'idle' ? `${words.copy} ${prize.code}` : undefined}>
                       {copy === 'copied' ? <Check size={iconSize.sm} aria-hidden="true" /> : <Copy size={iconSize.sm} aria-hidden="true" />}
-                      {copy === 'copied' ? words.copied : copy === 'failed' ? words.copyFailed : words.copy}
+                      {copy === 'copied' ? words.copied : copy === 'failed' ? words.copyFailed : <span className={s.code}>{prize.code}</span>}
                     </Button>
-                  </div>
-                )}
-                {!once && (
-                  <div className={s.actions}>
-                    <Button size="sm" onClick={() => launch(640, 1, 0.05)}>{words.again}</Button>
-                  </div>
-                )}
+                  )}
+                  {!once && <Button variant="ghost" onClick={() => launch(640, 1, 0.05)}>{words.again}</Button>}
+                </div>
               </motion.div>
             ) : (
-              <motion.div key="copy" className={s.copy} initial={reduced ? { opacity: 0 } : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: duration.exit, ease: easing.exit } }} transition={{ duration: duration.standard, ease: easing.enter }}>
+              <motion.div key="copy" className={s.reward} initial={reduced ? { opacity: 0 } : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: duration.exit, ease: easing.exit } }} transition={{ duration: duration.standard, ease: easing.enter }}>
+                <h3 className={s.heading}>{spinning ? 'Spinning' : title}</h3>
                 <p className={s.hint}>{spinning ? 'The wheel is turning' : (message ?? words.hint)}</p>
                 {description && !spinning && <p className={s.hint}>{description}</p>}
               </motion.div>
             )}
           </AnimatePresence>
-        </div>
+        </section>
         {showOdds && (
-          <ul className={s.odds} aria-label={words.odds}>
-            {segments.map((g, i) => (
-              <li key={g.id ?? g.label} data-won={won === i && !spinning} style={{ '--share': Math.round(chances[i] * 100) } as CSSProperties}>
-                <span className={s.oddsName}>{g.label}</span>
-                <span className={s.track} aria-hidden="true"><span className={s.bar} /></span>
-                <span className={s.oddsValue}>{Math.round(chances[i] * 100)}%</span>
-              </li>
-            ))}
-          </ul>
+          <div className={s.details}>
+            <button type="button" className={s.summary} aria-expanded={oddsOpen} aria-controls={oddsId} onClick={() => setOddsOpen((v) => !v)}>
+              {words.odds}<ChevronDown size={iconSize.sm} aria-hidden="true" />
+            </button>
+            <AnimatePresence initial={false}>
+              {oddsOpen && (
+                <motion.div key="odds" id={oddsId} className={s.oddsClip} {...collapse}>
+                  <ul className={s.odds} aria-label={words.odds}>
+                    {segments.map((g, i) => (
+                      <li key={g.id ?? g.label} data-won={won === i && !spinning} style={{ '--share': Math.round(chances[i] * 100) } as CSSProperties}>
+                        <span className={s.oddsName}>{g.label}</span>
+                        <span className={s.track} aria-hidden="true"><span className={s.bar} /></span>
+                        <span className={s.oddsValue}>{Math.round(chances[i] * 100)}%</span>
+                      </li>
+                    ))}
+                  </ul>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
         )}
-      </section>
       </div>
       <span className={s.live} role="status" aria-live="polite">{announce}</span>
     </div>
   )
 }
 
-/** A bakery counter draw. The wheel is parked until someone swipes it or holds Draw. */
+/** A referral reward draw. The wheel is parked until someone flicks it or holds Spin. */
 export function SpinWheelDemo() {
   return (
     <div data-house className={s.demo}>
-      <div className={s.demoContext}>
-        <p className={s.demoPlace}>Mill bakery counter</p>
-        <p className={s.demoMetaText}>Saturday opening draw · sample prizes</p>
-      </div>
-      <SpinWheel title="Mill counter draw" label="Bakery prize wheel" speed={0} showOdds />
-      <p className={s.demoNote}>Sample draw. Prize codes stay in this preview.</p>
+      <SpinWheel speed={0} showOdds />
+      <p className={s.demoNote}>Sample draw. Codes are not redeemable.</p>
     </div>
   )
 }

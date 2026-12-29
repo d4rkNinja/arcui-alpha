@@ -71,15 +71,15 @@ export function FiltersDrawer() {
 `dialog` for a decision (with `icon`, `tone` and `footer`), `drawer` for side work, `popover` for small controls, `dropdown-menu` for actions, `tooltip` for a short name. Overlays return focus to their trigger.
 
 Built from: `button`.
-Used by: `app-shell`, `member-profile`, `sidebar-rail`.
+Used by: `app-shell`, `member-profile`, `notification-preferences`, `week-calendar`.
 
 ## Tokens
 
-`--accent`, `--border-strong`, `--control-height-md`, `--danger`, `--dialog-pad`, `--foreground`, `--radius-control`, `--radius-surface`, `--ring`, `--shadow-modal`, `--success`, `--surface-raised`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--border-strong`, `--danger`, `--dialog-pad`, `--foreground`, `--radius-surface`, `--ring`, `--shadow-modal`, `--success`, `--surface-raised`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--dialog-pad`, `--radius-control`, `--radius-surface`, `--space-3`, `--space-4`, `--space-8`.
+Follows the density mode through `--dialog-pad`, `--radius-surface`, `--space-3`, `--space-4`, `--space-8`.
 
 ## Motion
 

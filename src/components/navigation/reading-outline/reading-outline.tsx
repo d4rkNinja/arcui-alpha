@@ -1,8 +1,9 @@
 'use client'
 import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from 'motion/react'
 import { Check } from 'lucide-react'
-import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type RefObject } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type RefObject } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
+import { GlideHighlight } from '../../../design-system/motion/indicator'
 import { iconSize, spring } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { clamp, cx } from '../../../utilities/cx'
@@ -26,7 +27,49 @@ const scrollParent = (el: HTMLElement | null): HTMLElement | null => {
   return null
 }
 
-/** A horizontal strip that reads along with you. Each heading is a numbered dot on a rail. The rail fills as you scroll, dots behind you turn solid, and the dot you are on gets a ring. The current heading and the minutes left sit above the rail. */
+type Point = { x: number; y: number }
+/** The line through every heading, stepping sideways at 45 degrees where the nesting changes. */
+type Route = { points: Point[]; lengths: number[]; stops: number[] }
+
+function routeThrough(nodes: Point[]): Route {
+  const points: Point[] = []
+  const stops: number[] = []
+  const lengths: number[] = []
+  const add = (p: Point) => {
+    const last = points[points.length - 1]
+    lengths.push(last ? lengths[lengths.length - 1] + Math.hypot(p.x - last.x, p.y - last.y) : 0)
+    points.push(p)
+  }
+  nodes.forEach((node, i) => {
+    const prev = nodes[i - 1]
+    if (prev && prev.x !== node.x) {
+      const mid = (prev.y + node.y) / 2
+      const rise = Math.min(Math.abs(node.x - prev.x), node.y - prev.y) / 2
+      add({ x: prev.x, y: mid - rise })
+      add({ x: node.x, y: mid + rise })
+    }
+    add(node)
+    stops.push(lengths[lengths.length - 1])
+  })
+  return { points, lengths, stops }
+}
+
+/** Distance along the line at a reading position such as 2.4: heading three, 40% of the way to heading four. */
+function travelled({ stops }: Route, at: number) {
+  if (!stops.length) return 0
+  const i = clamp(Math.floor(at), 0, stops.length - 1)
+  const next = stops[Math.min(i + 1, stops.length - 1)]
+  return stops[i] + (next - stops[i]) * clamp(at - i, 0, 1)
+}
+
+function pointAt({ points, lengths }: Route, distance: number): Point {
+  const i = lengths.findIndex((l) => l >= distance)
+  if (i <= 0) return points[0] ?? { x: 0, y: 0 }
+  const t = (distance - lengths[i - 1]) / Math.max(0.001, lengths[i] - lengths[i - 1])
+  return { x: points[i - 1].x + (points[i].x - points[i - 1].x) * t, y: points[i - 1].y + (points[i].y - points[i - 1].y) * t }
+}
+
+/** A table of contents that reads along with you. A line steps in and out with the nesting, fills as you scroll and carries a marker, with smooth jumps and the minutes left. */
 export function TocProgress({
   items = sampleItems,
   scrollContainer,
@@ -35,9 +78,9 @@ export function TocProgress({
   onActiveChange,
   onNavigate,
   readingTime,
-  title = 'Recovery steps',
+  title = 'On this page',
   showTimeLeft = true,
-  label = 'Recovery steps',
+  label = 'On this page',
   className,
   style,
 }: {
@@ -51,17 +94,17 @@ export function TocProgress({
   activeId?: string
   /** Called with the heading id when the reading position reaches a new heading. */
   onActiveChange?: (id: string) => void
-  /** Called with the heading id when a dot is chosen, before the article scrolls. */
+  /** Called with the heading id when a heading is chosen, before the article scrolls. */
   onNavigate?: (id: string) => void
   /** Reading time of the whole article in minutes. Defaults to an estimate at 230 words a minute. */
   readingTime?: number
-  /** Heading at the start of the strip and the accessible name of the navigation. Pass an empty string to hide it. */
+  /** Heading over the list and the accessible name of the navigation. Pass an empty string to hide it. */
   title?: string
-  /** Shows the minutes left at the end of the strip, ending on Packed away. */
+  /** Shows the minutes left beside the title, ending on Finished. */
   showTimeLeft?: boolean
   /** Accessible name of the navigation when title is empty. */
   label?: string
-  /** Class on the root element. Set --toc-accent to recolor the rail and the dots. */
+  /** Class on the root element. Set --toc-accent to recolor the line and the marker. */
   className?: string
   /** Inline styles on the root element. */
   style?: CSSProperties
@@ -71,16 +114,42 @@ export function TocProgress({
   const container = useRef<HTMLElement | null>(null)
   const manual = useRef<string | null>(null)
   const [reading, setReading] = useState(items[0]?.id ?? '')
-  const [peek, setPeek] = useState<number | null>(null)
+  const list = useRef<HTMLDivElement>(null)
+  const [route, setRoute] = useState<Route>(() => routeThrough([]))
   const [left, setLeft] = useState<number | null>(null)
   const [total, setTotal] = useState(0)
   const [finished, setFinished] = useState(false)
   const index = useMotionValue(0)
   const smooth = useSpring(index, spring.responsive)
   const driver = reduced ? index : smooth
-  const span = Math.max(1, items.length - 1)
-  const railFill = useTransform(driver, (v) => clamp(v / span, 0, 1))
+  const length = route.lengths[route.lengths.length - 1] ?? 0
+  const rest = useTransform(() => length - travelled(route, driver.get()))
+  const markerX = useTransform(() => pointAt(route, travelled(route, driver.get())).x)
+  const markerY = useTransform(() => pointAt(route, travelled(route, driver.get())).y)
   const current = activeId ?? reading
+
+  // Measure where the line has to pass. CSS places one node per row, so indentation stays a style decision.
+  useLayoutEffect(() => {
+    const host = list.current
+    if (!host) return
+    const measure = () => {
+      const nodes = [...host.querySelectorAll<HTMLElement>('[data-node]')].map((node) => {
+        let x = 0
+        let y = 0
+        for (let at: HTMLElement | null = node; at && at !== host; at = at.offsetParent as HTMLElement | null) {
+          x += at.offsetLeft
+          y += at.offsetTop
+        }
+        return { x, y }
+      })
+      setRoute(routeThrough(nodes))
+    }
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(measure)
+    observer.observe(host)
+    return () => observer.disconnect()
+  }, [items])
 
   // Follow the reading position.
   useEffect(() => {
@@ -128,6 +197,8 @@ export function TocProgress({
     scroller.addEventListener('scroll', schedule, { passive: true })
     scroller.addEventListener('wheel', release, { passive: true })
     scroller.addEventListener('touchmove', release, { passive: true })
+    scroller.addEventListener('pointerdown', release, { passive: true })
+    scroller.addEventListener('keydown', release)
     window.addEventListener('resize', schedule)
     const ro = new ResizeObserver(schedule)
     ro.observe(target ?? document.body)
@@ -136,6 +207,8 @@ export function TocProgress({
       scroller.removeEventListener('scroll', schedule)
       scroller.removeEventListener('wheel', release)
       scroller.removeEventListener('touchmove', release)
+      scroller.removeEventListener('pointerdown', release)
+      scroller.removeEventListener('keydown', release)
       window.removeEventListener('resize', schedule)
       ro.disconnect()
     }
@@ -173,115 +246,115 @@ export function TocProgress({
   }
 
   const activeIndex = Math.max(0, items.findIndex((i) => i.id === current))
-  const shown = items[peek ?? activeIndex]
   const name = title || label
+  const d = route.points.map((p, i) => `${i ? 'L' : 'M'}${p.x} ${p.y}`).join(' ')
   return (
     <nav data-house="" aria-label={name} className={cx(s.toc, className)} style={style}>
-      <div className={s.top}>
-        {title && <h3 className={s.title}>{title}</h3>}
-        <p className={s.now}>
-          <span className={s.nowCount}>{(peek ?? activeIndex) + 1} of {items.length}</span>
-          <span className={s.nowLabel}>{shown?.label}</span>
-        </p>
-        {showTimeLeft && left !== null && (
-          <span className={s.time}>
-            <AnimatePresence initial={false} mode="popLayout">
-              {finished ? (
-                <motion.span key="done" className={s.finished} initial={reduced ? { opacity: 0 } : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={transitions.press}>
-                  <Check size={iconSize.sm} aria-hidden="true" />
-                  Packed away
-                </motion.span>
-              ) : (
-                <motion.span key="left" initial={false} exit={{ opacity: 0 }} transition={transitions.instant}>
-                  <InlineCounter value={Math.min(left, total)} suffix="&nbsp;min left" />
-                </motion.span>
-              )}
-            </AnimatePresence>
-          </span>
-        )}
+      {(title || showTimeLeft) && (
+        <div className={s.top}>
+          {title && <p className={s.title}>{title}</p>}
+          {showTimeLeft && left !== null && (
+            <span className={s.time}>
+              <AnimatePresence initial={false} mode="popLayout">
+                {finished ? (
+                  <motion.span key="done" className={s.finished} initial={reduced ? { opacity: 0 } : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={transitions.press}>
+                    <Check size={iconSize.sm} aria-hidden="true" />
+                    Finished
+                  </motion.span>
+                ) : (
+                  <motion.span key="left" initial={false} exit={{ opacity: 0 }} transition={transitions.instant}>
+                    <InlineCounter value={Math.min(left, total)} suffix="&nbsp;min left" />
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </span>
+          )}
+        </div>
+      )}
+      <div ref={list} className={s.list}>
+        <GlideHighlight hover={`.${s.link}`} className={s.hover} />
+        <svg className={s.line} aria-hidden="true">
+          <path d={d} className={s.track} />
+          <motion.path d={d} className={s.fill} strokeDasharray={length} style={{ strokeDashoffset: rest }} />
+        </svg>
+        <motion.span className={s.marker} aria-hidden="true" style={{ x: markerX, y: markerY }} />
+        <ol className={s.items} onKeyDown={onKey}>
+          {items.map((item, i) => (
+            <li key={item.id}>
+              <a
+                ref={(n) => {
+                  links.current[i] = n
+                }}
+                href={`#${item.id}`}
+                className={s.link}
+                data-state={i < activeIndex ? 'read' : i === activeIndex ? 'current' : 'next'}
+                data-level={item.level ?? 1}
+                aria-current={item.id === current ? 'location' : undefined}
+                onClick={(e) => go(e, item.id)}
+              >
+                <span className={s.node} data-node="" aria-hidden="true" />
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ol>
       </div>
-      <ol className={s.steps} onKeyDown={onKey} onPointerLeave={() => setPeek(null)}>
-        <li className={s.rail} aria-hidden="true">
-          <motion.span className={s.railFill} style={{ scaleX: railFill }} />
-        </li>
-        {items.map((item, i) => (
-          <li key={item.id} className={s.step}>
-            <a
-              ref={(n) => {
-                links.current[i] = n
-              }}
-              href={`#${item.id}`}
-              className={s.dot}
-              data-state={i < activeIndex ? 'read' : i === activeIndex ? 'current' : 'next'}
-              data-level={item.level ?? 1}
-              aria-current={item.id === current ? 'location' : undefined}
-              aria-label={`${i + 1}. ${item.label}`}
-              onClick={(e) => go(e, item.id)}
-              onPointerEnter={() => setPeek(i)}
-              onFocus={() => setPeek(i)}
-              onBlur={() => setPeek(null)}
-            >
-              {i + 1}
-            </a>
-          </li>
-        ))}
-      </ol>
     </nav>
   )
 }
 
 const sampleSections: Section[] = [
   {
-    id: 'landing-field',
-    title: 'Walking the landing field',
-    body: 'The recovery crew reaches the field before the envelope is down. Two people walk the grass and mark fences, ditches and loose stock with orange flags.\n\nThe chase driver waits at the gate until the pilot confirms the basket is on the ground.',
+    id: 'why',
+    title: 'Why we are moving',
+    body: 'Invoice runs share one queue with password emails and exports. On the first of the month the queue backs up and sign-in emails arrive minutes late.\n\nThe new setup gives billing its own workers and a retry policy that fits payments.',
   },
   {
-    id: 'cooling',
-    title: 'Letting the envelope cool',
-    body: 'A hot envelope is never rolled. The crew holds the crown line, opens the vent and lets the last warm air walk out along the fabric.\n\nThis takes about ten minutes. Use it to count lines and coil the fuel hose.',
+    id: 'plan',
+    title: 'Rollout plan',
+    body: 'We move one job type at a time behind a flag. Each step runs for a full day before the next one starts.\n\nThe old workers stay deployed until the last job type has moved.',
   },
   {
-    id: 'fabric-checks',
-    title: 'Fabric checks',
+    id: 'dual-write',
+    title: 'Writing to both queues',
     level: 2,
-    body: 'Run a gloved hand along each gore from the throat to the crown. Mark scorch, pinholes and any patch that feels stiff with a strip of tape.\n\nThe marks go into the logbook before the envelope is folded.',
+    body: 'The producer sends every invoice job to both queues. Only the old workers act on it, while the new ones record what they would have done.\n\nWe compare the two records each morning.',
   },
   {
-    id: 'load-tape',
-    title: 'Seam and load tape',
+    id: 'idempotency',
+    title: 'Idempotency keys',
     level: 3,
-    body: 'Load tape carries the basket weight, so it gets a closer look than the fabric. Frayed edges or a pulled stitch mean the envelope is grounded until the repair bay signs it off.',
+    body: 'Each charge carries a key built from the invoice number and the billing period. A second attempt with the same key returns the first result instead of charging again.',
   },
   {
-    id: 'rolling',
-    title: 'Rolling the envelope',
-    body: 'Two people walk the envelope flat from the crown to the throat, pressing out air. A third rolls it toward the bag, keeping the seams straight.\n\nA tight, even roll fits the bag the first time. A loose one takes three tries.',
+    id: 'alerts',
+    title: 'What we watch',
+    body: 'Queue age, failed charges and the gap between the two records are on one dashboard. The on-call engineer is paged when queue age passes five minutes.\n\nSupport gets the same view so they can answer customers without asking us.',
   },
   {
-    id: 'burner-lines',
-    title: 'Burner and fuel lines',
+    id: 'rollback',
+    title: 'Rolling back',
     level: 2,
-    body: 'Close the tank valves, bleed the hose and cap every fitting. The burner frame is lifted into the trailer last, so nothing rests on its coils.\n\nAny smell of fuel is reported before the trailer door shuts.',
+    body: 'Turning the flag off sends new jobs to the old queue at once. Jobs already on the new queue finish there, so nothing is charged twice or dropped.\n\nNo deploy is needed to roll back.',
   },
   {
-    id: 'sign-off',
-    title: 'The trailer and sign-off',
-    body: 'The bag, basket and fuel tanks are strapped in that order. The recovery lead reads the checklist aloud and each crew member answers for their own item.\n\nOnly then is the logbook signed and the field gate opened to the public.\n\nPilots who want a copy of the log ask at the crew tent, where Ingrid keeps the carbon sheets.',
+    id: 'after',
+    title: 'After the move',
+    body: 'We delete the old workers two weeks after the last job type has moved. The flag and the comparison job go with them.\n\nPriya owns the cleanup ticket and will post the date in the platform channel.',
   },
 ]
 
 const sampleItems: TocProgressItem[] = sampleSections.map((x) => ({ id: x.id, label: x.title, level: x.level ?? 1 }))
 
-/** A recovery handbook in one scrolling frame. A strip of numbered dots stays at the top of the frame while the text runs full width below it. The strip tracks the section in view, fills as you read and counts the minutes left. */
+/** An article in its own scroll frame with the outline beside it, or above it when narrow. The outline tracks the section in view and counts the minutes left. */
 export function ReadingOutline({
   sections = sampleSections,
-  heading = 'Packing a balloon away after the evening glow',
-  byline = 'Ingrid Salvesen, recovery lead. Sample handbook',
+  heading = 'Moving invoices to their own queue',
+  byline = 'Priya Raman, platform team. Sample document',
 }: {
-  /** Sections of the handbook, in order. */
+  /** Sections of the article, in order. */
   sections?: Section[]
-  /** Title of the handbook. */
+  /** Title of the article. */
   heading?: string
   /** Author line under the title. */
   byline?: string
@@ -291,19 +364,15 @@ export function ReadingOutline({
   const items: TocProgressItem[] = ids.map((x) => ({ id: x.dom, label: x.title, level: x.level ?? 1 }))
   return (
     <div data-house="" className={s.root}>
-      <article className={s.article} aria-label={heading} tabIndex={0}>
-        <header className={s.articleHead}>
+      <div className={s.surface}>
+        <TocProgress items={items} offset={32} className={s.aside} />
+        <article className={s.article} aria-label={heading} tabIndex={0}>
           <h2 className={s.articleTitle}>{heading}</h2>
           <p className={s.byline}>{byline}</p>
-        </header>
-        <div className={s.sticky}>
-          <TocProgress items={items} offset={72} />
-        </div>
-        <div className={s.articleBody}>
           {ids.map((x) => {
             const Tag = (x.level ?? 1) === 1 ? 'h3' : 'h4'
             return (
-              <section key={x.id} className={s.section} data-level={x.level ?? 1}>
+              <section key={x.id} className={s.section}>
                 <Tag id={x.dom} className={s.sectionTitle}>{x.title}</Tag>
                 {x.body.split('\n\n').map((p, i) => (
                   <p key={i} className={s.paragraph}>{p}</p>
@@ -311,8 +380,8 @@ export function ReadingOutline({
               </section>
             )
           })}
-        </div>
-      </article>
+        </article>
+      </div>
     </div>
   )
 }

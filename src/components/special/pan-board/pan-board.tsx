@@ -1,29 +1,31 @@
 'use client'
-import { motion } from 'motion/react'
-import { Maximize2 } from 'lucide-react'
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent as ReactPointerEvent } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
+import { LocateFixed, X } from 'lucide-react'
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { iconSize, duration, easing, spring } from '../../../design-system/tokens/tokens'
+import { fade, pop } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { clamp, seeded } from '../../../utilities/cx'
+import { Button } from '../../actions/button/button'
 import { moodboardPhotos, type MoodboardPhoto } from './pan-board-art'
 import s from './pan-board.module.css'
 
 export type { MoodboardPhoto }
 
 export interface PanBoardProps {
-  /** Pictures to scatter on the noticeboard. They repeat in a pattern that never places a picture beside a copy of itself. */
+  /** Pictures to scatter on the board. They repeat in a pattern that never places a picture beside a copy of itself. */
   photos?: MoodboardPhoto[]
-  /** Grid cell size in px. Each cell holds one picture. Defaults to a quarter of the board width, between 130 and 240. */
+  /** Grid cell size in px. Each cell holds one picture. Defaults to a third of the board width, between 136 and 220. */
   cellSize?: number
   /** Called when a picture opens or closes. */
   onFocusChange?: (photo: MoodboardPhoto | null) => void
-  /** Accessible name for the board and its panel title. */
+  /** Accessible name for the board. */
   label?: string
   /** CSS aspect ratio of the board area. */
   aspectRatio?: string
-  /** Extra class on the root panel. */
+  /** Extra class on the root. */
   className?: string
-  /** Inline styles on the root panel. */
+  /** Inline styles on the root. */
   style?: CSSProperties
 }
 
@@ -63,7 +65,7 @@ function specFor(cx: number, cy: number, cell: number, photos: MoodboardPhoto[])
   const photo = photos[mod(cx + cy * 5, count)]
   const r = seeded(Math.abs(Math.imul(cx, 73856093) ^ Math.imul(cy, 19349663)) + 1)
   const pick = r()
-  const size = cell * (pick < 0.34 ? 0.58 : pick < 0.7 ? 0.78 : 0.94)
+  const size = cell * (pick < 0.34 ? 0.76 : pick < 0.7 ? 0.84 : 0.92)
   const ratio = photo.width / photo.height
   const w = ratio >= 1 ? size : size * ratio
   const h = ratio >= 1 ? size / ratio : size
@@ -76,13 +78,14 @@ function specFor(cx: number, cy: number, cell: number, photos: MoodboardPhoto[])
     wy: cy * cell + (cell - h) * r(),
     w,
     h,
-    depth: 0.25 + r() * 0.55,
+    depth: 0.12 + r() * 0.3,
   }
 }
 
-/** An endless noticeboard of harbour pictures you can throw with momentum, pan with the wheel or arrow keys; choosing a picture grows it to fill the board, with a caption strip along the bottom. */
-export function PanBoard({ photos = moodboardPhotos, cellSize, onFocusChange, label = 'Harbour noticeboard', aspectRatio = '761 / 722', className, style }: PanBoardProps) {
+/** An endless board of pictures you can throw with momentum or pan with the wheel and arrow keys. Choosing one grows it to fill the frame. */
+export function PanBoard({ photos = moodboardPhotos, cellSize, onFocusChange, label = 'Moodboard', aspectRatio = '761 / 722', className, style }: PanBoardProps) {
   const reduced = useReducedMotion()
+  const hintId = useId()
   const frameRef = useRef<HTMLDivElement>(null)
   const openRef = useRef<HTMLButtonElement>(null)
   const els = useRef(new Map<string, HTMLButtonElement>())
@@ -95,8 +98,9 @@ export function PanBoard({ photos = moodboardPhotos, cellSize, onFocusChange, la
   const [dragging, setDragging] = useState(false)
   const [announce, setAnnounce] = useState('')
   const [refocus, setRefocus] = useState<string | null>(null)
+  const [moved, setMoved] = useState(false)
   const suppressUntil = useRef(0)
-  const cell = cellSize ?? clamp(Math.round(size.w / 3.6), 130, 240)
+  const cell = cellSize ?? clamp(Math.round(size.w / 3.2), 136, 220)
   const live = useRef({ cell, size, reduced })
 
   const specs = useMemo(() => {
@@ -240,6 +244,7 @@ export function PanBoard({ photos = moodboardPhotos, cellSize, onFocusChange, la
       c.vy = 0
       c.x -= e.deltaX
       c.y -= e.deltaY
+      setMoved(true)
       wake()
     }
     node.addEventListener('wheel', onWheel, { passive: false })
@@ -254,6 +259,7 @@ export function PanBoard({ photos = moodboardPhotos, cellSize, onFocusChange, la
     const c = cam.current
     const base = c.goal ?? { x: c.x, y: c.y }
     c.goal = { x: base.x + dx, y: base.y + dy }
+    setMoved(true)
     wake()
   }
 
@@ -275,6 +281,7 @@ export function PanBoard({ photos = moodboardPhotos, cellSize, onFocusChange, la
       c.vx = 0
       c.vy = 0
       setDragging(true)
+      setMoved(true)
       e.currentTarget.setPointerCapture(e.pointerId)
       const last = p.samples[p.samples.length - 1]
       p.samples = [{ t: performance.now(), x: last.x, y: last.y }]
@@ -371,6 +378,13 @@ export function PanBoard({ photos = moodboardPhotos, cellSize, onFocusChange, la
     glide(d[0], d[1])
   }
 
+  const recenter = () => {
+    const c = cam.current
+    glide(-(c.goal?.x ?? c.x), -(c.goal?.y ?? c.y))
+    setMoved(false)
+    frameRef.current?.focus({ preventScroll: true })
+  }
+
   const bringIntoView = (sp: Spec, target: HTMLElement) => {
     if (!target.matches(':focus-visible')) return
     const c = cam.current
@@ -388,84 +402,85 @@ export function PanBoard({ photos = moodboardPhotos, cellSize, onFocusChange, la
 
   const full = { left: 0, top: 0, width: '100%', height: '100%' }
   const from = opened ? { left: opened.from.left, top: opened.from.top, width: opened.from.width, height: opened.from.height } : full
-  const sheetCol = Math.round((range.c0 + range.c1) / 2)
-  const sheetRow = Math.round((range.r0 + range.r1) / 2)
 
   return (
     <div className={[s.root, className].filter(Boolean).join(' ')} style={style} data-house="">
-      <header className={s.head}>
-        <h3 className={s.title}>{label}</h3>
-        <span className={s.count}>{photos.length} pictures</span>
-      </header>
-    <div
-      ref={frameRef}
-      className={s.frame}
-      style={{ aspectRatio }}
-      role="region"
-      aria-roledescription="pannable board"
-      aria-label={`${label} pictures`}
-      data-dragging={dragging}
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={endPress}
-      onPointerCancel={endPress}
-      onClickCapture={onClickCapture}
-      onKeyDown={onKeyDown}
-    >
-      <motion.div className={s.board} aria-hidden={opened ? true : undefined} animate={opened && !opened.closing ? { scale: reduced ? 1 : 0.97, opacity: 0.55 } : { scale: 1, opacity: 1 }} transition={reduced ? { duration: duration.instant } : spring.smooth}>
-        {specs.map((sp) => (
-          <button
-            key={sp.key}
-            ref={(el) => {
-              if (el) {
-                els.current.set(sp.key, el)
-                apply(sp, el)
-              } else els.current.delete(sp.key)
-            }}
+      <div
+        ref={frameRef}
+        className={s.frame}
+        style={{ aspectRatio }}
+        role="region"
+        aria-roledescription="pannable board"
+        aria-label={label}
+        aria-describedby={hintId}
+        tabIndex={opened ? -1 : 0}
+        data-dragging={dragging}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={endPress}
+        onPointerCancel={endPress}
+        onClickCapture={onClickCapture}
+        onKeyDown={onKeyDown}
+      >
+        <motion.div className={s.board} aria-hidden={opened ? true : undefined} animate={opened && !opened.closing ? { scale: reduced ? 1 : 0.97, opacity: 0.4 } : { scale: 1, opacity: 1 }} transition={reduced ? { duration: duration.instant } : spring.smooth}>
+          {specs.map((sp) => (
+            <button
+              key={sp.key}
+              ref={(el) => {
+                if (el) {
+                  els.current.set(sp.key, el)
+                  apply(sp, el)
+                } else els.current.delete(sp.key)
+              }}
+              type="button"
+              className={s.tile}
+              style={{ width: sp.w, height: sp.h }}
+              tabIndex={opened ? -1 : 0}
+              aria-label={sp.photo.alt}
+              onClick={() => openPhoto(sp)}
+              onFocus={(e) => bringIntoView(sp, e.currentTarget)}
+            >
+              <img className={s.photo} src={sp.photo.src} alt="" width={sp.photo.width} height={sp.photo.height} draggable={false} />
+            </button>
+          ))}
+        </motion.div>
+        {opened && (
+          <motion.button
+            ref={openRef}
             type="button"
-            className={s.tile}
-            style={{ width: sp.w, height: sp.h }}
-            tabIndex={opened ? -1 : 0}
-            aria-label={sp.photo.alt}
-            onClick={() => openPhoto(sp)}
-            onFocus={(e) => bringIntoView(sp, e.currentTarget)}
+            className={s.open}
+            aria-label={`Close ${opened.photo.alt}`}
+            data-control
+            initial={reduced ? { ...full, opacity: 0 } : { ...from }}
+            animate={opened.closing ? (reduced ? { ...full, opacity: 0 } : { ...from }) : { ...full, opacity: 1 }}
+            transition={reduced ? { duration: duration.standard, ease: easing.standard } : spring.morph}
+            onAnimationComplete={finishClose}
+            onClick={closePhoto}
           >
-            <img className={s.photo} src={sp.photo.src} alt="" width={sp.photo.width} height={sp.photo.height} draggable={false} />
-          </button>
-        ))}
-      </motion.div>
-      {opened && (
-        <motion.button
-          ref={openRef}
-          type="button"
-          className={s.open}
-          aria-label={`Close ${opened.photo.alt}`}
-          data-control
-          initial={reduced ? { ...full, opacity: 0 } : { ...from }}
-          animate={opened.closing ? (reduced ? { ...full, opacity: 0 } : { ...from }) : { ...full, opacity: 1 }}
-          transition={reduced ? { duration: duration.standard, ease: easing.standard } : spring.morph}
-          onAnimationComplete={finishClose}
-          onClick={closePhoto}
-        >
-          <img className={s.openImage} src={opened.photo.src} alt="" draggable={false} />
-        </motion.button>
-      )}
-      {opened && !opened.closing && (
-        <motion.p className={s.caption} aria-hidden="true" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: duration.standard, ease: easing.enter }}>
-          <span>{opened.photo.alt}</span>
-          <span className={s.captionHint}>Escape closes</span>
-        </motion.p>
-      )}
-      <span className={s.live} role="status" aria-live="polite">{announce}</span>
-    </div>
-      <footer className={s.foot}>
-        <button type="button" className={s.recenter} onClick={() => glide(-cam.current.x, -cam.current.y)}>
-          <Maximize2 size={iconSize.md} aria-hidden="true" />
-          Recenter
-        </button>
-        <span className={s.hint}>Drag, scroll or use the arrow keys to drift along the board.</span>
-        <span className={s.sheet}>Sheet {sheetCol}, {sheetRow}</span>
-      </footer>
+            <img className={s.openImage} src={opened.photo.src} alt="" draggable={false} />
+            <span className={s.closeMark} aria-hidden="true"><X size={iconSize.lg} /></span>
+          </motion.button>
+        )}
+        <AnimatePresence>
+          {opened && !opened.closing && (
+            <motion.p key="caption" className={s.caption} aria-hidden="true" {...fade}>
+              {opened.photo.alt}
+            </motion.p>
+          )}
+        </AnimatePresence>
+        <AnimatePresence>
+          {moved && !opened && (
+            <motion.div key="recenter" className={s.recenter} data-control {...(reduced ? fade : pop)}>
+              <Button variant="secondary" size="sm" onClick={recenter}>
+                <LocateFixed size={iconSize.md} aria-hidden="true" />
+                Recenter
+              </Button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+        <span id={hintId} className={s.live}>Drag, scroll or use the arrow keys to move. Choose a picture to enlarge it, Escape to close.</span>
+        <span className={s.live} role="status">{announce}</span>
+      </div>
     </div>
   )
 }

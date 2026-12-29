@@ -44,6 +44,8 @@ export function TimezoneField() {
 | `emptyMessage` | `string` | `"No matches found"` |  |
 | `loading` | `boolean` | `false` | Shows a quiet progress row while options are being fetched. |
 | `className` | `string` |  |  |
+| `onCreate` | `(label: string) => string \| void` |  | Adds a last row for text that matches no label. Return the new option's value to select it. |
+| `createLabel` | `(query: string) => string` | `(text: string) => `Create “${text}”`` | Wording of that row. |
 
 ## Composition
 

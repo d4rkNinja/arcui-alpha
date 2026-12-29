@@ -12,32 +12,32 @@ export interface CtaAction {
 
 export const ctaCopy = {
   centered: {
-    title: "Start building in minutes",
-    description: "Invite your team and try every feature free for 14 days.",
+    title: "Send your first usage event",
+    description: "Connect one API key and preview the invoice it creates.",
     primary: { label: "Start free trial", confirmedLabel: "Trial started" },
     secondary: { label: "Talk to sales", confirmedLabel: "We'll email you" },
-    note: "No credit card required",
+    note: "Every new workspace starts with sample data",
   },
   split: {
-    title: "Bring your team together",
-    description: "Move projects and teammates into one workspace.",
+    title: "Bring billing into one place",
+    description: "Connect your events, set prices and send invoices from one workspace.",
     primary: { label: "Create a workspace", confirmedLabel: "Workspace created" },
     secondary: { label: "Book a demo", confirmedLabel: "Demo requested" },
-    points: ["One-step imports", "Single sign-on and audit logs", "Cancel anytime"],
+    points: ["CSV and API imports", "Spend alerts and usage limits", "Audit log for price changes"],
   },
   banner: {
-    title: "Workflows are here",
-    description: "Automate handoffs between teams with no code.",
+    title: "Spend alerts are here",
+    description: "Tell customers before they reach their limit.",
     primary: { label: "See how it works", confirmedLabel: "Opened" },
   },
 } satisfies Record<string, { title: string; description: string; primary: CtaAction; secondary?: CtaAction; note?: string; points?: string[] }>;
 
 /** Faces for the social proof line in the centered variant. */
-export const ctaFaces = (["sofia-ramirez", "nathan-cole", "chloe-nguyen", "tyler-hayes"]).map(id => v2Avatar(id));
+export const ctaFaces = (["priya-nair", "daniel-okafor", "lena-fischer", "mateo-rivera"]).map(id => v2Avatar(id));
 
 /** Sample content for the split variant's setup card. */
 export const ctaSetup = {
-  workspace: "Northwind",
-  steps: ["Create workspace", "Import 214 issues", "Invite 4 teammates"],
-  faces: (["emma-collins", "marcus-johnson", "jasmine-brooks", "daniel-kim"]).map(id => v2Avatar(id)),
+  workspace: "Tallyhouse",
+  steps: ["Create workspace", "Connect your first meter", "Invite 4 teammates"],
+  faces: (["mei-tanaka", "priya-nair", "mateo-rivera", "lena-fischer"]).map(id => v2Avatar(id)),
 };

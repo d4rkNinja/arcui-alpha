@@ -1,0 +1,301 @@
+{
+  "batch": "W1-inputs-c",
+  "requests": [
+    "segmented-control now fits narrow containers by itself. Remove these overrides, which still shrink its buttons: src/blocks/marketing/comparison-table/comparison-table.module.css:94, src/blocks/marketing/contact-section/contact-section.module.css:105, src/blocks/onboarding/empty-states/empty-states.module.css:54.",
+    "Not from this batch: tsc reports an unused CSSProperties import at src/components/inputs/time-window/time-window.tsx:5."
+  ],
+  "items": [
+    {
+      "name": "range-histogram-slider",
+      "catalog": [
+        "range-histogram-slider"
+      ],
+      "status": "verified",
+      "gaps": "Short chart, faint thumbs, small accent-coloured readout, no result count, no way to read a bar.",
+      "changes": "Taller histogram with bars growing in, large readout, larger thumbs, hover tooltip per bar, rolling match count (new countLabel prop), demo with apply state.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "rating",
+      "catalog": [
+        "rating"
+      ],
+      "status": "verified",
+      "gaps": "Small stars and value label, no commit feedback, demo reused a person's name from the reference.",
+      "changes": "Larger lg stars and label, ordered hop on pointer commit (none for keyboard or reduced motion), tight read-only row, support-ticket demo with follow-up form, own sample names.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "rich-text-editor",
+      "catalog": [
+        "rich-text-editor"
+      ],
+      "status": "verified",
+      "gaps": "Small writing type; demo repeated the reference's sample document. check-item still reports one small target at 375/320: an inline link inside a sentence, which WCAG 2.5.8 exempts.",
+      "changes": "Document-size type, demo with history bar, live Markdown and HTML output and copy, own sample text.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction"
+      ]
+    },
+    {
+      "name": "ruler-slider",
+      "catalog": [
+        "ruler-slider"
+      ],
+      "status": "verified",
+      "gaps": "Short tape, small readout; a pointer drag drew a keyboard focus ring.",
+      "changes": "Taller tape, large rolling readout, spend-alert demo with save state; pointer drag now focuses natively so no ring shows.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction"
+      ]
+    },
+    {
+      "name": "scrub-input",
+      "catalog": [
+        "scrub-input"
+      ],
+      "status": "verified",
+      "gaps": "Demo did not show what the fields control.",
+      "changes": "Inspector demo with a live frame preview and reset; component metrics moved to tokens. Dragging a label and typing arithmetic both checked.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction"
+      ]
+    },
+    {
+      "name": "search-field",
+      "catalog": [
+        "search-field"
+      ],
+      "status": "verified",
+      "gaps": "No loading, count or shortcut states; the shortcut hint floated in from the edge; demo repeated the reference's label.",
+      "changes": "Shortcut, loading and resultCount states; hint and clear button now share one edge slot; filtering demo with highlight and empty state, own copy.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction"
+      ]
+    },
+    {
+      "name": "segmented-control",
+      "catalog": [
+        "segmented-control"
+      ],
+      "status": "verified",
+      "gaps": "Buttons clipped or were shrunk by other items' selectors in narrow containers; demo repeated the reference's labels.",
+      "changes": "Adapts itself: tightens padding, then type, then wraps (new overflow prop, 'compact' by default); lg size, icons, disabled segments, arrow keys. Probed at 448, 300, 260, 200 and 150px with nothing clipped. Own demo labels.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction"
+      ]
+    },
+    {
+      "name": "select",
+      "catalog": [
+        "select"
+      ],
+      "status": "verified",
+      "gaps": "Plain one-line options, no icons or descriptions; demo showed only bare states.",
+      "changes": "Options with icons and descriptions, gliding highlight, tick on the selection, disabled state with hint; add-member demo with saving and success. Focus returns to the trigger.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction"
+      ]
+    },
+    {
+      "name": "shortcut-recorder",
+      "catalog": [
+        "shortcut-recorder"
+      ],
+      "status": "verified",
+      "gaps": "axe label-content-name-mismatch on the recorder buttons; Escape did not dismiss a conflict; demo repeated the reference's action names.",
+      "changes": "Button name now matches its key caps; Escape keeps the previous shortcut; own demo action names. Recording, conflict, list and search states checked.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction"
+      ]
+    },
+    {
+      "name": "signature-pad",
+      "catalog": [
+        "signature-pad"
+      ],
+      "status": "verified",
+      "gaps": "Drawing with a pointer left a keyboard focus ring on the pad; demo used a name from the reference.",
+      "changes": "Ring now appears only once a key is pressed; signed label and locked state; order-form demo with sign and withdraw, own sample name.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "slider",
+      "catalog": [
+        "slider"
+      ],
+      "status": "verified",
+      "gaps": "Small thumbs and readout; pointer drag drew a focus ring; demo reused the reference's numbers and could report more matches than items.",
+      "changes": "New size='lg' with large readout, bigger thumbs and value bubble, marks; ring only after a key; demo counts a real sample list. Range, single and marks checked.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction"
+      ]
+    },
+    {
+      "name": "switch",
+      "catalog": [
+        "switch"
+      ],
+      "status": "verified",
+      "gaps": "No pending or failure state.",
+      "changes": "Tick in the thumb, saving spinner and inline error with rollback; settings-list demo including a disabled required row; own labels. Space toggles from the keyboard.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "tag-input",
+      "catalog": [
+        "tag-input"
+      ],
+      "status": "verified",
+      "gaps": "No validation or suggestions; on touch each chip grew to the 44px remove button.",
+      "changes": "Validation message, dashed suggestions, duplicate flash, pick-then-remove with Backspace; touch chips are slim while the remove hit area stays 44px; invite demo with send state.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction"
+      ]
+    },
+    {
+      "name": "textarea",
+      "catalog": [
+        "textarea"
+      ],
+      "status": "verified",
+      "gaps": "Fixed height and no counter feedback; demo repeated the reference's sample note.",
+      "changes": "Grows with its content, rolling character count inside the field, hint and error rows; note demo with ready, error and disabled states; own sample text.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction"
+      ]
+    },
+    {
+      "name": "time-picker",
+      "catalog": [
+        "time-picker"
+      ],
+      "status": "verified",
+      "gaps": "No duration context; menu did not guide an end time.",
+      "changes": "Option hints (new getOptionHint), menu opens centred on the selection with a gliding highlight and tick, type-ahead; start/end meeting demo with 12/24 hour toggle.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction"
+      ]
+    },
+    {
+      "name": "toggle-group",
+      "catalog": [
+        "toggle-group"
+      ],
+      "status": "verified",
+      "gaps": "Demo showed bare controls, then copied the reference's sample sentence.",
+      "changes": "lg size, gliding fill for single choice and joined fills for multiple; formatting demo that applies to a paragraph, own sample text. Mouse, arrows and Space checked.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction"
+      ]
+    }
+  ]
+}

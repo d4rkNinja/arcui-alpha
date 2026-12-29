@@ -1,0 +1,293 @@
+{
+  "batch": "W1-blocks-marketing-core",
+  "requests": [
+    "Run `npm run skills` (and the registry build) after all batches: new props NotificationCenter `align`, LoginCentered `brand`, OtpInput `success`.",
+    "Not in this batch: tsc reports unused variables in src/components/charts/run-timeline/run-timeline.tsx:452 and src/components/navigation/step-rail/step-rail.tsx:3."
+  ],
+  "items": [
+    {
+      "name": "command-palette",
+      "catalog": [
+        "command-palette"
+      ],
+      "status": "verified",
+      "gaps": "Flat command list with no second page, matched letters, verb hints or result confirmation; type error on the empty-state icon size.",
+      "changes": "Grouped ranked results with highlighted matches, nested pages with a back crumb, one highlight that glides for the pointer and lands instantly for keys, animated frame height, empty state, footer key hints that swap to a done confirmation. Fixed the icon size type error.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "page-header",
+      "catalog": [
+        "page-header"
+      ],
+      "status": "verified",
+      "gaps": "Sample data copied the reference catalogue's project, people and dates; progress bar stopped short of the card width; tab focus ring was clipped by the scrolling tab strip.",
+      "changes": "Own sample data (usage billing project), full-width progress, inset tab focus ring. The fold-on-scroll header, rolling tab counts, follow, share, overflow menu and issue completion were kept.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "notification-center",
+      "catalog": [
+        "notification-center"
+      ],
+      "status": "verified",
+      "gaps": "No gestures, row text at the smallest size, expanded row repeated its preview sentence, footer rule added chrome, demo was a bell in a thin strip.",
+      "changes": "Swipe left to dismiss and right to toggle read with cues and velocity, Delete key equivalent, gliding row highlight, larger text, expanding unclamps the preview instead of repeating it, new align prop, demo is an app header with a project list.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "signup-form",
+      "catalog": [
+        "signup-form"
+      ],
+      "status": "verified",
+      "gaps": "Provider names broke mid-word at 320px, footer rule added chrome, sample name copied the reference, the demo's server error state still succeeded on submit, region was named for the reference brand.",
+      "changes": "Provider buttons show marks only on very narrow cards, footer rule removed, own sample name and email, demo rejects through onSubmit so the error path is real, region renamed to Create account.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "login-centered",
+      "catalog": [
+        "login-centered"
+      ],
+      "status": "verified",
+      "gaps": "Carried the reference brand's name and logo mark; provider names broke mid-word and the header link stacked letter by letter at 320px.",
+      "changes": "New brand prop with our own mark and default name, own sample account, provider buttons collapse to marks and the header question hides on very narrow cards. Passkey, email, code and provider flows kept.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "otp-input",
+      "catalog": [
+        "otp-input"
+      ],
+      "status": "verified",
+      "gaps": "No success or rejected motion, small slots, and retyping the digit a slot already held stalled the focus so the next key was lost.",
+      "changes": "New success prop (green slots that hop left to right), one shake when an error appears, larger slots, typed characters applied on keydown so overtyping always advances.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "plan-comparison",
+      "catalog": [
+        "plan-comparison"
+      ],
+      "status": "verified",
+      "gaps": "A copy of the reference layout and data: hairline grid cutting the card into cells, filter and footer bars, narrow rows locked to fixed heights, hand-rolled number tween.",
+      "changes": "Redesigned as one surface: two plan tiles with rolling AnimatedCounter prices and a selection ring that travels, features in three columns with a single hairline between rows, difference switch in the empty header column, container queries instead of measured data-size, own plans and features.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "comparison-table",
+      "catalog": [
+        "comparison-table"
+      ],
+      "status": "verified",
+      "gaps": "Reference product names and rows copied; the trial button sat at the bottom of the capped scroll area and was never visible; legend and footer rows added chrome; narrow layout touched the frame edges.",
+      "changes": "Own products and usage billing rows, action moved under your column name in the sticky header with Button success state, legend removed and partial values always say so, narrow padding and 320px columns fixed.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "contact-section",
+      "catalog": [
+        "contact-section"
+      ],
+      "status": "verified",
+      "gaps": "Thin success state, reference people, numbers and product copy, bordered office cards with inner rules, channel tabs cut off in a sideways scroll on phones.",
+      "changes": "Success face with a drawn tick and a receipt of topic and reply address, own sample copy, soft office tiles, two column channel grid on narrow screens, copy row wraps.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "cta-section",
+      "catalog": [
+        "cta-section"
+      ],
+      "status": "verified",
+      "gaps": "Card inside a band inside the frame, small headline, a second box behind the split setup card, reference copy and logo-like mark.",
+      "changes": "Centered layout is one soft surface with a larger headline, setup card stands on its own, own usage billing copy, faces and mark. Confirm, dismiss and setup sequence kept.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "faq-section",
+      "catalog": [
+        "faq-section"
+      ],
+      "status": "verified",
+      "gaps": "Reference questions and product name, rules around the whole list plus a bordered contact card, focus ring clipped by the collapsing row.",
+      "changes": "Own usage billing questions and Billing topic, one hairline between questions only, soft contact strip, inset focus ring. Accordion, topic rail and search with highlights kept.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "logo-marquee",
+      "catalog": [
+        "logo-marquee"
+      ],
+      "status": "verified",
+      "gaps": "Fiction-reference brand names, colour tone did nothing, footer bar and two rules around the row, reference description, reduced motion left one clipped line.",
+      "changes": "Own brands and marks with token colours, pause moved to an icon button beside the title, rules removed, reduced motion wraps every brand in place.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "site-footer",
+      "catalog": [
+        "site-footer"
+      ],
+      "status": "verified",
+      "gaps": "Carried the reference brand name, arch mark, link lists and brand gradient.",
+      "changes": "Own brand, bars mark and links; the logo layout sets the brand name edge to edge in the accent and fades it out, so it follows the brand prop. Newsletter states kept.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "stats-band",
+      "catalog": [
+        "stats-band"
+      ],
+      "status": "verified",
+      "gaps": "Hairline grid was the default look, headline numbers small, reference claims as sample data, faint uptime and map marks in dark.",
+      "changes": "Plain layout leads in the preview, larger headline numbers, own events platform figures that agree with their charts, stronger quiet marks, focus ring with room.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "empty-states",
+      "catalog": [
+        "empty-states"
+      ],
+      "status": "verified",
+      "gaps": "Small artwork, reference names in the copy, the solved state still showed a primary button, and narrow segment overrides now handled by SegmentedControl.",
+      "changes": "Larger drawing and title, own sample copy, secondary button once a scene is resolved, shrinking override removed. The morphing illustration and four flows kept.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    }
+  ]
+}

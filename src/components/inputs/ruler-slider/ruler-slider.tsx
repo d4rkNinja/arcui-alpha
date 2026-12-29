@@ -145,7 +145,7 @@ export function RulerSlider({ label, value, defaultValue, onValueChange, onValue
   function onPointerDown(event: PointerEvent<HTMLDivElement>) {
     if (disabled || event.button !== 0 || !event.isPrimary) return;
     event.currentTarget.setPointerCapture(event.pointerId);
-    event.currentTarget.focus({ preventScroll: true });
+    // The browser's own mousedown focuses the tape; calling focus() here would draw a keyboard ring on a drag.
     // Grabbing a coasting tape catches it where it is, like a finger on a spinning wheel.
     stop();
     drag.current = { pointer: event.pointerId, x: event.clientX, from: pos.get(), moved: false, samples: [{ t: event.timeStamp, v: pos.get() }] };

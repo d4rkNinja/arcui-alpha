@@ -1,13 +1,14 @@
 'use client'
 import { animate, AnimatePresence, motion, useMotionValue, useTransform, type MotionValue } from 'motion/react'
-import { Bell, Check, MoreHorizontal, Pause, RotateCcw, Share2, TriangleAlert, Warehouse, X } from 'lucide-react'
+import { Archive, Check, Copy, MoreHorizontal, Pin, RotateCcw, Share2, Trash2, X } from 'lucide-react'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type FocusEvent as ReactFocusEvent, type KeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { iconSize, stagger } from '../../../design-system/tokens/tokens'
 import { transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { clamp, cx } from '../../../utilities/cx'
-import { cabinArt } from './radial-menu-art'
+import { Button } from '../../actions/button/button'
+import { noteArt } from './radial-menu-art'
 import styles from './radial-menu.module.css'
 
 /** One action on the arc. */
@@ -25,11 +26,11 @@ export interface OrbitAction {
 }
 
 const sample: OrbitAction[] = [
-  { id: 'hold', label: 'Hold at station', icon: <Pause size={iconSize.lg} />, done: 'Held at station' },
-  { id: 'attendant', label: 'Call attendant', icon: <Bell size={iconSize.lg} />, done: 'Attendant called' },
-  { id: 'shed', label: 'Send to shed', icon: <Warehouse size={iconSize.lg} />, done: 'Sent to shed' },
-  { id: 'share', label: 'Share status', icon: <Share2 size={iconSize.lg} />, done: 'Status link copied' },
-  { id: 'fault', label: 'Report fault', icon: <TriangleAlert size={iconSize.lg} />, done: 'Fault reported', tone: 'danger' },
+  { id: 'pin', label: 'Pin', icon: <Pin size={iconSize.lg} />, done: 'Pinned' },
+  { id: 'share', label: 'Share', icon: <Share2 size={iconSize.lg} />, done: 'Shared' },
+  { id: 'duplicate', label: 'Duplicate', icon: <Copy size={iconSize.lg} />, done: 'Duplicated' },
+  { id: 'archive', label: 'Archive', icon: <Archive size={iconSize.lg} />, done: 'Archived' },
+  { id: 'delete', label: 'Delete', icon: <Trash2 size={iconSize.lg} />, done: 'Moved to trash', tone: 'danger' },
 ]
 
 export interface RadialMenuProps {
@@ -141,12 +142,12 @@ function PillText({ text, onWidth, reduced }: { text: string; onWidth: (w: numbe
   )
 }
 
-/** A square button that bursts into an arc of actions. Press, drag onto an action and release to fire it, or tap to keep the arc open and tap again to close it. */
+/** A round button whose actions orbit out along an arc. Press, drag onto an action and release to fire it, or tap to keep the arc open and tap again to close it. */
 export function RadialMenu({
   actions = sample,
   onAction,
-  label = 'Cabin actions',
-  radius = 104,
+  label = 'Quick actions',
+  radius = 116,
   spread = 150,
   direction = -90,
   disabled = false,
@@ -185,16 +186,14 @@ export function RadialMenu({
 
   const change = useCallback(
     (next: boolean) => {
-      setOpen((cur) => {
-        if (cur !== next) onOpenChange?.(next)
-        return next
-      })
+      if (open !== next) onOpenChange?.(next)
+      setOpen(next)
       if (!next) {
         setTarget(null)
         setCancel(false)
       }
     },
-    [onOpenChange],
+    [onOpenChange, open],
   )
 
   useEffect(() => {
@@ -327,8 +326,8 @@ export function RadialMenu({
   }
 
   const pill = cancel ? 'Release to cancel' : target !== null ? (actions[target]?.label ?? '') : done ? done : open ? label : ''
-  const dirX = Math.cos(rad(direction)) * 54
-  const dirY = Math.sin(rad(direction)) * 54
+  const dirX = Math.cos(rad(direction)) * 52
+  const dirY = Math.sin(rad(direction)) * 52
   const first = angles[0] ?? direction
   const last = angles[angles.length - 1] ?? direction
   const arcPoint = (a: number) => `${Math.cos(rad(a)) * radius} ${Math.sin(rad(a)) * radius}`
@@ -414,39 +413,50 @@ export function RadialMenu({
   )
 }
 
-/** Preview: the menu on a cabin board panel. The ledger dims while the arc is open, and Reset sits in the header. */
 export function RadialMenuDemo() {
   const [run, setRun] = useState(0)
-  const [holds, setHolds] = useState(2)
+  const [pinned, setPinned] = useState(false)
+  const [copies, setCopies] = useState(0)
+  const [last, setLast] = useState('Edited 12 min ago')
   const [open, setOpen] = useState(false)
+  const onAction = (id: string) => {
+    if (id === 'pin') setPinned((v) => !v)
+    if (id === 'duplicate') setCopies((n) => n + 1)
+    const action = sample.find((a) => a.id === id)
+    if (action) setLast(`${action.done} just now`)
+  }
   return (
-    <section data-house className={styles.demo} aria-label="Cabin board">
-      <header className={styles.head}>
-        <h2 className={styles.heading}>Cabin 14, line 2</h2>
-        <button
-          type="button"
-          className={styles.reset}
+    <section data-house className={styles.demo} aria-label="Note">
+      <div className={styles.body} data-dim={open || undefined}>
+        <img className={styles.photo} src={noteArt} alt="Cover of the launch plan: coloured milestone bars across a calendar grid" />
+        <div className={styles.caption}>
+          <h2 className={styles.heading}>Q4 launch plan</h2>
+          <p className={styles.meta}>Priya Raman · {last}</p>
+          <p className={styles.tags}>
+            <span className={styles.tag}>Planning</span>
+            {pinned && <span className={styles.tag} data-accent><Pin size={iconSize.xs} aria-hidden="true" />Pinned</span>}
+            {copies > 0 && <span className={styles.tag}>{copies} {copies === 1 ? 'copy' : 'copies'}</span>}
+          </p>
+        </div>
+      </div>
+      <div className={styles.dock}>
+        <RadialMenu key={run} direction={-90} spread={170} radius={116} onOpenChange={setOpen} onAction={onAction} />
+      </div>
+      <footer className={styles.foot}>
+        <p className={styles.hint}>Sample note. Press, drag to an action and release.</p>
+        <Button
+          variant="ghost"
+          size="sm"
           onClick={() => {
             setRun((n) => n + 1)
-            setHolds(2)
+            setPinned(false)
+            setCopies(0)
+            setLast('Edited 12 min ago')
             setOpen(false)
           }}
         >
-          <RotateCcw size={iconSize.sm} aria-hidden="true" /> Reset
-        </button>
-      </header>
-      <div className={styles.body} data-dim={open || undefined}>
-        <img className={styles.photo} src={cabinArt} alt="A grey cabin docked at the valley platform at dusk, with the cable rising to the right" />
-        <dl className={styles.ledger}>
-          <div><dt>Location</dt><dd>Valley platform</dd></div>
-          <div><dt>Passengers</dt><dd>6 of 8</dd></div>
-          <div><dt>Door sensor</dt><dd>Fault logged</dd></div>
-          <div><dt>Holds today</dt><dd>{holds}</dd></div>
-        </dl>
-      </div>
-      <footer className={styles.foot}>
-        <p className={styles.hint}>Sample cabin board. Press the button for actions, or drag to one and release.</p>
-        <RadialMenu key={run} direction={-135} spread={100} radius={124} onOpenChange={setOpen} onAction={(a) => a === 'hold' && setHolds((n) => n + 1)} />
+          <RotateCcw size={iconSize.sm} aria-hidden="true" />Reset
+        </Button>
       </footer>
     </section>
   )

@@ -1,9 +1,11 @@
 'use client'
 import { RotateCw } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval, useTimeout } from '../../../hooks/use-timers'
 import { clamp, cx } from '../../../utilities/cx'
+import { Button } from '../../actions/button/button'
 import SegmentedControl from '../../inputs/segmented-control/segmented-control'
 import s from './dot-loader.module.css'
 
@@ -266,15 +268,16 @@ export function DotLoader({
   )
 }
 
-const demoVariants: { variant: DotVariant; name: string }[] = [
-  { variant: 'wave', name: 'Warming the milk' },
-  { variant: 'ripple', name: 'Setting the curd' },
-  { variant: 'snake', name: 'Stirring the vat' },
-  { variant: 'bars', name: 'Cutting the curd' },
-  { variant: 'spin', name: 'Turning the wheels' },
+const demoVariants: { variant: DotVariant; title: string }[] = [
+  { variant: 'wave', title: 'Wave' },
+  { variant: 'ripple', title: 'Ripple' },
+  { variant: 'snake', title: 'Snake' },
+  { variant: 'bars', title: 'Bars' },
+  { variant: 'spin', title: 'Spin' },
+  { variant: 'spiral', title: 'Spiral' },
 ]
 
-/** A dairy batch ledger: one row per stage with its own loader, a mode switch under a header band, and a replay button in the band. */
+/** Six patterns side by side, with one switch that drives waiting, progress, success and error. */
 export function DotLoaderDemo() {
   const reduced = useReducedMotion()
   const [mode, setMode] = useState('loading')
@@ -295,28 +298,23 @@ export function DotLoaderDemo() {
   }
   const state: DotState = armed && mode === 'success' ? 'success' : armed && mode === 'error' ? 'error' : 'loading'
   const progress = mode === 'progress' ? pct : undefined
-  const caption = mode === 'progress' ? `Batch 41 is ${Math.round(pct * 100)}% through` : state === 'success' ? 'Batch 41 is ready for the press' : state === 'error' ? 'Batch 41 stopped, check the vat' : 'Batch 41 is in the vat'
-  const status = mode === 'progress' ? `${Math.round(pct * 100)}%` : state === 'success' ? 'Done' : state === 'error' ? 'Needs a check' : 'Working'
+  const caption = mode === 'progress' ? `Exporting report, ${Math.round(pct * 100)}%` : state === 'success' ? 'Export ready' : state === 'error' ? 'Export failed' : 'Preparing export'
 
   return (
-    <section className={s.demo} data-house aria-label="Vat 2 batch progress">
-      <header className={s.head}>
-        <h3 className={s.title}>Vat 2, batch 41</h3>
-        <button type="button" className={s.replay} onClick={replay}><RotateCw aria-hidden="true" />Replay</button>
-      </header>
-      <div className={s.controls}>
-        <SegmentedControl label="Batch state" value={mode} onValueChange={pick} options={[{ value: 'loading', label: 'Wait' }, { value: 'progress', label: 'Progress' }, { value: 'success', label: 'Done' }, { value: 'error', label: 'Error' }]} />
-      </div>
+    <section className={s.demo} aria-label="Dot loader patterns">
       <ul className={s.list}>
         {demoVariants.map((d, i) => (
-          <li key={d.variant} className={s.row}>
-            <DotLoader variant={d.variant} state={state} progress={progress} size={40} label={d.name} successLabel={`${d.name}, done`} errorLabel={`${d.name}, needs a check`} decorative={i > 0} />
-            <span className={s.name}>{d.name}</span>
-            <span className={s.status}>{status}</span>
+          <li key={d.variant} className={s.tile}>
+            <DotLoader variant={d.variant} state={state} progress={progress} size={64} label={caption} successLabel="Export ready" errorLabel="Export failed" decorative={i > 0} />
+            <span className={s.name}>{d.title}</span>
           </li>
         ))}
       </ul>
-      <p className={s.caption} role="status">{caption}</p>
+      <p className={s.caption}>{caption}</p>
+      <div className={s.controls}>
+        <SegmentedControl label="Loader state" value={mode} onValueChange={pick} options={[{ value: 'loading', label: 'Loading' }, { value: 'progress', label: 'Progress' }, { value: 'success', label: 'Success' }, { value: 'error', label: 'Error' }]} />
+        <Button type="button" size="sm" variant="ghost" onClick={replay} disabled={mode === 'loading'}><RotateCw size={iconSize.md} aria-hidden="true" />Replay</Button>
+      </div>
     </section>
   )
 }

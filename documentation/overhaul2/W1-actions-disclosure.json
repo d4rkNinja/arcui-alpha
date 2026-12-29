@@ -1,0 +1,412 @@
+{
+ "batch": "W1-actions-disclosure",
+ "requests": [
+  "src/design-system/tokens (tokens.ts / CSS build): a subtree with data-theme does not recompute accent tokens unless it also carries data-accent, and [data-theme=\"dark\"] [data-accent] overrides a light subtree inside a dark root. The theme-switch demo avoids accent controls in its themed panel because of this.",
+  "tests/e2e/sweep.spec.ts: the labelInNameExceptions entries for theme-switch, theme-switch-split and theme-switch-rise look stale, since the visible text is now the accessible name. The e2e sweep was not run.",
+  "src/examples/variants.tsx: the theme-switch variants could call runThemeTransition(update, variant, trigger) to show the page transitions.",
+  "Regenerate registry and skill references: ThemeSwitch has a new text prop, a new file theme-switch-transition.ts and a runThemeTransition export."
+ ],
+ "items": [
+  {
+   "name": "button",
+   "catalog": [
+    "button"
+   ],
+   "status": "verified",
+   "gaps": "Demo showed tiny buttons with XS to LG and outcome toggle stacks, plus placeholder Loading and Disabled buttons.",
+   "changes": "Demo only: one large Upload file action with status line, a quiet row of variants, one outcome control. Component unchanged.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "action-button",
+   "catalog": [
+    "action-button"
+   ],
+   "status": "redesigned",
+   "gaps": "Pending put the spinner before the label and success and error used a different layout from the arrow, so the glyph jumped. data-state on the button also switched off the press scale.",
+   "changes": "The trailing glyph now stays in one slot: arrow, spinner, drawn tick, cross. State is exposed as data-phase, so press feedback works. Demo simplified.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "action-swap",
+   "catalog": [
+    "action-swap"
+   ],
+   "status": "verified",
+   "gaps": "Working phase folded to a bare spinner because the demo set pendingLabel on the wrong state. No way to simulate failure in place.",
+   "changes": "Demo: pending labels on the target state, Simulate offline switch, spoken result line, larger rows. Component unchanged.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "button-group",
+   "catalog": [
+    "button-group"
+   ],
+   "status": "verified",
+   "gaps": "Demo had two toggle stacks; icons were small.",
+   "changes": "Demo only: one variant control, larger icons, wider scene so labels show on desktop and collapse on phones.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "confirm-morph",
+   "catalog": [
+    "confirm-morph"
+   ],
+   "status": "verified",
+   "gaps": "Sample sat in a boxed card with two toggle stacks and gave no result for the deleted project.",
+   "changes": "Demo only: project name beside the control, it reads No projects when deleted, Restore sample, fail switch. Component unchanged.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "copy-button",
+   "catalog": [
+    "copy-button"
+   ],
+   "status": "verified",
+   "gaps": "Small share field, four extra buttons including a disabled one.",
+   "changes": "Field is taller with --text-sm value. Demo keeps the field plus two compact forms.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "floating-button-group",
+   "catalog": [
+    "floating-button-group"
+   ],
+   "status": "verified",
+   "gaps": "Small icons and two toggle stacks.",
+   "changes": "Demo: large icons, direction control only, wide scene so the tray is not clipped at desktop or tablet.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "hold-to-confirm",
+   "catalog": [
+    "hold-to-confirm"
+   ],
+   "status": "verified",
+   "gaps": "Tone toggle added noise; hint did not react while holding.",
+   "changes": "Demo: hint follows the hold state, Restore sample after success.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "icon-morph",
+   "catalog": [
+    "icon-morph"
+   ],
+   "status": "verified",
+   "gaps": "Small tiles with terse captions and an instruction note.",
+   "changes": "Larger tiles with state captions that change with the icon; note removed.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "reactions",
+   "catalog": [
+    "reactions"
+   ],
+   "status": "verified",
+   "gaps": "Chips and counts were small (--text-xs).",
+   "changes": "Chips use --control-height-md and --text-sm. Demo post has larger type and a single hairline above the reactions.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "split-button",
+   "catalog": [
+    "split-button"
+   ],
+   "status": "verified",
+   "gaps": "Variant and outcome toggle stacks.",
+   "changes": "Demo only: large Publish, outcome control, menu.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "swipe-actions",
+   "catalog": [
+    "swipe-actions"
+   ],
+   "status": "verified",
+   "gaps": "Component matched the reference; note was long.",
+   "changes": "Demo copy only.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "theme-switch",
+   "catalog": [
+    "theme-switch",
+    "theme-switch-split",
+    "theme-switch-rise"
+   ],
+   "status": "redesigned",
+   "gaps": "Labelled form drew a two-slot track where the reference is a single key with a trading icon. None of the four variants had a page transition.",
+   "changes": "One raised key with sun and moon trading faces in the variant direction; new runThemeTransition helper (View Transitions API, instant under reduced motion or when unsupported); text prop. Demo switches a sample revenue panel.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "accordion",
+   "catalog": [
+    "accordion"
+   ],
+   "status": "verified",
+   "gaps": "Small questions, a left rail on the open row, demo with two toggle stacks and library-marketing copy.",
+   "changes": "Rail removed, questions and answers at --text-base or larger, billing and account sample questions, one control.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "expandable-card",
+   "catalog": [
+    "expandable-card"
+   ],
+   "status": "verified",
+   "gaps": "Small title and summary; open header turned into a grey head band.",
+   "changes": "Title --text-lg, summary --text-sm, no head band, highlight wash on hover only.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "expandable-text",
+   "catalog": [
+    "expandable-text"
+   ],
+   "status": "verified",
+   "gaps": "Small thumbnail and title; image was a huge square on phones.",
+   "changes": "Demo: larger product card, price line, two paragraphs, 16:10 image on phones.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "resizable-panels",
+   "catalog": [
+    "resizable-panels"
+   ],
+   "status": "verified",
+   "gaps": "Short panels; side panes merged into the page in dark mode; long instruction note.",
+   "changes": "Demo: taller workspace, muted side panes, note removed. Component unchanged.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "scroll-area",
+   "catalog": [
+    "scroll-area"
+   ],
+   "status": "verified",
+   "gaps": "Direction toggle; the vertical example was a plain list of repeated room names.",
+   "changes": "Demo: Rooms and Activity views in one card, arrow and back-to-top buttons, realistic activity feed.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "tabs",
+   "catalog": [
+    "tabs"
+   ],
+   "status": "verified",
+   "gaps": "Count badges at --text-2xs; panels floated with no surface; third tab clipped at 320px.",
+   "changes": "Counts --text-xs, tighter trigger padding under 360px (the list still scrolls with an arrow at 320px), demo on one surface.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "breadcrumb",
+   "catalog": [
+    "breadcrumb"
+   ],
+   "status": "verified",
+   "gaps": "Small file rows and an instruction note.",
+   "changes": "Demo: larger rows, hairline under the path, full path on desktop and folded on phones.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "pagination",
+   "catalog": [
+    "pagination"
+   ],
+   "status": "verified",
+   "gaps": "Small slots; demo had a row-count toggle.",
+   "changes": "Slots use --control-height-md; demo is an Invoices card with the pager.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  }
+ ]
+}

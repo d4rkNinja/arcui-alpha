@@ -17,6 +17,8 @@ export interface TreeNode {
   label: string;
   children?: TreeNode[];
   icon?: ReactNode;
+  /** A short mark at the end of the row, such as "Edited" or a file size. */
+  meta?: ReactNode;
 }
 
 export interface TreeViewProps {
@@ -28,6 +30,10 @@ export interface TreeViewProps {
   "aria-label"?: string;
   /** Shows how many items a closed folder holds. */
   showCount?: boolean;
+  /** The row selected on the first render. */
+  defaultSelectedId?: string;
+  /** Drops the border and padding, for a tree that already sits inside a surface. */
+  bare?: boolean;
 }
 
 type VisibleNode = {
@@ -85,13 +91,13 @@ function Selection({ layoutId, reduced }: { layoutId: string; reduced: boolean }
   return <motion.span aria-hidden="true" layoutId={layoutId} className={styles.selection} transition={reduced ? still : motionTokens.spring.morph} />;
 }
 
-export function TreeView({ nodes, defaultExpandedIds = [], expandedIds, onExpandedChange, onSelect, "aria-label": ariaLabel = "File tree", showCount = true }: TreeViewProps) {
+export function TreeView({ nodes, defaultExpandedIds = [], expandedIds, onExpandedChange, onSelect, "aria-label": ariaLabel = "File tree", showCount = true, defaultSelectedId, bare = false }: TreeViewProps) {
   const reduced = useReducedMotion() ?? false;
   const selectionLayoutId = `tree-selection-${useId()}`;
   const [internalExpanded, setInternalExpanded] = useState(() => new Set(defaultExpandedIds));
-  const [focusedId, setFocusedId] = useState<string | null>(nodes[0]?.id ?? null);
+  const [focusedId, setFocusedId] = useState<string | null>(defaultSelectedId ?? nodes[0]?.id ?? null);
   const [keyboardSelection, setKeyboardSelection] = useState(false);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(defaultSelectedId ?? null);
   const refs = useRef(new Map<string, HTMLButtonElement>());
   /** Letters typed in quick succession, for jumping to a row by name. */
   const typed = useRef({ text: "", at: 0 });
@@ -160,7 +166,7 @@ export function TreeView({ nodes, defaultExpandedIds = [], expandedIds, onExpand
     }
   }
 
-  return <div className={styles.tree} role="tree" aria-label={ariaLabel} aria-multiselectable="false">
+  return <div className={styles.tree} data-bare={bare || undefined} role="tree" aria-label={ariaLabel} aria-multiselectable="false">
     <GlideHighlight className={styles.glide} hover="[role=treeitem]" />
     <AnimatePresence initial={false} mode="sync">
       {visible.map((item, index) => {
@@ -204,7 +210,8 @@ export function TreeView({ nodes, defaultExpandedIds = [], expandedIds, onExpand
               {item.node.icon ?? (hasChildren ? <FolderIcon open={isExpanded} reduced={reduced} /> : <Icon icon={File02Icon} size={iconSize.md} />)}
             </span>
             <span className={styles.label}>{item.node.label}</span>
-            {showCount && hasChildren && !isExpanded && <span className={styles.count} aria-hidden="true">{item.node.children!.length}</span>}
+            {item.node.meta && <span className={styles.meta}>{item.node.meta}</span>}
+            {showCount && hasChildren && !isExpanded && <span className={styles.count} data-after={item.node.meta ? "" : undefined} aria-hidden="true">{item.node.children!.length}</span>}
           </button>
         </motion.div>;
       })}

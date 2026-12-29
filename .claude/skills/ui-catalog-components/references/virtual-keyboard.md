@@ -38,9 +38,9 @@ import { VirtualKeyboard } from './components/ui-system/components/inputs/virtua
 | `rows` | `string[][]` |  | Custom rows that override the layout. Single characters plus "space", "backspace", "enter", "shift", "tab", "caps", "ctrl", "opt", "cmd". |
 | `maxLength` | `number` | `280` | Longest text kept. Older characters drop off the start. |
 | `listen` | `'focus' \| 'window'` | `'focus'` | Where physical keys are heard. "window" ignores other text fields and shortcuts with Command, Control or Alt. |
-| `placeholder` | `string` | `'Write a note for the shed door'` | Shown while the text is empty. |
+| `placeholder` | `string` | `'Start typing'` | Shown while the text is empty. |
 | `showOutput` | `boolean` | `true` | Hides the typed text area when you render the value yourself. |
-| `label` | `string` | `'Note keys'` | Accessible name for the board. |
+| `label` | `string` | `'Keyboard'` | Accessible name for the board. |
 | `className` | `string` |  | Extra class on the root. |
 
 ## Composition
@@ -51,11 +51,11 @@ Built from: `segmented-control`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-strong`, `--accent-subtle`, `--border-strong`, `--foreground`, `--surface`, `--surface-raised`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--accent-soft`, `--accent-strong`, `--border-strong`, `--control-height-lg`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--shadow-control`, `--shadow-resting`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--space-16`, `--space-3`, `--space-4`.
+Follows the density mode through `--control-height-lg`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-16`, `--space-3`, `--space-4`, `--space-5`.
 
 ## Motion
 
@@ -64,7 +64,8 @@ Follows the density mode through `--space-16`, `--space-3`, `--space-4`.
 
 ## Accessibility
 
-- Handles `Enter`, `Space`.
+- Handles `Space`, `Enter`.
+- Announces results to screen readers.
 
 ## Responsive
 

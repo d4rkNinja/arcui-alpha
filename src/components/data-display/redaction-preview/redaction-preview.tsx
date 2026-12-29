@@ -1,13 +1,13 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
-import { AlertCircle, AtSign, Check, CreditCard, Phone, RotateCcw, Send, Shield, Square, User, type LucideIcon } from 'lucide-react'
+import { AlertCircle, AtSign, Check, CreditCard, Phone, RotateCcw, Send, Shield, Sparkles, Square, User, type LucideIcon } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { iconSize, duration, easing, scale } from '../../../design-system/tokens/tokens'
 import { transitions } from '../../../design-system/motion/presets'
+import { iconSize, duration, easing } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
+import { Button } from '../../actions/button/button'
 import { Switch } from '../../inputs/switch/switch'
-import { REGISTRATION_CROSS, REGISTRATION_RING } from './redaction-preview-art'
 import styles from './redaction-preview.module.css'
 
 export type PiiType = 'name' | 'email' | 'phone' | 'card'
@@ -25,10 +25,10 @@ export interface PiiEntity extends PiiMatch {
 export type PiiRedactionPhase = 'idle' | 'scanning' | 'redacted' | 'sending' | 'thinking' | 'streaming' | 'restoring' | 'done' | 'error'
 
 export const piiSampleMessage =
-  "Hi, I'm Tove Marlowe from the Skerry Hiking Club. The folded trail map we ordered arrived with the ridge line printed twice. Please send a replacement and bill card 4718 2063 5914 2708 for the postage only. Write to me at tove.marlowe@skerryclub.example or call +44 161 555 0147."
+  "Hi, I'm Nina Alvarez. I was charged twice for my March invoice. Please refund the second charge on card 4242 4242 4242 4242. Write to me at nina.alvarez@fernhill.example or call +1 415 555 0132."
 const SAMPLE_REPLY =
-  'Thank you, [NAME_1]. We are sorry about the doubled ridge line. A replacement map ships tomorrow and the note goes to [EMAIL_1]. Postage will be billed once to [CARD_1]. If the courier cannot find the club hut, they will call [PHONE_1].'
-const GENERIC_REPLY = 'Thank you for writing in. The map desk has your note and will answer shortly.'
+  'Thanks, [NAME_1]. I can see two charges for your March invoice on [CARD_1]. The second is a duplicate, so I have started a refund. A confirmation will go to [EMAIL_1], and we will call [PHONE_1] if we need anything else.'
+const GENERIC_REPLY = 'Thanks for writing in. We have your message and will reply shortly.'
 
 const luhn = (digits: string) => {
   let sum = 0
@@ -116,10 +116,10 @@ export function redact(text: string) {
 }
 
 const typeMeta: { type: PiiType; label: string; icon: LucideIcon }[] = [
-  { type: 'name', label: 'Person', icon: User },
-  { type: 'email', label: 'Mail address', icon: AtSign },
-  { type: 'phone', label: 'Telephone', icon: Phone },
-  { type: 'card', label: 'Payment card', icon: CreditCard },
+  { type: 'name', label: 'Name', icon: User },
+  { type: 'email', label: 'Email', icon: AtSign },
+  { type: 'phone', label: 'Phone', icon: Phone },
+  { type: 'card', label: 'Card', icon: CreditCard },
 ]
 const TOKEN = /(\[(?:NAME|EMAIL|PHONE|CARD)_\d+\])/
 const typeOfToken = (token: string): PiiType => token.slice(1, token.indexOf('_')).toLowerCase() as PiiType
@@ -138,17 +138,25 @@ function wait(ms: number, signal: AbortSignal) {
   })
 }
 
-function RegistrationMark() {
+/** Where the message is on its way: with the person, in the filter or at the model. */
+const stopOf: Record<PiiRedactionPhase, number> = { idle: 0, scanning: 1, redacted: 1, sending: 2, thinking: 2, streaming: 2, restoring: 1, done: 0, error: 1 }
+
+function Track({ phase, model, reduced }: { phase: PiiRedactionPhase; model: ReactNode; reduced: boolean }) {
+  const stop = stopOf[phase]
   return (
-    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true" className={styles.mark16}>
-      <circle {...REGISTRATION_RING} />
-      <path d={REGISTRATION_CROSS} />
-    </svg>
+    <div className={styles.track} aria-hidden="true">
+      <span className={styles.rail}>
+        <motion.span className={styles.carrier} initial={false} animate={{ x: `${stop * 50}%` }} transition={reduced ? { duration: 0 } : transitions.layout}>
+          <span className={styles.packet} />
+        </motion.span>
+      </span>
+      {['You', 'Filter', model].map((name, i) => <span key={i} className={styles.stop} data-on={stop === i || undefined}>{name}</span>)}
+    </div>
   )
 }
 
 export interface RedactionPreviewProps {
-  /** The message to check. The sample is a reprint request for a coastal chart. */
+  /** The message to check. The sample is a double charge support request. */
   defaultMessage?: string
   /** Same as defaultMessage, kept for older call sites. */
   initial?: string
@@ -195,19 +203,18 @@ function Parts({ text, entities, restored }: { text: string; entities: PiiEntity
 }
 
 /**
- * A redaction gate that strips personal data from a customer message before a prompt reaches the language model. Check lists each person,
- * mail address, telephone number and payment card in a ledger with its placeholder. A four step track follows the run: check, replace, send,
- * restore. The reply streams back with its placeholders and the gate puts the original values back. Detection is pattern based, not a
- * compliance guarantee. The reply is simulated without `send`.
+ * A redaction gate that strips personal data from a customer message before a prompt reaches the language model. Each name, email, phone
+ * number and card is marked and swapped for a placeholder, the safe prompt travels to the model, and the reply comes back with the
+ * original values put back. Detection is pattern based, not a compliance guarantee. The reply is simulated without `send`.
  */
 export function RedactionPreview({
   defaultMessage,
   initial,
   editable = true,
-  names = ['Tove Marlowe'],
+  names = ['Nina Alvarez'],
   detect,
   send,
-  model = { name: 'Pennant Reader 2' },
+  model = { name: 'Assistant' },
   autoPlay = true,
   showOriginal,
   defaultShowOriginal = false,
@@ -221,7 +228,7 @@ export function RedactionPreview({
   const startMessage = defaultMessage ?? initial ?? piiSampleMessage
   const preset = autoPlay && !detect && !send && startMessage === piiSampleMessage && !reduced
   const [message, setMessage] = useState(startMessage)
-  const sample = useRef(redactPii(piiSampleMessage, detectPii(piiSampleMessage, { names: ['Tove Marlowe'] })))
+  const sample = useRef(redactPii(piiSampleMessage, detectPii(piiSampleMessage, { names: ['Nina Alvarez'] })))
   const [phase, setPhase] = useState<PiiRedactionPhase>(preset ? 'done' : 'idle')
   const [entities, setEntities] = useState<PiiEntity[]>(preset ? sample.current.entities : [])
   const [prompt, setPrompt] = useState(preset ? sample.current.prompt : '')
@@ -407,16 +414,8 @@ export function RedactionPreview({
     done: 'Reply ready with details restored',
     error: error || 'The run stopped with an error',
   }
-  // The four step track: how many steps are finished and which one is running.
-  const hasPrompt = prompt !== ''
-  const stageDone = phase === 'done' ? 4 : phase === 'restoring' ? 3 : phase === 'redacted' || phase === 'sending' || phase === 'thinking' || phase === 'streaming' ? 2 : phase === 'error' ? (hasPrompt ? 2 : 0) : 0
-  const stageActive = phase === 'scanning' ? 0 : phase === 'sending' || phase === 'thinking' || phase === 'streaming' ? 2 : phase === 'restoring' ? 3 : -1
-  const steps = ['Check', 'Replace', 'Send', 'Restore']
-  const stepState = (i: number) => (i === stageActive ? 'active' : i < stageDone ? 'done' : 'todo')
   const shownEntities = entities.filter((e, i) => i < scanned && entities.findIndex((x) => x.token === e.token) === i)
   const repeats = (token: string) => entities.filter((e) => e.token === token).length
-  const emptyNote = phase === 'idle' ? 'Nothing checked yet. Check the message to list what gets replaced.' : phase === 'scanning' ? 'Looking for personal details' : 'No personal details found'
-  const messageNote = phase === 'idle' ? 'Your text' : phase === 'scanning' ? 'Being checked' : show ? 'Original text' : 'Safe prompt'
   const marks: { entity: PiiEntity; index: number }[] = entities.map((entity, index) => ({ entity, index }))
   const originalSegments: ReactNode[] = []
   {
@@ -439,53 +438,10 @@ export function RedactionPreview({
   return (
     <div ref={root} className={[styles.card, className].filter(Boolean).join(' ')} data-house="" onPointerDownCapture={touch} onKeyDownCapture={touch} onFocusCapture={touch}>
       <div className={styles.head}>
-        <h3 className={styles.heading}>Message check</h3>
-        <div className={styles.buttons}>
-          {phase !== 'idle' && (
-            <button type="button" className={styles.reset} onClick={reset}>
-              Reset
-            </button>
-          )}
-          <motion.button type="button" className={styles.primary} data-variant={phase === 'done' ? 'outline' : 'solid'} whileTap={reduced ? undefined : { scale: scale.press }} transition={transitions.press} onClick={primary} disabled={phase === 'idle' && !message.trim()}>
-            <PrimaryIcon size={iconSize.sm} aria-hidden="true" />
-            <span>{label}</span>
-          </motion.button>
-        </div>
-      </div>
-
-      <div className={styles.trackRow}>
-        <ol className={styles.track} aria-label="Run steps">
-          {steps.map((name, i) => (
-            <li key={name} className={styles.step} data-state={stepState(i)}>
-              <span className={styles.bar} aria-hidden="true" />
-              <span className={styles.stepName}>{name}</span>
-              <span className={styles.srOnly}>{stepState(i) === 'done' ? ', done' : stepState(i) === 'active' ? ', in progress' : ', waiting'}</span>
-            </li>
-          ))}
-        </ol>
-        <span className={styles.status}>
-          <AnimatePresence mode="popLayout" initial={false}>
-            <motion.span key={phase} className={styles.statusInner} data-phase={phase} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={fade}>
-              {phase === 'error' ? <AlertCircle size={iconSize.sm} aria-hidden="true" /> : busy ? <span className={styles.spin} aria-hidden="true" /> : phase === 'idle' ? <Shield size={iconSize.sm} aria-hidden="true" /> : <Check size={iconSize.sm} aria-hidden="true" />}
-              <span>{statusText[phase]}</span>
-            </motion.span>
-          </AnimatePresence>
-          {simulated && phase !== 'idle' && <span className={styles.sim}>Sample run</span>}
-        </span>
-      </div>
-
-      <div className={styles.row}>
-        <div className={styles.margin}>
-          <span className={styles.rowName}>Message</span>
-          <span className={styles.rowNote}>
-            <AnimatePresence mode="popLayout" initial={false}>
-              <motion.span key={messageNote} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={fade}>
-                {messageNote}
-              </motion.span>
-            </AnimatePresence>
-          </span>
+        <h3 className={styles.heading}>{safeVisible ? 'Safe prompt' : 'Your message'}</h3>
+        <span className={styles.original}>
           <Switch
-            label="Show original text"
+            label="Show original"
             checked={show}
             disabled={!hasSafe}
             onCheckedChange={(next) => {
@@ -493,7 +449,9 @@ export function RedactionPreview({
               onShowOriginalChange?.(next)
             }}
           />
-        </div>
+        </span>
+      </div>
+
         <div className={styles.message}>
         <div className={styles.layer} data-visible={!safeVisible || undefined} aria-hidden={safeVisible || undefined} inert={safeVisible || undefined}>
           <div className={styles.text} data-hidden={(phase === 'idle' && editable) || undefined} aria-hidden={(phase === 'idle' && editable) || undefined}>
@@ -521,60 +479,33 @@ export function RedactionPreview({
           </div>
         </div>
         </div>
-      </div>
 
-      <div className={styles.row}>
-        <div className={styles.margin}>
-          <span className={styles.rowName}>Replaced</span>
-          <span className={styles.rowNote}>{phase === 'idle' ? 'Not checked' : `${shownEntities.length} of ${[...new Set(entities.map((e) => e.token))].length}`}</span>
-        </div>
-        <div className={styles.ledger}>
-          {shownEntities.length === 0 ? (
-            <p className={styles.empty}>{emptyNote}</p>
-          ) : (
-            <table className={styles.table}>
-              <caption className={styles.srOnly}>Details replaced by placeholders</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Kind</th>
-                  <th scope="col">Original</th>
-                  <th scope="col">Placeholder</th>
-                </tr>
-              </thead>
-              <tbody>
-                <AnimatePresence initial={false}>
-                  {shownEntities.map((e) => {
-                    const meta = typeMeta.find((m) => m.type === e.type)
-                    const Icon = meta?.icon ?? User
-                    const times = repeats(e.token)
-                    return (
-                      <motion.tr key={e.token} data-type={e.type} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={fade}>
-                        <th scope="row" className={styles.kind}>
-                          <Icon size={iconSize.sm} aria-hidden="true" />
-                          <span>{meta?.label}</span>
-                        </th>
-                        <td className={styles.original}>{e.value}</td>
-                        <td>
-                          <span className={styles.token} data-type={e.type}>{e.token}</span>
-                          {times > 1 && <span className={styles.times}> ×{times}</span>}
-                        </td>
-                      </motion.tr>
-                    )
-                  })}
-                </AnimatePresence>
-              </tbody>
-            </table>
-          )}
-        </div>
-      </div>
+      <AnimatePresence initial={false}>
+        {shownEntities.length > 0 && (
+          <motion.ul key="list" className={styles.found} aria-label="Details replaced by placeholders" initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={fade}>
+            {shownEntities.map((e) => {
+              const meta = typeMeta.find((m) => m.type === e.type)
+              const Icon = meta?.icon ?? User
+              const times = repeats(e.token)
+              return (
+                <motion.li key={e.token} data-type={e.type} initial={reduced ? false : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={fade}>
+                  <Icon size={iconSize.md} aria-hidden="true" />
+                  <span>{meta?.label}{times > 1 && <span className={styles.times}> ×{times}</span>}</span>
+                  <span className={styles.code}>{e.token}</span>
+                </motion.li>
+              )
+            })}
+          </motion.ul>
+        )}
+      </AnimatePresence>
 
-      <div className={styles.row}>
-        <div className={styles.margin}>
-          <span className={styles.who}>
-            {model.mark ?? <RegistrationMark />}
-            <span>{model.name}</span>
-          </span>
-          <AnimatePresence mode="popLayout" initial={false}>
+      <Track phase={phase} model={model.name} reduced={reduced} />
+
+      <div className={styles.answer} data-empty={replyRaw === '' || undefined}>
+        <div className={styles.who}>
+          {model.mark ?? <Sparkles size={iconSize.md} className={styles.mark16} aria-hidden="true" />}
+          <span>{model.name}</span>
+          <AnimatePresence initial={false}>
             {phase === 'done' && (
               <motion.span key="restored" className={styles.restored} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={fade}>
                 <Check size={iconSize.sm} aria-hidden="true" />
@@ -601,6 +532,24 @@ export function RedactionPreview({
           </div>
         )}
       </div>
+      </div>
+
+      <div className={styles.foot}>
+        <span className={styles.status}>
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.span key={phase} className={styles.statusInner} data-phase={phase} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={fade}>
+              {phase === 'error' ? <AlertCircle size={iconSize.sm} aria-hidden="true" /> : busy ? <span className={styles.spin} aria-hidden="true" /> : phase === 'idle' ? <Shield size={iconSize.sm} aria-hidden="true" /> : <Check size={iconSize.sm} aria-hidden="true" />}
+              <span>{statusText[phase]}{simulated && phase === 'done' ? ' (sample run)' : ''}</span>
+            </motion.span>
+          </AnimatePresence>
+        </span>
+        <div className={styles.buttons}>
+          {phase !== 'idle' && <Button variant="ghost" onClick={reset}>Reset</Button>}
+          <Button variant={phase === 'done' || busy ? 'secondary' : 'primary'} onClick={primary} disabled={phase === 'idle' && !message.trim()}>
+            <PrimaryIcon size={iconSize.sm} aria-hidden="true" />
+            {label}
+          </Button>
+        </div>
       </div>
       <span className={styles.srOnly} role="status" aria-live="polite">
         {statusText[phase]}

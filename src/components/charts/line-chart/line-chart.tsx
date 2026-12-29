@@ -6,8 +6,10 @@ import { AnimatePresence, animate, motion, useInView, useMotionValue, useMotionV
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
 import styles from "./line-chart.module.css";
+import { RollingTextDigits } from "../../data-display/animated-counter/animated-counter";
 import { ChartState } from "../core/chart";
 import "../core/chart.module.css";
+import { SparklineDelta, percentChange } from "../sparkline/sparkline-delta";
 
 export interface LineChartSeries {
   /** Stable identity. A series keeps its line across data changes, so switching ranges morphs the path instead of redrawing it. */
@@ -47,6 +49,8 @@ export interface LineChartProps {
   formatValue?: (value: number, series: LineChartSeries) => string;
   /** Formats the value axis. Defaults to a compact number, such as 1.2K. */
   formatTick?: (value: number) => string;
+  /** Where the value axis starts. `zero` (the default) keeps zero in view; `data` fits the axis to the visible series so small movements in large values can be read. */
+  domain?: "zero" | "data";
   /** Controlled hidden series keys. */
   hiddenSeries?: string[];
   defaultHiddenSeries?: string[];
@@ -63,6 +67,12 @@ export interface LineChartProps {
   categoryLabel?: string;
   /** Smooth monotone curves that never swing past the data, or straight segments. */
   curve?: "smooth" | "linear";
+  /** Lead with a headline above the plot: the first visible series at the point being read (the latest at rest), with the second series beside it. Off by default. */
+  headline?: boolean;
+  /** What the headline reads at rest: the latest point, or the sum of the whole range. */
+  headlineValue?: "latest" | "sum";
+  /** Which way a change against the second series is good news. */
+  goodDirection?: "up" | "down";
   ref?: Ref<HTMLElement>;
   className?: string;
 }
@@ -88,11 +98,14 @@ const clamp = (value: number, low: number, high: number) => Math.min(high, Math.
 const colorOf = (series: LineChartSeries, index: number) => series.color ?? PALETTE[Math.min(index, PALETTE.length - 1)];
 const clean = (value: number) => Number(value.toPrecision(12));
 
-/** Clean gridlines: the smallest step of 1, 2, 2.5, or 5 that covers the data in four rows or fewer, from zero unless the data dips below it. */
-function niceScale(low: number, high: number) {
-  const lo = Math.min(0, low), hi = Math.max(high, lo + 1);
+/** Clean gridlines: the smallest step of 1, 2, 2.5, or 5 that covers the data in four rows or fewer, from zero unless the data dips below it.
+ *  With `fit` the axis hugs the data instead, with a little room above and below, and never pads past zero. */
+function niceScale(low: number, high: number, fit = false) {
+  const room = (high - low || Math.abs(high) || 1) * .1;
+  const lo = fit ? (low >= 0 ? Math.max(0, low - room) : low - room) : Math.min(0, low);
+  const hi = fit ? high + room : Math.max(high, lo + 1);
   const span = hi - lo, magnitude = 10 ** Math.floor(Math.log10(span / 4));
-  for (const factor of [1, 2, 2.5, 5, 10]) {
+  for (const factor of [1, 2, 2.5, 5, 10, 20]) {
     const step = factor * magnitude, bottom = Math.floor(lo / step) * step, top = Math.ceil(hi / step) * step;
     if ((top - bottom) / step <= 4 + 1e-9) {
       const ticks: number[] = [];
@@ -177,7 +190,7 @@ function axisPicks(data: LineChartDatum[], width: number) {
   return labeled.reverse().filter((_, rank) => rank % stride === 0).reverse();
 }
 
-export function LineChart({ data, series, label, unit = "", height = 220, formatValue, formatTick = value => compact.format(value), hiddenSeries, defaultHiddenSeries, onHiddenSeriesChange, onActiveChange, loading = false, emptyLabel = "No data for this range", legend, categoryLabel = "Date", curve = "smooth", ref, className }: LineChartProps) {
+export function LineChart({ data, series, label, unit = "", height = 220, formatValue, formatTick, domain = "zero", hiddenSeries, defaultHiddenSeries, onHiddenSeriesChange, onActiveChange, loading = false, emptyLabel = "No data for this range", legend, categoryLabel = "Date", curve = "smooth", headline = false, headlineValue = "latest", goodDirection = "up", ref, className }: LineChartProps) {
   const reduced = useReducedMotionSafe();
   const figure = useRef<HTMLElement>(null);
   const plot = useRef<HTMLDivElement>(null);
@@ -210,10 +223,15 @@ export function LineChart({ data, series, label, unit = "", height = 220, format
   const targets = useMemo(() => new Map(series.map(line => [line.key, curveFor(data.map(item => item.values[line.key] ?? 0), curve === "smooth")])), [signature]); // eslint-disable-line react-hooks/exhaustive-deps
   let low = Infinity, high = -Infinity;
   for (const line of visible) for (const item of data) { const value = item.values[line.key] ?? 0; low = Math.min(low, value); high = Math.max(high, value); }
-  const range = Number.isFinite(low) ? niceScale(low, high) : null;
+  const range = Number.isFinite(low) ? niceScale(low, high, domain === "data") : null;
   const [steady, setSteady] = useState(() => range ?? niceScale(0, 100));
   if (range && (range.min !== steady.min || range.max !== steady.max)) setSteady(range);
   const scale = { min: useMotionValue(steady.min), max: useMotionValue(steady.max) };
+  // A fitted axis can sit inside one compact step, such as 10,020 to 10,040, so fall back to the full number rather than repeat a label.
+  const repeats = new Set(steady.ticks.map(value => compact.format(value))).size < steady.ticks.length;
+  const tickText = formatTick ?? ((value: number) => (repeats ? grouped : compact).format(value));
+  // The gutter is sized for short labels such as 1.2K. Longer ones, such as 10,040, widen it so they are not cut off.
+  const tickLength = Math.max(...steady.ticks.map(value => tickText(value).length));
 
   // Scrubbing: a new range lets go of the crosshair.
   const [active, setActive] = useState<number | null>(null);
@@ -375,18 +393,37 @@ export function LineChart({ data, series, label, unit = "", height = 220, format
   const reading = index === null ? null : data[index];
   const valueText = reading ? `${reading.label}: ${visible.map(line => `${line.label} ${format(reading.values[line.key] ?? 0, line)}`).join(", ")}` : empty ? emptyLabel : `${visible.length} of ${series.length} series shown`;
   const summary = empty ? `${label}. ${emptyLabel}.` : `${label}, ${data[0]!.label} to ${data[last]!.label}. ${visible.map(line => `${line.label}, latest ${format(data[last]!.values[line.key] ?? 0, line)}`).join(". ")}.`;
+  // The headline reads the point under the crosshair, or the latest one at rest; digits roll the way the value moved.
+  const point = reading ?? data[last];
+  // Hiding the comparison line takes it off the plot, not out of the headline.
+  const lead = visible[0], compare = lead && lead === series[0] ? series[1] : visible[1];
+  const summed = !reading && headlineValue === "sum" && !empty;
+  const totalOf = (key: string) => summed ? data.reduce((sum, item) => sum + (item.values[key] ?? 0), 0) : point?.values[key] ?? 0;
+  const leadValue = lead && point ? totalOf(lead.key) : 0;
+  const compareValue = compare && point ? totalOf(compare.key) : undefined;
+  const delta = percentChange(leadValue, compareValue);
+  const [trend, setTrend] = useState({ value: leadValue, direction: 1 });
+  if (trend.value !== leadValue) setTrend({ value: leadValue, direction: leadValue > trend.value ? 1 : -1 });
   const picks = axisPicks(data, plotWidth);
   const allHidden = !empty && visible.length === 0;
   const tipX = reduced ? tipTargetX : tipSpringX, tipY = reduced ? tipTargetY : tipSpringY;
 
   return <figure ref={figure} className={[styles.figure, className].filter(Boolean).join(" ")} aria-label={label} aria-busy={loading || undefined}>
+    {headline && !loading && lead && point && <div className={styles.headline} aria-hidden="true">
+      <span className={styles.headlineWhen}>{summed ? `${data[0]!.label} to ${data[last]!.label}` : point.label}</span>
+      <span className={styles.headlineRow}>
+        <span className={styles.headlineValue}><RollingTextDigits text={format(leadValue, lead)} direction={trend.direction} reduced={reduced} /></span>
+        {delta && <SparklineDelta change={delta.change} text={delta.text} goodDirection={goodDirection} />}
+      </span>
+      {compare && compareValue !== undefined && <span className={styles.headlineNote}>{compare.label}: {format(compareValue, compare)}</span>}
+    </div>}
     {showLegend && <div className={styles.legend} role="group" aria-label={`${label} series`}>
       {series.map((line, at) => <button key={line.key} type="button" className={styles.toggle} aria-pressed={!hidden.includes(line.key)} onClick={() => toggle(line.key)} style={{ "--series": colorOf(line, at) } as CSSProperties}>
         <span className={styles.swatch} data-dashed={line.dashed || undefined} aria-hidden="true" />
         <span className={styles.toggleLabel}>{line.label}</span>
       </button>)}
     </div>}
-    <div className={styles.chart} data-scrubbing={scrubbing || undefined} data-loading={loading || undefined}>
+    <div className={styles.chart} style={tickLength > 5 ? { "--line-gutter": `calc(var(--unit) * 2.5 + ${tickLength}ch)` } as CSSProperties : undefined} data-scrubbing={scrubbing || undefined} data-loading={loading || undefined}>
       <div ref={plot} className={styles.plot} style={{ height }} role="slider" tabIndex={empty ? -1 : 0} aria-label={`${label}, explore by ${categoryLabel.toLowerCase()}`} aria-orientation="horizontal" aria-valuemin={1} aria-valuemax={Math.max(1, data.length)} aria-valuenow={(index ?? last) + 1} aria-valuetext={valueText}
         onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={event => { if (event.pointerType !== "mouse") setActive(null); }} onPointerCancel={() => setActive(null)} onPointerLeave={event => { if (event.pointerType === "mouse") setActive(null); }} onKeyDown={onKeyDown} onBlur={() => setActive(null)}
         onFocus={event => { if (event.currentTarget.matches(":focus-visible") && !empty) setActive(current => current ?? last); }}>
@@ -417,7 +454,7 @@ export function LineChart({ data, series, label, unit = "", height = 220, format
         </AnimatePresence>
       </div>
       <div className={styles.gutter} aria-hidden="true">
-        <AnimatePresence initial={false}>{steady.ticks.map(value => <TickLabel key={value} value={value} scale={scale} height={height} format={formatTick} />)}</AnimatePresence>
+        <AnimatePresence initial={false}>{steady.ticks.map(value => <TickLabel key={value} value={value} scale={scale} height={height} format={tickText} />)}</AnimatePresence>
       </div>
       <div className={styles.axis} aria-hidden="true">
         <AnimatePresence initial={false}>

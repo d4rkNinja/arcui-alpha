@@ -1,4 +1,4 @@
-/** Sample conversation data and scripted replies for the tea desk chat. Replace with your own model, history and respond function. */
+/** Sample conversation data and scripted replies for the chat workspace. Replace with your own model, history and respond function. */
 export interface ChatSource {
   /** Note title. */
   title: string
@@ -10,11 +10,11 @@ export interface ChatSource {
 export interface ChatTool {
   /** Stable id. */
   id: string
-  /** Label while running, such as Searching the tea notes. */
+  /** Label while running, such as Searching the runbooks. */
   running: string
-  /** Label when finished, such as Searched the tea notes. */
+  /** Label when finished, such as Searched the runbooks. */
   done: string
-  /** Short summary beside the label, such as 4 notes. */
+  /** Short summary beside the label, such as 4 pages. */
   summary: string
 }
 export interface ChatModel {
@@ -54,57 +54,64 @@ export interface Chat {
 }
 
 export const models: ChatModel[] = [
-  { id: 'steeple-large', name: 'Steeple Large', note: 'Best for planning a flight' },
-  { id: 'steeple-quick', name: 'Steeple Quick', note: 'Fast counter answers' },
-  { id: 'caddy-2', name: 'Caddy 2', note: 'Long supplier letters' },
+  { id: 'atlas-large', name: 'Atlas Large', note: 'Best for planning changes' },
+  { id: 'atlas-mini', name: 'Atlas Mini', note: 'Fast everyday answers' },
+  { id: 'beacon-2', name: 'Beacon 2', note: 'Long documents' },
 ]
 
 export const sampleSources: ChatSource[] = [
-  { title: 'Warming the pot before a flight', domain: 'hillside-notes.example', url: 'https://example.com/hillside-notes/warming-the-pot' },
-  { title: 'Water temperature by tea family', domain: 'steepline.example', url: 'https://example.com/steepline/water-temperature' },
-  { title: 'Reading a second flush', domain: 'leaf-ledger.example', url: 'https://example.com/leaf-ledger/second-flush' },
-  { title: 'Labelling lots at the counter', domain: 'counter-notes.example', url: 'https://example.com/counter-notes/lot-labels' },
+  { title: 'Online schema changes', domain: 'docs.northwind.example', url: 'https://example.com/docs/online-schema-changes' },
+  { title: 'Backfill runbook', domain: 'runbooks.northwind.example', url: 'https://example.com/runbooks/backfill' },
+  { title: 'Replication lag alerts', domain: 'status.northwind.example', url: 'https://example.com/status/replication-lag' },
+  { title: 'Lock timeout defaults', domain: 'wiki.northwind.example', url: 'https://example.com/wiki/lock-timeouts' },
 ]
 
-export const sampleQuestion = 'Which water and timing suit the new Assam first flush on tomorrow\'s tasting table?'
+export const sampleQuestion = 'How do I add a required region column to orders without downtime?'
 
-const brewAnswer = `Go cooler and shorter than you would for a black tea. First flush leaf is young and turns astringent fast, so pour off early and let the later pours carry the body.
+const planAnswer = `Add the column as nullable, backfill it in batches, and only then require it. Each step keeps writes flowing. [1]
 
-| Pour | Water | Leaf | Time | Note |
-| First | 85 C | 3 g per 200 ml | 2 minutes | [1] |
-| Second | 90 C | same leaf | 3 minutes | [2] |
-| Third | 95 C | same leaf | 4 minutes | [3] |
+\`\`\`sql
+ALTER TABLE orders ADD COLUMN region text;
+-- backfill in batches of 5,000, then
+ALTER TABLE orders ALTER COLUMN region SET NOT NULL;
+\`\`\`
 
-Put the lot number on each guest card so people can ask for the same leaf again. [4]`
+| Step | Lock | Estimate |
+| Add column | brief | under 1 s |
+| Backfill | none | 25 min |
+| Set not null | brief | 40 s |
 
-const brewAnswerShort = `Start at 85 C for two minutes and taste before you pour. [1]
+Set a short \`lock_timeout\` so a blocked statement gives up instead of queueing writes behind it. [4]`
 
-| Pour | Water | Time |
-| First | 85 C | 2 minutes |
-| Second | 90 C | 3 minutes |`
+const planAnswerShort = `Add it nullable, backfill in batches, then set not null. [1]
+
+- **Batch size:** 5,000 rows with a 50 ms pause [2]
+- **Watch:** stop if replication lag passes 5 seconds [3]`
 
 export const sampleReply: ChatVariant = {
-  text: brewAnswer,
-  reasoning: 'Young first flush leaf releases tannin quickly. Cooler water and a short first pour keep it sweet, and warmer later pours bring back the body.',
+  text: planAnswer,
+  reasoning: 'A not null column with no default would fail on existing rows. Splitting the change keeps every lock short, and batching the backfill protects the replicas.',
   seconds: 4,
-  tools: [{ id: 'search', running: 'Checking the cellar notes', done: 'Checked the cellar notes', summary: '4 notes' }],
+  tools: [{ id: 'search', running: 'Searching the runbooks', done: 'Searched the runbooks', summary: '4 pages' }],
   sources: sampleSources,
-  model: 'steeple-large',
+  model: 'atlas-large',
   status: 'done',
   rating: null,
 }
 
 /** Scripted, simulated replies. Retry picks the next one. */
 export function scriptedReply(prompt: string, attempt: number, model: string): ChatVariant {
-  const brew = /brew|steep|assam|flush|oolong|water|minute|tea\b/i.test(prompt)
-  if (brew) {
-    return { ...sampleReply, text: attempt % 2 ? brewAnswerShort : brewAnswer, seconds: attempt % 2 ? 3 : 4, model, status: 'streaming', rating: null }
+  if (/batch size|how (long|big)/i.test(prompt)) {
+    return { ...sampleReply, text: 'Start with 5,000 rows and a 50 ms pause between batches. That finishes in about 25 minutes and keeps replicas close behind. [2]\n\n- Halve the batch if replication lag passes 5 seconds. [3]\n- Walk the primary key in ranges so no batch rescans finished rows. [2]', reasoning: 'The runbook gives a safe starting size and says what to do when replicas fall behind.', seconds: 2, model, status: 'streaming', rating: null }
+  }
+  if (/column|migrat|backfill|orders|downtime|region|batch/i.test(prompt)) {
+    return { ...sampleReply, text: attempt % 2 ? planAnswerShort : planAnswer, seconds: attempt % 2 ? 3 : 4, model, status: 'streaming', rating: null }
   }
   return {
-    text: `One way to start on "${prompt.replace(/`/g, '').slice(0, 60)}": name the goal in a sentence, pick the smallest step that moves it, and try that step at the counter before planning more. [1] This reply is a simulated sample, so connect your own model to replace it.`,
+    text: `A good first step for "${prompt.replace(/`/g, '').slice(0, 60)}" is to write the goal in one sentence, pick the smallest change that moves it, and try that before planning more. [1] This reply is a simulated sample, so connect your own model to replace it.`,
     reasoning: 'The question is open ended, so a single small first step fits best.',
     seconds: 2,
-    tools: [{ id: 'search', running: 'Checking the cellar notes', done: 'Checked the cellar notes', summary: '1 note' }],
+    tools: [{ id: 'search', running: 'Searching the runbooks', done: 'Searched the runbooks', summary: '1 page' }],
     sources: [sampleSources[0]],
     model,
     status: 'streaming',
@@ -113,12 +120,12 @@ export function scriptedReply(prompt: string, attempt: number, model: string): C
 }
 
 export const suggestions = [
-  { label: 'Pick water for the Assam first flush', prompt: sampleQuestion },
-  { label: 'Revive a flat roasted oolong', prompt: 'Why does my roasted oolong taste flat on the second steep?' },
-  { label: 'Order four teas for Saturday', prompt: 'Plan a tasting flight of four teas for Saturday.' },
+  { label: 'Add a required column safely', prompt: sampleQuestion },
+  { label: 'Explain a slow checkout query', prompt: 'Why is the checkout query slow since last week?' },
+  { label: 'Draft release notes', prompt: 'Draft release notes for the billing changes.' },
 ]
 
 export const sampleHistory: Chat[] = [
-  { id: 'h1', title: 'Saturday tasting flight', turns: [{ id: 'h1u', role: 'user', current: 0, versions: [{ text: 'Plan a tasting flight of four teas for Saturday.' }] }, { id: 'h1a', role: 'assistant', current: 0, versions: [{ ...scriptedReply('flight', 0, 'steeple-large'), status: 'done', text: 'Pour from light to bold: a white tea at 80 C, then a green, then a roasted oolong, and finish with a smoked black tea once palates are warm.' }] }] },
-  { id: 'h2', title: 'Flat roasted oolong', turns: [] },
+  { id: 'h1', title: 'Release notes for billing', turns: [{ id: 'h1u', role: 'user', current: 0, versions: [{ text: 'Draft release notes for the billing changes.' }] }, { id: 'h1a', role: 'assistant', current: 0, versions: [{ ...scriptedReply('notes', 0, 'atlas-large'), status: 'done', text: 'Invoices now show quantity and unit price on every line. Workspaces get an alert at 80 percent of their budget.' }] }] },
+  { id: 'h2', title: 'Slow checkout query', turns: [] },
 ]

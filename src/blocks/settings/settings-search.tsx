@@ -1,21 +1,19 @@
 'use client'
-import { iconSize } from '../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
-import { Bell, Building2, CalendarDays, Check, Clock, CreditCard, Globe, KeyRound, LayoutGrid, Link2, Mail, Palette, Search, Shield, SlidersHorizontal, Type, Users, Zap, type LucideIcon } from 'lucide-react'
-import { useId, useRef, useState, type KeyboardEvent } from 'react'
-import { fade } from '../../design-system/motion/presets'
+import { Bell, Building2, CalendarDays, Clock, CornerDownLeft, CreditCard, Globe, KeyRound, LayoutGrid, Link2, Mail, Palette, Search, Shield, SlidersHorizontal, Type, Users, Zap, type LucideIcon } from 'lucide-react'
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { transitions } from '../../design-system/motion/presets'
+import { GlideHighlight } from '../../design-system/motion/indicator'
+import { iconSize } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
-import { GlideHighlight } from '../../design-system/motion/indicator'
-import { Button } from '../../components/actions/button/button'
 import { Kbd } from '../../components/data-display/kbd/kbd'
-import { InputGroup, InputGroupAddon, InputGroupInput } from '../../components/inputs/input-group/input-group'
+import { UnsavedBar } from '../../components/feedback/unsaved-bar/unsaved-bar'
+import { Input } from '../../components/inputs/input/input'
 import { RadioCards } from '../../components/inputs/radio-cards/radio-cards'
+import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 import { Select } from '../../components/inputs/select/select'
 import { Slider } from '../../components/inputs/slider/slider'
-import { Dialog, DialogContent } from '../../components/overlays/dialog/dialog'
-import { InlineCounter } from '../../components/kit/kit'
-import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 import { Switch } from '../../components/inputs/switch/switch'
 import {
   savedSettings, settingDefinitions, settingsSections, suggestedSettingIds,
@@ -39,32 +37,41 @@ export interface SettingsSearchProps {
   defaultValues?: Record<string, SettingValue>
   /** Setting ids listed in the search before anything is typed. */
   suggested?: string[]
-  /** Heading on the left of the header band. */
+  /** Heading of the page. */
   title?: string
-  /** Persists the draft. Resolve to confirm, reject to keep the Save group in the header with Retry. Without it saving is simulated. */
+  /** Persists the draft. Resolve to confirm, reject to keep the unsaved bar open with Retry. Without it saving is simulated. */
   onSave?: (values: Record<string, SettingValue>, changed: string[]) => Promise<void> | void
   /** Called on every edit with the full draft. */
   onValuesChange?: (values: Record<string, SettingValue>) => void
 }
 
-type SaveState = 'idle' | 'saving' | 'saved' | 'error'
+/** The part of a name that matched what was typed. */
+function Highlight({ text, query }: { text: string; query: string }) {
+  const at = query ? text.toLowerCase().indexOf(query) : -1
+  if (at < 0) return <>{text}</>
+  return <>{text.slice(0, at)}<mark className={s.match}>{text.slice(at, at + query.length)}</mark>{text.slice(at + query.length)}</>
+}
 
-/** Settings for a tasting room as a section rail beside one pane at a time. Each pane mixes sliders, radio cards, segmented pickers, switches and fields. A search opens over the header, switches to the right pane and focuses the matching row. Unsaved changes and the Save group sit in the header band. Saving is simulated unless onSave is given. */
-export function SettingsSearch({ sections = settingsSections, settings = settingDefinitions, defaultValues = savedSettings, suggested = suggestedSettingIds, title = 'Tasting room settings', onSave, onValuesChange }: SettingsSearchProps) {
+/** Workspace settings on one scrolling page. A search field grows into a palette that takes you to any setting, the section list follows the scroll, and edits collect in a save bar. Saving is simulated unless onSave is given. */
+export function SettingsSearch({ sections = settingsSections, settings = settingDefinitions, defaultValues = savedSettings, suggested = suggestedSettingIds, title = 'Settings', onSave, onValuesChange }: SettingsSearchProps) {
   const reduced = useReducedMotion()
   const uid = useId()
   const later = useTimeout()
+  const frameRef = useRef<HTMLDivElement>(null)
   const pane = useRef<HTMLDivElement>(null)
+  const rail = useRef<HTMLElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
-  const picked = useRef(false)
+  const jumping = useRef(false)
+  const settle = useTimeout()
   const [baseline, setBaseline] = useState(defaultValues)
   const [values, setValues] = useState(defaultValues)
   const [open, setOpen] = useState(false)
+  const [from, setFrom] = useState({ width: 0, height: 0 })
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
   const [section, setSection] = useState(sections[0]?.id ?? '')
   const [flash, setFlash] = useState('')
-  const [save, setSave] = useState<SaveState>('idle')
+  const [round, setRound] = useState(0)
   const [message, setMessage] = useState('')
 
   const changed = settings.filter((d) => values[d.id] !== baseline[d.id]).map((d) => d.id)
@@ -74,74 +81,102 @@ export function SettingsSearch({ sections = settingsSections, settings = setting
   const q = query.trim().toLowerCase()
   const results = (q
     ? settings.filter((d) => [d.label, d.description, sectionName(d.section), ...(d.keywords ?? [])].join(' ').toLowerCase().includes(q))
+      .sort((a, b) => Number(b.label.toLowerCase().includes(q)) - Number(a.label.toLowerCase().includes(q)))
     : suggested.map((id) => settings.find((d) => d.id === id)).filter((d): d is SettingDefinition => Boolean(d))
-  ).slice(0, 8)
+  ).slice(0, 5)
   const current = Math.min(active, Math.max(0, results.length - 1))
 
   const set = (id: string, value: SettingValue) => {
     const next = { ...values, [id]: value }
     setValues(next)
-    if (save === 'saved' || save === 'error') setSave('idle')
     onValuesChange?.(next)
   }
 
+  const row = (id: string) => pane.current?.querySelector<HTMLElement>(`[data-setting="${id}"]`)
+  const scrollPane = (top: number) => {
+    jumping.current = true
+    pane.current?.scrollTo?.({ top, behavior: reduced ? 'auto' : 'smooth' })
+    settle(() => { jumping.current = false }, 700)
+  }
+  const offsetIn = (node: HTMLElement) => node.getBoundingClientRect().top - (pane.current?.getBoundingClientRect().top ?? 0) + (pane.current?.scrollTop ?? 0)
+
   const jump = (id: string) => {
     const def = settings.find((d) => d.id === id)
-    if (!def) return
+    const node = row(id)
+    if (!def || !node || !pane.current) return
     setSection(def.section)
     setMessage(`Opened ${def.label} in ${sectionName(def.section)}`)
-    requestAnimationFrame(() => {
-      const row = document.getElementById(`${uid}-row-${id}`)
-      if (!row) return
-      row.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' })
-      row.querySelector<HTMLElement>('button[aria-checked], [role="slider"], [role="radio"][tabindex="0"], [role="combobox"], [aria-pressed="true"], input')?.focus({ preventScroll: true })
-      setFlash(id)
-      later(() => setFlash(''), 1800)
-    })
-  }
-  const openSearch = () => {
-    picked.current = false
-    setQuery('')
-    setActive(0)
-    setOpen(true)
-  }
-  const pick = (id: string) => {
-    picked.current = true
-    setOpen(false)
-    requestAnimationFrame(() => jump(id))
+    scrollPane(Math.max(0, offsetIn(node) - pane.current.clientHeight / 3))
+    // reuse-ok: this is the Switch component with a role selector for focus, not a hand-rolled switch
+    node.querySelector<HTMLElement>('button[role="switch"], [role="slider"], [role="radio"][tabindex="0"], [role="combobox"], [aria-pressed="true"], [aria-checked="true"], input')?.focus({ preventScroll: true })
+    // Restart the wash when the same row is picked twice.
+    setFlash('')
+    requestAnimationFrame(() => setFlash(id))
+    later(() => setFlash(''), 2400)
   }
 
   const goSection = (id: string) => {
     setSection(id)
-    pane.current?.scrollTo({ top: 0, behavior: 'auto' })
+    const node = pane.current?.querySelector<HTMLElement>(`[data-section="${id}"]`)
+    if (node) scrollPane(offsetIn(node))
+  }
+  /** The section list marks whichever section has reached the top of the page. */
+  const spy = () => {
+    const host = pane.current
+    if (!host || jumping.current) return
+    const nodes = [...host.querySelectorAll<HTMLElement>('[data-section]')]
+    const atEnd = host.scrollTop + host.clientHeight >= host.scrollHeight - 2
+    const passed = nodes.filter((node) => offsetIn(node) <= host.scrollTop + host.clientHeight / 4)
+    const next = (atEnd ? nodes[nodes.length - 1] : passed[passed.length - 1] ?? nodes[0])?.dataset.section
+    if (next) setSection(next)
   }
 
-  const firstInvalid = settings.find((d) => errorOf(d))
-  const doSave = async () => {
-    if (firstInvalid) {
-      setMessage(`Correct ${firstInvalid.label} before saving`)
-      jump(firstInvalid.id)
-      return
+  const openSearch = () => {
+    const box = trigger.current?.getBoundingClientRect()
+    setFrom({ width: box?.width ?? 0, height: box?.height ?? 0 })
+    setQuery('')
+    setActive(0)
+    setOpen(true)
+  }
+  const close = () => {
+    setOpen(false)
+    requestAnimationFrame(() => trigger.current?.focus({ preventScroll: true }))
+  }
+  const pick = (id: string) => {
+    setOpen(false)
+    requestAnimationFrame(() => jump(id))
+  }
+
+  const save = async () => {
+    const invalid = settings.find((d) => errorOf(d))
+    if (invalid) {
+      jump(invalid.id)
+      throw new Error(`Correct ${invalid.label} first`)
     }
-    setSave('saving')
-    try {
-      if (onSave) await onSave(values, changed)
-      else await new Promise<void>((resolve) => later(resolve, 900))
-      setBaseline(values)
-      setSave('saved')
-      setMessage('Tasting room settings saved')
-      later(() => setSave('idle'), 1800)
-    } catch {
-      setSave('error')
-      setMessage('The settings were not saved')
-    }
+    const next = values
+    if (onSave) await onSave(next, changed)
+    else await new Promise<void>((resolve) => window.setTimeout(resolve, 900))
+    setBaseline(next)
+    setMessage('Settings saved')
   }
   const discard = () => {
     setValues(baseline)
-    setSave('idle')
+    setRound((n) => n + 1)
     onValuesChange?.(baseline)
     setMessage('Edits discarded')
   }
+
+  // The open palette is modal within the frame, so focus stays in its field.
+  useEffect(() => {
+    if (open) frameRef.current?.querySelector<HTMLInputElement>('[role="combobox"][aria-controls]')?.focus({ preventScroll: true })
+  }, [open])
+
+  // On narrow screens the section list is a row; keep the current one in view without moving the page.
+  useEffect(() => {
+    const list = rail.current
+    const item = list?.querySelector<HTMLElement>('[aria-current="true"]')
+    if (list && item && list.scrollWidth > list.clientWidth) list.scrollTo?.({ left: item.offsetLeft - (list.clientWidth - item.offsetWidth) / 2, behavior: reduced ? 'auto' : 'smooth' })
+  }, [section, reduced])
 
   const onRootKey = (e: KeyboardEvent<HTMLDivElement>) => {
     const target = e.target as HTMLElement
@@ -156,43 +191,72 @@ export function SettingsSearch({ sections = settingsSections, settings = setting
     if (e.key === 'ArrowDown') { e.preventDefault(); setActive((current + 1) % Math.max(1, results.length)) }
     else if (e.key === 'ArrowUp') { e.preventDefault(); setActive((current - 1 + results.length) % Math.max(1, results.length)) }
     else if (e.key === 'Enter') { e.preventDefault(); if (results[current]) pick(results[current].id) }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close() }
+    else if (e.key === 'Tab') e.preventDefault()
   }
 
-  const showDock = changed.length > 0 || save === 'saved' || save === 'saving'
-  const activeSection = sections.find((x) => x.id === section) ?? sections[0]
+  const grown: ReactNode = (
+    <>
+      <div className={s.query}>
+        <Search size={iconSize.md} aria-hidden="true" />
+        {/* reuse-ok: the field is the palette's own top edge; it grows out of the trigger and carries no box of its own */}
+        <input
+          role="combobox"
+          aria-label="Search settings"
+          aria-expanded="true"
+          aria-controls={`${uid}-results`}
+          aria-activedescendant={results[current] ? `${uid}-opt-${results[current].id}` : undefined}
+          aria-autocomplete="list"
+          autoComplete="off"
+          spellCheck={false}
+          placeholder="Search settings"
+          value={query}
+          onChange={(e) => { setQuery(e.target.value); setActive(0) }}
+        />
+        {/* reuse-ok: a small key cap that closes the palette */}
+        <button type="button" className={s.esc} onClick={close} aria-label="Close search">Esc</button>
+      </div>
+      {!q && results.length > 0 && <p className={s.resultsHead} aria-hidden="true">Suggested</p>}
+      <div className={s.resultsFrame}>
+        <GlideHighlight selector="[data-active]" className={s.resultMark} />
+        <ul id={`${uid}-results`} role="listbox" aria-label={q ? 'Results' : 'Suggested settings'} className={s.results}>
+          {results.map((d, i) => {
+            const Icon = icons[d.icon]
+            return (
+              <li key={d.id} id={`${uid}-opt-${d.id}`} role="option" aria-selected={i === current} className={s.result} data-active={i === current ? '' : undefined} onPointerMove={() => setActive(i)} onClick={() => pick(d.id)}>
+                <Icon size={iconSize.md} aria-hidden="true" />
+                <span className={s.resultText}>
+                  <span className={s.resultLabel}><Highlight text={d.label} query={q} /></span>
+                  <span className={s.resultHint}>{d.description}</span>
+                </span>
+                <span className={s.resultSection}>{sectionName(d.section)}</span>
+              </li>
+            )
+          })}
+        </ul>
+        {results.length === 0 && <p className={s.noResults}>No setting matches “{query}”.</p>}
+      </div>
+      <div className={s.hints} aria-hidden="true">
+        <span><Kbd keys="up" size="sm" /><Kbd keys="down" size="sm" />Move</span>
+        <span><CornerDownLeft size={iconSize.sm} />Go to setting</span>
+      </div>
+    </>
+  )
 
   return (
-    <div data-house className={s.root} onKeyDown={onRootKey}>
-      <header className={s.header}>
+    <div ref={frameRef} data-house="" className={s.root} onKeyDown={onRootKey}>
+      <header className={s.header} inert={open}>
         <h3 className={s.title}>{title}</h3>
-        <AnimatePresence initial={false}>
-          {showDock && (
-            <motion.div className={s.dock} role="region" aria-label="Unsaved changes" data-state={save === 'saved' ? 'saved' : 'dirty'} {...fade}>
-              {save === 'saved' ? (
-                <span className={s.dockText}><Check size={iconSize.sm} aria-hidden="true" />Tasting room settings saved</span>
-              ) : (
-                <>
-                  <span className={s.dockText}>
-                    <InlineCounter value={changed.length} /> unsaved {changed.length === 1 ? 'change' : 'changes'}
-                    {save === 'error' && <span className={s.dockError}>Not saved</span>}
-                  </span>
-                  <span className={s.dockActions}>
-                    <Button type="button" variant="ghost" size="sm" onClick={discard} disabled={save === 'saving'}>Discard</Button>
-                    <Button size="sm" loading={save === 'saving'} onClick={doSave}>{save === 'error' ? 'Retry' : 'Save'}</Button>
-                  </span>
-                </>
-              )}
-            </motion.div>
-          )}
-        </AnimatePresence>
-        <Button ref={trigger} type="button" variant="secondary" size="sm" aria-haspopup="dialog" onClick={openSearch}>
-          <Search size={iconSize.sm} aria-hidden="true" />Search settings<span className={s.keys} aria-hidden="true"><Kbd keys="mod+k" size="sm" /></span>
-        </Button>
+        {/* reuse-ok: looks like a field and becomes the palette; Button centres a single label */}
+        <button ref={trigger} type="button" className={s.trigger} data-hidden={open || undefined} aria-haspopup="dialog" aria-expanded={open} onClick={openSearch}>
+          <Search size={iconSize.md} aria-hidden="true" />
+          <span>Search settings</span>
+          <span className={s.keys} aria-hidden="true"><Kbd keys="mod+k" size="sm" /></span>
+        </button>
       </header>
 
-      <div className={s.body}>
-        <nav className={s.rail} aria-label="Settings sections">
-          {/* The glide primitive travels down the rail as well as across it on narrow screens. */}
+      <div className={s.body} inert={open}>
+        <nav ref={rail} className={s.rail} aria-label="Settings sections">
           <GlideHighlight selector='[aria-current="true"]' className={s.railMark} />
           {sections.map((sec) => {
             const Icon = icons[sec.icon]
@@ -200,7 +264,7 @@ export function SettingsSearch({ sections = settingsSections, settings = setting
             return (
               // reuse-ok: a full-width nav row (icon, left-aligned name, edited dot); Button centres a single-line label
               <button key={sec.id} type="button" className={s.railItem} aria-current={section === sec.id ? 'true' : undefined} onClick={() => goSection(sec.id)}>
-                <Icon size={iconSize.sm} aria-hidden="true" />
+                <Icon size={iconSize.md} aria-hidden="true" />
                 <span className={s.railText}>{sec.label}</span>
                 {count > 0 && <><i className={s.dot} aria-hidden="true" /><span className={s.srOnly}>{count} edited</span></>}
               </button>
@@ -208,89 +272,67 @@ export function SettingsSearch({ sections = settingsSections, settings = setting
           })}
         </nav>
 
-        <div ref={pane} className={s.pane}>
-          {activeSection && (
-            <motion.section key={activeSection.id} className={s.panel} aria-labelledby={`${uid}-h-${activeSection.id}`} {...fade}>
-              <header className={s.panelHead}>
-                <h4 id={`${uid}-h-${activeSection.id}`} className={s.panelTitle}>{activeSection.label}</h4>
-                <p className={s.panelHint}>{activeSection.description}</p>
-              </header>
-              <div className={s.rows}>
-                {settings.filter((d) => d.section === activeSection.id).map((d) => {
-                  const err = errorOf(d)
-                  const edited = values[d.id] !== baseline[d.id]
-                  const wide = d.kind === 'slider' || d.kind === 'radio'
-                  const mark = edited && <><i className={s.dot} aria-hidden="true" /><span className={s.srOnly}>Edited</span></>
-                  const control = <Control def={d} value={values[d.id]} onChange={(v) => set(d.id, v)} ids={{ label: `${uid}-l-${d.id}`, desc: `${uid}-d-${d.id}${err ? ` ${uid}-e-${d.id}` : ''}` }} invalid={Boolean(err)} />
-                  return (
-                    <div key={d.id} id={`${uid}-row-${d.id}`} className={s.row} data-wide={wide ? '' : undefined} data-flash={flash === d.id ? '' : undefined}>
-                      {d.kind === 'slider' ? (
-                        // The slider draws its own label and value, so the hint follows it like a field description.
-                        <div className={s.sliderRow}>
-                          {control}
-                          <span className={s.rowHint}>{d.description}{mark}</span>
-                        </div>
-                      ) : (
-                        <>
-                          <div className={s.rowText}>
-                            <span id={`${uid}-l-${d.id}`} className={s.rowLabel}>{d.label}{mark}</span>
-                            <span id={`${uid}-d-${d.id}`} className={s.rowHint}>{d.description}</span>
-                            {err && <span id={`${uid}-e-${d.id}`} role="alert" className={s.rowError}>{err}</span>}
-                          </div>
-                          <div className={s.control}>{control}</div>
-                        </>
-                      )}
+        <div ref={pane} className={s.pane} onScroll={spy} tabIndex={0} role="region" aria-label="All settings">
+          {sections.map((sec) => (
+            <section key={sec.id} className={s.panel} data-section={sec.id} aria-labelledby={`${uid}-h-${sec.id}`}>
+              <h4 id={`${uid}-h-${sec.id}`} className={s.panelTitle}>{sec.label}</h4>
+              <p className={s.panelHint}>{sec.description}</p>
+              {settings.filter((d) => d.section === sec.id).map((d) => {
+                const error = errorOf(d)
+                const edited = values[d.id] !== baseline[d.id]
+                const wide = d.kind === 'slider' || d.kind === 'radio'
+                const ids = { label: `${uid}-l-${d.id}`, desc: `${uid}-d-${d.id}` }
+                return (
+                  <div key={d.id} data-setting={d.id} className={s.row} data-wide={wide || undefined} data-flash={flash === d.id || undefined}>
+                    <div className={s.rowText}>
+                      <span id={ids.label} className={s.rowLabel}>{d.label}{edited && <><i className={s.dot} aria-hidden="true" /><span className={s.srOnly}>Edited</span></>}</span>
+                      <span id={ids.desc} className={s.rowHint}>{d.description}</span>
                     </div>
-                  )
-                })}
-              </div>
-            </motion.section>
-          )}
+                    <div className={s.control}>
+                      <Control def={d} value={values[d.id]} onChange={(v) => set(d.id, v)} ids={ids} error={error} />
+                    </div>
+                  </div>
+                )
+              })}
+            </section>
+          ))}
         </div>
       </div>
 
-      <Dialog open={open} onOpenChange={(next) => (next ? openSearch() : setOpen(false))}>
-        <DialogContent data-house="" title="Search settings" aria-describedby={undefined} onCloseAutoFocus={(e) => { e.preventDefault(); if (!picked.current) trigger.current?.focus() }}>
-          <div className={s.palette} onKeyDown={onPaletteKey}>
-            <InputGroup>
-              <InputGroupAddon><Search size={iconSize.md} aria-hidden="true" /></InputGroupAddon>
-              <InputGroupInput
-                autoFocus
-                role="combobox"
-                aria-label="Search settings"
-                aria-expanded="true"
-                aria-controls={`${uid}-results`}
-                aria-activedescendant={results[current] ? `${uid}-opt-${results[current].id}` : undefined}
-                aria-autocomplete="list"
-                placeholder="Search settings"
-                value={query}
-                onChange={(e) => { setQuery(e.target.value); setActive(0) }}
-              />
-            </InputGroup>
-            {!q && results.length > 0 && <span className={s.resultsHead} aria-hidden="true">Suggested</span>}
-            <div className={s.resultsFrame}>
-              <GlideHighlight selector="[data-active]" className={s.resultMark} />
-              <ul id={`${uid}-results`} role="listbox" aria-label={q ? 'Results' : 'Suggested settings'} className={s.results}>
-                {results.map((d, i) => {
-                  const Icon = icons[d.icon]
-                  return (
-                    <li key={d.id} id={`${uid}-opt-${d.id}`} role="option" aria-selected={i === current} className={s.result} data-active={i === current ? '' : undefined} onMouseEnter={() => setActive(i)} onClick={() => pick(d.id)}>
-                      <Icon size={iconSize.md} aria-hidden="true" /><span className={s.resultLabel}>{d.label}</span><span className={s.resultSection}>{sectionName(d.section)}</span>
-                    </li>
-                  )
-                })}
-                {q && results.length === 0 && <li role="presentation" className={s.noResults}>No setting matches “{query}”.</li>}
-              </ul>
-            </div>
+      <UnsavedBar key={round} className={s.saveBar} dirty={changed.length > 0} changes={changed.length} saveLabel="Save" onSave={save} onDiscard={discard} />
+
+      <AnimatePresence>
+        {open && (
+          <motion.div key="scrim" className={s.scrim} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : transitions.enter} onClick={close} />
+        )}
+      </AnimatePresence>
+      <AnimatePresence>
+        {open && (
+          <div key="anchor" className={s.anchor}>
+            {/* reuse-ok: the palette grows out of the search field, which a centred Dialog cannot do */}
+            <motion.div
+              /* reuse-ok: the palette grows out of the search field, which a centred Dialog cannot do */
+              role="dialog"
+              aria-modal="true"
+              aria-label="Search settings"
+              className={s.palette}
+              onKeyDown={onPaletteKey}
+              initial={reduced || !from.width ? { opacity: 0 } : { opacity: 1, width: from.width, height: from.height }}
+              animate={{ opacity: 1, width: '100%', height: 'auto' }}
+              exit={{ opacity: 0, transition: transitions.exit }}
+              transition={reduced ? transitions.instant : transitions.morph}
+            >
+              <div className={s.paletteInner}>{grown}</div>
+            </motion.div>
           </div>
-        </DialogContent>
-      </Dialog>
+        )}
+      </AnimatePresence>
       <p className={s.srOnly} role="status" aria-live="polite">{message}</p>
     </div>
   )
 }
 
-function Control({ def, value, onChange, ids, invalid }: { def: SettingDefinition; value: SettingValue; onChange: (v: SettingValue) => void; ids: { label: string; desc: string }; invalid: boolean }) {
+function Control({ def, value, onChange, ids, error }: { def: SettingDefinition; value: SettingValue; onChange: (v: SettingValue) => void; ids: { label: string; desc: string }; error: string }) {
   if (def.kind === 'switch') {
     return <Switch checked={value === true} onCheckedChange={onChange} aria-labelledby={ids.label} aria-describedby={ids.desc} />
   }
@@ -300,20 +342,18 @@ function Control({ def, value, onChange, ids, invalid }: { def: SettingDefinitio
   if (def.kind === 'slider') {
     const min = def.min ?? 0
     const max = def.max ?? 100
-    const format = (n: number) => `${n}${def.unit ?? ''}`
-    return <Slider label={def.label} min={min} max={max} step={def.step ?? 1} value={Number(value)} onValueChange={(n) => onChange(String(n))} format={format} marks={[{ value: min, label: format(min) }, { value: max, label: format(max) }]} />
+    return <div className={s.wideControl}><Slider label={def.label} min={min} max={max} step={def.step ?? 1} value={Number(value)} onValueChange={(n) => onChange(String(n))} format={(n: number) => `${n}${def.unit ?? ''}`} /></div>
   }
   if (def.kind === 'radio') {
-    return <RadioCards className={s.cards} options={(def.options ?? []).map((o) => ({ value: o.value, label: o.label, description: o.hint }))} value={String(value)} onValueChange={onChange} aria-labelledby={ids.label} aria-describedby={ids.desc} />
+    return <RadioCards className={s.wideControl} options={(def.options ?? []).map((o) => ({ value: o.value, label: o.label, description: o.hint }))} value={String(value)} onValueChange={onChange} aria-labelledby={ids.label} aria-describedby={ids.desc} />
   }
   if (def.kind === 'select') {
-    return <Select variant="inline" label={def.label} options={def.options ?? []} value={String(value)} onValueChange={onChange} aria-describedby={ids.desc} />
+    return <div className={s.field}><Select label={def.label} options={def.options ?? []} value={String(value)} onValueChange={onChange} aria-describedby={ids.desc} /></div>
   }
   return (
-    <InputGroup className={s.text}>
-      {def.prefix && <InputGroupAddon>{def.prefix}</InputGroupAddon>}
-      <InputGroupInput aria-labelledby={ids.label} aria-describedby={ids.desc} aria-invalid={invalid || undefined} placeholder={def.placeholder} value={String(value)} onChange={(e) => onChange(e.target.value)} />
-    </InputGroup>
+    <div className={s.field}>
+      <Input label={def.label} aria-label={def.label} leading={def.prefix} placeholder={def.placeholder} error={error || undefined} value={String(value)} autoComplete="off" spellCheck={false} onChange={(e) => onChange(e.target.value)} />
+    </div>
   )
 }
 

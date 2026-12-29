@@ -1,18 +1,21 @@
 'use client'
+import { Landmark, Lock, Wallet } from 'lucide-react'
+import { motion } from 'motion/react'
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { Button, type ButtonStatus } from '../../components/actions/button/button'
+import { BillingToggle } from '../../components/inputs/billing-toggle/billing-toggle'
+import { Checkbox } from '../../components/inputs/checkbox/checkbox'
+import { Input } from '../../components/inputs/input/input'
+import { PromoCode, type PromoDiscount } from '../../components/inputs/promo-code/promo-code'
+import { QuantityStepper } from '../../components/inputs/quantity-stepper/quantity-stepper'
+import { RadioCards } from '../../components/inputs/radio-cards/radio-cards'
+import { Select } from '../../components/inputs/select/select'
+import { Collapse, InlineCounter, Mark } from '../../components/kit/kit'
+import { transitions } from '../../design-system/motion/presets'
 import { iconSize } from '../../design-system/tokens/tokens'
-import { AnimatePresence, MotionConfig, motion } from 'motion/react'
-import { Anchor, Check, ChevronDown, Lock, Tag, Ticket, Waves, X } from 'lucide-react'
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
-import { collapse, transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
-import { Button } from '../../components/actions/button/button'
-import { Input } from '../../components/inputs/input/input'
-import { Select } from '../../components/inputs/select/select'
-import { Slider } from '../../components/inputs/slider/slider'
-import { ElasticIndicator } from '../../design-system/motion/indicator'
-import { InlineCounter, Mark } from '../../components/kit/kit'
-import { laneArt } from './subscription-checkout-art'
+import { cx, money } from '../../utilities/cx'
 import s from './subscription-checkout.module.css'
 
 export type PlanId = string
@@ -53,49 +56,48 @@ export interface CheckoutOrder {
 }
 
 const samplePlans: CheckoutPlan[] = [
-  { id: 'starter', name: 'Starter', seatCents: 3100, blurb: 'Single shells on weekday mornings' },
-  { id: 'club', name: 'Club', seatCents: 5200, blurb: 'Fours and eights, any day before nine' },
-  { id: 'season', name: 'Season', seatCents: 8400, blurb: 'Any boat, any hour, and a coached session each week' },
+  { id: 'starter', name: 'Starter', seatCents: 1000, blurb: 'For small teams getting set up' },
+  { id: 'team', name: 'Team', seatCents: 2200, blurb: 'Shared projects and permissions' },
+  { id: 'business', name: 'Business', seatCents: 4000, blurb: 'Advanced controls and longer history' },
 ]
 const sampleAddons: CheckoutAddon[] = [
-  { id: 'rack', name: 'Boat rack space', cents: 1500 },
-  { id: 'tow', name: 'Trailer to away regattas', cents: 3500 },
-  { id: 'gym', name: 'Winter gym pass', cents: 2200 },
+  { id: 'support', name: 'Priority support', cents: 4500 },
+  { id: 'sso', name: 'Single sign-on', cents: 7500 },
+  { id: 'audit', name: 'Extended audit log', cents: 2500 },
 ]
 const sampleCountries: CheckoutCountry[] = [
-  { code: 'NL', name: 'Netherlands', rate: 0.21, taxLabel: 'BTW 21%', postal: '^\\d{4} ?[A-Za-z]{2}$', postalHint: 'Use a format like 1017 AB.' },
-  { code: 'FR', name: 'France', rate: 0.2, taxLabel: 'VAT 20%', postal: '^\\d{5}$', postalHint: 'Use 5 digits, like 75001.' },
-  { code: 'IE', name: 'Ireland', rate: 0.23, taxLabel: 'VAT 23%', postal: '^[A-Za-z]\\d{2} ?[A-Za-z\\d]{4}$', postalHint: 'Use a format like V94 T2X8.' },
+  { code: 'DE', name: 'Germany', rate: 0.19, taxLabel: 'VAT 19%', postal: '^\\d{5}$', postalHint: 'Use 5 digits, like 10115.' },
+  { code: 'NL', name: 'Netherlands', rate: 0.21, taxLabel: 'VAT 21%', postal: '^\\d{4} ?[A-Za-z]{2}$', postalHint: 'Use a format like 1017 AB.' },
+  { code: 'IE', name: 'Ireland', rate: 0.23, taxLabel: 'VAT 23%', postal: '^[A-Za-z]\\d{2} ?[A-Za-z\\d]{4}$', postalHint: 'Use a format like H91 K3D2.' },
   { code: 'IN', name: 'India', rate: 0.18, taxLabel: 'GST 18%', postal: '^\\d{6}$', postalHint: 'Use 6 digits, like 560001.' },
-  { code: 'NO', name: 'Norway', rate: 0.25, taxLabel: 'MVA 25%', postal: '^\\d{4}$', postalHint: 'Use 4 digits, like 0150.' },
+  { code: 'NO', name: 'Norway', rate: 0.25, taxLabel: 'VAT 25%', postal: '^\\d{4}$', postalHint: 'Use 4 digits, like 0150.' },
 ]
 const sampleCoupon = (code: string): CouponResult => {
-  const rules: Record<string, number> = { DAWN15: 15, SEASON8: 8 }
+  const rules: Record<string, number> = { TEAM15: 15, LAUNCH10: 10 }
   const percent = rules[code.trim().toUpperCase()]
-  return percent ? { ok: true, code: code.trim().toUpperCase(), percent } : { ok: false, message: 'That code is not valid for this club.' }
+  return percent ? { ok: true, code: code.trim().toUpperCase(), percent } : { ok: false, message: 'That code is not valid.' }
 }
-const wallets = ['Lockpay', 'Keelcash', 'House account'] as const
 
 export interface SubscriptionCheckoutProps {
-  /** Membership tiers with a monthly price per rower in cents. */
+  /** Plans with a monthly price per seat in cents. */
   plans?: CheckoutPlan[]
-  /** Optional extras with a flat monthly price in cents. */
+  /** Optional add-ons with a flat monthly price in cents. */
   addons?: CheckoutAddon[]
   /** Billing countries with their tax rate and postal code pattern. */
   countries?: CheckoutCountry[]
-  /** Tier selected on mount. */
+  /** Plan selected on mount. */
   defaultPlan?: PlanId
-  /** Rowers covered on mount, from 1 to 500. */
+  /** Seats on mount, from 1 to 500. */
   defaultSeats?: number
   /** Billing period on mount. */
   defaultBilling?: 'monthly' | 'yearly'
-  /** Extra ids selected on mount. */
+  /** Add-on ids selected on mount. */
   defaultAddons?: string[]
-  /** Discount for paying a whole season up front, from 0 to 1. */
+  /** Discount for paying yearly, from 0 to 1. */
   yearlyDiscount?: number
   /** ISO currency code used to format every amount. */
   currency?: string
-  /** Checks a discount code. The sample accepts DAWN15 and SEASON8. */
+  /** Checks a discount code. The sample accepts TEAM15 and LAUNCH10. */
   validateCoupon?: (code: string) => CouponResult | Promise<CouponResult>
   /** Charges the order. Throw an Error to show its message above the pay button. Without it the preview simulates payment. */
   onPay?: (order: CheckoutOrder) => void | Promise<void>
@@ -110,104 +112,44 @@ const formatExpiry = (v: string) => {
   return d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d
 }
 const emailOk = (v: string) => /^\S+@\S+\.\S+$/.test(v)
-const SLIDER_MAX = 60
+const ORDER = ['email', 'name', 'country', 'address', 'city', 'postal', 'card', 'expiry', 'cvc']
 
-function useCurrencySymbol(currency: string) {
-  return useMemo(() => new Intl.NumberFormat('en-US', { style: 'currency', currency }).formatToParts(0).find((p) => p.type === 'currency')?.value ?? '$', [currency])
-}
-
-function useWide(ref: RefObject<HTMLElement | null>) {
-  const [wide, setWide] = useState(false)
-  useEffect(() => {
-    const node = ref.current
-    if (!node || typeof ResizeObserver === 'undefined') return
-    const observer = new ResizeObserver(([entry]) => setWide(entry.contentRect.width >= 760))
-    observer.observe(node)
-    return () => observer.disconnect()
-  }, [ref])
-  return wide
-}
-
-
-/** Radio group with roving focus and arrow keys. */
-function useRoving(count: number, index: number, set: (i: number) => void) {
-  return (e: KeyboardEvent<HTMLElement>) => {
-    const dir = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0
-    if (!dir) return
-    e.preventDefault()
-    const next = (index + dir + count) % count
-    set(next)
-    const group = e.currentTarget.parentElement
-    window.requestAnimationFrame(() => group?.querySelectorAll<HTMLElement>('[role="radio"]')[next]?.focus())
-  }
-}
-
-function Money({ cents, symbol, negative }: { cents: number; symbol: string; negative?: boolean }) {
-  return <span className={s.money}>{negative ? '\u2212' : ''}<InlineCounter value={cents / 100} prefix={symbol} decimals={2} /></span>
-}
-
-function Line({ show, label, children, tone }: { show: boolean; label: ReactNode; children: ReactNode; tone?: 'success' }) {
-  return (
-    <AnimatePresence initial={false}>
-      {show && (
-        <motion.div className={s.lineWrap} {...collapse}>
-          <div className={s.line} data-tone={tone}><span>{label}</span><span>{children}</span></div>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  )
-}
-
-/** A membership checkout for a rowing club as two side-by-side panels. The order panel holds the tier, the rowers slider, the billing choice, extras and the running total. The payment panel holds wallets, card, contact and address, and the order panel becomes a receipt after payment. */
+/** A subscription checkout: plan, seats, add-ons, billing details and card beside a summary that recomputes as you edit, then moves to the centre and unfolds into a receipt. Payment is simulated unless onPay is given. */
 export function SubscriptionCheckout({
   plans = samplePlans,
   addons = sampleAddons,
   countries = sampleCountries,
-  defaultPlan = 'club',
-  defaultSeats = 6,
+  defaultPlan = 'team',
+  defaultSeats = 8,
   defaultBilling = 'yearly',
-  defaultAddons = ['gym'],
-  yearlyDiscount = 0.12,
-  currency = 'EUR',
+  defaultAddons = ['support'],
+  yearlyDiscount = 0.2,
+  currency = 'USD',
   validateCoupon = sampleCoupon,
   onPay,
   className,
 }: SubscriptionCheckoutProps) {
   const reduced = useReducedMotion()
   const uid = useId()
-  const root = useRef<HTMLDivElement>(null)
   const formRef = useRef<HTMLFormElement>(null)
   const receiptHeading = useRef<HTMLHeadingElement>(null)
-  const wide = useWide(root)
   const later = useTimeout()
   const alive = useRef(true)
   useEffect(() => {
     alive.current = true
     return () => { alive.current = false }
   }, [])
-  const symbol = useCurrencySymbol(currency)
 
   const [planId, setPlanId] = useState<PlanId>(defaultPlan)
   const [billing, setBilling] = useState<'monthly' | 'yearly'>(defaultBilling)
   const [seats, setSeats] = useState(Math.min(500, Math.max(1, defaultSeats)))
-  const [seatDraft, setSeatDraft] = useState<string | null>(null)
   const [picked, setPicked] = useState<string[]>(defaultAddons)
-  const [email, setEmail] = useState('maren@millrace.club')
-  const [name, setName] = useState('Maren Okafor')
+  const [fields, setFields] = useState({ email: 'maren@northwind.example', name: 'Maren Okafor', address: '14 Harbour Street', city: 'Galway', postal: 'H91 K3D2', card: '', expiry: '', cvc: '' })
   const [countryCode, setCountryCode] = useState(countries.find((c) => c.code === 'IE')?.code ?? countries[0].code)
-  const [address, setAddress] = useState('4 Boathouse Row')
-  const [city, setCity] = useState('Ennis')
-  const [postal, setPostal] = useState('V95 K3D2')
-  const [card, setCard] = useState('')
-  const [expiry, setExpiry] = useState('')
-  const [cvc, setCvc] = useState('')
   const [errors, setErrors] = useState<Record<string, string>>({})
-  const [open, setOpen] = useState(false)
-  const [couponOpen, setCouponOpen] = useState(false)
-  const [couponInput, setCouponInput] = useState('')
-  const [couponError, setCouponError] = useState('')
-  const [coupon, setCoupon] = useState<{ code: string; percent: number } | null>(null)
-  const [status, setStatus] = useState<'idle' | 'pending' | 'done'>('idle')
+  const [discount, setDiscount] = useState<PromoDiscount | null>(null)
+  const [status, setStatus] = useState<ButtonStatus>('idle')
+  const [done, setDone] = useState(false)
   const [payError, setPayError] = useState('')
   const [method, setMethod] = useState('card')
 
@@ -220,312 +162,202 @@ export function SubscriptionCheckout({
   const addonBase = chosen.reduce((sum, a) => sum + a.cents, 0) * period
   const subtotal = base + addonBase
   const yearlyOff = yearly ? Math.round(subtotal * yearlyDiscount) : 0
-  const couponOff = coupon ? Math.round((subtotal - yearlyOff) * (coupon.percent / 100)) : 0
+  const couponOff = discount ? Math.round((subtotal - yearlyOff) * (discount.value / 100)) : 0
   const taxable = subtotal - yearlyOff - couponOff
   const tax = Math.round(taxable * country.rate)
   const total = taxable + tax
-  const done = status === 'done'
-  const showBody = wide || open || done
   const percentOff = Math.round(yearlyDiscount * 100)
+  const symbol = money(0, currency, 2).replace(/[\d.,\s]/g, '')
+  const show = (cents: number) => money(cents / 100, currency, 2)
+  const amount = (cents: number) => <InlineCounter value={cents / 100} prefix={symbol} decimals={2} />
+  const orderNo = `ORD-${6100 + seats * 11 + (total % 887)}`
+  const busy = status === 'loading'
 
-  const validate = () => {
+  const edit = (key: keyof typeof fields, value: string) => {
+    setFields((f) => ({ ...f, [key]: value }))
+    setErrors((e) => (e[key] ? { ...e, [key]: '' } : e))
+  }
+
+  const validate = (how: string) => {
     const e: Record<string, string> = {}
-    if (!emailOk(email)) e.email = 'Enter an address that can receive the receipt.'
-    if (method === 'card') {
-      if (!name.trim()) e.name = 'Enter the name on the card.'
-      if (!address.trim()) e.address = 'Enter the street and number.'
-      if (!city.trim()) e.city = 'Enter the town or city.'
-      if (!new RegExp(country.postal).test(postal.trim())) e.postal = country.postalHint
-      if (digits(card).length !== 16) e.card = 'Enter all 16 digits.'
-      const m = Number(expiry.slice(0, 2))
-      if (!/^\d{2}\/\d{2}$/.test(expiry) || m < 1 || m > 12) e.expiry = 'Write the date as MM/YY.'
-      if (digits(cvc).length < 3) e.cvc = 'The security code has 3 digits.'
-    }
+    if (!emailOk(fields.email)) e.email = 'Enter an address that can receive the receipt.'
+    if (how !== 'card') return e
+    if (!fields.name.trim()) e.name = 'Enter the name on the card.'
+    if (!fields.address.trim()) e.address = 'Enter the street and number.'
+    if (!fields.city.trim()) e.city = 'Enter the town or city.'
+    if (!new RegExp(country.postal).test(fields.postal.trim())) e.postal = country.postalHint
+    if (digits(fields.card).length !== 16) e.card = 'Enter all 16 digits.'
+    const month = Number(fields.expiry.slice(0, 2))
+    if (!/^\d{2}\/\d{2}$/.test(fields.expiry) || month < 1 || month > 12) e.expiry = 'Use MM/YY.'
+    if (digits(fields.cvc).length < 3) e.cvc = 'Enter 3 digits.'
     return e
   }
 
   const pay = async (how: string) => {
+    if (busy) return
     setMethod(how)
-    const e = how === 'card' ? validate() : emailOk(email) ? {} : { email: 'Enter an address that can receive the receipt.' }
-    setErrors(e)
     setPayError('')
-    const first = ['name', 'card', 'expiry', 'cvc', 'email', 'country', 'postal', 'address', 'city'].find((k) => e[k])
+    const found = validate(how)
+    setErrors(found)
+    const first = ORDER.find((key) => found[key])
     if (first) {
-      const el = formRef.current?.elements.namedItem(first)
-      if (el instanceof HTMLElement) el.focus()
+      const node = formRef.current?.elements.namedItem(first)
+      if (node instanceof HTMLElement) node.focus()
       return
     }
-    setStatus('pending')
-    const order: CheckoutOrder = { plan: plan.id, seats, billing, addons: picked, coupon: coupon?.code ?? null, country: country.code, email, totalCents: total, currency }
+    setStatus('loading')
+    const order: CheckoutOrder = { plan: plan.id, seats, billing, addons: picked, coupon: discount?.code ?? null, country: country.code, email: fields.email, totalCents: total, currency }
     try {
       if (onPay) await onPay(order)
       else {
-        await new Promise<void>((resolve) => later(resolve, 900))
-        if (how === 'card' && digits(card) === '4000000000000002') throw new Error('The card was declined. Try another card.')
+        await new Promise<void>((resolve) => later(resolve, 1100))
+        if (how === 'card' && digits(fields.card) === '4000000000000002') throw new Error('The card was declined. Try another card.')
       }
       if (!alive.current) return
-      setStatus('done')
-      window.requestAnimationFrame(() => receiptHeading.current?.focus())
-    } catch (err) {
+      setStatus('success')
+      later(() => {
+        setDone(true)
+        later(() => receiptHeading.current?.focus(), 60)
+      }, 600)
+    } catch (error) {
       if (!alive.current) return
-      setStatus('idle')
-      setPayError(err instanceof Error ? err.message : 'The payment did not go through. Try again.')
+      setStatus('error')
+      setPayError(error instanceof Error ? error.message : 'The payment did not go through. Try again.')
     }
   }
 
-  const applyCoupon = async () => {
-    if (!couponInput.trim()) return
-    const result = await validateCoupon(couponInput)
-    if (!alive.current) return
-    if (result.ok) {
-      setCoupon({ code: result.code, percent: result.percent })
-      setCouponError('')
-      setCouponOpen(false)
-      setCouponInput('')
-    } else setCouponError(result.message)
-  }
-
   const reset = () => {
+    setDone(false)
     setStatus('idle')
-    setCard('')
-    setExpiry('')
-    setCvc('')
-    setPayError('')
-    setErrors({})
     setMethod('card')
+    setFields((f) => ({ ...f, card: '', expiry: '', cvc: '' }))
   }
 
-  const planIndex = Math.max(0, plans.findIndex((p) => p.id === plan.id))
-  const planKeys = useRoving(plans.length, planIndex, (i) => setPlanId(plans[i].id))
-  const cycles = ['monthly', 'yearly'] as const
-  const cycleKeys = useRoving(2, cycles.indexOf(billing), (i) => setBilling(cycles[i]))
-  const orderNo = `MRC-${6100 + seats * 11 + total % 887}`
-
-  const toggleAddon = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]))
-  const setCount = (n: number) => setSeats(Math.min(500, Math.max(1, n)))
-  
   return (
-    <MotionConfig reducedMotion={reduced ? 'always' : 'never'}>
-      <div ref={root} data-house className={`${s.root} ${className ?? ''}`} data-wide={wide || undefined} data-done={done || undefined}>
-        <motion.div layout={!reduced} className={s.frame} transition={transitions.layout}>
-          <motion.section layout={!reduced} className={s.order} aria-label={done ? 'Receipt' : 'Your order'} transition={transitions.layout}>
-            <header className={s.panelHead}>
-              {done ? (
-                <>
-                  <Mark />
-                  <h2 ref={receiptHeading} tabIndex={-1} className={s.receiptTitle}>Membership confirmed</h2>
-                </>
-              ) : (
-                <h3 className={s.panelTitle}>Your order</h3>
-              )}
-            </header>
-
-            <AnimatePresence initial={false}>
-              {!done && (
-                <motion.div key="config" className={s.config} {...collapse}>
-                  <img className={s.art} src={laneArt} alt="" />
-
-                  <div className={s.group}>
-                    <span className={s.label} id={`${uid}-tier`}>Membership tier</span>
-                    <div className={s.tiers} role="radiogroup" aria-labelledby={`${uid}-tier`}>
-                      <ElasticIndicator selector={'[role="radio"][aria-checked="true"]'} className={s.pick} />
-                      {plans.map((p) => {
-                        const on = p.id === plan.id
-                        const price = Math.round(p.seatCents * (yearly ? 1 - yearlyDiscount : 1))
-                        return (
-                          // reuse-ok: three-line tile on a segmented track; SegmentedControl labels are one line
-                          <button key={p.id} type="button" role="radio" aria-checked={on} tabIndex={on ? 0 : -1} className={s.tier} onClick={() => setPlanId(p.id)} onKeyDown={planKeys}>
-                            <span className={s.tierName}>{p.name}</span>
-                            <span className={s.tierPrice}><Money cents={price} symbol={symbol} /></span>
-                            <span className={s.per}>per rower, month</span>
-                          </button>
-                        )
-                      })}
-                    </div>
-                    {plan.blurb && <p className={s.hint}>{plan.blurb}</p>}
-                  </div>
-
-                  <div className={s.group}>
-                    <div className={s.rowers}>
-                      <Slider
-                        className={s.slider}
-                        label="Rowers covered"
-                        min={1}
-                        max={SLIDER_MAX}
-                        value={Math.min(seats, SLIDER_MAX)}
-                        format={(n) => `${n} ${n === 1 ? 'rower' : 'rowers'}`}
-                        showValue={false}
-                        onValueChange={(n) => { setSeatDraft(null); setCount(n) }}
-                      />
-                      {/* reuse-ok: compact unlabelled count box beside the slider; Input and NumberField add a visible label that breaks the row */}
-                      <input
-                        className={s.count}
-                        inputMode="numeric"
-                        aria-label="Number of rowers"
-                        value={seatDraft ?? String(seats)}
-                        onChange={(e) => {
-                          const t = digits(e.target.value).slice(0, 3)
-                          setSeatDraft(t)
-                          if (t) setCount(Number(t))
-                        }}
-                        onBlur={() => setSeatDraft(null)}
-                      />
-                    </div>
-                    <p className={s.srOnly} role="status">{seats} {seats === 1 ? 'rower' : 'rowers'} covered</p>
-                  </div>
-
-                  <div className={s.group}>
-                    <span className={s.label} id={`${uid}-cycle`}>Payment schedule</span>
-                    <div className={s.cycles} role="radiogroup" aria-labelledby={`${uid}-cycle`}>
-                      <ElasticIndicator selector={'[role="radio"][aria-checked="true"]'} className={s.pick} />
-                      {cycles.map((c) => (
-                        // reuse-ok: two-line tile on a segmented track; SegmentedControl labels are one line
-                        <button key={c} type="button" role="radio" aria-checked={billing === c} tabIndex={billing === c ? 0 : -1} className={s.cycleTile} onClick={() => setBilling(c)} onKeyDown={cycleKeys}>
-                          <span className={s.cycleName}>{c === 'monthly' ? 'Month by month' : 'Whole season'}</span>
-                          <span className={s.per}>{c === 'monthly' ? 'Cancel at any month end' : `Twelve months up front, save ${percentOff}%`}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className={s.group}>
-                    <span className={s.label} id={`${uid}-extras`}>Extras</span>
-                    <div className={s.chips} role="group" aria-labelledby={`${uid}-extras`}>
-                      {addons.map((a) => {
-                        const on = picked.includes(a.id)
-                        return (
-                          <Button key={a.id} type="button" size="sm" variant={on ? 'soft' : 'secondary'} className={s.extra} aria-pressed={on} onClick={() => toggleAddon(a.id)}>
-                            <AnimatePresence initial={false}>
-                              {on && <motion.span key="c" initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.8 }} transition={transitions.press} className={s.tick}><Check size={iconSize.xs} strokeWidth={3} aria-hidden="true" /></motion.span>}
-                            </AnimatePresence>
-                            <span>{a.name}</span>
-                            <span className={s.per}>{symbol}{(a.cents / 100).toFixed(2)} a month</span>
-                          </Button>
-                        )
-                      })}
-                    </div>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            <div className={s.summary}>
-              {!done && (
-                // reuse-ok: the whole total row is one disclosure hit area
-                <button type="button" className={s.summaryHead} aria-expanded={showBody} aria-controls={`${uid}-lines`} onClick={() => !wide && setOpen((o) => !o)} data-static={wide || undefined}>
-                  <span className={s.summaryTitle}>Order total</span>
-                  <span className={s.summaryTotal}><Money cents={total} symbol={symbol} /></span>
-                  {!wide && <ChevronDown size={iconSize.md} aria-hidden="true" className={s.chev} data-open={open || undefined} />}
-                </button>
-              )}
-              <AnimatePresence initial={false}>
-                {showBody && (
-                  <motion.div id={`${uid}-lines`} className={s.lines} {...collapse}>
-                    <div className={s.line}><span>{plan.name} tier, {seats} {seats === 1 ? 'rower' : 'rowers'}</span><span><Money cents={base} symbol={symbol} /></span></div>
-                    {addons.map((a) => (
-                      <Line key={a.id} show={picked.includes(a.id)} label={a.name}><Money cents={a.cents * period} symbol={symbol} /></Line>
-                    ))}
-                    <Line show={yearly} label={`Whole season, ${percentOff}% off`} tone="success"><Money cents={yearlyOff} symbol={symbol} negative /></Line>
-                    <Line show={!!coupon} label={coupon ? `Code ${coupon.code}` : ''} tone="success"><Money cents={couponOff} symbol={symbol} negative /></Line>
-                    <div className={s.line}><span>{country.taxLabel}</span><span><Money cents={tax} symbol={symbol} /></span></div>
-                    <div className={s.line} data-total><span>Due {yearly ? 'for the season' : 'each month'}</span><span role="status"><Money cents={total} symbol={symbol} /></span></div>
-                    {!done && (
-                      <div className={s.coupon}>
-                        {coupon ? (
-                          <span className={s.chip}><Tag size={iconSize.sm} aria-hidden="true" />{coupon.code}
-                            <Button type="button" iconOnly variant="ghost" size="xs" aria-label={`Remove code ${coupon.code}`} className={s.chipX} onClick={() => setCoupon(null)}><X size={iconSize.xs} aria-hidden="true" /></Button>
-                          </span>
-                        ) : couponOpen ? (
-                          <div className={s.couponRow} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setCouponOpen(false); setCouponError('') } }}>
-                            <Input label="Discount code" placeholder="DAWN15" value={couponInput} autoFocus error={couponError || undefined}
-                              onChange={(e) => { setCouponInput(e.target.value); setCouponError('') }}
-                              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void applyCoupon() } }} />
-                            <Button type="button" variant="secondary" className={s.apply} onClick={() => void applyCoupon()}>Apply</Button>
-                          </div>
-                        ) : (
-                          <Button type="button" size="sm" variant="ghost" className={s.codeBtn} onClick={() => setCouponOpen(true)}><Ticket size={iconSize.sm} aria-hidden="true" />Have a code?</Button>
-                        )}
-                      </div>
-                    )}
-                    {done && (
-                      <motion.div className={s.receipt} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={transitions.enter}>
-                        <div className={s.line}><span>Order</span><span>{orderNo}</span></div>
-                        <div className={s.line}><span>Schedule</span><span>{yearly ? 'Whole season' : 'Month by month'}</span></div>
-                        <div className={s.line}><span>Paid with</span><span>{method === 'card' ? `Card ending ${digits(card).slice(-4)}` : method}</span></div>
-                        <p className={s.hint}>A receipt went to {email}. This was a simulated payment and nothing was charged.</p>
-                        <Button variant="secondary" onClick={reset}>Start another order</Button>
-                      </motion.div>
-                    )}
-                  </motion.div>
-                )}
-              </AnimatePresence>
+    <div className={cx(s.root, className)} data-done={done || undefined}>
+      <div className={s.layout}>
+        {!done && (
+          <form ref={formRef} id={`${uid}-form`} className={s.form} noValidate aria-label="Subscription checkout" onSubmit={(event: FormEvent) => { event.preventDefault(); void pay('card') }}>
+            <div className={s.group} role="group" aria-label="Express payment">
+              <div className={s.express}>
+                <Button type="button" variant="secondary" disabled={busy} onClick={() => void pay('Wallet')}><Wallet size={iconSize.md} aria-hidden="true" />Pay with wallet</Button>
+                <Button type="button" variant="secondary" disabled={busy} onClick={() => void pay('Bank transfer')}><Landmark size={iconSize.md} aria-hidden="true" />Pay by bank</Button>
+              </div>
+              <p className={s.or}>Or pay by card</p>
             </div>
-          </motion.section>
 
-          <AnimatePresence initial={false}>
-            {!done && (
-              <motion.form
-                key="form"
-                ref={formRef}
-                className={s.form}
-                noValidate
-                aria-label="Membership checkout"
-                onSubmit={(e) => { e.preventDefault(); void pay('card') }}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={transitions.enter}
-              >
-                <header className={s.panelHead}><h3 className={s.panelTitle}>Payment</h3></header>
-                <div className={s.formBody}>
-                  <div className={s.wallets} role="group" aria-label="Pay with a wallet">
-                    <span className={s.label}>Pay with a wallet</span>
-                    <div className={s.walletRow}>
-                      {wallets.map((label, i) => (
-                        <Button key={label} type="button" variant="secondary" className={s.walletBtn} disabled={status === 'pending'} onClick={() => void pay(label)}>
-                          {i === 0 ? <Anchor size={iconSize.md} aria-hidden="true" /> : i === 1 ? <Waves size={iconSize.md} aria-hidden="true" /> : <Tag size={iconSize.md} aria-hidden="true" />}{label}
-                        </Button>
-                      ))}
-                    </div>
-                  </div>
+            <div className={s.group}>
+              <div className={s.row}>
+                <div><h3 className={s.heading}>Plan</h3><p className={s.muted}>Price per seat a month</p></div>
+                <BillingToggle value={billing} onValueChange={(v) => setBilling(v as 'monthly' | 'yearly')} options={[{ value: 'monthly', label: 'Monthly' }, { value: 'yearly', label: 'Yearly', badge: `Save ${percentOff}%` }]} />
+              </div>
+              <RadioCards
+                aria-label="Plan"
+                layout="list"
+                value={plan.id}
+                onValueChange={setPlanId}
+                options={plans.map((p) => ({ value: p.id, label: p.name, description: p.blurb, meta: `${show(Math.round(p.seatCents * (yearly ? 1 - yearlyDiscount : 1)))}/seat` }))}
+              />
+              <div className={s.row}>
+                <span>Seats</span>
+                <QuantityStepper label="seats" value={seats} min={1} max={500} removable={false} onValueChange={setSeats} />
+              </div>
+            </div>
 
-                  <fieldset className={s.set}>
-                    <legend className={s.legend}>Or use a card</legend>
-                    <Button type="button" size="xs" variant="soft" className={s.sample} onClick={() => { setCard('4242 4242 4242 4242'); setExpiry('12/34'); setCvc('123'); setErrors((e) => ({ ...e, card: '', expiry: '', cvc: '' })) }}>Fill a sample card</Button>
-                    <Input label="Name on card" name="name" autoComplete="cc-name" error={errors.name || undefined} value={name} onChange={(e) => setName(e.target.value)} />
-                    <div className={s.cardRow}>
-                      <div className={s.cardNo}>
-                        <Input label="Card number" name="card" inputMode="numeric" autoComplete="cc-number" placeholder="1234 1234 1234 1234" error={errors.card || undefined} value={card} onChange={(e) => setCard(formatCard(e.target.value))} />
-                      </div>
-                      <Input label="Valid until" name="expiry" inputMode="numeric" autoComplete="cc-exp" placeholder="MM/YY" error={errors.expiry || undefined} value={expiry} onChange={(e) => setExpiry(formatExpiry(e.target.value))} />
-                      <Input label="CVC" name="cvc" inputMode="numeric" autoComplete="cc-csc" placeholder="123" error={errors.cvc || undefined} value={cvc} onChange={(e) => setCvc(digits(e.target.value).slice(0, 4))} />
-                    </div>
-                  </fieldset>
-
-                  <fieldset className={s.set}>
-                    <legend className={s.legend}>Receipt and billing address</legend>
-                    <Input label="Email" name="email" type="email" autoComplete="email" error={errors.email || undefined} value={email} onChange={(e) => setEmail(e.target.value)} />
-                    <div className={s.two}>
-                      <Select label="Country" name="country" autoComplete="country" value={countryCode} onValueChange={setCountryCode} options={countries.map((c) => ({ value: c.code, label: c.name }))} />
-                      <Input label="Postcode" name="postal" autoComplete="postal-code" error={errors.postal || undefined} value={postal} onChange={(e) => setPostal(e.target.value)} />
-                    </div>
-                    <Input label="Street and number" name="address" autoComplete="street-address" error={errors.address || undefined} value={address} onChange={(e) => setAddress(e.target.value)} />
-                    <Input label="Town or city" name="city" autoComplete="address-level2" error={errors.city || undefined} value={city} onChange={(e) => setCity(e.target.value)} />
-                  </fieldset>
-
-                  <AnimatePresence initial={false}>
-                    {payError && <motion.p key="err" className={s.payError} role="alert" {...collapse}>{payError}</motion.p>}
-                  </AnimatePresence>
-                  <Button type="submit" size="lg" loading={status === 'pending'} className={s.pay}>
-                    Pay <Money cents={total} symbol={symbol} />
-                  </Button>
-                  <p className={s.note}><Lock size={iconSize.sm} aria-hidden="true" />Practice payment only. No card is charged.</p>
+            <fieldset className={s.group}>
+              <legend className={s.heading}>Add-ons</legend>
+              {addons.map((a) => (
+                <div key={a.id} className={s.addon}>
+                  <Checkbox label={a.name} checked={picked.includes(a.id)} onCheckedChange={(on) => setPicked((p) => (on === true ? [...p, a.id] : p.filter((x) => x !== a.id)))} />
+                  <span className={s.muted}>{show(a.cents)}/mo</span>
                 </div>
-              </motion.form>
-            )}
-          </AnimatePresence>
-        </motion.div>
+              ))}
+            </fieldset>
+
+            <fieldset className={s.group}>
+              <legend className={s.heading}>Billing details</legend>
+              <Input label="Email" name="email" type="email" autoComplete="email" error={errors.email || undefined} value={fields.email} onChange={(e) => edit('email', e.target.value)} />
+              <Input label="Name on card" name="name" autoComplete="cc-name" error={errors.name || undefined} value={fields.name} onChange={(e) => edit('name', e.target.value)} />
+              <Select label="Country" name="country" autoComplete="country" value={countryCode} onValueChange={setCountryCode} options={countries.map((c) => ({ value: c.code, label: c.name }))} />
+              <Input label="Street and number" name="address" autoComplete="street-address" error={errors.address || undefined} value={fields.address} onChange={(e) => edit('address', e.target.value)} />
+              <div className={s.two}>
+                <Input label="City" name="city" autoComplete="address-level2" error={errors.city || undefined} value={fields.city} onChange={(e) => edit('city', e.target.value)} />
+                <Input label="Postal code" name="postal" autoComplete="postal-code" error={errors.postal || undefined} value={fields.postal} onChange={(e) => edit('postal', e.target.value)} />
+              </div>
+            </fieldset>
+
+            <fieldset className={s.group}>
+              <legend className={s.heading}>Card</legend>
+              <Button type="button" size="sm" variant="ghost" className={s.sample} onClick={() => { setFields((f) => ({ ...f, card: '4242 4242 4242 4242', expiry: '12/34', cvc: '123' })); setErrors({}) }}>Use test card</Button>
+              <Input label="Card number" name="card" inputMode="numeric" autoComplete="cc-number" placeholder="1234 1234 1234 1234" error={errors.card || undefined} value={fields.card} onChange={(e) => edit('card', formatCard(e.target.value))} />
+              <div className={s.two}>
+                <Input label="Expiry" name="expiry" inputMode="numeric" autoComplete="cc-exp" placeholder="MM/YY" error={errors.expiry || undefined} value={fields.expiry} onChange={(e) => edit('expiry', formatExpiry(e.target.value))} />
+                <Input label="CVC" name="cvc" inputMode="numeric" autoComplete="cc-csc" placeholder="123" error={errors.cvc || undefined} value={fields.cvc} onChange={(e) => edit('cvc', digits(e.target.value).slice(0, 4))} />
+              </div>
+            </fieldset>
+          </form>
+        )}
+
+        <motion.section layout={reduced ? false : 'position'} transition={transitions.layout} className={s.summary} aria-label={done ? 'Receipt' : 'Order summary'}>
+          {done ? (
+            <div className={s.receiptHead}>
+              <Mark />
+              <h2 ref={receiptHeading} tabIndex={-1} className={s.receiptTitle}>Subscription active</h2>
+            </div>
+          ) : (
+            <h3 className={s.heading}>Order summary</h3>
+          )}
+          <div className={s.lines}>
+            <p><span>{plan.name}, {seats} {seats === 1 ? 'seat' : 'seats'}</span><span>{amount(base)}</span></p>
+            {addons.map((a) => (
+              <Collapse key={a.id} open={picked.includes(a.id)}>
+                <p><span>{a.name}</span><span>{amount(a.cents * period)}</span></p>
+              </Collapse>
+            ))}
+            <Collapse open={yearly}><p data-tone="success"><span>Yearly, {percentOff}% off</span><span>−{amount(yearlyOff)}</span></p></Collapse>
+            <Collapse open={!!discount}><p data-tone="success"><span>Code {discount?.code}</span><span>−{amount(couponOff)}</span></p></Collapse>
+            <p><span>{country.taxLabel}</span><span>{amount(tax)}</span></p>
+          </div>
+          <div className={s.total}>
+            <span>{done ? 'Paid' : yearly ? 'Due today, yearly' : 'Due today, monthly'}</span>
+            <span className={s.amount} role="status">{amount(total)}</span>
+          </div>
+
+          <Collapse open={!done}>
+            <div className={s.payBlock}>
+              <PromoCode
+                showSummary={false}
+                subtotal={(subtotal - yearlyOff) / 100}
+                currency={currency}
+                placeholder="TEAM15"
+                applied={discount}
+                onAppliedChange={setDiscount}
+                validate={async (code) => {
+                  const result = await validateCoupon(code)
+                  return result.ok ? { code: result.code, kind: 'percent', value: result.percent } : { error: result.message }
+                }}
+              />
+              <p className={s.error} role="alert">{payError}</p>
+              <Button type="submit" form={`${uid}-form`} size="lg" className={s.pay} status={status} successLabel="Paid" errorLabel="Try again">
+                Pay {show(total)}
+              </Button>
+              <p className={s.note}><Lock size={iconSize.sm} aria-hidden="true" />Simulated payment. No card is charged.</p>
+            </div>
+          </Collapse>
+
+          <Collapse open={done}>
+            <div className={s.payBlock}>
+              <div className={s.lines}>
+                <p><span>Order</span><span>{orderNo}</span></p>
+                <p><span>Billing</span><span>{yearly ? 'Yearly' : 'Monthly'}</span></p>
+                <p><span>Paid with</span><span>{method === 'card' ? `Card ending ${digits(fields.card).slice(-4)}` : method}</span></p>
+              </div>
+              <p className={s.muted}>This was a simulated payment to {fields.email}. Nothing was charged.</p>
+              <Button variant="secondary" onClick={reset}>Start another order</Button>
+            </div>
+          </Collapse>
+        </motion.section>
       </div>
-    </MotionConfig>
+    </div>
   )
 }

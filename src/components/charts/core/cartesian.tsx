@@ -20,6 +20,8 @@ export type CartesianProps = {
   /** Drag across the plot, or use + and -, to zoom the x range. */
   zoomable?: boolean
   format?: (v: number) => string
+  /** Which way a change is good news. Colours the tooltip deltas; use `down` for latency, cost or error rates. */
+  goodDirection?: 'up' | 'down'
   /** Fires when a point is pinned. The tooltip then compares every other point with the pinned one. */
   onSelect?: (index: number) => void
   /** Show a skeleton in place of the plot. */
@@ -37,7 +39,7 @@ export type CartesianProps = {
 const signed = (v: number, format: (v: number) => string) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${format(Math.abs(v))}`
 
 /** Shared engine for line, area, bar, stacked and scatter series with legend filtering, crosshair, zoom and point comparison. */
-export function CartesianChart({ labels, series, title, height = 240, stacked = false, zoomable = true, format = compact, onSelect, loading = false, emptyLabel = 'No data for this range', legend, heading, actions }: CartesianProps) {
+export function CartesianChart({ labels, series, title, height = 240, stacked = false, zoomable = true, format = compact, goodDirection = 'up', onSelect, loading = false, emptyLabel = 'No data for this range', legend, heading, actions }: CartesianProps) {
   const [ref, width] = useWidth()
   const { hidden, toggle } = useHidden()
   const [hover, setHover] = useHoverIndex()
@@ -101,7 +103,7 @@ export function CartesianChart({ labels, series, title, height = 240, stacked = 
     const value = sr.values[at]
     const before = reference !== null && reference >= 0 ? series.find((x2) => x2.name === sr.name)?.values[reference] : undefined
     const change = before === undefined || value === undefined ? undefined : value - before
-    return { name: sr.name, color: sr.color, dashed: sr.dashed, active: emphasis === sr.name, value: format(value), delta: change === undefined ? undefined : signed(change, format), tone: change === undefined || change === 0 ? undefined : change > 0 ? 'up' : 'down' }
+    return { name: sr.name, color: sr.color, dashed: sr.dashed, active: emphasis === sr.name, value: format(value), delta: change === undefined ? undefined : signed(change, format), tone: change === undefined || change === 0 ? undefined : change > 0 === (goodDirection === 'up') ? 'up' : 'down' }
   })
   if (at !== null && stacked && shown.length > 1) rows.push({ name: 'Total', value: format(shown.reduce((a, sr) => a + (sr.values[at] ?? 0), 0)) })
 

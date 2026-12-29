@@ -1,14 +1,14 @@
 'use client'
-import { AnimatePresence, motion } from 'motion/react'
 import { Ellipsis } from 'lucide-react'
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { transitions } from '../../../design-system/motion/presets'
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { iconSize, duration } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { seeded } from '../../../utilities/cx'
 import SegmentedControl from '../../inputs/segmented-control/segmented-control'
-import { ChartFrame, DataTable, useWidth } from '../core/chart'
+import { ChartState, chartStyles, DataTable, useWidth } from '../core/chart'
 import { seriesColor } from '../core/scale'
+import { ChartCard, ChartHeadline } from '../radial-chart/radial-chart-card'
+import { percentChange } from '../sparkline/sparkline-delta'
 import s from './sankey-chart.module.css'
 
 export type Flow = { from: string; to: string; value: number }
@@ -54,47 +54,42 @@ export type SankeyLink = { source: string; target: string; value: number }
 export type SankeyDataset = { id: string; label: string; links: SankeyLink[] }
 
 const sampleNodes: SankeyNode[] = [
-  { id: 'school', label: 'School visits' },
-  { id: 'open', label: 'Open rehearsal day' },
-  { id: 'sibling', label: 'Sibling referrals' },
-  { id: 'offered', label: 'Offered a seat' },
-  { id: 'waitlisted', label: 'Waitlisted' },
-  { id: 'declined', label: 'Declined' },
-  { id: 'strings', label: 'Strings' },
-  { id: 'winds', label: 'Winds and brass' },
-  { id: 'percussion', label: 'Percussion' },
-  { id: 'returned', label: 'Returned' },
-  { id: 'left', label: 'Left' },
+  { id: 'email', label: 'Email' },
+  { id: 'chat', label: 'Chat' },
+  { id: 'form', label: 'Web form' },
+  { id: 'docs', label: 'Docs reply' },
+  { id: 'agent', label: 'Agent' },
+  { id: 'engineer', label: 'Engineer' },
+  { id: 'solved', label: 'Solved' },
+  { id: 'reopened', label: 'Reopened' },
+  { id: 'open', label: 'Open' },
 ]
-const intake26: SankeyLink[] = [
-  { source: 'school', target: 'offered', value: 142 },
-  { source: 'school', target: 'waitlisted', value: 38 },
-  { source: 'school', target: 'declined', value: 30 },
-  { source: 'open', target: 'offered', value: 64 },
-  { source: 'open', target: 'waitlisted', value: 31 },
-  { source: 'open', target: 'declined', value: 25 },
-  { source: 'sibling', target: 'offered', value: 48 },
-  { source: 'sibling', target: 'waitlisted', value: 12 },
-  { source: 'sibling', target: 'declined', value: 10 },
-  { source: 'offered', target: 'strings', value: 150 },
-  { source: 'offered', target: 'winds', value: 74 },
-  { source: 'offered', target: 'percussion', value: 30 },
-  { source: 'waitlisted', target: 'strings', value: 31 },
-  { source: 'waitlisted', target: 'winds', value: 36 },
-  { source: 'waitlisted', target: 'percussion', value: 14 },
-  { source: 'strings', target: 'returned', value: 138 },
-  { source: 'strings', target: 'left', value: 43 },
-  { source: 'winds', target: 'returned', value: 82 },
-  { source: 'winds', target: 'left', value: 28 },
-  { source: 'percussion', target: 'returned', value: 29 },
-  { source: 'percussion', target: 'left', value: 15 },
+const september: SankeyLink[] = [
+  { source: 'email', target: 'docs', value: 380 },
+  { source: 'email', target: 'agent', value: 920 },
+  { source: 'email', target: 'engineer', value: 190 },
+  { source: 'chat', target: 'docs', value: 640 },
+  { source: 'chat', target: 'agent', value: 520 },
+  { source: 'chat', target: 'engineer', value: 80 },
+  { source: 'form', target: 'docs', value: 150 },
+  { source: 'form', target: 'agent', value: 330 },
+  { source: 'form', target: 'engineer', value: 210 },
+  { source: 'docs', target: 'solved', value: 990 },
+  { source: 'docs', target: 'reopened', value: 180 },
+  { source: 'agent', target: 'solved', value: 1390 },
+  { source: 'agent', target: 'reopened', value: 210 },
+  { source: 'agent', target: 'open', value: 170 },
+  { source: 'engineer', target: 'solved', value: 300 },
+  { source: 'engineer', target: 'reopened', value: 60 },
+  { source: 'engineer', target: 'open', value: 120 },
 ]
-const intake25: SankeyLink[] = intake26.map((l, i) => ({ ...l, value: Math.max(2, Math.round(l.value * (0.78 + 0.05 * ((i * 3) % 5)))) }))
+/* The same flows a month earlier, each stage adding up like September's. */
+const augustValues = [330, 880, 180, 560, 510, 80, 140, 320, 210, 860, 170, 1330, 220, 160, 290, 60, 120]
+const august: SankeyLink[] = september.map((l, i) => ({ ...l, value: augustValues[i] ?? l.value }))
 const sampleDatasets: SankeyDataset[] = [
-  { id: 'y2025', label: '2025', links: intake25 },
-  { id: 'y2026', label: '2026', links: intake26 },
+  { id: 'aug', label: 'August', links: august },
+  { id: 'sep', label: 'September', links: september },
 ]
-
 const NODE = 10
 const GAP = 14
 const GLIDE = (duration.considered * 1000) / 3
@@ -251,19 +246,21 @@ export type SankeyChartProps = {
   nodes?: SankeyNode[]
   /** Flows between node ids. A node's value is the larger of what flows in and out. Ignored when datasets are given. */
   links?: SankeyLink[]
-  /** Datasets to switch between, all drawn with the same nodes. */
+  /** Periods to switch between, oldest first, all drawn with the same nodes. The one before the shown period gives the change. */
   datasets?: SankeyDataset[]
-  /** Names the chart for assistive technology and titles the panel. */
+  /** Card title. Also names the chart for assistive technology. */
   label?: string
-  /** Stage names printed under each column. Hidden when a name would not fit and in the upright layout. */
+  /** One quiet line under the title. */
+  detail?: string
+  /** Stage names printed over each column. Hidden when a name would not fit and in the upright layout. */
   columns?: string[]
-  /** Unit after values in the tooltip, readout and table, such as "players". */
+  /** Unit after values in the table and announcements, such as "players". */
   unit?: string
-  /** What the first column adds up to, used in the subtitle and in shares such as "21% of applicants". */
+  /** What the first column adds up to, used in the caption and in shares such as "21% of tickets". */
   totalLabel?: string
-  /** Formats node values, the tooltip and the table. */
+  /** Formats node values, the headline and the table. */
   formatValue?: (value: number) => string
-  /** Plot height in pixels. The upright layout below 420px wide uses at least 480. */
+  /** Plot height in pixels. The upright layout below 420px wide uses at least 440. */
   height?: number
   /** Controlled particles along the ribbons. */
   particles?: boolean
@@ -271,7 +268,7 @@ export type SankeyChartProps = {
   defaultParticles?: boolean
   /** Called when the built-in toggle is pressed. */
   onParticlesChange?: (on: boolean) => void
-  /** Shows the Flow toggle in the header band. */
+  /** Shows the moving dots toggle under the plot. */
   particleToggle?: boolean
   /** Controlled dataset id. */
   period?: string
@@ -281,23 +278,24 @@ export type SankeyChartProps = {
   onPeriodChange?: (id: string) => void
   /** Shown when there are no positive links. */
   emptyLabel?: string
-  /** Extra class on the root. */
+  /** Extra class on the card. */
   className?: string
   /** Show a skeleton in the shape of the chart while data arrives. */
   loading?: boolean
 }
 
-/** Applicants moving through stages as ribbons with drifting particles. Point at or focus any block or ribbon to pour its share through every stage, with a readout panel beside the plot. */
+/** Flows between stages as ribbons with drifting particles. Point at or focus any block or ribbon to pour its share through every stage, and the headline reads it. */
 export function SankeyChart({
   nodes = sampleNodes,
   links,
   datasets = links ? [{ id: 'main', label: '', links }] : sampleDatasets,
-  label = 'Audition to seat',
-  columns = nodes === sampleNodes ? ['Heard from', 'Audition result', 'Section', 'Next season'] : undefined,
+  label = 'Support ticket flow',
+  detail = nodes === sampleNodes ? 'From channel to outcome' : undefined,
+  columns = nodes === sampleNodes ? ['Channel', 'First reply', 'Outcome'] : undefined,
   unit = '',
-  totalLabel = nodes === sampleNodes ? 'applicants' : 'the total',
+  totalLabel = nodes === sampleNodes ? 'tickets' : 'the total',
   formatValue = number,
-  height = 260,
+  height = 320,
   particles: particlesProp,
   defaultParticles = true,
   onParticlesChange,
@@ -305,12 +303,12 @@ export function SankeyChart({
   period: periodProp,
   defaultPeriod = datasets[datasets.length - 1]?.id,
   onPeriodChange,
-  emptyLabel = 'No applicants recorded',
+  emptyLabel = 'Nothing has flowed yet',
   className, loading = false,
 }: SankeyChartProps) {
   const reduced = useReducedMotion()
   const hintId = useId()
-  const [ref, width] = useWidth(612)
+  const [ref, width] = useWidth(600)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [innerPeriod, setInnerPeriod] = useState(defaultPeriod)
   const [innerParticles, setInnerParticles] = useState(defaultParticles)
@@ -319,12 +317,15 @@ export function SankeyChart({
   const [kb, setKb] = useState<number | null>(null)
   const [inView, setInView] = useState(false)
 
-  const dataset = datasets.find((d) => d.id === (periodProp ?? innerPeriod)) ?? datasets[0]
+  const index = Math.max(0, datasets.findIndex((d) => d.id === (periodProp ?? innerPeriod)))
+  const dataset = datasets[index]
+  const before = datasets[index - 1]
   const vertical = width < 420
-  const H = vertical ? Math.max(480, height) : height
+  const H = vertical ? Math.max(440, height) : height
   const W = Math.max(width, 200)
-  const gutter = vertical ? 0 : 108
+  const gutter = vertical ? 0 : 96
   const arr = useMemo(() => arrange(nodes, dataset?.links ?? [], W, H, vertical, gutter), [nodes, dataset, W, H, vertical, gutter])
+  const previous = useMemo(() => (before ? arrange(nodes, before.links, W, H, vertical, gutter) : null), [nodes, before, W, H, vertical, gutter])
   const empty = arr.links.length === 0
   const hot: Focus | null = hover ?? pinned ?? (kb !== null ? { kind: 'node' as const, i: kb } : null)
   const fractions = useMemo(() => trace(arr, hot), [arr, hot?.kind, hot?.i]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -374,7 +375,7 @@ export function SankeyChart({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       ctx.clearRect(0, 0, W, H)
       ctx.fillStyle = color
-      ctx.globalAlpha = 0.55
+      ctx.globalAlpha = 0.5
       let d = 0
       g.arr.links.forEach((l, i) => {
         const o = 2 * g.nn + i * 4
@@ -423,12 +424,11 @@ export function SankeyChart({
   const withUnit = (v: number) => [formatValue(v), unit].filter(Boolean).join(' ')
 
   const describeNode = (i: number) => {
-    const n = arr.nodes[i]
+    const n = arr.nodes[i]!
     const next = arr.links.filter((l) => l.a === i).sort((x, y) => y.value - x.value)[0]
-    return `${n.label}: ${withUnit(n.value)}, ${percent(firstTotal > 0 ? n.value / firstTotal : 0)} of ${totalLabel}${next ? `. Most go on to ${arr.nodes[next.b].label}` : ''}`
+    return `${n.label}: ${withUnit(n.value)}, ${percent(firstTotal > 0 ? n.value / firstTotal : 0)} of ${totalLabel}${next ? `. Most go on to ${arr.nodes[next.b]!.label}` : ''}`
   }
   const announce = kb !== null && arr.nodes[kb] ? describeNode(kb) : ''
-
   const colNodes = (c: number) => arr.nodes.map((n, i) => ({ n, i })).filter((x) => x.n.c === c && x.n.value > 0)
   const onKey = (e: KeyboardEvent) => {
     if (e.target !== e.currentTarget || empty) return
@@ -469,219 +469,173 @@ export function SankeyChart({
     return `M${P(m0, a0)}C${P(mm, a0)} ${P(mm, a1)} ${P(m1, a1)}L${P(m1, a1 + w)}C${P(mm, a1 + w)} ${P(mm, a0 + w)} ${P(m0, a0 + w)}Z`
   }
 
-  let tip: { x: number; y: number; body: ReactNode } | null = null
-  let readout: { title: string; rows: [string, string][] } | null = null
-  if (hot && !empty) {
-    if (hot.kind === 'node' && arr.nodes[hot.i]) {
-      const n = arr.nodes[hot.i]
-      const next = arr.links.filter((l) => l.a === hot.i).sort((x, y) => y.value - x.value)[0]
-      const [x, y] = vertical ? [n.pos + n.len / 2, n.main + NODE] : [n.main + NODE + 8, n.pos + n.len / 2]
-      tip = { x, y, body: <><b>{n.label}</b> {withUnit(n.value)}<br />{percent(firstTotal > 0 ? n.value / firstTotal : 0)} of {totalLabel}</> }
-      readout = {
-        title: n.label,
-        rows: [
-          ['Count', withUnit(n.value)],
-          [`Share of ${totalLabel}`, percent(firstTotal > 0 ? n.value / firstTotal : 0)],
-          ...(next ? ([['Largest onward flow', `${arr.nodes[next.b].label}, ${formatValue(next.value)}`]] as [string, string][]) : []),
-        ],
-      }
-    } else if (hot.kind === 'link' && arr.links[hot.i]) {
-      const l = arr.links[hot.i]
-      const a = arr.nodes[l.a]
-      const b = arr.nodes[l.b]
-      const [x, y] = vertical ? [(l.sPos + l.tPos) / 2 + l.w / 2, (a.main + b.main) / 2] : [(a.main + NODE + b.main) / 2, (l.sPos + l.tPos) / 2 + l.w / 2]
-      tip = { x, y, body: <><b>{a.label}</b> into <b>{b.label}</b><br />{withUnit(l.value)}, {percent(a.value > 0 ? l.value / a.value : 0)} of {a.label}</> }
-      readout = {
-        title: `${a.label} into ${b.label}`,
-        rows: [
-          ['Count', withUnit(l.value)],
-          [`Share of ${a.label}`, percent(a.value > 0 ? l.value / a.value : 0)],
-          [`Share of ${b.label}`, percent(b.value > 0 ? l.value / b.value : 0)],
-        ],
-      }
-    }
-  }
+  /* The headline reads the whole flow, or the block or ribbon in hand, against the period before. */
+  const hotNode = hot?.kind === 'node' ? arr.nodes[hot.i] : undefined
+  const hotLink = hot?.kind === 'link' ? arr.links[hot.i] : undefined
+  const value = hotNode?.value ?? hotLink?.value ?? firstTotal
+  const earlier = !previous ? undefined
+    : hotNode ? previous.nodes.find((n) => n.id === hotNode.id)?.value
+      : hotLink ? previous.links.find((l) => l.source === hotLink.source && l.target === hotLink.target)?.value
+        : previous.nodes.filter((n) => n.c === 0).reduce((sum, n) => sum + n.value, 0)
+  const caption = hotNode
+    ? `${hotNode.label}, ${percent(firstTotal > 0 ? hotNode.value / firstTotal : 0)} of ${totalLabel}`
+    : hotLink
+      ? `${arr.nodes[hotLink.a]!.label} to ${arr.nodes[hotLink.b]!.label}, ${percent(arr.nodes[hotLink.a]!.value > 0 ? hotLink.value / arr.nodes[hotLink.a]!.value : 0)} of ${arr.nodes[hotLink.a]!.label}`
+      : [`All ${totalLabel}`, before && `compared with ${before.label}`].filter(Boolean).join(', ')
 
   const headerFits = !vertical && arr.spacing > 90
   const setParticles = (on: boolean) => {
     if (particlesProp === undefined) setInnerParticles(on)
     onParticlesChange?.(on)
   }
-  const fade = reduced ? transitions.instant : transitions.press
-  const subtitle = `${formatValue(firstTotal)} ${totalLabel}`
+  const pin = (next: Focus) => setPinned((p) => (p?.kind === next.kind && p.i === next.i ? null : next))
+  const leave = (e: PointerEvent) => e.pointerType === 'mouse' && setHover(null)
 
   return (
-    <ChartFrame loading={loading} shape="rows"><div className={[s.root, className].filter(Boolean).join(' ')} data-house>
-      <figure className={s.card}>
-        <figcaption className={s.head}>
-          <h3 className={s.title}>{label}</h3>
-          <p className={s.subtitle}>{subtitle}</p>
-          {datasets.length > 1 && (
-            <SegmentedControl
-              label="Intake year"
-              options={datasets.map((d) => ({ value: d.id, label: d.label }))}
-              value={dataset?.id ?? ''}
-              onValueChange={(v) => {
-                if (periodProp === undefined) setInnerPeriod(v)
-                onPeriodChange?.(v)
-                setPinned(null)
-              }}
-            />
-          )}
-          {particleToggle && !reduced && !empty && (
-            <button type="button" className={s.flow} aria-pressed={particlesOn} onClick={() => setParticles(!particlesOn)}>
-              <Ellipsis size={iconSize.md} aria-hidden="true" />
-              Moving dots
-            </button>
-          )}
-        </figcaption>
+    <ChartCard
+      title={label}
+      detail={detail}
+      className={className}
+      actions={datasets.length > 1 && (
+        <SegmentedControl
+          label="Period"
+          options={datasets.map((d) => ({ value: d.id, label: d.label }))}
+          value={dataset?.id ?? ''}
+          onValueChange={(v) => {
+            if (periodProp === undefined) setInnerPeriod(v)
+            onPeriodChange?.(v)
+            setPinned(null)
+          }}
+        />
+      )}
+    >
+      <ChartHeadline
+        loading={loading}
+        empty={empty}
+        value={value}
+        text={formatValue(value)}
+        change={percentChange(value, earlier)}
+        caption={caption}
+      />
 
-        <div className={s.layout}>
-          <div className={s.plotWrap} ref={ref}>
-            {empty ? (
-              <div className={s.empty}>{emptyLabel}</div>
-            ) : (
-              <div
-                className={s.plot}
-                role="group"
-                tabIndex={0}
-                aria-label={label}
-                aria-describedby={hintId}
-                style={{ width: W, height: H }}
-                onKeyDown={onKey}
-                onFocus={(e) => e.target === e.currentTarget && kb === null && setKb(colNodes(0)[0]?.i ?? null)}
-                onBlur={() => setKb(null)}
-                onPointerLeave={() => setHover(null)}
-              >
-                <span id={hintId} className={s.live}>
-                  {vertical ? 'Left and right arrows move within a stage, up and down arrows between stages.' : 'Up and down arrows move within a stage, left and right arrows between stages.'} Home and End jump to the first or last stage. Escape lets go of a pinned flow.
-                </span>
-                <svg className={s.svg} width={W} height={H} viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
-                  <g>
-                    {arr.links.map((l, i) => {
-                      const o = 2 * nn + i * 4
-                      const [sPos, tPos, w, tr] = [vec[o] ?? 0, vec[o + 1] ?? 0, vec[o + 2] ?? 0, vec[o + 3] ?? 0]
-                      if (w < 0.3) return null
-                      const m0 = arr.nodes[l.a].main + NODE
-                      const m1 = arr.nodes[l.b].main
-                      const colored = arr.nodes[l.a].c === 0
-                      const base = hot ? 0.1 : colored ? 0.26 : 0.16
-                      return (
-                        <g key={`${l.source}-${l.target}`}>
-                          <path
-                            className={s.ribbon}
-                            d={ribbonPath(m0, m1, sPos, tPos, w)}
-                            fill={colored ? colorOf(arr.nodes[l.a].root) : 'var(--text-muted)'}
-                            style={{ opacity: isHot('link', i) ? 0.4 : base }}
-                            onPointerEnter={(e) => e.pointerType === 'mouse' && setHover({ kind: 'link', i })}
-                            onClick={() => setPinned((p) => (p?.kind === 'link' && p.i === i ? null : { kind: 'link', i }))}
-                          />
-                          {tr > 0.005 && <path className={s.pour} d={ribbonPath(m0, m1, sPos + (w * (1 - tr)) / 2, tPos + (w * (1 - tr)) / 2, w * tr)} fill={colorOf(arr.nodes[l.a].root)} opacity={0.5} />}
-                        </g>
-                      )
-                    })}
-                  </g>
-                  {arr.nodes.map((n, i) => {
-                    const pos = vec[2 * i] ?? n.pos
-                    const len = vec[2 * i + 1] ?? n.len
-                    if (len < 0.5) return null
-                    const mid = pos + len / 2
-                    const inline = !vertical && len < 34
-                    const [bx, by, bw, bh] = vertical ? [pos, n.main, len, NODE] : [n.main, pos, NODE, len]
-                    const lx = n.main + NODE + 8
-                    // Upright, each name gets the room up to the midpoint with its neighbours and wraps inside it.
-                    let anchor = 0
-                    let lines: string[] = []
-                    if (vertical) {
-                      const centers = arr.nodes.filter((o) => o.c === n.c && o.value > 0).map((o) => o.pos + o.len / 2).sort((a, b) => a - b)
-                      const own = n.pos + n.len / 2
-                      const before = [...centers].reverse().find((v) => v < own)
-                      const after = centers.find((v) => v > own)
-                      const lo = before === undefined ? 0 : (before + own) / 2
-                      const hi = after === undefined ? W : (after + own) / 2
-                      lines = wrapLabel(n.label, Math.max(4, Math.floor((hi - lo - 2) / 6)))
-                      const half = (Math.max(...lines.map((l) => l.length)) * 6.5) / 2
-                      anchor = clamp(mid, Math.min(lo + half, W / 2), Math.max(hi - half, W / 2))
-                    }
-                    return (
-                      <g key={n.id} className={s.node} style={{ opacity: hot && !lit.has(i) ? 0.4 : 1 }} onPointerEnter={(e) => e.pointerType === 'mouse' && setHover({ kind: 'node', i })} onClick={() => setPinned((p) => (p?.kind === 'node' && p.i === i ? null : { kind: 'node', i }))}>
-                        <rect className={s.nodeBar} x={bx} y={by} width={bw} height={bh} style={{ fill: nodeFill(n) }} />
-                        {vertical ? (
-                          <>
-                            <text className={`${s.text} ${s.name}`} textAnchor="middle" style={{ fontSize: 'var(--text-xs)' }}>{lines.map((line, at) => <tspan key={at} x={anchor} y={n.main + NODE + 16 + at * 14}>{line}</tspan>)}</text>
-                            <text className={`${s.text} ${s.value}`} x={anchor} y={n.main + NODE + 18 + lines.length * 14} textAnchor="middle" style={{ fontSize: 'var(--text-sm)' }}>{formatValue(n.value)}</text>
-                          </>
-                        ) : inline ? (
-                          <text className={s.text} x={lx} y={mid} dominantBaseline="middle">
-                            <tspan className={s.name}>{n.label}</tspan>
-                            <tspan className={s.value} dx={8}>{formatValue(n.value)}</tspan>
-                          </text>
-                        ) : (
-                          <>
-                            <text className={`${s.text} ${s.name}`} x={lx} y={mid - 9} dominantBaseline="middle">{n.label}</text>
-                            <text className={`${s.text} ${s.value}`} x={lx} y={mid + 9} dominantBaseline="middle">{formatValue(n.value)}</text>
-                          </>
-                        )}
-                      </g>
-                    )
-                  })}
-                </svg>
-                <canvas ref={canvasRef} className={s.canvas} aria-hidden="true" style={{ display: showParticles ? 'block' : 'none' }} />
-                <AnimatePresence>
-                  {tip && (
-                    <motion.div
-                      key="tip"
-                      className={s.tip}
-                      initial={reduced ? false : { opacity: 0 }}
-                      animate={{ opacity: 1, left: clamp(tip.x, 0, Math.max(0, W - 160)), top: clamp(tip.y - 20, 0, Math.max(0, H - 48)) }}
-                      exit={{ opacity: 0 }}
-                      transition={fade}
-                      aria-hidden="true"
-                    >
-                      {tip.body}
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            )}
-            {columns && headerFits && !empty && (
+      <div className={s.plotWrap} ref={ref}>
+        {loading || empty ? <ChartState state={loading ? 'loading' : 'empty'} shape="rows" height={H} message={emptyLabel} /> : (
+          <>
+            {columns && headerFits && (
               <div className={s.cols} aria-hidden="true">
                 {columns.slice(0, arr.cols).map((name, c) => (
                   <span key={name} className={s.colName} style={{ left: c * arr.spacing }}>{name}</span>
                 ))}
               </div>
             )}
-          </div>
+            <div
+              className={s.plot}
+              role="group"
+              tabIndex={0}
+              aria-label={label}
+              aria-describedby={hintId}
+              style={{ width: W, height: H }}
+              onKeyDown={onKey}
+              onFocus={(e) => e.target === e.currentTarget && e.currentTarget.matches(':focus-visible') && kb === null && setKb(colNodes(0)[0]?.i ?? null)}
+              onBlur={() => setKb(null)}
+              onPointerLeave={leave}
+            >
+              <span id={hintId} className={chartStyles.srTable}>
+                {vertical ? 'Left and right arrows move within a stage, up and down arrows between stages.' : 'Up and down arrows move within a stage, left and right arrows between stages.'} Home and End jump to the first or last stage. Escape lets go of a pinned flow.
+              </span>
+              <svg className={s.svg} width={W} height={H} viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+                <g>
+                  {arr.links.map((l, i) => {
+                    const o = 2 * nn + i * 4
+                    const [sPos, tPos, w, tr] = [vec[o] ?? 0, vec[o + 1] ?? 0, vec[o + 2] ?? 0, vec[o + 3] ?? 0]
+                    if (w < 0.3) return null
+                    const from = arr.nodes[l.a]!
+                    const m0 = from.main + NODE
+                    const m1 = arr.nodes[l.b]!.main
+                    const colored = from.c === 0
+                    const base = hot ? 0.08 : colored ? 0.24 : 0.14
+                    return (
+                      <g key={`${l.source}-${l.target}`}>
+                        <path
+                          className={s.ribbon}
+                          d={ribbonPath(m0, m1, sPos, tPos, w)}
+                          fill={colored ? colorOf(from.root) : 'var(--text-muted)'}
+                          style={{ opacity: isHot('link', i) ? 0.4 : base }}
+                          onPointerEnter={(e) => e.pointerType === 'mouse' && setHover({ kind: 'link', i })}
+                          onClick={() => pin({ kind: 'link', i })}
+                        />
+                        {tr > 0.005 && <path className={s.pour} d={ribbonPath(m0, m1, sPos + (w * (1 - tr)) / 2, tPos + (w * (1 - tr)) / 2, w * tr)} fill={colorOf(from.root)} opacity={0.5} />}
+                      </g>
+                    )
+                  })}
+                </g>
+                {arr.nodes.map((n, i) => {
+                  const pos = vec[2 * i] ?? n.pos
+                  const len = vec[2 * i + 1] ?? n.len
+                  if (len < 0.5) return null
+                  const mid = pos + len / 2
+                  const inline = !vertical && len < 38
+                  const [bx, by, bw, bh] = vertical ? [pos, n.main, len, NODE] : [n.main, pos, NODE, len]
+                  const lx = n.main + NODE + 8
+                  // Upright, each name gets the room up to the midpoint with its neighbours and wraps inside it.
+                  let anchor = 0
+                  let lines: string[] = []
+                  if (vertical) {
+                    const centers = arr.nodes.filter((o) => o.c === n.c && o.value > 0).map((o) => o.pos + o.len / 2).sort((a, b) => a - b)
+                    const own = n.pos + n.len / 2
+                    const under = [...centers].reverse().find((v) => v < own)
+                    const over = centers.find((v) => v > own)
+                    const lo = under === undefined ? 0 : (under + own) / 2
+                    const hi = over === undefined ? W : (over + own) / 2
+                    lines = wrapLabel(n.label, Math.max(4, Math.floor((hi - lo - 2) / 6.5)))
+                    const half = (Math.max(...lines.map((l) => l.length)) * 7) / 2
+                    anchor = clamp(mid, Math.min(lo + half, W / 2), Math.max(hi - half, W / 2))
+                  }
+                  return (
+                    <g key={n.id} className={s.node} data-dim={(hot && !lit.has(i)) || undefined} onPointerEnter={(e) => e.pointerType === 'mouse' && setHover({ kind: 'node', i })} onClick={() => pin({ kind: 'node', i })}>
+                      <rect className={s.nodeBar} x={bx} y={by} width={bw} height={bh} rx={3} style={{ fill: nodeFill(n) }} />
+                      {vertical ? (
+                        <>
+                          <text className={s.name} textAnchor="middle">{lines.map((line, at) => <tspan key={at} x={anchor} y={n.main + NODE + 16 + at * 15}>{line}</tspan>)}</text>
+                          <text className={s.value} x={anchor} y={n.main + NODE + 18 + lines.length * 15} textAnchor="middle">{formatValue(n.value)}</text>
+                        </>
+                      ) : inline ? (
+                        <text x={lx} y={mid} dominantBaseline="middle">
+                          <tspan className={s.name}>{n.label}</tspan>
+                          <tspan className={s.value} dx={8}>{formatValue(n.value)}</tspan>
+                        </text>
+                      ) : (
+                        <>
+                          <text className={s.name} x={lx} y={mid - 10} dominantBaseline="middle">{n.label}</text>
+                          <text className={s.value} x={lx} y={mid + 10} dominantBaseline="middle">{formatValue(n.value)}</text>
+                        </>
+                      )}
+                    </g>
+                  )
+                })}
+              </svg>
+              <canvas ref={canvasRef} className={s.canvas} aria-hidden="true" style={{ display: showParticles ? 'block' : 'none' }} />
+            </div>
+          </>
+        )}
+      </div>
 
-          {!empty && (
-            <aside className={s.side} aria-label="Readout">
-              <h4 className={s.sideTitle}>{readout ? readout.title : 'Readout'}</h4>
-              {readout ? (
-                <dl className={s.facts}>
-                  {readout.rows.map(([k, v]) => (
-                    <div key={k} className={s.fact}>
-                      <dt>{k}</dt>
-                      <dd>{v}</dd>
-                    </div>
-                  ))}
-                </dl>
-              ) : (
-                <p className={s.sideHint}>Point at a block or ribbon, or focus the chart and use the arrow keys, to follow where those applicants go.</p>
-              )}
-            </aside>
-          )}
+      {particleToggle && !reduced && !empty && !loading && (
+        <div className={s.foot}>
+          <button type="button" className={chartStyles.key} aria-pressed={particlesOn} onClick={() => setParticles(!particlesOn)}>
+            <Ellipsis size={iconSize.md} aria-hidden="true" />
+            Moving dots
+          </button>
         </div>
+      )}
 
-        <div className={s.live} role="status" aria-live="polite">
-          {announce}
-        </div>
-        <DataTable
-          caption={`${label}, ${dataset?.label ?? ''}`}
-          head={['Origin', 'To', unit ? `Count (${unit})` : 'Count', 'Portion leaving the origin']}
-          rows={arr.links.map((l) => [arr.nodes[l.a].label, arr.nodes[l.b].label, formatValue(l.value), percent(arr.nodes[l.a].value > 0 ? l.value / arr.nodes[l.a].value : 0)])}
-        />
-      </figure>
-    </div></ChartFrame>
+      <div className={chartStyles.srTable} role="status" aria-live="polite">{announce}</div>
+      <DataTable
+        caption={`${label}, ${dataset?.label ?? ''}`}
+        head={['Origin', 'To', unit ? `Count (${unit})` : 'Count', 'Portion leaving the origin']}
+        rows={arr.links.map((l) => [arr.nodes[l.a]!.label, arr.nodes[l.b]!.label, formatValue(l.value), percent(arr.nodes[l.a]!.value > 0 ? l.value / arr.nodes[l.a]!.value : 0)])}
+      />
+    </ChartCard>
   )
 }
 

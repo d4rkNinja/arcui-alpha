@@ -44,7 +44,7 @@ import { WheelPicker } from './components/ui-system/components/inputs/wheel-pick
 | `hourCycle` | `12 \| 24` | `12` | A 12 hour clock with an AM or PM reel, or a 24 hour clock. |
 | `locale` | `string` | `'en-US'` | BCP 47 locale for names, time format and relative phrases. |
 | `presets` | `DateReelPreset[] \| false` | `DEFAULT_PRESETS` | Preset rows beside the reels. Pass false to hide them. |
-| `title` | `string` | `'Call time'` | Title in the header band. |
+| `title` | `string` | `'Send later'` | Title in the header band. |
 | `onConfirm` | `(value: Date) => void \| Promise<void>` |  | Called with the picked moment when the confirm button is pressed. Return a promise to show pending, success and failure in place. |
 | `confirmButton` | `boolean` | `true` | Shows the confirm button in the header band. Without onConfirm it goes straight to success. |
 | `labels` | `DateReelLabels` |  | Words for translation. |
@@ -54,18 +54,19 @@ import { WheelPicker } from './components/ui-system/components/inputs/wheel-pick
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
+Built from: `button`.
+
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-strong`, `--accent-subtle`, `--border-strong`, `--control-height-lg`, `--control-height-sm`, `--danger`, `--foreground`, `--radius-control`, `--success`, `--surface`, `--surface-muted`, `--text-secondary`
+`--accent`, `--accent-line`, `--accent-soft`, `--card-pad`, `--control-height-md`, `--foreground`, `--radius-panel`, `--radius-surface`, `--ring`, `--ring-strong`, `--shadow-resting`, `--surface`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-lg`, `--control-height-sm`, `--radius-control`, `--space-3`, `--space-4`, `--space-8`.
+Follows the density mode through `--card-pad`, `--control-height-md`, `--radius-panel`, `--radius-surface`, `--space-3`, `--space-4`, `--space-8`.
 
 ## Motion
 
 - Presets: `transitions`.
-- Entrances and exits are animated and can be interrupted.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 

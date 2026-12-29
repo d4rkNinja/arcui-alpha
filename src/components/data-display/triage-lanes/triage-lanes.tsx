@@ -1,14 +1,16 @@
 'use client'
 import { iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
-import { Pause, Play } from 'lucide-react'
+import { ArrowRight, Pause, Play } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
-import { transitions } from '../../../design-system/motion/presets'
+import { enter, transitions } from '../../../design-system/motion/presets'
+import { Button } from '../../actions/button/button'
+import { AnimatedCounter } from '../animated-counter/animated-counter'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval } from '../../../hooks/use-timers'
 import { cx } from '../../../utilities/cx'
 import { v2Avatar } from '../../../utilities/arc/v2-avatars'
-import { channelArt, intentArt, locoArt, moodArt, type Glyph } from './triage-lanes-art'
+import { channelArt, intentArt, moodArt, routerArt, type Glyph } from './triage-lanes-art'
 import styles from './triage-lanes.module.css'
 
 export type TicketChannel = 'email' | 'desk' | 'radio' | 'app'
@@ -16,9 +18,9 @@ export type TicketIntent = 'billing' | 'refund' | 'bug' | 'feature' | 'question'
 export type TicketSentiment = 'positive' | 'neutral' | 'negative'
 
 export type TicketClassification = {
-  /** What the passenger wants. */
+  /** What the customer wants. */
   intent: TicketIntent
-  /** How the passenger feels. */
+  /** How the customer feels. */
   sentiment: TicketSentiment
   /** 0 to 1. */
   confidence: number
@@ -27,17 +29,17 @@ export type TicketClassification = {
 export type TicketMessage = {
   /** Stable id. */
   id: string
-  /** How the report arrived. */
+  /** How the ticket arrived. */
   channel: TicketChannel
-  /** Passenger name. */
+  /** Customer name. */
   customer: string
-  /** Where the passenger sits, such as a berth. */
+  /** The customer’s company. */
   company: string
   /** Short subject. */
   subject: string
-  /** First line of the report. */
+  /** First line of the message. */
   preview: string
-  /** Time label such as 23:42. */
+  /** Time label such as 9:42. */
   receivedAt?: string
   /** What the built-in simulated classifier answers. */
   sample?: TicketClassification
@@ -46,13 +48,13 @@ export type TicketMessage = {
 export type TicketLane = {
   /** Stable id. */
   id: string
-  /** Desk name. */
+  /** Team name. */
   label: string
-  /** Crew members reports are assigned to, round robin. */
+  /** People tickets are assigned to, round robin. */
   assignees?: string[]
-  /** Reports routed earlier. */
+  /** Tickets routed earlier. */
   count: number
-  /** Marks the desk that collects low confidence reports. */
+  /** Marks the lane that collects low confidence tickets. */
   review?: boolean
 }
 
@@ -63,22 +65,22 @@ export type RoutedTicket = {
   classification: TicketClassification
   lane: string
   assignee?: string
-  /** For review reports, the desk the classifier would pick. */
+  /** For review tickets, the team the classifier would pick. */
   suggested?: string
 }
 
 export type TriageLanesProps = {
-  /** Incoming reports, processed in order. */
+  /** Incoming tickets, processed in order. */
   tickets?: TicketMessage[]
-  /** Desks from top to bottom. */
+  /** Team lanes from top to bottom. */
   lanes?: TicketLane[]
-  /** Reports already at the desks on first render, newest first. */
+  /** Tickets already in the lanes on first render, newest first. */
   initialRouted?: RoutedTicket[]
   /** Your classifier. Reject to show the error state. Simulated when omitted. */
   classify?: (ticket: TicketMessage, context: { signal: AbortSignal }) => Promise<TicketClassification>
-  /** Picks the desk id for a confident classification. */
+  /** Picks the lane id for a confident classification. */
   route?: (ticket: TicketMessage, classification: TicketClassification) => string
-  /** Confidence below this sends the report to the review desk. */
+  /** Confidence below this sends the ticket to the review lane. */
   reviewThreshold?: number
   /** Starts over when the queue runs out. */
   loop?: boolean
@@ -88,11 +90,11 @@ export type TriageLanesProps = {
   defaultPaused?: boolean
   /** Called by the Pause and Resume button. */
   onPausedChange?: (paused: boolean) => void
-  /** Called when a report lands at a desk. */
+  /** Called when a ticket lands in a lane. */
   onRoute?: (ticket: RoutedTicket) => void
-  /** Called when someone confirms a review report's suggested desk. */
+  /** Called when someone confirms a review ticket’s suggested team. */
   onReview?: (ticket: RoutedTicket, lane: string) => void
-  /** Reports shown per desk. */
+  /** Tickets shown per lane. */
   maxVisible?: number
   /** Playback speed multiplier for the simulated flow. */
   speed?: number
@@ -105,48 +107,46 @@ export type TriageLanesProps = {
 }
 
 const sampleTickets: TicketMessage[] = [
-  { id: 't1', channel: 'app', customer: 'Selma Aguirre', company: 'Berth 14', subject: 'Wobbly berth ladder', preview: 'The ladder to my upper berth wobbles. Can someone check it before we sleep?', receivedAt: '23:42', sample: { intent: 'bug', sentiment: 'neutral', confidence: 0.93 } },
-  { id: 't2', channel: 'email', customer: 'Tobias Lindqvist', company: 'Berth 7', subject: 'Charged twice for breakfast', preview: 'My breakfast order shows two charges of 9.50.', receivedAt: '23:44', sample: { intent: 'billing', sentiment: 'negative', confidence: 0.95 } },
-  { id: 't3', channel: 'radio', customer: 'Wanjiru Kamau', company: 'Carriage 3', subject: 'Cold carriage', preview: 'The heater in carriage 3 has been off since Fenwick.', receivedAt: '23:46', sample: { intent: 'bug', sentiment: 'negative', confidence: 0.91 } },
-  { id: 't4', channel: 'desk', customer: 'Pavel Novak', company: 'Berth 22', subject: 'Something is off', preview: 'Hello, something looks odd with my booking. Could a person look?', receivedAt: '23:47', sample: { intent: 'question', sentiment: 'neutral', confidence: 0.52 } },
-  { id: 't5', channel: 'app', customer: 'Greta Holm', company: 'Berth 3', subject: 'Dimmer corridor lights', preview: 'Could the corridor lights dim after midnight?', receivedAt: '23:51', sample: { intent: 'feature', sentiment: 'positive', confidence: 0.89 } },
-  { id: 't6', channel: 'email', customer: 'Yusuf Demir', company: 'Berth 18', subject: 'Fare back for a late train', preview: 'We were moved to a later train and would like the fare difference back.', receivedAt: '23:53', sample: { intent: 'refund', sentiment: 'negative', confidence: 0.96 } },
+  { id: 't1', channel: 'email', customer: 'Nadia Karim', company: 'Harbor Freight Co', subject: 'Charged twice this month', preview: 'Our December invoice was paid twice. Can you reverse one payment?', receivedAt: '9:42', sample: { intent: 'billing', sentiment: 'negative', confidence: 0.96 } },
+  { id: 't2', channel: 'app', customer: 'Jonas Berg', company: 'Lumen Studio', subject: 'Export times out', preview: 'CSV export spins and then fails for projects with many rows.', receivedAt: '9:44', sample: { intent: 'bug', sentiment: 'negative', confidence: 0.93 } },
+  { id: 't3', channel: 'desk', customer: 'Mei Tanaka', company: 'Fieldnote Labs', subject: 'Weekly summary by email', preview: 'Could the dashboard send us a summary every Monday?', receivedAt: '9:45', sample: { intent: 'feature', sentiment: 'positive', confidence: 0.9 } },
+  { id: 't4', channel: 'email', customer: 'Omar Haddad', company: 'Northgate Health', subject: 'Question about our plan', preview: 'Something changed on our account and we are not sure what it means.', receivedAt: '9:47', sample: { intent: 'question', sentiment: 'neutral', confidence: 0.52 } },
+  { id: 't5', channel: 'radio', customer: 'Clara Dubois', company: 'Atelier Ouest', subject: 'Refund unused seats', preview: 'We removed six seats on Monday and would like the difference back.', receivedAt: '9:51', sample: { intent: 'refund', sentiment: 'neutral', confidence: 0.91 } },
+  { id: 't6', channel: 'app', customer: 'Ravi Menon', company: 'Orbit Payroll', subject: 'Single sign-on loop', preview: 'Half of the team is sent back to the login page after signing in.', receivedAt: '9:53', sample: { intent: 'bug', sentiment: 'negative', confidence: 0.95 } },
 ]
 
 const sampleLanes: TicketLane[] = [
-  { id: 'fares', label: 'Fares desk', assignees: ['Ines Varga', 'Tomas Eklund'], count: 15 },
-  { id: 'carriage', label: 'Carriage crew', assignees: ['Kofi Mensah', 'Lotte Brandt'], count: 10 },
-  { id: 'care', label: 'Guest care', assignees: ['Rhea Okafor', 'Idris Vale'], count: 6 },
-  { id: 'review', label: 'Held for a person', count: 1, review: true },
+  { id: 'billing', label: 'Billing', assignees: ['Ines Varga', 'Tomas Eklund'], count: 14 },
+  { id: 'engineering', label: 'Engineering', assignees: ['Kofi Mensah', 'Lotte Brandt'], count: 9 },
+  { id: 'success', label: 'Customer success', assignees: ['Rhea Okafor', 'Idris Vale'], count: 6 },
+  { id: 'review', label: 'Needs a person', count: 1, review: true },
 ]
 
 const cls = (intent: TicketIntent, confidence: number, sentiment: TicketSentiment = 'neutral'): TicketClassification => ({ intent, sentiment, confidence })
 const sampleRouted: RoutedTicket[] = [
-  { id: 'r1', subject: 'Double charge', channel: 'email', classification: cls('billing', 0.97), lane: 'fares', assignee: 'Ines Varga' },
-  { id: 'r2', subject: 'Receipt copy', channel: 'email', classification: cls('billing', 0.92), lane: 'fares', assignee: 'Ines Varga' },
-  { id: 'r3', subject: 'New payment card', channel: 'app', classification: cls('billing', 0.96), lane: 'fares', assignee: 'Tomas Eklund' },
-  { id: 'r4', subject: 'Stuck window blind', channel: 'app', classification: cls('bug', 0.94), lane: 'carriage', assignee: 'Kofi Mensah' },
-  { id: 'r5', subject: 'No hot water', channel: 'radio', classification: cls('bug', 0.93), lane: 'carriage', assignee: 'Kofi Mensah' },
-  { id: 'r6', subject: 'Loose door latch', channel: 'desk', classification: cls('bug', 0.95), lane: 'carriage', assignee: 'Lotte Brandt' },
-  { id: 'r7', subject: 'Quiet carriage', channel: 'app', classification: cls('feature', 0.9), lane: 'care', assignee: 'Idris Vale' },
-  { id: 'r8', subject: 'Seat help', channel: 'email', classification: cls('question', 0.48), lane: 'review', suggested: 'care' },
+  { id: 'r1', subject: 'Receipt for November', channel: 'email', classification: cls('billing', 0.97), lane: 'billing', assignee: 'Ines Varga' },
+  { id: 'r2', subject: 'Update the card on file', channel: 'app', classification: cls('billing', 0.92), lane: 'billing', assignee: 'Tomas Eklund' },
+  { id: 'r4', subject: 'API rate limit errors', channel: 'desk', classification: cls('bug', 0.94), lane: 'engineering', assignee: 'Kofi Mensah' },
+  { id: 'r5', subject: 'Webhook retries stopped', channel: 'email', classification: cls('bug', 0.93), lane: 'engineering', assignee: 'Lotte Brandt' },
+  { id: 'r7', subject: 'Dark mode for reports', channel: 'app', classification: cls('feature', 0.9), lane: 'success', assignee: 'Idris Vale' },
+  { id: 'r8', subject: 'Help choosing a plan', channel: 'email', classification: cls('question', 0.48), lane: 'review', suggested: 'success' },
 ]
 
 const intents: Record<TicketIntent, { label: string; glyph: Glyph }> = {
-  billing: { label: 'Fare', glyph: intentArt.billing },
+  billing: { label: 'Billing', glyph: intentArt.billing },
   refund: { label: 'Refund', glyph: intentArt.refund },
-  bug: { label: 'Fault report', glyph: intentArt.bug },
-  feature: { label: 'Suggestion', glyph: intentArt.feature },
+  bug: { label: 'Bug report', glyph: intentArt.bug },
+  feature: { label: 'Feature request', glyph: intentArt.feature },
   question: { label: 'Question', glyph: intentArt.question },
 }
 const sentiments: Record<TicketSentiment, { label: string; glyph: Glyph }> = {
-  positive: { label: 'Pleased', glyph: moodArt.positive },
+  positive: { label: 'Happy', glyph: moodArt.positive },
   neutral: { label: 'Neutral', glyph: moodArt.neutral },
-  negative: { label: 'Upset', glyph: moodArt.negative },
+  negative: { label: 'Frustrated', glyph: moodArt.negative },
 }
-const channelLabels: Record<TicketChannel, string> = { email: 'Letter', desk: 'Platform desk', radio: 'Guard radio', app: 'Rail app' }
+const channelLabels: Record<TicketChannel, string> = { email: 'Email', desk: 'Help widget', radio: 'Phone', app: 'In-app chat' }
 
-const defaultRoute = (_t: TicketMessage, c: TicketClassification) => (c.intent === 'billing' || c.intent === 'refund' ? 'fares' : c.intent === 'bug' ? 'carriage' : 'care')
+const defaultRoute = (_t: TicketMessage, c: TicketClassification) => (c.intent === 'billing' || c.intent === 'refund' ? 'billing' : c.intent === 'bug' ? 'engineering' : 'success')
 
 function Icon({ paths, size = 14 }: { paths: Glyph; size?: number }) {
   return (
@@ -158,13 +158,13 @@ function Icon({ paths, size = 14 }: { paths: Glyph; size?: number }) {
 
 function Channel({ channel }: { channel: TicketChannel }) {
   const c = channelArt[channel]
-  return <span className={styles.channel} style={{ color: c.tone }} role="img" aria-label={channelLabels[channel]}><Icon paths={c.paths} size={iconSize.md} /></span>
+  return <span className={styles.channel} role="img" aria-label={channelLabels[channel]}><Icon paths={c.paths} size={iconSize.md} /></span>
 }
 
 type Phase = 'arriving' | 'classifying' | 'labels' | 'routing' | 'landed' | 'error' | 'done'
 type Current = { n: number; index: number; phase: Phase; tick: number; result?: TicketClassification; lane?: string; attempt: number }
 
-/** A board that sorts passenger reports on a night train. Reports arrive one at a time, an AI classifier labels the request, mood and confidence, and each report moves to a crew desk with a named person. Low confidence reports wait for one click on the review desk. Simulated without `classify`. */
+/** Support tickets come in one at a time, a classifier labels intent, mood and confidence, and each one moves into a team lane with a named person. Low confidence tickets wait for one click in the review lane. Simulated without `classify`. */
 export function TriageLanes({
   tickets = sampleTickets,
   lanes: laneDefs = sampleLanes,
@@ -178,10 +178,10 @@ export function TriageLanes({
   onPausedChange,
   onRoute,
   onReview,
-  maxVisible = 3,
+  maxVisible = 2,
   speed = 1,
-  title = 'Passenger reports',
-  model = 'Lampwick 2',
+  title = 'Ticket triage',
+  model = 'Atlas 2 Mini',
   className,
 }: TriageLanesProps) {
   const reduced = useReducedMotion()
@@ -235,7 +235,7 @@ export function TriageLanes({
     const item: RoutedTicket = { id: `${t.id}-${cur.n}`, subject: t.subject, channel: t.channel, classification: result, lane: target, assignee, suggested: review ? lane : undefined }
     setRouted((p) => [item, ...p])
     setExtra((p) => ({ ...p, [target]: (p[target] ?? 0) + 1 }))
-    setMessage(review ? `${t.subject} went to ${laneLabel(target)} at ${Math.round(result.confidence * 100)}% confidence. Simulated, nothing was sent.` : `${t.subject} went to ${laneLabel(target)}${assignee ? `, assigned to ${assignee}` : ''}.`)
+    setMessage(review ? `${t.subject} is waiting in ${laneLabel(target)} at ${Math.round(result.confidence * 100)}% confidence.` : `${t.subject} went to ${laneLabel(target)}${assignee ? `, assigned to ${assignee}` : ''}.`)
     onRoute?.(item)
   }
 
@@ -253,17 +253,17 @@ export function TriageLanes({
         else bump({ tick })
         break
       case 'labels':
-        if (tick >= 14 && cur.result) bump({ phase: 'routing', tick: 0, lane: route(ticket, cur.result) })
+        if (tick >= 20 && cur.result) bump({ phase: 'routing', tick: 0, lane: route(ticket, cur.result) })
         else bump({ tick })
         break
       case 'routing':
-        if (tick >= 3 && cur.result && cur.lane) {
+        if (tick >= 8 && cur.result && cur.lane) {
           land(ticket, cur.result, cur.lane)
           bump({ phase: 'landed', tick: 0 })
         } else bump({ tick })
         break
       case 'landed':
-        if (tick >= 4) {
+        if (tick >= 8) {
           const next = cur.index + 1
           if (next >= tickets.length && !loop) bump({ phase: 'done' })
           else setCur({ n: cur.n + 1, index: next % tickets.length, phase: 'arriving', tick: 0, attempt: 1 })
@@ -291,114 +291,127 @@ export function TriageLanes({
     onReview?.(moved, lane)
   }
 
-  const swap = reduced ? { initial: false as const } : { initial: { opacity: 0, y: 4 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0 }, transition: transitions.instant }
   const result = cur.result
   const intent = result && intents[result.intent]
   const sentiment = result && sentiments[result.sentiment]
   const pct = result ? Math.round(result.confidence * 100) : 0
-  const targetId = cur.phase === 'routing' && cur.lane ? (result && reviewLane && result.confidence < reviewThreshold ? reviewLane.id : cur.lane) : null
-  const label = (delay: number) => ({ initial: reduced ? (false as const) : { opacity: 0 }, animate: { opacity: 1 }, transition: { ...transitions.instant, delay: reduced ? 0 : delay } })
+  const low = Boolean(result && reviewLane && result.confidence < reviewThreshold)
+  const targetId = cur.phase === 'routing' && cur.lane ? (low && reviewLane ? reviewLane.id : cur.lane) : null
+  const chip = (delay: number) => ({ ...(reduced ? { initial: false as const } : { initial: enter.initial }), animate: enter.animate, transition: { ...transitions.enter, delay: reduced ? 0 : delay } })
+  const reading = cur.phase === 'arriving' || cur.phase === 'classifying'
+  // The subject travels from the incoming card into its lane: both share one layout id.
+  const shared = (key: string) => (reduced ? undefined : `${titleId}-${key}`)
 
   return (
-    <section ref={root} data-house className={cx(styles.root, className)} aria-labelledby={titleId}>
+    <section ref={root} className={cx(styles.root, className)} aria-labelledby={titleId}>
       <header className={styles.head}>
-        <span className={styles.mark} style={{ color: locoArt.tone }}><Icon paths={locoArt.paths} size={iconSize.lg} /></span>
-        <h3 id={titleId} className={styles.title}>{title}</h3>
-        <span className={styles.routed}><span className={styles.num}>{total}</span> sorted tonight</span>
-        <button type="button" className={styles.pause} onClick={togglePause}>
+        <span className={styles.mark} aria-hidden="true"><Icon paths={routerArt} size={iconSize.lg} /></span>
+        <div className={styles.heading}>
+          <h3 id={titleId} className={styles.title}>{title}</h3>
+          <p className={styles.sub}><span className={styles.num}><AnimatedCounter value={total} /></span> routed today by {model}</p>
+        </div>
+        <Button variant="secondary" size="sm" onClick={togglePause}>
           {isPaused ? <Play size={iconSize.sm} aria-hidden="true" /> : <Pause size={iconSize.sm} aria-hidden="true" />}
           {isPaused ? 'Resume' : 'Pause'}
-        </button>
+        </Button>
       </header>
 
-      <div className={styles.board}>
-        <div className={styles.arrival} aria-live="off">
-          <AnimatePresence mode="wait" initial={false}>
-            {ticket && cur.phase !== 'done' ? (
-              <motion.div key={cur.n} className={styles.stub} {...swap} aria-busy={cur.phase === 'classifying'}>
-                <div className={styles.top}>
-                  <Channel channel={ticket.channel} />
-                  <span className={styles.customer}>{ticket.customer}</span>
-                  <span className={styles.time}>{ticket.receivedAt}</span>
-                </div>
-                <p className={styles.seat}>{ticket.company}</p>
+      <div className={styles.arrival} aria-live="off">
+        <AnimatePresence mode="wait" initial={false}>
+          {ticket && cur.phase !== 'done' ? (
+            <motion.div key={cur.n} className={styles.stub} {...(reduced ? {} : enter)} aria-busy={cur.phase === 'classifying'}>
+              <div className={styles.top}>
+                <Channel channel={ticket.channel} />
+                <span className={styles.customer}>{ticket.customer}</span>
+                <span className={styles.company}>{ticket.company}</span>
+                <span className={styles.time}>{ticket.receivedAt}</span>
+              </div>
+              {cur.phase === 'landed' ? (
                 <p className={styles.subject}>{ticket.subject}</p>
-                <p className={styles.preview}>{ticket.preview}</p>
-                <div className={styles.labels}>
-                  {cur.phase === 'arriving' || cur.phase === 'classifying' ? (
-                    <span className={cx(styles.classifying, !reduced && styles.pulse)}>Reading the report</span>
-                  ) : cur.phase === 'error' ? (
+              ) : (
+                <motion.p className={styles.subject} layoutId={shared(`${ticket.id}-${cur.n}`)}>{ticket.subject}</motion.p>
+              )}
+              <p className={styles.preview}>{ticket.preview}</p>
+              <div className={styles.labels}>
+                {reading ? (
+                  <>
+                    <span className={cx(styles.classifying, !reduced && styles.pulse)}>Reading the ticket</span>
+                    <span className={styles.bone} aria-hidden="true" />
+                    <span className={styles.bone} aria-hidden="true" />
+                  </>
+                ) : cur.phase === 'error' ? (
+                  <>
+                    <span className={styles.err}>Could not read this ticket</span>
+                    <Button size="sm" variant="secondary" onClick={() => setCur((c) => ({ ...c, phase: 'classifying', attempt: c.attempt + 1 }))}>Retry</Button>
+                    <Button size="sm" variant="ghost" onClick={() => setCur((c) => ({ ...c, phase: 'routing', tick: 0, result: { intent: 'question', sentiment: 'neutral', confidence: 0 }, lane: route(ticket, { intent: 'question', sentiment: 'neutral', confidence: 0 }) }))}>Send to review</Button>
+                  </>
+                ) : (
+                  result && intent && sentiment && (
                     <>
-                      <span className={styles.err}>Could not read this report</span>
-                      <button type="button" className={styles.link} onClick={() => setCur((c) => ({ ...c, phase: 'classifying', attempt: c.attempt + 1 }))}>Retry</button>
-                      <button type="button" className={styles.link} onClick={() => setCur((c) => ({ ...c, phase: 'routing', tick: 0, result: { intent: 'question', sentiment: 'neutral', confidence: 0 }, lane: route(ticket, { intent: 'question', sentiment: 'neutral', confidence: 0 }) }))}>Send to review</button>
-                    </>
-                  ) : (
-                    result && intent && sentiment && (
-                      <>
-                        <motion.span className={styles.label} {...label(0)}><Icon paths={intent.glyph} />{intent.label}</motion.span>
-                        <motion.span className={cx(styles.label, styles[result.sentiment])} {...label(0.05)}><Icon paths={sentiment.glyph} />{sentiment.label}</motion.span>
-                        <motion.span className={cx(styles.label, styles.conf)} {...label(0.1)}>
-                          <span className={styles.meter} aria-hidden="true"><span style={{ width: `${pct}%` }} /></span>
-                          {pct}%
+                      <motion.span className={styles.label} {...chip(0)}><Icon paths={intent.glyph} />{intent.label}</motion.span>
+                      <motion.span className={styles.label} data-tone={result.sentiment} {...chip(0.06)}><Icon paths={sentiment.glyph} />{sentiment.label}</motion.span>
+                      <motion.span className={styles.label} data-tone={low ? 'low' : 'sure'} {...chip(0.12)}>
+                        <span className={styles.meter} aria-hidden="true"><motion.span initial={reduced ? false : { scaleX: 0 }} animate={{ scaleX: pct / 100 }} transition={transitions.chart} /></span>
+                        {pct}% sure
+                      </motion.span>
+                      {(cur.phase === 'routing' || cur.phase === 'landed') && (
+                        <motion.span className={styles.destination} {...chip(0)}>
+                          <ArrowRight size={iconSize.sm} aria-hidden="true" />
+                          {laneLabel(low ? reviewLane?.id : cur.lane)}
                         </motion.span>
-                      </>
-                    )
-                  )}
-                </div>
-              </motion.div>
-            ) : (
-              <motion.div key="done" className={cx(styles.stub, styles.caught)} {...swap}>The platform is clear</motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-
-        <div className={styles.desks}>
-          {laneDefs.map((l) => {
-            const items = routed.filter((r) => r.lane === l.id).slice(0, maxVisible)
-            return (
-              <section key={l.id} className={styles.lane} data-target={targetId === l.id || undefined} aria-label={`${l.label}, ${count(l)} reports`}>
-                <span className={styles.switch} aria-hidden="true" />
-                <header className={styles.laneHead}>
-                  <h4>{l.label}</h4>
-                  <AnimatePresence mode="popLayout" initial={false}>
-                    <motion.span key={count(l)} className={styles.num} initial={reduced ? false : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={transitions.instant}>{count(l)}</motion.span>
-                  </AnimatePresence>
-                </header>
-                <ul className={styles.items}>
-                  <AnimatePresence initial={false}>
-                    {items.map((r) => (
-                      <motion.li key={r.id} layout={reduced ? false : 'position'} className={styles.itemWrap} initial={reduced ? false : { opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : transitions.layout}>
-                        {l.review ? (
-                          <button type="button" className={cx(styles.item, styles.reviewItem)} onClick={() => confirm(r)}>
-                            <span className={styles.l1}><Channel channel={r.channel} /><span className={styles.sub}>{r.subject}</span></span>
-                            <span className={styles.l2}><span className={styles.who}>{laneLabel(r.suggested)}?</span><span className={styles.pc}>{Math.round(r.classification.confidence * 100)}%</span></span>
-                            <span className={styles.sr}>{`. Send to ${laneLabel(r.suggested)}`}</span>
-                          </button>
-                        ) : (
-                          <div className={styles.item}>
-                            <span className={styles.l1}><Channel channel={r.channel} /><span className={styles.sub}>{r.subject}</span></span>
-                            <span className={styles.l2}>
-                              {r.assignee && <img src={v2Avatar(r.assignee)} alt="" width={16} height={16} className={styles.av} />}
-                              <span className={styles.who}>{r.assignee?.split(' ')[0]}</span>
-                              <span className={styles.pc}>{Math.round(r.classification.confidence * 100)}%</span>
-                            </span>
-                          </div>
-                        )}
-                      </motion.li>
-                    ))}
-                  </AnimatePresence>
-                </ul>
-                {items.length === 0 && <p className={styles.empty}>No reports yet</p>}
-              </section>
-            )
-          })}
-        </div>
+                      )}
+                    </>
+                  )
+                )}
+              </div>
+            </motion.div>
+          ) : (
+            <motion.div key="done" className={cx(styles.stub, styles.caught)} {...(reduced ? {} : enter)}>The queue is clear</motion.div>
+          )}
+        </AnimatePresence>
       </div>
-      <footer className={styles.foot}>
-        <span className={styles.model}>Classifier: {model}</span>
-        <span className={styles.hint}>Sample reports, nothing is sent</span>
-      </footer>
+
+      <div className={styles.desks}>
+        {laneDefs.map((l) => {
+          const items = routed.filter((r) => r.lane === l.id).slice(0, maxVisible)
+          return (
+            <section key={l.id} className={styles.lane} data-target={targetId === l.id || undefined} data-review={l.review || undefined} aria-label={`${l.label}, ${count(l)} tickets`}>
+              <header className={styles.laneHead}>
+                <h4>{l.label}</h4>
+                <span className={styles.count}><AnimatedCounter value={count(l)} /></span>
+              </header>
+              <ul className={styles.items}>
+                <AnimatePresence initial={false} mode="popLayout">
+                  {items.map((r) => (
+                    <motion.li key={r.id} layout={reduced ? false : 'position'} className={styles.item} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: transitions.instant }} transition={reduced ? transitions.instant : transitions.layout}>
+                      <Channel channel={r.channel} />
+                      <span className={styles.text}>
+                        <motion.span className={styles.itemSubject} layoutId={shared(r.id)}>{r.subject}</motion.span>
+                        <span className={styles.meta}>
+                          {l.review ? (
+                            <span>{Math.round(r.classification.confidence * 100)}% sure, suggests {laneLabel(r.suggested)}</span>
+                          ) : (
+                            <>
+                              {r.assignee && <img src={v2Avatar(r.assignee)} alt="" width={16} height={16} className={styles.av} />}
+                              <span>{r.assignee?.split(' ')[0]}</span>
+                              <span className={styles.pc}>{Math.round(r.classification.confidence * 100)}% sure</span>
+                            </>
+                          )}
+                        </span>
+                      </span>
+                      {l.review && (
+                        <Button size="sm" variant="soft" className={styles.send} onClick={() => confirm(r)} aria-label={`Route ${r.subject} to ${laneLabel(r.suggested)}`}>Route</Button>
+                      )}
+                    </motion.li>
+                  ))}
+                </AnimatePresence>
+              </ul>
+              {items.length === 0 && <p className={styles.empty}>{l.review ? 'Nothing waiting' : 'No tickets yet'}</p>}
+            </section>
+          )
+        })}
+      </div>
+      <p className={styles.foot}>Sample tickets and a simulated classifier. Nothing is sent.</p>
       <span role="status" className={styles.sr}>{message}</span>
     </section>
   )

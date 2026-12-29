@@ -31,9 +31,10 @@ export function Example() {
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `code` (required) | `string` |  | Source shown in the block and copied by the action. |
+| `code` | `string` |  | Source shown in the block and copied by the action. |
+| `tabs` | `CodeBlockTab[]` |  | The same snippet for several package managers or languages. A switch in the header picks one; copy follows it. |
 | `filename` | `string` |  | File name displayed in the header. |
-| `language` | `string` | `"tsx"` | Used for the header label and lightweight syntax highlighting. |
+| `language` | `string` |  | Used for the header label and lightweight syntax highlighting. |
 | `maxLines` | `number` |  | Collapse longer sources to this many lines, with a toggle that expands the rest in place. |
 | `lineNumbers` | `boolean` | `false` | Numbers each line in a gutter that stays put while long lines scroll. |
 | `highlightLines` | `number[]` |  | Lines to draw attention to, counted from 1. |
@@ -42,7 +43,8 @@ export function Example() {
 
 A heading row with filters, then the table or list, then the selection bar. Numbers right aligned with tabular figures. Set `data-density="compact"` on the data region when people scan many rows.
 
-Built from: `button`, `copy-button`.
+Built from: `button`, `copy-button`, `segmented-control`.
+Used by: `docs-sidebar`, `docs-site`, `file-explorer`, `webhook-console`, `webhook-tester`.
 
 ## Tokens
 
@@ -50,7 +52,7 @@ Built from: `button`, `copy-button`.
 
 ## Density
 
-Follows the density mode through `--control-height-sm`, `--radius-panel`, `--space-3`, `--space-4`, `--space-5`.
+Follows the density mode through `--control-height-sm`, `--radius-panel`, `--space-3`, `--space-4`.
 
 ## Motion
 

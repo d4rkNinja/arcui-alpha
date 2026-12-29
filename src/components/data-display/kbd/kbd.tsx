@@ -9,7 +9,7 @@ export type KbdSize = "sm" | "md" | "lg";
 export type KbdPlatform = "auto" | "mac" | "pc";
 
 export interface KbdProps extends Omit<HTMLAttributes<HTMLElement>, "children"> {
-  /** The shortcut, as "mod+shift+p" or ["mod", "enter"]. mod reads ⌘ on Apple platforms and Ctrl elsewhere. */
+  /** The shortcut, as "mod+shift+p" or ["mod", "enter"], or a sequence of plain keys such as "g then i". mod reads ⌘ on Apple platforms and Ctrl elsewhere. */
   keys?: string | readonly string[];
   /** A single custom key cap, used when keys is not set. A plain string also works with listen. */
   children?: ReactNode;
@@ -95,15 +95,38 @@ function isEditable(target: EventTarget | null) {
  */
 export function Kbd({ keys, children, size = "md", platform = "auto", listen = false, pressed = false, onTrigger, className, ...props }: KbdProps) {
   const resolvedPlatform = useKbdPlatform(platform);
-  const tokens = keys !== undefined ? parseKeys(keys) : typeof children === "string" ? [children] : [];
+  // "g then i": one key after another. Each step is a single plain key.
+  const steps = typeof keys === "string" && / then /i.test(keys) ? keys.split(/ then /i).map(step => step.trim()) : null;
+  const tokens = steps ?? (keys !== undefined ? parseKeys(keys) : typeof children === "string" ? [children] : []);
   const parsed = tokens.map(token => resolveKey(token, { platform: resolvedPlatform }));
-  const signature = parsed.map(key => key.id).join("+") + resolvedPlatform;
+  const sequence = steps !== null;
+  const signature = parsed.map(key => key.id).join(sequence ? " " : "+") + resolvedPlatform;
   const [held, setHeld] = useState<ReadonlySet<number>>(() => new Set());
   const latest = useRef({ parsed, onTrigger, mac: resolvedPlatform === "mac" });
   useEffect(() => { latest.current = { parsed, onTrigger, mac: resolvedPlatform === "mac" }; });
 
   useEffect(() => {
-    if (!listen) return;
+    if (!listen || !sequence) return;
+    let at = 0, timer = 0;
+    const show = () => setHeld(new Set(Array.from({ length: at }, (_, index) => index)));
+    const reset = () => { window.clearTimeout(timer); at = 0; show(); };
+    const onKeyDown = (event: KeyboardEvent) => {
+      const { parsed: current, onTrigger: trigger } = latest.current;
+      if (event.repeat || event.metaKey || event.ctrlKey || event.altKey || isEditable(event.target)) return;
+      if (at >= current.length || !current[at]!.match(event)) { if (at) reset(); if (!current[0]?.match(event)) return; }
+      window.clearTimeout(timer);
+      at += 1;
+      show();
+      if (at === current.length) { if (trigger) { event.preventDefault(); trigger(event); } timer = window.setTimeout(reset, 220); }
+      else timer = window.setTimeout(reset, 1200); // The next key has to follow while the first is still in mind.
+    };
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("blur", reset);
+    return () => { window.removeEventListener("keydown", onKeyDown); window.removeEventListener("blur", reset); window.clearTimeout(timer); setHeld(new Set()); };
+  }, [listen, sequence, signature]);
+
+  useEffect(() => {
+    if (!listen || sequence) return;
     const down = new Set<number>();
     const timers = new Map<number, number>();
     const commit = () => setHeld(new Set(down));
@@ -150,7 +173,7 @@ export function Kbd({ keys, children, size = "md", platform = "auto", listen = f
       timers.forEach(timer => window.clearTimeout(timer));
       setHeld(new Set());
     };
-  }, [listen, signature]);
+  }, [listen, sequence, signature]);
 
   const cap = (content: ReactNode, name: string | null, index: number) => <kbd key={index} className={styles.key} data-pressed={pressed || held.has(index) ? "" : undefined}>
     {name === null ? content : <><span className={styles.glyph} aria-hidden="true">{content}</span><span className={styles.hidden}>{name}</span></>}
@@ -164,7 +187,7 @@ export function Kbd({ keys, children, size = "md", platform = "auto", listen = f
   }
   return <kbd {...props} className={classes}>
     {parsed.map((key, index) => <span key={`${key.id}-${index}`} className={styles.slot}>
-      {index > 0 && <span className={styles.hidden}> </span>}
+      {index > 0 && (sequence ? <span className={styles.then}> then </span> : <span className={styles.hidden}> </span>)}
       {cap(key.glyph, key.glyph === key.name ? null : key.name, index)}
     </span>)}
   </kbd>;

@@ -27,11 +27,11 @@
 
 /* Compact: one line, digits then a quiet unit letter. */
 .countdown[data-variant="compact"] .units { gap: var(--space-2); font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--leading-tight); }
-.countdown[data-variant="compact"] .group { display: inline-flex; align-items: baseline; gap: 1px; }
+.countdown[data-variant="compact"] .group { display: inline-flex; align-items: baseline; gap: var(--space-px); }
 .countdown[data-variant="compact"] .name { font-size: var(--text-sm); font-weight: var(--weight-regular); line-height: var(--leading-tight); }
 
 /* Each digit is a clipped wheel whose window feathers out, so a turning digit fades at the edge instead of being cut. */
-.wheel { --feather: .16em; position: relative; display: inline-block; overflow: hidden; margin-block: calc(var(--feather) * -1); padding-block: var(--feather); mask-image: linear-gradient(to bottom, transparent, #000 calc(var(--feather) * 1.5), #000 calc(100% - var(--feather) * 1.5), transparent); }
+.wheel { --feather: .16em; position: relative; display: inline-block; overflow: hidden; margin-block: calc(var(--feather) * -1); padding-block: var(--feather); mask-image: linear-gradient(to bottom, transparent, var(--static-black) calc(var(--feather) * 1.5), var(--static-black) calc(100% - var(--feather) * 1.5), transparent); }
 
 /* Finished: the digits give way to the label and a live mark. */
 .done { display: inline-flex; align-items: center; gap: .4em; white-space: nowrap; }
@@ -41,7 +41,7 @@
 .pulse::after { position: absolute; inset: 0; border-radius: inherit; background: var(--success); content: ""; animation: pulse calc(var(--loop-breathe) / 1.2) var(--ease-standard) infinite; }
 @keyframes pulse { from { opacity: var(--opacity-disabled); transform: scale(1); } 70%, to { opacity: 0; transform: scale(2.6); } }
 
-.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.srOnly { position: absolute; width: var(--space-px); height: var(--space-px); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) {
   .pulse::after { animation: none; }
   .number, .shell { transition: none; }

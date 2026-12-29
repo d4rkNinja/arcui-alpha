@@ -1,185 +1,298 @@
 'use client'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, motion, useIsPresent } from 'motion/react'
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
-import { AlertTriangle, ChevronDown, Plus } from 'lucide-react'
+import { AlertTriangle, ChevronDown, KeyRound, Plus, X } from 'lucide-react'
 import { Button } from '../../components/actions/button/button'
 import { CopyButton } from '../../components/actions/copy-button/copy-button'
 import { HoldToConfirm } from '../../components/actions/hold-to-confirm/hold-to-confirm'
-import { ChipGroup } from '../../components/inputs/chip-group/chip-group'
+import { Avatar } from '../../components/data-display/avatar/avatar'
+import { Badge } from '../../components/data-display/badge/badge'
+import { Checkbox } from '../../components/inputs/checkbox/checkbox'
 import { Input } from '../../components/inputs/input/input'
-import { InlineCounter } from '../../components/kit/kit'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
-import { collapse, fade, transitions } from '../../design-system/motion/presets'
-import { iconSize, duration } from '../../design-system/tokens/tokens'
+import { InlineCounter } from '../../components/kit/kit'
+import { collapse, transitions } from '../../design-system/motion/presets'
+import { GlideHighlight } from '../../design-system/motion/indicator'
+import { iconSize } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { seeded } from '../../utilities/cx'
+import { v2Avatar } from '../../utilities/arc/v2-avatars'
 import s from './api-keys.module.css'
 
-type Env = 'live' | 'test'
-interface ApiKey { id: string; name: string; env: Env; tail: string; scopes: string[]; lastCall: string; issued: string; stale?: string }
+export type ApiKeyEnvironment = 'live' | 'test'
 
-const allScopes = ['stock:read', 'orders:write', 'climate:read', 'labels:print']
-const envName: Record<Env, string> = { live: 'Live', test: 'Trial' }
-const envHint: Record<Env, string> = { live: 'Real orders and stock levels', test: 'Practice data only' }
-const envs: Env[] = ['live', 'test']
-const initial: ApiKey[] = [
-  { id: 'k1', name: 'Potting shed tablet', env: 'live', tail: '7c3e', scopes: ['stock:read', 'orders:write', 'labels:print'], lastCall: '4 minutes ago', issued: '9 Mar 2026' },
-  { id: 'k2', name: 'Seed catalogue sync', env: 'live', tail: 'b410', scopes: ['stock:read', 'orders:write'], lastCall: '5 hours ago', issued: '21 Jan 2026' },
-  { id: 'k3', name: 'Greenhouse climate logger', env: 'live', tail: '08fd', scopes: ['climate:read'], lastCall: 'this morning', issued: '2 Jun 2026' },
-  { id: 'k4', name: 'Trial bench scanner', env: 'test', tail: 'e92a', scopes: ['stock:read', 'labels:print'], lastCall: 'yesterday', issued: '30 Aug 2026' },
-  { id: 'k5', name: 'Plant label printer', env: 'live', tail: '15d6', scopes: ['labels:print'], lastCall: '52 days ago', issued: '14 Nov 2025', stale: 'Quiet for 52 days' },
+export interface ApiKey {
+  id: string
+  name: string
+  env: ApiKeyEnvironment
+  /** Last four characters of the secret. */
+  tail: string
+  scopes: string[]
+  /** Who made the key. */
+  createdBy: string
+  created: string
+  /** Relative time of the last request, or null when the key has never been used. */
+  lastUsed: string | null
+  /** Requests in the last 30 days. */
+  requests: number
+  /** Marks a key that has been quiet long enough to question. */
+  stale?: boolean
+}
+
+export interface ApiScope {
+  value: string
+  description: string
+}
+
+export interface NewApiKey {
+  name: string
+  env: ApiKeyEnvironment
+  scopes: string[]
+}
+
+export interface ApiKeysProps {
+  /** Keys shown when the block mounts. */
+  keys?: ApiKey[]
+  /** Permissions a new key can be given. */
+  scopes?: ApiScope[]
+  /** Creates the key on your server and resolves with the full secret, shown once. Simulated when omitted. */
+  onCreate?: (input: NewApiKey) => Promise<string>
+  /** Called after a key is revoked. */
+  onRevoke?: (id: string) => void
+  /** Name recorded as the creator of new keys. */
+  currentUser?: string
+}
+
+const sampleScopes: ApiScope[] = [
+  { value: 'projects:read', description: 'List projects and their status' },
+  { value: 'deploys:write', description: 'Start and roll back deploys' },
+  { value: 'invoices:read', description: 'Download invoices and usage' },
+  { value: 'members:write', description: 'Invite and remove members' },
 ]
-const HOLD_MS = Math.round(duration.considered * 4000)
 
-/** The library hold button. Its visible words stay short; the accessible name also says which key goes. */
-function HoldToRevoke({ name, onConfirm }: { name: string; onConfirm: () => void }) {
-  const id = useId()
+const sampleKeys: ApiKey[] = [
+  { id: 'k1', name: 'Production server', env: 'live', tail: '4f2a', scopes: ['projects:read', 'deploys:write'], createdBy: 'Maya Chen', created: 'Mar 4, 2026', lastUsed: '2 min ago', requests: 1284902 },
+  { id: 'k2', name: 'Billing worker', env: 'live', tail: '9c01', scopes: ['invoices:read'], createdBy: 'Sam Okafor', created: 'Jan 18, 2026', lastUsed: '3 hours ago', requests: 48213 },
+  { id: 'k3', name: 'Staging', env: 'test', tail: 'd7e3', scopes: ['projects:read', 'deploys:write'], createdBy: 'Maya Chen', created: 'Aug 30, 2026', lastUsed: 'yesterday', requests: 9120 },
+  { id: 'k4', name: 'Nightly export', env: 'live', tail: '2b8a', scopes: ['projects:read'], createdBy: 'Dana Reyes', created: 'Nov 2, 2025', lastUsed: '41 days ago', requests: 0, stale: true },
+  { id: 'k5', name: 'Local development', env: 'test', tail: '6a55', scopes: ['projects:read', 'invoices:read'], createdBy: 'Priya Natarajan', created: 'Sep 9, 2026', lastUsed: null, requests: 0 },
+]
+
+const envLabel: Record<ApiKeyEnvironment, string> = { live: 'Live', test: 'Test' }
+const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789'
+
+/** The one view of a new secret. It is masked the moment the panel starts to leave, so it never lingers in the closing animation. */
+function Reveal({ secret, onDone }: { secret: string; onDone: () => void }) {
+  const present = useIsPresent()
   return (
-    <>
-      <HoldToConfirm tone="danger" label="Hold to revoke" holdingLabel="Keep holding" confirmedLabel="Revoked" duration={HOLD_MS} aria-labelledby={`${id}-name`} onConfirm={onConfirm} />
-      <span id={`${id}-name`} className={s.sr}>Hold to revoke {name}</span>
-      <span className={s.sr}>Anything using this key stops working.</span>
-    </>
+    <div className={s.reveal}>
+      <div className={s.secretRow}>
+        <code className={s.secret} aria-label="Secret key">{present ? secret : '••••••••'}</code>
+        {present && <CopyButton value={secret} label="Copy" />}
+      </div>
+      <div className={s.formFoot}>
+        <p className={s.warning}><AlertTriangle size={iconSize.md} aria-hidden="true" /><span>{present ? 'Copy it to your secrets manager now. This secret is shown once.' : 'Secret hidden.'}</span></p>
+        <Button type="button" autoFocus onClick={onDone}>Done</Button>
+      </div>
+    </div>
   )
 }
 
-/** Access keys for a nursery's stock service, sorted into one panel per environment. Each key is a cell with its scopes as a compact list and a Manage disclosure. Creating a key is a footer action, a new secret is shown once, and a key is revoked by holding. All keys are simulated. */
-export function ApiKeys() {
+/** API key management: a list of keys with details on demand, a form that unfolds to create one, the secret shown once, and revoke by holding. */
+export function ApiKeys({ keys: initialKeys = sampleKeys, scopes = sampleScopes, onCreate, onRevoke, currentUser = 'Maya Chen' }: ApiKeysProps) {
   const reduced = useReducedMotion()
   const uid = useId()
-  const [keys, setKeys] = useState<ApiKey[]>(initial)
+  const [keys, setKeys] = useState<ApiKey[]>(initialKeys)
   const [open, setOpen] = useState<string | null>(null)
-  const [creating, setCreating] = useState(false)
+  const [panel, setPanel] = useState<'closed' | 'form' | 'secret'>('closed')
   const [name, setName] = useState('')
-  const [env, setEnv] = useState<Env>('live')
-  const [scopes, setScopes] = useState<string[]>(['stock:read'])
+  const [env, setEnv] = useState<ApiKeyEnvironment>('test')
+  const [chosen, setChosen] = useState<string[]>([scopes[0]?.value ?? ''])
   const [secret, setSecret] = useState('')
+  const [fresh, setFresh] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
   const [status, setStatus] = useState('')
-  const [serial, setSerial] = useState(1)
+  const serial = useRef(1)
   const createRef = useRef<HTMLButtonElement>(null)
-  const wasCreating = useRef(false)
-  const fold = reduced ? { ...fade, transition: transitions.instant, exit: { opacity: 0, transition: transitions.instant } } : collapse
+  const wasOpen = useRef(false)
 
   useEffect(() => {
-    if (wasCreating.current && !creating) createRef.current?.focus({ preventScroll: true })
-    wasCreating.current = creating
-  }, [creating])
+    if (wasOpen.current && panel === 'closed') createRef.current?.focus({ preventScroll: true })
+    wasOpen.current = panel !== 'closed'
+  }, [panel])
 
-  const create = (e: FormEvent) => {
-    e.preventDefault()
-    const label = name.trim()
-    if (!label || !scopes.length) return
-    const rand = seeded(serial * 7919)
-    const body = Array.from({ length: 24 }, () => Math.floor(rand() * 16).toString(16)).join('')
-    const value = `gk_${env}_${body}`
-    setSerial(serial + 1)
-    setKeys((list) => [{ id: `n${serial}`, name: label, env, tail: value.slice(-4), scopes: allScopes.filter((x) => scopes.includes(x)), lastCall: 'no calls yet', issued: 'today' }, ...list])
+  const close = () => { setPanel('closed'); setSecret(''); setError(''); setName('') }
+
+  const add = (input: NewApiKey, value: string) => {
+    const id = `new-${serial.current++}`
+    setKeys((list) => [{ id, ...input, tail: value.slice(-4), createdBy: currentUser, created: 'today', lastUsed: null, requests: 0 }, ...list])
+    setFresh(id)
     setSecret(value)
-    setStatus(`Key ${label} created.`)
-    setName('')
-    setCreating(false)
+    setPanel('secret')
+    setStatus(`Key ${input.name} created.`)
   }
-  const revoke = (k: ApiKey) => {
-    setKeys((list) => list.filter((x) => x.id !== k.id))
+
+  const create = async (event: FormEvent) => {
+    event.preventDefault()
+    if (busy) return
+    const input: NewApiKey = { name: name.trim(), env, scopes: scopes.map((x) => x.value).filter((x) => chosen.includes(x)) }
+    if (!input.name) return setError('Name the key after the service that will use it.')
+    if (!input.scopes.length) return setStatus('Choose at least one scope.')
+    setError('')
+    if (!onCreate) {
+      const random = seeded(serial.current * 7919 + input.name.length)
+      return add(input, `sk_${input.env}_${Array.from({ length: 32 }, () => alphabet[Math.floor(random() * alphabet.length)]).join('')}`)
+    }
+    setBusy(true)
+    try {
+      add(input, await onCreate(input))
+    } catch {
+      setError('The key was not created. Try again.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const revoke = (key: ApiKey) => {
+    setKeys((list) => list.filter((x) => x.id !== key.id))
     setOpen(null)
-    setStatus(`${k.name} revoked.`)
+    setStatus(`${key.name} revoked.`)
+    onRevoke?.(key.id)
   }
+
+  const unfold = reduced ? { ...collapse, transition: transitions.instant } : collapse
+
   return (
-    <section className={s.root} data-house="" aria-labelledby={`${uid}-t`}>
+    <section className={s.root} data-house="" aria-labelledby={`${uid}-title`}>
       <header className={s.head}>
-        <h3 id={`${uid}-t`} className={s.title}>Stock service keys</h3>
-        <span className={s.count}><strong><InlineCounter value={keys.length} /></strong> active {keys.length === 1 ? 'key' : 'keys'}</span>
+        <h3 id={`${uid}-title`} className={s.title}>API keys</h3>
+        <p className={s.lede}>Keep secrets out of browsers and source control.</p>
       </header>
 
-      {envs.map((group) => {
-        const mine = keys.filter((k) => k.env === group)
-        return (
-          <div key={group} className={s.group}>
-            <div className={s.groupHead}>
-              <h4 className={s.groupTitle}><span className={s.swatch} data-env={group} aria-hidden="true" />{envName[group]} keys</h4>
-              <span className={s.groupHint}>{envHint[group]}</span>
-              <span className={s.groupTally}>{mine.length}</span>
-            </div>
-            <ul className={s.cells} aria-label={`${envName[group]} keys`}>
-              <AnimatePresence initial={false} mode="popLayout">
-                {mine.map((k) => {
-                  const expanded = open === k.id
-                  return (
-                    <motion.li key={k.id} className={s.cell} layout="position" initial={reduced ? { opacity: 0 } : { opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : transitions.layout}>
-                      <div className={s.cellTop}>
-                        <span className={s.name}>{k.name}</span>
-                        <Button type="button" variant="ghost" size="sm" className={s.manage} aria-expanded={expanded} aria-controls={`${uid}-${k.id}`} aria-label={`Manage ${k.name}`} onClick={() => setOpen(expanded ? null : k.id)}>
-                          <span>Manage</span><ChevronDown className={s.chev} size={iconSize.sm} aria-hidden="true" />
-                        </Button>
+      <div className={s.bar}>
+        <span className={s.count}><strong><InlineCounter value={keys.length} /></strong> active {keys.length === 1 ? 'key' : 'keys'}</span>
+        <AnimatePresence initial={false}>
+          {panel === 'closed' && (
+            <motion.div key="create" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : transitions.enter}>
+              <Button ref={createRef} type="button" aria-controls={`${uid}-panel`} aria-expanded="false" onClick={() => setPanel('form')}>
+                <span className={s.face}><Plus size={iconSize.md} aria-hidden="true" />Create key</span>
+              </Button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      <div id={`${uid}-panel`}>
+        <AnimatePresence initial={false}>
+          {panel !== 'closed' && (
+            <motion.div key="panel" className={s.clip} {...unfold}>
+              <div className={s.panel} onKeyDown={(event) => { if (event.key === 'Escape') { event.stopPropagation(); close() } }}>
+                <div className={s.panelHead}>
+                  <h4 className={s.panelTitle}>{panel === 'form' ? 'New key' : 'Key created'}</h4>
+                  <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Close" onClick={close}><X size={iconSize.md} aria-hidden="true" /></Button>
+                </div>
+                {panel === 'form' ? (
+                  <form className={s.form} onSubmit={create} noValidate>
+                    <div className={s.formRow}>
+                      <Input label="Key name" placeholder="Billing sync" value={name} autoFocus autoComplete="off" error={error || undefined} onChange={(event) => { setName(event.target.value); setError('') }} />
+                      <div className={s.field}>
+                        <span className={s.legend} aria-hidden="true">Environment</span>
+                        <SegmentedControl label="Environment" value={env} onValueChange={(v) => setEnv(v as ApiKeyEnvironment)} options={[{ value: 'test', label: 'Test' }, { value: 'live', label: 'Live' }]} />
                       </div>
-                      <code className={s.prefix}>gk_{k.env}_••••{k.tail}</code>
-                      <ul className={s.scopeList} aria-label="Scopes">
-                        {k.scopes.map((sc) => <li key={sc}>{sc}</li>)}
-                      </ul>
-                      <p className={s.when}>Last call {k.lastCall}. Issued {k.issued}.</p>
-                      {k.stale && <p className={s.stale}><AlertTriangle size={iconSize.sm} aria-hidden="true" />{k.stale}</p>}
-                      <AnimatePresence initial={false}>
-                        {expanded && (
-                          <motion.div id={`${uid}-${k.id}`} role="region" aria-label={`${k.name} details`} className={s.clip} {...fold}>
-                            <div className={s.detail}>
-                              <dl className={s.facts}>
-                                <div><dt>Environment</dt><dd>{envName[k.env]}</dd></div>
-                                <div><dt>Scopes</dt><dd>{k.scopes.length} of {allScopes.length}</dd></div>
-                                <div><dt>Last call</dt><dd>{k.lastCall}</dd></div>
-                              </dl>
-                              <HoldToRevoke name={k.name} onConfirm={() => revoke(k)} />
+                    </div>
+                    <fieldset className={s.scopes}>
+                      <legend className={s.legend}>Scopes</legend>
+                      {scopes.map((scope) => (
+                        <Checkbox key={scope.value} label={scope.value} description={scope.description} checked={chosen.includes(scope.value)} onCheckedChange={(on) => setChosen((list) => (on === true ? [...list, scope.value] : list.filter((x) => x !== scope.value)))} />
+                      ))}
+                    </fieldset>
+                    <div className={s.formFoot}>
+                      <p className={s.hint} data-warn={!chosen.length || undefined}>{!chosen.length ? 'Choose at least one scope.' : env === 'test' ? 'Test keys only reach test data.' : 'Live keys act on real data.'}</p>
+                      <div className={s.actions}>
+                        <Button type="button" variant="ghost" onClick={close}>Cancel</Button>
+                        <Button type="submit" loading={busy} disabled={!chosen.length}>Generate key</Button>
+                      </div>
+                    </div>
+                  </form>
+                ) : (
+                  <Reveal secret={secret} onDone={close} />
+                )}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {keys.length ? (
+        <ul className={s.list} aria-label="API keys">
+          <GlideHighlight hover="[data-row]" className={s.glide} />
+          <AnimatePresence initial={false}>
+            {keys.map((key) => {
+              const expanded = open === key.id
+              return (
+                <motion.li key={key.id} className={s.item} data-open={expanded || undefined} data-fresh={fresh === key.id || undefined} {...unfold}>
+                  {/* reuse-ok: the whole key row is one disclosure hit area */}
+                  <button type="button" className={s.row} data-row="" aria-expanded={expanded} aria-controls={`${uid}-${key.id}`} onClick={() => setOpen(expanded ? null : key.id)}>
+                    <span className={s.identity}>
+                      <span className={s.nameLine}>
+                        <span className={s.name}>{key.name}</span>
+                        <Badge size="sm" pill tone={key.env === 'live' ? 'success' : 'neutral'}>{envLabel[key.env]}</Badge>
+                      </span>
+                      <code className={s.prefix}>sk_{key.env}_••••{key.tail}</code>
+                    </span>
+                    <span className={s.scopeChips}>
+                      {key.scopes.map((scope) => <code key={scope}>{scope}</code>)}
+                    </span>
+                    <span className={s.used}>
+                      <span className={s.usedLine} data-stale={key.stale || undefined}>
+                        {key.stale && <AlertTriangle size={iconSize.sm} aria-hidden="true" />}
+                        {key.lastUsed ? `Used ${key.lastUsed}` : 'Never used'}
+                      </span>
+                      <span className={s.created}>Created {key.created}</span>
+                    </span>
+                    <ChevronDown className={s.chevron} size={iconSize.md} aria-hidden="true" />
+                  </button>
+                  <div id={`${uid}-${key.id}`}>
+                    <AnimatePresence initial={false}>
+                      {expanded && (
+                        <motion.div className={s.clip} role="region" aria-label={`${key.name} details`} {...unfold}>
+                          <div className={s.detail}>
+                            <dl className={s.facts}>
+                              <div>
+                                <dt>Created by</dt>
+                                <dd className={s.person}><Avatar size="sm" name={key.createdBy} src={v2Avatar(key.createdBy)} aria-hidden="true" />{key.createdBy}</dd>
+                              </div>
+                              <div>
+                                <dt>Requests, 30 days</dt>
+                                <dd>{key.requests.toLocaleString('en-US')}</dd>
+                              </div>
+                              <div>
+                                <dt>Scopes</dt>
+                                <dd className={s.scopeText}>{key.scopes.join(', ')}</dd>
+                              </div>
+                            </dl>
+                            <div className={s.revoke}>
+                              <p className={s.hint}>Requests signed with this key fail as soon as it is revoked.</p>
+                              <HoldToConfirm tone="danger" size="sm" label="Hold to revoke" holdingLabel="Keep holding" confirmedLabel="Revoked" onConfirm={() => revoke(key)} />
                             </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </motion.li>
-                  )
-                })}
-              </AnimatePresence>
-            </ul>
-            {!mine.length && <p className={s.empty}>No {envName[group].toLowerCase()} keys. {group === 'live' ? 'Create one so the first tool can read your stock.' : 'Create a trial key to try a tool safely.'}</p>}
-          </div>
-        )
-      })}
-
-      {secret && !creating && (
-        <motion.div key="secret" className={s.secretWrap} initial={reduced ? { opacity: 0 } : { opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={reduced ? transitions.instant : transitions.enter}>
-          <div className={s.secret}>
-            <span>Copy this key now. It is shown once.</span>
-            <div className={s.secretRow}><code>{secret}</code><CopyButton value={secret} /></div>
-            <div><Button size="sm" variant="secondary" onClick={() => setSecret('')}>Done</Button></div>
-          </div>
-        </motion.div>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                </motion.li>
+              )
+            })}
+          </AnimatePresence>
+        </ul>
+      ) : (
+        <div className={s.empty}>
+          <KeyRound size={iconSize.xl} aria-hidden="true" />
+          <p className={s.emptyTitle}>No keys yet</p>
+          <p className={s.hint}>Create a test key to make your first request.</p>
+        </div>
       )}
-
-      <AnimatePresence initial={false}>
-        {creating && (
-          <motion.div id={`${uid}-form`} className={s.clip} {...fold}>
-            <form className={s.form} onSubmit={create} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setCreating(false) } }}>
-              <Input id={`${uid}-name`} label="Name" aria-label="Key name" placeholder="Which tool will use it?" value={name} onChange={(e) => setName(e.target.value)} autoFocus autoComplete="off" />
-              <div className={s.field}>
-                <span className={s.legend}>Environment</span>
-                <div><SegmentedControl label="Environment" value={env} onValueChange={(v) => setEnv(v as Env)} options={[{ value: 'live', label: 'Live' }, { value: 'test', label: 'Trial' }]} /></div>
-              </div>
-              <div className={s.field} data-wide="">
-                <span className={s.legend}>Scopes</span>
-                <ChipGroup label="Scopes" options={allScopes.map((scope) => ({ value: scope, label: scope }))} value={scopes} onValueChange={setScopes} />
-              </div>
-              <div className={s.formActions}>
-                <Button type="submit" size="sm" disabled={!name.trim() || !scopes.length}>Create</Button>
-                <Button type="button" size="sm" variant="secondary" onClick={() => setCreating(false)}>Cancel</Button>
-              </div>
-            </form>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <footer className={s.foot}>
-        <p className={s.note}>Store keys on the shed server only. Never paste one into a page or a shared sheet.</p>
-        <Button ref={createRef} size="sm" variant={creating ? 'secondary' : 'primary'} aria-expanded={creating} aria-controls={`${uid}-form`} onClick={() => { setCreating(!creating); setSecret('') }}>
-          <Plus size={iconSize.md} aria-hidden="true" />Create key
-        </Button>
-      </footer>
       <p className={s.sr} role="status" aria-live="polite">{status}</p>
     </section>
   )

@@ -4,6 +4,15 @@ This project follows [Semantic Versioning](https://semver.org).
 
 ## Unreleased
 
+UI and UX overhaul.
+
+- Every catalogue item was reviewed and most were redesigned: one calm surface per item instead of tinted head and footer bands and hairline grids, larger type and headline values, designed loading, success, error and empty states, and layouts that hold at 320px. Several were rebuilt in a different form to match their job (`ModelPicker` is one pill with a menu, `TimezonePlanner` a dial, `AccountClusters` a zoomable map).
+- New: 15 application screens in `src/blocks/screens` (team directory, project board, invoice studio, metrics dashboard, support conversation, inbox triage, week and month calendar, Gantt timeline, kanban board, CRM contacts, product listing, help center, market terminal, docs site), the `AlertRules` block and the `AgentHandoffs` component.
+- `AppShell` gained a workspace switcher, search, tabs, a detail panel, full height and flush layouts, nested pages and breadcrumbs. Templates were recomposed on the new blocks, with a `site` layout for marketing, docs and portfolio starters.
+- Sample data is plain product data throughout. Sample defaults, some ids and some default titles changed; pass your own values if you relied on them.
+- Behaviour changes: `autoPlay` now defaults to `false` on `CallInsights`, `LeadScoring`, `SeatManager` and `InlineTranslate`; `SiteMenu` is a top header by default (`placement="bottom"` restores the dock); `ReadingOutline` is vertical; `ZoomLens` hides its controls by default.
+- A section with its own `data-theme` now takes the right shade of the accent. Card head bands are lighter and the preview background has no dot grid.
+
 Preview polish.
 
 - `CandlestickChart`, `StackedBarChart`, `TimelineChart` and `WaterfallChart` ship a demo of their own, so their previews sit in a named report panel. The empty state and filter toolbar previews sit in a panel with sample content.

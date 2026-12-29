@@ -15,6 +15,8 @@ export interface AnimatedCounterProps {
   locale?: string;
   /** Override both wheel and column motion when this number moves with a faster control. */
   transition?: Transition;
+  /** Type size for standalone use. Unset renders at the `md` size in the display face; wrap it in a class that resets font to inherit. */
+  size?: "sm" | "md" | "lg" | "xl";
 }
 
 type Part = { key: string; digit: number; order: number } | { key: string; text: string };
@@ -160,7 +162,7 @@ function Column(props: DigitProps) {
   </motion.span>;
 }
 
-export function AnimatedCounter({ value, label, prefix = "", suffix = "", decimals = 0, animateOnView = false, locale = "en-US", transition }: AnimatedCounterProps) {
+export function AnimatedCounter({ value, label, prefix = "", suffix = "", decimals = 0, animateOnView = false, locale = "en-US", transition, size }: AnimatedCounterProps) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, amount: .6 });
   const reduceMotion = !!useReducedMotion();
@@ -168,7 +170,7 @@ export function AnimatedCounter({ value, label, prefix = "", suffix = "", decima
   const parts = partsFor(value, decimals, locale);
   const text = `${prefix}${parts.map(part => "text" in part ? part.text : part.digit).join("")}${suffix}`;
   const armed = animateOnView && !inView;
-  return <span ref={ref} className={styles.counter}>
+  return <span ref={ref} className={size ? `${styles.counter} ${styles[size]}` : styles.counter}>
     {label && <span className={styles.label}><span className={styles.labelSwap}><AnimatePresence mode="popLayout" initial={false}><motion.span key={label} className={styles.labelText} variants={reduceMotion ? fade : rise} initial="hidden" animate="shown" exit="gone">{label}</motion.span></AnimatePresence></span></span>}
     <span className={styles.srOnly}>{text}</span>
     <span className={styles.value} aria-hidden="true">

@@ -49,8 +49,8 @@ export function TrafficSources() {
 | `unit` | `string` | `""` | Unit after values, such as "visits". |
 | `formatValue` | `(value: number) => string` | `value => grouped.format(value)` |  |
 | `totalLabel` | `string` | `"Total"` | Center label at rest, above the total. |
-| `size` | `number` | `208` | Diameter in pixels. The chart scales down to fit narrower containers. |
-| `thickness` | `number` | `24` | Ring thickness in pixels. |
+| `size` | `number` | `240` | Diameter in pixels. The chart scales down to fit narrower containers. |
+| `thickness` | `number` | `28` | Ring thickness in pixels. |
 | `groupBelow` | `number` | `.04` | Segments below this share of the total join "Other". |
 | `maxSegments` | `number` | `6` | The most segments drawn, counting "Other". The smallest parts beyond it are grouped. |
 | `otherLabel` | `string` | `"Other"` |  |
@@ -63,6 +63,8 @@ export function TrafficSources() {
 | `legendAction` | `"toggle" \| "select"` | `"toggle"` | What clicking a legend row does: show or hide its segment, or pin it as the selected segment. |
 | `legend` | `boolean` | `true` | The synced legend beside or below the ring. |
 | `emptyLabel` | `string` | `"No data yet"` |  |
+| `change` | `{ value: number; text: string }` |  | The change of the whole against the period before, shown under the total at rest. |
+| `goodDirection` | `"up" \| "down"` | `"up"` | Which way a change is good news. Use "down" for spend and errors. |
 | `ref` | `Ref<HTMLElement>` |  |  |
 | `className` | `string` |  |  |
 | `loading` | `boolean` | `false` | Show a skeleton in the shape of the chart while data arrives. |
@@ -71,13 +73,15 @@ export function TrafficSources() {
 
 A chart card: title, the headline number, the chart, then a legend people can toggle. Keep the period control in the header.
 
+Built from: `sparkline`.
+
 ## Tokens
 
-`--accent-soft`, `--foreground`, `--radius-control`, `--row-height`, `--series-`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent-soft`, `--chip-height`, `--foreground`, `--radius-control`, `--row-height`, `--series-`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--radius-control`, `--row-height`, `--space-3`, `--space-8`.
+Follows the density mode through `--chip-height`, `--radius-control`, `--row-height`, `--space-3`, `--space-8`.
 
 ## Motion
 

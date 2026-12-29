@@ -1,0 +1,198 @@
+{
+  "batch": "W2-blocks-ai-b",
+  "requests": [
+    "src/registry/use-cases.json: model-picker should read \"Users need to choose which model and effort a tool uses, from one compact menu.\" and prompt-composer should say \"file mentions\" instead of \"record mentions\". Then run npm run skills and the registry build (ModelPicker has a new variant prop).",
+    "Outside this batch: tests/interaction.test.tsx fails at the knowledge-base rank() assertion (line 88), so the readRequest assertion after it did not run in that file.",
+    "Outside this batch: tsc reports errors in src/blocks/analytics/metric-explorer.tsx, check:tokens reports violations in cohort-retention, connected-scatter and billing-overview, and ai-insight-card imported a missing text-shimmer path during this run, which raised the Vite overlay on unrelated previews."
+  ],
+  "items": [
+    {
+      "name": "model-picker",
+      "catalog": [
+        "model-picker"
+      ],
+      "status": "verified",
+      "gaps": "A 490px specification card with a header band, spec grid, slider and footer where the job is one pill that opens a menu. Invented island engine names. Inline radio list instead of a menu.",
+      "changes": "Rebuilt as a pill (mark, name, effort; width springs to the new name) opening a Radix menu: featured radio rows with a note, an inline effort track with the elastic indicator (left and right arrows), More models opening in place grouped by provider. showSummary now renders a small centred review with rolling prices. Public props and ModelMark kept; sample data replaced with Atlas, Meridian and Northwind sample models.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "model-compare",
+      "catalog": [
+        "model-arena"
+      ],
+      "status": "verified",
+      "gaps": "Admin chrome: tinted head and footer bands, a grey side column of briefs and standings, hairline cells around each lane and its metrics. Radio station sample data. Panes stacked instead of side by side.",
+      "changes": "One soft card: prompt field with Run or Stop, sample prompt chips, two answer panes side by side (segmented A/B switch below 34rem), rolling first token, speed and cost, shimmer while working, a four way vote that becomes a result with Next round, picked pane marked, and a leaderboard disclosure whose rows reorder. Plain software sample prompts and models. Same public props and exports.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "orchestration",
+      "catalog": [
+        "agent-orchestrator"
+      ],
+      "status": "verified",
+      "gaps": "Tournament sample data with chess-piece glyphs, a tinted header and footer, a side column cut off by hairlines, pills everywhere and identical grey progress tracks that said nothing about parallel work.",
+      "changes": "One soft card: goal, one Run or Stop action, rolling returned, tokens and cost, a workers-at-once control, and one row per worker with its live tool or output and a bar on a shared time axis, so parallel, queued and retried work is visible. Failures show as a red stretch with a retry countdown. Rows open a transcript; the merged answer streams into a tinted result with copy and speed-up. Software incident sample data. Same public props; workers accept an optional mark.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "prompt-composer",
+      "catalog": [
+        "ai-composer"
+      ],
+      "status": "verified",
+      "gaps": "Veterinary sample data, a hand-built Mode menu duplicating the model picker, ruled thread rows, a card around the composer, and a tinted command list.",
+      "changes": "One raised composer: auto-growing field, + menu, web search and thinking toggles that open into labels, the shared ModelPicker (new inline variant) for model and effort, dictation, and a send button that widens into Stop with a progress fill. Commands and mentions open above the line, attachments show upload rings, files can be dropped on the box, the thread is a sent bubble plus streamed answer with copy and retry. Public props and exports kept; ComposerModel accepts an optional provider.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "prompt-lab",
+      "catalog": [
+        "prompt-studio"
+      ],
+      "status": "verified",
+      "gaps": "Radio station sample data, a three-deep admin layout (grey side column, tinted section bands, hairline rows for test items and variables), a hand-built model list and fields.",
+      "changes": "One soft card: version segments oldest to newest with a production dot that travels on Promote (with Undo), a Changes diff, System and User sharing one editor slot with variable chips and rolling token count, saved test cases beside labelled variable inputs, one Run test action, and a reply panel with thinking, streaming, error with Retry, and copy. Uses ModelPicker, SegmentedControl, Input, CopyButton. Support desk sample data; exports and props kept.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "scheduled-agents",
+      "catalog": [
+        "agent-routines"
+      ],
+      "status": "verified",
+      "gaps": "Chess federation sample data, a two column admin layout with a grey rail, tinted header, a long repetitive seven day agenda, status pills per row and a title chevron next to three controls.",
+      "changes": "One card of routines: name, switch, schedule with live countdown, source glyphs, destination and model, and a 14 run sparkline. A row opens in place with the instruction, streamed report or run steps, a keyboard reachable run history chart, schedule controls and Run now or Stop. New routine opens a composer that reads a sentence into schedule, sources and destination. The seven day agenda was dropped. Software team sample data; SourceId gained new values and keeps the old ones.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "smart-scheduler",
+      "catalog": [
+        "smart-scheduler"
+      ],
+      "status": "verified",
+      "gaps": "Two column admin layout with tinted bands and a sentence rail, whimsical calendar entries (kiln firing, furnace log), a duplicate set of strips and lanes.",
+      "changes": "One card: prompt field with Find times (loading state), the request read back as chips, three ranked times with the elastic pill and arrow keys, availability lanes with one band that glides to the picked time, and a Draft invite panel with title, copyable link, guests and a Send button that reports loading and success. Plain team sample data. Exports readRequest, parseScheduleRequest, findScheduleSlots and props kept; sample people renamed.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "smart-search",
+      "catalog": [
+        "ai-search-bar"
+      ],
+      "status": "verified",
+      "gaps": "Meteorite collection sample data, a header bar with key hints, tinted section bands, hairline rows and a split two column answer layout.",
+      "changes": "One raised card: the field with a focus edge, a fixed height body, grouped Docs, Customers and Issues with a gliding highlight, an Ask AI row (Tab) that opens a soft answer panel above the results with shimmer status, streamed text, numbered citations that match the rows, copy and dismiss, then quiet key hints. Software sample data. Search, answer and keyboard logic and public API kept; asking now resets the active row.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction"
+      ]
+    },
+    {
+      "name": "task-queue",
+      "catalog": [
+        "agent-tasks"
+      ],
+      "status": "verified",
+      "gaps": "Chess pairing desk sample data, list plus inspector admin layout with tinted bands, a composer in the footer with three labelled selects.",
+      "changes": "One card: composer on top (chromeless field, repository, branch and model menus from the library DropdownMenu, Start task), filter segments with rolling counts, task rows with status, live shimmer step, diff stat, checks and per row actions, details opening in place (steps beside changed files), flash on new tasks, archive with Undo and an empty view. Software sample data. Props and types kept; AgentModel accepts an optional mark.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction"
+      ]
+    },
+    {
+      "name": "mcp-servers",
+      "catalog": [
+        "mcp-servers"
+      ],
+      "status": "verified",
+      "gaps": "Dye studio sample data, a two pane admin layout with a tinted head and footer, a column header row and hairline tool grid, the context cost hidden in the footer.",
+      "changes": "One card: title with Add server, the context meter with rolling tool and token totals above the list, server rows with mark, status, tools on, token cost and Sign in or Retry in the row, tools and permission opening in place, and an Add server view with search, directory, address field, simulated authorize, discovery and failure. Undo and focus hand-off kept. Software sample servers; ConnectorArt gained new values and keeps the old ones.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    }
+  ]
+}

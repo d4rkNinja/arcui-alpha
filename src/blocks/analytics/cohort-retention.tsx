@@ -1,48 +1,50 @@
 'use client'
-import { AnimatePresence, motion } from 'motion/react'
-import { useId, useMemo, useState, type CSSProperties, type KeyboardEvent } from 'react'
-import { TrendingUp } from 'lucide-react'
-import { enter, transitions } from '../../design-system/motion/presets'
+import { motion } from 'motion/react'
+import { ArrowDownRight, ArrowUpRight } from 'lucide-react'
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { transitions } from '../../design-system/motion/presets'
 import { iconSize, stagger } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
-import { cx } from '../../utilities/cx'
-import { InlineCounter } from '../../components/kit/kit'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
+import { InlineCounter } from '../../components/kit/kit'
 import s from './cohort-retention.module.css'
 
 export interface RetentionCohort {
   /** Cohort label, for example "Oct 2025". */
   label: string
-  /** Skaters who first signed up in that month. */
+  /** Workspaces that signed up in that month. */
   size: number
-  /** Percent still skating in month 1, 2, 3 and so on. Shorter for newer cohorts. */
+  /** Percent still active in month 1, 2, 3 and so on. Shorter for newer cohorts. */
   rates: number[]
 }
 
 const COHORTS: RetentionCohort[] = [
-  { label: 'Oct 2025', size: 212, rates: [68, 57, 49, 45, 41, 38, 37, 35, 34, 33, 33, 32] },
-  { label: 'Nov 2025', size: 248, rates: [70, 59, 51, 46, 43, 40, 38, 37, 36, 35, 34] },
-  { label: 'Dec 2025', size: 301, rates: [71, 61, 54, 49, 45, 42, 41, 39, 38, 37] },
-  { label: 'Jan 2026', size: 344, rates: [73, 63, 56, 51, 47, 45, 43, 42, 40] },
-  { label: 'Feb 2026', size: 398, rates: [75, 65, 57, 52, 48, 46, 44, 43] },
-  { label: 'Mar 2026', size: 287, rates: [66, 55, 48, 44, 41, 39, 37] },
-  { label: 'Apr 2026', size: 265, rates: [69, 58, 50, 46, 42, 40] },
-  { label: 'May 2026', size: 233, rates: [67, 56, 49, 44, 41] },
-  { label: 'Jun 2026', size: 204, rates: [65, 54, 47, 43] },
-  { label: 'Jul 2026', size: 176, rates: [64, 53, 46] },
-  { label: 'Aug 2026', size: 190, rates: [66, 55] },
-  { label: 'Sep 2026', size: 205, rates: [67] },
+  { label: 'Oct 2025', size: 412, rates: [72, 62, 55, 50, 46, 43, 42, 40, 39, 38, 38, 37] },
+  { label: 'Nov 2025', size: 448, rates: [74, 63, 55, 51, 47, 45, 43, 41, 41, 40, 39] },
+  { label: 'Dec 2025', size: 401, rates: [74, 64, 56, 51, 47, 44, 43, 42, 40, 39] },
+  { label: 'Jan 2026', size: 544, rates: [75, 65, 57, 53, 48, 46, 44, 42, 41] },
+  { label: 'Feb 2026', size: 498, rates: [76, 66, 58, 53, 49, 47, 45, 44] },
+  { label: 'Mar 2026', size: 487, rates: [72, 63, 57, 52, 48, 46, 44] },
+  { label: 'Apr 2026', size: 465, rates: [77, 67, 59, 54, 50, 48] },
+  { label: 'May 2026', size: 433, rates: [77, 68, 60, 54, 51] },
+  { label: 'Jun 2026', size: 504, rates: [79, 68, 61, 55] },
+  { label: 'Jul 2026', size: 476, rates: [78, 67, 60] },
+  { label: 'Aug 2026', size: 490, rates: [78, 69] },
+  { label: 'Sep 2026', size: 505, rates: [80] },
 ]
-/** The keys are part of the public prop type. `label` is what the reader sees. Share is the part of each cohort in the group, shift is a change in points. */
-const SEGMENTS: Record<string, { label: string; share: number; shift: number }> = {
-  All: { label: 'Everyone', share: 1, shift: 0 },
-  'Self-serve': { label: 'Walk-ins', share: 0.68, shift: -6 },
-  'Sales-led': { label: 'Party hosts', share: 0.32, shift: 14 },
-}
+/** Share is the part of each cohort in the group, shift is a change in points. */
+const SEGMENTS = {
+  All: { share: 1, shift: 0 },
+  'Self-serve': { share: 0.68, shift: -6 },
+  'Sales-led': { share: 0.32, shift: 12 },
+} as const
+type SegmentKey = keyof typeof SEGMENTS
 const MONTHS = 12
 const THRESHOLDS = [20, 35, 50, 65, 80]
 const level = (v: number) => THRESHOLDS.filter((t) => v >= t).length
 const clampRate = (v: number) => Math.max(1, Math.min(99, Math.round(v)))
+const count = (n: number) => n.toLocaleString('en-US')
+const shortLabel = (label: string) => label.replace(/ 20(\d\d)$/, ' \u2019$1')
 
 export interface CohortRetentionProps {
   /** Heading of the block. */
@@ -52,7 +54,7 @@ export interface CohortRetentionProps {
   /** Cohorts, oldest first. */
   cohorts?: RetentionCohort[]
   /** Group shown first. */
-  defaultSegment?: 'All' | 'Self-serve' | 'Sales-led'
+  defaultSegment?: SegmentKey
   /** Heatmap or curves on first render. */
   defaultView?: 'heatmap' | 'curves'
 }
@@ -62,171 +64,206 @@ const weighted = (rows: Array<{ size: number; v: number }>) => {
   return total ? rows.reduce((n, r) => n + r.v * r.size, 0) / total : 0
 }
 
-/** Skater retention by signup month, with a side column of headline figures and a cell reading. The grid is a mosaic that draws into curves, with group filters and a keyboard cell cursor. */
-export function CohortRetention({ title = 'Skater retention', description = 'Share of each signup month still skating, counted month by month through October 2026.', cohorts = COHORTS, defaultSegment = 'All', defaultView = 'heatmap' }: CohortRetentionProps) {
+/** Retention by signup month: a cohort triangle that morphs into retention curves, with headline figures and a segment filter. Sample data. */
+export function CohortRetention({ title = 'Cohort retention', description = 'Workspaces still active each month after signup, through October 2026. Sample data.', cohorts = COHORTS, defaultSegment = 'All', defaultView = 'heatmap' }: CohortRetentionProps) {
   const reduced = useReducedMotion()
   const uid = useId()
-  const [segment, setSegment] = useState<string>(defaultSegment)
-  const [view, setView] = useState<string>(defaultView)
+  const [segment, setSegment] = useState<SegmentKey>(defaultSegment)
+  const [view, setView] = useState(defaultView)
   const [cursor, setCursor] = useState<{ r: number; c: number } | null>(null)
+  const [width, setWidth] = useState(640)
+  const host = useRef<HTMLDivElement>(null)
   const seg = SEGMENTS[segment] ?? SEGMENTS.All
-  const still = reduced ? transitions.instant : undefined
+  const heat = view === 'heatmap'
+
+  useEffect(() => {
+    const node = host.current
+    if (!node) return
+    const measure = () => setWidth(node.clientWidth || 640)
+    measure()
+    const watch = new ResizeObserver(measure)
+    watch.observe(node)
+    return () => watch.disconnect()
+  }, [])
 
   const rows = useMemo(
-    () => cohorts.map((c) => ({ label: c.label, size: Math.round(c.size * seg.share), rates: c.rates.map((v, i) => (i === 0 ? clampRate(v + seg.shift) : clampRate(v + seg.shift * (1 - i * 0.04)))) })),
+    () => cohorts.map((c) => ({ label: c.label, size: Math.round(c.size * seg.share), rates: c.rates.slice(0, MONTHS).map((v, i) => clampRate(v + seg.shift * (1 - i * 0.04))) })),
     [cohorts, seg],
   )
-  const average = useMemo(() => Array.from({ length: MONTHS }, (_, m) => Math.round(weighted(rows.filter((r) => r.rates[m] !== undefined).map((r) => ({ size: r.size, v: r.rates[m] }))))), [rows])
+  const average = useMemo(
+    () => Array.from({ length: MONTHS }, (_, m) => rows.filter((r) => r.rates[m] !== undefined)).filter((have) => have.length).map((have, m) => Math.round(weighted(have.map((r) => ({ size: r.size, v: r.rates[m] }))))),
+    [rows],
+  )
   const total = rows.reduce((n, r) => n + r.size, 0)
-
   const kpi = (month: number) => {
     const have = rows.filter((r) => r.rates[month - 1] !== undefined)
     const mean = (list: typeof have) => weighted(list.map((r) => ({ size: r.size, v: r.rates[month - 1] })))
-    const now = mean(have)
-    const delta = mean(have.slice(-3)) - mean(have.slice(0, 3))
-    return { value: Math.round(now * 10) / 10, delta: Math.round(delta * 10) / 10 }
-  }
-  const m1 = kpi(1)
-  const m6 = kpi(6)
-  const signed = (n: number) => `${n >= 0 ? '+' : '-'}${Math.abs(n).toFixed(1)}`
-
-  const cellId = (r: number, c: number) => `${uid}-${r}-${c}`
-  const reading = cursor ? (() => {
-    const row = rows[cursor.r]
-    const v = row?.rates[cursor.c]
-    return v === undefined ? '' : `${row.label}, month ${cursor.c + 1}: ${v}% still skating, ${Math.round((row.size * v) / 100)} of ${row.size} skaters`
-  })() : ''
-
-  const onKeyDown = (e: KeyboardEvent) => {
-    if (e.key === 'Escape') { setCursor(null); return }
-    const at = cursor ?? { r: 0, c: 0 }
-    let { r, c } = at
-    const last = (row: number) => rows[row].rates.length - 1
-    if (!cursor && e.key.startsWith('Arrow')) { setCursor(at); e.preventDefault(); return }
-    if (e.key === 'ArrowRight') c += 1
-    else if (e.key === 'ArrowLeft') c -= 1
-    else if (e.key === 'ArrowDown') r += 1
-    else if (e.key === 'ArrowUp') r -= 1
-    else if (e.key === 'Home') c = 0
-    else if (e.key === 'End') c = last(r)
-    else return
-    e.preventDefault()
-    r = Math.max(0, Math.min(rows.length - 1, r))
-    c = Math.max(0, Math.min(last(r), c))
-    setCursor({ r, c })
+    const round = (n: number) => Math.round(n * 10) / 10
+    return { value: round(mean(have)), delta: round(mean(have.slice(-3)) - mean(have.slice(0, 3))) }
   }
 
-  const X0 = 40, X1 = 588, Y0 = 16, Y1 = 270
-  const px = (m: number) => X0 + ((X1 - X0) * m) / (MONTHS - 1)
-  const py = (v: number) => Y1 - ((Y1 - Y0) * v) / 100
-  const path = (list: number[]) => list.map((v, i) => `${i ? 'L' : 'M'}${px(i).toFixed(1)} ${py(v).toFixed(1)}`).join(' ')
+  // Geometry. Both views share the month columns, so a cell travels straight down to its point on the curve.
+  const narrow = width < 480
+  const left = narrow ? 48 : 72
+  const rowH = narrow ? 28 : 32
+  const colW = (width - left) / MONTHS
+  const gapAbove = 8
+  const avgY = rows.length * rowH + gapAbove
+  const height = avgY + rowH + 28
+  const plotBottom = avgY + rowH - 8
+  const x = (c: number) => left + c * colW + colW / 2
+  const y = (v: number) => 12 + (1 - v / 100) * (plotBottom - 12)
+  const path = (list: number[]) => list.map((v, i) => `${i ? 'L' : 'M'}${x(i)} ${y(v)}`).join(' ')
+  const gap = narrow ? 1 : 2
   const cur = cursor && rows[cursor.r]?.rates[cursor.c] !== undefined ? cursor : null
-  const fade = { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } }
+  const value = cur ? rows[cur.r].rates[cur.c] : 0
+  const reading = cur ? `${rows[cur.r].label}, month ${cur.c + 1}: ${value}% active, ${count(Math.round((rows[cur.r].size * value) / 100))} of ${count(rows[cur.r].size)} workspaces` : ''
+  const move = reduced ? transitions.instant : transitions.layout
+
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key === 'Escape') { setCursor(null); return }
+    if (!cur && event.key.startsWith('Arrow')) { setCursor({ r: 0, c: 0 }); event.preventDefault(); return }
+    let { r, c } = cur ?? { r: 0, c: 0 }
+    if (event.key === 'ArrowRight') c += 1
+    else if (event.key === 'ArrowLeft') c -= 1
+    else if (event.key === 'ArrowDown') r += 1
+    else if (event.key === 'ArrowUp') r -= 1
+    else if (event.key === 'Home') c = 0
+    else if (event.key === 'End') c = MONTHS
+    else return
+    event.preventDefault()
+    r = Math.max(0, Math.min(rows.length - 1, r))
+    setCursor({ r, c: Math.max(0, Math.min(rows[r].rates.length - 1, c)) })
+  }
+  const onPointer = (event: PointerEvent<SVGSVGElement>) => {
+    const box = event.currentTarget.getBoundingClientRect()
+    const c = Math.floor((event.clientX - box.left - left) / colW)
+    const py = event.clientY - box.top
+    if (c < 0 || c >= MONTHS) { setCursor(null); return }
+    let r = Math.floor(py / rowH)
+    if (!heat) {
+      let best = Infinity
+      rows.forEach((row, i) => {
+        if (row.rates[c] === undefined) return
+        const d = Math.abs(y(row.rates[c]) - py)
+        if (d < best) { best = d; r = i }
+      })
+    }
+    setCursor(rows[r]?.rates[c] === undefined ? null : { r, c })
+  }
 
   return (
-    <motion.section className={s.panel} data-house="" aria-labelledby={`${uid}-t`} {...enter}>
-      <header className={s.band}>
-        <div className={s.grow}>
+    <section className={s.panel} data-house="" aria-labelledby={`${uid}-t`}>
+      <header className={s.head}>
+        <div className={s.intro}>
           <h3 id={`${uid}-t`} className={s.title}>{title}</h3>
-          <p className={s.muted}>{description}</p>
+          <p className={s.description}>{description}</p>
         </div>
-        <SegmentedControl label="Skater group" value={segment} onValueChange={(v: string) => { setSegment(v) }} options={Object.entries(SEGMENTS).map(([k, x]) => ({ value: k, label: x.label }))} />
+        <SegmentedControl label="Segment" value={segment} onValueChange={(v) => setSegment(v as SegmentKey)} options={Object.keys(SEGMENTS).map((k) => ({ value: k, label: k }))} />
       </header>
 
-      <div className={s.layout}>
-        <aside className={s.margin}>
-          <dl className={s.kpis}>
-            <div className={s.kpi}>
-              <dt>Still skating after 1 month</dt>
-              <dd className={s.big}><InlineCounter value={m1.value} decimals={1} suffix="%" label="Still skating after 1 month" /></dd>
-              <dd className={s.delta} data-down={m1.delta < 0 || undefined}><TrendingUp size={iconSize.sm} aria-hidden="true" />{signed(m1.delta)} pts</dd>
-              <dd className={s.note}>last 3 signup months against the first 3</dd>
-            </div>
-            <div className={s.kpi}>
-              <dt>Still skating after 6 months</dt>
-              <dd className={s.big}><InlineCounter value={m6.value} decimals={1} suffix="%" label="Still skating after 6 months" /></dd>
-              <dd className={s.delta} data-down={m6.delta < 0 || undefined}><TrendingUp size={iconSize.sm} aria-hidden="true" />{signed(m6.delta)} pts</dd>
-              <dd className={s.note}>last 3 signup months against the first 3</dd>
-            </div>
-            <div className={s.kpi}>
-              <dt>New skaters</dt>
-              <dd className={s.big}><InlineCounter value={total} label="New skaters" /></dd>
-              <dd className={s.note}>Joined between Oct 2025 and Sep 2026</dd>
-            </div>
-          </dl>
-          <div className={s.reading}>
-            <h4 className={s.readingTitle}>Cell reading</h4>
-            <p className={s.readout} role="status" aria-live="polite">{reading || 'Hover a cell or use the arrow keys. Escape clears it.'}</p>
+      <dl className={s.kpis}>
+        {([['Month 1 retention', kpi(1)], ['Month 6 retention', kpi(6)]] as const).map(([label, k]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd className={s.big}><InlineCounter value={k.value} decimals={1} suffix="%" /></dd>
+            <dd className={s.delta} data-down={k.delta < 0 || undefined}>
+              {k.delta < 0 ? <ArrowDownRight size={iconSize.sm} aria-hidden="true" /> : <ArrowUpRight size={iconSize.sm} aria-hidden="true" />}
+              {k.delta < 0 ? '\u2212' : '+'}{Math.abs(k.delta).toFixed(1)} pts
+              <span>latest 3 cohorts against first 3</span>
+            </dd>
           </div>
-        </aside>
-
-        <div className={s.plot}>
-          <div className={s.plotBar}>
-            <span className={s.plotTitle}>{view === 'heatmap' ? 'Month by month' : 'Retention lines'}</span>
-            <SegmentedControl label="View" value={view} onValueChange={(v: string) => setView(v)} options={[{ value: 'heatmap', label: 'Mosaic' }, { value: 'curves', label: 'Lines' }]} />
-          </div>
-
-          <p className={s.scrollHint}>Swipe or scroll sideways to see every month.</p>
-          <div className={s.scroll}>
-            <AnimatePresence mode="wait" initial={false}>
-              {view === 'heatmap' ? (
-                <motion.div key="heat" className={s.stage} {...fade} transition={still ?? transitions.instant}>
-                  <div className={s.grid} role="grid" aria-label="Skaters still skating, by joining month and months after joining" tabIndex={0} aria-activedescendant={cursor ? cellId(cursor.r, cursor.c) : undefined} onKeyDown={onKeyDown} onPointerLeave={() => setCursor(null)}>
-                    <div className={cx(s.row, s.axis)} aria-hidden="true">
-                      <span className={s.axisTitle}>Months after joining</span>
-                      {Array.from({ length: MONTHS }, (_, i) => <span key={i} className={s.axisNum}>{i + 1}</span>)}
-                    </div>
-                    {rows.map((row, r) => (
-                      <div key={row.label} role="row" className={s.row}>
-                        <span role="rowheader" className={s.rowLabel}>{row.label}</span>
-                        <span role="gridcell" className={s.size}>{row.size.toLocaleString('en-US')}</span>
-                        {row.rates.map((v, c) => (
-                          <span key={c} id={cellId(r, c)} role="gridcell" className={s.cell} data-level={level(v)} data-active={cursor?.r === r && cursor.c === c ? '' : undefined} style={{ '--i': r + c } as CSSProperties} onPointerEnter={() => setCursor({ r, c })}>{v}</span>
-                        ))}
-                      </div>
-                    ))}
-                    <div role="row" className={cx(s.row, s.avg)}>
-                      <span role="rowheader" className={s.rowLabel}>Overall</span>
-                      <span role="gridcell" className={s.size}>{total.toLocaleString('en-US')}</span>
-                      {average.map((v, c) => <span key={c} role="gridcell" className={s.cell} data-level={level(v)} style={{ '--i': rows.length + c } as CSSProperties}>{v}</span>)}
-                    </div>
-                  </div>
-                </motion.div>
-              ) : (
-                <motion.div key="curves" className={s.stage} {...fade} transition={still ?? transitions.instant}>
-                  <div className={s.chart} tabIndex={0} role="group" aria-label="Retention lines by joining month. Arrow keys move between cohorts and months." onKeyDown={onKeyDown} onPointerLeave={() => setCursor(null)}>
-                    <svg viewBox="0 0 600 300" className={s.svg} role="img" aria-hidden="true">
-                      {[0, 25, 50, 75, 100].map((t) => (
-                        <g key={t}>
-                          <line x1={X0} x2={X1} y1={py(t)} y2={py(t)} className={s.gridLine} />
-                          <text x={X0 - 8} y={py(t) + 4} textAnchor="end" className={s.axisText}>{t}%</text>
-                        </g>
-                      ))}
-                      {Array.from({ length: MONTHS }, (_, i) => <text key={i} x={px(i)} y={Y1 + 20} textAnchor="middle" className={s.axisText}>{i + 1}</text>)}
-                      {rows.map((row, r) => (
-                        <motion.path key={row.label} d={path(row.rates)} className={s.curve} data-active={cursor?.r === r || undefined} initial={reduced ? false : { pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={still ?? { ...transitions.chart, delay: r * stagger.word * .75 }} onPointerEnter={() => setCursor({ r, c: Math.min(cursor?.c ?? 0, row.rates.length - 1) })} />
-                      ))}
-                      <motion.path d={path(average)} className={s.avgCurve} initial={reduced ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={still ?? { ...transitions.chart, delay: stagger.word * 5 }} />
-                      {cur && <circle cx={px(cur.c)} cy={py(rows[cur.r].rates[cur.c])} r={5} className={s.dot} />}
-                    </svg>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-
-          <footer className={s.legendBand}>
-            <div className={s.legend} role="img" aria-label="Colour scale for percent still skating: 20, 35, 50, 65 and 80">
-              <span className={s.legendTitle}>% still skating</span>
-              <span className={s.swatches}>
-                {[0, 1, 2, 3, 4, 5].map((l) => <span key={l} className={s.swatch} data-level={l} />)}
-                {THRESHOLDS.map((t, i) => <span key={t} className={s.tick} style={{ left: `${((i + 1) / 6) * 100}%` }}>{t}</span>)}
-              </span>
-            </div>
-            <span className={s.note}>Dark line in the lines view is the overall figure.</span>
-          </footer>
+        ))}
+        <div>
+          <dt>New workspaces</dt>
+          <dd className={s.big}><InlineCounter value={total} /></dd>
+          <dd className={s.note}>{cohorts[0]?.label} to {cohorts[cohorts.length - 1]?.label}</dd>
         </div>
+      </dl>
+
+      <div className={s.bar}>
+        <div className={s.legend} role="img" aria-label={`Colour scale for percent active, with steps at ${THRESHOLDS.join(', ')}`} data-hidden={!heat || undefined}>
+          <span>% active</span>
+          <span className={s.swatches}>
+            {[0, 1, 2, 3, 4, 5].map((l) => <span key={l} className={s.swatch} data-level={l}><i>{THRESHOLDS[l - 1] ?? 0}</i></span>)}
+          </span>
+        </div>
+        <SegmentedControl label="View" value={view} onValueChange={(v) => setView(v as 'heatmap' | 'curves')} options={[{ value: 'heatmap', label: 'Heatmap' }, { value: 'curves', label: 'Curves' }]} />
       </div>
-    </motion.section>
+
+      <div
+        ref={host}
+        className={s.chart}
+        role="group"
+        tabIndex={0}
+        aria-label={`Retention ${heat ? 'triangle' : 'curves'}. Arrow keys move between cohorts and months.`}
+        onKeyDown={onKeyDown}
+        onBlur={() => setCursor(null)}
+      >
+        <svg width={width} height={height} aria-hidden="true" data-view={view} onPointerMove={onPointer} onPointerDown={onPointer} onPointerLeave={() => setCursor(null)}>
+          <motion.g initial={false} animate={{ opacity: heat ? 1 : 0 }} transition={move}>
+            {rows.map((row, r) => <text key={row.label} className={s.rowLabel} data-active={cur?.r === r || undefined} x={0} y={r * rowH + rowH / 2}>{shortLabel(row.label)}</text>)}
+            <text className={s.avgLabel} x={0} y={avgY + rowH / 2}>Average</text>
+          </motion.g>
+          <motion.g initial={false} animate={{ opacity: heat ? 0 : 1 }} transition={move}>
+            {[0, 25, 50, 75, 100].map((t) => (
+              <g key={t}>
+                <line className={s.gridLine} x1={left} x2={width} y1={y(t)} y2={y(t)} />
+                <text className={s.axisText} x={0} y={y(t)}>{t}%</text>
+              </g>
+            ))}
+          </motion.g>
+
+          {rows.map((row, r) => (
+            <motion.path
+              key={row.label}
+              className={s.curve}
+              data-active={cur?.r === r || undefined}
+              data-dim={(cur && cur.r !== r) || undefined}
+              initial={false}
+              animate={{ d: path(row.rates), pathLength: heat ? 0 : 1, opacity: heat ? 0 : 1 }}
+              transition={reduced ? transitions.instant : { ...transitions.chart, delay: heat ? 0 : r * stagger.word * 0.5 }}
+            />
+          ))}
+          <motion.path className={s.average} initial={false} animate={{ d: path(average), pathLength: heat ? 0 : 1, opacity: heat ? 0 : 1 }} transition={reduced ? transitions.instant : transitions.chart} />
+
+          {[...rows, { label: 'Average', rates: average }].map((row, r) => {
+            const top = r === rows.length ? avgY : r * rowH
+            return row.rates.map((v, c) => {
+              const active = cur?.r === r && cur.c === c
+              const shape = heat
+                ? { x: left + c * colW + gap / 2, y: top + gap / 2, width: Math.max(0, colW - gap), height: rowH - gap, rx: 6 }
+                : { x: x(c) - (active ? 5 : 2), y: y(v) - (active ? 5 : 2), width: active ? 10 : 4, height: active ? 10 : 4, rx: active ? 5 : 2 }
+              return (
+                <g key={`${row.label}-${c}`} className={s.mark} data-active={active || undefined}>
+                  <motion.rect className={s.cell} data-level={heat || r === rows.length ? level(v) : undefined} data-avg={r === rows.length || undefined} data-dim={(!heat && cur && cur.r !== r && r !== rows.length) || undefined} initial={false} animate={{ ...shape, opacity: !heat && r === rows.length ? 0 : 1 }} transition={reduced ? transitions.instant : { ...transitions.layout, delay: c * stagger.word * 0.4 }} />
+                  <motion.text className={s.cellText} data-level={level(v)} x={x(c)} y={top + rowH / 2} initial={false} animate={{ opacity: heat ? 1 : 0 }} transition={reduced ? transitions.instant : transitions.press}>{v}</motion.text>
+                </g>
+              )
+            })
+          })}
+          {Array.from({ length: MONTHS }, (_, c) => <text key={c} className={s.monthText} data-active={cur?.c === c || undefined} x={x(c)} y={height - 10}>{c + 1}</text>)}
+          <text className={s.axisText} x={0} y={height - 10}>Month</text>
+        </svg>
+        {cur && (
+          <div className={s.tip} aria-hidden="true" data-flip={cur.c > 5 || undefined} style={{ left: x(cur.c), top: heat ? cur.r * rowH + rowH : y(value) }}>
+            <span>{rows[cur.r].label}, month {cur.c + 1}</span>
+            <strong>{value}% active</strong>
+            <span>{count(Math.round((rows[cur.r].size * value) / 100))} of {count(rows[cur.r].size)} workspaces</span>
+          </div>
+        )}
+      </div>
+
+      <div className={s.sr}>
+      <table>
+        <caption>Percent of workspaces active by signup month and months since signup</caption>
+        <thead><tr><th scope="col">Cohort</th>{Array.from({ length: MONTHS }, (_, c) => <th key={c} scope="col">Month {c + 1}</th>)}</tr></thead>
+        <tbody>
+          {rows.map((row) => <tr key={row.label}><th scope="row">{row.label}</th>{Array.from({ length: MONTHS }, (_, c) => <td key={c}>{row.rates[c] === undefined ? '' : `${row.rates[c]}%`}</td>)}</tr>)}
+        </tbody>
+      </table>
+      </div>
+      <span className={s.sr} role="status">{reading}</span>
+    </section>
   )
 }

@@ -7,7 +7,7 @@ import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { ElasticIndicator } from "../../../design-system/motion/indicator";
 import styles from "./toggle-group.module.css";
 
-export type ToggleGroupSize = "sm" | "md";
+export type ToggleGroupSize = "sm" | "md" | "lg";
 
 interface ToggleGroupBase {
   children: ReactNode;

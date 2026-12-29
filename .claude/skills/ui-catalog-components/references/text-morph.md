@@ -41,7 +41,7 @@ export function PublishButton({ state }: { state: "idle" | "busy" | "done" }) {
 
 Use once per view, on the thing that changed or the thing to read first. Body text stays still.
 
-Used by: `budget-variance`, `delivery-tracker`, `docs-sidebar`, `prompt-composer`, `token-budget`, `workspace-sidebar`.
+Used by: `budget-variance`, `delivery-tracker`, `docs-sidebar`, `selection-toolbar`, `team-members`, `token-budget`, `tool-step`.
 
 ## Density
 

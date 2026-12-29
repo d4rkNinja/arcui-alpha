@@ -11,7 +11,11 @@ import { Button } from "../../actions/button/button";
 import { cascade } from "../../../design-system/motion/presets";
 import styles from "./avatar-group.module.css";
 
-export interface AvatarGroupMember { name: string; src?: string; status?: "online" | "offline" | "away" | "busy"; }
+export interface AvatarGroupMember {
+  name: string; src?: string; status?: "online" | "offline" | "away" | "busy";
+  /** A short second line, such as a role. Shown in the name bubble and in the list behind the "+N" chip. */
+  detail?: string;
+}
 export interface AvatarGroupProps {
   members: AvatarGroupMember[]; max?: number; size?: "sm" | "md" | "lg"; label?: string;
   /** Makes the "+N" chip a button that lists everyone it stands for. */
@@ -45,7 +49,8 @@ export function AvatarGroup({ members, max = 4, size = "md", label = "Team membe
   const [widths, setWidths] = useState<Record<string, number>>({});
   const [tip, setTip] = useState<{ name: string; center: number; shown: boolean; arrived: boolean }>({ name: "", center: 0, shown: false, arrived: false });
   const timer = useRef(0);
-  const names = visible.map(member => member.name).join("\n");
+  const names = visible.map(member => `${member.name} ${member.detail ?? ""}`).join("\n");
+  const shownDetail = visible.find(member => member.name === tip.name)?.detail;
   useLayoutEffect(() => {
     const node = measure.current;
     if (!node) return;
@@ -82,20 +87,20 @@ export function AvatarGroup({ members, max = 4, size = "md", label = "Team membe
           <PopoverContent className={styles.popover} align="end" aria-label={`More ${label.toLowerCase()}`}>
             <ul className={styles.people}>
               {members.slice(visible.length).map((member, index) => <motion.li key={member.name} initial={reduceMotion ? false : { opacity: 0, y: motionTokens.distance.sm }} animate={{ opacity: 1, y: 0 }} transition={reduceMotion ? { duration: 0 } : cascade(index)}>
-                <Avatar name={member.name} src={member.src} status={member.status} size="sm" /><span>{member.name}</span>
+                <Avatar name={member.name} src={member.src} status={member.status} size="md" /><span className={styles.person}><span>{member.name}</span>{member.detail && <span className={styles.detail}>{member.detail}</span>}</span>
               </motion.li>)}
             </ul>
           </PopoverContent>
         </Popover>
         : <span className={[styles.lift, styles.overflow, styles[size]].join(" ")} role="img" aria-label={`${overflow} more ${label.toLowerCase()}`}>{rolling}</span>}</motion.span> : null}
     </AnimatePresence>
-    <span ref={measure} className={styles.measure} aria-hidden="true">{visible.map(member => <span key={member.name} data-name={member.name}>{member.name}</span>)}</span>
+    <span ref={measure} className={styles.measure} aria-hidden="true">{visible.map(member => <span key={member.name} data-name={member.name}>{member.name}{member.detail && <span className={styles.glideDetail}>{member.detail}</span>}</span>)}</span>
     <motion.span className={styles.glide} aria-hidden="true" initial={false}
       animate={{ x: tip.center - width / 2, width, opacity: tip.shown ? 1 : 0, y: tip.shown || reduceMotion ? 0 : 3 }}
       transition={{ x: still ? { duration: 0 } : GLIDE, width: still ? { duration: 0 } : GLIDE, opacity: { duration: reduceMotion ? 0 : tip.shown ? motionTokens.duration.fast : motionTokens.duration.instant }, y: { duration: reduceMotion ? 0 : motionTokens.duration.fast, ease: [...motionTokens.ease.enter] } }}>
       <AnimatePresence initial={false} mode="popLayout">
         <motion.span key={tip.name} className={styles.glideName}
-          initial={still ? false : { opacity: 0 }} animate={{ opacity: 1, transition: { duration: motionTokens.duration.fast } }} exit={{ opacity: 0, transition: { duration: motionTokens.duration.instant } }}>{tip.name}</motion.span>
+          initial={still ? false : { opacity: 0 }} animate={{ opacity: 1, transition: { duration: motionTokens.duration.fast } }} exit={{ opacity: 0, transition: { duration: motionTokens.duration.instant } }}>{tip.name}{shownDetail && <span className={styles.glideDetail}>{shownDetail}</span>}</motion.span>
       </AnimatePresence>
     </motion.span>
   </div>;

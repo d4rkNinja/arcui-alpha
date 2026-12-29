@@ -68,11 +68,11 @@ Built from: `button`.
 
 ## Tokens
 
-`--accent-line`, `--accent-soft`, `--border-strong`, `--control-height-md`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-panel`, `--shadow-floating`, `--success`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent-line`, `--accent-soft`, `--border-strong`, `--control-height-md`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-shadow`, `--foreground`, `--menu-item-height`, `--radius-control`, `--radius-panel`, `--shadow-floating`, `--success`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--radius-control`, `--radius-panel`, `--space-10`, `--space-3`, `--space-4`.
+Follows the density mode through `--control-height-md`, `--menu-item-height`, `--radius-control`, `--radius-panel`, `--space-10`, `--space-3`, `--space-4`.
 
 ## Motion
 

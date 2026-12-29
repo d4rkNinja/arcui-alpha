@@ -49,7 +49,8 @@ for (const item of items) {
     for (let i = 0; i < typed; i++) {
       const field = page.locator(fields).nth(i)
       if (!(await field.isVisible().catch(() => false)) || !(await field.isEditable().catch(() => false))) continue
-      const type = await field.getAttribute('type')
+      // The field can close between the visibility check and here, so this must not wait for it.
+      const type = await field.getAttribute('type', { timeout: 600 }).catch(() => null)
       await field.fill(type === 'number' ? '12' : type === 'email' ? 'a@example.com' : type === 'date' ? '2026-03-04' : 'https://example.com test', { timeout: 600 }).catch(() => {})
       await field.press('Enter', { timeout: 600 }).catch(() => {})
       await page.keyboard.press('Escape')

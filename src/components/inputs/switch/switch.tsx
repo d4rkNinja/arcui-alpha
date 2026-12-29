@@ -14,17 +14,20 @@ export interface SwitchProps extends ComponentPropsWithoutRef<typeof SwitchPrimi
   labelPosition?: "start" | "end";
   /** A change is being saved: the thumb shows a spinner and further changes are ignored while focus stays put. */
   loading?: boolean;
+  /** Why the last change did not stick. Shown under the copy, announced, and the track shakes once. */
+  error?: string;
 }
 
 export const Switch = forwardRef<ElementRef<typeof SwitchPrimitive.Root>, SwitchProps>(function Switch(
-  { label, description, labelPosition = "end", loading = false, id, className, checked, defaultChecked, onCheckedChange, "aria-describedby": ariaDescribedBy, ...props },
+  { label, description, labelPosition = "end", loading = false, error, id, className, checked, defaultChecked, onCheckedChange, "aria-describedby": ariaDescribedBy, ...props },
   ref,
 ) {
   const generatedId = useId();
   const [internal, setInternal] = useState(defaultChecked ?? false);
   const on = checked ?? internal;
   const descriptionId = `${id ?? generatedId}-description`;
-  const describedBy = [description ? descriptionId : null, ariaDescribedBy].filter(Boolean).join(" ") || undefined;
+  const errorId = `${id ?? generatedId}-error`;
+  const describedBy = [description ? descriptionId : null, error ? errorId : null, ariaDescribedBy].filter(Boolean).join(" ") || undefined;
 
   return (
     <SwitchPrimitive.Root
@@ -34,14 +37,20 @@ export const Switch = forwardRef<ElementRef<typeof SwitchPrimitive.Root>, Switch
       checked={on}
       onCheckedChange={next => { if (loading) return; if (checked === undefined) setInternal(next); onCheckedChange?.(next); }}
       className={[styles.switch, className].filter(Boolean).join(" ")}
-      data-copy={label || description ? "" : undefined}
-      data-label={labelPosition === "start" && (label || description) ? "start" : undefined}
+      data-copy={label || description || error ? "" : undefined}
+      data-label={labelPosition === "start" && (label || description || error) ? "start" : undefined}
+      data-error={error ? "" : undefined}
       aria-busy={loading || undefined}
       aria-describedby={describedBy}
       aria-label={props["aria-label"] ?? label}
     >
-      <span className={styles.track} aria-hidden="true"><span className={styles.thumb} data-loading={loading ? "" : undefined} /></span>
-      {label || description ? <span className={styles.copy}>{label ? <span className={styles.label}>{label}</span> : null}{description ? <span id={descriptionId} className={styles.description}>{description}</span> : null}</span> : null}
+      <span className={styles.track} aria-hidden="true">
+        <span className={styles.thumb} data-loading={loading ? "" : undefined}>
+          {/* The tick draws itself once the thumb is on, so the state never rests on colour alone. */}
+          <svg className={styles.tick} viewBox="0 0 12 12"><path pathLength={1} d="M3 6.25 5.1 8.3 9 4" /></svg>
+        </span>
+      </span>
+      {label || description || error ? <span className={styles.copy}>{label ? <span className={styles.label}>{label}</span> : null}{description ? <span id={descriptionId} className={styles.description}>{description}</span> : null}{error ? <span id={errorId} className={styles.error} role="alert">{error}</span> : null}</span> : null}
     </SwitchPrimitive.Root>
   );
 });

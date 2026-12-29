@@ -38,7 +38,8 @@
 .markLabel[data-edge="end"] { translate: min(-50%, calc(-100% + var(--elastic-thumb) / 2)) 0; }
 .markLabel[data-on] { color: var(--foreground); }
 @media (hover: hover) and (pointer: fine) { .markLabel:hover { color: var(--foreground); } }
-.root[data-disabled] { opacity: var(--opacity-disabled); }
+.root[data-disabled] .rail, .root[data-disabled] .thumbs { opacity: var(--opacity-disabled); }
+.root[data-disabled] .label, .root[data-disabled] .readout { color: var(--text-muted); }
 .root[data-disabled] .control, .root[data-disabled] .thumb, .root[data-disabled] .markLabel { cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) { .thumb, .tick, .markLabel { transition: none; } }
 
@@ -46,3 +47,10 @@
   .control, .marks { height: var(--touch-target); }
   .markLabel { min-height: var(--touch-target); display: grid; align-items: center; }
 }
+
+/* The layers slide by transform; clipping far outside the tag keeps them from counting as page overflow. */
+.thumbs { overflow: clip; overflow-clip-margin: var(--space-12); }
+
+.label { transition: opacity var(--duration-fast) var(--ease-standard); }
+.root[data-covered] .label { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .label { transition: none; } }

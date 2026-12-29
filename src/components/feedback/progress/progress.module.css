@@ -1,33 +1,35 @@
-/* Vendored from Arc (https://uiarc.dev), MIT. Restyled: a sunken track, a working head on the fill and milestones that light as it passes. */
-.progress { --track: var(--space-2); width: 100%; color: var(--text-secondary); font-size: var(--text-sm); }
-.progress[data-size="sm"] { --track: var(--space-1-5); font-size: var(--text-xs); }
+/* Vendored from Arc (https://uiarc.dev), MIT. Restyled: a sunken track, a fill that turns green on arrival and milestones that light as it passes. */
+.progress { --track: var(--space-2); width: 100%; color: var(--text-secondary); font-size: var(--text-base); }
+.progress[data-size="sm"] { --track: var(--space-1-5); font-size: var(--text-sm); }
+/* The headline size: the figure leads, the label sits on its baseline. */
+.progress[data-size="lg"] { --track: var(--space-2-5); }
+.progress[data-size="lg"] .meta { align-items: flex-end; margin-bottom: var(--space-3); }
+.progress[data-size="lg"] .value { align-items: baseline; color: var(--foreground); font-family: var(--font-display); font-size: var(--text-4xl); font-weight: var(--weight-medium); letter-spacing: var(--tracking-display); line-height: var(--leading-none); }
+.progress[data-size="lg"] .done { align-self: center; }
+.progress[data-size="lg"] .done svg { width: var(--icon-lg); height: var(--icon-lg); }
 .meta { display: flex; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-2); line-height: var(--leading-snug); }
-.label { position: relative; min-width: 0; color: var(--foreground); font-weight: var(--weight-medium); }
+.label { overflow-wrap: anywhere; position: relative; min-width: 0; color: var(--foreground); font-weight: var(--weight-medium); }
 .line { display: block; }
+.count { white-space: nowrap; text-align: end; }
 .value { display: inline-flex; flex: none; min-width: calc(5ch + var(--icon-sm)); align-items: center; justify-content: end; gap: var(--space-1); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 .done { display: grid; place-items: center; color: var(--success); }
 .bar { position: relative; }
 .track { position: relative; height: var(--track); overflow: hidden; border-radius: var(--radius-pill); background: var(--surface-muted); box-shadow: inset 0 0 0 var(--border-width) var(--ring); }
 .fill { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; border-radius: inherit; background: var(--accent); transition: background-color var(--duration-standard) var(--ease-standard); }
-/* A lit head at the leading edge breathes while work continues and goes still when it is done. */
-.fill::after { position: absolute; top: var(--space-px); right: var(--space-px); bottom: var(--space-px); width: var(--space-3); border-radius: var(--radius-pill); background: var(--accent-foreground); content: ""; animation: head-breathe var(--loop-pulse) var(--ease-in-out) infinite; }
 .progress[data-complete] .fill { background: var(--success); }
-.progress[data-complete] .fill::after { animation: none; opacity: 0; }
 .sweep { position: absolute; top: 0; bottom: 0; left: 0; width: 36%; border-radius: var(--radius-pill); background: var(--accent); animation: sweep var(--loop-shimmer) var(--ease-in-out) infinite; }
 
 .tick { position: absolute; top: 50%; left: calc(var(--space-1) + (100% - var(--space-2)) * var(--at)); width: var(--space-1); height: var(--space-1); border-radius: var(--radius-pill); background: var(--border-strong); translate: -50% -50%; transition: background-color var(--duration-standard) var(--ease-standard), scale var(--duration-considered) var(--ease-bounce); }
 .tick[data-reached] { background: var(--accent-foreground); scale: 1.25; }
-.milestones { position: relative; height: calc(var(--text-xs) * 2); margin: var(--space-2) 0 0; padding: 0; list-style: none; font-size: var(--text-xs); }
+.milestones { position: relative; height: calc(var(--text-sm) * 2); margin: var(--space-2) 0 0; padding: 0; list-style: none; font-size: var(--text-sm); }
 .milestones li { position: absolute; top: 0; left: calc(var(--at) * 100%); color: var(--text-muted); white-space: nowrap; translate: -50% 0; transition: color var(--duration-standard) var(--ease-standard); }
 .milestones li[data-end] { translate: -100% 0; }
 .milestones li:first-child:not([data-end]) { translate: calc(var(--at) * -100%) 0; }
 .milestones li[data-reached] { color: var(--foreground); }
-.detail { margin-top: var(--space-2); color: var(--text-muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+.detail { margin-top: var(--space-2); color: var(--text-muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
 
-@keyframes head-breathe { 0%, 100% { opacity: 0; } 50% { opacity: var(--opacity-strong); } }
 @keyframes sweep { from { translate: -100% 0; } to { translate: 280% 0; } }
 @media (prefers-reduced-motion: reduce) {
   .fill, .tick, .milestones li { transition: none; }
-  .fill::after { animation: none; opacity: 0; }
   .sweep { width: 100%; animation: none; opacity: var(--opacity-disabled); }
 }

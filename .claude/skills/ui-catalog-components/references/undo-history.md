@@ -32,6 +32,7 @@ import { UndoHistory } from './components/ui-system/components/actions/undo-hist
 | `onRedo` | `() => void` |  | Called by the Redo button and shift+mod+z. |
 | `onJump` | `(index: number) => void` |  | Called with an entry's position when it is clicked. |
 | `title` | `string` | `'History'` | Heading above the timeline. |
+| `scrubber` | `boolean` | `true` | Shows a slider under the timeline that drags through the history. |
 | `shortcuts` | `boolean` | `true` | Listens for mod+z and shift+mod+z on the window. Native text undo is left alone while a field has text. |
 | `className` | `string` |  | Class on the root element. |
 | `style` | `CSSProperties` |  | Inline styles on the root element. |
@@ -40,15 +41,15 @@ import { UndoHistory } from './components/ui-system/components/actions/undo-hist
 
 One primary `Button` per surface. Put the second action beside it as `soft` or `secondary` and dismissals as `ghost`. Report the outcome on the button itself with `status`, and reserve a toast for results that happen elsewhere.
 
-Built from: `action-system`, `button`, `input`.
+Built from: `action-system`, `animated-counter`, `button`, `checkbox`, `input`, `slider`.
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--accent-soft`, `--accent-soft-ring`, `--accent-strong`, `--border-strong`, `--control-height-sm`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--row-height`, `--shadow-resting`, `--surface`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-line`, `--accent-soft`, `--accent-strong`, `--border-strong`, `--control-height-md`, `--danger`, `--foreground`, `--radius-control`, `--radius-surface`, `--shadow-resting`, `--surface`, `--table-row-height`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-sm`, `--radius-control`, `--radius-panel`, `--row-height`, `--space-3`, `--space-4`.
+Follows the density mode through `--control-height-md`, `--radius-control`, `--radius-surface`, `--space-3`, `--space-4`, `--space-5`, `--table-row-height`.
 
 ## Motion
 

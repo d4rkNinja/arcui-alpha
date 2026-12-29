@@ -1,9 +1,9 @@
 import { seeded } from '../../utilities/cx'
 
 export interface ScatterPoint {
-  /** Value on the horizontal axis, such as weekly outgoings. */
+  /** Value on the horizontal axis, such as monthly acquisition spend. */
   x: number
-  /** Value on the vertical axis, such as weekly takings. */
+  /** Value on the vertical axis, such as net new ARR. */
   y: number
 }
 export interface ScatterNote {
@@ -31,35 +31,35 @@ export interface ScatterAxis {
 }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-/** Month labels from June 2025, one per point. */
-export const scatterMonths = Array.from({ length: 18 }, (_, i) => `${MONTHS[(5 + i) % 12]} ${2025 + Math.floor((5 + i) / 12)}`)
+/** Month labels from January 2025, one per point. */
+export const scatterMonths = Array.from({ length: 18 }, (_, i) => `${MONTHS[i % 12]} ${2025 + Math.floor(i / 12)}`)
 
 const wander = (seed: number, fn: (t: number) => [number, number]): ScatterPoint[] => {
   const r = seeded(seed)
   return Array.from({ length: 18 }, (_, i) => {
     const [x, y] = fn(i / 17)
-    return { x: Math.round(x + (r() - 0.5) * 14), y: Math.round(y + (r() - 0.5) * 60) }
+    return { x: Math.round(x + (r() - 0.5) * 3), y: Math.round(y + (r() - 0.5) * 5) }
   })
 }
 
-/** Sample sessions for a community pottery studio. All figures are fictional. */
+/** Sample monthly spend and net new ARR for three acquisition channels, in thousands of dollars. */
 export const scatterSeries: ScatterSeries[] = [
   {
-    id: 'wheel', name: 'Wheel nights',
-    points: wander(21, (t) => [600 + 300 * Math.sin(t * Math.PI * 0.8) + 150 * t, 560 + 820 * t ** 1.2]),
-    notes: [{ index: 4, text: 'Second kiln fired', side: 'above' }, { index: 12, text: 'Waitlist of nine', side: 'left' }],
+    id: 'search', name: 'Paid search',
+    points: wander(21, (t) => [42 + 82 * Math.sin(t * Math.PI * 0.72), 40 + 30 * t + 105 * t ** 3]),
+    notes: [{ index: 9, text: 'Bids capped', side: 'left' }],
   },
   {
-    id: 'glaze', name: 'Glaze Saturdays',
-    points: wander(33, (t) => [450 + 520 * t - 140 * Math.sin(t * Math.PI), 520 + 380 * Math.sin(t * Math.PI * 0.9) + 260 * t]),
-    notes: [{ index: 7, text: 'Open studio week', side: 'left' }],
+    id: 'partners', name: 'Partners',
+    points: wander(33, (t) => [28 + 64 * t - 10 * Math.sin(t * Math.PI), 26 + 130 * t - 18 * Math.sin(t * Math.PI * 2)]),
+    notes: [{ index: 7, text: 'Reseller launch', side: 'left' }],
   },
   {
-    id: 'clubs', name: 'Half-term clubs',
-    points: wander(47, (t) => [1200 - 420 * t ** 0.8, 900 + 300 * Math.sin(t * Math.PI * 1.3) + 380 * t]),
-    notes: [{ index: 10, text: 'Sibling rate', side: 'left' }],
+    id: 'outbound', name: 'Outbound',
+    points: wander(47, (t) => [96 - 36 * t + 22 * Math.sin(t * Math.PI), 58 + 46 * t + 18 * Math.sin(t * Math.PI * 1.6)]),
+    notes: [{ index: 11, text: 'New playbook', side: 'above' }],
   },
 ]
 
-export const scatterXAxis: ScatterAxis = { name: 'Outgoings', title: 'Outgoings per week', min: 300, max: 1500, step: 300 }
-export const scatterYAxis: ScatterAxis = { name: 'Takings', title: 'Takings per week', min: 300, max: 2100, step: 300 }
+export const scatterXAxis: ScatterAxis = { name: 'Spend', title: 'Acquisition spend per month', min: 0, max: 150, step: 30 }
+export const scatterYAxis: ScatterAxis = { name: 'Net new ARR', title: 'Net new ARR', min: 0, max: 200, step: 40 }

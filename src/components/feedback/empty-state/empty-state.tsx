@@ -22,6 +22,8 @@ export interface EmptyStateProps {
   secondaryAction?: ReactNode;
   /** "compact" lays the state out in a row, for side panels, table bodies and cards. */
   size?: "default" | "compact";
+  /** "success" tints the glyph once the action has worked, so the same region can report the result. */
+  tone?: "neutral" | "success";
 }
 
 const exitFast: Transition = { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] };
@@ -77,17 +79,14 @@ function HeightFrame({ reduce, morphKey, children }: { reduce: boolean | null; m
   </motion.div>;
 }
 
-export function EmptyState({ title, description, action, icon, className, label, secondaryAction, size = "default" }: EmptyStateProps) {
+export function EmptyState({ title, description, action, icon, className, label, secondaryAction, size = "default", tone = "neutral" }: EmptyStateProps) {
   const reduce = useReducedMotion();
   const glyph = icon ?? <Icon icon={Folder01Icon} size={iconSize.lg} />;
   const enter: Transition = reduce ? { duration: 0 } : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] };
   const swap: MotionProps = { initial: reduce ? { opacity: 0 } : textIn, animate: shown, exit: reduce ? fadeOut : textOut, transition: enter };
   // The result of an action morphs in place: the icon crossfades and the copy rises in while the old copy leaves.
-  return <section className={[styles.root, className].filter(Boolean).join(" ")} data-size={size} aria-label={label}>
-    {/* Two blank sheets stand in for the content that is not here yet. They spread when the action is pointed at. */}
+  return <section className={[styles.root, className].filter(Boolean).join(" ")} data-size={size} data-tone={tone} aria-label={label}>
     <div className={styles.art} aria-hidden="true">
-      <span className={styles.ghost}><i /><i /></span>
-      <span className={styles.ghost}><i /><i /></span>
       <div className={styles.icon}><AnimatePresence mode="popLayout" initial={false}><Swap key={iconKey(glyph)} className={styles.glyph} initial={reduce ? { opacity: 0 } : iconIn} animate={shown} exit={reduce ? fadeOut : { ...iconIn, transition: exitFast }} transition={reduce ? enter : motionTokens.spring.snappy}>{glyph}</Swap></AnimatePresence></div>
     </div>
     <div className={styles.body}>

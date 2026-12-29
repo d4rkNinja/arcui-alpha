@@ -1,63 +1,74 @@
-.frame { container-type: inline-size; width: 100%; min-width: 0; }
-.root { position: relative; width: 100%; min-width: 0; box-sizing: border-box; border: var(--frame-border); border-radius: var(--frame-radius); background: var(--surface); color: var(--foreground); font: var(--weight-regular) var(--text-sm) / var(--leading-body) var(--font-body); overflow: hidden; }
-.head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2) var(--space-4); padding: var(--space-3) var(--space-4); background: var(--frame-head); border-bottom: var(--frame-border); }
-.headText { min-width: 0; }
-.title { margin: 0; font-size: var(--text-base); font-weight: var(--weight-medium); }
-.sub { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); }
-.sub strong { color: var(--foreground); font-weight: var(--weight-medium); }
-.actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-3); }
-.reviewText { font-weight: var(--weight-medium); }
-.layout { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
-.index { min-width: 0; border-bottom: var(--frame-border); }
-.roleList { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
-.roleItem { position: relative; display: flex; align-items: stretch; border-bottom: var(--border-width) solid var(--border-subtle); }
-.roleItem:last-child { border-bottom: 0; }
-.roleItem[data-active="true"] { background: var(--accent-subtle); }
-.roleItem[data-active="true"]::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; width: calc(var(--unit) * 0.5); background: var(--accent); }
-.roleBtn { flex: 1 1 0; display: flex; flex-direction: column; align-items: flex-start; gap: 0; min-width: 0; padding: var(--space-3) var(--space-4); border: 0; background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard); }
-.roleBtn:hover { background: var(--surface-muted); }
-.roleName { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: var(--weight-medium); overflow-wrap: anywhere; }
-.people { color: var(--text-secondary); font-size: var(--text-xs); }
-.changed { color: var(--foreground); }
-.optBtn { align-self: center; flex: none; margin-inline-end: var(--space-2); }
-.detail { min-width: 0; }
-.detailHead { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3); padding: var(--space-4); border-bottom: var(--border-width) solid var(--border-subtle); }
-.detailName { margin: 0; font-size: var(--text-base); font-weight: var(--weight-medium); }
-.detailNote { margin: 0; color: var(--text-secondary); }
-.crew { display: flex; align-items: center; gap: var(--space-1); }
-.avatar { width: var(--control-height-xs); height: var(--control-height-xs); border-radius: 50%; object-fit: cover; }
-.group { border-bottom: var(--border-width) solid var(--border-subtle); }
-.group:last-child { border-bottom: 0; }
-.groupHead { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-4) var(--space-1) var(--space-2); background: var(--frame-head); }
-.toggle { flex: none; }
-.toggle svg { transition: transform var(--duration-standard) var(--ease-standard); }
-.toggle[aria-expanded="false"] svg { transform: rotate(-90deg); }
-.groupIcon { color: var(--text-secondary); flex: none; }
-.groupName { font-weight: var(--weight-medium); }
-.count { margin-inline-start: auto; color: var(--text-secondary); font-size: var(--text-xs); }
-.allLabel { color: var(--text-secondary); font-size: var(--text-xs); }
-.perms { margin: 0; padding: 0; list-style: none; overflow: clip; }
-.perm { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--space-3); min-height: var(--control-height-md); padding: 0 var(--space-4) 0 var(--space-10); border-top: var(--border-width) solid var(--border-subtle); }
-.permName { min-width: 0; overflow-wrap: anywhere; }
-.reach { color: var(--text-secondary); font-size: var(--text-xs); white-space: nowrap; }
-/* One column, so the group checkboxes and the permission switches share a centre line. */
-.control { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: var(--control-height-md); }
-.locked { cursor: default; opacity: var(--opacity-disabled); }
-.dot { position: absolute; top: var(--space-1); inset-inline-end: 0; width: var(--space-2); height: var(--space-2); border-radius: 50%; background: var(--warning); }
-.foot { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-4); padding: var(--space-3) var(--space-4); border-top: var(--frame-border); color: var(--text-secondary); font-size: var(--text-sm); }
-.foot span { display: inline-flex; align-items: center; gap: var(--space-2); }
-.footDot { width: var(--space-2); height: var(--space-2); border-radius: 50%; background: var(--warning); }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-@container (min-width: 720px) {
-  .layout { grid-template-columns: calc(var(--unit) * 60) minmax(0, 1fr); }
-  .index { border-bottom: 0; border-inline-end: var(--frame-border); }
+.root {
+  container-type: inline-size;
+  display: flex; flex-direction: column;
+  width: 100%; min-width: 0;
+  padding: var(--space-6) var(--space-4) var(--space-4);
+  background: var(--surface);
+  color: var(--foreground);
+  border-radius: var(--radius-surface);
+  box-shadow: var(--shadow-raised);
 }
-@container (max-width: 480px) {
-  .perm { grid-template-columns: minmax(0, 1fr) auto; padding-inline-start: var(--space-8); }
-  .reach { display: none; }
-  .count { display: none; }
-  .allLabel { margin-inline-start: auto; }
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-4); padding-inline: var(--space-3); }
+.headText { min-width: 0; }
+.title { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-medium); }
+.sub { margin: var(--space-1) 0 0; font-size: var(--text-sm); color: var(--text-secondary); }
+.picker { display: none; min-width: 0; margin-top: var(--space-4); padding-inline: var(--space-3); }
+
+.table { min-width: 0; margin-top: var(--space-4); }
+.headRow, .row { display: grid; grid-template-columns: minmax(0, 1.9fr) repeat(var(--roles), minmax(0, 1fr)); align-items: stretch; }
+.headRow { align-items: end; }
+.corner { padding: 0 var(--space-3) var(--space-2); font-size: var(--text-xs); color: var(--text-secondary); }
+.roleHead { display: flex; flex-direction: column; align-items: center; gap: var(--space-0-5); min-width: 0; padding: var(--space-2) var(--space-0-5); border-radius: var(--radius-control) var(--radius-control) 0 0; }
+.roleButton { max-width: 100%; padding-inline: var(--space-1-5); }
+.roleLabel { display: inline-flex; align-items: center; gap: var(--space-1); min-width: 0; }
+.roleName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: calc(var(--unit) * 24); }
+.people { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); font-size: var(--text-xs); color: var(--text-secondary); text-align: center; font-variant-numeric: tabular-nums; }
+.row { min-height: var(--table-row-height); border-top: var(--border-width) solid var(--border-subtle); }
+.name { display: flex; align-items: center; min-width: 0; padding-inline: var(--space-3); font-size: var(--text-sm); }
+.permName { padding-inline-start: calc(var(--space-3) + var(--space-6)); }
+.row:has(.permName):hover { background: var(--highlight); }
+.cell { display: flex; align-items: center; justify-content: center; transition: background-color var(--duration-fast) var(--ease-standard); }
+.cell[data-band], .roleHead[data-band] { background: var(--highlight); }
+.box { position: relative; display: inline-flex; }
+.locked { opacity: var(--opacity-disabled); cursor: default; }
+.dot, .changedMark { display: inline-block; flex: none; width: var(--space-1-5); height: var(--space-1-5); border-radius: 50%; background: var(--warning); }
+/* The box's hit area is larger than the box, so the dot is placed from the centre. */
+.dot { position: absolute; inset-block-start: calc(50% - var(--space-3)); inset-inline-start: calc(50% + var(--space-2)); pointer-events: none; }
+
+.groupButton {
+  display: flex; align-items: center; gap: var(--space-2);
+  width: 100%; min-height: var(--control-height-md);
+  padding: 0; border: 0; background: none;
+  color: inherit; font: inherit; font-size: var(--text-sm); font-weight: var(--weight-medium); text-align: start; cursor: pointer;
+  border-radius: var(--radius-xs);
+}
+.groupButton svg { flex: none; color: var(--text-secondary); }
+.chevron { transition: rotate var(--duration-standard) var(--ease-enter); }
+.groupButton[aria-expanded='false'] .chevron { rotate: -90deg; }
+.count { font-weight: var(--weight-regular); color: var(--text-muted); }
+.clip { overflow: hidden; }
+
+.legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); padding: var(--space-4) var(--space-3) 0; border-top: var(--border-width) solid var(--border-subtle); font-size: var(--text-xs); color: var(--text-secondary); }
+.legend > span { display: inline-flex; align-items: center; gap: var(--space-1-5); }
+/* Sticks to the bottom of the window while the matrix is longer than the screen; the bar rises from this line. */
+.dock { position: sticky; bottom: var(--space-2); height: 0; z-index: var(--z-sticky); }
+.sr { position: absolute; width: var(--border-width); height: var(--border-width); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@container (max-width: 680px) {
+  .picker { display: block; }
+  .headRow, .row { grid-template-columns: minmax(0, 1fr) calc(var(--unit) * 26); }
+  .roleHead:not([data-selected]), .cell:not([data-selected]) { display: none; }
+  .permName { padding-inline-start: calc(var(--space-3) + var(--space-4)); }
+  .cell[data-band], .roleHead[data-band] { background: none; }
+  .row { min-height: calc(var(--unit) * 11); }
+  .name { padding-block: var(--space-1); }
+}
+@media (max-width: 400px) {
+  .root { padding-inline: var(--space-2); }
+}
+@media (pointer: coarse) {
+  .groupButton { min-height: calc(var(--unit) * 11); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .roleBtn, .toggle svg { transition: none; }
+  .cell, .chevron { transition: none; }
 }

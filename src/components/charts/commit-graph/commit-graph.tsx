@@ -1,15 +1,14 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
-import { GitBranch } from 'lucide-react'
-import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
+import { useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
-import { duration, easing, stagger } from '../../../design-system/tokens/tokens'
+import SegmentedControl from '../../inputs/segmented-control/segmented-control'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval } from '../../../hooks/use-timers'
-import { cx } from '../../../utilities/cx'
-import { Swap } from '../../kit/kit'
+import { InlineCounter, Swap } from '../../kit/kit'
 import s from './commit-graph.module.css'
-import { ChartFrame } from '../core/chart'
+import { ChartState } from '../core/chart'
+import { ChartCard, ChartDemo, ChartHeadline } from '../radial-chart/radial-chart-card'
 
 export type MergeStrategy = 'open' | 'merge' | 'rebase' | 'squash'
 
@@ -67,36 +66,29 @@ export interface CommitGraphProps {
   emptyLabel?: string
 }
 
-const odile = { name: 'Odile Marchetti' }
-const tobias = { name: 'Tobias Wren' }
-const ilse = { name: 'Ilse Vandermeer' }
+const priya = { name: 'Priya Nair' }
+const sam = { name: 'Sam Okafor' }
+const lena = { name: 'Lena Fischer' }
 
 const sampleCommits: GraphCommit[] = [
-  { id: 'f3', hash: '3c8e1a7', rebasedHash: 'b40d921', message: 'Add escapement diagram caption', body: 'Explains how the anchor escapement releases one tooth at a time.', branch: 'labels/pendulum-room', parents: ['f2'], author: odile, date: '1 hour ago', additions: 58, deletions: 7, files: 3 },
-  { id: 'f2', hash: 'a27f6d0', rebasedHash: '81e5c3f', message: 'Translate the tower clock plaque', branch: 'labels/pendulum-room', parents: ['f1'], author: odile, date: '3 hours ago', additions: 104, deletions: 6, files: 4 },
-  { id: 'f1', hash: '5d90b2e', rebasedHash: '5d90b2e', message: 'Split the room guide by century', branch: 'labels/pendulum-room', parents: ['m2'], author: odile, date: 'Last evening', additions: 196, deletions: 41, files: 6 },
-  { id: 'm3', hash: '1f4a8c6', message: 'Correct the winding schedule', branch: 'main', parents: ['mm'], author: tobias, date: 'Last evening', additions: 9, deletions: 9, files: 2 },
-  { id: 'mm', hash: '9e03d57', message: 'Join the dial caption fixes', branch: 'main', parents: ['m2', 'r1'], author: tobias, date: '36 hours ago', additions: 0, deletions: 0, files: 0 },
-  { id: 'r1', hash: '62b1f08', message: 'Fix swapped dial captions', branch: 'fix/dial-captions', parents: ['m2'], author: tobias, date: '40 hours ago', additions: 14, deletions: 14, files: 2 },
-  { id: 'm2', hash: 'd8c45a1', message: 'Add the longcase gallery guide', branch: 'main', parents: ['m1'], author: ilse, date: '5 days ago', additions: 88, deletions: 10, files: 4 },
-  { id: 'm1', hash: '07be3f9', message: 'Open the catalogue', branch: 'main', parents: [], author: ilse, date: '1 week ago', additions: 460, deletions: 0, files: 27 },
+  { id: 'f3', hash: '3c8e1a7', rebasedHash: 'b40d921', message: 'Show key scopes in settings', body: 'Lists each scope next to the key, with its last use.', branch: 'feat/key-scopes', parents: ['f2'], author: priya, date: '1h ago', additions: 162, deletions: 18, files: 5 },
+  { id: 'f2', hash: 'a27f6d0', rebasedHash: '81e5c3f', message: 'Check scopes on every request', body: 'Rejects calls whose key lacks the scope for the route.', branch: 'feat/key-scopes', parents: ['f1'], author: priya, date: '3h ago', additions: 94, deletions: 31, files: 4 },
+  { id: 'f1', hash: '5d90b2e', rebasedHash: '5d90b2e', message: 'Add scopes to API keys', body: 'New column, backfilled with full access for existing keys.', branch: 'feat/key-scopes', parents: ['m2'], author: priya, date: 'Yesterday', additions: 58, deletions: 4, files: 3 },
+  { id: 'm3', hash: '1f4a8c6', message: 'Raise the upload limit', branch: 'main', parents: ['mm'], author: sam, date: 'Yesterday', additions: 9, deletions: 9, files: 2 },
+  { id: 'mm', hash: '9e03d57', message: 'Merge the invoice tax fix', branch: 'main', parents: ['m2', 'r1'], author: sam, date: '2d ago', additions: 0, deletions: 0, files: 0 },
+  { id: 'r1', hash: '62b1f08', message: 'Round tax per invoice line', branch: 'fix/tax', parents: ['m2'], author: sam, date: '2d ago', additions: 14, deletions: 11, files: 2 },
+  { id: 'm2', hash: 'd8c45a1', message: 'Add audit log export', branch: 'main', parents: ['m1'], author: lena, date: '5d ago', additions: 188, deletions: 10, files: 6 },
+  { id: 'm1', hash: '07be3f9', message: 'Set up the billing service', branch: 'main', parents: [], author: lena, date: '1w ago', additions: 460, deletions: 0, files: 27 },
 ]
-const sampleBranches: GraphBranch[] = [{ name: 'main' }, { name: 'labels/pendulum-room' }, { name: 'fix/dial-captions' }]
-const samplePr = { number: 214, title: 'Rewrite the pendulum room labels', branch: 'labels/pendulum-room' }
+const sampleBranches: GraphBranch[] = [{ name: 'main' }, { name: 'feat/key-scopes' }, { name: 'fix/tax' }]
+const samplePr = { number: 214, title: 'Add scoped API keys', branch: 'feat/key-scopes' }
 const allStrategies: MergeStrategy[] = ['open', 'merge', 'rebase', 'squash']
-const strategyLabel: Record<MergeStrategy, string> = { open: 'As it stands', merge: 'Join', rebase: 'Replay', squash: 'Fold' }
-const strategyNote: Record<MergeStrategy, string> = {
-  open: 'Lanes side by side',
-  merge: 'One joining entry',
-  rebase: 'Copies in a single lane',
-  squash: 'Everything as one',
-}
+const strategyLabel: Record<MergeStrategy, string> = { open: 'Open', merge: 'Merge', rebase: 'Rebase', squash: 'Squash' }
 
-/** Width of one time column and height of one lane, in pixels. */
-const COL = 56
-const LANE_H = 56
+/** Height of one entry row and width of one lane, in pixels. */
+const ROW_H = 60
+const LANE_W = 20
 const palette = ['var(--series-1)', 'var(--series-2)', 'var(--series-4)', 'var(--series-3)']
-
 interface Row {
   id: string
   hash: string
@@ -128,12 +120,17 @@ function fakeHash(seed: string) {
   return `${h.toString(16).padStart(8, '0')}${g.toString(16).padStart(8, '0')}`.slice(0, 7)
 }
 
-/** A curve from a newer entry on the right back to its parent on the left. Same command layout every time so it can tween. */
-function edgePath(xc: number, yc: number, xp: number, yp: number) {
-  const k = (xc - xp) / 2
-  return `M${xc} ${yc} C${xc - k} ${yc}, ${xp + k} ${yp}, ${xp} ${yp}`
+/**
+ * A line from a newer entry down to its parent. It bends next to the parent where a branch leaves, and next to the
+ * child where a branch is joined. The command layout never changes, so the path can tween between strategies.
+ */
+function edgePath(xc: number, yc: number, xp: number, yp: number, joining: boolean) {
+  const span = Math.min(ROW_H, yp - yc)
+  const a = joining ? yc : yp - span
+  const b = a + span
+  const mid = a + span / 2
+  return `M${xc} ${yc} L${xc} ${a} C${xc} ${mid}, ${xp} ${mid}, ${xp} ${b} L${xp} ${yp}`
 }
-
 function plan(commits: GraphCommit[], branches: GraphBranch[], pr: { number: number; title: string; branch: string }, strategy: MergeStrategy): Plan {
   const base = branches[0]?.name ?? 'main'
   const colorOf = (name: string) => branchColor(branches, name)
@@ -160,24 +157,24 @@ function plan(commits: GraphCommit[], branches: GraphBranch[], pr: { number: num
       return toRow(c, { hash: c.rebasedHash ?? fakeHash(c.hash), parents: next ? [next.id] : baseTip ? [baseTip.id] : [] })
     })
     rows = [...lifted, ...rest.map((c) => toRow(c))]
-    caption = `${n} entries are copied onto the tip of ${base} with fresh hashes, so ${pr.branch} folds into one lane.`
+    caption = `${n} commits are replayed on top of ${base} with new hashes, leaving one straight line.`
   } else if (strategy === 'squash') {
     const squashed: Row = {
-      id: 'squash', hash: fakeHash(`squash${pr.number}`), message: `${pr.title} (#${pr.number})`, body: `${n} entries folded into one.`, branch: base, lane: 0, color: colorOf(base),
-      parents: baseTip ? [baseTip.id] : [], author: prTip?.author ?? odile, date: 'Just now', additions, deletions, files, merge: false,
+      id: 'squash', hash: fakeHash(`squash${pr.number}`), message: `${pr.title} (#${pr.number})`, body: `${n} commits squashed into one.`, branch: base, lane: 0, color: colorOf(base),
+      parents: baseTip ? [baseTip.id] : [], author: prTip?.author ?? priya, date: 'Just now', additions, deletions, files, merge: false,
     }
     rows = [squashed, ...rest.map((c) => toRow(c))]
-    caption = `${n} entries collapse into one new entry at the tip of ${base}.`
+    caption = `${n} commits become one new commit at the tip of ${base}.`
   } else if (strategy === 'merge') {
     const merged: Row = {
-      id: 'merge', hash: fakeHash(`merge${pr.number}`), message: `Join change #${pr.number}`, body: pr.title, branch: base, lane: 0, color: colorOf(base),
-      parents: [baseTip?.id, prTip?.id].filter((v): v is string => Boolean(v)), author: prTip?.author ?? odile, date: 'Just now', additions, deletions, files, merge: true,
+      id: 'merge', hash: fakeHash(`merge${pr.number}`), message: `Merge pull request #${pr.number}`, body: pr.title, branch: base, lane: 0, color: colorOf(base),
+      parents: [baseTip?.id, prTip?.id].filter((v): v is string => Boolean(v)), author: prTip?.author ?? priya, date: 'Just now', additions, deletions, files, merge: true,
     }
     rows = [merged, ...commits.map((c) => toRow(c))]
-    caption = `A new join entry on ${base} points at both lanes. The ${n} original entries stay as written.`
+    caption = `A merge commit on ${base} joins both lines. All ${n} commits stay as written.`
   } else {
     rows = commits.map((c) => toRow(c))
-    caption = `${pr.branch} sits ${n} entries ahead of ${base}. Choose how it lands to preview the result.`
+    caption = `${pr.branch} is ${n} commits ahead of ${base}. Pick a strategy to preview it.`
   }
 
   // Lanes: the base branch is the top lane; every other branch still in use gets the next lane in branch order.
@@ -186,9 +183,9 @@ function plan(commits: GraphCommit[], branches: GraphBranch[], pr: { number: num
   const lanes = branches.map((b) => b.name).filter((name) => name === base || rows.some((r) => laneBranch(r) === name))
   rows.forEach((r) => { r.lane = Math.max(0, lanes.indexOf(laneBranch(r))) })
 
-  // Time runs left to right, so the newest entry is the last column.
+  // Newest first, top to bottom.
   const index = new Map(rows.map((r, i) => [r.id, i]))
-  const pos = (r: Row) => ({ x: (rows.length - 1 - (index.get(r.id) ?? 0)) * COL + COL / 2, y: r.lane * LANE_H + LANE_H / 2 })
+  const pos = (r: Row) => ({ x: r.lane * LANE_W + LANE_W / 2, y: (index.get(r.id) ?? 0) * ROW_H + ROW_H / 2 })
   const edges: Edge[] = []
   rows.forEach((child) => {
     child.parents.forEach((pid, k) => {
@@ -196,21 +193,20 @@ function plan(commits: GraphCommit[], branches: GraphBranch[], pr: { number: num
       if (!parent) return
       const a = pos(child)
       const b = pos(parent)
-      edges.push({ id: `${child.id}>${parent.id}`, d: edgePath(a.x, a.y, b.x, b.y), color: k === 0 ? child.color : parent.color, from: child.id, to: parent.id })
+      edges.push({ id: `${child.id}>${parent.id}`, d: edgePath(a.x, a.y, b.x, b.y, k > 0), color: k === 0 ? child.color : parent.color, from: child.id, to: parent.id })
     })
   })
   return { rows, lanes, edges, caption }
 }
-
 const order: MergeStrategy[] = ['open', 'rebase', 'merge', 'squash']
 
-/** A change request previewed as a join, replay or fold on a lane board: one horizontal lane per branch, time running left to right, and a readout panel for the entry you point at. */
+/** A change request previewed as a merge, rebase or squash on a commit history: lanes on the left, newest commit first, and rows that travel to their new place when the strategy changes. */
 export function CommitGraph({
   commits = sampleCommits,
   branches = sampleBranches,
   pullRequest = samplePr,
   strategy: controlled,
-  defaultStrategy = 'rebase',
+  defaultStrategy = 'open',
   onStrategyChange,
   strategies = allStrategies,
   title,
@@ -223,132 +219,92 @@ export function CommitGraph({
   const [inner, setInner] = useState<MergeStrategy>(defaultStrategy)
   const [touched, setTouched] = useState(false)
   const [announce, setAnnounce] = useState('')
-  const [active, setActive] = useState<string | null>(null)
-  const [moved, setMoved] = useState<string[]>([])
+  const [hover, setHover] = useState<string | null>(null)
+  const [picked, setPicked] = useState<string | null>(null)
+  const [cursor, setCursor] = useState<string | null>(null)
   const list = useRef<HTMLUListElement>(null)
-  const mounted = useRef(true)
-  useEffect(() => {
-    mounted.current = false
-  }, [])
   const strategy = controlled ?? inner
   const heading = title ?? pullRequest.title
   const current = plan(commits, branches, pullRequest, strategy)
   const { rows, edges, lanes } = current
+  const empty = commits.length === 0
   const tween = reduced ? transitions.instant : transitions.layout
-  const activeRow = rows.find((r) => r.id === active)
-  const activeIndex = activeRow ? rows.indexOf(activeRow) : -1
-  const width = rows.length * COL
-  const height = lanes.length * LANE_H
-  const xOf = (i: number) => (rows.length - 1 - i) * COL
-  const yOf = (lane: number) => lane * LANE_H
+  const activeId = hover ?? cursor ?? picked
+  const activeRow = rows.find((r) => r.id === activeId)
+  const branchOf = (id: string) => rows.find((r) => r.id === id)?.branch
+  const railWidth = Math.max(1, lanes.length) * LANE_W
+  const height = rows.length * ROW_H
+  const tips = new Map<string, string>()
+  rows.forEach((r) => { if (!tips.has(r.branch)) tips.set(r.branch, r.id) })
+  const change = commits.filter((c) => c.branch === pullRequest.branch)
+  const added = activeRow ? activeRow.additions : change.reduce((n, c) => n + (c.additions ?? 0), 0)
+  const removed = activeRow ? activeRow.deletions : change.reduce((n, c) => n + (c.deletions ?? 0), 0)
 
   const choose = (next: MergeStrategy, byUser: boolean) => {
     if (next === strategy) return
-    const before = new Map(plan(commits, branches, pullRequest, strategy).rows.map((r, i) => [r.id, i]))
-    const after = plan(commits, branches, pullRequest, next)
-    setMoved(after.rows.filter((r, i) => before.has(r.id) && before.get(r.id) !== i).map((r) => r.id))
     if (byUser) {
       setTouched(true)
-      setAnnounce(after.caption)
+      setAnnounce(plan(commits, branches, pullRequest, next).caption)
     }
     if (controlled === undefined) setInner(next)
     onStrategyChange?.(next)
   }
 
-  useInterval(() => choose(order[(order.indexOf(strategy) + 1) % order.length], false), autoplay && !touched && !active && !reduced && controlled === undefined ? 3200 : null)
-
-  useEffect(() => {
-    if (!active) return
-    const el = list.current?.querySelector<HTMLElement>(`[data-id="${active}"]`)
-    if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'nearest', inline: 'nearest' })
-  }, [active])
+  useInterval(() => choose(order[(order.indexOf(strategy) + 1) % order.length], false), autoplay && !touched && !activeId && !reduced && controlled === undefined ? 3200 : null)
 
   const onKey = (event: KeyboardEvent<HTMLUListElement>) => {
     const last = rows.length - 1
-    const at = activeIndex
-    const older = event.key === 'ArrowLeft' || event.key === 'ArrowUp'
-    const newer = event.key === 'ArrowRight' || event.key === 'ArrowDown'
-    const target = older ? (at < 0 ? 0 : Math.min(last, at + 1)) : newer ? (at < 0 ? 0 : Math.max(0, at - 1)) : event.key === 'Home' ? last : event.key === 'End' ? 0 : null
+    const at = rows.findIndex((r) => r.id === cursor)
     setTouched(true)
-    if (event.key === 'Escape') { setActive(null); return }
+    if (event.key === 'Escape') { setCursor(null); setPicked(null); return }
+    if ((event.key === 'Enter' || event.key === ' ') && at >= 0) { event.preventDefault(); setPicked((p) => (p === rows[at].id ? null : rows[at].id)); return }
+    const target = event.key === 'ArrowDown' ? Math.min(last, at + 1) : event.key === 'ArrowUp' ? Math.max(0, at - 1) : event.key === 'Home' ? 0 : event.key === 'End' ? last : null
     if (target === null) return
     event.preventDefault()
-    setActive(rows[target].id)
+    setHover(null)
+    setCursor(rows[target].id)
+    list.current?.querySelector<HTMLElement>(`[data-id="${rows[target].id}"]`)?.scrollIntoView?.({ block: 'nearest' })
   }
 
-  const onSwitchKey = (event: KeyboardEvent<HTMLDivElement>) => {
-    const keys = ['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft', 'Home', 'End']
-    if (!keys.includes(event.key)) return
-    event.preventDefault()
-    const at = Math.max(0, strategies.indexOf(strategy))
-    const last = strategies.length - 1
-    const to = event.key === 'Home' ? 0 : event.key === 'End' ? last : event.key === 'ArrowDown' || event.key === 'ArrowRight' ? (at + 1) % strategies.length : (at - 1 + strategies.length) % strategies.length
-    choose(strategies[to], true)
-    event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]')[to]?.focus()
-  }
-
-  const first = mounted.current
-  const vars = { '--lane-h': `${LANE_H}px` } as CSSProperties
+  const vars = { '--row-h': `${ROW_H}px`, '--rail': `${railWidth}px` } as CSSProperties
 
   return (
-    <ChartFrame loading={loading} shape="rows" empty={commits.length === 0} message={emptyLabel}><section data-house className={cx(s.root, className)} aria-label={label ?? `${heading || 'Branch history'}, ${strategyLabel[strategy]}`} data-strategy={strategy} style={vars}>
-      {heading && (
-        <header className={s.head}>
-          <h3 className={s.title}>
-            <GitBranch className={s.titleIcon} aria-hidden="true" />
-            <span className={s.titleText}>{heading}</span>
-          </h3>
-          <span className={s.number}>#{pullRequest.number}</span>
-        </header>
-      )}
-
-      {strategies.length > 1 && (
-        <div className={s.switch} role="radiogroup" aria-label="How the branch lands" onKeyDown={onSwitchKey}>
-          {strategies.map((v) => {
-            const on = v === strategy
-            return (
-              <button key={v} type="button" role="radio" aria-checked={on} tabIndex={on ? 0 : -1} className={s.option} data-on={on || undefined} onClick={() => choose(v, true)}>
-                {on && <motion.span layoutId={`${uid}-mark`} className={s.mark} transition={tween} aria-hidden="true" />}
-                <span className={s.optionLabel}>{strategyLabel[v]}</span>
-                <span className={s.optionNote}>{strategyNote[v]}</span>
-              </button>
-            )
-          })}
+    <ChartCard
+      className={className}
+      title={heading || <span className={s.srOnly}>Branch history</span>}
+      detail={heading ? `#${pullRequest.number}, ${pullRequest.branch} into ${branches[0]?.name ?? 'main'}` : undefined}
+      actions={strategies.length > 1 ? (
+        <SegmentedControl label="How the branch lands" value={strategy} onValueChange={(v) => choose(v as MergeStrategy, true)} options={strategies.map((v) => ({ value: v, label: strategyLabel[v] }))} />
+      ) : undefined}
+    >
+      <div className={s.graph} role="group" aria-label={label ?? `${heading || 'Branch history'}, ${strategyLabel[strategy]}`} data-strategy={strategy} style={vars}>
+        <div className={s.summary}>
+          <ChartHeadline
+            loading={loading}
+            empty={empty}
+            figure={<span className={s.totals}><InlineCounter value={added} prefix="+" /><span className={s.removed}><InlineCounter value={removed} prefix={'\u2212'} /></span></span>}
+            unit="lines"
+            caption={activeRow ? `${activeRow.body ?? activeRow.message} ${activeRow.files} ${activeRow.files === 1 ? 'file' : 'files'}.` : <Swap id={current.caption}>{current.caption}</Swap>}
+          />
         </div>
-      )}
 
-      <p className={s.lede}><Swap id={current.caption}>{current.caption}</Swap></p>
-
-      <div className={s.board}>
-        <motion.ul className={s.names} aria-hidden="true" initial={false} animate={{ height }} transition={tween}>
-          {lanes.map((name) => (
-            <li key={name} className={s.laneName} data-dim={activeRow && activeRow.branch !== name ? true : undefined} style={{ '--tag': branchColor(branches, name) } as CSSProperties}>
-              <span className={s.swatch} />
-              <span className={s.laneText}>{name}</span>
-            </li>
-          ))}
-        </motion.ul>
-
-        <div className={s.scroller}>
-          <motion.div className={s.stage} initial={false} animate={{ width, height }} transition={tween}>
-            <svg className={s.svg} width={width} height={height} aria-hidden="true">
-              <AnimatePresence initial>
-                {edges.map((edge) => {
-                  const dim = activeRow && rows.find((r) => r.id === edge.from)?.branch !== activeRow.branch && rows.find((r) => r.id === edge.to)?.branch !== activeRow.branch
-                  return (
-                    <motion.path
-                      key={edge.id}
-                      fill="none"
-                      stroke={edge.color}
-                      strokeWidth="3"
-                      strokeLinecap="round"
-                      initial={reduced ? false : { pathLength: 0, opacity: 0, d: edge.d }}
-                      animate={{ pathLength: 1, opacity: dim ? 0.25 : 1, d: edge.d }}
-                      exit={{ opacity: 0, transition: reduced ? transitions.instant : transitions.exit }}
-                      transition={reduced ? transitions.instant : { d: transitions.layout, pathLength: { duration: duration.considered * 1.5, ease: easing.enter, delay: first ? rows.length * stagger.item * 0.5 : duration.standard }, opacity: { duration: duration.standard } }}
-                    />
-                  )
-                })}
+        {loading || empty ? <ChartState state={loading ? 'loading' : 'empty'} height={height || ROW_H * 6} shape="rows" message={emptyLabel} /> : (
+          <motion.div className={s.board} initial={false} animate={{ height }} transition={tween}>
+            <svg className={s.svg} width={railWidth} height={height} aria-hidden="true">
+              <AnimatePresence initial={false}>
+                {edges.map((edge) => (
+                  <motion.path
+                    key={edge.id}
+                    fill="none"
+                    stroke={edge.color}
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    initial={reduced ? false : { opacity: 0, d: edge.d }}
+                    animate={{ opacity: activeRow && branchOf(edge.from) !== activeRow.branch && branchOf(edge.to) !== activeRow.branch ? 0.25 : 1, d: edge.d }}
+                    exit={{ opacity: 0, transition: reduced ? transitions.instant : transitions.exit }}
+                    transition={tween}
+                  />
+                ))}
               </AnimatePresence>
             </svg>
 
@@ -357,81 +313,61 @@ export function CommitGraph({
               className={s.list}
               role="listbox"
               tabIndex={0}
-              aria-orientation="horizontal"
-              aria-label={`Entries, oldest on the left. ${strategyLabel[strategy]} view.`}
-              aria-activedescendant={activeRow ? `${uid}-${activeRow.id}` : undefined}
+              aria-label={`Commits, newest first. ${strategyLabel[strategy]} view.`}
+              aria-activedescendant={cursor && rows.some((r) => r.id === cursor) ? `${uid}-${cursor}` : undefined}
               onKeyDown={onKey}
-              onFocus={(e) => { if (!active && e.currentTarget.matches(':focus-visible') && rows[0]) setActive(rows[0].id) }}
-              onBlur={() => setActive(null)}
-              onPointerLeave={(e) => { if (e.pointerType === 'mouse') setActive(null) }}
+              onFocus={(e) => { if (!cursor && e.currentTarget.matches(':focus-visible') && rows[0]) setCursor(rows[0].id) }}
+              onBlur={() => setCursor(null)}
+              onPointerLeave={() => setHover(null)}
             >
-              <AnimatePresence initial>
-                {rows.map((r, i) => {
-                  const dim = activeRow && r.branch !== activeRow.branch
-                  const lift = moved.includes(r.id) && !reduced
-                  const stats = `+${r.additions} \u2212${r.deletions}, ${r.files} files`
-                  const x = xOf(i)
-                  const y = yOf(r.lane)
-                  return (
-                    <motion.li
-                      key={r.id}
-                      id={`${uid}-${r.id}`}
-                      data-id={r.id}
-                      role="option"
-                      aria-selected={active === r.id}
-                      className={s.node}
-                      data-merge={r.merge || undefined}
-                      data-active={active === r.id || undefined}
-                      style={{ '--tag': r.color } as CSSProperties}
-                      initial={reduced ? false : { opacity: 0, x, y: y + 8 }}
-                      animate={{ opacity: dim ? 0.4 : 1, x, y, scale: lift ? [1, 1.15, 1] : 1 }}
-                      exit={{ opacity: 0, transition: reduced ? transitions.instant : transitions.exit }}
-                      transition={reduced ? transitions.instant : { x: transitions.layout, y: transitions.layout, scale: { duration: duration.considered * 1.5, ease: easing.standard }, opacity: { duration: duration.standard, delay: first ? i * stagger.item : 0 } }}
-                      onPointerEnter={() => setActive(r.id)}
-                      onClick={() => setActive(r.id)}
-                    >
-                      <span className={s.dot} aria-hidden="true" />
-                      <span className={s.srOnly}>{r.message}, {r.author.name}, {r.date}, {stats}, on {lanes[r.lane]}{r.merge ? ', joining entry' : ''}</span>
-                    </motion.li>
-                  )
-                })}
+              <AnimatePresence initial={false}>
+                {rows.map((r, i) => (
+                  <motion.li
+                    key={r.id}
+                    id={`${uid}-${r.id}`}
+                    data-id={r.id}
+                    role="option"
+                    aria-selected={picked === r.id}
+                    className={s.row}
+                    data-merge={r.merge || undefined}
+                    data-cursor={cursor === r.id || undefined}
+                    style={{ '--tag': r.color } as CSSProperties}
+                    initial={reduced ? false : { opacity: 0, y: i * ROW_H }}
+                    animate={{ opacity: activeRow && r.branch !== activeRow.branch ? 0.56 : 1, y: i * ROW_H }}
+                    exit={{ opacity: 0, transition: reduced ? transitions.instant : transitions.exit }}
+                    transition={tween}
+                    onPointerEnter={(e) => { if (e.pointerType === 'mouse') setHover(r.id) }}
+                    onClick={() => setPicked((p) => (p === r.id ? null : r.id))}
+                  >
+                    <motion.span className={s.dot} aria-hidden="true" initial={false} animate={{ x: r.lane * LANE_W + LANE_W / 2 }} transition={tween} />
+                    <span className={s.text}>
+                      <span className={s.message}>{r.message}</span>
+                      <span className={s.meta}>
+                        {tips.get(r.branch) === r.id && <span className={s.tag}>{r.branch}</span>}
+                        <span className={s.who}>{r.author.name}, {r.date}</span>
+                      </span>
+                    </span>
+                    <span className={s.hash}><Swap id={r.hash}>{r.hash}</Swap></span>
+                    <span className={s.srOnly}>, +{r.additions} {'\u2212'}{r.deletions}, {r.files} files, on {lanes[r.lane]}{r.merge ? ', merge commit' : ''}</span>
+                  </motion.li>
+                ))}
               </AnimatePresence>
             </ul>
           </motion.div>
-        </div>
+        )}
+        <span className={s.srOnly} role="status" aria-live="polite">{announce}</span>
       </div>
-
-      <div className={s.detail} aria-hidden="true">
-        <AnimatePresence mode="wait" initial={false}>
-          {activeRow ? (
-            <motion.div
-              key={activeRow.id}
-              className={s.detailBody}
-              initial={reduced ? false : { opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, transition: reduced ? transitions.instant : transitions.exit }}
-              transition={reduced ? transitions.instant : transitions.enter}
-            >
-              <span className={s.detailMessage}>{activeRow.message}</span>
-              {activeRow.body && <span className={s.detailText}>{activeRow.body}</span>}
-              <span className={s.detailMeta}>
-                <span>{activeRow.author.name}, {activeRow.date}</span>
-                <span className={s.detailHash}>{activeRow.hash}</span>
-                <span className={s.detailStats}>
-                  <span className={s.plus}>+{activeRow.additions}</span> <span className={s.minus}>{'\u2212'}{activeRow.deletions}</span> in {activeRow.files} files
-                </span>
-              </span>
-            </motion.div>
-          ) : (
-            <motion.span key="none" className={s.detailEmpty} initial={false} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: reduced ? transitions.instant : transitions.exit }}>
-              Point at a node, or focus the board and use the arrow keys, to read an entry.
-            </motion.span>
-          )}
-        </AnimatePresence>
-      </div>
-      <span className={s.srOnly} role="status" aria-live="polite">{announce}</span>
-    </section></ChartFrame>
+    </ChartCard>
   )
 }
 
 export default CommitGraph
+
+/** The card with its loading and empty states one click away. */
+export function CommitGraphDemo() {
+  return (
+    <ChartDemo label="Commit graph" note="Sample repository">
+      {({ loading, empty }) => <CommitGraph loading={loading} commits={empty ? [] : undefined} />}
+    </ChartDemo>
+  )
+}

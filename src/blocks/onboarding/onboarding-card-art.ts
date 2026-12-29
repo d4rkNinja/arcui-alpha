@@ -1,80 +1,77 @@
 /**
- * Line drawings for the nursery setup tour. Each scene is a list of parts that fade in one after another.
- * Shapes carry a tone name; the stylesheet turns the tone into a token colour.
+ * Drawings for the onboarding card. Every scene places the same nine pieces, so moving between steps morphs one
+ * drawing into the next instead of swapping pictures. Tones map to token colours in the stylesheet.
  */
-export type ArtTone = 'leaf' | 'soil' | 'pot' | 'line' | 'soft' | 'stem' | 'dashed' | 'tick'
+export type ArtTone = 'surface' | 'soft' | 'accent' | 'line'
 
-export type ArtShape =
-  | { kind: 'path'; d: string; tone: ArtTone; draw?: boolean }
-  | { kind: 'rect'; x: number; y: number; w: number; h: number; r: number; tone: ArtTone }
-  | { kind: 'circle'; cx: number; cy: number; r: number; tone: ArtTone }
-  | { kind: 'ellipse'; cx: number; cy: number; rx: number; ry: number; tone: ArtTone }
+/** x, y, width, height, corner radius, tone */
+export type ArtPiece = [number, number, number, number, number, ArtTone]
 
-export interface ArtPart { key: string; shapes: ArtShape[] }
+export interface ArtScene {
+  pieces: ArtPiece[]
+  /** A stroke drawn on once the pieces have settled. */
+  stroke?: { d: string; tone: 'accent' | 'on-accent' }
+}
 
-export const artViewBox = '0 0 240 150'
+export const artViewBox = '0 0 240 160'
 
-const leaf = (x: number, y: number, flip = 1): ArtShape => ({
-  kind: 'path',
-  d: `M${x} ${y}c${12 * flip} -2 ${20 * flip} -10 ${22 * flip} -22c-12 0 ${-20 * flip} 8 ${-22 * flip} 22z`,
-  tone: 'leaf',
-})
-
-/** A seed tray with one cell already sprouting. */
-const tray: ArtPart[] = [
-  { key: 'tag', shapes: [{ kind: 'rect', x: 150, y: 14, w: 52, h: 24, r: 6, tone: 'pot' }, { kind: 'path', d: 'M160 26h32', tone: 'line' }, { kind: 'circle', cx: 156, cy: 26, r: 2, tone: 'soft' }] },
+export const scenes: ArtScene[] = [
+  // A workspace window: sidebar, a heading, two tiles and a short list.
   {
-    key: 'tray',
-    shapes: [
-      { kind: 'path', d: 'M36 70h168l-12 56H48z', tone: 'pot' },
-      { kind: 'path', d: 'M92 70l-4 56M148 70l4 56M40 98h160', tone: 'line' },
+    pieces: [
+      [34, 24, 172, 116, 14, 'surface'],
+      [44, 34, 44, 96, 8, 'soft'],
+      [98, 58, 44, 34, 8, 'soft'],
+      [98, 40, 56, 8, 4, 'accent'],
+      [150, 58, 46, 34, 8, 'soft'],
+      [98, 104, 98, 7, 3.5, 'line'],
+      [98, 118, 66, 7, 3.5, 'line'],
+      [52, 44, 28, 7, 3.5, 'accent'],
+      [52, 58, 22, 7, 3.5, 'line'],
     ],
   },
+  // Three teammates, the middle card forward.
   {
-    key: 'soil',
-    shapes: [
-      { kind: 'ellipse', cx: 64, cy: 80, rx: 14, ry: 4, tone: 'soil' },
-      { kind: 'ellipse', cx: 120, cy: 80, rx: 14, ry: 4, tone: 'soil' },
-      { kind: 'ellipse', cx: 176, cy: 80, rx: 14, ry: 4, tone: 'soil' },
+    pieces: [
+      [84, 24, 72, 112, 14, 'surface'],
+      [16, 40, 60, 88, 12, 'surface'],
+      [164, 40, 60, 88, 12, 'surface'],
+      [102, 42, 36, 36, 18, 'accent'],
+      [32, 56, 28, 28, 14, 'soft'],
+      [180, 56, 28, 28, 14, 'soft'],
+      [98, 92, 44, 8, 4, 'line'],
+      [30, 98, 32, 7, 3.5, 'line'],
+      [178, 98, 32, 7, 3.5, 'line'],
     ],
   },
-  { key: 'sprout', shapes: [{ kind: 'path', d: 'M120 80V54', tone: 'stem' }, leaf(120, 58), leaf(120, 64, -1)] },
-]
-
-/** Three potted plants of different heights on one bench, with an add tag. */
-const crew: ArtPart[] = [
-  { key: 'bench', shapes: [{ kind: 'path', d: 'M24 118h192M40 118v20M200 118v20', tone: 'line' }] },
-  ...[56, 120, 184].map((x, i): ArtPart => ({
-    key: `pot${x}`,
-    shapes: [
-      { kind: 'path', d: `M${x - 18} 96h36l-5 22h-26z`, tone: 'pot' },
-      { kind: 'path', d: `M${x} 96V${72 - i * 10}`, tone: 'stem' },
-      leaf(x, 80 - i * 10),
-      leaf(x, 88 - i * 8, -1),
+  // A repository: a main line, a branch and three commits.
+  {
+    pieces: [
+      [30, 24, 180, 116, 14, 'surface'],
+      [59, 52, 4, 58, 2, 'line'],
+      [104, 36, 92, 24, 8, 'soft'],
+      [52, 40, 18, 18, 9, 'accent'],
+      [52, 106, 18, 18, 9, 'accent'],
+      [86, 80, 18, 18, 9, 'soft'],
+      [114, 44, 66, 8, 4, 'accent'],
+      [114, 85, 56, 8, 4, 'line'],
+      [114, 111, 72, 8, 4, 'line'],
     ],
-  })),
-  { key: 'add', shapes: [{ kind: 'circle', cx: 196, cy: 34, r: 14, tone: 'soft' }, { kind: 'path', d: 'M196 27v14M189 34h14', tone: 'line' }] },
-]
-
-/** A tap joined to a watering can by a dashed hose. */
-const water: ArtPart[] = [
-  { key: 'tap', shapes: [{ kind: 'rect', x: 28, y: 52, w: 52, h: 56, r: 10, tone: 'pot' }, { kind: 'path', d: 'M54 52V38h16', tone: 'line' }, { kind: 'path', d: 'M42 90h24', tone: 'line' }] },
-  { key: 'can', shapes: [{ kind: 'rect', x: 160, y: 62, w: 52, h: 46, r: 10, tone: 'pot' }, { kind: 'path', d: 'M160 76l-22 -12M212 72c10 0 14 8 14 14', tone: 'line' }] },
-  { key: 'hose', shapes: [{ kind: 'path', d: 'M80 80h80', tone: 'dashed' }, { kind: 'circle', cx: 120, cy: 80, r: 12, tone: 'leaf' }, { kind: 'path', d: 'm114 80 4 4 8 -8', tone: 'tick' }] },
-  { key: 'drops', shapes: [{ kind: 'path', d: 'M70 122v6M54 122v6M86 122v6', tone: 'soft' }] },
-]
-
-/** A small greenhouse with three checked rows. */
-const house: ArtPart[] = [
-  { key: 'frame', shapes: [{ kind: 'path', d: 'M40 62L120 20l80 42v70H40z', tone: 'pot' }, { kind: 'path', d: 'M40 62h160M120 20v112', tone: 'line' }] },
-  ...[78, 98, 118].map((y, i): ArtPart => ({
-    key: `row${y}`,
-    shapes: [
-      { kind: 'circle', cx: 80, cy: y, r: 8, tone: 'leaf' },
-      { kind: 'path', d: `m76 ${y} 3 3 5 -6`, tone: 'tick', draw: true },
-      { kind: 'path', d: `M96 ${y}h${44 - i * 8}`, tone: 'line' },
+    stroke: { d: 'M61 62c0 18 34 6 34 20', tone: 'accent' },
+  },
+  // Shipped: the pieces gather into a badge.
+  {
+    pieces: [
+      [68, 28, 104, 104, 52, 'soft'],
+      [82, 42, 76, 76, 38, 'surface'],
+      [94, 54, 52, 52, 26, 'accent'],
+      [44, 40, 10, 10, 5, 'accent'],
+      [186, 36, 8, 8, 4, 'soft'],
+      [190, 100, 16, 6, 3, 'accent'],
+      [32, 98, 18, 6, 3, 'line'],
+      [176, 130, 8, 8, 4, 'line'],
+      [56, 130, 7, 7, 3.5, 'soft'],
     ],
-  })),
+    stroke: { d: 'M108 80l9 9 16-18', tone: 'on-accent' },
+  },
 ]
-
-export const scenes: ArtPart[][] = [tray, crew, water, house]

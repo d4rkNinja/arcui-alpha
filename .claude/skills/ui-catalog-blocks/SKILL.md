@@ -25,9 +25,9 @@ Once you have chosen an item, read `references/<id>.md` in this folder for its e
 - `inline-ai-edit`: Writers need to rewrite a selected passage with AI and keep or drop each change in place. Avoid: Rewrites are canned unless you pass `onRequestEdit`, and text is plain; for formatted writing use `rich-text-editor`.
 - `knowledge-base`: Users need to add sources for an assistant, watch them being indexed, then test which passages a question retrieves. Avoid: Indexing is always simulated and only `onQuery` can do real retrieval; for plain uploads use `upload-queue` or `file-manager`.
 - `model-compare`: A team needs to judge two model drafts of the same brief without seeing model names, and keep a running tally. Avoid: No model is called and a typed prompt still gets sample drafts; to just choose an engine use `model-picker`.
-- `model-picker`: Users need to choose which model and thinking depth a tool uses, after reading its speed, context size and cost. Avoid: For cost estimates and a side by side spec table use `model-spec`; for a plain list of names use `select`.
+- `model-picker`: Users need to choose which model and effort a tool uses, from one compact menu. Avoid: For cost estimates and a side by side spec table use `model-spec`; for a plain list of names use `select`.
 - `orchestration`: A prototype needs to show a lead agent splitting a task across parallel workers, with a retry, running cost and a merged summary. Avoid: Simulation only, and the closing summary is fixed text even with your own plan; to replay real run spans use `run-timeline`.
-- `prompt-composer`: Users need a prompt box with model and depth choice, slash commands, record mentions, attachments and a streamed reply. Avoid: It shows one exchange, and commands and records are fixed; use `chat-thread` for history or `mention-input` for your own.
+- `prompt-composer`: Users need a prompt box with model and depth choice, slash commands, file mentions, attachments and a streamed reply. Avoid: It shows one exchange, and commands and records are fixed; use `chat-thread` for history or `mention-input` for your own.
 - `prompt-lab`: A team needs to edit prompt templates with variables, compare versions against test items and promote one to production. Avoid: Runs are simulated and ignore your template text; to score versions across many cases use `eval-suite`.
 - `scheduled-agents`: Users need to manage recurring assistant jobs: pause them, change the schedule, run one now and read its latest note. Avoid: No server runs jobs, and its demo clock calls `onRun` unless you pass `now`; for one live run use `agent-session`.
 - `smart-scheduler`: Someone wants to type a meeting request in one sentence, get up to three times that fit everyone and send the invite. Avoid: Calendars and sending are simulated until you pass `findSlots` and `onSend`; to pick a date by hand use `date-picker`.
@@ -36,14 +36,14 @@ Once you have chosen an item, read `references/<id>.md` in this folder for its e
 
 ## Analytics blocks
 
-- `account-clusters`: Maintainers need to see where a repair backlog piles up by asset type, trail or condition, sized by repair hours or asset count. Avoid: It generates sample trail records and only takes a count; for your own hierarchy use `treemap`.
+- `account-clusters`: Teams need to see where revenue and risk sit across thousands of accounts, grouped by plan, region, health or industry, and open any one of them. Avoid: It draws built-in sample accounts and takes only a count; for your own hierarchy use `treemap`.
 - `activity-surface`: Staff need to compare hour by hour patterns across one week and find the busiest hours for a chosen measure. Avoid: It only shows its built-in sample week and takes no data; use `heatmap-chart` for your own day by hour counts.
 - `ai-insight-card`: A dashboard figure rose or fell and the reader wants a written reason tied to particular days, with follow-up questions. Avoid: Answers are sample text unless you pass `explain`; for a figure with no explanation use `metric-card`.
 - `cohort-retention`: Product staff need to compare how well each signup month is retained, as a grid of percentages or as curves. Avoid: The group filter shifts your `cohorts` by fixed made-up offsets; use `heatmap-chart` when every figure must be real.
 - `connected-scatter`: Readers need to see how two linked measures, such as costs and takings, moved together month by month against a target ratio. Avoid: If the order over time does not matter use `scatter-chart`; to plot each measure against time use `line-chart`.
 - `horizon-overview`: Analysts need to scan many daily series at once and spot which ran above or below their baseline, and when. Avoid: For the folded chart alone use `horizon-chart`; when readers need each line's exact shape use `regional-multiples`.
-- `journey-flow`: Organisers need to see where people drop out between first enquiry and the final step, compared by the route they came in through. Avoid: Stages, routes and counts are fixed with no data prop; for your own flow use `sankey-chart` or `funnel-chart`.
-- `kpi-drilldown`: Managers need a list of headline figures where any row opens into its trend, the period before and a breakdown. Avoid: For headline numbers alone use `stat-row`; for one large chart at a time on sample data see `metric-explorer`.
+- `journey-flow`: Product teams need to see where visitors drop out on the way to a paid plan, compared by acquisition channel. Avoid: Stages, routes and counts are fixed with no data prop; for your own flow use `sankey-chart` or `funnel-chart`.
+- `kpi-drilldown`: Managers need headline metric cards where any one opens into its trend, the period before and a breakdown. Avoid: For headline numbers alone use `stat-row`; for one large chart at a time on sample data see `metric-explorer`.
 - `metric-explorer`: Owners need to pick one of four headline measures and scrub its history against the period before, over 30 days to 12 months. Avoid: The measures and series are built in with no data prop; for your own figures use `kpi-drilldown` or `line-chart`.
 - `mrr-waterfall`: Finance staff need to explain how forward bookings moved from opening to closing value and list the bookings behind each change. Avoid: Months and bookings are fixed sample data with no data prop; for your own bridge use `waterfall-chart`.
 - `org-zoom`: Coordinators need to zoom from all crews into one crew or site and see which jobs are open, held up or due next. Avoid: For a nested list with selection and sorting use `tree-table`; to size groups by value use `treemap`.
@@ -57,11 +57,11 @@ Once you have chosen an item, read `references/<id>.md` in this folder for its e
 ## Authentication blocks
 
 - `login-centered`: A full screen sign in or sign up page where passkeys are the main method. Auth flows that fall back to a six digit email code. Avoid: Use login-split for password sign in beside a brand photo. Use login-immersive for magic link auth over a full-bleed photo.
-- `login-split`: Returning users sign in with email then password on a page that shows a schedule or session board beside the form. Avoid: For passkey first use `login-centered`, without a password `magic-link`, with provider buttons `split-signup`. Sign in is simulated.
+- `login-split`: Returning users sign in with email then password on a page with a brand image beside the form. Avoid: For passkey first use `login-centered`, without a password `magic-link`, with provider buttons `split-signup`. Sign in is simulated.
 - `magic-link`: Users who sign in rarely should get an emailed link instead of remembering a password, with a timed resend. Avoid: For a typed six digit code use `otp-input`; for passwords use `login-split`. No email is sent unless you pass onSendLink.
 - `otp-input`: Verification codes from email or SMS. Two-factor authentication code entry. Avoid: Use password-field for secrets people type from memory. Use input for any other text.
 - `signup-form`: The client side of an email and password sign-up. Sign-up pages that should show password strength and a product updates opt-in. Avoid: Use login-centered or login-split for returning users. Use password-field alone when the form is already built.
-- `split-signup`: Returning guests sign in with email, password or a provider on a page with a large illustrated half and a guest quote. Avoid: This is sign in, not account creation: use `signup-form` for that. Auth is simulated without onSignIn and onProvider.
+- `split-signup`: Returning users sign in with email, password or a provider on a page with artwork and a customer quote. Avoid: This is sign in, not account creation: use `signup-form` for that. Auth is simulated without onSignIn and onProvider.
 - `two-factor-setup`: A user turns on authenticator app codes by scanning a QR code, entering a code and saving backup codes. Avoid: For entering a code at sign in use `otp-input`. Pass verifyCode; without it codes are checked in the browser and 123456 passes.
 
 ## Billing blocks
@@ -69,14 +69,14 @@ Once you have chosen an item, read `references/<id>.md` in this folder for its e
 - `billing-overview`: An account owner needs to see charges and allowances, change plan or update the card on one billing page. Avoid: For metered spend and alerts use `usage-billing`. Takes no data props and every charge is simulated.
 - `budget-variance`: A treasurer needs to see which cost centres ran furthest over or under plan in a period, down to individual line items. Avoid: For a bridge between two totals use `mrr-waterfall` or `waterfall-chart`. Default figures are sample data.
 - `cancel-flow`: A subscriber wants to cancel and you want to ask why, make a matching offer and require a deliberate hold before ending it. Avoid: For one confirmation use `inline-confirm` or `hold-to-confirm`. Reasons, offers and end date are hard coded skating pass text.
-- `order-summary`: A buyer needs to check one item, apply a discount code, see duty and tax and pay the total. Avoid: For memberships with card and address fields use `subscription-checkout`. Payment is simulated unless you pass onPay.
+- `order-summary`: A buyer needs to check one item, apply a discount code, see sales tax and pay the total. Avoid: For subscriptions with card and address fields use `subscription-checkout`. Payment is simulated unless you pass onPay.
 - `pricing-calculator`: Visitors pick a team size and billing period and need to see which per-seat plan fits and what it costs. Avoid: To compare features side by side use `plan-comparison` or `plan-matrix`. The trial button is simulated and has no callback.
 - `seat-manager`: A billing admin changes the number of paid seats and needs to see who holds them, open invites and the prorated cost. Avoid: To add people with roles use `invite-people`. Charges and invite emails are simulated unless you pass handlers.
 - `spend-alert`: A budget owner sets a monthly cap and an alert level, chooses who is told and whether paid runs pause at the limit. Avoid: For allowances and invoices use `usage-billing`. Saving and test alerts are simulated without onSave and onSendTest.
-- `subscription-checkout`: A customer buys a per-seat membership and needs to choose tier, seats, billing and extras, then enter payment and address. Avoid: For a one-off item use `order-summary`. No card is charged: pass onPay and use your payment provider's fields.
+- `subscription-checkout`: A customer buys a per-seat plan and needs to choose the plan, seats, billing period and add-ons, then enter payment and address. Avoid: For a one-off item use `order-summary`. No card is charged: pass onPay and use your payment provider's fields.
 - `usage-billing`: A customer on a metered plan needs allowances, spend against forecast, budget alerts, a plan upgrade and past invoices. Avoid: For only a cap and alert settings use `spend-alert`. Upgrades and invoice downloads are simulated without handlers.
-- `usage-forecast`: A manager needs to know when a monthly allowance of fuel or another supply will run out and what going over would cost. Avoid: For money spend with invoices use `usage-billing`. Supplies and readings are fixed sample data; only titles and budget callback are props.
-- `wallet-overview`: A small business needs to see a job float or account balance, its history and ledger, and add or move money. Avoid: For subscription charges use `billing-overview`. Data is local sample state with no callbacks, and no money moves.
+- `usage-forecast`: A manager needs to know when a monthly allowance of API calls, storage or seats will run out and what going over would cost. Avoid: For money spend with invoices use `usage-billing`. Meters and readings are fixed sample data; only titles and the budget callback are props.
+- `wallet-overview`: A small business needs to see main and reserve account balances, its history and ledger, and add or move money. Avoid: For subscription charges use `billing-overview`. Data is local sample state with no callbacks, and no money moves.
 
 ## CRM blocks
 
@@ -89,15 +89,15 @@ Once you have chosen an item, read `references/<id>.md` in this folder for its e
 
 ## Developer blocks
 
-- `code-review`: A reviewer needs to read diffs across several files, leave line notes, apply suggested edits and approve the change. Avoid: To accept or discard one assistant edit use `diff-review`; to walk through snippet revisions use `code-diff-stepper`.
+- `code-review`: A reviewer needs to read diffs across several files, leave line comments, apply suggested edits and approve the change. Avoid: To accept or discard one assistant edit use `diff-review`; to walk through snippet revisions use `code-diff-stepper`.
 - `mcp-servers`: Users manage which connectors and tools an AI assistant may use, sign in to them and watch the context budget they take. Avoid: To sign off individual agent requests use `agent-approvals`. Connecting and account authorisation are simulated.
-- `status-page`: Customers need to check whether services are working, read past incidents and see daily history and waiting times. Avoid: For one live status tile use `service-status`. Takes sample data, four fixed service ids and always shows a Simulate a fault button.
+- `status-page`: Customers check service health, uptime bars, response time and incidents. Avoid: Incidents are sample data with a Simulate incident control; use `service-status` for a compact card.
 - `webhook-console`: An operator needs to see recent webhook deliveries, inspect payloads, retry failures and manage destination endpoints. Avoid: To edit and fire test payloads use `webhook-tester`. Deliveries are simulated; only endpoints and onRetry connect to your data.
 - `webhook-tester`: A developer wants to send a signed test event with an edited JSON body to their endpoint and read the reply. Avoid: For monitoring many destinations use `webhook-console`. Nothing leaves the browser unless you pass onSend; keep real secrets server side.
 
 ## Ecommerce blocks
 
-- `delivery-tracker`: A customer waiting for a home visit or delivery needs to follow the route, see the arrival time and message the person coming. Avoid: For a plain dated history use `timeline`. Route, updates and chat are a fixed simulation; only the starting stop can be set.
+- `delivery-tracker`: A customer follows an order between stops with a live arrival time. Avoid: Use `stepper` for a flow the user completes themselves.
 - `plan-comparison`: Comparing two tiers side by side with a feature matrix. Pricing pages that switch between monthly and yearly prices. Avoid: Use pricing-calculator when price depends on seats or volume. Use segmented-control alone for a simple billing toggle.
 - `seat-map`: Guests need to choose specific places on a venue plan with price bands, then hold them before paying. Avoid: For booking a class by day and time use `booking-flow`. It takes no payment and holds are only real through onHold.
 
@@ -110,34 +110,38 @@ Once you have chosen an item, read `references/<id>.md` in this folder for its e
 - `comparison-table`: Showing how your product stacks up against named alternatives. Feature matrices with three to five columns and grouped rows. Avoid: Use plan-comparison to compare your own pricing tiers. Use a sortable data table for large datasets.
 - `contact-section`: Contact pages and sections on marketing sites. Sales or support pages that list several channels with response times. Avoid: Use support-widget for an in-app help launcher. Use signup-form or login blocks for account flows.
 - `cta-section`: The last section of a landing page, asking for a trial or demo. An in-page prompt beside a product visual that shows the outcome. Avoid: The first screen of a page. Use Hero section. Collecting an email. Use Newsletter signup.
-- `customer-logos`: A marketing page needs to list customers and show a short case story beside the list when a visitor picks one. Avoid: For a passing row of brand marks with no stories use `logo-marquee`. For quotes from people use `testimonial-stories`.
+- `customer-logos`: A marketing page needs a customer logo wall where a logo opens its case study. Avoid: Use `logo-marquee` for a plain moving row without stories.
 - `faq-section`: FAQ sections on pricing, product, and support pages. Long FAQs that benefit from categories or live search. Avoid: Use accordion for generic collapsible content that is not a question list. Use a docs page when answers need code, images, or long structure.
-- `gallery-layouts`: Shoppers need to browse one catalogue as a grid, shelves, price list, pile or ring and save items to a list. Avoid: For a single row of slides use `carousel` or `depth-gallery`. The saved list stays in the block and has no callback.
-- `layered-showcase`: A product page needs to explain what is inside something by pulling it apart layer by layer as the visitor scrolls. Avoid: For turning an object use `product-turntable`; for product photos use `product-viewer`. The artwork is always a five layer cider press.
+- `gallery-layouts`: A gallery needs to move the same cards between grid, masonry, list, stack, carousel and helix layouts. Avoid: Use `carousel` when only one layout is needed.
+- `layered-showcase`: A product page needs a scroll driven view that separates a screen into labelled layers. Avoid: The artwork is a sample usage screen; use `image-compare` for two states of one picture.
 - `logo-marquee`: A customer or integration logo strip on a landing page. Social proof sections with a heading and a short supporting line. Avoid: Use integrations when each logo needs a description or a connect action. Use testimonial-stage when quotes matter more than logos.
-- `offices-map`: A company page needs to show branches around the world with their local time, desk hours, team and address. Avoid: For office cards beside a contact form use `contact-section`. The dotted world map is not a street map and gives no directions.
-- `product-turntable`: A shop page lets visitors turn an object through 360 degrees and choose its finish before ordering. Avoid: For photos, zoom and sets use `product-viewer`. The object is always a CSS drawing of a stone lantern, so replace the art for yours.
-- `request-board`: A crew or customer community needs to post ideas, vote on them, filter by status and discuss each one in comments. Avoid: For columns by stage with duplicate suggestions use `voting-board`. Changes stay in state unless you save from the callbacks.
+- `offices-map`: A company page needs a city chooser with each office local time, team and address. Avoid: Use `region-map` when regions must be shaded by a measure.
+- `product-turntable`: A product page needs to turn an object through all angles and switch its finish. Avoid: The object is a drawn sample speaker; use `product-viewer` for a photo based viewer.
+- `request-board`: A product team collects feedback with a submit form, upvotes, sorting, status filters and comments. Avoid: Use `voting-board` for a single ranked list without comments.
 - `scroll-statement`: A landing or about page needs to present a few promises or principles that light up one by one as the visitor scrolls. Avoid: For a short heading use `in-view-title` or `text-reveal`. It is built for a handful of sentences, not body copy.
 - `site-footer`: The closing section of a marketing, docs, or product site. Footers that need a newsletter signup and a status link. Avoid: Use a plain row with breadcrumb or links inside signed-in app screens. Use contact-section when the main goal is to start a conversation.
 - `stats-band`: Marketing pages that back a claim with a few numbers. About and investor pages with headline metrics. Avoid: Live product metrics with trends. Use Metric card or Metrics dashboard. More than four numbers. Split them or use a table.
 - `testimonial-stories`: A marketing page needs a few named customer or student quotes that visitors can step through one at a time. Avoid: For organisations with case results use `customer-logos`. The default people are invented and drawings are built in.
-- `voting-board`: A community votes on proposals grouped by stage and should see likely duplicates while typing a new one. Avoid: For a single list with comments use `request-board`. Votes are simulated without onVote; set live to false.
+- `voting-board`: Visitors vote on one feature list ordered by top, new or trending. Avoid: Use `request-board` when people need statuses and comments.
+
+## Monitoring blocks
+
+- `alert-rules`: Monitoring rule editors where a threshold should be checked against recent history before saving. Avoid: For choosing which events reach which channel use `notification-preferences`; readings are sample data.
 
 ## Navigation blocks
 
-- `app-shell`: A new app needs a frame with a sidebar that collapses on desktop, a sheet menu on phones, a theme toggle and your own page content. Avoid: For top tabs use `sidebar-rail`; `workspace-sidebar` is a sample sidebar with fixed content. Pages switch in state, not by URL.
+- `app-shell`: A new app or full screen needs a frame with sidebar sections, workspace switcher, search, top bar with title, tabs and actions, a slide-over detail panel and a phone menu. Avoid: Pages switch in state; pass `page` and `onPageChange` to drive it from a router.
 - `command-palette`: App-wide command search opened with Cmd or Ctrl plus K. Jumping to pages, creating items, and running actions from one input. Avoid: Use combobox to pick a value inside a form. Use dropdown-menu for a short list of actions.
 - `docs-sidebar`: A handbook or documentation site needs a filterable page tree, an on-page index that follows scrolling and code beside the text. Avoid: For only a reading progress index use `reading-outline`, or `tree-view` for a bare tree. Unwritten pages show sample text.
-- `mail-sidebar`: A shared office mailbox needs folders, topic filters, messages that can be moved between folders and an inline composer. Avoid: For app alerts use `notification-center`; for live conversation use `chat-thread`. Takes no props and all mail is sample data.
+- `mail-sidebar`: A mail app needs folders and labels, drag to folder with undo, quick row actions, reply and compose. Avoid: Sample data and nothing is sent; use `workspace-sidebar` for product navigation.
 - `page-header`: The top of a project, repository, or record page with breadcrumbs, status, people, and tabs. Detail pages with long content where the header should fold into a compact bar as people scroll. Avoid: Use tabs and breadcrumb on their own when the page only needs navigation, not status and people. Use workspace-sidebar for app-level navigation between sections.
-- `selection-toolbar`: Users select rows or items and need the count and bulk actions to take the place of the panel title. Avoid: For a table with selection built in use `record-table`; for an always visible toolbar that overflows use `action-toolbar`.
-- `sidebar-rail`: An app has a few top-level sections with some sub-pages and works better with navigation tabs across the top than a sidebar. Avoid: For your own pages in a left sidebar use `app-shell`. Sections and page content are hard coded sample data.
-- `workspace-sidebar`: A practice or field team app needs a sidebar with a duty card, reorderable shortcuts, the day's runs and a workspace switcher. Avoid: For your own nav items use `app-shell`; for the switcher alone use `workspace-switcher`. Contents are hard coded sample data.
+- `selection-toolbar`: Selected rows need batch actions in a floating bar that you position yourself. Avoid: Escape calls `onClear`; use `action-toolbar` for actions that are always visible.
+- `sidebar-rail`: An app needs a frame whose left sidebar folds to a rail, with nested pages, a breadcrumb and a phone sheet. Avoid: Use `app-shell` for tabs, a detail panel or a full height screen.
+- `workspace-sidebar`: A product sidebar needs a workspace switcher, live search, reorderable favorites, inline new project and an account row. Avoid: It folds to a rail with the [ key; use `docs-sidebar` for documentation.
 
 ## Notifications blocks
 
-- `activity-feed`: Staff need to catch up on a log of inspections or site events by day, filter it, open entries and mark them as seen. Avoid: For a plain newest-first history use `timeline`; for account notifications use `notification-center`. New arrivals are simulated.
+- `activity-feed`: A team needs one feed of comments, changes, deploys and files grouped by day. Avoid: Use `notification-center` for read state on personal updates.
 
 ## Onboarding blocks
 
@@ -150,33 +154,51 @@ Once you have chosen an item, read `references/<id>.md` in this folder for its e
 
 ## Projects blocks
 
-- `goal-tracker`: A team reviews objectives by season, with measurable key results from start to target, and logs check-ins against them. Avoid: For daily targets use `goal-rings`; for one value against a range use `gauge`. Saves are simulated without onCheckIn.
-- `release-readiness`: A crew must confirm a list of checks before a go-live or switch-on button unlocks, with a sign-off summary beside it. Avoid: For optional setup tasks use `onboarding-checklist`. Nothing is switched on unless you pass onShip.
+- `goal-tracker`: A team reviews objectives and key results by quarter and records weekly check-ins. Avoid: Use `progress` for a single target.
+- `release-readiness`: A release checklist must be complete before one final action unlocks. Avoid: Use `onboarding-checklist` for first run setup.
+
+## Screens blocks
+
+- `crm-contacts`: The people screen of a CRM with saved views, bulk actions, a record panel and company, deal and task pages. Avoid: Use `record-table` for a table inside another page.
+- `docs-site`: A developer documentation site with grouped navigation, search, versions, code tabs and an outline. Avoid: Use `docs-sidebar` for navigation alone.
+- `gantt-timeline`: A roadmap screen where gantt bars are rescheduled, with dependencies, zoom, grouping and a task panel. Avoid: Use `timeline-chart` for a read only schedule inside a page.
+- `help-center`: A help center workspace to order, edit and publish articles with stats, search insights and feedback. Avoid: Use `support-widget` for the reader facing launcher.
+- `inbox-triage`: A team support inbox with assign, snooze, resolve, bulk actions and keyboard triage. Avoid: Use `notification-center` for a personal update list.
+- `invoice-studio`: An invoicing app where invoices are edited in place with live totals, sent, paid and reminded. Avoid: Use `billing-overview` for a customer viewing their own subscription.
+- `kanban-board`: A team issue board screen with projects, filters, drag between columns or assignee lanes and an editable issue panel. Avoid: Use `kanban` for a board inside another page.
+- `market-terminal`: A brokerage app screen with accounts, watchlists, candlestick chart, order ticket and positions. Avoid: Data and orders are simulated; use `candlestick-chart` for a chart alone.
+- `metrics-dashboard`: A product analytics app with sites, date range, filters, KPI tabs, breakdowns and detail panels. Avoid: Use `metric-explorer` or `kpi-drilldown` for a single section.
+- `month-calendar`: A calendar app with a month grid, day panel, filters and drag to reschedule. Avoid: Use `week-calendar` for hour level scheduling, or `calendar` to pick a date.
+- `product-listing`: A store admin products page with grid or list, drag to arrange, bulk actions and an editable product panel. Avoid: Use `product-viewer` for a shopper facing product page.
+- `project-board`: A project overview screen with progress, milestones, tasks by stage and an editable task panel. Avoid: Use `kanban-board` when the board itself is the whole job.
+- `support-conversation`: A helpdesk conversation screen with inbox views, thread, notes, composer and customer panel. Avoid: Use `inbox-triage` to work through many conversations at once.
+- `team-directory`: A company directory screen with office local times, cards or table, org chart, time off approvals and profile panels. Avoid: Use `team-members` to manage roles and invites, or `team-grid` for a public team page.
+- `week-calendar`: A calendar app with a week grid where events are created, moved and resized, with invites and teammate overlays. Avoid: Use `month-calendar` for planning across weeks.
 
 ## Security blocks
 
-- `api-keys`: Users need to create scoped access keys per environment, copy a new secret once and revoke old keys. Avoid: For app settings values use `env-variables` or `secret-manager`. Takes no props and all keys are simulated, so wire your own.
+- `api-keys`: Users need to create scoped access keys per environment, copy a new secret once and revoke old keys. Avoid: For app settings values use `env-variables` or `secret-manager`. Key creation is simulated unless `onCreate` is passed.
 - `domain-verify`: A customer connects their own domain and needs to copy DNS records, watch each one pass and see the certificate issued. Avoid: For generic setup progress use `stepper`. DNS checks and the certificate are simulated unless you pass verify and issueCertificate.
 - `env-variables`: Developers need to add, import, compare and redeploy environment variables across several environments. Avoid: For access keys that are issued and revoked use `api-keys`; for a simple secret list use `secret-manager`. Save through onChange.
 - `roles-permissions`: An admin needs to review and change what each role can do, duplicate a role and save the permission grants. Avoid: To invite people and set their access use `access-panel`. Roles and permissions are built-in samples; only onSave is wired.
-- `security-settings`: A user needs one place to end signed-in sessions, change their password and turn on two-step sign in. Avoid: For real authenticator pairing use `two-factor-setup`. All checks are simulated and the pairing pattern cannot be scanned.
+- `security-settings`: A user needs one place to end signed-in sessions, change their password and turn on two-step sign in. Avoid: For a focused authenticator setup use `two-factor-setup`. Checks are simulated.
 
 ## Settings blocks
 
 - `notification-center`: A bell in the app header with an unread badge and an inbox of recent updates. Notifications people can mark read, expand, and dismiss in bulk. Avoid: Use toast-stack for transient messages that should disappear. Use inbox-triage for a full-page inbox.
-- `notification-preferences`: Users need to choose which channels each kind of alert reaches them on, with sample messages, muting and per-unit overrides. Avoid: For mixed app settings use `settings-search`; to read alerts use `notification-center`. Saving is simulated without onChange.
+- `notification-preferences`: Users need to choose which channels each kind of alert reaches them on, with sample messages, muting and per-project overrides. Avoid: For mixed app settings use `settings-search`; to read alerts use `notification-center`. Saving is simulated without onChange.
 - `settings-search`: An app has many settings across sections and users need to search, jump to one, edit it and save the changes. Avoid: For alert channel routing use `notification-preferences`. Saving is simulated unless you pass onSave.
 
 ## Support blocks
 
-- `support-widget`: Customers need help from a docked drawer where they can search topics first and then write to the team. Avoid: For an AI chat launcher use `assistant-panel`; for a contact form use `contact-section`. Replies are simulated; forward with onSend.
+- `support-widget`: An app needs a help launcher with article search, reading and a chat in a popover. Avoid: Replies are sample data; use `chat-thread` for a plain conversation.
 
 ## Team blocks
 
-- `invite-people`: A team lead adds several people by name or email, picks a role for each and checks that the plan has enough seats. Avoid: For a searchable roster use `team-members`; for sharing one table use `access-panel`. Sending is simulated with no callbacks.
-- `member-profile`: A member's page needs identity, facts, an activity log, projects and an editable details sheet in one view. Avoid: To show a whole staff use `team-grid`. Edits are not persisted unless you pass onSave.
+- `invite-people`: An admin invites teammates from one card with suggestions, roles, a seat meter and a pending list. Avoid: Sending is simulated with no callbacks; use `team-members` for the whole roster.
+- `member-profile`: A profile page needs a cover, identity, facts, counts, activity and project tabs and an edit sheet. Avoid: Use `hover-card` for a short preview of a person.
 - `team-grid`: A website needs to introduce staff with portraits, roles and contact details that open in place. Avoid: For one person's full profile use `member-profile`; to manage invites and roles use `team-members`.
-- `team-members`: An organiser manages a roster with limited places: search members, change roles, remove people and invite by email. Avoid: For adding people against plan seats use `invite-people`. Only the seat count is a prop; people and emails are simulated.
+- `team-members`: An admin manages a searchable member list with roles, invite chips and pending invites. Avoid: Only the seat count is a prop and invites are simulated.
 
 ## Templates
 

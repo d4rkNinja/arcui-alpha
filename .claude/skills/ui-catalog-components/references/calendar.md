@@ -47,13 +47,15 @@ export function DeliveryDate() {
 | `className` | `string` |  |  |
 | `showToday` | `boolean` | `false` | Adds a Today button that returns to the current month and selects today when it is available. |
 | `monthPicker` | `boolean` | `true` | The month title opens a month and year grid for long jumps. Defaults to true. |
+| `markedDates` | `Date[]` | `[]` | Days that carry something, such as events or bookings. Each gets a small dot and says so to screen readers. |
+| `markedLabel` | `string` | `"has events"` | What a mark means, appended to the day's accessible name. |
 
 ## Composition
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
 Built from: `button`.
-Used by: `date-picker`.
+Used by: `date-picker`, `week-calendar`.
 
 ## Tokens
 

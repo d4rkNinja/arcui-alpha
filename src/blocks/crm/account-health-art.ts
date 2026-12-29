@@ -1,22 +1,17 @@
-/** Original line art for the partner agency card: a community fridge logo and five small marks for the places each reading comes from. Strings are inline SVG that follow the text colour and the accent. */
+/** Line marks for the sample account: a company logo and one mark per signal source. Strings are inline SVG that follow the text colour. */
 
 const open = (box: string) => `<svg viewBox="${box}" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false">`
 const close = '</svg>'
 
-/** Default agency logo: a small fridge with a sprout on top. */
-export const agencyLogo =
-  open('0 0 24 24') +
-  '<rect x="6" y="9" width="12" height="12" rx="2" />' +
-  '<path d="M6 14h12M9 11.5v1M9 16.5v2" />' +
-  '<path d="M12 9V6" stroke="var(--accent)" />' +
-  '<path d="M12 6.5c-2.4 0-3.6-1.2-3.6-3.2 2.2 0 3.6 1.1 3.6 3.2zM12 5.5c1.9 0 3.2-.9 3.2-2.6-1.8 0-3.2.9-3.2 2.6z" stroke="var(--accent)" />' +
-  close
+/** Default account logo. */
+export const accountLogo =
+  '<svg viewBox="0 0 24 24" width="100%" height="100%" focusable="false"><rect width="24" height="24" rx="7" fill="var(--accent)"/><path d="M9.500 7l7 10H5z" fill="var(--accent-foreground)"/><path d="M14.800 11.500 19 17h-5z" fill="var(--accent-foreground)" opacity=".65"/></svg>'
 
 /** Small marks for the sources. Keys match the signal ids used by the sample data. */
 export const sourceMarks: Record<string, string> = {
-  punctual: open('0 0 16 16') + '<circle cx="8" cy="8.5" r="5.5" /><path d="M8 5.5v3l2 1.2M6.5 1.8h3" />' + close,
-  crates: open('0 0 16 16') + '<path d="M2 5h12v8.5H2zM2 8h12M5.5 5v3M10.5 5v3" /><path d="M4 2.5h8" />' + close,
-  coldchain: open('0 0 16 16') + '<path d="M6.5 9.4V3.5a1.5 1.5 0 0 1 3 0v5.9a3 3 0 1 1-3 0z" /><path d="M8 6v5" />' + close,
-  surplus: open('0 0 16 16') + '<path d="M3 6.5c0-2.4 2.2-3.5 5-3.5s5 1.1 5 3.5c0 3.6-2.4 6.5-5 6.5S3 10.1 3 6.5z" /><path d="M8 3c0-1 .6-1.5 1.6-1.8M6 7.5l1.5 1.5L10.5 6" />' + close,
-  paperwork: open('0 0 16 16') + '<path d="M4 1.8h6l3 3v9.4H4z" /><path d="M10 1.8v3h3M6 8h4.5M6 10.5h4.5" />' + close,
+  usage: open('0 0 16 16') + '<path d="M2 13.500h12M4 11V8M8 11V3M12 11V6"/>' + close,
+  seats: open('0 0 16 16') + '<circle cx="6" cy="5" r="2.500"/><path d="M1.800 13.500c0-2.500 1.900-4 4.200-4s4.200 1.500 4.200 4M10.500 2.800a2.500 2.500 0 0 1 0 4.500M12.200 9.800c1.200.700 2 1.900 2 3.700"/>' + close,
+  tickets: open('0 0 16 16') + '<path d="M2 4.500h12v2.200a1.500 1.500 0 0 0 0 2.700v2.100H2V9.400a1.500 1.500 0 0 0 0-2.700zM10 4.500v7"/>' + close,
+  nps: open('0 0 16 16') + '<path d="M2.500 3h11v8H8l-3.500 2.800V11h-2zM5.500 7.500c.600.900 1.500 1.300 2.500 1.300s1.900-.400 2.500-1.300"/>' + close,
+  invoice: open('0 0 16 16') + '<path d="M3.500 1.800h9v12.400l-1.500-1-1.500 1-1.500-1-1.500 1-1.500-1-1.500 1zM6 5.500h4M6 8.500h4"/>' + close,
 }

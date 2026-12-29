@@ -454,10 +454,13 @@ export const JsonViewer = forwardRef<HTMLDivElement, JsonViewerProps>(function J
   const bulk = rows.length > 400;
   const rowTransition: Transition = reduced || bulk ? { duration: 0 } : { height: motionTokens.spring.smooth, opacity: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] } };
 
+  const previewText = (row: Row) => row.type === "array" ? "[\u2026]" : `{ ${entries(row.value).slice(0, 3).map(([key]) => key).join(", ")}${row.count > 3 ? ", \u2026" : ""} }`;
   const describe = (row: Row) => {
     const name = row.name === null ? rootName : String(row.name);
     if (row.kind === "more") return `Show ${Math.min(pageSize, row.hidden ?? 0)} more, ${row.hidden} hidden`;
-    return isBranch(row.type) ? `${name}, ${row.type}, ${countLabel(row)}` : `${name}: ${primitiveText(row.value, row.type)}`;
+    // The name carries the row's visible words in their visible order, so voice control can say what it sees.
+    if (isBranch(row.type)) return [name, row.open ? "" : previewText(row), countLabel(row), row.type].filter(Boolean).join(" ");
+    return `${name}: ${row.type === "string" ? `"${row.value as string}"` : primitiveText(row.value, row.type)}`;
   };
 
   return <div ref={ref} className={[styles.root, className].filter(Boolean).join(" ")} style={heightStyle}>
@@ -513,7 +516,7 @@ export const JsonViewer = forwardRef<HTMLDivElement, JsonViewerProps>(function J
                   <span className={styles.colon} aria-hidden="true">{row.name === null && branch ? "" : ":"}</span>
                   {branch
                     ? <span className={styles.summary}>
-                        {!row.open ? <span className={styles.preview}>{row.type === "array" ? "[…]" : `{ ${entries(row.value).slice(0, 3).map(([key]) => key).join(", ")}${row.count > 3 ? ", …" : ""} }`}</span> : null}
+                        {!row.open ? <span className={styles.preview}>{previewText(row)}</span> : null}
                         <span className={styles.countLabel}>{countLabel(row)}</span>
                       </span>
                     : <span className={styles.value} data-type={row.type} title={row.type === "string" ? row.value as string : undefined}>

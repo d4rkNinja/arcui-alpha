@@ -7,7 +7,10 @@ import { ElasticIndicator, GlideHighlight } from '../../../design-system/motion/
 import { transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { cx } from '../../../utilities/cx'
+import { AnimatedCounter } from '../../data-display/animated-counter/animated-counter'
+import { Checkbox } from '../../inputs/checkbox/checkbox'
 import { Input } from '../../inputs/input/input'
+import { Slider } from '../../inputs/slider/slider'
 import { useIsMac } from '../action-system/action-system'
 import { Button } from '../button/button'
 import s from './undo-history.module.css'
@@ -102,6 +105,8 @@ export interface UndoHistoryProps {
   onJump?: (index: number) => void
   /** Heading above the timeline. */
   title?: string
+  /** Shows a slider under the timeline that drags through the history. */
+  scrubber?: boolean
   /** Listens for mod+z and shift+mod+z on the window. Native text undo is left alone while a field has text. */
   shortcuts?: boolean
   /** Class on the root element. */
@@ -111,10 +116,10 @@ export interface UndoHistoryProps {
 }
 
 const sample = [
-  { id: 0, label: 'Initial state' },
-  { id: 1, label: 'Added "Milk"' },
-  { id: 2, label: 'Renamed to "Oat milk"' },
-  { id: 3, label: 'Moved to top' },
+  { id: 0, label: 'Opened the checklist' },
+  { id: 1, label: 'Added "Write release notes"' },
+  { id: 2, label: 'Completed "Update pricing page"' },
+  { id: 3, label: 'Removed "Old banner"' },
 ]
 
 /** Fields keep their own text undo while they hold text. */
@@ -125,7 +130,7 @@ function ownsUndo(target: EventTarget | null) {
 }
 
 /** An undo and redo control with a timeline of labelled changes, where any entry can be clicked to jump there. */
-export function UndoHistory({ entries = sample, index, onUndo, onRedo, onJump, title = 'History', shortcuts = true, className, style }: UndoHistoryProps) {
+export function UndoHistory({ entries = sample, index, onUndo, onRedo, onJump, title = 'History', scrubber = true, shortcuts = true, className, style }: UndoHistoryProps) {
   const reduced = useReducedMotion()
   const [inner, setInner] = useState(entries.length - 1)
   const last = entries.length - 1
@@ -189,14 +194,21 @@ export function UndoHistory({ entries = sample, index, onUndo, onRedo, onJump, t
   return (
     <section className={cx(s.root, className)} style={style} aria-label={title} onPointerDown={() => setTyped(false)}>
       <header className={s.head}>
-        <h3 className={s.title}>{title}</h3>
+        <div className={s.heading}>
+          <h3 className={s.title}>{title}</h3>
+          <p className={s.count} aria-live="polite">
+            <span className={s.srOnly}>Step {current + 1} of {entries.length}</span>
+            <span aria-hidden="true" className={s.countLine}>Step <AnimatedCounter value={current + 1} /> of <AnimatedCounter value={entries.length} /></span>
+          </p>
+        </div>
         <div className={s.buttons}>
-          <Button type="button" variant="secondary" size="sm" onClick={() => { setTyped(false); undo() }} disabled={!canUndo} shortcut={mac ? '⌘Z' : 'Ctrl Z'} aria-keyshortcuts="Control+Z Meta+Z">
+          <Button type="button" variant="secondary" size="sm" onClick={() => { setTyped(false); undo() }} disabled={!canUndo} title={mac ? 'Undo (⌘Z)' : 'Undo (Ctrl Z)'} aria-keyshortcuts="Control+Z Meta+Z">
             <Undo2 size={iconSize.md} aria-hidden />
             Undo
           </Button>
-          <Button type="button" variant="secondary" size="sm" iconOnly onClick={() => { setTyped(false); redo() }} disabled={!canRedo} aria-label="Redo" aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z" title={mac ? 'Redo (⇧⌘Z)' : 'Redo (Ctrl Shift Z)'}>
+          <Button type="button" variant="secondary" size="sm" onClick={() => { setTyped(false); redo() }} disabled={!canRedo} title={mac ? 'Redo (⇧⌘Z)' : 'Redo (Ctrl Shift Z)'} aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z">
             <Redo2 size={iconSize.md} aria-hidden />
+            Redo
           </Button>
         </div>
       </header>
@@ -212,7 +224,7 @@ export function UndoHistory({ entries = sample, index, onUndo, onRedo, onJump, t
                   <button type="button" className={s.entry} onClick={() => { setTyped(false); jump(i) }} aria-current={i === current ? 'step' : undefined}>
                     <span className={s.dot} aria-hidden />
                     <span className={s.label}>{entry.label}</span>
-                    {state === 'future' && <span className={s.hidden}> (undone)</span>}
+                    {state === 'future' && <span className={s.undone}>Undone</span>}
                   </button>
                 </motion.li>
               )
@@ -220,63 +232,83 @@ export function UndoHistory({ entries = sample, index, onUndo, onRedo, onJump, t
           </AnimatePresence>
         </ol>
       </div>
-      <p className={s.count} aria-live="polite">
-        Step {current + 1} of {entries.length}
-        {canRedo && <span className={s.ahead}>{last - current} undone</span>}
-      </p>
+      {scrubber && entries.length > 1 && (
+        <div className={s.scrubber}>
+          <Slider label="Travel through time" min={0} max={last} step={1} value={current} onValueChange={jump} showValue={false} bubble={false} format={(v) => entries[v]?.label ?? `Step ${v + 1}`} />
+        </div>
+      )}
     </section>
   )
 }
 
-/** A small shopping list whose every edit is recorded in an UndoHistory timeline. */
+type Task = { name: string; done: boolean }
+const tasks = (...list: [string, boolean][]): Task[] => list.map(([name, done]) => ({ name, done }))
+
+/** A release checklist whose every edit is recorded, so it can be undone, redone or scrubbed back to. */
 export function UndoHistoryDemo() {
-  const history = useHistory<string[]>(['Milk', 'Eggs'], {
+  const history = useHistory<Task[]>(tasks(['Update pricing page', false]), {
     initialEntries: [
-      { label: 'Started the list', value: ['Milk', 'Eggs'] },
-      { label: 'Added "Butter"', value: ['Milk', 'Eggs', 'Butter'] },
-      { label: 'Added "Oat milk"', value: ['Milk', 'Eggs', 'Butter', 'Oat milk'] },
-      { label: 'Added "Coffee"', value: ['Milk', 'Eggs', 'Butter', 'Oat milk', 'Coffee'] },
+      { label: 'Opened the checklist', value: tasks(['Update pricing page', false], ['Email the beta list', false]) },
+      { label: 'Added "Write release notes"', value: tasks(['Update pricing page', false], ['Email the beta list', false], ['Write release notes', false]) },
+      { label: 'Completed "Update pricing page"', value: tasks(['Update pricing page', true], ['Email the beta list', false], ['Write release notes', false]) },
+      { label: 'Completed "Email the beta list"', value: tasks(['Update pricing page', true], ['Email the beta list', true], ['Write release notes', false]) },
     ],
   })
+  const reduced = useReducedMotion()
   const [draft, setDraft] = useState('')
   const items = history.value
 
   const add = (event: FormEvent) => {
     event.preventDefault()
     const name = draft.trim()
-    if (!name || items.includes(name)) return
-    history.set((list) => [...list, name], `Added "${name}"`)
+    if (!name || items.some((item) => item.name === name)) return
+    history.set((list) => [...list, { name, done: false }], `Added "${name}"`)
     setDraft('')
   }
-  const remove = (name: string) => history.set((list) => list.filter((item) => item !== name), `Removed "${name}"`)
+  const toggle = (name: string, done: boolean) => history.set((list) => list.map((item) => (item.name === name ? { ...item, done } : item)), `${done ? 'Completed' : 'Reopened'} "${name}"`)
+  const remove = (name: string, button: HTMLElement) => {
+    // The pressed button leaves with its row, so focus moves to a neighbouring one.
+    const row = button.closest('li')
+    const next = (row?.nextElementSibling ?? row?.previousElementSibling)?.querySelector<HTMLElement>('button')
+    history.set((list) => list.filter((item) => item.name !== name), `Removed "${name}"`)
+    next?.focus()
+  }
 
   return (
     <div className={s.demo}>
-      <div className={s.card}>
-        <h3 className={s.title}>Shopping list</h3>
+      <section className={s.card} data-house aria-label="Release checklist">
+        <div className={s.heading}>
+          <h3 className={s.title}>Release checklist</h3>
+          <p className={s.count}>Sample list, nothing is saved</p>
+        </div>
+        <ul className={s.items}>
+          <AnimatePresence initial={false}>
+            {items.map((item) => (
+              <motion.li
+                key={item.name} className={s.row} layout={reduced ? false : 'position'} initial={reduced ? false : { opacity: 0, y: -distance.md }} animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, transition: { duration: 0 } }} transition={reduced ? { duration: 0 } : transitions.layout}
+              >
+                <span className={cx(s.check, item.done && s.done)}>
+                  <Checkbox label={item.name} checked={item.done} onCheckedChange={(value) => toggle(item.name, value === true)} />
+                </span>
+                <Button type="button" variant="ghost" size="sm" iconOnly className={s.remove} onClick={(event) => remove(item.name, event.currentTarget)} aria-label={`Remove ${item.name}`}>
+                  <Trash2 size={iconSize.md} aria-hidden />
+                </Button>
+              </motion.li>
+            ))}
+          </AnimatePresence>
+          {items.length === 0 && <li className={s.empty}>Nothing left. Undo to bring tasks back.</li>}
+        </ul>
         <form className={s.form} onSubmit={add}>
           <div className={s.field}>
-            <Input label="New item" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Add an item" />
+            <Input label="New task" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Add a task" autoComplete="off" />
           </div>
           <Button type="submit">
             <Plus size={iconSize.md} aria-hidden />
             Add
           </Button>
         </form>
-        <ul className={s.items}>
-          <AnimatePresence initial={false}>
-            {items.map((name) => (
-              <motion.li key={name} className={s.row} layout="position" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.enter}>
-                <span className={s.name}>{name}</span>
-                <Button type="button" variant="ghost" size="sm" iconOnly className={s.remove} onClick={() => remove(name)} aria-label={`Remove ${name}`}>
-                  <Trash2 size={iconSize.md} aria-hidden />
-                </Button>
-              </motion.li>
-            ))}
-          </AnimatePresence>
-          {items.length === 0 && <li className={s.empty}>The list is empty. Undo to bring items back.</li>}
-        </ul>
-      </div>
+      </section>
       <UndoHistory entries={history.entries} index={history.index} onUndo={history.undo} onRedo={history.redo} onJump={history.jump} />
     </div>
   )

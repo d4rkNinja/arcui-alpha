@@ -1,0 +1,38 @@
+{
+  "batch": "W4-screens-e",
+  "requests": [
+    "src/registry/use-cases.json: add the entries below, then run `npm run skills`. tests/system.test.ts 'says when to use every item' fails for these three (and other new screens) until then.",
+    "use-cases help-center: { \"use\": \"A team writes, orders and publishes help articles and wants views, votes, searches and reader comments in the same app.\", \"avoid\": \"Keeps changes in local state and previews the help site inside the app; for a public documentation site use `docs-site`.\" }",
+    "use-cases market-terminal: { \"use\": \"A paper trading or portfolio app needs a full screen with accounts, watchlists, a candlestick chart, an order ticket, positions and orders.\", \"avoid\": \"Prices and fills are simulated; for a single price chart use `candlestick-chart`.\" }",
+    "use-cases docs-site: { \"use\": \"A developer API needs a documentation site with grouped navigation, search, versioned code samples and an outline.\", \"avoid\": \"Pages are data with a small set of block types; to start from a template shell use `docs-starter`.\" }",
+    "candlestick-chart: add props for overlay lines (moving averages) and range options. market-terminal shows 20 and 50 day averages as figures under the chart, and its ranges are the component's fixed 15, 30 and 60 days.",
+    "reorderable-list: allow opening a row (onOpen or a link title). It only reorders, and hides `meta` at 340px and below, so help-center and market-terminal switch a list into a separate Reorder mode.",
+    "src/templates/template-shell.module.css:15 uses --text-md, which is undefined. `npm run check:tokens` reports it. Not a batch file."
+  ],
+  "items": [
+    {
+      "name": "help-center",
+      "catalog": ["help-center"],
+      "status": "verified",
+      "gaps": "The screen did not exist.",
+      "changes": "New AppShell screen: collection library with search, status filter and per-collection reorder (ReorderableList); reader with in-place editor, publish, unpublish, quarterly review and a stats panel (views, votes, searches); help site preview with instant search, missed searches and helpful votes that feed the inbox; search insights that draft articles; feedback inbox with resolve and undo. All sample data, local state.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "market-terminal",
+      "catalog": ["market-terminal"],
+      "status": "verified",
+      "gaps": "The screen did not exist.",
+      "changes": "New AppShell screen: account switcher, pages and watchlists in the sidebar; trade page with CandlestickChart, buy/sell market and limit ticket with validation, reorderable watchlist and positions/orders/activity tabs; full pages with account summary; position panel with buy and sell. Simulated prices can be paused; limit orders fill when reached. Companies are fictional.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "docs-site",
+      "catalog": ["docs-site"],
+      "status": "verified",
+      "gaps": "The screen did not exist.",
+      "changes": "New AppShell screen: grouped and folding sidebar with method tags; search over pages and sections; API version menu that changes samples and parameters; breadcrumbs, endpoint bar, cURL/TypeScript/Python CodeBlock with highlighted lines, parameters, notes, copy as Markdown, page feedback, previous and next; TocProgress outline at 1100px and up, an 'On this page' menu below that.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    }
+  ]
+}

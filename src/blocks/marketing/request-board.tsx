@@ -1,19 +1,20 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
-import { CalendarDays, Check, ChevronUp, Clock, Loader, MessageSquare, Plus } from 'lucide-react'
+import { CalendarDays, Check, Clock, LoaderCircle, MessageCircle, Plus } from 'lucide-react'
 import { useId, useMemo, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { Badge, type BadgeTone } from '../../components/data-display/badge/badge'
 import { Button } from '../../components/actions/button/button'
 import { InputGroup, InputGroupButton, InputGroupInput } from '../../components/inputs/input-group/input-group'
 import { Input } from '../../components/inputs/input/input'
 import { Textarea } from '../../components/inputs/textarea/textarea'
 import { ToggleGroup } from '../../components/inputs/toggle-group/toggle-group'
-import { InlineCounter } from '../../components/kit/kit'
-import { GlideHighlight } from '../../design-system/motion/indicator'
 import { transitions } from '../../design-system/motion/presets'
-import { iconSize, duration, easing } from '../../design-system/tokens/tokens'
+import { iconSize, duration } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
+import { useTimeout } from '../../hooks/use-timers'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
 import { cx } from '../../utilities/cx'
+import { VoteBox } from './voting-board-vote'
 import styles from './request-board.module.css'
 
 export type FeedbackStatus = 'review' | 'planned' | 'progress' | 'done'
@@ -64,26 +65,27 @@ export interface RequestBoardProps {
 
 const person = (name: string): FeedbackPerson => ({ name })
 const sample: FeedbackRequest[] = [
-  { id: 'r1', title: 'Second gas analyser on the dive bell', details: 'One reading is a guess. Two readings let the bell tender catch a drifting mix before it reaches the diver.', category: 'Gear', status: 'planned', votes: 74, author: person('Odalys Varga'), at: '6w ago', created: 1, comments: [{ id: 'c1', author: person('Tomasz Rekke'), text: 'Our last night job ran on a single sensor and nobody liked it.', at: '5w ago' }, { id: 'c2', author: person('Ingrid Salo'), text: 'Budgeted for the spring refit of the bell.', at: '4w ago', team: true }] },
-  { id: 'r2', title: 'Tide window briefing the night before', details: 'Post the slack water times and the abort depth on the galley board by supper.', category: 'Procedure', status: 'planned', votes: 61, author: person('Tomasz Rekke'), at: '3w ago', created: 3, comments: [{ id: 'c3', author: person('Kwame Adjei'), text: 'We lost a morning last month because the window moved and nobody told the deck crew.', at: '3w ago' }, { id: 'c4', author: person('Ingrid Salo'), text: 'Drafting a one page template with the dive planner.', at: '2w ago', team: true }] },
-  { id: 'r3', title: 'Colour tags on lift bags by weight class', details: 'Red for under 200 kilos, yellow for 200 to 800, blue above. Visible at depth with a torch.', category: 'Gear', status: 'progress', votes: 52, author: person('Leilani Park'), at: '4w ago', created: 2, comments: [{ id: 'c5', author: person('Bastien Moreau'), text: 'Reflective tape in the same three colours would show in the torch beam.', at: '3w ago' }] },
-  { id: 'r4', title: 'Backup comms line to the surface tender', details: 'A second line on a separate reel, so a snag on the umbilical does not silence the diver.', category: 'Vessel', status: 'review', votes: 43, author: person('Yusuf Demir'), at: '5d ago', created: 6, comments: [{ id: 'c6', author: person('Petra Lindqvist'), text: 'Needed for the insurer audit as well.', at: '4d ago' }] },
-  { id: 'r5', title: 'Wreck survey grid on waterproof paper', details: 'Print each grid square on a slate so the diver can tick off cleared sections.', category: 'Gear', status: 'done', votes: 38, author: person('Rhys Callaway'), at: '9w ago', created: 0, comments: [{ id: 'c7', author: person('Ingrid Salo'), text: 'Done. Slates are in the blue locker on the aft deck.', at: '6w ago', team: true }] },
-  { id: 'r6', title: 'Rotate the surface supervisor every four hours', details: 'Fresh eyes on the depth log and the gas plan during long salvage days.', category: 'Procedure', status: 'review', votes: 27, author: person('Noor Haddad'), at: '2d ago', created: 7, comments: [] },
-  { id: 'r7', title: 'Quiet deck during decompression stops', details: 'No winch work or radio chatter while a diver is holding at a stop.', category: 'Vessel', status: 'review', votes: 19, author: person('Kwame Adjei'), at: '1d ago', created: 8, comments: [] },
+  { id: 'r1', title: 'Dark mode for the mobile app', details: 'Follow the system setting on iOS and Android.', category: 'Feature', status: 'planned', votes: 324, author: person('Sofia Lindqvist'), at: '6 weeks ago', created: 1, comments: [{ id: 'c1', author: person('Mateo Alvarez'), text: 'The evening shift would use this every day.', at: '5 weeks ago' }, { id: 'c2', author: person('Priya Raman'), text: 'Planned for the next mobile release.', at: '4 weeks ago', team: true }] },
+  { id: 'r2', title: 'Export reports to a spreadsheet', details: 'Send a weekly export to our shared team sheet.', category: 'Integration', status: 'planned', votes: 251, author: person('Daniel Okafor'), at: '3 weeks ago', created: 3, comments: [{ id: 'c3', author: person('Hana Kobayashi'), text: 'CSV would be enough to start with.', at: '3 weeks ago' }, { id: 'c4', author: person('Priya Raman'), text: 'CSV first, scheduled exports after.', at: '2 weeks ago', team: true }] },
+  { id: 'r3', title: 'Keyboard shortcut to switch workspaces', details: 'A number shortcut to jump between workspaces.', category: 'Improvement', status: 'progress', votes: 187, author: person('Mateo Alvarez'), at: '4 weeks ago', created: 2, comments: [{ id: 'c5', author: person('Owen Marsh'), text: 'Please show the numbers in the switcher too.', at: '3 weeks ago' }] },
+  { id: 'r4', title: 'Two factor sign in with passkeys', details: 'Use a passkey as the second factor.', category: 'Feature', status: 'review', votes: 162, author: person('Amara Diallo'), at: '5 days ago', created: 6, comments: [{ id: 'c6', author: person('Jonas Weber'), text: 'Our security review asks for this.', at: '4 days ago' }] },
+  { id: 'r5', title: 'Webhook for new comments', details: 'Route comments to our chat channel by project.', category: 'Integration', status: 'done', votes: 143, author: person('Owen Marsh'), at: '9 weeks ago', created: 0, comments: [{ id: 'c7', author: person('Priya Raman'), text: 'Shipped. You can set it up under project settings.', at: '6 weeks ago', team: true }] },
+  { id: 'r6', title: 'Save filters as a shared view', details: 'So the whole team opens the same list.', category: 'Improvement', status: 'review', votes: 88, author: person('Hana Kobayashi'), at: '2 days ago', created: 7, comments: [] },
+  { id: 'r7', title: 'Bulk edit due dates', details: 'Move several tasks by the same number of days.', category: 'Improvement', status: 'review', votes: 41, author: person('Jonas Weber'), at: '1 day ago', created: 8, comments: [] },
 ]
 
 const defaultStatuses: { id: FeedbackStatus; name: string }[] = [
-  { id: 'review', name: 'Being weighed' },
-  { id: 'planned', name: 'Scheduled' },
-  { id: 'progress', name: 'Underway' },
-  { id: 'done', name: 'Closed out' },
+  { id: 'review', name: 'Under review' },
+  { id: 'planned', name: 'Planned' },
+  { id: 'progress', name: 'In progress' },
+  { id: 'done', name: 'Complete' },
 ]
 
-const statusIcon = { review: Clock, planned: CalendarDays, progress: Loader, done: Check } as const
+const statusIcon = { review: Clock, planned: CalendarDays, progress: LoaderCircle, done: Check } as const
+const statusTone: Record<FeedbackStatus, BadgeTone> = { review: 'neutral', planned: 'warning', progress: 'info', done: 'success' }
 const words = (s: string) => s.toLowerCase().split(/\W+/).filter((w) => w.length > 3)
 
-/** A crew request board: post an idea from the form in the margin column, vote with a rolling count, order the list, pick a status from the index and read comments in place. */
+/** A feature request board: post an idea with similar ones suggested, upvote with a rolling count, order and filter by status, and read comments in place. */
 export function RequestBoard({
   requests,
   defaultRequests = sample,
@@ -92,10 +94,10 @@ export function RequestBoard({
   onSubmit,
   onComment,
   statuses = defaultStatuses,
-  categories = ['Gear', 'Procedure', 'Vessel'],
+  categories = ['Feature', 'Improvement', 'Integration'],
   currentUser = { name: 'You' },
   defaultSort = 'top',
-  title = 'Crew requests',
+  title = 'Feedback',
   className,
 }: RequestBoardProps) {
   const reduced = useReducedMotion()
@@ -116,6 +118,8 @@ export function RequestBoard({
   const [fresh, setFresh] = useState<string | null>(null)
   const [comment, setComment] = useState('')
   const [announce, setAnnounce] = useState('')
+  const [posting, setPosting] = useState(false)
+  const later = useTimeout()
 
   const resnap = (next: FeedbackRequest[] = list) => setSnap(Object.fromEntries(next.map((r) => [r.id, r.votes])))
   const counts = useMemo(() => {
@@ -143,7 +147,13 @@ export function RequestBoard({
   }
   const submit = (e: FormEvent) => {
     e.preventDefault()
+    if (posting) return
     if (draft.title.trim().length < 4) { setError('Give the request a title of at least 4 characters.'); return }
+    // The short wait stands in for a server so the loading state can be seen.
+    setPosting(true)
+    later(() => publish(), reduced ? 0 : 600)
+  }
+  const publish = () => {
     const id = `${uid}-n${list.length}`
     const next: FeedbackRequest = { id, title: draft.title.trim(), details: draft.details.trim(), category: draft.category, status: 'review', votes: 1, voted: true, author: currentUser, at: 'Just now', created: list.reduce((m, r) => Math.max(m, r.created), 0) + 1, comments: [] }
     onSubmit?.({ title: next.title, details: next.details, category: next.category })
@@ -152,6 +162,7 @@ export function RequestBoard({
     setSnap({ ...Object.fromEntries(all.map((r) => [r.id, r.votes])), [id]: Number.MAX_SAFE_INTEGER })
     setFilter('all')
     setFresh(id)
+    setPosting(false)
     setFormOpen(false)
     setDraft({ title: '', details: '', category: categories[0] ?? '' })
     setError('')
@@ -167,122 +178,127 @@ export function RequestBoard({
     setAnnounce(`Comment posted on ${r.title}.`)
   }
   const onFormKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setFormOpen(false) }
-  const hop = reduced ? transitions.instant : { duration: duration.fast, ease: easing.enter }
   const slide = reduced ? transitions.instant : transitions.collapse
 
   return (
-    <section className={cx(styles.root, className)} data-house aria-label={title}>
-      <div className={styles.frame}>
-        <div className={styles.head}>
-          <h2 className={styles.heading}>{title}</h2>
-          <Button size="sm" variant={formOpen ? 'secondary' : 'primary'} onClick={() => setFormOpen((v) => !v)} aria-expanded={formOpen}><Plus size={iconSize.md} aria-hidden /> Suggest a change</Button>
-        </div>
-        <div className={styles.cols}>
-          <div className={styles.margin}>
-            {/* reuse-ok: status index rows with an icon, name and count, each one hit area; RadioGroup draws radio dots and framed rows. */}
-            <div className={styles.index} role="radiogroup" aria-label="Status">
-              <GlideHighlight selector='[aria-checked="true"]' className={styles.entryMark} />
-              {[{ id: 'all' as const, name: 'All' }, ...statuses].map((s) => {
-                const on = filter === s.id
-                const Icon = s.id === 'all' ? null : statusIcon[s.id]
-                return (
-                  // reuse-ok: the whole status row is one hit area.
-                  <button key={s.id} type="button" role="radio" aria-checked={on} className={cx(styles.entry, on && styles.entryOn)} onClick={() => pickFilter(s.id)}>
-                    <span className={styles.entryBody}>
-                      {Icon && <Icon size={iconSize.sm} aria-hidden />}
-                      <span className={styles.entryName}>{s.name}</span>
-                      <span className={styles.count}>{counts[s.id]}</span>
-                    </span>
-                  </button>
-                )
-              })}
-            </div>
-            <ToggleGroup label="Order by" size="sm" className={styles.sort} value={sort}>
-              {(['top', 'new'] as const).map((s) => (
-                <ToggleGroup.Item key={s} value={s} onClick={() => pickSort(s)} onFocus={() => { if (sort !== s) pickSort(s) }}>
-                  {s === 'top' ? 'Top' : 'New'}
-                </ToggleGroup.Item>
-              ))}
-            </ToggleGroup>
-            <AnimatePresence initial={false}>
-              {formOpen && (
-                <motion.div key="form" className={styles.formWrap} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={slide}>
-                  <form className={styles.form} onSubmit={submit} onKeyDown={onFormKey} noValidate>
-                    <Input label="Request title" placeholder="Title" value={draft.title} error={error || undefined} onChange={(e) => { setDraft({ ...draft, title: e.target.value }); setError('') }} autoFocus />
-                    <Textarea label="Details" placeholder="What should change on the job?" value={draft.details} onChange={(e) => setDraft({ ...draft, details: e.target.value })} />
-                    <AnimatePresence initial={false}>
-                      {similar.length > 0 && (
-                        <motion.div key="similar" className={styles.similarWrap} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={slide}>
-                          <p className={styles.similarTitle}>Already on the board. Vote on one of these instead of posting a copy.</p>
-                          <ul className={styles.similar}>{similar.map((s) => <li key={s.id}>{s.title} ({s.votes} votes)</li>)}</ul>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                    <ToggleGroup label="Category" size="sm" className={styles.categories} value={draft.category} onValueChange={(c) => setDraft((d) => ({ ...d, category: c }))}>
-                      {categories.map((c) => <ToggleGroup.Item key={c} value={c} onFocus={() => setDraft((d) => ({ ...d, category: c }))}>{c}</ToggleGroup.Item>)}
-                    </ToggleGroup>
-                    <Button type="submit" size="sm">Post request</Button>
-                  </form>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-
-          <div className={styles.main}>
-            <ul className={styles.list} aria-label="Requests">
-              <AnimatePresence initial={false} mode="popLayout">
-                {shown.map((r) => {
-                  const open = openId === r.id
-                  const Icon = statusIcon[r.status]
-                  const statusName = statuses.find((s) => s.id === r.status)?.name ?? r.status
-                  return (
-                    <motion.li key={r.id} layout={!reduced} className={cx(styles.row, fresh === r.id && styles.rowFresh)} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: reduced ? 0 : duration.exit } }} transition={reduced ? transitions.instant : transitions.layout}>
-                      <div className={styles.body}>
-                        {/* reuse-ok: a title that wraps onto several lines and discloses the thread; Button keeps its label on one line. */}
-                        <button type="button" className={styles.titleBtn} aria-expanded={open} onClick={() => { setOpenId(open ? null : r.id); setComment('') }}>{r.title}</button>
-                        <p className={styles.details}>{r.details}</p>
-                        <div className={styles.meta}>
-                          <span className={cx(styles.tag, r.status !== 'review' && styles[`tag${r.status}` as 'tagdone'])}><Icon size={iconSize.sm} aria-hidden />{statusName}</span>
-                          <span>{r.category}</span>
-                          <span className={styles.inline}><MessageSquare size={iconSize.sm} aria-hidden /><span aria-label={`${r.comments.length} ${r.comments.length === 1 ? 'note' : 'notes'} on this request`}>{r.comments.length}</span></span>
-                          <span className={styles.author}><img className={styles.avatar} src={r.author.avatar ?? v2Avatar(r.author.name)} alt="" />{r.author.name}<span className={styles.when}>{r.at}</span></span>
-                        </div>
-                        <AnimatePresence initial={false}>
-                          {open && (
-                            <motion.div key="thread" className={styles.thread} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={slide}>
-                              <ul className={styles.comments}>
-                                {r.comments.map((c) => (
-                                  <li key={c.id} className={styles.comment}>
-                                    <img className={styles.avatar} src={c.author.avatar ?? v2Avatar(c.author.name)} alt="" />
-                                    <span className={styles.commentBody}><span>{c.author.name}{c.team && <span className={styles.team}>Crew lead</span>} <span className={styles.count}>{c.at}</span></span><span>{c.text}</span></span>
-                                  </li>
-                                ))}
-                                {!r.comments.length && <li className={styles.count}>No comments yet.</li>}
-                              </ul>
-                              <form className={styles.commentForm} onSubmit={(e) => post(e, r)}>
-                                <InputGroup>
-                                  <InputGroupInput aria-label={`Comment on ${r.title}`} placeholder="Add a comment" value={comment} onChange={(e) => setComment(e.target.value)} />
-                                  <InputGroupButton type="submit" disabled={!comment.trim()}>Post</InputGroupButton>
-                                </InputGroup>
-                              </form>
-                            </motion.div>
-                          )}
-                        </AnimatePresence>
-                      </div>
-                      <Button type="button" size="sm" variant={r.voted ? 'soft' : 'secondary'} className={styles.vote} aria-pressed={!!r.voted} aria-label={`Vote for ${r.title}, ${r.votes} votes`} onClick={() => vote(r)}>
-                        <motion.span className={styles.voteIcon} animate={{ y: 0 }} key={String(r.voted)} initial={r.voted && !reduced ? { y: 4 } : false} transition={hop}><ChevronUp size={iconSize.md} aria-hidden /></motion.span>
-                        <InlineCounter value={r.votes} />
-                      </Button>
-                    </motion.li>
-                  )
-                })}
-              </AnimatePresence>
-            </ul>
-            {!shown.length && <p className={styles.empty}>Nothing on the board under this status yet.</p>}
-          </div>
-        </div>
-        <span className={styles.live} role="status" aria-live="polite">{announce}</span>
+    <section className={cx(styles.root, className)} data-house="" aria-label={title}>
+      <div className={styles.head}>
+        <h2 className={styles.heading}>{title}</h2>
+        <Button variant={formOpen ? 'secondary' : 'primary'} onClick={() => setFormOpen((v) => !v)} aria-expanded={formOpen}><Plus size={iconSize.md} aria-hidden="true" /> New request</Button>
       </div>
+
+      <AnimatePresence initial={false}>
+        {formOpen && (
+          <motion.div key="form" className={styles.formWrap} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={slide}>
+            <form className={styles.form} onSubmit={submit} onKeyDown={onFormKey} noValidate>
+              <Input label="Request title" placeholder="A short summary" value={draft.title} error={error || undefined} onChange={(e) => { setDraft({ ...draft, title: e.target.value }); setError('') }} autoFocus />
+              <AnimatePresence initial={false}>
+                {similar.length > 0 && (
+                  <motion.div key="similar" className={styles.similarWrap} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={slide}>
+                    <p className={styles.similarTitle}>Similar requests. Add your vote instead of posting a copy.</p>
+                    <ul className={styles.similar}>
+                      {similar.map((r) => (
+                        <li key={r.id}>
+                          <span>{r.title}</span>
+                          <Button type="button" size="sm" variant={r.voted ? 'soft' : 'secondary'} aria-pressed={!!r.voted} aria-label={`${r.voted ? 'Remove vote for' : 'Vote for'} ${r.title}`} onClick={() => vote(r)}>{r.voted ? 'Voted' : 'Vote'}, {r.votes}</Button>
+                        </li>
+                      ))}
+                    </ul>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+              <Textarea label="Details" placeholder="What would this help you do?" rows={3} value={draft.details} onChange={(e) => setDraft({ ...draft, details: e.target.value })} />
+              <div className={styles.formFoot}>
+                <ToggleGroup label="Category" size="sm" className={styles.categories} value={draft.category} onValueChange={(c) => setDraft((d) => ({ ...d, category: c }))}>
+                  {categories.map((c) => <ToggleGroup.Item key={c} value={c} onFocus={() => setDraft((d) => ({ ...d, category: c }))}>{c}</ToggleGroup.Item>)}
+                </ToggleGroup>
+                <Button type="submit" loading={posting}>Post request</Button>
+              </div>
+            </form>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <div className={styles.filters}>
+        <ToggleGroup label="Status" size="sm" className={styles.statusFilter} value={filter} onValueChange={(f) => pickFilter(f as 'all' | FeedbackStatus)}>
+          {[{ id: 'all' as const, name: 'All' }, ...statuses].map((s) => {
+            const Icon = s.id === 'all' ? null : statusIcon[s.id]
+            return (
+              <ToggleGroup.Item key={s.id} value={s.id}>
+                <span className={styles.filterItem}>
+                  {Icon && <Icon size={iconSize.sm} aria-hidden="true" />}
+                  {s.name}
+                  <span className={styles.count}>{counts[s.id]}</span>
+                </span>
+              </ToggleGroup.Item>
+            )
+          })}
+        </ToggleGroup>
+        <ToggleGroup label="Order by" size="sm" value={sort}>
+          {(['top', 'new'] as const).map((s) => (
+            <ToggleGroup.Item key={s} value={s} onClick={() => pickSort(s)} onFocus={() => { if (sort !== s) pickSort(s) }}>
+              {s === 'top' ? 'Top' : 'New'}
+            </ToggleGroup.Item>
+          ))}
+        </ToggleGroup>
+      </div>
+
+      <ul className={styles.list} aria-label="Requests">
+        <AnimatePresence initial={false} mode="popLayout">
+          {shown.map((r) => {
+            const open = openId === r.id
+            const Icon = statusIcon[r.status]
+            const statusName = statuses.find((s) => s.id === r.status)?.name ?? r.status
+            return (
+              <motion.li key={r.id} layout={reduced ? false : 'position'} className={cx(styles.row, fresh === r.id && styles.rowFresh)} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: reduced ? 0 : duration.exit } }} transition={reduced ? transitions.instant : transitions.layout}>
+                <VoteBox votes={r.votes} voted={!!r.voted} label={`Vote for ${r.title}, ${r.votes} votes`} onVote={() => vote(r)} />
+                <div className={styles.body}>
+                  {/* reuse-ok: a title that wraps onto several lines and discloses the thread; Button keeps its label on one line. */}
+                  <button type="button" className={styles.titleBtn} aria-expanded={open} onClick={() => { setOpenId(open ? null : r.id); setComment('') }}>{r.title}</button>
+                  {r.details && <p className={styles.details}>{r.details}</p>}
+                  <div className={styles.meta}>
+                    <Badge tone={statusTone[r.status]} icon={<Icon size={iconSize.sm} aria-hidden="true" />}>{statusName}</Badge>
+                    <span>{r.category}</span>
+                    <span className={styles.inline}><MessageCircle size={iconSize.sm} aria-hidden="true" /><span aria-hidden="true">{r.comments.length}</span><span className={styles.live}>{r.comments.length} {r.comments.length === 1 ? 'comment' : 'comments'}</span></span>
+                    <span className={styles.inline}><img className={styles.avatar} src={r.author.avatar ?? v2Avatar(r.author.name)} alt="" />{r.author.name}</span>
+                  </div>
+                  <AnimatePresence initial={false}>
+                    {open && (
+                      <motion.div key="thread" className={styles.thread} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={slide}>
+                        <ul className={styles.comments}>
+                          {r.comments.map((c) => (
+                            <li key={c.id} className={styles.comment}>
+                              <img className={styles.avatar} src={c.author.avatar ?? v2Avatar(c.author.name)} alt="" />
+                              <span className={styles.commentBody}>
+                                <span className={styles.commentHead}>{c.author.name}{c.team && <Badge tone="success" size="sm">Team</Badge>}<span className={styles.when}>{c.at}</span></span>
+                                <span>{c.text}</span>
+                              </span>
+                            </li>
+                          ))}
+                          {!r.comments.length && <li className={styles.when}>No comments yet. Start the thread.</li>}
+                        </ul>
+                        <form className={styles.commentForm} onSubmit={(e) => post(e, r)}>
+                          <InputGroup>
+                            <InputGroupInput aria-label={`Comment on ${r.title}`} placeholder="Add a comment" value={comment} onChange={(e) => setComment(e.target.value)} />
+                            <InputGroupButton type="submit" disabled={!comment.trim()}>Post</InputGroupButton>
+                          </InputGroup>
+                        </form>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              </motion.li>
+            )
+          })}
+        </AnimatePresence>
+      </ul>
+      {!shown.length && (
+        <div className={styles.empty}>
+          <p>No requests with this status yet.</p>
+          <Button type="button" variant="secondary" size="sm" onClick={() => pickFilter('all')}>Show all requests</Button>
+        </div>
+      )}
+      <span className={styles.live} role="status" aria-live="polite">{announce}</span>
     </section>
   )
 }

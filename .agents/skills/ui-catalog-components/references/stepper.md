@@ -47,6 +47,7 @@ export function CheckoutSteps({ step, goTo }: { step: number; goTo: (index: numb
 | `onStepSelect` | `(index: number) => void` |  | Called with the index of a completed step when it is chosen. Without it the stepper is a read-only indicator. |
 | `details` | `"all" \| "current"` | `"all"` | `current` shows only the active step's description, for tight spaces. Errors always show. |
 | `compact` | `boolean` | `false` | Markers only; labels stay available to assistive tech. Horizontal steppers switch to this below 30rem on their own   and show the current step's label underneath. |
+| `caption` | `boolean` | `true` | Shows the current step's label and description under compact or narrow horizontal markers. Turn off where the content below already titles the step. |
 | `label` | `string` | `"Progress"` | Accessible name for the stepper. |
 | `completeLabel` | `string` | `"All steps complete"` | Announced, and shown in the compact caption, once every step is complete. |
 | `progress` | `number` |  | 0 to 1 of the current step's own work, such as fields filled. It fills the connector leaving that step. |
@@ -56,7 +57,7 @@ export function CheckoutSteps({ step, goTo }: { step: number; goTo: (index: numb
 
 Each data region has `skeleton` while loading, `empty-state` when there is nothing, `alert` with a retry when it fails. `toast` confirms results that leave no other trace.
 
-Used by: `import-wizard`.
+Used by: `import-wizard`, `multi-step-form`.
 
 ## Tokens
 

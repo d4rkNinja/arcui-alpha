@@ -24,7 +24,7 @@ import { DocsStarter } from './components/ui-system/templates/docs-starter'
 
 Start here for a new app. Pass `brand`, replace pages with your blocks, keep the shell.
 
-Built from: `code-diff-stepper`, `docs-sidebar`, `quickstart`.
+Built from: `docs-sidebar`, `timeline`.
 
 ## Density
 

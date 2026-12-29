@@ -1,0 +1,33 @@
+{
+  "batch": "W4-screens-a",
+  "requests": [
+    "AppShell: an option for the detail panel to push the page (and keep the top bar actions visible) instead of covering the right edge. The screens work around the covered page with a container query.",
+    "src/registry/use-cases.json: add when-to-use entries for team-directory (internal people directory with org chart and time off), project-board (one project's progress, milestones and task list) and invoice-studio (draft, send and track invoices), then run npm run skills and the registry build. These are the first items in the blocks/screens category."
+  ],
+  "items": [
+    {
+      "name": "team-directory",
+      "catalog": ["team-directory"],
+      "status": "verified",
+      "gaps": "Did not exist.",
+      "changes": "New screen on AppShell: office clock filter with working-now counts, search, team and status filters, team-grouped cards with grid arrow keys or a sortable table, profile panel with shared working hours, message composer and Reports to field, org chart with drag by grip plus a move menu, time off approvals with a four week calendar and clash warning, invite dialog, undo toasts. Files: src/blocks/screens/team-directory{.tsx,.module.css,-data.tsx,-org.tsx,-profile.tsx,-timeoff.tsx}.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "project-board",
+      "catalog": ["project-board"],
+      "status": "verified",
+      "gaps": "Did not exist.",
+      "changes": "New screen on AppShell: project pages with Overview, Tasks and Activity tabs, stats, milestone track that picks the task list, team load and recent activity; task list grouped by stage with person, scope and milestone filters, drag by grip or Alt+arrows across stages, X to complete; task panel editing title, stage, assignee, priority, milestone, due date, subtasks and comments; new task dialog, delete and undo; My tasks page. The task list is its own (Motion Reorder) because Kanban renders lanes and cannot show a grouped list. Files: src/blocks/screens/project-board{.tsx,.module.css,-data.tsx,-overview.tsx,-tasks.tsx,-panel.tsx}.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "invoice-studio",
+      "catalog": ["invoice-studio"],
+      "status": "verified",
+      "gaps": "Did not exist.",
+      "changes": "New screen on AppShell: summary figures that filter, invoice list grouped by status with one tab stop and search and client filter, invoice edited in place (client, lines with drag or Alt+arrows, note, rolling totals), details panel (date, terms, VAT, payment methods, reminders, payment link, history), send dialog with loading and success, partial or full payments, reminders, duplicate, delete, undo (button, toast, Ctrl or Cmd Z), CSV export, clients page. Sending and reminders are labelled as simulated. Files: src/blocks/screens/invoice-studio{.tsx,.module.css,-data.tsx,-list.tsx,-sheet.tsx,-dialogs.tsx}.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    }
+  ]
+}

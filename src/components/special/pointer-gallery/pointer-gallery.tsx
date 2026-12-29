@@ -1,64 +1,73 @@
 'use client'
-import { useEffect, useRef, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { easing } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { clamp, cx } from '../../../utilities/cx'
-import { plateArt } from './pointer-gallery-art'
+import { trailArt } from './pointer-gallery-art'
 import styles from './pointer-gallery.module.css'
 
 export interface TrailImage {
   /** Image address. */
   src: string
-  /** Description. Trail plates are decorative, so this is optional. */
+  /** Description, announced when the photo is laid down from the keyboard. */
   alt?: string
 }
 
 export interface PointerGalleryProps {
-  /** Plates laid down in order along the trail. Plain strings are accepted; a CSS variable such as var(--series-1) paints a swatch. */
+  /** Photos laid down in order along the trail. Plain strings are accepted; a CSS variable such as var(--series-1) paints a swatch. */
   images?: Array<TrailImage | string>
-  /** Content laid over the chart table, such as a caption. Links and buttons inside stay clickable. */
+  /** Content in the middle of the surface, such as a headline. Links and buttons inside stay clickable. */
   children?: ReactNode
-  /** Pointer travel between plates, in px. */
+  /** Pointer travel between photos, in px. */
   spacing?: number
-  /** How long a plate stays before it fades, in ms. */
+  /** How long a photo stays before it fades, in ms. */
   lifetime?: number
-  /** Plate width in px. */
+  /** Photo width in px. */
   size?: number
-  /** Plate width divided by height. */
+  /** Photo width divided by height. */
   aspectRatio?: number
   /** Largest lean in degrees at full pointer speed. */
   maxTilt?: number
-  /** How many plates can be on the table at once. */
+  /** How many photos can be on the surface at once. */
   poolSize?: number
-  /** Lays down one short curved row of plates the first time the table scrolls into view. */
+  /** Lays down one short curved row of photos the first time the surface scrolls into view. */
   intro?: boolean
-  /** Stops new plates and gives touch scrolling back to the page. */
+  /** Stops new photos. */
   disabled?: boolean
-  /** Extra class on the root. Give the root a height. */
+  /** Extra class on the root. */
   className?: string
   /** Inline styles on the root. */
   style?: CSSProperties
 }
 
-const sample: TrailImage[] = Object.values(plateArt).map((src) => ({ src }))
+const sample: TrailImage[] = trailArt
 const enterEase = `cubic-bezier(${easing.enter.join(',')})`
 const MIN_GAP_MS = 40
-/** Where the resting plates sit on the table, as percentages of its width and height, with a lean in degrees. */
-const restingSpots = [
-  { x: 22, y: 38, r: -7 },
-  { x: 50, y: 30, r: 4 },
-  { x: 78, y: 42, r: 9 },
-  { x: 62, y: 62, r: -4 },
-]
 
-/** A chart table that lays down sky plates behind the pointer. Plates pop in, lean into the direction of travel, drift on and fade. */
+/** The resting state: a small fan of the first three photos above a headline. */
+function Cover({ images }: { images: TrailImage[] }) {
+  return (
+    <div className={styles.cover}>
+      <span className={styles.fan} aria-hidden="true">
+        {images.slice(0, 3).map((img, i) => (
+          <span key={i} style={{ background: img.src.startsWith('var(') ? img.src : `center / cover url("${img.src}")` }} />
+        ))}
+      </span>
+      <h3 className={styles.title}>Studio archive</h3>
+      <p className={styles.sub}>Recent covers and campaign studies</p>
+    </div>
+  )
+}
+
+/** A surface that leaves a trail of photos behind the pointer. Photos pop in, lean into the direction of travel, drift on and fade. */
 export function PointerGallery({
-  images = sample, children = <p className={styles.hint}>Sweep across the table to lay out the night plates.</p>, spacing = 90, lifetime = 700, size = 168,
+  images = sample, children, spacing = 84, lifetime = 1100, size = 176,
   aspectRatio = 4 / 5, maxTilt = 10, poolSize = 14, intro = false, disabled = false, className, style,
 }: PointerGalleryProps) {
   const reduced = useReducedMotion()
   const fieldRef = useRef<HTMLDivElement>(null)
-  const counter = useRef<HTMLSpanElement>(null)
+  const [announce, setAnnounce] = useState('')
+  const keyStep = useRef(0)
   const nodes = useRef<Array<HTMLDivElement | null>>([])
   const cursor = useRef(0)
   const shown = useRef(0)
@@ -78,7 +87,6 @@ export function PointerGallery({
     const image = list[shown.current % list.length]
     shown.current += 1
     cursor.current += 1
-    if (counter.current) counter.current.textContent = `Plate ${((shown.current - 1) % list.length) + 1} of ${list.length}`
     el.getAnimations().forEach((a) => a.cancel())
     const face = el.firstElementChild as HTMLElement | null
     if (face) {
@@ -103,6 +111,20 @@ export function PointerGallery({
       ],
       lifetime,
     )
+  }
+
+  /** The keyboard path for the pointer gesture: each press lays the next photo along a wave. */
+  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (disabled || e.target !== e.currentTarget || !['Enter', ' ', 'ArrowRight', 'ArrowLeft'].includes(e.key)) return
+    e.preventDefault()
+    touched.current = true
+    const field = e.currentTarget
+    const way = e.key === 'ArrowLeft' ? -1 : 1
+    keyStep.current += way
+    const p = (((keyStep.current % 7) + 7) % 7) / 6
+    const image = list[shown.current % Math.max(1, list.length)]
+    spawn(field.clientWidth * (0.18 + p * 0.64), field.clientHeight * (0.5 + Math.sin(p * Math.PI * 2) * 0.16), way * 1.2, 0)
+    if (image) setAnnounce(image.alt ?? 'Photo laid down')
   }
 
   const onMove = (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -145,26 +167,20 @@ export function PointerGallery({
   const rootStyle = { '--photo-w': `${size}px`, '--photo-ratio': aspectRatio, ...style } as CSSProperties
   return (
     <div className={cx(styles.root, className)} style={rootStyle} data-house="">
-      <div className={styles.head}>
-        <span className={styles.title}>Night plates</span>
-        <span ref={counter} className={styles.count} aria-hidden="true">No plates laid out</span>
-      </div>
       <div
         ref={fieldRef}
         className={styles.field}
-        style={{ touchAction: disabled ? 'auto' : 'none' }}
+        role="group"
+        aria-roledescription="photo trail"
+        aria-label="Photo trail. Press Enter or the arrow keys to lay photos."
+        tabIndex={disabled ? -1 : 0}
+        onKeyDown={onKey}
         onPointerMove={onMove}
+        onPointerDown={(e) => { last.current = { x: e.clientX - e.currentTarget.getBoundingClientRect().left, y: e.clientY - e.currentTarget.getBoundingClientRect().top, t: e.timeStamp - MIN_GAP_MS } }}
         onPointerLeave={() => { last.current = null }}
+        onPointerCancel={() => { last.current = null }}
       >
-        <div className={styles.resting} aria-hidden="true">
-          {list.slice(0, restingSpots.length).map((img, i) => (
-            <span
-              key={i}
-              className={styles.placed}
-              style={{ left: `${restingSpots[i].x}%`, top: `${restingSpots[i].y}%`, transform: `translate(-50%, -50%) rotate(${restingSpots[i].r}deg)`, background: img.src.startsWith('var(') ? img.src : `center / cover url("${img.src}")` }}
-            />
-          ))}
-        </div>
+        <div className={styles.content}>{children ?? <Cover images={list} />}</div>
         <div className={styles.pool} aria-hidden="true">
           {Array.from({ length: poolSize }, (_, i) => (
             <div key={i} ref={(n) => { nodes.current[i] = n }} className={styles.photo}>
@@ -172,8 +188,9 @@ export function PointerGallery({
             </div>
           ))}
         </div>
-        <div className={styles.content}>{children}</div>
+        {!disabled && <p className={styles.hint} aria-hidden="true">Move or drag across to reveal photos</p>}
       </div>
+      <span className={styles.live} role="status">{announce}</span>
     </div>
   )
 }

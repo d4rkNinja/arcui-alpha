@@ -60,6 +60,8 @@ export function SignUpFields() {
 | `hint` | `ReactNode` |  | Helper copy under the control. An error or success message takes its place on the same line. |
 | `error` | `ReactNode` |  | Validation message. Any truthy value marks the control invalid. |
 | `success` | `ReactNode` |  | Positive confirmation, such as an available username. Ignored while there is an error. |
+| `validating` | `boolean` | `false` | An async check is running. A spinner takes the message line until it settles, and errors and successes wait. |
+| `validatingText` | `ReactNode` | `"Checking"` | Text beside that spinner. |
 | `required` | `boolean` |  | Marks the control required and shows a quiet Required marker. |
 | `optional` | `boolean` |  | Shows a quiet Optional marker instead. |
 | `maxLength` | `number` |  | Shows a character count against this limit. The limit is soft: going over marks the control invalid. |
@@ -75,7 +77,7 @@ Built from: `animated-counter`.
 
 ## Tokens
 
-`--accent-line`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-height`, `--field-pad-x`, `--field-shadow`, `--foreground`, `--radius-control`, `--success`, `--surface-muted`, `--text-muted`
+`--accent`, `--accent-line`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-height`, `--field-pad-x`, `--field-shadow`, `--foreground`, `--radius-control`, `--success`, `--surface-muted`, `--text-muted`
 
 ## Density
 

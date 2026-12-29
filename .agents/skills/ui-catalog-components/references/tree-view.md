@@ -42,6 +42,8 @@ export function Files() {
 | `onSelect` | `(node: TreeNode) => void` |  |  |
 | `aria-label` | `string` |  |  |
 | `showCount` | `boolean` | `true` | Shows how many items a closed folder holds. |
+| `defaultSelectedId` | `string` |  | The row selected on the first render. |
+| `bare` | `boolean` | `false` | Drops the border and padding, for a tree that already sits inside a surface. |
 
 ## Composition
 
@@ -49,11 +51,11 @@ A heading row with filters, then the table or list, then the selection bar. Numb
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--chip-height`, `--control-height-md`, `--foreground`, `--radius-panel`, `--ring`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-soft`, `--chip-height`, `--control-height-md`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--chip-height`, `--control-height-md`, `--radius-panel`, `--space-3`, `--space-5`.
+Follows the density mode through `--chip-height`, `--control-height-md`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-3`, `--space-5`.
 
 ## Motion
 

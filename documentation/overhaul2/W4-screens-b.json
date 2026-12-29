@@ -1,0 +1,38 @@
+{
+  "batch": "W4-screens-b",
+  "requests": [
+    "src/registry/use-cases.json metrics-dashboard: 'use': 'A full product analytics app: headline figures over one chart, breakdowns, goals, filters, saved views and a detail panel.' 'avoid': 'One chart inside an existing page (metric-explorer, revenue-explorer) or a single number (stat-card).'",
+    "src/registry/use-cases.json support-conversation: 'use': 'A helpdesk conversation screen with inbox views, a thread with internal notes, a reply composer and customer details.' 'avoid': 'A floating help launcher (support-widget) or working through many conversations (inbox-triage).'",
+    "src/registry/use-cases.json inbox-triage: 'use': 'A shared support inbox where a team assigns, snoozes, resolves and replies, with bulk actions, keyboard triage and undo.' 'avoid': 'A single thread without a queue (support-conversation) or system notifications (notification-center).'",
+    "Run npm run registry, npm run inventory and npm run skills for the three new screens. inbox-triage imports support-conversation-{context,data,state,thread}, so its registry entry has to ship those files.",
+    "src/components/data-display/chat-thread: add internal note and system event message kinds, an article slot and a composer mode switch. Without them the two support screens use their own thread (support-conversation-thread.tsx).",
+    "src/blocks/navigation/app-shell: skip the page transition when the page changes from the keyboard (J and K in support-conversation), and allow a tone on NavItem.badge for late conversations.",
+    "src/components/charts/core/cartesian: the first two x labels nearly touch when the first one is clamped inside the plot (seen as '13 Oct15 Oct' on a 30 day range)."
+  ],
+  "items": [
+    {
+      "name": "metrics-dashboard",
+      "catalog": ["metrics-dashboard"],
+      "status": "verified",
+      "gaps": "Did not exist.",
+      "changes": "New screen on AppShell (metrics-dashboard.tsx, -views.tsx, -data.tsx): site switcher, search, saved views with update, delete and Undo, date range, filter popover and chips, five KPI tabs over CartesianChart with drag zoom and compare, four breakdown cards, goals, sortable searchable tables, detail panel, CSV export, live count, setup, loading, error and empty states. Loading and error are props and were not screenshotted.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "support-conversation",
+      "catalog": ["support-conversation"],
+      "status": "verified",
+      "gaps": "Did not exist.",
+      "changes": "New screen on AppShell (support-conversation.tsx plus -thread, -context, -state, -data): inbox views, waiting queue, thread with notes, events and screenshots, reply and note composer with saved replies on '/', articles, attach and drop, simulated customer reply, assign, snooze, close with Undo, J/K/E, docked or slide-over customer details. Drag and drop of files was not exercised; the attach button was.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "inbox-triage",
+      "catalog": ["inbox-triage"],
+      "status": "verified",
+      "gaps": "Did not exist.",
+      "changes": "New screen on AppShell (inbox-triage.tsx, -data.tsx, sharing the support thread, composer, context and state): views, channels and tags, search, sort, All/Unread/Due soon, bulk selection with SelectionToolbar, J/K/X/E/H/R and ? shortcuts, roving focus, collapse and Undo, assign, priority, snooze, resolve and reopen, team load, one pane at a time on phones.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    }
+  ]
+}

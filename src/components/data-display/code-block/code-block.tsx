@@ -10,11 +10,22 @@ import { AnimatePresence, animate, motion, useMotionValue } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
 import { CopyButton } from "../../actions/copy-button/copy-button";
+import SegmentedControl from "../../inputs/segmented-control/segmented-control";
 import styles from "./code-block.module.css";
+
+export interface CodeBlockTab {
+  /** Name on the switch, such as "npm" or "Python". */
+  label: string;
+  code: string;
+  filename?: string;
+  language?: string;
+}
 
 export interface CodeBlockProps {
   /** Source shown in the block and copied by the action. */
-  code: string;
+  code?: string;
+  /** The same snippet for several package managers or languages. A switch in the header picks one; copy follows it. */
+  tabs?: CodeBlockTab[];
   /** File name displayed in the header. */
   filename?: string;
   /** Used for the header label and lightweight syntax highlighting. */
@@ -112,7 +123,12 @@ function FileName({ name, reduced }: { name: string; reduced: boolean }) {
   </motion.span>;
 }
 
-export function CodeBlock({ code, filename, language = "tsx", maxLines, lineNumbers = false, highlightLines }: CodeBlockProps) {
+export function CodeBlock({ code: source = "", tabs, filename: sourceName, language: sourceLanguage = "tsx", maxLines, lineNumbers = false, highlightLines }: CodeBlockProps) {
+  const [tab, setTab] = useState(tabs?.[0]?.label);
+  const active = tabs?.find(entry => entry.label === tab) ?? tabs?.[0];
+  const code = active?.code ?? source;
+  const filename = active?.filename ?? sourceName;
+  const language = active?.language ?? sourceLanguage;
   const displayLanguage = normaliseLanguage(language);
   const reduced = useReducedMotion() ?? false;
   const preId = useId();
@@ -156,17 +172,19 @@ export function CodeBlock({ code, filename, language = "tsx", maxLines, lineNumb
   return (
     <section className={styles.block} aria-label={filename ? `${filename} source code` : `${displayLanguage} source code`} style={maxLines ? { "--code-lines": maxLines } as CSSProperties : undefined}>
       <header className={styles.header}>
-        <div className={styles.file}>
-          <Icon icon={FileCodeIcon} size={iconSize.md} />
-          <FileName name={filename ?? "Source code"} reduced={reduced} />
-          <span className={styles.language}>{displayLanguage}</span>
-        </div>
+        {tabs && tabs.length > 1
+          ? <div className={styles.tabs}><SegmentedControl label="Variant" value={active!.label} onValueChange={setTab} options={tabs.map(entry => ({ value: entry.label, label: entry.label }))} /></div>
+          : <div className={styles.file}>
+            <Icon icon={FileCodeIcon} size={iconSize.md} />
+            <FileName name={filename ?? "Source code"} reduced={reduced} />
+            <span className={styles.language}>{displayLanguage}</span>
+          </div>}
         <CopyButton value={code} label="Copy code" iconOnly />
       </header>
       <motion.div className={styles.viewport} style={{ height }}>
         <pre ref={preRef} id={preId} className={styles.pre} data-numbered={lineNumbers || undefined} tabIndex={0} aria-label="Selectable source code">
           {highlightLines?.filter(line => line >= 1 && line <= lineCount).map(line => <span key={line} className={styles.mark} style={{ "--line": line - 1 } as CSSProperties} aria-hidden="true" />)}
-          {lineNumbers && <span className={styles.gutter} aria-hidden="true">{Array.from({ length: lineCount }, (_, line) => line + 1).join("\n")}</span>}
+          {lineNumbers && <span className={styles.gutter} aria-hidden="true">{Array.from({ length: lineCount }, (_, line) => <span key={line} data-mark={highlightLines?.includes(line + 1) || undefined}>{line + 1}</span>)}</span>}
           <AnimatePresence initial={false} mode="popLayout">
             <motion.code key={code} className={styles.code} initial={reduced ? false : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, transition: textExit }} transition={reduced ? { duration: 0 } : textEnter}>{highlight(code, displayLanguage)}</motion.code>
           </AnimatePresence>

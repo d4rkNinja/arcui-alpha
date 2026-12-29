@@ -2,7 +2,7 @@
 import { iconSize } from '../../design-system/tokens/tokens'
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { AnimatePresence, animate, motion, useMotionValue } from 'motion/react'
-import { AlertTriangle, Check, ChevronDown, Play, Square, X } from 'lucide-react'
+import { AlertTriangle, Check, ChevronDown, Play, RotateCcw, Square, X } from 'lucide-react'
 import { useInterval } from '../../hooks/use-timers'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { transitions } from '../../design-system/motion/presets'
@@ -18,7 +18,7 @@ import {
   type EvalRunRecord,
   type EvalSuiteData,
 } from './eval-suite-data'
-import { modelGlyph } from './eval-suite-art'
+import { ProviderMark } from './agent-approvals-marks'
 import { Button } from '../../components/actions/button/button'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 import { GlideHighlight } from '../../design-system/motion/indicator'
@@ -34,11 +34,11 @@ export interface EvalRunContext {
 export interface EvalSuiteProps {
   /** The suite: name, candidate and baseline versions, judge, rubric and cases. */
   suite?: EvalSuiteData
-  /** Past runs, oldest first. The builds ledger shows the last seven plus the current run. */
+  /** Past runs, oldest first. The trend shows the last seven plus the current run. */
   runs?: EvalRunRecord[]
   /** Runs the suite. Yield each result as it is scored, or resolve them all at once. Simulated when omitted. */
   onRun?: (suite: EvalSuiteData, context: EvalRunContext) => AsyncIterable<EvalCaseResult> | Promise<EvalCaseResult[]>
-  /** Called by Accept this change and Raise a ticket. Return a ticket key for a ticket. Simulated when omitted. */
+  /** Called by Accept this change and Open a ticket. Return a ticket key for a ticket. Simulated when omitted. */
   onTriage?: (caseId: string, action: 'expected' | 'issue') => void | string | Promise<void | string>
   /** The filter the case list opens with. */
   defaultFilter?: 'all' | 'failed' | 'regressions' | 'improved'
@@ -56,18 +56,18 @@ interface Triage {
 }
 
 const filters: { id: Filter; label: string }[] = [
-  { id: 'all', label: 'Everything' },
-  { id: 'failed', label: 'Still wrong' },
-  { id: 'regressions', label: 'Got worse' },
-  { id: 'improved', label: 'Got better' },
+  { id: 'all', label: 'All' },
+  { id: 'failed', label: 'Failed' },
+  { id: 'regressions', label: 'Regressions' },
+  { id: 'improved', label: 'Fixed' },
 ]
 const PAGE = 6
 const WORKERS = 8
 
-/** The five outcome bands, in the order they sit along a category's bar. */
+/** The outcome segments, in the order they fill a category's bar. */
 const bandKinds = ['held', 'gained', 'lost', 'still', 'error'] as const
 type BandKind = (typeof bandKinds)[number]
-const bandLabel: Record<BandKind, string> = { held: 'held', gained: 'gained', lost: 'lost', still: 'still wrong', error: 'errored' }
+const bandLabel: Record<BandKind, string> = { held: 'passed', gained: 'fixed', lost: 'regressed', still: 'still failing', error: 'errored' }
 
 const pct = (n: number) => `${n.toFixed(1)}%`
 const money = (n: number) => `$${n.toFixed(2)}`
@@ -79,10 +79,10 @@ const clock = (n: number) => {
 const omit = <T,>(record: Record<string, T>, key: string): Record<string, T> => Object.fromEntries(Object.entries(record).filter(([k]) => k !== key))
 const isStream = (value: unknown): value is AsyncIterable<EvalCaseResult> => typeof value === 'object' && value !== null && Symbol.asyncIterator in value
 
-/** The mark beside a model name: a caller's own SVG, or a plain drawn spool. */
+/** The mark beside a model name: a caller's own SVG, or a simple provider glyph. */
 function ModelMark({ model }: { model: EvalModel }) {
   if (model.mark) return <span className={styles.mark}>{model.mark}</span>
-  return <span className={styles.mark} aria-hidden="true" dangerouslySetInnerHTML={{ __html: modelGlyph(model.brand) }} />
+  return <ProviderMark provider={model.brand === 'claude' ? 'anthropic' : model.brand === 'openai' ? 'openai' : 'other'} size="sm" />
 }
 
 /** Counts to its value on a critically damped spring and writes text through a motion value, so React never re-renders per frame. */
@@ -136,11 +136,11 @@ function Diff({ a, b }: { a: string; b: string }) {
   return (
     <div className={styles.outputs}>
       <div className={styles.output}>
-        <span className={styles.outLabel}>Last accepted</span>
+        <span className={styles.outLabel}>Baseline</span>
         <p>{render(diff?.removed, a, styles.removed)}</p>
       </div>
       <div className={styles.output}>
-        <span className={styles.outLabel}>This build</span>
+        <span className={styles.outLabel}>This version</span>
         <p>{render(diff?.added, b, styles.added)}</p>
       </div>
     </div>
@@ -183,12 +183,12 @@ function Drill({
         {testCase.input && (
           <dl className={styles.facts}>
             <div>
-              <dt>Shopper asked</dt>
+              <dt>Customer asked</dt>
               <dd>{testCase.input}</dd>
             </div>
             {testCase.expected && (
               <div>
-                <dt>A good answer</dt>
+                <dt>Expected</dt>
                 <dd>{testCase.expected}</dd>
               </div>
             )}
@@ -208,7 +208,7 @@ function Drill({
               const change = was === undefined ? 0 : now - was
               return (
                 <li key={name}>
-                  <span className={styles.rName}>{name}</span>
+                  <span>{name}</span>
                   <span className={styles.rScore}>{now}/5</span>
                   <span className={styles.rChange} data-sign={Math.sign(change)}>
                     {change === 0 ? '0' : change > 0 ? `+${change}` : `\u2212${Math.abs(change)}`}
@@ -230,22 +230,21 @@ function Drill({
         <div className={styles.triage}>
           {!triage || triage.busy ? (
             <>
-              <Button type="button" variant="secondary" size="sm" className={styles.ghostBtn} disabled={triage?.busy} onClick={() => onTriage('expected')} ref={(el) => { if (el && focusFirst.current) { focusFirst.current = false; el.focus() } }}>
+              <Button type="button" variant="secondary" size="sm" disabled={triage?.busy} onClick={() => onTriage('expected')} ref={(el) => { if (el && focusFirst.current) { focusFirst.current = false; el.focus() } }}>
                 Accept this change
               </Button>
-              <Button type="button" variant="secondary" size="sm" className={styles.ghostBtn} disabled={triage?.busy} onClick={() => onTriage('issue')}>
-                Raise a ticket
+              <Button type="button" variant="secondary" size="sm" disabled={triage?.busy} onClick={() => onTriage('issue')}>
+                Open a ticket
               </Button>
             </>
           ) : (
             <p className={styles.done}>
               <Check size={iconSize.sm} aria-hidden="true" />
               <span>
-                {triage.kind === 'expected' ? `Accepted against ${baseVersion}` : `Ticket ${triage.key ?? ''} raised`}
+                {triage.kind === 'expected' ? `Accepted against ${baseVersion}` : `Ticket ${triage.key ?? ''} opened`}
                 {triage.simulated ? ' (simulated, nothing was sent)' : ''}
               </span>
-              <Button type="button" variant="ghost" size="xs"
-                className={styles.undo}
+              <Button type="button" variant="ghost" size="sm"
                 ref={focusOnMount}
                 onClick={() => {
                   focusFirst.current = true
@@ -262,7 +261,7 @@ function Drill({
   )
 }
 
-/** Earlier runs as a ledger of linear tracks, one row each. Arrow keys move through the rows. */
+/** Earlier scores as a small line. Hover a point, or focus the chart and use the arrow keys. */
 function History({ runs, current, baseline, version, reduced }: { runs: EvalRunRecord[]; current: number | null; baseline: EvalRunRecord | undefined; version: string; reduced: boolean }) {
   const shown = runs.slice(-7)
   const all: { id: string; label: string; score: number; date?: string }[] = [...shown, ...(current === null ? [] : [{ id: 'now', label: version, score: current, date: 'now' }])]
@@ -271,35 +270,34 @@ function History({ runs, current, baseline, version, reduced }: { runs: EvalRunR
   const at = sel === null ? last : Math.min(sel, last)
   const run = all[at]
   const step = (e: KeyboardEvent) => {
-    const to = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? Math.min(last, at + 1) : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? Math.max(0, at - 1) : e.key === 'Home' ? 0 : e.key === 'End' ? last : e.key === 'Escape' ? null : undefined
+    const to = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? Math.min(last, at + 1) : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? Math.max(0, at - 1) : e.key === 'Home' ? 0 : e.key === 'End' ? last : e.key === 'Escape' ? null : undefined
     if (to === undefined) return
     e.preventDefault()
     setSel(to)
   }
   if (!run) return null
+  const low = Math.min(...all.map((r) => r.score)) - 4
+  const high = Math.max(...all.map((r) => r.score)) + 4
+  const slots = shown.length + 1
+  const x = (i: number) => ((i + 0.5) / slots) * 100
+  const y = (score: number) => 100 - ((score - low) / (high - low)) * 100
   const isBase = at === shown.length - 1 && Boolean(baseline)
-  const text = `${run.label} ${isBase ? 'accepted' : 'result'} ${pct(run.score)}${run.date ? `, ${run.date}` : ''}`
+  const text = `${run.label} ${isBase ? 'baseline' : 'result'} ${pct(run.score)}${run.date ? `, ${run.date}` : ''}`
   return (
     <div className={styles.history}>
       <p className={styles.histHead}>
-        <span>Past builds</span>
-        <span className={styles.histRead}>
-          {run.label} {isBase ? 'accepted' : 'result'}, {pct(run.score)}
-          {run.date ? `, ${run.date}` : ''}
-        </span>
+        <span className={styles.label}>Past runs</span>
+        <span className={styles.histRead}>{run.label}{isBase ? ' baseline' : ''} · {pct(run.score)}{run.date ? ` · ${run.date}` : ''}</span>
       </p>
-      <div className={styles.spark} role="slider" tabIndex={0} aria-label="Past builds" aria-valuemin={0} aria-valuemax={last} aria-valuenow={at} aria-valuetext={text} onKeyDown={step} onBlur={() => setSel(null)}>
-        <ol className={styles.runList}>
-          {all.map((r, i) => (
-            <li key={r.id} className={styles.runRow} data-picked={i === at || undefined} data-now={r.id === 'now' || undefined} onClick={() => setSel(i)}>
-              <span className={styles.runName}>{r.label}</span>
-              <span className={styles.runTrack} aria-hidden="true">
-                <motion.span className={styles.runFill} initial={reduced || r.id !== 'now' ? false : { scaleX: 0 }} animate={{ scaleX: Math.min(1, Math.max(0, (r.score - 60) / 40)) }} transition={reduced ? transitions.instant : transitions.spring} />
-              </span>
-              <span className={styles.runScore}>{pct(r.score)}</span>
-            </li>
-          ))}
-        </ol>
+      <div className={styles.chart} role="slider" tabIndex={0} aria-label="Past runs" aria-valuemin={0} aria-valuemax={last} aria-valuenow={at} aria-valuetext={text} onKeyDown={step} onBlur={() => setSel(null)} onPointerLeave={() => setSel(null)}>
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <motion.polyline points={all.map((r, i) => `${x(i)},${y(r.score)}`).join(' ')} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={reduced ? transitions.instant : transitions.page} />
+        </svg>
+        {all.map((r, i) => (
+          <span key={r.id} className={styles.hit} style={{ left: `${x(i)}%`, width: `${100 / slots}%` }} onPointerEnter={() => setSel(i)} aria-hidden="true">
+            <i className={styles.dot} style={{ top: `${y(r.score)}%` }} data-picked={i === at || undefined} />
+          </span>
+        ))}
       </div>
     </div>
   )
@@ -316,6 +314,7 @@ export function EvalSuite({ suite = sampleSuite, runs = sampleRuns, onRun, onTri
   const [cursor, setCursor] = useState(0)
   const [filter, setFilter] = useState<Filter>(defaultFilter)
   const [limit, setLimit] = useState(PAGE)
+  const [category, setCategory] = useState<string | null>(null)
   const [open, setOpen] = useState<string | null>(null)
   const [triage, setTriage] = useState<Record<string, Triage>>({})
   const [announce, setAnnounce] = useState('')
@@ -380,7 +379,7 @@ export function EvalSuite({ suite = sampleSuite, runs = sampleRuns, onRun, onTri
   useEffect(() => {
     if (status !== 'done') return
     const delta = score - baseScore
-    setAnnounce(`Run finished. ${pct(score)} held up, ${points(delta)} points against ${suite.baseline.version}. ${stats.regressions} got worse, ${stats.fixed} got better.${simulated ? ' This run was simulated.' : ''}`)
+    setAnnounce(`Run finished. ${pct(score)} passed, ${points(delta)} points against ${suite.baseline.version}. ${stats.regressions} regressed, ${stats.fixed} fixed.${simulated ? ' This run was simulated.' : ''}`)
   }, [status, score, baseScore, stats.regressions, stats.fixed, suite.baseline.version, simulated])
 
   const simResult = (id: string): EvalCaseResult => sampleResults[id] ?? { caseId: id, outcome: byId.get(id)?.baseline ?? 'pass', costUsd: 0.02 }
@@ -405,6 +404,7 @@ export function EvalSuite({ suite = sampleSuite, runs = sampleRuns, onRun, onTri
     setOpen(null)
     setLimit(PAGE)
     setTriage({})
+    setCategory(null)
   }
 
   const start = async () => {
@@ -448,9 +448,9 @@ export function EvalSuite({ suite = sampleSuite, runs = sampleRuns, onRun, onTri
         .map((id) => ({ c: byId.get(id) as EvalCase, r: results[id] }))
         .filter(({ c, r }) => {
           const k = kindOf(c, r)
-          return filter === 'all' || (filter === 'failed' && r.outcome !== 'pass') || (filter === 'regressions' && k === 'regression') || (filter === 'improved' && k === 'improved')
+          return (category === null || c.category === category) && (filter === 'all' || (filter === 'failed' && r.outcome !== 'pass') || (filter === 'regressions' && k === 'regression') || (filter === 'improved' && k === 'improved'))
         }),
-    [arrival, byId, results, filter],
+    [arrival, byId, results, filter, category],
   )
   const countFor = (f: Filter) => (f === 'all' ? total : arrival.filter((id) => { const c = byId.get(id) as EvalCase; const r = results[id]; const k = kindOf(c, r); return f === 'failed' ? r.outcome !== 'pass' : f === 'regressions' ? k === 'regression' : k === 'improved' }).length)
 
@@ -468,9 +468,9 @@ export function EvalSuite({ suite = sampleSuite, runs = sampleRuns, onRun, onTri
     setTriage((t) => ({ ...t, [id]: { kind: action, busy: true } }))
     try {
       const out = onTriage ? await onTriage(id, action) : undefined
-      const key = action === 'issue' ? (typeof out === 'string' ? out : 'DYE-731') : undefined
+      const key = action === 'issue' ? (typeof out === 'string' ? out : 'SUP-214') : undefined
       setTriage((t) => ({ ...t, [id]: { kind: action, key, simulated: !onTriage } }))
-      setAnnounce(action === 'issue' ? `Ticket ${key} raised${onTriage ? '' : ', simulated'}.` : `Change accepted${onTriage ? '' : ', simulated'}.`)
+      setAnnounce(action === 'issue' ? `Ticket ${key} opened${onTriage ? '' : ', simulated'}.` : `Change accepted${onTriage ? '' : ', simulated'}.`)
     } catch {
       setTriage((t) => omit(t, id))
       setAnnounce('Triage failed. The buttons are back.')
@@ -478,186 +478,155 @@ export function EvalSuite({ suite = sampleSuite, runs = sampleRuns, onRun, onTri
   }
 
   const busy = status === 'running'
-  const runLabel = busy ? 'Stop' : finished || status === 'error' ? 'Run again' : 'Run'
+  const runLabel = busy ? 'Stop' : finished || status === 'error' ? 'Run again' : 'Run suite'
   const delta = score - baseScore
   const verdict = finished ? (delta >= 0 ? 'good' : 'bad') : undefined
   const visible = rows.slice(0, limit)
-  const reach = Math.max(3, ...stats.perCat.map((c) => Math.max(c.gained, c.lost)))
   const emptyText = !started
-    ? `Nothing has been scored. Start a run to line all ${total} answers up against ${suite.baseline.version}.`
+    ? `Run the suite to compare all ${total} cases with ${suite.baseline.version}.`
     : status === 'error'
-      ? 'The run stopped before every answer was scored.'
+      ? 'The run stopped before every case was scored.'
       : busy && rows.length === 0
-        ? 'Scoring has begun. Answers appear here as they land.'
+        ? 'Scoring has begun. Cases appear here as they land.'
         : filter === 'all'
-          ? 'No answers scored yet.'
-          : `Nothing in this run ${filter === 'failed' ? 'is still wrong' : filter === 'regressions' ? 'got worse' : 'got better'}.`
+          ? 'No cases scored here yet.'
+          : `Nothing ${filter === 'failed' ? 'failed' : filter === 'regressions' ? 'regressed' : 'was fixed'}${category ? ` in ${category}` : ''} in this run.`
 
   return (
     <section data-house className={cx(styles.root, className)} aria-label={`${suite.name} evaluation`}>
       <header className={styles.head}>
         <div className={styles.titles}>
           <h3 className={styles.title}>{suite.name}</h3>
-          <p className={styles.sub}>
-            Candidate {suite.candidate.version}, last accepted {suite.baseline.version}, {total} scenarios
-          </p>
+          <p className={styles.sub}>{total} cases, {suite.candidate.version} against {suite.baseline.version}</p>
         </div>
-        <Button type="button" variant="primary" size="sm" className={styles.run} onClick={busy ? stop : start} data-busy={busy || undefined}>
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.span key={runLabel} className={styles.runLabel} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.instant}>
-              {busy ? <Square size={iconSize.xs} fill="currentColor" aria-hidden="true" /> : <Play size={iconSize.sm} aria-hidden="true" />}
-              {runLabel}
-            </motion.span>
-          </AnimatePresence>
+        <Button type="button" variant={finished ? 'secondary' : 'primary'} onClick={busy ? stop : start}>
+          {busy ? <Square size={iconSize.xs} fill="currentColor" aria-hidden="true" /> : finished ? <RotateCcw size={iconSize.sm} aria-hidden="true" /> : <Play size={iconSize.sm} aria-hidden="true" />}
+          {runLabel}
         </Button>
+        <ul className={styles.models} aria-label="Models">
+          <li><ModelMark model={suite.candidate.model} />{suite.candidate.model.name}<span className={styles.ver}>{suite.candidate.version}</span></li>
+          <li><ModelMark model={suite.baseline.model} />{suite.baseline.model.name}<span className={styles.ver}>{suite.baseline.version}</span></li>
+          <li><ModelMark model={suite.judge} />{suite.judge.name}<span className={styles.ver}>judge</span></li>
+        </ul>
       </header>
 
       <div className={styles.summary}>
-        <div className={styles.scoreBlock}>
-          <span className={styles.label}>Answers that held up</span>
-            {started && stats.scored > 0 ? (
-              <p className={styles.score}>
-                <Count value={score} format={pct} reduced={reduced} />
-                <motion.span className={styles.delta} data-tone={verdict} initial={false} animate={{ opacity: finished ? 1 : 0, y: finished || reduced ? 0 : 3 }} transition={reduced ? transitions.instant : transitions.enter}>
+        <div>
+          <span className={styles.label}>Pass rate</span>
+          <p className={styles.score}>
+            {started && stats.scored > 0 ? <Count value={score} format={pct} reduced={reduced} /> : <span className={styles.notRun}>Not run yet</span>}
+            <AnimatePresence>
+              {finished && (
+                <motion.span className={styles.delta} data-tone={verdict} initial={reduced ? false : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={transitions.enter}>
                   {points(delta)} points
                 </motion.span>
-              </p>
-            ) : (
-              <p className={styles.notRun}>Not scored yet</p>
-            )}
-            <p className={styles.baseLine}>
-              {suite.baseline.version} reached {pct(baseScore)}
-            </p>
+              )}
+            </AnimatePresence>
+          </p>
+          <span className={styles.meta}>{suite.baseline.version} scored {pct(baseScore)}</span>
+        </div>
+        <dl className={styles.costs}>
+          <div>
+            <dt className={styles.label}>Cost</dt>
+            <dd>{started && stats.scored > 0 ? <Count value={cost} format={money} reduced={reduced} /> : `About ${money(suite.estimate.costUsd)}`}</dd>
           </div>
-
-          <dl className={styles.models}>
-            <div className={styles.modelRow}>
-              <dt>Under test</dt>
-              <dd><ModelMark model={suite.candidate.model} />{suite.candidate.model.name} <span className={styles.ver}>{suite.candidate.version}</span></dd>
-            </div>
-            <div className={styles.modelRow}>
-              <dt>Compared with</dt>
-              <dd><ModelMark model={suite.baseline.model} />{suite.baseline.model.name} <span className={styles.ver}>{suite.baseline.version}</span></dd>
-            </div>
-            <div className={styles.modelRow}>
-              <dt>Judge</dt>
-              <dd><ModelMark model={suite.judge} />{suite.judge.name}</dd>
-            </div>
-          </dl>
-
-          <dl className={styles.costs}>
-            <div>
-              <dt className={styles.label}>Cost</dt>
-              <dd className={styles.val}>{started && stats.scored > 0 ? <Count value={cost} format={money} reduced={reduced} /> : `Roughly ${money(suite.estimate.costUsd)}`}</dd>
-            </div>
-            <div>
-              <dt className={styles.label}>Duration</dt>
-              <dd className={styles.val}>{started && stats.scored > 0 ? <Count value={fraction * suite.estimate.seconds} format={clock} reduced={reduced} /> : `Roughly ${Math.max(1, Math.round(suite.estimate.seconds / 60))} minutes`}</dd>
-            </div>
-          </dl>
-
+          <div>
+            <dt className={styles.label}>Time</dt>
+            <dd>{started && stats.scored > 0 ? <Count value={fraction * suite.estimate.seconds} format={clock} reduced={reduced} /> : `About ${Math.max(1, Math.round(suite.estimate.seconds / 60))} min`}</dd>
+          </div>
+        </dl>
       </div>
 
-      <div className={styles.body}>
-        <div className={styles.main}>
-          <div className={styles.lanes}>
-            {stats.perCat.map((cat) => {
-              const size = cat.list.length
-              const now = size ? (cat.pass / size) * 100 : 0
-              const was = size ? (cat.base / size) * 100 : 0
-              const net = cat.gained - cat.lost
-              const counts: Record<BandKind, number> = { held: cat.held, gained: cat.gained, lost: cat.lost, still: cat.still, error: cat.error }
-              const caption = bandKinds.filter((k) => counts[k] > 0).map((k) => `${counts[k]} ${bandLabel[k]}`).join(', ')
-              const label = `${cat.name}: ${caption || 'nothing scored yet'}, ${size - cat.scored} not yet scored. ${started && cat.scored ? `${Math.round(now)} percent held up, ${points(now - was)} points against ${suite.baseline.version}.` : ''}`
-              return (
-                <div key={cat.name} className={styles.cat}>
+      <History runs={runs} current={finished ? score : null} baseline={baseRun} version={suite.candidate.version} reduced={reduced} />
+
+      <div className={styles.lanes}>
+        <ul className={styles.cats}>
+          <GlideHighlight hover="[data-glide-row]" className={styles.glide} />
+          {stats.perCat.map((cat) => {
+            const size = cat.list.length
+            const now = size ? (cat.pass / size) * 100 : 0
+            const counts: Record<BandKind, number> = { held: cat.held, gained: cat.gained, lost: cat.lost, still: cat.still, error: cat.error }
+            const caption = bandKinds.filter((k) => counts[k] > 0).map((k) => `${counts[k]} ${bandLabel[k]}`).join(', ')
+            const on = category === cat.name
+            return (
+              <li key={cat.name}>
+                {/* reuse-ok: the whole category row is one toggle that filters the case list */}
+                <button type="button" data-glide-row="" className={styles.cat} aria-pressed={on} aria-label={`${cat.name}: ${caption || 'not run yet'}, ${size} cases. Show only these.`} onClick={() => { setCategory(on ? null : cat.name); setLimit(PAGE); setOpen(null) }}>
                   <span className={styles.catName}>{cat.name}</span>
-                  <span className={styles.catPct}>
-                    {started && cat.scored ? <Count value={now} format={pct} reduced={reduced} /> : <span aria-hidden="true">{'\u2013'}</span>}
-                    {finished && (
-                      <motion.span className={styles.catDelta} data-tone={net >= 0 ? 'good' : 'bad'} initial={reduced ? false : { opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} transition={reduced ? transitions.instant : transitions.enter}>
-                        net {net >= 0 ? `+${net}` : `\u2212${Math.abs(net)}`}
-                      </motion.span>
+                  <span className={styles.band} aria-hidden="true">
+                    {bandKinds.map((k) => <span key={k} className={styles.seg} data-kind={k} style={{ width: `${size ? (counts[k] / size) * 100 : 0}%` }} />)}
+                  </span>
+                  <span className={styles.catPct}>{started && cat.scored ? `${Math.round(now)}%` : '\u2013'}</span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+        <ul className={styles.legend} aria-label="Bar colours">
+          {bandKinds.map((k) => <li key={k}><span className={styles.swatch} data-kind={k} aria-hidden="true" />{bandLabel[k]}</li>)}
+        </ul>
+      </div>
+
+      <div className={styles.listArea}>
+        <SegmentedControl
+          label="Show cases"
+          className={styles.filter}
+          value={filter}
+          onValueChange={(next) => pick(next as Filter)}
+          options={filters.map((f) => ({ value: f.id, label: f.label, accessory: started ? <span className={styles.count}>{countFor(f.id)}</span> : undefined }))}
+        />
+        {category && (
+          <Button type="button" variant="soft" size="sm" className={styles.chip} aria-label={`Clear category ${category}`} onClick={() => setCategory(null)}>
+            {category}<X size={iconSize.xs} aria-hidden="true" />
+          </Button>
+        )}
+        {visible.length === 0 ? (
+          <p className={styles.empty} role="status">{emptyText}</p>
+        ) : (
+          <ul className={styles.cases} aria-label="Cases">
+            {visible.map(({ c, r }) => {
+              const k = kindOf(c, r)
+              const can = Boolean(c.input) || Boolean(r.error)
+              const isOpen = open === c.id
+              const drillId = `${uid}-${c.id}`
+              const tag = k === 'regression' ? 'Regressed' : k === 'improved' ? 'Fixed' : r.outcome === 'error' ? 'Error' : r.outcome === 'fail' ? 'Failed' : 'Passed'
+              const t = triage[c.id]
+              return (
+                <motion.li key={c.id} className={styles.caseItem} initial={reduced ? false : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={reduced ? transitions.instant : transitions.enter}>
+                  {can ? (
+                    // reuse-ok: the whole case row is one disclosure hit area
+                    <button type="button" className={styles.caseRow} aria-expanded={isOpen} aria-controls={isOpen ? drillId : undefined} onClick={() => setOpen(isOpen ? null : c.id)}>
+                      <CaseBody title={c.title} category={c.category} tag={tag} kind={k} baseline={c.baseline} now={r.outcome} triaged={t && !t.busy ? (t.kind === 'issue' ? t.key : 'Accepted') : undefined} chevron />
+                    </button>
+                  ) : (
+                    <div className={styles.caseRow} data-static>
+                      <CaseBody title={c.title} category={c.category} tag={tag} kind={k} baseline={c.baseline} now={r.outcome} />
+                    </div>
+                  )}
+                  <AnimatePresence initial={false}>
+                    {isOpen && can && (
+                      <Drill testCase={c} result={r} suite={suite} triage={t} id={drillId} baseVersion={suite.baseline.version} reduced={reduced} onTriage={(a) => void triageCase(c.id, a)} />
                     )}
-                  </span>
-                  <span className={styles.band} role="img" aria-label={label} data-live={cat.live > 0 || undefined}>
-                    <span className={styles.axis} aria-hidden="true" />
-                    <motion.span className={styles.swing} data-kind="lost" initial={false} animate={{ scaleX: cat.lost / reach }} transition={reduced ? transitions.instant : transitions.spring} />
-                    <motion.span className={styles.swing} data-kind="gained" initial={false} animate={{ scaleX: cat.gained / reach }} transition={reduced ? transitions.instant : transitions.spring} />
-                  </span>
-                  <span className={styles.caption} aria-hidden="true">{started && caption ? `${caption} of ${size}` : `${size} answers`}</span>
-                </div>
+                  </AnimatePresence>
+                </motion.li>
               )
             })}
-            <ul className={styles.legend} aria-label="How to read the bars">
-              <li><span className={styles.swatch} data-kind="lost" aria-hidden="true" />left of the line: answers that got worse</li>
-              <li><span className={styles.swatch} data-kind="gained" aria-hidden="true" />right of the line: answers that got better</li>
-            </ul>
-          </div>
-
-          <History runs={runs} current={finished ? score : null} baseline={baseRun} version={suite.candidate.version} reduced={reduced} />
-        </div>
-
-        <div className={styles.listArea}>
-          <SegmentedControl
-            label="Show answers"
-            className={styles.filter}
-            value={filter}
-            onValueChange={(next) => pick(next as Filter)}
-            options={filters.map((f) => ({ value: f.id, label: f.label, accessory: f.id === 'all' || started ? <span className={styles.count}>{countFor(f.id)}</span> : undefined }))}
-          />
-            {visible.length === 0 ? (
-              <p className={styles.empty} role="status">
-                {emptyText}
-              </p>
-            ) : (
-              <ul className={styles.cases} aria-label="Answers">
-                <GlideHighlight hover="[data-glide-row]" className={styles.glide} />
-                {visible.map(({ c, r }) => {
-                  const k = kindOf(c, r)
-                  const can = Boolean(c.input) || Boolean(r.error)
-                  const isOpen = open === c.id
-                  const drillId = `${uid}-${c.id}`
-                  const tag = k === 'regression' ? 'Got worse' : k === 'improved' ? 'Got better' : r.outcome === 'error' ? 'Errored' : r.outcome === 'fail' ? 'Still wrong' : 'Held'
-                  const t = triage[c.id]
-                  return (
-                    <motion.li key={c.id} className={styles.caseItem} initial={reduced ? false : { opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} transition={reduced ? transitions.instant : transitions.spring}>
-                      {can ? (
-                        // reuse-ok: the whole answer row (title, category, tags) is one disclosure hit area
-                        <button type="button" data-glide-row="" className={styles.caseRow} aria-expanded={isOpen} aria-controls={isOpen ? drillId : undefined} onClick={() => setOpen(isOpen ? null : c.id)}>
-                          <CaseBody title={c.title} category={c.category} tag={tag} kind={k} baseline={c.baseline} now={r.outcome} triaged={t && !t.busy ? (t.kind === 'issue' ? t.key : 'Accepted') : undefined} chevron />
-                        </button>
-                      ) : (
-                        <div data-glide-row="" className={styles.caseRow} data-static>
-                          <CaseBody title={c.title} category={c.category} tag={tag} kind={k} baseline={c.baseline} now={r.outcome} />
-                        </div>
-                      )}
-                      <AnimatePresence initial={false}>
-                        {isOpen && can && (
-                          <Drill testCase={c} result={r} suite={suite} triage={t} id={drillId} baseVersion={suite.baseline.version} reduced={reduced} onTriage={(a) => void triageCase(c.id, a)} />
-                        )}
-                      </AnimatePresence>
-                    </motion.li>
-                  )
-                })}
-              </ul>
-            )}
-            {rows.length > limit && (
-              <Button type="button" variant="ghost" size="sm" className={styles.more} onClick={() => setLimit(limit + PAGE)}>
-                Show more <span className={styles.count}>{rows.length - limit}</span>
-              </Button>
-            )}
-            {status === 'error' && (
-              <p className={styles.errorRow}>
-                <AlertTriangle size={iconSize.sm} aria-hidden="true" /> The run stopped early.
-                <Button type="button" variant="ghost" size="xs" className={styles.undo} onClick={() => void start()}>Try again</Button>
-              </p>
-            )}
-        </div>
+          </ul>
+        )}
+        {rows.length > limit && (
+          <Button type="button" variant="ghost" size="sm" className={styles.more} onClick={() => setLimit(limit + PAGE)}>
+            Show more <span className={styles.count}>{rows.length - limit}</span>
+          </Button>
+        )}
+        {status === 'error' && (
+          <p className={styles.errorRow}>
+            <AlertTriangle size={iconSize.sm} aria-hidden="true" /> The run stopped early.
+            <Button type="button" variant="ghost" size="sm" onClick={() => void start()}>Try again</Button>
+          </p>
+        )}
+        {simulated && <p className={styles.meta}>Sample data. Runs are simulated.</p>}
       </div>
-      <p className={styles.sr} role="status" aria-live="polite">
-        {announce}
-      </p>
+      <p className={styles.sr} role="status" aria-live="polite">{announce}</p>
     </section>
   )
 }
@@ -673,7 +642,7 @@ function CaseBody({ title, category, tag, kind, baseline, now, triaged, chevron 
       {triaged && <span className={styles.triaged}>{triaged}</span>}
       <span className={styles.tag} data-kind={kind}>
         {kind === 'regression' || kind === 'fail' ? <X size={iconSize.xs} strokeWidth={2.6} aria-hidden="true" /> : kind === 'improved' || kind === 'pass' ? <Check size={iconSize.xs} strokeWidth={2.6} aria-hidden="true" /> : null}
-        <span className={styles.tagText}>{tag}</span>
+        <span>{tag}</span>
       </span>
       {chevron && <ChevronDown size={iconSize.sm} className={styles.chev} aria-hidden="true" />}
     </>

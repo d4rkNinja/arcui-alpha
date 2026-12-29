@@ -359,6 +359,8 @@ export function NumberField({ label, value, defaultValue = 0, onValueChange, min
     // Valid drafts apply as they are typed, so anything that depends on the value follows along.
     const parsed = parse(next);
     if (parsed !== null && parsed >= min && parsed <= max && snap(parsed) === parsed) commitValue(parsed, "type");
+    // Past the maximum, dependants already follow the value the field will settle on.
+    else if (parsed !== null && parsed > max) commitValue(max, "type");
     // Past the maximum warns at once; under the minimum waits, since "1" is often the start of "12".
     clearUnder();
     if (parsed !== null && parsed < min) underTimer.current = window.setTimeout(() => setUnderWarn(true), UNDER_WARN_MS);

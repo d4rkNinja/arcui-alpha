@@ -32,6 +32,10 @@ export interface FormFieldProps extends Omit<HTMLAttributes<HTMLDivElement>, "ch
   error?: ReactNode;
   /** Positive confirmation, such as an available username. Ignored while there is an error. */
   success?: ReactNode;
+  /** An async check is running. A spinner takes the message line until it settles, and errors and successes wait. */
+  validating?: boolean;
+  /** Text beside that spinner. */
+  validatingText?: ReactNode;
   /** Marks the control required and shows a quiet Required marker. */
   required?: boolean;
   /** Shows a quiet Optional marker instead. */
@@ -51,8 +55,9 @@ const FieldContext = createContext<FormFieldControlProps | null>(null);
 export function useFormField() { return useContext(FieldContext); }
 
 const ease = [...motionTokens.ease.enter] as [number, number, number, number];
+type Tone = "error" | "success" | "hint" | "pending" | null;
 
-export function FormField({ label, children, hint, error, success, required, optional, maxLength, count, id, disabled, className, ...props }: FormFieldProps) {
+export function FormField({ label, children, hint, error, success, validating = false, validatingText = "Checking", required, optional, maxLength, count, id, disabled, className, ...props }: FormFieldProps) {
   const reduced = useReducedMotion();
   const generated = useId();
   const child = typeof children === "function" ? null : Children.only(children);
@@ -72,9 +77,9 @@ export function FormField({ label, children, hint, error, success, required, opt
   }, [maxLength, count]);
 
   const over = maxLength !== undefined && length > maxLength;
-  const invalid = Boolean(error) || over;
-  const tone: "error" | "success" | "hint" | null = error ? "error" : success ? "success" : hint ? "hint" : null;
-  const text = error || success || hint;
+  const invalid = (Boolean(error) && !validating) || over;
+  const tone: Tone = validating ? "pending" : error ? "error" : success ? "success" : hint ? "hint" : null;
+  const text = validating ? validatingText : error || success || hint;
   const messageId = tone ? `${controlId}-message` : undefined;
   const countId = maxLength !== undefined ? `${controlId}-count` : undefined;
 
@@ -121,7 +126,7 @@ export function FormField({ label, children, hint, error, success, required, opt
         {label}
         {required ? <span className={styles.marker} aria-hidden="true">Required</span> : optional ? <span className={styles.marker}>Optional</span> : null}
       </label>
-      <div ref={controlRef} className={styles.control} data-select={isSelect ? "" : undefined} onInput={maxLength !== undefined && count === undefined ? event => { const target = event.target as HTMLInputElement; if (typeof target.value === "string") setTyped(target.value.length); } : undefined}>
+      <div ref={controlRef} className={styles.control} aria-busy={validating || undefined} data-select={isSelect ? "" : undefined} onInput={maxLength !== undefined && count === undefined ? event => { const target = event.target as HTMLInputElement; if (typeof target.value === "string") setTyped(target.value.length); } : undefined}>
         {rendered}
         {isSelect ? <Icon icon={ArrowDown01Icon} className={styles.chevron} /> : null}
       </div>
@@ -134,7 +139,7 @@ export function FormField({ label, children, hint, error, success, required, opt
 }
 
 /** One reserved line under the control. Messages swap in place, so the layout below only moves when a message wraps, and then on a spring. */
-function MessageLine({ id, tone, text, reduced }: { id?: string; tone: "error" | "success" | "hint" | null; text: ReactNode; reduced: boolean }) {
+function MessageLine({ id, tone, text, reduced }: { id?: string; tone: Tone; text: ReactNode; reduced: boolean }) {
   const stackRef = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState<number | "auto">("auto");
   useEffect(() => {
@@ -155,7 +160,7 @@ function MessageLine({ id, tone, text, reduced }: { id?: string; tone: "error" |
           animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
           exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: 3, filter: `blur(${motionTokens.blur.subtle}px)`, transition: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] } }}
           transition={reduced ? { duration: motionTokens.duration.instant } : { duration: motionTokens.duration.standard, ease }}>
-          {tone === "error" ? <Icon icon={AlertCircleIcon} size={iconSize.sm} /> : tone === "success" ? <Icon icon={Tick02Icon} size={iconSize.sm} /> : null}
+          {tone === "pending" ? <span className={styles.spinner} aria-hidden="true" /> : tone === "error" ? <Icon icon={AlertCircleIcon} size={iconSize.sm} /> : tone === "success" ? <Icon icon={Tick02Icon} size={iconSize.sm} /> : null}
           <span>{text}</span>
         </motion.p> : null}
       </AnimatePresence>

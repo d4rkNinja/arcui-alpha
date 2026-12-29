@@ -49,6 +49,7 @@ export function AttachmentUpload() {
 | `note` | `string` |  | Replaces the small line under the description. |
 | `dropLabel` | `string` |  | Label while files hover over the target. |
 | `compactAt` | `number` |  | Once the list holds this many files, the prompt folds to a slim bar so the list has room. A file dragged over brings the icon back. |
+| `showSummary` | `boolean` | `false` | Adds a line under the list with the file count, their total size and a button that clears them all. |
 
 ## Composition
 

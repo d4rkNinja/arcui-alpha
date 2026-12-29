@@ -60,6 +60,8 @@ export function Compare() {
 | `defaultPlan` | `string` |  | Plan shown first on narrow widths, where one plan column is visible at a time. Defaults to the featured plan. |
 | `narrowBelow` | `number` | `560` | Width in px below which the matrix shows one plan at a time. |
 | `className` | `string` |  |  |
+| `title` | `ReactNode` |  | A heading beside the switch. |
+| `description` | `ReactNode` |  | One quiet line under the title. |
 
 ## Composition
 
@@ -67,11 +69,11 @@ A heading row with filters, then the table or list, then the selection bar. Numb
 
 ## Tokens
 
-`--accent`, `--accent-strong`, `--foreground`, `--radius-control`, `--shadow-resting`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-strong`, `--card-pad`, `--foreground`, `--radius-control`, `--radius-surface`, `--shadow-resting`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--radius-control`, `--space-3`, `--space-4`, `--space-8`.
+Follows the density mode through `--card-pad`, `--radius-control`, `--radius-surface`, `--space-3`, `--space-4`, `--space-6`, `--space-8`.
 
 ## Motion
 
@@ -88,6 +90,11 @@ Follows the density mode through `--radius-control`, `--space-3`, `--space-4`, `
 - The Only differences control is a button with role="switch" and aria-checked.
 - On narrow widths the plan picker is a tablist with aria-selected and roving tabindex.
 - Handles `ArrowRight`, `ArrowLeft`.
+
+## Responsive
+
+- Has breakpoints for narrow screens.
+- Grows targets to 44px on touch screens.
 
 ## Anti-patterns
 

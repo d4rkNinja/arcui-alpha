@@ -5,7 +5,13 @@
 /* Cells are wider than their stars; the negative inline margin lines the first star up with the label. */
 .stars { --cell: calc(var(--unit) * 9); --glyph: calc(var(--unit) * 6); display: inline-flex; gap: var(--space-0-5); margin-inline: calc((var(--glyph) - var(--cell)) / 2); touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .sm .stars { --cell: calc(var(--unit) * 7); --glyph: calc(var(--unit) * 4.5); }
-.lg .stars { --cell: var(--touch-target); --glyph: calc(var(--unit) * 7.5); }
+.lg .stars { --cell: calc(var(--touch-target) + var(--space-1)); --glyph: calc(var(--unit) * 9.5); }
+.lg .value { font-size: var(--text-lg); font-weight: var(--weight-medium); color: var(--foreground); }
+.lg .value[data-empty] { font-weight: var(--weight-regular); }
+.lg .label { font-size: var(--text-lg); }
+.hop { display: grid; pointer-events: none; }
+.hop[data-pop] { animation: hop var(--duration-considered) var(--ease-enter); animation-delay: calc(var(--duration-instant) * var(--i) / 3); }
+@keyframes hop { 40% { transform: translateY(calc(-1 * var(--space-1))) scale(1.2); } }
 .cell { position: relative; display: grid; width: var(--cell); height: var(--cell); flex: none; place-items: center; border-radius: calc(var(--radius-control) - var(--radius-sm)); }
 /* The radio covers the cell; with half stars a second radio takes the leading half. */
 .hit { position: absolute; inset: 0; margin: 0; border: 0; border-radius: inherit; padding: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -28,13 +34,16 @@
 .description { color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-body); letter-spacing: var(--tracking-body); font-variant-numeric: tabular-nums; }
 .roll { position: relative; display: block; }
 .word { display: inline-block; white-space: pre-wrap; }
-.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.srOnly { position: absolute; width: var(--space-px); height: var(--space-px); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .field[data-disabled] .stars, .field[data-disabled] .value { opacity: var(--opacity-disabled); }
-@media (prefers-reduced-motion: reduce) { .base svg, .value { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .base svg, .value { transition: none; } .hop[data-pop] { animation: none; } }
 
 :root .fill { color: var(--link-accent); }
 :root .kept { color: color-mix(in oklab, var(--link-accent) 30%, transparent); }
-@media (pointer: coarse) { :root .field .stars { --cell: var(--touch-target); } }
+@media (pointer: coarse) { :root .field:not(.lg) .stars { --cell: var(--touch-target); } }
 
 :root .base { color: var(--text-muted); }
 :root .stars[data-rated] .base { color: var(--border-strong); }
+
+/* A read-only row is not a touch target, so its stars sit together. */
+:root .field .stars[role="img"] { --cell: calc(var(--glyph) + var(--space-0-5)); margin-inline: 0; }

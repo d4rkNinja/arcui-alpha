@@ -47,14 +47,15 @@ export function ProjectActions() {
 `dialog` for a decision (with `icon`, `tone` and `footer`), `drawer` for side work, `popover` for small controls, `dropdown-menu` for actions, `tooltip` for a short name. Overlays return focus to their trigger.
 
 Built from: `button`.
+Used by: `agent-approvals`, `alert-rules`, `crm-contacts`, `docs-sidebar`, `docs-site`, `inbox-triage`, `knowledge-base`, `metrics-dashboard`, `product-listing`, `support-conversation`, `task-queue`.
 
 ## Tokens
 
-`--danger`, `--foreground`, `--menu-item-height`, `--menu-item-pad-x`, `--menu-item-radius`, `--menu-pad`, `--menu-x`, `--menu-y`, `--radius-panel`, `--ring`, `--shadow-floating`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--control-height-md`, `--danger`, `--foreground`, `--menu-item-pad-x`, `--menu-item-radius`, `--menu-pad`, `--menu-x`, `--menu-y`, `--radius-panel`, `--ring`, `--shadow-floating`, `--surface-raised`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--menu-item-height`, `--radius-panel`, `--space-3`.
+Follows the density mode through `--control-height-md`, `--radius-panel`, `--space-3`.
 
 ## Motion
 

@@ -5,9 +5,10 @@ import { Pause, Play } from 'lucide-react'
 import { useInterval } from '../../../hooks/use-timers'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { clamp, cx } from '../../../utilities/cx'
-import { InlineCounter } from '../../kit/kit'
+import SegmentedControl from '../../inputs/segmented-control/segmented-control'
+import { ChartState, chartStyles } from '../core/chart'
+import { ChartCard, ChartHeadline } from '../radial-chart/radial-chart-card'
 import styles from './streaming-chart.module.css'
-import { ChartFrame } from '../core/chart'
 
 export interface StreamPoint {
   /** Time of the reading in milliseconds, ascending. */
@@ -21,7 +22,7 @@ export interface StreamPoint {
 export interface StreamingChartProps {
   /** Readings in ascending time, newest last. Leave it out to run the sample press feed. */
   points?: StreamPoint[]
-  /** Name of the machine or station, shown in the header band. */
+  /** Card title. */
   title?: string
   /** One line about what the readings are. */
   description?: string
@@ -29,8 +30,12 @@ export interface StreamingChartProps {
   label?: string
   /** Unit written after values. */
   unit?: string
-  /** Span of time on screen, in milliseconds. */
+  /** Span of time first on screen, in milliseconds. */
   windowMs?: number
+  /** Range switch options in milliseconds. Fewer than two hides the switch. */
+  windows?: number[]
+  /** Which way is good news for the change against the average in view. */
+  goodDirection?: 'up' | 'down'
   /** Usual gap between readings in milliseconds. The view trails the newest reading by this much. */
   interval?: number
   /** Plot height in pixels. */
@@ -53,33 +58,34 @@ export interface StreamingChartProps {
   max?: number
   /** Text shown before the first reading. */
   emptyLabel?: string
-  /** Extra class on the figure. */
+  /** Extra class on the card. */
   className?: string
   /** Show a skeleton in the shape of the chart while data arrives. */
   loading?: boolean
 }
 
-const AXIS = 46
+const AXIS = 40
 const BOTTOM = 26
 const STEP = 500
-const SURGE = [120, 190, 262, 254, 110]
+const SURGE = [232, 318, 412, 396, 224]
+/** The sample feed starts in the early afternoon, so clock times read like a real log. */
+const SAMPLE_START = 14 * 3600_000
 
 /** Deterministic noise in [-1, 1] for a reading index. */
 const wobble = (i: number) => Math.sin(i * 1.7) * 0.6 + Math.sin(i * 0.53 + 1) * 0.4
 
-/** Sample clamp pressure: a slow rise with ripples, one early surge and a rare later slip. */
+/** Sample p95 latency: a slow drift with ripples, one surge in view and a rare later timeout. */
 function simulate(i: number, surgeAt: number): StreamPoint {
-  const base = 84 + Math.min(i, 120) * 0.3 + wobble(i) * 3
+  const base = 156 + Math.sin(i / 23) * 18 + wobble(i) * 7
   const offset = i - surgeAt
   const surge = offset >= 0 && offset < SURGE.length ? SURGE[offset] : null
-  const later = i > 70 && i % 53 === 0
-  const value = Math.round(later ? 240 + wobble(i) * 20 : surge ?? base)
-  const anomaly = later ? 'Clamp slip' : offset === 2 ? 'Over limit' : undefined
+  const later = i > 260 && i % 53 === 0
+  const value = Math.round(later ? 372 + wobble(i) * 24 : surge ?? base)
+  const anomaly = later ? 'Timeout' : offset === 2 ? 'Spike' : undefined
   return { t: i * STEP, value, anomaly }
 }
 
-const initialSim = () => Array.from({ length: 61 }, (_, i) => simulate(i, 25))
-
+const initialSim = () => Array.from({ length: 241 }, (_, i) => simulate(i, 205))
 /** Monotone cubic path through screen points, so the line never overshoots a reading. */
 function smooth(pts: Array<[number, number]>): string {
   const n = pts.length
@@ -142,25 +148,27 @@ function domainFor(data: StreamPoint[], view: number, windowMs: number, min?: nu
   return [min ?? autoLo, max ?? Math.max(autoHi, autoLo + 1)]
 }
 
-/** A live reading log for one machine: a margin column of figures beside a plot that scrolls as readings arrive, holds still to be read, and stamps a diamond on every flagged reading. */
+/** A live line that scrolls as readings arrive, holds still to be read, and marks every flagged reading. */
 export function StreamingChart({
   points,
-  title = 'Glue press 3',
-  description = 'Clamp pressure on the chair rail batch, sample readings',
-  label = 'Clamp pressure',
-  unit = 'psi',
-  windowMs = 30000,
+  title = 'API latency',
+  description = 'p95 on the checkout service',
+  label = 'Latency',
+  unit = 'ms',
+  windowMs: initialWindow = 30000,
+  windows = [30000, 60000, 120000],
+  goodDirection = 'down',
   interval = STEP,
-  height = 200,
+  height = 240,
   formatValue = (v: number) => String(Math.round(v)),
-  formatTime = clock,
+  formatTime = points ? clock : (t: number) => clock(t + SAMPLE_START),
   paused: pausedProp,
   defaultPaused = false,
   onPausedChange,
   pauseOnHover = true,
   min,
   max,
-  emptyLabel = 'No readings from the press yet',
+  emptyLabel = 'No readings yet',
   className, loading = false,
 }: StreamingChartProps) {
   const reduced = useReducedMotion()
@@ -172,7 +180,9 @@ export function StreamingChart({
   const [focused, setFocused] = useState(false)
   const [reading, setReading] = useState<number | null>(null)
   const [width, setWidth] = useState(420)
-  const plotRef = useRef<HTMLDivElement>(null)
+  const [node, setNode] = useState<HTMLDivElement | null>(null)
+  const [span, setSpan] = useState(initialWindow)
+  const windowMs = span
   const data = points ?? sim
   const holding = paused || (pauseOnHover && hover) || focused || reading !== null
   const lastT = data.length ? data[data.length - 1].t : 0
@@ -194,10 +204,10 @@ export function StreamingChart({
     holdRef.current = holding
   }, [holding])
 
-  useInterval(() => setSim((d) => { const i = d.length ? Math.round(d[d.length - 1].t / STEP) + 1 : 0; return [...d.slice(-240), simulate(i, 25)] }), points ? null : interval)
+  useInterval(() => setSim((d) => { const last = d[d.length - 1]; const i = last ? Math.round(last.t / STEP) + 1 : 0; return [...d.slice(-240), simulate(i, 205)] }), points || paused ? null : interval)
 
   useEffect(() => {
-    const el = plotRef.current
+    const el = node
     if (!el) return
     const measure = () => setWidth(Math.max(120, el.clientWidth))
     measure()
@@ -206,7 +216,7 @@ export function StreamingChart({
     const io = new IntersectionObserver(([entry]) => { visible.current = entry?.isIntersecting ?? true })
     io.observe(el)
     return () => { ro.disconnect(); io.disconnect() }
-  }, [])
+  }, [node])
 
   useEffect(() => {
     if (reduced) return
@@ -268,6 +278,7 @@ export function StreamingChart({
   const shownValue = picked?.value ?? latest
   const flagged = data.filter((p) => p.anomaly)
   const lastFlag = flagged[flagged.length - 1]
+  const average = visiblePts.length ? visiblePts.reduce((sum, p) => sum + p.value, 0) / visiblePts.length : 0
   const table = data.slice(-20)
   const floor = visiblePts.length ? Math.min(...visiblePts.map((p) => p.value)) : 0
   const ceiling = visiblePts.length ? Math.max(...visiblePts.map((p) => p.value)) : 0
@@ -295,7 +306,7 @@ export function StreamingChart({
   const onMove = (e: PointerEvent<HTMLDivElement>) => {
     if (!visiblePts.length || !pauseOnHover) return
     const rect = e.currentTarget.getBoundingClientRect()
-    const px = e.clientX - rect.left - AXIS
+    const px = e.clientX - rect.left
     let best = 0
     let dist = Infinity
     visiblePts.forEach((p, i) => { const dd = Math.abs(x(p.t) - px); if (dd < dist) { dist = dd; best = i } })
@@ -303,101 +314,96 @@ export function StreamingChart({
   }
 
   const cursor = picked ? { cx: x(picked.t), cy: y(picked.value) } : null
-  const tipLeft = cursor ? clamp(cursor.cx, 56, plotW - 56) + AXIS : 0
+  const empty = data.length === 0
+  const delta = average ? (shownValue - average) / average : 0
+  const options = windows.includes(initialWindow) ? windows : [initialWindow, ...windows]
+  const spanName = (ms: number) => (ms < 60000 ? `${ms / 1000} sec` : `${ms / 60000} min`)
 
   return (
-    <ChartFrame loading={loading} shape="line"><figure className={cx(styles.card, className)} data-house aria-label={`${title}: ${label}`}>
-      <figcaption className={styles.head}>
-        <span className={styles.heading}>
-          <span className={styles.title}>{title}</span>
-          <span className={styles.sub}>{description}</span>
-        </span>
-        <button type="button" className={styles.status} aria-pressed={paused} onClick={() => setPaused(!paused)}>
-          {paused ? <Play size={iconSize.sm} aria-hidden="true" /> : <Pause size={iconSize.sm} aria-hidden="true" />}
-          {paused ? 'Held' : 'Streaming'}
-        </button>
-      </figcaption>
-      <div className={styles.body}>
-        <div className={styles.margin}>
-          <div className={styles.readout}>
-            <span className={styles.caption}>{picked ? 'At cursor' : 'Now'}</span>
-            <span className={styles.value}>
-              <span className={styles.number}><InlineCounter value={Math.round(shownValue)} /></span>
-              {unit && <span className={styles.unit}>{unit}</span>}
-              <span className={styles.srOnly}>{label}: {formatValue(shownValue)} {unit}</span>
-            </span>
-          </div>
-          <dl className={styles.facts}>
-            <div className={styles.fact}><dt>Low in view</dt><dd>{formatValue(floor)} {unit}</dd></div>
-            <div className={styles.fact}><dt>High in view</dt><dd>{formatValue(ceiling)} {unit}</dd></div>
-            <div className={styles.fact}><dt>Last flag</dt><dd>{lastFlag ? `${lastFlag.anomaly ?? ''} at ${formatTime(lastFlag.t)}` : 'None yet'}</dd></div>
-          </dl>
-        </div>
+    <ChartCard
+      title={title}
+      detail={description}
+      className={className}
+      actions={windows.length > 1 && <SegmentedControl label={`${title} time span`} value={String(windowMs)} onValueChange={(v) => { setSpan(Number(v)); setReading(null) }} options={options.map((ms) => ({ value: String(ms), label: spanName(ms) }))} />}
+    >
+      <ChartHeadline
+        loading={loading}
+        empty={empty}
+        value={Math.round(shownValue)}
+        unit={unit}
+        goodDirection={goodDirection}
+        change={average ? { change: Math.round(delta * 100), text: `${delta > 0 ? '+' : ''}${Math.round(delta * 100)}% vs average` } : null}
+        caption={picked ? `At ${formatTime(picked.t)}${picked.anomaly ? `, ${picked.anomaly.toLowerCase()}` : ''}` : holding ? 'Held' : 'Right now'}
+      />
+      {loading || empty ? <ChartState state={loading ? 'loading' : 'empty'} shape="line" height={height + BOTTOM} message={emptyLabel} /> : (
         <div
-          ref={plotRef}
+          ref={setNode}
           className={styles.plot}
           style={{ height: height + BOTTOM }}
           tabIndex={0}
           role="group"
-          aria-label={`${label} plot. Left and right arrows step through readings, Space holds the view.`}
+          aria-label={`${label} plot. Left and right arrows step through readings, Space pauses the view.`}
           aria-describedby={`${uid}-table`}
           onKeyDown={onKey}
-          onFocus={() => setFocused(true)}
+          onFocus={(e) => e.currentTarget.matches(':focus-visible') && setFocused(true)}
           onBlur={() => { setFocused(false); setReading(null) }}
-          onPointerEnter={() => setHover(true)}
+          onPointerEnter={(e) => e.pointerType === 'mouse' && setHover(true)}
           onPointerMove={onMove}
-          onPointerLeave={() => { setHover(false); setReading(null) }}
+          onPointerLeave={(e) => { if (e.pointerType !== 'mouse') return; setHover(false); setReading(null) }}
           onPointerDown={onMove}
         >
-          {data.length === 0 ? <span className={styles.empty}>{emptyLabel}</span> : (
-            <svg className={styles.svg} width={width} height={height + BOTTOM} aria-hidden="true">
-              <defs>
-                <clipPath id={`${uid}-clip`}><rect x={0} y={-8} width={plotW + 8} height={height + 8} /></clipPath>
-              </defs>
-              <g transform={`translate(${AXIS} 0)`}>
-                {ticks.map((v) => (
-                  <g key={v}>
-                    <line className={styles.grid} x1={0} x2={plotW} y1={y(v)} y2={y(v)} />
-                    <text className={styles.tick} x={-8} y={y(v) + 4} textAnchor="end">{formatValue(v)}</text>
-                  </g>
-                ))}
-                {stamps.map((s, i) => (
-                  <text key={s} className={styles.tick} x={clamp(plotW + (s / spanS) * plotW, 0, plotW)} y={height + 18} textAnchor={i === 0 ? 'start' : i === stamps.length - 1 ? 'end' : 'middle'}>
-                    {s === 0 ? 'now' : `${Math.round(s)}s`.replace('-', '\u2212')}
-                  </text>
-                ))}
-                <g clipPath={`url(#${uid}-clip)`}>
-                  {area && <path className={styles.area} d={area} />}
-                  <path className={styles.line} d={line} />
-                </g>
-                {shown.filter((p) => p.anomaly && p.t <= view).map((p) => (
-                  <g key={p.t} className={cx(styles.pop, reduced && styles.still)} style={{ transform: `translate(${x(p.t)}px, ${y(p.value)}px)` }}>
-                    <polygon className={styles.marker} points="0,-7 7,0 0,7 -7,0" />
-                    <text className={styles.tag} y={-14} textAnchor="middle">{p.anomaly}</text>
-                  </g>
-                ))}
-                {head && !cursor && <circle className={styles.dot} cx={head[0]} cy={head[1]} r={4} />}
-                {cursor && (
-                  <g>
-                    <line className={styles.cross} x1={cursor.cx} x2={cursor.cx} y1={0} y2={height} />
-                    <circle className={styles.dot} cx={cursor.cx} cy={cursor.cy} r={4} />
-                  </g>
-                )}
+          <svg className={styles.svg} width={width} height={height + BOTTOM} aria-hidden="true">
+            <defs>
+              <clipPath id={`${uid}-clip`}><rect x={0} y={-8} width={plotW + 8} height={height + 8} /></clipPath>
+            </defs>
+            {ticks.map((v) => (
+              <g key={v}>
+                <line className={styles.grid} x1={0} x2={plotW} y1={y(v)} y2={y(v)} />
+                <text className={styles.tick} x={width} y={y(v) + 4} textAnchor="end">{formatValue(v)}</text>
               </g>
-            </svg>
-          )}
-          {picked && (
-            <div className={styles.tip} data-house style={{ left: tipLeft, top: 0 }}>
-              <span className={styles.tipValue}>{formatValue(picked.value)} {unit}</span>
-              <span className={styles.tipTime}>{formatTime(picked.t)}{picked.anomaly ? `, ${picked.anomaly}` : ''}</span>
-            </div>
-          )}
+            ))}
+            <line className={styles.base} x1={0} x2={plotW} y1={height} y2={height} />
+            {stamps.map((s, i) => (
+              <text key={s} className={styles.tick} x={clamp(plotW + (s / spanS) * plotW, 0, plotW)} y={height + 20} textAnchor={i === 0 ? 'start' : i === stamps.length - 1 ? 'end' : 'middle'}>
+                {s === 0 ? 'now' : `${Math.round(s)}s`.replace('-', '\u2212')}
+              </text>
+            ))}
+            <g clipPath={`url(#${uid}-clip)`}>
+              {area && <path className={styles.area} d={area} />}
+              <path className={styles.line} d={line} />
+            </g>
+            {shown.filter((p) => p.anomaly && p.t <= view && p.t >= view - windowMs).map((p) => (
+              <g key={p.t} className={cx(styles.pop, reduced && styles.still)} style={{ transform: `translate(${x(p.t)}px, ${y(p.value)}px)` }}>
+                <circle className={styles.marker} r={5} />
+                <text className={styles.tag} y={-12} textAnchor="middle">{p.anomaly}</text>
+              </g>
+            ))}
+            {head && !cursor && <circle className={styles.dot} cx={head[0]} cy={head[1]} r={5} />}
+            {cursor && (
+              <g>
+                <line className={styles.cross} x1={cursor.cx} x2={cursor.cx} y1={0} y2={height} />
+                <circle className={styles.dot} cx={cursor.cx} cy={cursor.cy} r={5} />
+              </g>
+            )}
+          </svg>
         </div>
-      </div>
-      <div role="status" aria-live="polite" className={styles.srOnly}>
+      )}
+      {!loading && !empty && (
+        <div className={styles.foot}>
+          <button type="button" className={styles.status} aria-pressed={paused} onClick={() => setPaused(!paused)}>
+            {paused ? <Play size={iconSize.sm} aria-hidden="true" /> : <Pause size={iconSize.sm} aria-hidden="true" />}
+            {paused ? 'Paused' : 'Live'}
+          </button>
+          <span className={styles.facts}>
+            {formatValue(floor)} to {formatValue(ceiling)} {unit} in view
+            {lastFlag && `. Last ${(lastFlag.anomaly ?? 'flag').toLowerCase()} at ${formatTime(lastFlag.t)}`}
+          </span>
+        </div>
+      )}
+      <div role="status" aria-live="polite" className={chartStyles.srTable}>
         {picked ? `${formatTime(picked.t)}: ${formatValue(picked.value)} ${unit}${picked.anomaly ? `, ${picked.anomaly}` : ''}` : lastFlag ? `Flagged reading: ${lastFlag.anomaly ?? ''} at ${formatValue(lastFlag.value)} ${unit}` : ''}
       </div>
-      <table id={`${uid}-table`} className={styles.srOnly}>
+      <table id={`${uid}-table`} className={chartStyles.srTable}>
         <caption>{label}, most recent readings</caption>
         <thead><tr><th scope="col">Clock</th><th scope="col">{label}</th><th scope="col">Flag</th></tr></thead>
         <tbody>
@@ -406,6 +412,8 @@ export function StreamingChart({
           ))}
         </tbody>
       </table>
-    </figure></ChartFrame>
+    </ChartCard>
   )
 }
+
+export { StreamingChartDemo } from './streaming-chart-demo'

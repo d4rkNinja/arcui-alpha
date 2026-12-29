@@ -1,61 +1,129 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
-import { Check, Plus, RotateCw, TriangleAlert, X } from 'lucide-react'
-import { useId, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent } from 'react'
-import { iconSize, duration, easing, stagger } from '../../design-system/tokens/tokens'
-import { transitions } from '../../design-system/motion/presets'
+import { Plus, RotateCw, Send } from 'lucide-react'
+import { useId, useRef, useState, type FormEvent, type KeyboardEvent, type PointerEvent } from 'react'
+import { Button, type ButtonStatus } from '../../components/actions/button/button'
+import { AnimatedCounter } from '../../components/data-display/animated-counter/animated-counter'
+import { Badge } from '../../components/data-display/badge/badge'
+import { CodeBlock } from '../../components/data-display/code-block/code-block'
+import { EmptyState } from '../../components/feedback/empty-state/empty-state'
+import { Input } from '../../components/inputs/input/input'
+import { ElasticIndicator, GlideHighlight } from '../../design-system/motion/indicator'
+import { collapse, fade, transitions } from '../../design-system/motion/presets'
+import { duration, iconSize } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
-import { v2Avatar } from '../../utilities/arc/v2-avatars'
-import { Collapse, InlineCounter, Swap } from '../../components/kit/kit'
 import { ENDPOINTS, STATUS_TEXT, fakeId, formatMs, headersFor, payloadFor, responseBody, type Delivery, type Endpoint } from './webhook-console-data'
-import { ElasticIndicator } from '../../design-system/motion/indicator'
-import { Button } from '../../components/actions/button/button'
-import { CopyButton } from '../../components/actions/copy-button/copy-button'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/disclosure/tabs/tabs'
-import { Input } from '../../components/inputs/input/input'
 import s from './webhook-console.module.css'
 
-const RETRY_MS = Math.round(duration.considered * 1000 * 3)
-const AXIS = ['18:00', '00:00', '06:00', '12:00', 'Now']
+const WAIT = Math.round(duration.considered * 1000 * 3)
 const HOURS = 24
-const pad = (n: number) => String(n).padStart(2, '0')
-const hourLabel = (h: number) => `${pad((18 + h) % 24)}:00`
-
+const hourLabel = (h: number) => `${String((18 + h) % 24).padStart(2, '0')}:00`
 const failingOf = (e: Endpoint) => e.deliveries.filter((d) => d.code >= 400).length
 const rateOf = (e: Endpoint) => (e.events === 0 ? null : Math.floor(((e.events - failingOf(e)) / e.events) * 1000) / 10)
 
-function Json({ text }: { text: string }) {
-  const m = /^(\s*)("(?:[^"\\]|\\.)*": )?(.*?)(,?)$/.exec(text)
-  if (!m) return <>{text}</>
-  const literal = /^(-?\d+(\.\d+)?|true|false|null)$/.test(m[3])
-  return <>{m[1]}{m[2]}<span className={literal ? s.tkNum : undefined}>{m[3]}</span>{m[4]}</>
-}
-
-function RetryButton({ label, onDone }: { label: string; onDone: () => void }) {
-  const [pending, setPending] = useState(false)
+/** Retry reports its own outcome: spinner, then a drawn tick, or a shake when the attempt fails again. */
+function Retry({ delivery, onRetry }: { delivery: Delivery; onRetry: () => void }) {
+  const [status, setStatus] = useState<ButtonStatus>('idle')
   const later = useTimeout()
+  const done = delivery.resolved
   return (
-    <Button type="button" variant="secondary" size="sm"
-      className={s.btn}
-      aria-label={label}
-      aria-busy={pending}
-      disabled={pending}
+    <Button
+      type="button"
+      size="sm"
+      variant="secondary"
+      status={done ? 'success' : status}
+      successLabel="Delivered"
+      errorLabel="Failed"
+      aria-label={done || status !== 'idle' ? undefined : `Retry ${delivery.type} delivery`}
       onClick={() => {
-        setPending(true)
-        later(() => { setPending(false); onDone() }, RETRY_MS)
+        if (done || status !== 'idle') return
+        setStatus('loading')
+        later(() => {
+          // A timed out delivery fails once more before it clears, so the failure path is visible.
+          const fails = delivery.code === 408 && delivery.attempt < 2
+          onRetry()
+          setStatus(fails ? 'error' : 'idle')
+          if (fails) later(() => setStatus('idle'), WAIT * 2)
+        }, WAIT)
       }}
     >
-      <RotateCw size={iconSize.sm} className={pending ? s.spin : undefined} aria-hidden="true" />
+      <RotateCw size={iconSize.sm} aria-hidden="true" />
       Retry
     </Button>
   )
 }
 
+/** Events per hour for the last day. Reads as one slider, so the arrow keys step through the hours. */
+function Histogram({ endpoint }: { endpoint: Endpoint }) {
+  const [active, setActive] = useState<number | null>(null)
+  const hours = Array.from({ length: HOURS }, (_, h) => ({
+    events: (endpoint.bars[h * 2] ?? 0) + (endpoint.bars[h * 2 + 1] ?? 0),
+    fails: endpoint.deliveries.filter((d) => d.code >= 400 && Math.floor(d.bar / 2) === h).length,
+  }))
+  const max = Math.max(1, ...hours.map((h) => h.events))
+  const at = active ?? HOURS - 1
+  const describe = (i: number) => `${hourLabel(i)}: ${hours[i].events} events${hours[i].fails ? `, ${hours[i].fails} failed` : ''}`
+  const keys = (e: KeyboardEvent) => {
+    if (e.key === 'Escape') return setActive(null)
+    const next = ({ ArrowLeft: at - 1, ArrowDown: at - 1, ArrowRight: at + 1, ArrowUp: at + 1, Home: 0, End: HOURS - 1 } as Record<string, number>)[e.key]
+    if (next === undefined) return
+    e.preventDefault()
+    setActive(Math.max(0, Math.min(HOURS - 1, next)))
+  }
+  const point = (e: PointerEvent<HTMLDivElement>) => {
+    const box = e.currentTarget.getBoundingClientRect()
+    setActive(Math.max(0, Math.min(HOURS - 1, Math.floor(((e.clientX - box.left) / box.width) * HOURS))))
+  }
+  const failed = failingOf(endpoint)
+  return (
+    <div className={s.histogram}>
+      <p className={s.histogramHead}>
+        {active === null ? (
+          <>
+            <span><strong>{endpoint.events.toLocaleString('en-US')}</strong> events in 24 hours</span>
+            {failed > 0 && <span className={s.failed}>{failed} failed</span>}
+          </>
+        ) : (
+          <span>{describe(active)}</span>
+        )}
+      </p>
+      <div
+        className={s.bars}
+        role="slider"
+        tabIndex={0}
+        aria-label={`${endpoint.name} events by hour`}
+        aria-valuemin={1}
+        aria-valuemax={HOURS}
+        aria-valuenow={at + 1}
+        aria-valuetext={describe(at)}
+        onKeyDown={keys}
+        onPointerMove={point}
+        onPointerDown={point}
+        onPointerLeave={() => setActive(null)}
+        onBlur={() => setActive(null)}
+      >
+        {hours.map((h, i) => (
+          <span key={i} className={s.slot} data-active={active === i || undefined} data-fail={h.fails > 0 || undefined} aria-hidden="true">
+            <span className={s.column} style={{ height: `${h.events ? 10 + (h.events / max) * 90 : 4}%` }} />
+          </span>
+        ))}
+      </div>
+      <p className={s.axis} aria-hidden="true">
+        <span>18:00</span>
+        <span>00:00</span>
+        <span>06:00</span>
+        <span>12:00</span>
+        <span>Now</span>
+      </p>
+    </div>
+  )
+}
+
 export interface WebhookConsoleProps {
-  /** Heading shown in the header band. */
+  /** Heading at the top of the console. */
   title?: string
-  /** Line under the heading. */
+  /** One line under the heading. */
   description?: string
   /** Sample endpoints, each with its delivery history. */
   endpoints?: Endpoint[]
@@ -63,289 +131,214 @@ export interface WebhookConsoleProps {
   onRetry?: (endpointId: string, deliveryId: string) => void
 }
 
-/** A creamery's event hooks, led by the ledger of recent attempts with an hourly bar chart above it. The destinations and the chosen destination's details sit in a side panel. Attempts open in place to show the body and header lines. Deliveries and retries are simulated. */
-export function WebhookConsole({ title = 'Tallowfield event hooks', description = 'Where the dairy floor sends cabinet, order and van news as it happens', endpoints = ENDPOINTS, onRetry }: WebhookConsoleProps) {
+/** A webhooks console on one surface: endpoints with their success rate, an hourly event chart, recent deliveries with retry, and a payload and headers inspector. Deliveries and retries are simulated. */
+export function WebhookConsole({ title = 'Webhooks', description = 'Sample endpoints. Deliveries and retries are simulated.', endpoints = ENDPOINTS, onRetry }: WebhookConsoleProps) {
   const reduced = useReducedMotion()
   const uid = useId()
-  const settle = useTimeout()
-  const [eps, setEps] = useState<Endpoint[]>(endpoints)
-  const [epId, setEpId] = useState(endpoints[0]?.id ?? '')
-  const [picked, setPicked] = useState<Record<string, string>>({ [endpoints[0]?.id ?? '']: endpoints[0]?.deliveries[1]?.id ?? endpoints[0]?.deliveries[0]?.id ?? '' })
-  const [tab, setTab] = useState<'payload' | 'headers'>('payload')
-  const [formOpen, setFormOpen] = useState(false)
+  const later = useTimeout()
+  const [list, setList] = useState<Endpoint[]>(endpoints)
+  const [endpointId, setEndpointId] = useState(endpoints[0]?.id ?? '')
+  const [picked, setPicked] = useState<Record<string, string>>(() => {
+    const first = endpoints[0]
+    return first ? { [first.id]: (first.deliveries.find((d) => d.code >= 400) ?? first.deliveries[0])?.id ?? '' } : {}
+  })
+  const [adding, setAdding] = useState(false)
   const [name, setName] = useState('')
   const [url, setUrl] = useState('')
-  const [error, setError] = useState('')
+  const [errors, setErrors] = useState<{ name?: string; url?: string }>({})
+  const [sending, setSending] = useState<ButtonStatus>('idle')
   const [note, setNote] = useState('')
-  const [hover, setHover] = useState<number | null>(null)
-  const [tests, setTests] = useState(0)
-  const epRefs = useRef<Array<HTMLButtonElement | null>>([])
-  const dRefs = useRef<Array<HTMLButtonElement | null>>([])
-  const addRef = useRef<HTMLButtonElement>(null)
+  const tests = useRef(0)
+  const rows = useRef<Array<HTMLButtonElement | null>>([])
+  const addButton = useRef<HTMLButtonElement>(null)
 
-  const ep = eps.find((e) => e.id === epId) ?? eps[0]
-  const pickedId = ep ? picked[ep.id] : undefined
-  const sel = ep ? ep.deliveries.find((d) => d.id === pickedId) ?? ep.deliveries[0] : undefined
-  const selIndex = ep && sel ? ep.deliveries.indexOf(sel) : -1
-  const detailId = `${uid}-detail`
-  const inspId = `${uid}-inspector`
-  const totalFailing = eps.reduce((n, e) => n + failingOf(e), 0)
+  const endpoint = list.find((e) => e.id === endpointId) ?? list[0]
+  const selected = endpoint?.deliveries.find((d) => d.id === picked[endpoint.id]) ?? endpoint?.deliveries[0]
+  const selectedIndex = endpoint && selected ? endpoint.deliveries.indexOf(selected) : -1
 
-  const patch = (id: string, fn: (e: Endpoint) => Endpoint) => setEps((list) => list.map((e) => (e.id === id ? fn(e) : e)))
+  const patch = (id: string, fn: (e: Endpoint) => Endpoint) => setList((all) => all.map((e) => (e.id === id ? fn(e) : e)))
+  const pick = (deliveryId: string) => setPicked((p) => ({ ...p, [endpoint.id]: deliveryId }))
 
-  const moveFocus = <T extends HTMLElement>(refs: Array<T | null>, current: number, count: number, e: KeyboardEvent, pick: (i: number) => void) => {
-    const k = e.key
-    const target = k === 'ArrowDown' ? current + 1 : k === 'ArrowUp' ? current - 1 : k === 'Home' ? 0 : k === 'End' ? count - 1 : null
-    if (target === null || target < 0 || target >= count) return
-    e.preventDefault()
-    pick(target)
-    refs[target]?.focus()
-  }
-
-  const retry = (endpointId: string, d: Delivery) => {
-    onRetry?.(endpointId, d.id)
-    // A timed out delivery fails once more before it clears, so the failure path is visible.
+  const retry = (id: string, d: Delivery) => {
+    onRetry?.(id, d.id)
     const clears = !(d.code === 408 && d.attempt < 2)
-    patch(endpointId, (e) => ({
+    patch(id, (e) => ({
       ...e,
-      deliveries: e.deliveries.map((x) => (x.id === d.id ? (clears ? { ...x, code: 200, ms: 96, attempt: x.attempt + 1, resolved: true } : { ...x, attempt: x.attempt + 1, ms: x.ms + 90 }) : x)),
+      deliveries: e.deliveries.map((x) => (x.id !== d.id ? x : clears ? { ...x, code: 200, ms: 96, attempt: x.attempt + 1, resolved: true } : { ...x, attempt: x.attempt + 1 })),
     }))
-    setNote(clears ? `The ${d.type} attempt went through on retry.` : `The ${d.type} attempt failed again.`)
+    setNote(clears ? `${d.type} was delivered on retry.` : `${d.type} failed again.`)
   }
 
   const sendTest = () => {
-    if (!ep) return
-    const n = tests + 1
-    setTests(n)
-    const fresh: Delivery = { id: fakeId(300 + n), type: 'test.event', code: 200, ms: 72 + n * 9, time: `17:${pad(44 + (n % 15))}:${pad((n * 13) % 60)}`, attempt: 1, bar: 47, fresh: true }
-    patch(ep.id, (e) => ({ ...e, events: e.events + 1, bars: e.bars.map((v, i) => (i === 47 ? v + 1 : v)), deliveries: [fresh, ...e.deliveries] }))
-    setPicked((p) => ({ ...p, [ep.id]: fresh.id }))
-    setNote('The test event was accepted.')
-    settle(() => patch(ep.id, (e) => ({ ...e, deliveries: e.deliveries.map((x) => (x.id === fresh.id ? { ...x, fresh: false } : x)) })), 2400)
+    if (sending !== 'idle') return
+    const id = endpoint.id
+    setSending('loading')
+    later(() => {
+      const n = ++tests.current
+      const fresh: Delivery = { id: fakeId(300 + n), type: 'test.ping', code: 200, ms: 72 + n * 9, time: `17:${44 + (n % 15)}:0${n % 10}`, attempt: 1, bar: 47, fresh: true }
+      patch(id, (e) => ({ ...e, events: e.events + 1, bars: e.bars.map((v, i) => (i === 47 ? v + 1 : v)), deliveries: [fresh, ...e.deliveries] }))
+      setPicked((p) => ({ ...p, [id]: fresh.id }))
+      setSending('success')
+      setNote('Test event delivered.')
+      later(() => setSending('idle'), WAIT * 2)
+    }, WAIT)
+  }
+
+  const closeForm = () => {
+    setAdding(false)
+    setErrors({})
+    addButton.current?.focus()
   }
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    if (!name.trim()) return setError('Give the destination a name so you can find it later.')
-    if (!/^https:\/\/[^\s/]+\.[^\s/]+/.test(url.trim())) return setError('Use an https address, like https://hooks.example.com/tallow.')
-    const id = `custom-${eps.length}`
-    const next: Endpoint = { id, name: name.trim(), url: url.trim().replace(/^https:\/\//, ''), events: 0, addedBy: 'You', addedOn: 'Oct 14, 2026', secret: `whk_••••${fakeId(eps.length, '').slice(0, 4)}`, api: '2026-09-15', bars: Array.from({ length: 48 }, () => 0), deliveries: [] }
-    setEps((list) => [...list, next])
-    setEpId(id)
+    const next: typeof errors = {}
+    if (!name.trim()) next.name = 'Give the endpoint a name.'
+    if (!/^https:\/\/[^\s/]+\.[^\s/]+/.test(url.trim())) next.url = 'Enter an https URL, such as https://example.com/hooks.'
+    setErrors(next)
+    if (next.name || next.url) return
+    const id = `custom-${list.length}`
+    const added: Endpoint = { id, name: name.trim(), url: url.trim().replace(/^https:\/\//, ''), events: 0, addedBy: 'you', addedOn: 'today', secret: `whsec_••••${fakeId(list.length, '').slice(0, 4)}`, api: '2026-09-15', bars: Array.from({ length: 48 }, () => 0), deliveries: [] }
+    setList((all) => [...all, added])
+    setEndpointId(id)
     setName('')
     setUrl('')
-    setError('')
-    setFormOpen(false)
-    setNote(`${next.name} is now listed.`)
-    addRef.current?.focus()
+    setAdding(false)
+    setNote(`${added.name} added.`)
+    addButton.current?.focus()
   }
 
-  const closeForm = () => {
-    setFormOpen(false)
-    setError('')
-    addRef.current?.focus()
-  }
-
-  if (!ep) return null
-
-  const hourly = Array.from({ length: HOURS }, (_, h) => ({ events: (ep.bars[h * 2] ?? 0) + (ep.bars[h * 2 + 1] ?? 0), fails: ep.deliveries.filter((d) => d.code >= 400 && Math.floor(d.bar / 2) === h).length }))
-  const max = Math.max(1, ...hourly.map((h) => h.events))
-  const failedHours = hourly.filter((h) => h.fails > 0).length
-  const hoverText = hover === null ? null : `${hourly[hover].events} events from ${hourLabel(hover)}${hourly[hover].fails ? `, ${hourly[hover].fails} failed` : ''}`
-  const payload = sel ? JSON.stringify(payloadFor(sel, selIndex), null, 2).split('\n') : []
-  const headers = sel ? headersFor(sel).map(([k, v]) => `${k}: ${v}`) : []
-  const lines = tab === 'payload' ? payload : headers
-  const onHoursKey = (e: KeyboardEvent) => {
-    const at = hover ?? HOURS - 1
-    const map: Record<string, number> = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: HOURS - 1 }
-    if (e.key === 'Escape') { setHover(null); return }
-    if (!(e.key in map)) return
+  const move = (e: KeyboardEvent, index: number) => {
+    const count = endpoint.deliveries.length
+    const next = ({ ArrowDown: index + 1, ArrowUp: index - 1, Home: 0, End: count - 1 } as Record<string, number>)[e.key]
+    if (next === undefined || next < 0 || next >= count) return
     e.preventDefault()
-    const n = Math.max(0, Math.min(HOURS - 1, map[e.key]))
-    setHover(n)
-    setNote(`${hourly[n].events} events from ${hourLabel(n)}${hourly[n].fails ? `, ${hourly[n].fails} failed` : ''}.`)
+    pick(endpoint.deliveries[next].id)
+    rows.current[next]?.focus()
   }
+
+  if (!endpoint) return null
 
   return (
-    <section className={s.root} data-house aria-label={title}>
+    <section className={s.page} data-house="" aria-label={title}>
       <header className={s.head}>
         <div className={s.headText}>
-          <h3 className={s.title}>{title}</h3>
+          <h2 className={s.title}>{title}</h2>
           <p className={s.sub}>{description}</p>
         </div>
-        <p className={s.headNote}>
-          <Swap id={totalFailing > 0 ? `f${totalFailing}` : 'ok'}>
-            {totalFailing > 0 ? <span className={s.status} data-tone="warning"><TriangleAlert size={iconSize.xs} aria-hidden="true" />{totalFailing} attempts need a look</span> : <span className={s.status} data-tone="success"><Check size={iconSize.xs} aria-hidden="true" />Every attempt got through</span>}
-          </Swap>
-        </p>
+        <Button ref={addButton} type="button" size="sm" aria-expanded={adding} aria-controls={`${uid}-form`} onClick={() => (adding ? closeForm() : setAdding(true))}>
+          <Plus size={iconSize.sm} aria-hidden="true" /> Add endpoint
+        </Button>
       </header>
 
-      <div className={s.layout}>
-        <motion.div key={ep.id} id={detailId} className={s.pane} role="region" aria-label={`${ep.name} attempts`} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={reduced ? transitions.instant : { duration: duration.standard, ease: easing.enter }}>
-          <div className={s.paneHead}>
-            <h4 className={s.detailName}>{ep.name}</h4>
-            <Button type="button" variant="secondary" size="sm" className={s.btn} onClick={sendTest}>Send test event</Button>
-          </div>
-
-          <div className={s.pulse}>
-            <p className={s.summary}>
-              <Swap id={hoverText ?? `${ep.events}-${failedHours}`}>
-                {hoverText ?? <>{ep.events.toLocaleString('en-US')} events since yesterday evening{failedHours > 0 && <> <span className={s.failDot} aria-hidden="true" /> {failedHours} {failedHours === 1 ? 'hour' : 'hours'} with a failure</>}</>}
-              </Swap>
-            </p>
-            <div className={s.hours} role="group" tabIndex={0} aria-label="Events per hour for the last day. Left and right arrows read each hour." onKeyDown={onHoursKey} onPointerLeave={() => setHover(null)} onBlur={() => setHover(null)}>
-              {hourly.map((h, i) => {
-                const lvl = h.events === 0 ? 0 : 8 + Math.round((h.events / max) * 92)
-                return (
-                  <div key={i} className={s.slot} data-hover={hover === i || undefined} aria-hidden="true" onPointerEnter={() => setHover(i)}>
-                    <motion.div className={s.col} data-fail={h.fails > 0 || undefined} style={{ '--lvl': `${lvl}%`, transformOrigin: 'bottom' } as CSSProperties} initial={reduced ? false : { scaleY: 0 }} animate={{ scaleY: 1 }} transition={reduced ? transitions.instant : { ...transitions.enter, delay: i * stagger.char }} />
-                  </div>
-                )
-              })}
-            </div>
-            <div className={s.axisRow} aria-hidden="true">{AXIS.map((a) => <span key={a}>{a}</span>)}</div>
-          </div>
-
-          <div className={s.deliveries}>
-            <h4 className={s.deliveriesTitle}>Recent attempts</h4>
-            {ep.deliveries.length === 0 ? (
-              <p className={s.empty}>Nothing has been sent here yet. Send a test event and it will appear in this list.</p>
-            ) : (
-              <>
-                <div className={s.colHead} aria-hidden="true"><span>At</span><span>Event</span><span>Reply</span><span>Took</span></div>
-                <ul className={s.rows} aria-label="Recent attempts">
-                  <AnimatePresence initial={false}>
-                    {ep.deliveries.map((d, i) => {
-                      const isSel = sel?.id === d.id
-                      return (
-                        <motion.li key={d.id} className={s.dRow} data-selected={isSel || undefined} layout={reduced ? false : 'position'} initial={d.fresh && !reduced ? { height: 0, opacity: 0 } : false} animate={{ height: 'auto', opacity: 1 }} transition={reduced ? transitions.instant : transitions.collapse}>
-                          {d.fresh && !reduced && <motion.span className={s.flash} initial={{ opacity: 1 }} animate={{ opacity: 0 }} transition={{ duration: duration.considered * 4, ease: easing.standard }} aria-hidden="true" />}
-                          <div className={s.dLine}>
-                            {/* reuse-ok: the whole attempt row (time, event, reply, duration) is one hit area with a roving tab stop */}
-                            <button
-                              ref={(node) => { dRefs.current[i] = node }}
-                              type="button"
-                              className={s.dBtn}
-                              aria-current={isSel ? 'true' : undefined}
-                              aria-controls={isSel ? inspId : undefined}
-                              aria-expanded={isSel}
-                              tabIndex={isSel ? 0 : -1}
-                              onClick={() => setPicked((p) => ({ ...p, [ep.id]: d.id }))}
-                              onKeyDown={(ev) => moveFocus(dRefs.current, i, ep.deliveries.length, ev, (t) => setPicked((p) => ({ ...p, [ep.id]: ep.deliveries[t].id })))}
-                            >
-                              <span className={s.time}>{d.time}</span>
-                              <span className={s.type}>{d.type}</span>
-                              <span className={s.code} data-fail={d.code >= 400 || undefined}>{d.code}</span>
-                              <span className={s.dur}>{formatMs(d.ms)}</span>
-                            </button>
-                            <span className={s.retryWrap}>
-                              {d.code >= 400 ? <RetryButton label={`Retry ${d.type} delivery`} onDone={() => retry(ep.id, d)} />
-                                : d.resolved ? <span className={s.status} data-tone="success"><Check size={iconSize.xs} aria-hidden="true" />Cleared</span> : null}
-                            </span>
-                          </div>
-                          {isSel && sel && (
-                            <motion.div key={sel.id} id={inspId} className={s.inspector} role="region" aria-label="Attempt inspector" initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} transition={reduced ? transitions.instant : transitions.collapse}>
-                              <div className={s.inspBody}>
-                                <div className={s.inspTop}>
-                                  <div>
-                                    <p className={s.inspType}>{sel.type}</p>
-                                    <p className={s.inspId}>{sel.id}, try {sel.attempt}</p>
-                                  </div>
-                                  <CopyButton value={lines.join('\n')} />
-                                </div>
-                                <p className={s.response}>
-                                  <span>Reply</span>
-                                  <span className={s.code} data-fail={sel.code >= 400 || undefined}>{sel.code}</span>
-                                  <span>{STATUS_TEXT[sel.code] ?? 'Reply'} after {formatMs(sel.ms)}</span>
-                                </p>
-                                <p className={s.replyBody}>{responseBody(sel.code)}</p>
-                                <Tabs value={tab} onValueChange={(v) => setTab(v as 'payload' | 'headers')}>
-                                  <TabsList variant="line" aria-label="Attempt details">
-                                    <TabsTrigger value="payload">Body</TabsTrigger>
-                                    <TabsTrigger value="headers">Header lines</TabsTrigger>
-                                  </TabsList>
-                                  {(['payload', 'headers'] as const).map((t) => (
-                                    <TabsContent key={t} value={t} className={s.codeBlock}>
-                                      {(t === 'payload' ? payload : headers).map((line, li) => (
-                                        <div key={li} className={s.line}><span className={s.ln} aria-hidden="true">{li + 1}</span><span>{t === 'payload' ? <Json text={line} /> : line}</span></div>
-                                      ))}
-                                    </TabsContent>
-                                  ))}
-                                </Tabs>
-                              </div>
-                            </motion.div>
-                          )}
-                        </motion.li>
-                      )
-                    })}
-                  </AnimatePresence>
-                </ul>
-              </>
-            )}
-          </div>
-        </motion.div>
-
-        <aside className={s.side} aria-label="Destinations and details">
-          <h4 className={s.sideTitle}>Destinations</h4>
-          <ul className={s.list} aria-label="Destinations">
-            <ElasticIndicator selector='[aria-current="true"]' className={s.sel} />
-            {eps.map((e, i) => {
-              const f = failingOf(e)
-              const r = rateOf(e)
-              const active = e.id === ep.id
-              return (
-                <li key={e.id}>
-                  {/* reuse-ok: the whole destination row (name, address, rate, health) is one hit area with a roving tab stop */}
-                  <button
-                    ref={(node) => { epRefs.current[i] = node }}
-                    type="button"
-                    className={s.ep}
-                    aria-current={active ? 'true' : undefined}
-                    aria-controls={detailId}
-                    tabIndex={active ? 0 : -1}
-                    onClick={() => setEpId(e.id)}
-                    onKeyDown={(ev) => moveFocus(epRefs.current, i, eps.length, ev, (t) => setEpId(eps[t].id))}
-                  >
-                    <span className={s.epName}>{e.name}</span>
-                    <span className={s.url}>{e.url}</span>
-                    <span className={s.epMeta}>
-                      <span className={s.rate}>{r === null ? 'No events yet' : <><InlineCounter value={r} decimals={1} suffix="%" />&nbsp;got through</>}</span>
-                      <Swap id={f > 0 ? `f${f}` : r === null ? 'new' : 'ok'}>
-                        {f > 0 ? <span className={s.status} data-tone="warning"><TriangleAlert size={iconSize.xs} aria-hidden="true" />{f} failed</span>
-                          : r === null ? <span className={s.status}>Quiet</span>
-                            : <span className={s.status} data-tone="success"><Check size={iconSize.xs} aria-hidden="true" />Healthy</span>}
-                      </Swap>
-                    </span>
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
-
-          <h4 className={s.sideTitle}>About {ep.name}</h4>
-          <dl className={s.meta}>
-            <div><dt>Owner</dt><dd><img src={v2Avatar(ep.addedBy)} alt="" />{ep.addedBy}</dd></div>
-            <div><dt>Created</dt><dd>{ep.addedOn}</dd></div>
-            <div><dt>Secret hint</dt><dd className={s.mono}>{ep.secret}</dd></div>
-            <div><dt>Payload version</dt><dd className={s.mono}>{ep.api}</dd></div>
-          </dl>
-
-          <div className={s.railFoot}>
-            <Button variant="secondary" size="sm" ref={addRef} type="button" className={s.btnWide} aria-expanded={formOpen} aria-controls={`${uid}-form`} onClick={() => (formOpen ? closeForm() : setFormOpen(true))}>
-              {formOpen ? <X size={iconSize.sm} aria-hidden="true" /> : <Plus size={iconSize.sm} aria-hidden="true" />}
-              {formOpen ? 'Cancel' : 'Register endpoint'}
-            </Button>
-            <Collapse open={formOpen} id={`${uid}-form`}>
-              <form className={s.form} onSubmit={submit} noValidate onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); closeForm() } }}>
-                <Input label="Name" value={name} onChange={(e) => { setName(e.target.value); setError('') }} placeholder="Cabinet alarms" autoFocus error={error && !name.trim() ? error : undefined} />
-                <Input label="Endpoint URL" value={url} onChange={(e) => { setUrl(e.target.value); setError('') }} placeholder="https://hooks.example.com/tallow" inputMode="url" error={error && name.trim() ? error : undefined} />
-                <Button size="sm" type="submit">Register endpoint</Button>
+      <div id={`${uid}-form`}>
+        <AnimatePresence initial={false}>
+          {adding && (
+            <motion.div key="form" className={s.clip} {...collapse} transition={reduced ? transitions.instant : transitions.collapse}>
+              <form className={s.form} onSubmit={submit} noValidate aria-label="New endpoint" onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); closeForm() } }}>
+                <Input label="Name" value={name} autoFocus placeholder="Data warehouse" error={errors.name} onChange={(e) => { setName(e.target.value); setErrors((x) => ({ ...x, name: undefined })) }} />
+                <Input label="Endpoint URL" value={url} inputMode="url" placeholder="https://example.com/hooks" error={errors.url} onChange={(e) => { setUrl(e.target.value); setErrors((x) => ({ ...x, url: undefined })) }} />
+                <div className={s.formActions}>
+                  <Button type="button" size="sm" variant="ghost" onClick={closeForm}>Cancel</Button>
+                  <Button type="submit" size="sm" variant="soft">Save endpoint</Button>
+                </div>
               </form>
-            </Collapse>
-          </div>
-        </aside>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
-      <span className={s.sr} role="status" aria-live="polite">{note}</span>
+
+      <ul className={s.endpoints} aria-label="Endpoints">
+        <ElasticIndicator selector="[data-selected]" className={s.selection} />
+        {list.map((e) => {
+          const failing = failingOf(e)
+          const rate = rateOf(e)
+          return (
+            <li key={e.id} data-selected={e.id === endpoint.id || undefined}>
+              {/* reuse-ok: name, address, rate and health are one hit area under the travelling selection pill */}
+              <button type="button" className={s.endpoint} aria-pressed={e.id === endpoint.id} onClick={() => setEndpointId(e.id)}>
+                <span className={s.endpointText}>
+                  <span className={s.name}>{e.name}</span>
+                  <span className={s.url}>{e.url}</span>
+                </span>
+                <span className={s.health}>
+                  {rate !== null && (
+                    <span className={s.rate}>
+                      <AnimatedCounter value={rate} decimals={1} suffix="%" />
+                      <span className={s.sr}> delivered</span>
+                    </span>
+                  )}
+                  <Badge size="sm" tone={failing ? 'warning' : rate === null ? 'neutral' : 'success'} dot>
+                    {failing ? `${failing} failing` : rate === null ? 'No events' : 'Healthy'}
+                  </Badge>
+                </span>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+
+      <motion.div key={endpoint.id} className={s.detail} {...fade} initial={reduced ? false : fade.initial}>
+        <div className={s.detailHead}>
+          <div className={s.headText}>
+            <h3 className={s.heading}>{endpoint.name}</h3>
+            <p className={s.sub}>Added by {endpoint.addedBy} on {endpoint.addedOn}. Secret {endpoint.secret}, API {endpoint.api}.</p>
+          </div>
+          <Button type="button" size="sm" variant="secondary" status={sending} successLabel="Delivered" onClick={sendTest}>
+            <Send size={iconSize.sm} aria-hidden="true" /> Send test event
+          </Button>
+        </div>
+
+        <Histogram endpoint={endpoint} />
+
+        {!selected ? (
+          <EmptyState size="compact" title="No deliveries yet" description="Send a test event and it will be listed here." />
+        ) : (
+          <div className={s.split}>
+            <div className={s.column1}>
+              <h4 className={s.label}>Recent deliveries</h4>
+              <ul className={s.deliveries} aria-label="Recent deliveries">
+                <GlideHighlight hover="li" className={s.glide} />
+                <ElasticIndicator selector="[data-selected]" className={s.picked} />
+                <AnimatePresence initial={false}>
+                  {endpoint.deliveries.map((d, i) => (
+                    <motion.li key={d.id} className={s.delivery} data-selected={d.id === selected.id || undefined} {...collapse} transition={reduced ? transitions.instant : transitions.collapse}>
+                      {/* reuse-ok: status, event, time and latency are one row hit area */}
+                      <button ref={(node) => { rows.current[i] = node }} type="button" className={s.row} aria-pressed={d.id === selected.id} onClick={() => pick(d.id)} onKeyDown={(e) => move(e, i)}>
+                        <Badge size="sm" tone={d.code >= 400 ? 'danger' : 'success'}>{d.code}</Badge>
+                        <span className={s.event}>
+                          <span className={s.type}>{d.type}</span>
+                          <span className={s.meta}>{d.time} · {formatMs(d.ms)}</span>
+                        </span>
+                      </button>
+                      {(d.code >= 400 || d.resolved) && <Retry delivery={d} onRetry={() => retry(endpoint.id, d)} />}
+                    </motion.li>
+                  ))}
+                </AnimatePresence>
+              </ul>
+            </div>
+
+            <div className={s.inspector} role="region" aria-label="Delivery inspector">
+              <h4 className={s.type}>{selected.type}</h4>
+              <p className={s.meta}>{selected.id}, attempt {selected.attempt}</p>
+              <p className={s.response}>
+                <Badge size="sm" tone={selected.code >= 400 ? 'danger' : 'success'}>{selected.code}</Badge>
+                <span>{STATUS_TEXT[selected.code] ?? 'Response'} in {formatMs(selected.ms)}</span>
+              </p>
+              <p className={s.reply}>{responseBody(selected.code)}</p>
+              <CodeBlock
+                lineNumbers
+                maxLines={12}
+                tabs={[
+                  { label: 'Payload', language: 'json', code: JSON.stringify(payloadFor(selected, selectedIndex), null, 2) },
+                  { label: 'Headers', language: 'http', code: headersFor(selected).map(([k, v]) => `${k}: ${v}`).join('\n') },
+                ]}
+              />
+            </div>
+          </div>
+        )}
+      </motion.div>
+      <span className={s.sr} role="status">{note}</span>
     </section>
   )
 }

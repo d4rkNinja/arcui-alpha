@@ -50,17 +50,17 @@ export function RegionSelect() {
 | `className` | `string` |  |  |
 | `variant` | `"field" \| "inline"` | `"field"` | `inline` is the bare value with a small chevron, for rows that already show the label. The label stays for assistive tech. |
 | `aria-describedby` | `string` |  |  |
-| `options` (required) | `{ value: string; label: string; icon?: ReactNode; disabled?: boolean }[]` |  | `icon` is an optional leading glyph or logo (16px), shown in the list and in the trigger. |
+| `options` (required) | `{ value: string; label: string; description?: string; icon?: ReactNode; disabled?: boolean }[]` |  | `icon` is an optional leading glyph or logo (16px), shown in the list and in the trigger. `description` is one quiet line under the label in the list. |
 
 ## Composition
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
-Used by: `account-clusters`, `chat-workspace`, `env-variables`, `goal-tracker`, `import-wizard`, `knowledge-base`, `region-map`, `scheduled-agents`, `settings-search`, `subscription-checkout`, `task-queue`, `team-members` and 1 more.
+Used by: `alert-rules`, `chat-workspace`, `crm-contacts`, `env-variables`, `gantt-timeline`, `help-center`, `import-wizard`, `inline-translate`, `invite-people`, `invoice-studio`, `kanban-board`, `knowledge-base` and 11 more.
 
 ## Tokens
 
-`--accent-line`, `--accent-strong`, `--control-height-xs`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-gap`, `--field-height`, `--field-pad-x`, `--foreground`, `--menu-item-height`, `--menu-item-pad-x`, `--menu-item-radius`, `--menu-pad`, `--menu-x`, `--menu-y`, `--radius-control`, `--radius-panel`, `--shadow-control`, `--shadow-control-hover`, `--shadow-floating`, `--shadow-pressed`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent-line`, `--accent-strong`, `--control-height-xs`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-gap`, `--field-height`, `--field-pad-x`, `--foreground`, `--menu-item-height`, `--menu-item-pad-x`, `--menu-item-radius`, `--menu-pad`, `--menu-x`, `--menu-y`, `--radius-control`, `--radius-panel`, `--shadow-control`, `--shadow-control-hover`, `--shadow-floating`, `--shadow-pressed`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
 
 ## Density
 

@@ -33,6 +33,7 @@ import { NotificationCenter } from './components/ui-system/blocks/settings/notif
 | `open` | `boolean` |  |  |
 | `onOpenChange` | `(open: boolean) => void` |  |  |
 | `avoidCollisions` | `boolean` | `true` |  |
+| `align` | `"start" \| "center" \| "end"` | `"center"` | Which edge of the bell the panel lines up with. Use "end" for a bell at the right of a header. |
 
 ## Composition
 
@@ -42,7 +43,7 @@ Built from: `avatar`, `button`, `segmented-control`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-soft`, `--foreground`, `--radius-control`, `--radius-panel`, `--shadow-floating`, `--success`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--accent-foreground`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--shadow-floating`, `--success`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
@@ -50,6 +51,7 @@ Follows the density mode through `--radius-control`, `--radius-panel`, `--space-
 
 ## Motion
 
+- A `GlideHighlight` follows the pointer and keyboard between rows.
 - Entrances and exits are animated and can be interrupted.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.

@@ -1,25 +1,26 @@
 'use client'
-import { iconSize } from '../../design-system/tokens/tokens'
 import { AnimatePresence, animate, motion, useMotionValue, useTransform, type MotionValue } from 'motion/react'
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
-import { ChevronDown, Table2 } from 'lucide-react'
+import { ChevronDown, Table2, X } from 'lucide-react'
 import { InlineCounter } from '../../components/kit/kit'
 import { Button } from '../../components/actions/button/button'
 import { SortableDataTable } from '../../components/data-display/sortable-data-table/sortable-data-table'
-import { ElasticIndicator } from '../../design-system/motion/indicator'
+import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
+import { GlideHighlight } from '../../design-system/motion/indicator'
 import { collapse, enter, fade, transitions } from '../../design-system/motion/presets'
+import { iconSize } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
-import { clamp, compact } from '../../utilities/cx'
-import { BAR, channels, geometry, HEAD_RULE, HEIGHT, lerpVec, linkDefs, nodeDefs, nodeIndex, nodeName, PAD_X, PLOT, stages, TOP, trace, traceLink, type Geo, type NodeId, type Vec } from './journey-flow-geometry'
+import { clamp, compact, cx } from '../../utilities/cx'
+import { BAR, channels, geometry, HEIGHT, lerpVec, linkDefs, nodeDefs, nodeIndex, nodeName, PAD_X, PLOT, stages, TOP, trace, traceLink, type Geo, type NodeId, type Vec } from './journey-flow-geometry'
 import s from './journey-flow.module.css'
 
-const HIT = 24
+const HIT = 32
 const num = (n: number) => new Intl.NumberFormat('en-US').format(Math.round(n))
 const pct = (n: number, of: number, digits = 0) => (of ? ((n / of) * 100).toFixed(digits) : '0')
 
-function Ribbon({ geo, i, tone, dim, onEnter, onMove, onLeave }: { geo: MotionValue<Geo>; i: number; tone: string; dim: boolean; onEnter: (i: number) => void; onMove: (e: PointerEvent<SVGPathElement>) => void; onLeave: () => void }) {
+function Ribbon({ geo, i, tone, stage, dim, lit, onEnter, onMove, onLeave }: { geo: MotionValue<Geo>; i: number; tone: string; stage: number; dim: boolean; lit: boolean; onEnter: (i: number) => void; onMove: (i: number, e: PointerEvent<SVGPathElement>) => void; onLeave: () => void }) {
   const d = useTransform(geo, (g) => g.links[i].d)
-  return <motion.path className={s.ribbon} data-tone={tone} data-dim={dim || undefined} d={d} onPointerEnter={() => onEnter(i)} onPointerMove={onMove} onPointerLeave={onLeave} />
+  return <motion.path className={s.ribbon} data-tone={tone} data-stage={stage} data-dim={dim || undefined} data-lit={lit || undefined} d={d} onPointerEnter={() => onEnter(i)} onPointerMove={(e) => onMove(i, e)} onPointerLeave={onLeave} />
 }
 
 function Bar({ geo, i, tone, dim }: { geo: MotionValue<Geo>; i: number; tone: string; dim: boolean }) {
@@ -31,57 +32,59 @@ function Bar({ geo, i, tone, dim }: { geo: MotionValue<Geo>; i: number; tone: st
 
 function Label({ geo, i, children, end, dim }: { geo: MotionValue<Geo>; i: number; children: ReactNode; end: boolean; dim: boolean }) {
   const x = useTransform(geo, (g) => g.nodes[i].x + (end ? BAR : 0))
-  const y = useTransform(geo, (g) => g.nodes[i].y - 34)
-  return <motion.div className={s.label} data-dim={dim || undefined} style={{ x, y }}><span className={end ? s.labelEnd : undefined} style={{ display: 'block' }}>{children}</span></motion.div>
+  const y = useTransform(geo, (g) => g.nodes[i].y - 38)
+  return <motion.div className={s.label} data-dim={dim || undefined} style={{ x, y }}><span className={end ? s.labelEnd : s.labelStart}>{children}</span></motion.div>
 }
 
 function Hit({ geo, i, label, pressed, tab, onSelect, onHover, onKey, refFn }: { geo: MotionValue<Geo>; i: number; label: string; pressed: boolean; tab: boolean; onSelect: () => void; onHover: (on: boolean) => void; onKey: (e: KeyboardEvent<HTMLButtonElement>) => void; refFn: (n: HTMLButtonElement | null) => void }) {
   const x = useTransform(geo, (g) => g.nodes[i].x - (HIT - BAR) / 2)
   const y = useTransform(geo, (g) => g.nodes[i].y - 4)
-  const h = useTransform(geo, (g) => g.nodes[i].h + 8)
-  return <motion.button ref={refFn} type="button" className={s.hit} style={{ x, y, height: h, pointerEvents: 'auto' }} aria-label={label} aria-pressed={pressed} tabIndex={tab ? 0 : -1} onClick={onSelect} onPointerEnter={() => onHover(true)} onPointerLeave={() => onHover(false)} onFocus={() => onHover(true)} onBlur={() => onHover(false)} onKeyDown={onKey} />
+  const h = useTransform(geo, (g) => Math.max(HIT, g.nodes[i].h + 8))
+  return <motion.button ref={refFn} type="button" className={s.hit} style={{ x, y, height: h }} aria-label={label} aria-pressed={pressed} tabIndex={tab ? 0 : -1} onClick={onSelect} onPointerEnter={() => onHover(true)} onPointerLeave={() => onHover(false)} onFocus={() => onHover(true)} onBlur={() => onHover(false)} onKeyDown={onKey} />
 }
 
-const stageNodes: NodeId[] = ['visited', 'signed', 'onboarded', 'activated', 'paid']
+interface Row { id: NodeId; name: string; value: number; share: number }
+interface Tip { x: number; y: number; flip: boolean; link: number }
 
-interface Tip { x: number; y: number; flip: boolean; from: string; to: string; value: number; share: number; of: string }
-
-/** A Sankey of how people who ask about joining a choir reach its tour, morphing by the route they came in through. A route list on the left switches the data, a strip under the chart gives each stage's count and hold rate, and a note panel traces the step you select. All counts are sample data. */
-export function JourneyFlow({ className }: {
+export interface JourneyFlowProps {
+  /** Heading of the block. */
+  title?: string
+  /** Channel shown first: all, organic, paid or referral. */
+  defaultChannel?: string
   /** Appended to the root element. */
   className?: string
-}) {
+}
+
+/** Where visitors go on the way to a paid plan, as flows that morph when the channel changes. Trace any step, read the largest drop offs and open the numbers as a table. Sample data. */
+export function JourneyFlow({ title = 'Journey flow', defaultChannel = 'all', className }: JourneyFlowProps) {
   const reduced = useReducedMotion()
   const uid = useId()
-  const [channel, setChannel] = useState('all')
-  const [width, setWidth] = useState(560)
+  const [channel, setChannel] = useState(defaultChannel)
+  const [width, setWidth] = useState(640)
   const [selected, setSelected] = useState<NodeId | null>(null)
   const [hoverNode, setHoverNode] = useState<NodeId | null>(null)
-  const [hoverLink, setHoverLink] = useState<number | null>(null)
   const [focusId, setFocusId] = useState<NodeId>('visited')
   const [tip, setTip] = useState<Tip | null>(null)
   const [showTable, setShowTable] = useState(false)
   const chart = useRef<HTMLDivElement>(null)
   const buttons = useRef<Array<HTMLButtonElement | null>>([])
-  const routeButtons = useRef<Array<HTMLButtonElement | null>>([])
 
   const current = channels.find((c) => c.id === channel) ?? channels[0]
   const vec: Vec = current.vec
   const from = useRef<Vec>(vec)
   const to = useRef<Vec>(vec)
   const t = useMotionValue(1)
-  const wmv = useMotionValue(560)
+  const wmv = useMotionValue(640)
   const geo = useTransform([t, wmv], ([p, w]: number[]) => geometry(lerpVec(from.current, to.current, p), w))
 
-  // Morph every band to the new route: start from whatever is on screen now, so interrupting is smooth.
-  const first = useRef(true)
+  // Morph every band to the new channel: start from whatever is on screen now, so interrupting is smooth.
   useEffect(() => {
-    if (first.current) { first.current = false; return undefined }
+    if (to.current === vec) return undefined
     from.current = lerpVec(from.current, to.current, t.get())
     to.current = vec
     t.jump(0)
     if (reduced) { t.set(1); return undefined }
-    const run = animate(t, 1, transitions.page)
+    const run = animate(t, 1, transitions.layout)
     return () => run.stop()
   }, [vec, reduced, t])
 
@@ -96,29 +99,24 @@ export function JourneyFlow({ className }: {
     return () => watch.disconnect()
   }, [wmv])
 
-  const compactLabels = width < 440
+  const narrow = width < 520
   const value = (id: NodeId) => nodeDefs[nodeIndex(id)].value(vec)
   const visits = vec[0]
   const activeNode = hoverNode ?? selected
-  const active = hoverLink !== null ? traceLink(hoverLink) : activeNode ? trace([activeNode]) : null
+  const active = tip ? traceLink(tip.link) : activeNode ? trace([activeNode]) : null
   const dimNode = (id: NodeId) => !!active && !active.nodes.has(id)
   const usable = Math.max(1, width - PAD_X * 2 - BAR)
   const columns = stages.map((_, k) => PAD_X + (k * usable) / (stages.length - 1))
 
   const select = (id: NodeId) => { setSelected((cur) => (cur === id ? null : id)); setFocusId(id) }
-  const move = (e: PointerEvent<SVGPathElement>) => {
+  const move = (link: number, e: PointerEvent<SVGPathElement>) => {
     const box = chart.current?.getBoundingClientRect()
-    const i = hoverLink
-    if (!box || i === null) return
-    const l = linkDefs[i]
+    if (!box) return
     const x = e.clientX - box.left
-    setTip({ x, y: e.clientY - box.top, flip: x > box.width * 0.6, from: nodeName(l.from), to: nodeName(l.to), value: l.value(vec), share: (l.value(vec) / value(l.from)) * 100, of: nodeName(l.from) })
+    setTip({ x, y: e.clientY - box.top, flip: x > box.width * 0.55, link })
   }
-  const enterLink = (i: number) => setHoverLink(i)
-  const leaveLink = () => { setHoverLink(null); setTip(null) }
 
   const key = (e: KeyboardEvent<HTMLButtonElement>, id: NodeId) => {
-    if (e.key === 'Escape') { if (selected) { e.stopPropagation(); setSelected(null) } return }
     const g = geo.get()
     const me = nodeIndex(id)
     const stage = nodeDefs[me].stage
@@ -126,8 +124,7 @@ export function JourneyFlow({ className }: {
     let next = -1
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       const same = nodeDefs.map((n, i) => ({ n, i })).filter(({ n }) => n.stage === stage).map(({ i }) => i)
-      const at = same.indexOf(me)
-      next = same[clamp(at + (e.key === 'ArrowDown' ? 1 : -1), 0, same.length - 1)]
+      next = same[clamp(same.indexOf(me) + (e.key === 'ArrowDown' ? 1 : -1), 0, same.length - 1)]
     } else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       const target = stage + (e.key === 'ArrowRight' ? 1 : -1)
       const pool = nodeDefs.map((n, i) => ({ n, i })).filter(({ n }) => n.stage === target)
@@ -140,151 +137,127 @@ export function JourneyFlow({ className }: {
     buttons.current[next]?.focus()
   }
 
-  const sel = selected
-  const selDef = sel ? nodeDefs[nodeIndex(sel)] : null
-  const selValue = sel ? value(sel) : vec[4]
-  const incoming = sel ? linkDefs.filter((l) => l.to === sel) : []
-  const outgoing = sel ? linkDefs.filter((l) => l.from === sel) : []
-  const tableOpen = showTable
+  const selDef = selected ? nodeDefs[nodeIndex(selected)] : null
+  const headline = selected ? value(selected) : vec[4]
+  const row = (id: NodeId, n: number, of: number): Row => ({ id, name: nodeName(id), value: n, share: of ? n / of : 0 })
+  const groups: { title: string; rows: Row[]; empty?: string }[] = selected
+    ? [
+        { title: 'Came from', rows: linkDefs.filter((l) => l.to === selected).map((l) => row(l.from, l.value(vec), headline)), empty: 'Every journey starts here.' },
+        { title: 'Went on to', rows: linkDefs.filter((l) => l.from === selected).map((l) => row(l.to, l.value(vec), headline)), empty: 'The journey ends here.' },
+      ]
+    : [
+        { title: 'Largest drop offs', rows: ([['bounced', 'visited'], ['dropped', 'signed'], ['stalled', 'onboarded']] as const).map(([id, of]) => row(id, value(id), value(of))).sort((a, b) => b.share - a.share) },
+        { title: 'Plan after activation', rows: [row('paid', vec[4], vec[3]), row('free', vec[3] - vec[4], vec[3])] },
+      ]
+  const link = tip ? linkDefs[tip.link] : null
   const expand = reduced ? fade : collapse
-  const counts = vec
-  const routeKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    const at = channels.findIndex((c) => c.id === channel)
-    let next = -1
-    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') next = (at + 1) % channels.length
-    else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') next = (at - 1 + channels.length) % channels.length
-    else if (e.key === 'Home') next = 0
-    else if (e.key === 'End') next = channels.length - 1
-    if (next < 0) return
-    e.preventDefault()
-    setChannel(channels[next].id)
-    routeButtons.current[next]?.focus()
-  }
 
   return (
-    <section className={`${s.root}${className ? ` ${className}` : ''}`} data-house aria-labelledby={`${uid}-t`} onKeyDown={(e) => { if (e.key === 'Escape' && selected) setSelected(null) }}>
+    <section className={cx(s.root, className)} data-house="" aria-labelledby={`${uid}-t`} onKeyDown={(e) => { if (e.key === 'Escape' && selected) setSelected(null) }}>
       <header className={s.head}>
-        <h3 id={`${uid}-t`} className={s.title}>From first question to the tour coach</h3>
-        <p className={s.sub}><strong><InlineCounter value={visits} /></strong> people asked about joining this season</p>
+        <div className={s.intro}>
+          <h3 id={`${uid}-t`} className={s.title}>{title}</h3>
+          <p className={s.sub}><InlineCounter value={visits} /> visitors in the last 30 days. Sample data.</p>
+        </div>
+        <SegmentedControl label="Channel" value={channel} onValueChange={(v) => { setChannel(v); setTip(null) }} options={channels.map((c) => ({ value: c.id, label: c.label }))} />
       </header>
 
       <div className={s.body}>
-        <nav className={s.rail} aria-label="Route in">
-          <div className={s.railHead}><h4 className={s.railTitle} id={`${uid}-r`}>Route in</h4></div>
-          <div className={s.routes} role="radiogroup" aria-labelledby={`${uid}-r`} onKeyDown={routeKey}>
-            <ElasticIndicator selector={`.${s.route}[aria-checked='true']`} className={s.routeMark} />
-            {channels.map((c, i) => (
-              // reuse-ok: two-line route row with a count, one hit area; RadioGroup draws radio dots and framed rows.
-              <button key={c.id} ref={(n) => { routeButtons.current[i] = n }} type="button" role="radio" aria-checked={c.id === channel} tabIndex={c.id === channel ? 0 : -1} className={s.route} onClick={() => setChannel(c.id)}>
-                <span className={s.routeName}>{c.label}</span>
-                <span className={s.routeCount}>{num(c.vec[0])} asked</span>
-              </button>
-            ))}
-          </div>
-        </nav>
-        <div className={s.left}>
-          <div className={s.chartWrap}>
-            <div ref={chart} className={s.chart} style={{ height: HEIGHT }}>
-              <svg className={s.svg} viewBox={`0 0 ${width} ${HEIGHT}`} width={width} height={HEIGHT} role="img" aria-label={`From first question to the tour coach, ${current.label}. ${num(visits)} people asked, ${num(vec[4])} travelled.`}>
-                {columns.map((x, k) => <line key={k} className={s.guide} x1={x + BAR / 2} x2={x + BAR / 2} y1={HEAD_RULE} y2={TOP + PLOT + 8} />)}
-                <line className={s.axis} x1={0} x2={width} y1={HEAD_RULE} y2={HEAD_RULE} />
-                {linkDefs.map((l, i) => <Ribbon key={i} geo={geo} i={i} tone={l.to === 'paid' ? 'paid' : 'main'} dim={!!active && !active.links.has(i)} onEnter={enterLink} onMove={move} onLeave={leaveLink} />)}
-                {nodeDefs.map((n, i) => <Bar key={n.id} geo={geo} i={i} tone={n.tone} dim={dimNode(n.id)} />)}
-                {stages.map((name, k) => (
-                  <text key={name} className={s.stage} x={k === stages.length - 1 ? columns[k] + BAR : columns[k]} y={14} textAnchor={k === stages.length - 1 ? 'end' : 'start'}>{name}</text>
-                ))}
-              </svg>
-              <div className={s.labels} aria-hidden="true">
-                {nodeDefs.map((n, i) => {
-                  const v = value(n.id)
-                  return (
-                    <Label key={n.id} geo={geo} i={i} end={n.stage === stages.length - 1} dim={dimNode(n.id)}>
-                      {(!compactLabels || n.tone === 'drop' || n.tone === 'free') && <span className={s.labelName}>{n.name}</span>}
-                      {!(compactLabels && (n.tone === 'drop' || n.tone === 'free')) && <span className={s.labelVal}>{compactLabels ? compact(v) : <><InlineCounter value={v} /><span>· {pct(v, visits)}%</span></>}</span>}
-                    </Label>
-                  )
-                })}
-              </div>
-              <div role="toolbar" aria-label="Journey stages" aria-orientation="vertical" className={s.labels} style={{ overflow: 'visible' }}>
-                {nodeDefs.map((n, i) => (
-                  <Hit key={n.id} geo={geo} i={i} label={`${n.name}, ${num(value(n.id))} people, ${pct(value(n.id), visits)}% of those who asked`} pressed={selected === n.id} tab={focusId === n.id} onSelect={() => select(n.id)} onHover={(on) => setHoverNode((cur) => (on ? n.id : cur === n.id ? null : cur))} onKey={(e) => key(e, n.id)} refFn={(node) => { buttons.current[i] = node }} />
-                ))}
-              </div>
-              <AnimatePresence>
-                {tip && (
-                  <motion.div className={s.tip} data-flip={tip.flip || undefined} style={{ left: tip.x, top: tip.y }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.instant}>
-                    <div className={s.tipName}>{tip.from} to {tip.to}</div>
-                    <div className={s.tipMeta}>{num(tip.value)} people · {tip.share.toFixed(1)}% of {tip.of}</div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+        <div className={s.chartWrap}>
+          <div ref={chart} className={s.chart} style={{ height: HEIGHT + 24 }}>
+            <svg className={s.svg} viewBox={`0 0 ${width} ${HEIGHT + 24}`} width={width} height={HEIGHT + 24} role="img" aria-label={`${title}, ${current.label}. ${num(visits)} visitors, ${num(vec[4])} upgraded.`}>
+              {columns.map((x, k) => <line key={k} className={s.guide} x1={x + BAR / 2} x2={x + BAR / 2} y1={TOP} y2={TOP + PLOT + 16} />)}
+              {linkDefs.map((l, i) => <Ribbon key={i} geo={geo} i={i} stage={nodeDefs[nodeIndex(l.from)].stage} tone={l.to === 'paid' ? 'paid' : 'main'} dim={!!active && !active.links.has(i)} lit={!!active && active.links.has(i)} onEnter={() => undefined} onMove={move} onLeave={() => setTip(null)} />)}
+              {nodeDefs.map((n, i) => <Bar key={n.id} geo={geo} i={i} tone={n.tone} dim={dimNode(n.id)} />)}
+              {stages.map((name, k) => (
+                <text key={name} className={s.stage} x={k === stages.length - 1 ? columns[k] + BAR : columns[k]} y={HEIGHT + 16} textAnchor={k === stages.length - 1 ? 'end' : 'start'}>{narrow && name === 'First week' ? 'Week 1' : name}</text>
+              ))}
+            </svg>
+            <div className={s.labels} aria-hidden="true">
+              {nodeDefs.map((n, i) => {
+                const v = value(n.id)
+                const side = n.tone === 'drop' || n.tone === 'free'
+                return (
+                  <Label key={n.id} geo={geo} i={i} end={n.stage === stages.length - 1} dim={dimNode(n.id)}>
+                    {(!narrow || side) && <span className={s.labelName}>{n.name}</span>}
+                    {!(narrow && side) && <span className={s.labelVal}>{narrow ? compact(v) : <InlineCounter value={v} />}</span>}
+                  </Label>
+                )
+              })}
             </div>
-          </div>
-
-          <ol className={s.strip} aria-label="Hold rate at each stage">
-            {stages.map((name, k) => {
-              const id = stageNodes[k]
-              const n = counts[k]
-              const prev = k === 0 ? n : counts[k - 1]
-              const on = selected === id
-              return (
-                <li key={name} className={s.cell}>
-                  {/* reuse-ok: the whole stage tile with its figure and bar is one hit area. */}
-                  <button type="button" className={s.cellBtn} aria-pressed={on} onClick={() => select(id)}>
-                    <span className={s.cellName}>{name}</span>
-                    <span className={s.cellValue}><InlineCounter value={n} /></span>
-                    <span className={s.cellRate}>{k === 0 ? 'Everyone who asked' : <><InlineCounter value={(n / prev) * 100} decimals={0} suffix="%" /> of the stage before</>}</span>
-                    <span className={s.cellTrack} aria-hidden="true"><motion.span className={s.cellFill} initial={false} animate={{ scaleX: n / visits }} transition={reduced ? transitions.instant : transitions.page} /></span>
-                  </button>
-                </li>
-              )
-            })}
-          </ol>
-
-          <div className={s.note} aria-live="polite">
-            <AnimatePresence mode="wait" initial={false}>
-              {selDef ? (
-                <motion.div key={selDef.id} className={s.noteBody} {...(reduced ? fade : enter)}>
-                  <p className={s.noteHead}><strong>{selDef.name}</strong>: <InlineCounter value={selValue} /> people, {pct(selValue, visits, 1)}% of those who asked. Press Escape to clear.</p>
-                  <dl className={s.noteLists}>
-                    <div>
-                      <dt>Came from</dt>
-                      {incoming.length ? incoming.map((l) => <dd key={l.from}>{nodeName(l.from)}: <InlineCounter value={l.value(vec)} /> ({pct(l.value(vec), selValue)}%)</dd>) : <dd>Everyone starts here.</dd>}
-                    </div>
-                    <div>
-                      <dt>Went on to</dt>
-                      {outgoing.length ? outgoing.map((l) => <dd key={l.to}>{nodeName(l.to)}: <InlineCounter value={l.value(vec)} /> ({pct(l.value(vec), selValue)}%)</dd>) : <dd>The journey ends here.</dd>}
-                    </div>
-                  </dl>
-                </motion.div>
-              ) : (
-                <motion.p key="idle" className={s.noteHead} {...(reduced ? fade : enter)}>Select a step in the chart or the strip to see where its people came from and where they went.</motion.p>
-              )}
-            </AnimatePresence>
-          </div>
-
-          <div className={s.foot}>
-            <Button variant="secondary" size="sm" aria-expanded={tableOpen} aria-controls={`${uid}-table`} onClick={() => setShowTable((o) => !o)}>
-              <Table2 size={iconSize.md} aria-hidden="true" />Show as a table<ChevronDown className={s.chev} data-open={tableOpen || undefined} size={iconSize.sm} aria-hidden="true" />
-            </Button>
-            <AnimatePresence initial={false}>
-              {tableOpen && (
-                <motion.div id={`${uid}-table`} style={{ overflow: 'hidden' }} {...expand}>
-                  <div className={s.tableWrap}>
-                    <SortableDataTable
-                      caption={`People moving between steps, ${current.label}`}
-                      rowKey="id"
-                      rows={linkDefs.map((l) => ({ id: `${l.from}-${l.to}`, step: `${nodeName(l.from)} to ${nodeName(l.to)}`, people: l.value(vec), share: `${pct(l.value(vec), visits, 1)}%` }))}
-                      columns={[{ key: 'step', label: 'Step to step', sortable: false }, { key: 'people', label: 'People', sortable: false, render: (v) => num(v as number) }, { key: 'share', label: 'Share of those who asked', sortable: false, numeric: true }]}
-                    />
-                  </div>
+            <div role="toolbar" aria-label="Journey steps" className={s.labels}>
+              {nodeDefs.map((n, i) => (
+                <Hit key={n.id} geo={geo} i={i} label={`${n.name}, ${num(value(n.id))} people, ${pct(value(n.id), visits)}% of visitors`} pressed={selected === n.id} tab={focusId === n.id} onSelect={() => select(n.id)} onHover={(on) => setHoverNode((cur) => (on ? n.id : cur === n.id ? null : cur))} onKey={(e) => key(e, n.id)} refFn={(node) => { buttons.current[i] = node }} />
+              ))}
+            </div>
+            <AnimatePresence>
+              {tip && link && (
+                <motion.div className={s.tip} data-flip={tip.flip || undefined} style={{ left: tip.x, top: tip.y }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.instant}>
+                  <span>{nodeName(link.from)} to {nodeName(link.to)}</span>
+                  <strong>{num(link.value(vec))} people</strong>
+                  <span>{pct(link.value(vec), value(link.from), 1)}% of {nodeName(link.from).toLowerCase()}</span>
                 </motion.div>
               )}
             </AnimatePresence>
           </div>
         </div>
+
+        <aside className={s.panel} aria-label="Step breakdown">
+          <div className={s.panelHead}>
+            <h4 className={s.panelTitle}>{selDef ? selDef.name : 'Upgraded to paid'}</h4>
+            {selected && <Button variant="ghost" size="sm" iconOnly aria-label="Clear step" onClick={() => setSelected(null)}><X size={iconSize.md} aria-hidden="true" /></Button>}
+          </div>
+          <p className={s.big}><InlineCounter value={headline} /></p>
+          <p className={s.sub}>{pct(headline, visits, 1)}% of visitors{selected ? '' : '. Select a step to trace it.'}</p>
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.div key={selected ?? 'overview'} className={s.groups} {...(reduced ? fade : enter)}>
+              {groups.map((group) => (
+                <div key={group.title}>
+                  <h5 className={s.groupTitle}>{group.title}</h5>
+                  {group.rows.length === 0 && <p className={s.sub}>{group.empty}</p>}
+                  {group.rows.length > 0 && (
+                    <ul className={s.rows}>
+                      <GlideHighlight hover="li" className={s.glide} />
+                      {group.rows.map((r) => (
+                        <li key={r.id}>
+                          {/* reuse-ok: a full width data row with its bar that traces the step. */}
+                          <button type="button" className={s.row} onClick={() => select(r.id)}>
+                            <span>{r.name}</span>
+                            <span className={s.rowValue}><InlineCounter value={r.value} /></span>
+                            <span className={s.rowShare}>{Math.round(r.share * 100)}%</span>
+                            <span className={s.track} aria-hidden="true"><motion.span className={s.fill} initial={reduced ? false : { scaleX: 0 }} animate={{ scaleX: r.share }} transition={reduced ? transitions.instant : transitions.layout} /></span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              ))}
+            </motion.div>
+          </AnimatePresence>
+        </aside>
       </div>
-      <p className={s.sr} role="status" aria-live="polite">{current.label}: {num(visits)} people asked, {num(vec[4])} travelled.</p>
+
+      <div className={s.foot}>
+        <Button variant="secondary" size="sm" aria-expanded={showTable} aria-controls={`${uid}-table`} onClick={() => setShowTable((o) => !o)}>
+          <Table2 size={iconSize.md} aria-hidden="true" />Flow as a table<ChevronDown className={s.chev} data-open={showTable || undefined} size={iconSize.sm} aria-hidden="true" />
+        </Button>
+        <AnimatePresence initial={false}>
+          {showTable && (
+            <motion.div id={`${uid}-table`} className={s.collapse} {...expand}>
+              <div className={s.tableWrap}>
+                <SortableDataTable
+                  caption={`People moving between steps, ${current.label}`}
+                  rowKey="id"
+                  rows={linkDefs.map((l) => ({ id: `${l.from}-${l.to}`, step: `${nodeName(l.from)} to ${nodeName(l.to)}`, people: l.value(vec), share: `${pct(l.value(vec), visits, 1)}%` }))}
+                  columns={[{ key: 'step', label: 'Step', sortable: false }, { key: 'people', label: 'People', sortable: false, numeric: true, render: (v) => num(v as number) }, { key: 'share', label: 'Of visitors', sortable: false, numeric: true }]}
+                />
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+      <p className={s.sr} role="status" aria-live="polite">{current.label}: {num(visits)} visitors, {num(vec[4])} upgraded.{selDef ? ` ${selDef.name}: ${num(headline)} people.` : ''}</p>
     </section>
   )
 }

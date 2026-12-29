@@ -1,4 +1,9 @@
-.scene { display: flex; flex-direction: column; gap: var(--space-3); width: 100%; max-width: calc(var(--unit) * 140); margin-inline: auto; }
-.id { flex: none; min-width: 12ch; font-size: var(--text-sm); }
-.route { flex: 1; min-width: 0; overflow: hidden; color: var(--text-muted); font-size: var(--text-xs); text-overflow: ellipsis; }
-.note { margin: 0; color: var(--text-muted); font-size: var(--text-xs); text-align: center; }
+.scene { display: flex; flex-direction: column; gap: var(--space-3); width: 100%; max-width: calc(var(--unit) * 152); min-width: 0; margin-inline: auto; }
+.id { flex: none; min-width: 12ch; }
+.customer { flex: 1; min-width: 0; overflow: hidden; color: var(--text-muted); text-overflow: ellipsis; }
+.amount { flex: none; margin-inline-start: auto; }
+.state { display: flex; flex: none; justify-content: flex-end; min-width: 9ch; }
+.note { margin: 0; color: var(--text-muted); font-size: var(--text-sm); text-align: center; }
+
+@media (max-width: 32rem) { .customer { visibility: hidden; } }
+@media (max-width: 23rem) { .customer { display: none; } .amount { display: none; } .state { margin-inline-start: auto; } }

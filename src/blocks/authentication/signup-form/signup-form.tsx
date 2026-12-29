@@ -183,8 +183,8 @@ export function SignupForm({ onSubmit, serverError, onProvider }: SignupFormProp
     setStatus(`Opening ${provider}`);
     onProvider?.(provider);
     timers.current.push(window.setTimeout(() => {
-      if (!name.trim()) setName("Jasmine Brooks");
-      if (!email.trim()) setEmail("jasmine@northwind.studio");
+      if (!name.trim()) setName("Priya Nair");
+      if (!email.trim()) setEmail("priya@tallyhouse.example");
       finish(provider);
     }, 900));
   }
@@ -206,7 +206,7 @@ export function SignupForm({ onSubmit, serverError, onProvider }: SignupFormProp
   const firstName = name.trim().split(/\s+/)[0] || "there";
 
   return (
-    <section className={styles.block} aria-label="Create an Arc account">
+    <section className={styles.block} aria-label="Create account">
       <motion.div className={styles.viewport} style={{ height }}>
         <div ref={track} className={styles.track}>
           <AnimatePresence mode="popLayout" initial={false} custom={custom}>
@@ -215,12 +215,12 @@ export function SignupForm({ onSubmit, serverError, onProvider }: SignupFormProp
                 <div className={styles.heading}><h2>Create your account</h2></div>
                 <div className={styles.sso} role="group" aria-label="Sign up with">
                   {providers.map(provider => <Button key={provider} type="button" variant="secondary" className={styles.ssoButton} aria-label={`Sign up with ${provider}`} loading={busy === provider} aria-disabled={(!!busy && busy !== provider) || undefined} onClick={() => continueWith(provider)}>
-                    {provider === "Google" ? <GoogleLogo /> : <svg className={styles.providerMark} width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={monoMarks[provider]} /></svg>}{provider}
+                    {provider === "Google" ? <GoogleLogo /> : <svg className={styles.providerMark} width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={monoMarks[provider]} /></svg>}<span className={styles.providerLabel}>{provider}</span>
                   </Button>)}
                 </div>
                 <div className={styles.divider}>or</div>
                 <form onSubmit={event => void submit(event)} noValidate className={styles.form}>
-                  <Input ref={nameRef} label="Full name" name="name" autoComplete="name" placeholder="Jasmine Brooks" value={name} onChange={event => setName(event.target.value)} onBlur={() => { if (name) markTouched("name"); }} error={visibleError("name")} readOnly={!!busy} />
+                  <Input ref={nameRef} label="Full name" name="name" autoComplete="name" placeholder="Priya Nair" value={name} onChange={event => setName(event.target.value)} onBlur={() => { if (name) markTouched("name"); }} error={visibleError("name")} readOnly={!!busy} />
                   <Input ref={emailRef} label="Work email" name="email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} placeholder="name@example.com" value={email} onChange={event => setEmail(event.target.value)} onBlur={() => { if (email) markTouched("email"); }} error={visibleError("email")} readOnly={!!busy} />
                   <div className={styles.passwordGroup}>
                     <PasswordField ref={passwordRef} label="Password" name="password" autoComplete="new-password" value={password} onChange={event => setPassword(event.target.value)} onBlur={() => { if (password) markTouched("password"); }} aria-invalid={passwordError ? true : undefined} aria-describedby={feedbackId} readOnly={!!busy} />

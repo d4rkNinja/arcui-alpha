@@ -17,7 +17,7 @@
   border-radius: var(--radius-control);
   background: var(--focus-edge) / 0% var(--border-width-thick), var(--field-bg);
   box-shadow: var(--field-shadow);
-  transition: border-color var(--duration-fast) var(--ease-standard), background-size var(--duration-considered) var(--ease-enter), background-color var(--duration-fast) var(--ease-standard);
+  transition: var(--transition-field);
 }
 @media (hover: hover) and (pointer: fine) { .field:hover:not([data-focused]) { border-color: var(--field-border-hover); } }
 .field[data-focused] { border-color: var(--accent-line); background-size: 100% var(--border-width-thick); }
@@ -70,7 +70,7 @@
 /* A token is tinted around its own glyphs; the negative margin keeps every character where the textarea put it. */
 .token {
   margin: 0 calc(-1 * calc(var(--space-0-5) + var(--space-px)));
-  padding: 1px calc(var(--space-0-5) + var(--space-px));
+  padding: var(--space-px) calc(var(--space-0-5) + var(--space-px));
   border-radius: var(--radius-sm);
   background: var(--accent-subtle);
   color: var(--accent-strong);
@@ -134,7 +134,7 @@
 
 .empty { margin: 0; padding: var(--space-3) var(--space-3); color: var(--text-secondary); font-size: var(--text-sm); }
 
-.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.srOnly { position: absolute; width: var(--space-px); height: var(--space-px); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 :root .token { border-radius: var(--radius-md); }
 :root .highlight { background: var(--accent-soft); border-radius: max(var(--radius-md), calc(var(--radius-panel) - var(--radius-sm))); }
@@ -143,3 +143,10 @@
 @media (pointer: coarse), (max-width: 640px) {
   :root .option { min-height: var(--touch-target); }
 }
+
+/* With a footer, the composer is the one field surface and the text sits inside it without a second box. */
+.composer { border: var(--border-width) solid var(--field-border); border-radius: var(--radius-panel); background: var(--focus-edge) / 0% var(--border-width-thick), var(--field-bg); box-shadow: var(--field-shadow); transition: var(--transition-field); }
+@media (hover: hover) and (pointer: fine) { .composer:hover:not([data-focused]) { border-color: var(--field-border-hover); } }
+.composer[data-focused] { border-color: var(--accent-line); background-size: 100% var(--border-width-thick); }
+.composer .field { border: 0; border-radius: 0; background: none; box-shadow: none; }
+.footer { display: flex; align-items: center; gap: var(--space-1); padding: 0 var(--space-2) var(--space-2); }

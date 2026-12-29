@@ -43,7 +43,7 @@ export function SettingsPath() {
 
 One primary navigation per screen. Mark the current place with `aria-current`; the travelling indicator follows it. Pair with `page-header` for the title and the primary action.
 
-Used by: `org-zoom`.
+Used by: `app-shell`, `docs-site`, `org-zoom`.
 
 ## Tokens
 

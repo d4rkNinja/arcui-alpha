@@ -1,84 +1,91 @@
 'use client'
-import { motion } from 'motion/react'
-import { Ship } from 'lucide-react'
+import { Play, RotateCcw, Square } from 'lucide-react'
 import { useState } from 'react'
-import { duration, iconSize } from '../../../design-system/tokens/tokens'
-import { useStream } from '../../../hooks/use-timers'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
-import { kit, Stack } from '../../kit/kit'
-import { Button } from '../../actions/button/button'
+import { useStream } from '../../../hooks/use-timers'
 import { cx } from '../../../utilities/cx'
+import { Button } from '../../actions/button/button'
+import { CopyButton } from '../../actions/copy-button/copy-button'
+import SegmentedControl from '../../inputs/segmented-control/segmented-control'
 import s from './streaming-text.module.css'
 
-/** Text that streams in with a caret; screen readers hear the finished response once. */
-export function StreamingText({ text = 'Streaming keeps people oriented while a longer answer is produced. The caret leaves when the response is complete.', replay = true, className }: {
+/** Text that streams in word by word with a caret, can be stopped and continued, and can be copied. Screen readers hear the finished response once. */
+export function StreamingText({ text = 'Your export is being prepared. It includes every invoice from the last quarter, grouped by customer, with refunds listed separately.', replay = true, className }: {
   /** The full response. It is revealed a few characters at a time. */
   text?: string
-  /** Shows a small Replay button that streams the response again. */
+  /** Offers Replay once the response is complete. */
   replay?: boolean
   /** Class on the text block. */
   className?: string
 }) {
   const reduced = useReducedMotion()
-  const stream = useStream(text, !reduced, 2)
+  const [stopped, setStopped] = useState(false)
+  const stream = useStream(text, !reduced && !stopped, 2)
+  const done = reduced || stream.done
   const shown = reduced ? text : stream.text
+  const act = () => {
+    if (!done) return setStopped((v) => !v)
+    setStopped(false)
+    stream.restart()
+  }
   return (
-    <Stack>
-      <p aria-hidden="true" className={cx(s.text, className)}>
-        {shown}
-        {!reduced && !stream.done && <motion.span className={s.caret} animate={{ opacity: [1, 0] }} transition={{ duration: duration.ambient / 2, repeat: Infinity }} />}
-      </p>
-      <span className={kit.srOnly} role="status">{reduced || stream.done ? text : ''}</span>
-      {replay && !reduced && <Button className={s.replay} size="sm" variant="ghost" onClick={stream.restart}>Replay</Button>}
-    </Stack>
+    <div className={s.root}>
+      <div className={s.stack}>
+        {/* The full text holds the final height, so nothing below moves while it streams. */}
+        <p aria-hidden="true" className={cx(s.text, s.ghost, className)}>{text}</p>
+        <p aria-hidden="true" className={cx(s.text, className)}>
+          {reduced ? text : shown.split(/(\s+)/).map((word, i) => <span key={i} className={s.word}>{word}</span>)}
+          {!done && <span className={s.caret} data-paused={stopped || undefined} />}
+        </p>
+      </div>
+      <span className={s.srOnly} role="status">{done ? text : stopped ? 'Response stopped' : ''}</span>
+      <div className={s.actions}>
+        {!reduced && (!done || replay) && (
+          <Button size="sm" variant={done ? 'ghost' : 'secondary'} onClick={act}>
+            {done ? <RotateCcw size={iconSize.sm} aria-hidden="true" /> : stopped ? <Play size={iconSize.sm} aria-hidden="true" /> : <Square size={iconSize.sm} aria-hidden="true" />}
+            {done ? 'Replay' : stopped ? 'Continue' : 'Stop'}
+          </Button>
+        )}
+        {(done || stopped) && <CopyButton value={shown} label="Copy response" iconOnly variant="plain" />}
+      </div>
+    </div>
   )
 }
 
-const crossing = [
+const replies = [
   {
-    id: 'last',
-    chip: 'Last ferry',
-    question: 'When does the last ferry leave?',
-    answer: 'The last ferry leaves the harbour at 23:20, seven days a week. The boat before it is at 22:40, and both tie up overnight at the north pier, so the ramp stays lit until the last foot passenger is ashore.',
+    id: 'limits',
+    label: 'Rate limits',
+    question: 'What are the API rate limits?',
+    answer: 'Each API key can send 600 requests a minute, with short bursts up to 100 a second. When you go over, the response has status 429 and a Retry-After header. Wait that many seconds, then send the request again.',
   },
   {
-    id: 'bikes',
-    chip: 'Bicycles',
-    question: 'Can I bring a bicycle on board?',
-    answer: 'Yes, bicycles travel free on every sailing. Crews ask you to use the racks on the lower deck and to board with the first whistle, so loading stays on time for the cars behind you.',
+    id: 'invoices',
+    label: 'Invoices',
+    question: 'Where do I find last month’s invoice?',
+    answer: 'Open Settings, then Billing. Every invoice is listed with its date and total, and you can download each one as a PDF. Billing admins also get a copy by email on the first of the month.',
   },
   {
-    id: 'weather',
-    chip: 'Rough weather',
-    question: 'What happens in rough weather?',
-    answer: 'When the harbourmaster raises a gale warning, the small boats stay in and the larger vessels run the crossing instead. Boarding slows down, so the desk asks travellers to check the notice board before they set out.',
+    id: 'deploys',
+    label: 'Rollbacks',
+    question: 'How do I roll back a deploy?',
+    answer: 'Open the deploy history, pick the last version that worked, and choose Roll back. Traffic moves to that version in about a minute. Database migrations are not reversed, so check those separately.',
   },
 ]
 
-/** The reference state: a ferry desk window. The answer to the chosen question streams into the card, and picking another question streams its answer instead. */
+/** A support assistant answering one of three questions. The reply streams in and can be stopped, continued, copied or replayed. */
 export function StreamingTextDemo() {
-  const [asked, setAsked] = useState(crossing[0].id)
-  const current = crossing.find((c) => c.id === asked) ?? crossing[0]
+  const [asked, setAsked] = useState(replies[0]!.id)
+  const current = replies.find((c) => c.id === asked) ?? replies[0]!
   return (
-    <div data-house="" className={s.demo}>
-      <section className={s.frame} aria-label="Harbour ferry desk">
-        <header className={s.frameHead}>
-          <span className={s.mark}><Ship size={iconSize.sm} aria-hidden="true" /></span>
-          <span className={s.frameTitle}>Harbour ferry desk</span>
-          <span className={s.frameMeta}>Notice board</span>
-        </header>
-        <div className={s.body}>
-          <h2 className={s.question}>{current.question}</h2>
-          <StreamingText key={current.id} text={current.answer} />
-        </div>
-        <footer className={s.foot}>
-          <span className={s.footLabel}>Ask about</span>
-          {crossing.map((c) => (
-            <button key={c.id} type="button" className={s.chip} aria-pressed={asked === c.id} onClick={() => setAsked(c.id)}>{c.chip}</button>
-          ))}
-        </footer>
+    <div className={s.demo}>
+      <section className={s.card} aria-label="Support assistant">
+        <h3 className={s.question}>{current.question}</h3>
+        <StreamingText key={current.id} text={current.answer} />
       </section>
-      <p className={s.note}>Sample assistant. Replies are simulated, nothing is sent.</p>
+      <SegmentedControl label="Question" value={asked} onValueChange={setAsked} options={replies.map((c) => ({ value: c.id, label: c.label }))} />
+      <p className={s.note}>Sample assistant. Replies are simulated and nothing is sent.</p>
     </div>
   )
 }

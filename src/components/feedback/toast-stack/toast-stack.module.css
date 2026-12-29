@@ -1,6 +1,6 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. */
 /* The region only holds the list; it never blocks clicks outside the toasts themselves. */
-.viewport { position: fixed; z-index: var(--z-modal); bottom: var(--space-6); width: min(calc(var(--unit) * 90), calc(100% - var(--space-8))); pointer-events: none; }
+.viewport { position: fixed; z-index: var(--z-modal); bottom: var(--space-6); width: min(calc(var(--unit) * 96), calc(100% - var(--space-8))); pointer-events: none; }
 .bottom-right { right: var(--space-6); }
 .bottom-left { left: var(--space-6); }
 .bottom-center { right: 0; left: 0; margin-inline: auto; }
@@ -19,8 +19,8 @@
 .item[data-front="false"][data-expanded="false"] .card { background: var(--surface-muted); }
 .card[data-dragging] { cursor: grabbing; user-select: none; }
 
-.content { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2); }
-.icon { --tile: var(--text-muted); position: relative; display: grid; width: var(--control-height-md); height: var(--control-height-md); flex: none; place-items: center; border-radius: max(var(--radius-xs), calc(var(--radius-panel) - var(--space-2))); background: color-mix(in oklab, var(--tile) var(--v2-tint), var(--surface-raised)); box-shadow: inset 0 0 0 var(--border-width) color-mix(in oklab, var(--tile) var(--v2-edge), transparent); color: var(--tile); transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard); }
+.content { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4); }
+.icon { --tile: var(--text-muted); position: relative; display: grid; width: var(--icon-lg); height: var(--line-sm); flex: none; place-items: center; color: var(--tile); transition: color var(--duration-fast) var(--ease-standard); }
 .icon[data-type="success"] { --tile: var(--success); }
 .icon[data-type="info"] { --tile: var(--info, var(--accent)); }
 .icon[data-type="warning"] { --tile: var(--warning); }
@@ -30,11 +30,11 @@
 /* The spinner turns only while something is loading; the icon swap is its stop. */
 .spinner { display: block; width: calc(var(--unit) * 3.75); height: calc(var(--unit) * 3.75); border: 1.75px solid currentColor; border-right-color: transparent; border-radius: var(--radius-pill); animation: spin calc(var(--loop-spin) / .875) linear infinite; }
 
-.copy { position: relative; min-width: 0; flex: 1; font-size: var(--text-sm); letter-spacing: var(--tracking-body); line-height: var(--line-sm); }
+.copy { position: relative; min-width: 0; flex: 1; font-size: var(--text-base); letter-spacing: var(--tracking-body); line-height: var(--line-sm); }
 .copy { align-self: center; }
 .title { position: relative; display: block; font-weight: var(--weight-medium); }
 .line { display: block; }
-.description { display: block; margin-top: var(--space-0-5); color: var(--text-secondary); }
+.description { display: block; margin-top: var(--space-0-5); color: var(--text-secondary); font-size: var(--text-sm); }
 
 /* Clips only while its width folds, so the focus ring stays whole at rest. */
 .actionSlot { display: flex; flex: none; justify-content: flex-end; margin-top: calc(-1 * var(--space-1)); }
@@ -42,9 +42,9 @@
 /* A narrow toast keeps its copy wide: the action drops under the copy instead of squeezing it. */
 @container (max-width: 21rem) {
   .content { flex-wrap: wrap; row-gap: var(--space-2); }
-  .actionSlot { order: 1; flex-basis: 100%; justify-content: flex-start; margin-top: 0; padding-left: calc(var(--control-height-md) + var(--space-3)); }
+  .actionSlot { order: 1; flex-basis: 100%; justify-content: flex-start; margin-top: 0; padding-left: calc(var(--icon-lg) + var(--space-3)); }
 }
-.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.srOnly { position: absolute; width: var(--space-px); height: var(--space-px); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @keyframes spin { to { rotate: 360deg; } }
 @media (prefers-reduced-motion: reduce) {

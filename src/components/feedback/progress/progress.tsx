@@ -28,7 +28,8 @@ export interface ProgressProps extends Omit<HTMLAttributes<HTMLDivElement>, "chi
   milestones?: ProgressMilestone[];
   /** The amount of work is unknown: a short segment sweeps the track and no value is announced. */
   indeterminate?: boolean;
-  size?: "sm" | "md";
+  /** "lg" sets the percentage as a headline figure, for a card where the progress is the content. */
+  size?: "sm" | "md" | "lg";
 }
 
 const exitFast: Transition = { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] };

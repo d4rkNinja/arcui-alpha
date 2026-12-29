@@ -17,6 +17,7 @@ import SegmentedControl from "../../../components/inputs/segmented-control/segme
 import { Textarea } from "../../../components/inputs/textarea/textarea";
 import { ToggleGroup } from "../../../components/inputs/toggle-group/toggle-group";
 import { GlideHighlight } from "../../../design-system/motion/indicator";
+import { draw } from "../../../design-system/motion/presets";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
 import { v2Avatar } from "../../../utilities/arc/v2-avatars";
 import styles from "./contact-section.module.css";
@@ -202,15 +203,21 @@ function ContactForm({ topics, onSubmit, reduced }: { topics: string[]; onSubmit
   return <MorphPanel faceKey={phase === "sent" ? "sent" : "form"} direction={phase === "sent" ? 1 : -1} reduced={reduced} className={styles.formCard}>
     {phase === "sent"
       ? <div className={styles.success} aria-live="polite">
-          <Icon icon={Tick02Icon} size={iconSize.lg} className={styles.successMark} />
+          <span className={styles.successMark} aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><motion.path d="M5 12.5l4.5 4.5L19 7.5" {...(reduced ? {} : draw)} /></svg>
+          </span>
           <h3 ref={successRef} tabIndex={-1} className={styles.successTitle}>Thanks, {sentTo.name}</h3>
-          <p className={styles.successText}>{onSubmit ? `We’ll reply to ${sentTo.email} within one business day.` : "Demo complete. No email was sent."}</p>
+          <p className={styles.successText}>{onSubmit ? "We'll reply within one business day." : "Demo complete. No email was sent."}</p>
+          <dl className={styles.receipt}>
+            <div><dt>Topic</dt><dd>{topic}</dd></div>
+            <div><dt>Reply to</dt><dd>{sentTo.email}</dd></div>
+          </dl>
           <Button variant="secondary" onClick={reset}>Send another message</Button>
         </div>
       : <form className={styles.formBody} onSubmit={submit} noValidate aria-label="Contact form">
           <div className={styles.row}>
-            <Input ref={nameRef} label="Name" name="name" autoComplete="name" placeholder="Emma Collins" value={values.name} onChange={update("name")} error={errors.name} readOnly={phase === "sending"} />
-            <Input ref={emailRef} label="Work email" name="email" type="email" inputMode="email" autoComplete="email" placeholder="emma@example.com" value={values.email} onChange={update("email")} error={errors.email} readOnly={phase === "sending"} />
+            <Input ref={nameRef} label="Name" name="name" autoComplete="name" placeholder="Priya Nair" value={values.name} onChange={update("name")} error={errors.name} readOnly={phase === "sending"} />
+            <Input ref={emailRef} label="Work email" name="email" type="email" inputMode="email" autoComplete="email" placeholder="priya@example.com" value={values.email} onChange={update("email")} error={errors.email} readOnly={phase === "sending"} />
           </div>
           <TopicPicker topics={topics} value={topic} onChange={setTopic} />
           <Textarea ref={messageRef} label="Message" name="message" rows={4} maxLength={MAX_MESSAGE} placeholder="What are you building?" value={values.message} onChange={update("message")} error={errors.message} description={`${left} characters left`} readOnly={phase === "sending"} />
@@ -225,8 +232,8 @@ function ContactForm({ topics, onSubmit, reduced }: { topics: string[]; onSubmit
   </MorphPanel>;
 }
 
-const hannah = { name: "Hannah Walsh", src: v2Avatar("hannah-walsh") };
-const jordan = { name: "Jordan Reyes", src: v2Avatar("jordan-reyes") };
+const priya = { name: "Priya Nair", src: v2Avatar("priya-nair") };
+const mateo = { name: "Mateo Rivera", src: v2Avatar("mateo-rivera") };
 
 /** A demo action that confirms in place: the label morphs, and the result stays visible below it. */
 function ConfirmAction({ idle, busy, done, note }: { idle: string; busy?: boolean; done: string; note?: ReactNode }) {
@@ -251,11 +258,11 @@ function ConfirmAction({ idle, busy, done, note }: { idle: string; busy?: boolea
 
 export const contactExampleChannels: ContactChannel[] = [
   {
-    value: "chat", label: "Chat with support", meta: "Replies in about 4 minutes", icon: <Icon icon={BubbleChatIcon} size={iconSize.lg} />,
+    value: "chat", label: "Chat with support", meta: "Weekdays, 8am to 6pm PT", icon: <Icon icon={BubbleChatIcon} size={iconSize.lg} />,
     detail: <>
       <h3>Chat with support</h3>
-      <p>Ask Hannah or Jordan about setup, themes or components.</p>
-      <ConfirmAction idle="Start a chat" busy done="Chat started" note={<span className={styles.agent}><Avatar name={hannah.name} src={hannah.src} size="sm" /><Avatar name={jordan.name} src={jordan.src} size="sm" /><span><strong>{hannah.name}</strong> and <strong>{jordan.name}</strong> are in the chat. Say hello.</span></span>} />
+      <p>Ask Priya or Mateo about setup, metering or invoices.</p>
+      <ConfirmAction idle="Start a chat" busy done="Chat started" note={<span className={styles.agent}><Avatar name={priya.name} src={priya.src} size="sm" /><Avatar name={mateo.name} src={mateo.src} size="sm" /><span><strong>{priya.name}</strong> and <strong>{mateo.name}</strong> are in the chat. Say hello.</span></span>} />
     </>,
   },
   {
@@ -263,32 +270,32 @@ export const contactExampleChannels: ContactChannel[] = [
     detail: <>
       <h3>Email support</h3>
       <p>Include screenshots, links or steps to reproduce the issue.</p>
-      <div className={styles.copyRow}><span>support@example.com</span><CopyButton value="support@example.com" label="Copy email" /></div>
+      <div className={styles.copyRow}><span>support@tallyhouse.example</span><CopyButton value="support@tallyhouse.example" label="Copy email" /></div>
     </>,
   },
   {
-    value: "sales", label: "Talk to sales", meta: "Weekdays, 9am to 6pm PT", icon: <Icon icon={CallIcon} size={iconSize.lg} />,
+    value: "sales", label: "Talk to sales", meta: "Pricing and security reviews", icon: <Icon icon={CallIcon} size={iconSize.lg} />,
     detail: <>
       <h3>Talk to sales</h3>
-      <p>Discuss team licensing, invoicing or a security review with Tyler.</p>
+      <p>Talk through volume pricing, invoicing or a security review with Daniel.</p>
       <div className={styles.copyRow}><span className={styles.tabular}>+1 (415) 555-0132</span><CopyButton value="+14155550132" label="Copy number" /></div>
-      <ConfirmAction idle="Request a call" busy done="Call requested" note="Tyler will email you a few times that work this week." />
+      <ConfirmAction idle="Request a call" busy done="Call requested" note="Daniel will email you a few times that work this week." />
     </>,
   },
   {
-    value: "community", label: "Ask the community", meta: "4,200 members", icon: <Icon icon={UserGroupIcon} size={iconSize.lg} />,
+    value: "community", label: "Ask the community", meta: "Questions and examples", icon: <Icon icon={UserGroupIcon} size={iconSize.lg} />,
     detail: <>
       <h3>Ask the community</h3>
-      <p>Get advice from designers and engineers who use Arc.</p>
+      <p>Compare notes with other teams that bill by usage.</p>
       <ConfirmAction idle="Open the forum" done="Forum opened" note="The forum opens in a new tab on the live site." />
     </>,
   },
 ];
 
 export const contactExampleOffices: ContactOffice[] = [
-  { city: "San Francisco", timeZone: "America/Los_Angeles", address: ["100 Example Street, Floor 4", "San Francisco, CA 94000"], email: "sf@example.com" },
-  { city: "New York", timeZone: "America/New_York", address: ["200 Sample Avenue, Suite 12", "New York, NY 10000"], email: "nyc@example.com" },
-  { city: "Lisbon", timeZone: "Europe/Lisbon", address: ["Rua do Exemplo 10, 3º", "1000-000 Lisboa, Portugal"], email: "lisbon@example.com" },
+  { city: "San Francisco", timeZone: "America/Los_Angeles", address: ["100 Example Street, Floor 4", "San Francisco, CA 94000"], email: "sf@tallyhouse.example" },
+  { city: "New York", timeZone: "America/New_York", address: ["200 Sample Avenue, Suite 12", "New York, NY 10000"], email: "nyc@tallyhouse.example" },
+  { city: "Lisbon", timeZone: "Europe/Lisbon", address: ["Rua do Exemplo 10, 3º", "1000-000 Lisboa, Portugal"], email: "lisbon@tallyhouse.example" },
 ];
 
 function useNow(intervalMs: number) {
@@ -397,7 +404,7 @@ export const ContactSection = forwardRef<HTMLElement, ContactSectionProps>(funct
   const activeChannel = channelProp ?? innerChannel;
   const setChannel = (next: string) => { if (channelProp === undefined) setInnerChannel(next); onChannelChange?.(next); };
   const copy = {
-    form: { title: "Talk to our team", description: "Ask about licensing, report a bug or suggest a component." },
+    form: { title: "Talk to our team", description: "Ask about pricing, report a bug or request an integration." },
     channels: { title: "Get help your way", description: "Choose how to reach us." },
     offices: { title: "Visit us", description: "Let us know when you’d like to visit." },
   }[variant];
@@ -409,7 +416,7 @@ export const ContactSection = forwardRef<HTMLElement, ContactSectionProps>(funct
         <p className={styles.description}>{description ?? copy.description}</p>
         {variant === "form" && <ul className={styles.facts}>
           <li><Icon icon={Clock01Icon} />Replies within one business day</li>
-          <li><Icon icon={Mail01Icon} /><span>hello@example.com</span><CopyButton value="hello@example.com" label="Copy email" iconOnly variant="plain" /></li>
+          <li><Icon icon={Mail01Icon} /><span>hello@tallyhouse.example</span><CopyButton value="hello@tallyhouse.example" label="Copy email" iconOnly variant="plain" /></li>
         </ul>}
       </div>
       {variant === "form" && <ContactForm topics={topics} onSubmit={onSubmit} reduced={reduced} />}

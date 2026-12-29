@@ -1,37 +1,11 @@
-/** Original line art for the volunteer sign in: a stack of produce crates, a shipping tag and two small account glyphs. Strings are inline SVG that follow the text colour and the accent. */
+/** Provider and mail marks for the magic link card, all on a 24 unit grid. */
 
-const open = (box: string) => `<svg viewBox="${box}" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false">`
-const close = '</svg>'
+/** Google's own colours; a brand mark does not follow the theme. */
+export const GOOGLE_PATHS = [
+  /* token-ok: Google brand mark */ { fill: '#4285F4', d: 'M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z' },
+  /* token-ok: Google brand mark */ { fill: '#34A853', d: 'M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z' },
+  /* token-ok: Google brand mark */ { fill: '#FBBC05', d: 'M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z' },
+  /* token-ok: Google brand mark */ { fill: '#EA4335', d: 'M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z' },
+]
 
-/** Three crates on a floor line, one with a pencilled tick on the slats. */
-export const crateStack =
-  open('0 0 120 92') +
-  '<path d="M4 86h112" opacity="0.5" />' +
-  '<rect x="8" y="50" width="48" height="36" rx="3" />' +
-  '<path d="M8 62h48M8 74h48" opacity="0.55" />' +
-  '<rect x="64" y="50" width="48" height="36" rx="3" />' +
-  '<path d="M64 62h48M64 74h48" opacity="0.55" />' +
-  '<rect x="36" y="12" width="48" height="36" rx="3" />' +
-  '<path d="M36 24h48M36 36h48" opacity="0.55" />' +
-  '<path d="M52 30l5 5 10-11" stroke="var(--accent)" stroke-width="2" />' +
-  '<path d="M20 56v-4M100 56v-4" opacity="0.4" />' +
-  close
-
-/** A tag that gets tied shut: the string draws in, then the tick. Parts are addressed by data-part from the CSS. */
-export const tagArt =
-  open('0 0 64 76') +
-  '<path d="M18 24h28l8 8v34a5 5 0 0 1-5 5H18a5 5 0 0 1-5-5V29a5 5 0 0 1 5-5z" fill="var(--surface)" />' +
-  '<circle cx="32" cy="34" r="3" />' +
-  '<path d="M22 50h20M22 58h14" opacity="0.5" />' +
-  '<path data-part="string" pathLength="1" d="M32 34C32 18 44 14 52 6" stroke="var(--accent)" />' +
-  '<circle data-part="seal" cx="50" cy="58" r="9" fill="var(--accent)" stroke="none" />' +
-  '<path data-part="tick" pathLength="1" d="M45.5 58.2l3 3 5.4-5.8" stroke="var(--surface)" stroke-width="2" />' +
-  close
-
-/** Wheat ear glyph for the Harvest ID row. */
-export const harvestGlyph =
-  open('0 0 16 16') + '<path d="M8 14V5" /><path d="M8 5c-2-.2-3-1.4-3-3 2 0 3 1.1 3 3zM8 5c2-.2 3-1.4 3-3-2 0-3 1.1-3 3z" /><path d="M8 9c-2-.2-3-1.4-3-3M8 9c2-.2 3-1.4 3-3M8 13c-2-.2-3-1.4-3-3M8 13c2-.2 3-1.4 3-3" />' + close
-
-/** Basket glyph for the Co-op ID row. */
-export const coopGlyph =
-  open('0 0 16 16') + '<path d="M2.5 7h11l-1.2 6.2a1 1 0 0 1-1 .8H4.7a1 1 0 0 1-1-.8z" /><path d="M5 7l2-4M11 7L9 3" /><path d="M6 9.5v2.5M10 9.5v2.5" opacity="0.6" />' + close
+export const GITHUB_PATH = 'M12 .5C5.37.5 0 5.87 0 12.5c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58A12 12 0 0 0 24 12.5C24 5.87 18.63.5 12 .5z'

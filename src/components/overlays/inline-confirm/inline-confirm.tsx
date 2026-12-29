@@ -1,12 +1,15 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
-import { AlertCircle, Check, Trash2, TriangleAlert, UserMinus } from 'lucide-react'
-import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
-import { transitions } from '../../../design-system/motion/presets'
+import { AlertCircle, KeyRound, Trash2, UserMinus } from 'lucide-react'
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
+import { draw, transitions } from '../../../design-system/motion/presets'
 import { iconSize, duration as dur } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval, useTimeout } from '../../../hooks/use-timers'
 import { cx } from '../../../utilities/cx'
+import { Button } from '../../actions/button/button'
+import { Avatar } from '../../data-display/avatar/avatar'
+import { Switch } from '../../inputs/switch/switch'
 import s from './inline-confirm.module.css'
 
 export type ConfirmPhase = 'idle' | 'confirming' | 'working' | 'success' | 'error'
@@ -19,7 +22,7 @@ export interface InlineConfirmProps {
   children?: ReactNode
   /** A plain icon before the trigger text. */
   icon?: ReactNode
-  /** The question in the header band, which names the dialog. Defaults to the label with a question mark. */
+  /** The question at the top of the card, which names the dialog. Defaults to the label with a question mark. */
   title?: ReactNode
   /** The consequence in one or two short sentences. */
   consequence?: string
@@ -31,7 +34,7 @@ export interface InlineConfirmProps {
   cancelLabel?: string
   /** Label on the progress button while the action runs, followed by the percentage when progress is reported. */
   pendingLabel?: string
-  /** Shown with a check in the trigger's shape once the action resolves. */
+  /** Shown with a drawn check where the trigger was once the action resolves. */
   successLabel?: string
   /** Heading of the failure. The rejection's message is shown after it. */
   errorTitle?: ReactNode
@@ -75,9 +78,20 @@ export interface InlineConfirmProps {
 
 type Place = { shift: number; side: 'bottom' | 'top'; width: number; tw: number; th: number }
 
-/** A destructive action whose button unfolds into a framed question with a header band, the consequence, an optional phrase to type and a footer of two buttons. */
+const clamp = (value: number, low: number, high: number) => Math.max(low, Math.min(high, value))
+
+/** How much of the phrase is typed correctly so far, from 0 to 1. A wrong letter steps the fill back. */
+function typedShare(typed: string, phrase: string) {
+  const a = typed.trim().toLowerCase()
+  const b = phrase.trim().toLowerCase()
+  let n = 0
+  while (n < a.length && n < b.length && a[n] === b[n]) n++
+  return (a.length > n ? Math.max(0, n - 1) : n) / b.length
+}
+
+/** A destructive button that grows into a small confirmation card: the consequence, an optional phrase to type, progress on the confirm button, then a check or an error before it folds back. */
 export function InlineConfirm({
-  label = 'Delete project', children, icon, title, consequence = 'This deletes the postcard swap, its 38 postcards and both guest lists. It cannot be undone.', phrase, confirmLabel = 'Confirm', cancelLabel = 'Cancel', pendingLabel = 'Working',
+  label = 'Delete project', children, icon, title, consequence = 'This removes the project, its 14 deployments and 3 domains. It cannot be undone.', phrase, confirmLabel = 'Confirm', cancelLabel = 'Cancel', pendingLabel = 'Working',
   successLabel = 'Done', errorTitle = 'That did not go through.', retryLabel = 'Try again', tone = 'danger', confirmTone, onConfirm, onCancel, onDone, onError, open: openProp, defaultOpen = false, onOpenChange,
   onPhaseChange, align = 'start', side = 'auto', width = 340, resultDuration = 1600, disabled, className, style,
 }: InlineConfirmProps) {
@@ -93,10 +107,12 @@ export function InlineConfirm({
   const [progress, setProgress] = useState(0)
   const [reported, setReported] = useState(false)
   const [message, setMessage] = useState('')
-  const [place, setPlace] = useState<Place>({ shift: 0, side: 'bottom', width, tw: 120, th: 38 })
+  const [place, setPlace] = useState<Place>({ shift: 0, side: 'bottom', width, tw: 120, th: 36 })
+  const [faceWidth, setFaceWidth] = useState(0)
   const root = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   const card = useRef<HTMLDivElement>(null)
+  const face = useRef<HTMLSpanElement>(null)
   const field = useRef<HTMLInputElement>(null)
   const cancel = useRef<HTMLButtonElement>(null)
   const abort = useRef<AbortController | null>(null)
@@ -116,9 +132,8 @@ export function InlineConfirm({
     const el = trigger.current
     if (!el) return
     const rect = el.getBoundingClientRect()
-    const vw = window.innerWidth
+    const vw = document.documentElement.clientWidth || window.innerWidth
     const w = Math.min(width, vw - 32)
-    const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
     let shift = 0
     if (align === 'end') shift = clamp(rect.right, 16 + w, Math.max(16 + w, vw - 16)) - rect.right
     else {
@@ -126,9 +141,27 @@ export function InlineConfirm({
       shift = clamp(left, 16, Math.max(16, vw - 16 - w)) - rect.left
     }
     const room = window.innerHeight - rect.bottom
-    const resolved = side === 'auto' ? (room < 250 && rect.top > room ? 'top' : 'bottom') : side
-    setPlace({ shift, side: resolved, width: w, tw: rect.width, th: rect.height })
+    const resolved = side === 'auto' ? (room < 260 && rect.top > room ? 'top' : 'bottom') : side
+    setPlace({ shift, side: resolved, width: w, tw: el.offsetWidth, th: el.offsetHeight })
   }
+
+  // Focus returns once the trigger is visible again, which is only true after the covered state has committed.
+  const refocus = useRef(false)
+  const finish = useCallback(() => {
+    refocus.current = true
+    setCovered(false)
+  }, [])
+  // A card that is already the trigger's size has nothing left to animate, so no completion fires. This covers it.
+  useEffect(() => {
+    if (open || !covered) return
+    const id = window.setTimeout(finish, dur.slow * 1000)
+    return () => window.clearTimeout(id)
+  }, [open, covered, finish])
+  useEffect(() => {
+    if (covered || !refocus.current) return
+    refocus.current = false
+    trigger.current?.focus({ preventScroll: true })
+  }, [covered])
 
   const openCard = () => {
     if (disabled) return
@@ -149,13 +182,6 @@ export function InlineConfirm({
   }
 
   const matched = phrase ? typed.trim().toLowerCase() === phrase.trim().toLowerCase() : true
-  const prefix = phrase ? (() => {
-    const a = typed.trim().toLowerCase()
-    const b = phrase.trim().toLowerCase()
-    let n = 0
-    while (n < a.length && n < b.length && a[n] === b[n]) n++
-    return a.length > n ? Math.max(0, n - 1) / b.length : n / b.length
-  })() : 1
 
   const run = async () => {
     if (!matched) { field.current?.focus(); return }
@@ -166,7 +192,7 @@ export function InlineConfirm({
     setReported(false)
     changePhase('working')
     try {
-      if (onConfirm) await onConfirm({ setProgress: (v) => { setReported(true); setProgress(Math.max(0, Math.min(1, v))) }, signal: controller.signal })
+      if (onConfirm) await onConfirm({ setProgress: (v) => { setReported(true); setProgress(clamp(v, 0, 1)) }, signal: controller.signal })
       else await new Promise<void>((resolve) => later(resolve, 1100))
       if (controller.signal.aborted) return
       setProgress(1)
@@ -182,6 +208,9 @@ export function InlineConfirm({
 
   // Without reported progress the fill creeps toward its end until the action settles.
   useInterval(() => setProgress((p) => p + (0.9 - p) * 0.14), phase === 'working' && !reported ? 120 : null)
+
+  // The success shape is as wide as its own words, never narrower than the trigger it replaces.
+  useLayoutEffect(() => { if (phase === 'success') setFaceWidth(face.current?.scrollWidth ?? 0) }, [phase])
 
   useEffect(() => () => abort.current?.abort(), [])
   useEffect(() => {
@@ -214,7 +243,7 @@ export function InlineConfirm({
 
   const trapTab = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key !== 'Tab' || !card.current) return
-    const nodes = Array.from(card.current.querySelectorAll<HTMLElement>('input, button')).filter((n) => !(n as HTMLButtonElement).disabled)
+    const nodes = Array.from(card.current.querySelectorAll<HTMLElement>('input, button')).filter((n) => !(n as HTMLButtonElement).disabled && !n.closest('[inert]'))
     if (!nodes.length) return
     const first = nodes[0]
     const last = nodes[nodes.length - 1]
@@ -224,100 +253,95 @@ export function InlineConfirm({
 
   const working = phase === 'working'
   const success = phase === 'success'
+  const failed = phase === 'error'
   const pct = Math.round(progress * 100)
-  const confirmText = phase === 'error' ? retryLabel : working ? `${pendingLabel}${reported ? ` ${pct}%` : ''}` : confirmLabel
-  const fill = working || success ? progress : prefix
+  const confirmText = failed ? retryLabel : working ? `${pendingLabel}${reported ? ` ${pct}%` : ''}` : confirmLabel
+  const fill = working || success ? progress : failed ? 1 : phrase ? typedShare(typed, phrase) : 1
   const heading = title ?? `${label}?`
   const spring = reduced ? transitions.instant : transitions.morph
-  const anchorEnd = align === 'end'
+  const resultWidth = Math.max(place.tw, faceWidth)
   const closed = { width: place.tw, height: place.th, x: 0 }
-  const target = success ? closed : { width: place.width, height: 'auto', x: place.shift }
+  const done = { width: resultWidth, height: place.th, x: align === 'center' ? (place.tw - resultWidth) / 2 : 0 }
+  const target = success ? done : { width: place.width, height: 'auto', x: place.shift }
   const titleId = `${uid}-title`
   const descId = `${uid}-desc`
+  const triggerContent = <span className={s.triggerContent}>{icon}<span>{children ?? label}</span></span>
 
   return (
     <div data-house="" ref={root} className={cx(s.root, covered && s.rootOpen, className)} style={style}>
-      <button
-        ref={trigger} type="button" className={cx(s.trigger, tone === 'neutral' && s.neutral, covered && s.covered)} aria-label={label} aria-haspopup="dialog" aria-expanded={open} disabled={disabled} onClick={openCard}
+      <Button
+        ref={trigger} type="button" variant="secondary" className={cx(s.trigger, tone === 'neutral' && s.neutral, covered && s.covered)} aria-label={label} aria-haspopup="dialog" aria-expanded={open} disabled={disabled} onClick={openCard}
       >
-        {icon}
-        <span>{children ?? label}</span>
-      </button>
-        {covered && (
+        {triggerContent}
+      </Button>
+      {covered && (
+        <motion.div
+          inert={!open || undefined} ref={card} role="dialog" aria-modal="false" aria-labelledby={titleId} aria-describedby={descId} aria-busy={working || undefined} onKeyDown={trapTab}
+          className={cx(s.card, align === 'end' ? s.anchorEnd : s.anchorStart, place.side === 'top' ? s.up : s.down, success && s.cardDone)}
+          initial={reduced ? { ...closed, opacity: 0 } : closed} animate={open ? { ...target, opacity: 1 } : { ...closed, opacity: reduced ? 0 : 1 }} transition={spring}
+          onAnimationComplete={() => { if (!open) finish() }}
+        >
+          <motion.span className={cx(s.face, tone === 'neutral' && s.faceNeutral)} aria-hidden="true" initial={{ opacity: 1 }} animate={{ opacity: success || !open ? 1 : 0 }} transition={transitions.instant}>
+            <span ref={face} className={s.faceContent}>
+              {success ? (
+                <>
+                  <svg className={s.tick} viewBox="0 0 24 24" width={iconSize.md} height={iconSize.md}>
+                    <motion.path d="M5 13l4 4L19 7" {...(reduced ? {} : draw)} />
+                  </svg>
+                  {successLabel}
+                </>
+              ) : triggerContent}
+            </span>
+          </motion.span>
           <motion.div
-            inert={!open || undefined} ref={card} role="dialog" aria-modal="false" aria-labelledby={titleId} aria-describedby={descId} aria-busy={working || undefined} onKeyDown={trapTab}
-            className={cx(s.card, anchorEnd ? s.anchorEnd : s.anchorStart, place.side === 'top' ? s.up : s.down)}
-            initial={reduced ? { ...closed, opacity: 0 } : closed} animate={open ? { ...target, opacity: 1 } : { ...closed, opacity: reduced ? 0 : 1 }} transition={spring}
-            onAnimationComplete={() => {
-              if (open) return
-              setCovered(false)
-              requestAnimationFrame(() => trigger.current?.focus({ preventScroll: true }))
-            }}
+            className={s.content} style={{ width: place.width }} inert={success || undefined} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: success || !open ? 0 : 1, x: failed && !reduced ? [0, -6, 6, -4, 4, 0] : 0 }}
+            transition={{ ...transitions.page, delay: success || !open ? 0 : dur.instant }}
           >
-            <motion.span className={s.face} aria-hidden="true" initial={{ opacity: 1 }} animate={{ opacity: success ? 1 : 0 }} transition={transitions.instant}>
-              {success ? <><Check size={iconSize.md} />{successLabel}</> : <>{icon}{children ?? label}</>}
-            </motion.span>
-            <motion.div
-              className={s.content} style={{ width: place.width }} initial={reduced ? false : { opacity: 0, y: 6 }} animate={{ opacity: success ? 0 : 1, y: 0, x: phase === 'error' && !reduced ? [0, -6, 6, -4, 4, 0] : 0 }}
-              transition={{ ...transitions.page, delay: success ? 0 : dur.instant }}
-            >
-              <div className={s.head}>
-                <h3 id={titleId} className={s.title}>{heading}</h3>
+            <h3 id={titleId} className={s.title}>{heading}</h3>
+            <p id={descId} className={s.description}>{consequence}</p>
+            {phrase && (
+              <div className={s.phrase}>
+                <label htmlFor={`${uid}-phrase`} className={s.phraseLabel}>Type <strong>{phrase}</strong> to confirm</label>
+                <input
+                  ref={field} id={`${uid}-phrase`} className={s.input} type="text" autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} readOnly={working} aria-invalid={!matched && typed.length >= phrase.length}
+                  value={typed} onChange={(e) => setTyped(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void run() } }}
+                />
               </div>
-              <div className={s.body}>
-                <p id={descId} className={s.description}>{consequence}</p>
-                {phrase && !working && (
-                  <div className={s.phrase}>
-                    <label htmlFor={`${uid}-phrase`} className={s.phraseLabel}>To go ahead, type <strong>{phrase}</strong></label>
-                    <input
-                      ref={field} id={`${uid}-phrase`} className={s.input} type="text" autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} aria-invalid={typed.length > 0 && !matched && typed.length >= phrase.length}
-                      value={typed} onChange={(e) => setTyped(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void run() } }}
-                    />
-                  </div>
-                )}
-                <AnimatePresence initial={false}>
-                  {phase === 'error' && (
-                    <motion.div key="err" className={s.errorWrap} initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={reduced ? transitions.instant : transitions.collapse}>
-                      <p role="alert" className={s.error}><AlertCircle size={iconSize.sm} aria-hidden="true" /><span><strong>{errorTitle}</strong> {message}</span></p>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-              <div className={s.actions}>
-                <motion.div className={s.cancelWrap} initial={false} animate={{ flexGrow: working ? 0 : 1, opacity: working ? 0 : 1 }} transition={reduced ? transitions.instant : transitions.spring} inert={working || undefined}>
-                  <button ref={cancel} type="button" className={s.cancel} onClick={() => close(true)}>{cancelLabel}</button>
+            )}
+            <AnimatePresence initial={false}>
+              {failed && (
+                <motion.div key="err" className={s.errorWrap} initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={reduced ? transitions.instant : transitions.collapse}>
+                  <p role="alert" className={s.error}><AlertCircle size={iconSize.md} aria-hidden="true" /><span><strong>{errorTitle}</strong> {message}</span></p>
                 </motion.div>
-                <button type="button" data-confirm className={cx(s.confirm, s[`t_${tn}`])} disabled={!matched && !working && phase !== 'error' ? true : undefined} onClick={() => void run()}>
-                  <span className={s.confirmBase}>{confirmText}</span>
-                  <motion.span className={s.confirmFill} aria-hidden="true" initial={false} animate={{ clipPath: `inset(0 ${(1 - fill) * 100}% 0 0)` }} transition={reduced ? transitions.instant : transitions.press}>
-                    <span>{confirmText}</span>
-                  </motion.span>
-                </button>
-              </div>
-            </motion.div>
+              )}
+            </AnimatePresence>
+            <div className={s.actions}>
+              <motion.div className={cx(s.cancelWrap, working && s.cancelGone)} initial={false} animate={{ flexGrow: working ? 0 : 1, opacity: working ? 0 : 1, marginRight: working ? 0 : 'var(--space-2)' }} transition={reduced ? transitions.instant : transitions.spring} inert={working || undefined}>
+                <Button ref={cancel} type="button" variant="secondary" className={s.cancel} onClick={() => close(true)}>{cancelLabel}</Button>
+              </motion.div>
+              <button type="button" data-confirm className={cx(s.confirm, s[`t_${tn}`])} disabled={!matched && !working && !failed ? true : undefined} aria-label={confirmText} onClick={() => void run()}>
+                <span className={s.confirmBase} aria-hidden="true">{confirmText}</span>
+                <motion.span className={s.confirmFill} aria-hidden="true" initial={false} animate={{ clipPath: `inset(0 ${(1 - fill) * 100}% 0 0)` }} transition={reduced ? transitions.instant : transitions.press}>
+                  <span>{confirmText}</span>
+                </motion.span>
+              </button>
+            </div>
           </motion.div>
-        )}
-      <p className={s.visuallyHidden} role="status" aria-live="polite">{working ? `${pendingLabel}${reported ? ` ${pct}%` : ''}` : success ? successLabel : phase === 'error' ? `${errorTitle} ${message}` : ''}</p>
+        </motion.div>
+      )}
+      <p className={s.visuallyHidden} role="status" aria-live="polite">{working ? `${pendingLabel}${reported ? ` ${pct}%` : ''}` : success ? successLabel : failed ? `${errorTitle} ${message}` : ''}</p>
     </div>
   )
 }
 
-function Switch({ checked, onChange, label }: { checked: boolean; onChange: (next: boolean) => void; label: string }) {
-  return (
-    <label className={s.switchRow}>
-      <button type="button" role="switch" aria-checked={checked} className={cx(s.switch, checked && s.switchOn)} onClick={() => onChange(!checked)}><span className={s.thumb} /></button>
-      <span>{label}</span>
-    </label>
-  )
-}
-
-/** The reference state: a danger zone for one stamp club, with a failure switch in the header and both destructive actions in one row at the bottom. */
+/** Sample project settings: remove a member, revoke a key or delete the project, each confirmed in place. */
 export function InlineConfirmDemo() {
   const [fail, setFail] = useState(false)
+  const [gone, setGone] = useState<string[]>([])
   const act = (message: string) => async ({ setProgress, signal }: ConfirmContext) => {
     for (const step of [0.3, 0.7, 1]) {
       await new Promise<void>((resolve) => {
-        const id = window.setTimeout(resolve, 260)
+        const id = window.setTimeout(resolve, 300)
         signal.addEventListener('abort', () => { window.clearTimeout(id); resolve() }, { once: true })
       })
       if (signal.aborted) return
@@ -325,28 +349,45 @@ export function InlineConfirmDemo() {
     }
     if (fail) throw new Error(message)
   }
+  const mark = (id: string) => () => setGone((list) => [...list, id])
   return (
     <div data-house="" className={s.demo}>
-      <section className={s.panel} aria-labelledby="zone-title">
+      <section className={s.panel} aria-labelledby="atlas-settings">
         <header className={s.panelHead}>
-          <TriangleAlert size={iconSize.md} aria-hidden="true" />
-          <h2 id="zone-title" className={s.panelTitle}>Danger zone</h2>
-          <Switch checked={fail} onChange={setFail} label="Simulate a failure" />
+          <h2 id="atlas-settings" className={s.panelTitle}>Project settings</h2>
+          <p className={s.panelNote}>Atlas web app</p>
         </header>
-        <p className={s.zoneText}>
-          Lantern Lane stamp club keeps 41 stamps and 2 member rosters. Handing off the treasurer role or closing the club takes effect straight away, so check the roster first.
-        </p>
-        <div className={s.zoneActions}>
-          <InlineConfirm
-            label="Hand off role of treasurer" icon={<UserMinus size={iconSize.md} aria-hidden="true" />} title="Hand off the treasurer role?" consequence="Imre Valkonen loses access to dues and receipts right away." confirmLabel="Hand off" pendingLabel="Handing off" successLabel="Handed off"
-            errorTitle="Imre is still treasurer." tone="neutral" confirmTone="accent" align="start" side="top" onConfirm={act('The roster service did not answer.')}
-          >Hand off role</InlineConfirm>
-          <InlineConfirm
-            label="Close club" icon={<Trash2 size={iconSize.md} aria-hidden="true" />} title="Close the stamp club?" consequence="All 41 stamps and both rosters are removed. It cannot be undone." phrase="lantern" confirmLabel="Close club" pendingLabel="Closing"
-            successLabel="Closed" errorTitle="The club is still open." align="start" side="top" onConfirm={act('The records office is shut.')}
-          >Close club</InlineConfirm>
-        </div>
+        <ul className={s.zoneRows}>
+          <li className={s.zoneRow}>
+            <Avatar name="Priya Raman" className={s.lead} />
+            <div className={s.zoneText}><strong>Priya Raman</strong><span>{gone.includes('member') ? 'No access' : 'Editor'}</span></div>
+            <InlineConfirm
+              label="Remove Priya Raman" icon={<UserMinus size={iconSize.md} aria-hidden="true" />} title="Remove Priya Raman?" consequence="Priya loses access to Atlas and its deploys right away." confirmLabel="Remove" pendingLabel="Removing" successLabel="Removed"
+              errorTitle="Priya still has access." align="end" disabled={gone.includes('member')} onConfirm={act('The member service did not answer.')} onDone={mark('member')}
+            >Remove</InlineConfirm>
+          </li>
+          <li className={s.zoneRow}>
+            <span className={cx(s.lead, s.tile)} aria-hidden="true"><KeyRound size={iconSize.md} /></span>
+            <div className={s.zoneText}><strong>Production key</strong><span>{gone.includes('key') ? 'Revoked' : 'Ends in 7Qd2'}</span></div>
+            <InlineConfirm
+              label="Revoke production key" icon={<KeyRound size={iconSize.md} aria-hidden="true" />} title="Revoke this key?" consequence="Requests signed with the key ending 7Qd2 start failing at once." confirmLabel="Revoke key" pendingLabel="Revoking" successLabel="Revoked"
+              errorTitle="The key is still active." align="end" disabled={gone.includes('key')} onConfirm={act('The key service timed out.')} onDone={mark('key')}
+            >Revoke</InlineConfirm>
+          </li>
+          <li className={s.zoneRow}>
+            <span className={cx(s.lead, s.tile)} aria-hidden="true"><Trash2 size={iconSize.md} /></span>
+            <div className={s.zoneText}><strong>Delete project</strong><span>{gone.includes('project') ? 'Deleted' : '14 deployments'}</span></div>
+            <InlineConfirm
+              label="Delete Atlas" icon={<Trash2 size={iconSize.md} aria-hidden="true" />} title="Delete Atlas?" consequence="All 14 deployments and 3 domains are removed. It cannot be undone." phrase="atlas" confirmLabel="Delete project" pendingLabel="Deleting"
+              successLabel="Deleted" errorTitle="Atlas was not deleted." align="end" disabled={gone.includes('project')} onConfirm={act('A deploy is still running.')} onDone={mark('project')}
+            >Delete</InlineConfirm>
+          </li>
+        </ul>
       </section>
+      <div className={s.controls}>
+        <Switch checked={fail} onCheckedChange={setFail} label="Simulate failure" />
+        {gone.length > 0 && <Button type="button" variant="ghost" size="sm" onClick={() => setGone([])}>Reset sample</Button>}
+      </div>
     </div>
   )
 }

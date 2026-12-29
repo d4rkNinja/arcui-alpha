@@ -1,15 +1,19 @@
 'use client'
 import { iconSize } from '../../../design-system/tokens/tokens'
 import { motion } from 'motion/react'
-import { Check, Eye, EyeOff } from 'lucide-react'
+import { Check } from 'lucide-react'
 import { useEffect, useMemo, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval } from '../../../hooks/use-timers'
-import { cx, seeded } from '../../../utilities/cx'
-import { reefArt, soundingArt, tillerArt, type ArtPiece } from './model-benchmark-art'
+import { seeded } from '../../../utilities/cx'
+import { dotsMark, ringMark, squareMark, type ArtPiece } from './model-benchmark-art'
 import s from './model-benchmark.module.css'
-import { ChartFrame } from '../core/chart'
+import { Button } from '../../actions/button/button'
+import SegmentedControl from '../../inputs/segmented-control/segmented-control'
+import { Switch } from '../../inputs/switch/switch'
+import { ChartState } from '../core/chart'
+import { ChartCard, ChartDemo, ChartHeadline } from '../radial-chart/radial-chart-card'
 
 export type RaceModel = { id: string; name: string; mark: ReactNode; color?: string }
 export type RaceToken = { text: string; at: number }
@@ -24,38 +28,41 @@ function Art({ piece }: { piece: ArtPiece }) {
 }
 
 const sampleModels: RaceModel[] = [
-  { id: 'tiller', name: 'Tiller 5', mark: <Art piece={tillerArt} />, color: 'var(--series-1)' },
-  { id: 'sounding', name: 'Sounding Lite', mark: <Art piece={soundingArt} />, color: 'var(--series-2)' },
-  { id: 'reefpoint', name: 'Reefpoint 2', mark: <Art piece={reefArt} />, color: 'var(--series-4)' },
+  { id: 'large', name: 'Northbeam Large', mark: <Art piece={ringMark} />, color: 'var(--series-1)' },
+  { id: 'small', name: 'Northbeam Small', mark: <Art piece={squareMark} />, color: 'var(--series-2)' },
+  { id: 'quill', name: 'Quill 2', mark: <Art piece={dotsMark} />, color: 'var(--series-4)' },
 ]
-type Script = { prompt: string; texts: Record<string, string>; times: Record<string, [number, number]> }
+type Script = { topic: string; prompt: string; texts: Record<string, string>; times: Record<string, [number, number]> }
 const scripts: Script[] = [
   {
-    prompt: 'Write a notice for parents: the Friday night sail is postponed until the fog lifts',
+    topic: 'Refund',
+    prompt: 'Draft a reply to a customer who was charged twice this month',
     texts: {
-      tiller: 'Dear families, tonight\u2019s sail stays ashore while fog sits over the harbour mouth. The duty skipper will check the view at six and message everyone by half past. If we cannot go, we sail next Friday instead.',
-      sounding: 'The Friday night sail is on hold because of fog. We will decide at six and message you by 6:30. Nobody needs to travel before then.',
-      reefpoint: 'Night sail on hold for fog. Decision at six, message by 6:30.',
+      large: 'Sorry about the double charge. I can see two payments for your March invoice, and I have refunded the second one. It should reach your card in three to five working days. Your plan stays active, and nothing else is needed from you.',
+      small: 'Sorry for the trouble. You were charged twice for March, so I have refunded one payment. It should arrive in three to five working days.',
+      quill: 'Refunded the duplicate March charge. Expect it in 3 to 5 working days.',
     },
-    times: { tiller: [0.9, 3.1], sounding: [1.3, 3.4], reefpoint: [0.5, 1.5] },
+    times: { large: [0.9, 3.1], small: [0.7, 2.2], quill: [0.5, 1.4] },
   },
   {
-    prompt: 'Tell a first week pupil what to do when the dinghy tips over',
+    topic: 'Release note',
+    prompt: 'Summarise the new API key scopes in two sentences for the changelog',
     texts: {
-      tiller: 'Stay calm and stay with the boat. Swim to the daggerboard, hold it, and call out. Your coach will bring the rescue boat alongside and show you how to right the dinghy together.',
-      sounding: 'If the boat tips, hold on to it. A dinghy floats, and the coach is always close. Climb on the daggerboard to help it up once you hear the call.',
-      reefpoint: 'Hold the boat, shout, wait for the coach.',
+      large: 'API keys can now be limited to the routes they need, with read, write and admin scopes. Existing keys keep full access until you narrow them in Settings.',
+      small: 'You can now give each API key read, write or admin scope. Existing keys keep full access.',
+      quill: 'API keys now support scopes. Old keys are unchanged.',
     },
-    times: { tiller: [0.8, 2.8], sounding: [1.2, 3.0], reefpoint: [0.4, 1.2] },
+    times: { large: [0.8, 2.8], small: [0.6, 1.9], quill: [0.4, 1.1] },
   },
   {
-    prompt: 'Give the harbour board one line about Sunday launch times',
+    topic: 'Incident',
+    prompt: 'Write a status page update: exports are delayed, no data is lost',
     texts: {
-      tiller: 'Sunday boats launch from the east slip at 9:15 and 13:45, and every crew must be back on the pontoon within ten minutes of the horn.',
-      sounding: 'Sunday launches are at 9:15 and 13:45 from the east slip, with a ten minute return window after the horn.',
-      reefpoint: 'Launch 9:15 and 13:45, east slip.',
+      large: 'Exports are running late because of a backlog in our job queue. No data has been lost, and every queued export will finish. We expect to be caught up within an hour and will post here when we are.',
+      small: 'Exports are delayed by a queue backlog. No data is lost. We expect to catch up within an hour.',
+      quill: 'Exports delayed. No data lost. Update within an hour.',
     },
-    times: { tiller: [1.0, 3.3], sounding: [1.4, 3.0], reefpoint: [0.6, 1.8] },
+    times: { large: [1.0, 3.3], small: [0.8, 2.1], quill: [0.6, 1.5] },
   },
 ]
 
@@ -73,7 +80,7 @@ function buildAnswers(script: Script): Record<string, RaceAnswer> {
   return out
 }
 
-const sampleWins: Record<string, number> = { tiller: 4, sounding: 7, reefpoint: 2 }
+const sampleWins: Record<string, number> = { large: 14, small: 9, quill: 3 }
 const fmtT = (t: number) => `${t.toFixed(1)}s`
 const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n))
 const STEP = 0.25
@@ -110,9 +117,11 @@ export type ModelBenchmarkProps = {
   span?: number
   /** Lines reserved for each answer. */
   lines?: number
-  /** Extra class on the root. */
+  /** The card title. */
+  title?: string
+  /** Extra class on the card. */
   className?: string
-  /** Inline styles. */
+  /** Inline styles on the board of answers. */
   style?: CSSProperties
   /** Show a skeleton in the shape of the chart while data arrives. */
   loading?: boolean
@@ -120,8 +129,8 @@ export type ModelBenchmarkProps = {
   emptyLabel?: string
 }
 
-/** One question put to several assistants, answers side by side on a shared clock. Watch the words arrive, move the clock from the footer, then pick the answer you like best. Sample answers. */
-export function ModelBenchmark({ prompt, models = sampleModels, answers, round, kept, defaultKept = null, onKeep, wins, blind, defaultBlind = false, onBlindChange, onRetry, onNext, span = 3, lines = 3, className, style, loading = false, emptyLabel = 'No models to compare' }: ModelBenchmarkProps) {
+/** One prompt put to several models, answers side by side on a shared clock under the fastest time. Scrub any track to replay the words, then pick the answer you like best. Sample answers. */
+export function ModelBenchmark({ prompt, models = sampleModels, answers, round, kept, defaultKept = null, onKeep, wins, blind, defaultBlind = false, onBlindChange, onRetry, onNext, span = 3, lines = 3, title = 'Model comparison', className, style, loading = false, emptyLabel = 'No models to compare' }: ModelBenchmarkProps) {
   const reduced = useReducedMotion()
   const simulated = !answers
   const [simRound, setSimRound] = useState(0)
@@ -160,8 +169,7 @@ export function ModelBenchmark({ prompt, models = sampleModels, answers, round, 
     onKeep?.(next)
   }
   const toggleBlind = () => { setInnerBlind(!isBlind); onBlindChange?.(!isBlind) }
-  const next = () => { if (onNext) onNext(); else { setSimRound((r) => r + 1); setT(reduced ? 99 : 0); setInnerKept(null) } }
-  const showNext = !!onNext || simulated
+  const ask = (index: number) => { setSimRound(index); setT(reduced ? 99 : 0); setInnerKept(null); setScrub(null) }
 
   const info = order.map((m, i) => {
     const a: RaceAnswer = data[m.id] ?? { status: 'waiting', tokens: [] }
@@ -175,7 +183,6 @@ export function ModelBenchmark({ prompt, models = sampleModels, answers, round, 
   const sx = (at: number) => (at / domain) * 100
   const winsMap = wins ?? sampleWins
   const winCount = (id: string) => (winsMap[id] ?? 0) + (wins ? 0 : keptId === id ? 1 : 0)
-  const mostWins = Math.max(1, ...models.map((m) => winCount(m.id)))
 
   const onMove = (e: PointerEvent<HTMLElement>) => {
     const r = e.currentTarget.getBoundingClientRect()
@@ -201,83 +208,98 @@ export function ModelBenchmark({ prompt, models = sampleModels, answers, round, 
     return 'Writing now'
   }
 
-  return (
-    <ChartFrame loading={loading} shape="rows" empty={models.length === 0} message={emptyLabel}><section data-house="" className={cx(s.card, className)} style={style} aria-label="Answer comparison">
-      <header className={s.head}>
-        <h3 className={s.prompt}>{prompt ?? (simulated ? script.prompt : '')}</h3>
-        <div className={s.tools}>
-          <button type="button" className={cx(s.tool, isBlind && s.on)} aria-pressed={isBlind} onClick={toggleBlind}>
-            {isBlind ? <EyeOff size={iconSize.sm} aria-hidden="true" /> : <Eye size={iconSize.sm} aria-hidden="true" />}
-            Hide names
-          </button>
-          {showNext && <button type="button" className={s.tool} onClick={next}>Next question</button>}
-        </div>
-      </header>
+  const finished = info.filter((x) => x.status === 'done').map((x) => ({ x, at: x.seen[x.seen.length - 1].at }))
+  const fastest = finished.length ? finished.reduce((a, b) => (b.at < a.at ? b : a)) : null
+  const empty = models.length === 0
+  const question = prompt ?? (simulated ? script.prompt : '')
 
-      <div className={s.board} style={{ '--lines': lines, '--ticks': domain } as CSSProperties}>
-        {info.map((x) => {
-          const first = x.seen[0]
-          const last = x.seen[x.seen.length - 1]
-          const lane = { '--lane': x.color } as CSSProperties
-          const count = winCount(x.m.id)
-          return (
-            <motion.article key={x.m.id} layout={reduced ? false : 'position'} transition={transitions.layout} className={s.lane} style={lane} data-kept={keptId === x.m.id || undefined} aria-label={`${x.label} row`} aria-busy={x.status === 'streaming' || undefined}>
-              {keptId === x.m.id && <span key={`${roundKey}-${x.m.id}`} className={s.flag} aria-hidden="true" />}
-              <div className={s.who}>
-                <div className={s.name}>
+  return (
+    <ChartCard
+      className={className}
+      title={title}
+      detail={question}
+      actions={onNext
+        ? <Button size="sm" variant="secondary" onClick={onNext}>Next question</Button>
+        : simulated ? <SegmentedControl label="Prompt" value={String(simRound % scripts.length)} onValueChange={(v) => ask(Number(v))} options={scripts.map((q, i) => ({ value: String(i), label: q.topic }))} /> : undefined}
+    >
+      <ChartHeadline
+        loading={loading}
+        empty={empty}
+        value={fastest?.at}
+        text={fastest ? undefined : '-'}
+        decimals={1}
+        suffix="s"
+        caption={fastest ? `Fastest full answer so far, ${fastest.x.label}` : 'Waiting for the first full answer'}
+      />
+      {loading || empty ? <ChartState state={loading ? 'loading' : 'empty'} height={360} shape="rows" message={emptyLabel} /> : (
+        <div className={s.board} style={{ ...style, '--lines': lines } as CSSProperties}>
+          {info.map((x) => {
+            const first = x.seen[0]
+            const last = x.seen[x.seen.length - 1]
+            const count = winCount(x.m.id)
+            const picked = keptId === x.m.id
+            return (
+              <motion.article key={x.m.id} layout={reduced ? false : 'position'} transition={transitions.layout} className={s.lane} style={{ '--lane': x.color } as CSSProperties} data-kept={picked || undefined} aria-label={`${x.label} row`} aria-busy={x.status === 'streaming' || undefined}>
+                <div className={s.who}>
                   <span className={s.badge} aria-hidden="true">{hidden ? <i className={s.blindMark}>{letters[x.i]}</i> : x.m.mark}</span>
-                  <span className={s.label}>{x.label}</span>
-                </div>
-                <div className={s.wins}>
-                  <span className={s.winText}>{hidden ? 'Counts hidden' : `${count} ${count === 1 ? 'pick' : 'picks'}`}</span>
-                  <span className={s.meter} aria-hidden="true">
-                    {!hidden && <motion.i className={s.meterFill} style={{ width: `${(count / mostWins) * 100}%` }} initial={reduced ? false : { scaleX: 0 }} animate={{ scaleX: 1 }} transition={transitions.spring} />}
-                  </span>
-                </div>
-                <button type="button" className={s.keep} aria-pressed={keptId === x.m.id} onClick={() => keep(x.m.id)}>
-                  {keptId === x.m.id ? <><Check size={iconSize.sm} aria-hidden="true" />Picked</> : 'Pick'}
-                  <span className={s.sr}> {x.label}</span>
-                </button>
-              </div>
-              <div className={s.run}>
-                <div className={s.track} onPointerMove={onMove} onPointerLeave={() => setScrub(null)} role="img" aria-label={`${x.label}: ${x.total ? `${x.seen.length} of ${x.total} words` : 'no words yet'}`}>
-                  {first && last && <span className={s.fill} style={{ left: `${sx(first.at)}%`, width: `${sx(last.at) - sx(first.at)}%` }} />}
-                  {x.seen.map((k, idx) => <span key={idx} className={s.wake} style={{ left: `${sx(k.at)}%` }} />)}
-                  {first && <span className={s.start} style={{ left: `${sx(first.at)}%` }} />}
-                  {last && <span className={s.boat} data-done={x.status === 'done' || undefined} style={{ left: `${sx(last.at)}%` }} />}
-                  {scrub !== null && <span className={s.cursor} style={{ left: `${sx(scrub)}%` }} />}
+                  <div className={s.names}>
+                    <span className={s.label}>{x.label}</span>
+                    <span className={s.state}>{statusText(x)}{!hidden && `, ${count} ${count === 1 ? 'pick' : 'picks'}`}</span>
+                  </div>
+                  <Button size="sm" variant={picked ? 'primary' : 'secondary'} aria-pressed={picked} onClick={() => keep(x.m.id)}>
+                    {picked && <Check size={iconSize.sm} aria-hidden="true" />}
+                    {picked ? 'Picked' : 'Pick'}
+                    <span className={s.sr}> {x.label}</span>
+                  </Button>
                 </div>
                 <p className={s.text}>
-                  {x.status === 'error' ? <span className={s.err}>{x.a.error ?? 'This assistant stopped before the end.'}{onRetry && <button type="button" className={s.retry} onClick={() => onRetry(x.m.id)}>Try again</button>}</span> : x.seen.map((k) => k.text).join('')}
+                  {x.status === 'error' ? <span className={s.err}>{x.a.error ?? 'This model stopped before the end.'}{onRetry && <Button size="xs" variant="ghost" onClick={() => onRetry(x.m.id)}>Try again</Button>}</span> : x.seen.map((k) => k.text).join('')}
                   {x.status === 'streaming' && <span className={s.caret} aria-hidden="true" />}
                 </p>
-                <p className={s.state}>{statusText(x)}</p>
-              </div>
-            </motion.article>
-          )
-        })}
+                <div className={s.track} onPointerMove={onMove} onPointerLeave={() => setScrub(null)} role="img" aria-label={`${x.label}: ${x.total ? `${x.seen.length} of ${x.total} words` : 'no words yet'}`}>
+                  <span className={s.rail} />
+                  {first && last && <span className={s.fill} style={{ left: `${sx(first.at)}%`, width: `${sx(last.at) - sx(first.at)}%` }} />}
+                  {last && <span className={s.head} data-done={x.status === 'done' || undefined} style={{ left: `${sx(last.at)}%` }} />}
+                  {scrub !== null && <span className={s.cursor} style={{ left: `${sx(scrub)}%` }} />}
+                </div>
+              </motion.article>
+            )
+          })}
 
-        <div className={s.clockRow}>
-          <div className={s.clockCell}>
-            <div
-              className={s.ruler}
-              role="slider"
-              tabIndex={0}
-              aria-label="Shared clock"
-              aria-valuemin={0}
-              aria-valuemax={domain}
-              aria-valuenow={+clock.toFixed(2)}
-              aria-valuetext={`${fmtT(clock)} after the question`}
-              onKeyDown={onClockKey}
-              onBlur={() => setScrub(null)}
-            >
-              {Array.from({ length: domain + 1 }, (_, k) => <span key={k} className={s.mark} style={{ left: `${sx(k)}%` }}>{k}s</span>)}
-            </div>
+          <div
+            className={s.ruler}
+            role="slider"
+            tabIndex={0}
+            aria-label="Shared clock"
+            aria-valuemin={0}
+            aria-valuemax={domain}
+            aria-valuenow={+clock.toFixed(2)}
+            aria-valuetext={`${fmtT(clock)} after the question`}
+            onPointerMove={onMove}
+            onPointerLeave={() => setScrub(null)}
+            onKeyDown={onClockKey}
+            onBlur={() => setScrub(null)}
+          >
+            {Array.from({ length: domain + 1 }, (_, k) => <span key={k} className={s.mark} style={{ left: `${sx(k)}%` }}>{k}s</span>)}
           </div>
-          <p className={s.readout}>Clock at {fmtT(clock)}</p>
         </div>
-      </div>
+      )}
+      {!loading && !empty && (
+        <div className={s.foot}>
+          <Switch label="Hide names" checked={isBlind} onCheckedChange={toggleBlind} />
+          <span>Clock at {fmtT(clock)}</span>
+        </div>
+      )}
       <div className={s.sr} role="status" aria-live="polite">{keptId ? `Picked ${models.find((m) => m.id === keptId)?.name ?? 'an answer'}` : ''}</div>
-    </section></ChartFrame>
+    </ChartCard>
+  )
+}
+
+/** The comparison card with its loading and empty states one click away. */
+export function ModelBenchmarkDemo() {
+  return (
+    <ChartDemo label="Model comparison" note="Sample answers, replayed">
+      {({ loading, empty }) => <ModelBenchmark loading={loading} models={empty ? [] : undefined} />}
+    </ChartDemo>
   )
 }

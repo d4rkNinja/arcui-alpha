@@ -1,11 +1,13 @@
 'use client'
 import { motion } from 'motion/react'
-import { Loader2 } from 'lucide-react'
+import { Check, Loader2 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { iconSize, duration, easing } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { seeded } from '../../../utilities/cx'
+import SegmentedControl from '../../inputs/segmented-control/segmented-control'
 import { Button } from '../button/button'
 import s from './success-burst.module.css'
 
@@ -30,7 +32,7 @@ export interface SuccessBurstProps {
   resetAfter?: number
   /** Shortest time in ms between two bursts. */
   cooldown?: number
-  /** Pennant colours (any CSS colour). Defaults to the accent in three tones, a signal yellow, a sea blue and ink. */
+  /** Confetti colours (any CSS colour). Defaults to the accent in three tones, amber, sky and ink. */
   colors?: string[]
   /** Pieces per burst. */
   particles?: number
@@ -56,15 +58,15 @@ interface Piece {
 }
 
 const MAX_PIECES = 180
-const SIDE = 150
-const UP = 190
-const DOWN = 120
+const SIDE = 180
+const UP = 200
+const DOWN = 160
 
-/** A confirm button for a milestone, such as clearing a ferry to sail. A success sends a short spray of signal pennants from the button edges and fills a thin progress track under it. */
+/** A button for a milestone, such as publishing a site. On success a short spray of confetti leaves its edges while the label turns to done. */
 export function SuccessBurst({
-  label = 'Clear to sail',
-  doneLabel = 'Cleared to sail',
-  pendingLabel = 'Checking the manifest',
+  label = 'Publish site',
+  doneLabel = 'Published',
+  pendingLabel = 'Publishing',
   errorLabel = 'Try again',
   onRun,
   status,
@@ -72,7 +74,7 @@ export function SuccessBurst({
   resetAfter = 2400,
   cooldown = 1200,
   colors,
-  particles = 44,
+  particles = 56,
   className,
 }: SuccessBurstProps) {
   const reduced = useReducedMotion()
@@ -128,14 +130,15 @@ export function SuccessBurst({
     canvas.height = height * dpr
     canvas.style.width = `${width}px`
     canvas.style.height = `${height}px`
-    canvas.style.left = `${-SIDE}px`
-    canvas.style.top = `${-UP}px`
+    const at = button.getBoundingClientRect()
+    canvas.style.left = `${at.left - SIDE}px`
+    canvas.style.top = `${at.top - UP}px`
     const { colors, particles } = config.current
     const palette = (colors ?? [
       'var(--accent)',
       'color-mix(in oklab, var(--accent) 65%, var(--background))',
       'color-mix(in oklab, var(--accent) 70%, var(--foreground))',
-      'var(--warning)',
+      'var(--tone-amber)',
       'var(--tone-sky)',
       'var(--foreground)',
     ]).map(resolve)
@@ -156,7 +159,7 @@ export function SuccessBurst({
         y: py,
         vx: c * speed,
         vy: sn * speed * 0.8 - 200 - random() * 160,
-        size: 5 + random() * 5,
+        size: 7 + random() * 7,
         shape: (Math.floor(random() * 3) % 3) as 0 | 1 | 2,
         color: palette[Math.floor(random() * palette.length)],
         flip: random() * Math.PI * 2,
@@ -194,14 +197,8 @@ export function SuccessBurst({
         ctx.rotate(p.angle)
         ctx.fillStyle = p.color
         if (p.shape === 2) {
-          // A swallow-tail pennant.
-          const half = p.size
           ctx.beginPath()
-          ctx.moveTo(-half, -half / 2)
-          ctx.lineTo(half, 0)
-          ctx.lineTo(-half, half / 2)
-          ctx.lineTo(-half / 2, 0)
-          ctx.closePath()
+          ctx.arc(0, 0, p.size / 2.4, 0, Math.PI * 2)
           ctx.fill()
         } else {
           const squash = Math.cos(p.flip)
@@ -267,6 +264,7 @@ export function SuccessBurst({
         <Button
           ref={buttonRef}
           type="button"
+          size="lg"
           variant={current === 'error' ? 'danger' : 'primary'}
           className={s.button}
           data-status={current}
@@ -279,36 +277,34 @@ export function SuccessBurst({
           {current === 'pending' ? <><Loader2 size={iconSize.md} className={s.spinner} aria-hidden="true" />{pendingLabel ?? label}</> : label}
         </Button>
       </motion.span>
-      <span className={s.track} data-status={current} aria-hidden="true">
-        <span className={s.fill} />
-      </span>
-      {burst > 0 && <canvas ref={canvasRef} className={s.canvas} aria-hidden="true" />}
+      {burst > 0 && createPortal(<canvas ref={canvasRef} className={s.canvas} aria-hidden="true" />, document.body)}
       <span className={s.live} role="status">{current === 'success' ? doneLabel : current === 'error' ? errorLabel : ''}</span>
     </span>
   )
 }
 
-/** The button inside a departure sheet: a framed panel with the crossing facts in a left column and the confirm action beside them. The facts are sample data. */
+const checks = ['12 pages built', 'Links checked', 'Domain connected']
+
+/** A site ready to go out, with the publish button under its checks. Publishing is simulated and can be made to fail. */
 export function SuccessBurstDemo(props: SuccessBurstProps) {
+  const [result, setResult] = useState('success')
+  const later = useTimeout()
+  const run = () => new Promise<void>((resolve, reject) => later(() => (result === 'success' ? resolve() : reject(new Error('Simulated failure'))), 1100))
   return (
-    <section className={s.demo} data-house="" aria-label="Evening crossing">
-      <header className={s.head}>
-        <h3 className={s.title}>Evening crossing</h3>
-        <span className={s.chip}>Sample data</span>
-      </header>
-      <div className={s.body}>
-        <dl className={s.facts}>
-          <div className={s.fact}><dt>Vessel</dt><dd>MV Selkie</dd></div>
-          <div className={s.fact}><dt>Route</dt><dd>Marrow Quay to Gannet Isle</dd></div>
-          <div className={s.fact}><dt>Departs</dt><dd>18:40</dd></div>
-          <div className={s.fact}><dt>Checked in</dt><dd>112 of 140 seats</dd></div>
-        </dl>
-        <div className={s.action}>
-          <SuccessBurst {...props} />
-          <p className={s.note}>Clearing the crossing opens the gangway and files the passenger list.</p>
-        </div>
-      </div>
-    </section>
+    <div className={s.demo}>
+      <section className={s.card} data-house="" aria-label="Release">
+        <header className={s.head}>
+          <h3 className={s.title}>Marketing site</h3>
+          <p className={s.note}>Sample release, nothing goes online</p>
+        </header>
+        <ul className={s.checks}>
+          {checks.map((check) => (
+            <li key={check}><span aria-hidden="true"><Check size={iconSize.sm} /></span>{check}</li>
+          ))}
+        </ul>
+        <SuccessBurst key={result} onRun={run} {...props} />
+      </section>
+      <SegmentedControl label="Simulated result" options={[{ value: 'success', label: 'Succeeds' }, { value: 'failure', label: 'Fails' }]} value={result} onValueChange={setResult} />
+    </div>
   )
 }
-

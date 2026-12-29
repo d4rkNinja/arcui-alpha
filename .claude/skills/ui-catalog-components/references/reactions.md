@@ -49,11 +49,11 @@ Built from: `button`.
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--accent-soft`, `--accent-soft-hover`, `--accent-soft-ring`, `--accent-strong`, `--control-height-lg`, `--control-height-sm`, `--foreground`, `--foreground-inverse`, `--menu-item-radius`, `--menu-pad`, `--radius-control`, `--radius-panel`, `--ring`, `--ring-strong`, `--shadow-control`, `--shadow-control-hover`, `--shadow-floating`, `--shadow-pressed`, `--surface`, `--surface-inverse`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-line`, `--accent-soft`, `--accent-soft-hover`, `--accent-soft-ring`, `--accent-strong`, `--control-height-lg`, `--control-height-md`, `--foreground`, `--foreground-inverse`, `--menu-item-radius`, `--menu-pad`, `--radius-control`, `--radius-panel`, `--ring`, `--ring-strong`, `--shadow-control`, `--shadow-control-hover`, `--shadow-floating`, `--shadow-pressed`, `--surface`, `--surface-inverse`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-lg`, `--control-height-sm`, `--radius-control`, `--radius-panel`, `--space-3`.
+Follows the density mode through `--control-height-lg`, `--control-height-md`, `--radius-control`, `--radius-panel`, `--space-3`.
 
 ## Motion
 
@@ -74,6 +74,7 @@ Follows the density mode through `--control-height-lg`, `--control-height-sm`, `
 
 ## Responsive
 
+- Has breakpoints for narrow screens.
 - Grows targets to 44px on touch screens.
 
 ## Anti-patterns

@@ -1,13 +1,10 @@
-/* Vendored from Arc (https://uiarc.dev), MIT. Restyled: a framed list with a gliding highlight and a rail on whatever is open. */
+/* Vendored from Arc (https://uiarc.dev), MIT. Restyled: one soft surface, hairlines between questions and a gliding highlight. */
 .accordion { --row-inset: var(--space-4); position: relative; isolation: isolate; width: 100%; padding: var(--menu-pad); border-radius: var(--radius-panel); background: var(--surface); box-shadow: 0 0 0 var(--border-width) var(--ring), var(--shadow-resting); }
 .glide { z-index: -1; border-radius: var(--menu-item-radius); background: var(--highlight); }
 .item { position: relative; }
 .item + .item::before { position: absolute; top: 0; right: var(--row-inset); left: var(--row-inset); height: var(--border-width); background: var(--ring); content: ""; }
-/* The rail draws down from the middle of the open question. */
-.item::after { position: absolute; top: var(--space-2); bottom: var(--space-2); left: var(--space-0-5); width: var(--border-width-thick); border-radius: var(--radius-pill); background: var(--accent); content: ""; opacity: 0; scale: 1 var(--scale-enter); transition: opacity var(--duration-standard) var(--ease-standard), scale var(--duration-considered) var(--ease-bounce); }
-.item[data-state="open"]::after { opacity: 1; scale: 1; }
 .header { margin: 0; }
-.trigger { display: flex; width: 100%; min-height: var(--row-height); align-items: center; gap: var(--space-3); padding: var(--space-2) var(--row-inset); border: 0; border-radius: var(--menu-item-radius); background: transparent; color: var(--foreground); font: inherit; font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--leading-snug); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.trigger { display: flex; width: 100%; min-height: calc(var(--row-height) + var(--space-2)); align-items: center; gap: var(--space-3); padding: var(--space-2) var(--row-inset); border: 0; border-radius: var(--menu-item-radius); background: transparent; color: var(--foreground); font: inherit; font-size: var(--text-base); font-weight: var(--weight-medium); line-height: var(--leading-snug); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .trigger:focus-visible { --focus-outline-offset: calc(-1 * var(--border-width-thick)); }
 .lead { display: inline-flex; flex: none; width: var(--icon-md); justify-content: center; color: var(--text-muted); transition: color var(--duration-fast) var(--ease-standard); }
 .lead svg { width: var(--icon-md); height: var(--icon-md); }
@@ -20,15 +17,15 @@
 .trigger[data-state="open"] .icon { color: var(--link-accent); rotate: 180deg; }
 .trigger[data-state="open"] .icon i:last-child { rotate: 0deg; }
 @media (hover: hover) and (pointer: fine) { .trigger:hover .icon, .trigger:hover .lead { color: var(--foreground); } .trigger[data-state="open"]:hover .icon, .trigger[data-state="open"]:hover .lead { color: var(--link-accent); } }
-.panel { overflow: hidden; color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-body); }
+.panel { overflow: hidden; color: var(--text-secondary); font-size: var(--text-base); line-height: var(--leading-body); }
 .panelInner { max-width: 68ch; overflow-wrap: anywhere; padding: 0 var(--space-10) var(--space-4) var(--row-inset); }
 /* Answers line up under the question, past its glyph. */
 .panelInner[data-inset] { padding-left: calc(var(--row-inset) + var(--icon-md) + var(--space-3)); }
 
 .lg { --row-inset: var(--space-5); border-radius: var(--radius-surface); }
 .lg .trigger { min-height: calc(var(--row-height) + var(--space-6)); gap: var(--space-4); font-size: var(--text-lg); letter-spacing: var(--tracking-snug); }
-.lg .panel { font-size: var(--text-base); line-height: var(--leading-relaxed); }
+.lg .panel { font-size: var(--text-lg); line-height: var(--leading-relaxed); }
 .lg .panelInner { max-width: 62ch; padding-bottom: var(--space-8); }
-@media (max-width: 520px) { .lg .trigger { font-size: var(--text-base); } .lg .panel { font-size: var(--text-sm); } .panelInner { padding-right: var(--row-inset); } }
+@media (max-width: 520px) { .lg .trigger { font-size: var(--text-base); } .lg .panel { font-size: var(--text-base); } .panelInner { padding-right: var(--row-inset); } }
 @media (pointer: coarse) { .trigger { min-height: var(--touch-target); } }
-@media (prefers-reduced-motion: reduce) { .item::after, .lead, .icon, .icon i { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .lead, .icon, .icon i { transition: none; } }

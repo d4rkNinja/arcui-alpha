@@ -30,6 +30,7 @@ export function DeleteProject({ onDelete }: { onDelete: () => void }) {
 
 ## Variants
 
+- `size`: `"sm" | "md" | "lg"`
 - `tone`: `"accent" | "danger" | "neutral"`
 
 ## Props
@@ -44,6 +45,7 @@ export function DeleteProject({ onDelete }: { onDelete: () => void }) {
 | `onConfirm` (required) | `() => void` |  | Called once when the hold completes. |
 | `duration` | `number` | `1200` | Hold length in milliseconds. |
 | `icon` | `ReactNode` | `<Icon icon={Delete02Icon} size={iconSize.md} />` |  |
+| `size` | `"sm" \| "md" \| "lg"` | `{iconSize.md} />` | Button height. "lg" suits a lone destructive action. |
 | `tone` | `"accent" \| "danger" \| "neutral"` | `"accent"` | `accent` (default) fills with the selected accent; `danger` is for an irreversible action; `neutral` fills with the foreground. |
 | `confirmed` | `boolean` |  | Controls the done state. Set it back to false to reset the button; leave it undefined to let the button keep its own state. |
 | `onHoldChange` | `(holding: boolean) => void` |  | Reports when a hold starts and ends, for surrounding hints such as “Keep holding”. |

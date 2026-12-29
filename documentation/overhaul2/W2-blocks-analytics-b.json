@@ -1,0 +1,196 @@
+{
+  "batch": "W2-blocks-analytics-b",
+  "requests": [
+    "components/charts/line-chart: add an option for a data-fitted value axis (for example domain='data'). metric-explorer currently plots values above a floor and adds it back in formatValue and formatTick.",
+    "components/charts/waterfall-chart: add defaultSelected (or controlled selected) and onPeriodChange. mrr-waterfall selects defaultMove by dispatching a click on the bar.",
+    "check-item small-targets for org-zoom: map tiles and team bands are under 44px on phones at 1x by design; a tap anywhere inside a team zooms to it, and they grow with zoom.",
+    "check-item small-targets for region-map: map tiles are about 20px at 320px wide; the ranked list under the map is the full-size equivalent (WCAG 2.5.8 equivalent control).",
+    "Owner decision: true boundary outlines would need public-domain geographic data added to the repo; region-map uses tile grids instead.",
+    "region-map-states.ts is an empty stub; delete it and regenerate the inventory.",
+    "components/charts/small-multiples-chart lacks a ghost total, flat-trend dimming and period-over-period change, so regional-multiples keeps its own panels.",
+    "Run npm run registry and npm run skills: ten analytics blocks changed their sources, sample data and props (region-map-art.ts now holds tile positions)."
+  ],
+  "items": [
+    {
+      "name": "metric-explorer",
+      "catalog": [
+        "metric-explorer"
+      ],
+      "status": "verified",
+      "gaps": "Framed ledger with a grey head band and boxed readout grid, hand-drawn SVG charts, creamery sample data, small headline values.",
+      "changes": "Rebuilt on Sparkline, LineChart, SegmentedControl, EmptyState and the kit counter. Cards open into one surface that grows out of the pressed card; measure and range switches morph the lines; headline follows the scrubbed point; added metrics, asOf, status and onRetry props; plain SaaS sample data.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "mrr-waterfall",
+      "catalog": [
+        "mrr-waterfall"
+      ],
+      "status": "verified",
+      "gaps": "Hand-built column chart with a broken axis, two toggle stacks, boat-hire sample data, small figures, crushed labels.",
+      "changes": "Composes the library WaterfallChart (morphing bars, sideways on phones, accounts list per step) under a lead closing MRR and three KPI figures that roll with the period. Product sample accounts that add up to each bar. Added opening, months and loading props. defaultUnit still works; the unit toggle was removed.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction"
+      ]
+    },
+    {
+      "name": "org-zoom",
+      "catalog": [
+        "semantic-zoom"
+      ],
+      "status": "verified",
+      "gaps": "Thin lane diagram with unreadable scaled text, woodland sample data, four-button toolbar and native range input, no usable narrow layout.",
+      "changes": "Rebuilt as a semantic zoom map: tiles are placed by the camera so text never scales, detail grows from status marks to names to task lists, the focused project fills the view, a readout follows with progress, status counts and people, plus tour, pan, pinch, wheel (page scroll passes through at 1x) and keyboard cursor. Software-company sample data.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction"
+      ]
+    },
+    {
+      "name": "payments-globe",
+      "catalog": [
+        "revenue-globe"
+      ],
+      "status": "verified",
+      "gaps": "Was a flat map with invented districts and cone deliveries, a boxed table with head band and footer, three playback buttons.",
+      "changes": "Original canvas-drawn dotted globe (theme aware) with great-circle routes to headquarters that draw in, drag with momentum, arrow keys, hover tooltips, city ranking that turns the globe, replay, pause, scrubbable 15 minute timeline, rolling revenue and a latest payments feed. Sample SaaS payment data. Added cities and payments props.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "pivot-builder",
+      "catalog": [
+        "pivot-builder"
+      ],
+      "status": "verified",
+      "gaps": "Head and footer bands, grey lane boxes stacked four high, film-restoration sample data; dragging a chip opened its menu and dropped nothing.",
+      "changes": "One soft surface with a title, pill fields, 2x2 wells, hairline table and tinted heat cells; live preview while a menu choice is highlighted; fixed drag and drop (drop reads the chip it was given, clicks blocked during drag); Export CSV reports success; loading and empty states; sales sample data. Added loading prop. pivot() kept.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction"
+      ]
+    },
+    {
+      "name": "region-map",
+      "catalog": [
+        "choropleth-explorer"
+      ],
+      "status": "verified",
+      "gaps": "A studio floor plan with room names instead of a state or country map, pill legend taking most of the side, head band.",
+      "changes": "Original tile grid maps (United States, Canada, Europe) on a five step scale with hover and pin from the key, arrow key walking, synced ranked list with gliding highlight, rolling headline with rank, and a tile that opens into its cities. Fixed a hover-induced layout shift that made narrow taps miss. Added areas prop. region-map-art.ts now holds the tile positions.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "regional-multiples",
+      "catalog": [
+        "small-multiples"
+      ],
+      "status": "verified",
+      "gaps": "One very long ledger of rows with head and summary bands, tiny figures, dance-studio sample data.",
+      "changes": "Responsive 1/2/4 column trellis with large values and year-on-year change, synced crosshair by pointer and arrow keys, FLIP reorder on sort, springing own or shared y axis, ghost of the total, flat trends step back by colour, rolling total. Signups by channel sample data. Public props unchanged.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction"
+      ]
+    },
+    {
+      "name": "revenue-explorer",
+      "catalog": [
+        "revenue-explorer"
+      ],
+      "status": "verified",
+      "gaps": "Head band, side ledger, choir pledge sample data with four-digit values, small figures, no data props.",
+      "changes": "One soft surface with large MRR, net new and churn figures, pill series toggles with range totals, full-width gliding chart with tooltip, compare overlay and overview brush; axis ticks computed from the data; SaaS sample data. Added title, data, defaultRange and loading props.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction"
+      ]
+    },
+    {
+      "name": "traffic-replay",
+      "catalog": [
+        "line-replay"
+      ],
+      "status": "verified",
+      "gaps": "Head and footer bands, festival sample data, bar chart instead of a line, small readout, filled numbered rail.",
+      "changes": "One soft surface with a large live value, line and area drawing behind the playhead against a typical day, moment flags, primary replay button, scrubber with moment marks, speed switch, and a hairline-free moment list whose effects appear as playback passes them. Launch day sample data. Public props unchanged.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction"
+      ]
+    },
+    {
+      "name": "stat-row",
+      "catalog": [],
+      "status": "verified",
+      "gaps": "One strip cut by hairlines, small values, success-green lines, hyphen minus, changes with no comparison period.",
+      "changes": "Separate soft cards with large rolling values, scrubbable Sparkline (lg), change stated against a period, danger tone only for unwelcome changes, cards stretch so wrapped rows leave no hole. Added period and loading props.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction"
+      ]
+    }
+  ]
+}

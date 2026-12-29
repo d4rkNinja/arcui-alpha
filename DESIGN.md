@@ -28,7 +28,7 @@ marks that travel instead of blinking from place to place. Every rule below is b
 | Sunken track (tabs, segments, toolbar groups) | `--surface-muted`, inset `--ring`; selected item is `--surface-selected` |
 | Card | `--surface`, `--shadow-resting` or 1px `--border`, `--radius-panel`, `--card-pad` |
 | Menu, popover | `--surface-raised`, `--shadow-floating`, `--radius-panel`, `--menu-pad` |
-| Dialog, sheet | `--surface-raised`, `--shadow-modal`, `--radius-surface`, footer bar on `--frame-head` |
+| Dialog, sheet | `--surface-raised`, `--shadow-modal`, `--radius-surface`, actions in the padding with no tinted footer |
 
 Nested radii are concentric: inner = outer minus the padding between them.
 
@@ -73,6 +73,7 @@ reduced motion has a branch; never delay the person's next action.
 2. The focus edge that draws from the centre of a field.
 3. The elastic pill and the gliding highlight.
 4. Drawn ticks, rolling digits, buttons that report their own outcome.
-5. Footer bars, frame heads and icon tiles that give surfaces a clear structure.
+5. One calm surface per thing: a title with a quiet description, space to group, one primary action. No tinted head or
+   footer bands, no hairline grids that cut a card into cells, no decorative icon tiles.
 
 No decorative gradients, glows or eyebrow labels. Sentence case. Weights 400 and 500.

@@ -1,0 +1,220 @@
+{
+  "batch": "W3-blocks-marketing",
+  "requests": [
+    "src/components/charts/gauge: add a unit prop (or unit=\"\" support). account-health hides the \"%\" with a scoped [class*=unit] selector.",
+    "src/components/charts/sparkline: add a caption-less prop. account-health hides the figcaption with CSS.",
+    "npm run check:tokens still reports 2 undefined variables outside this batch: authentication/magic-link.module.css --distance-xs and security/api-keys.module.css --focus-ring-width.",
+    "src/registry/use-cases.json is out of date, then run npm run skills. customer-logos: story now opens in a dialog, not beside the list. gallery-layouts: layouts are grid, masonry, list, stack, carousel, helix with a saved total. layered-showcase: the artwork is a sample usage screen, not a cider press. offices-map: city chooser and one office card with local time, team and address. product-turntable: the object is an SVG speaker, not a stone lantern. request-board: product feedback board, not a crew board. voting-board: one list ordered Top, New or Trending, not grouped by stage. account-health and lead-scoring: wording still fits apart from \"enquiries\" (now \"leads\") and \"agreement countdown\" (now renewal countdown)."
+  ],
+  "items": [
+    {
+      "name": "customer-logos",
+      "catalog": [
+        "logo-field"
+      ],
+      "status": "verified",
+      "gaps": "Read as an admin ledger (head band, cell hairlines), film-archive sample data, story squeezed into a margin column.",
+      "changes": "Centred heading with rolling count over an airy logo wall (8/6/4/3 columns), 24 distinct marks with plain sample names, logos part around the pointer, gliding hover surface, story opens in the library Dialog with previous/next stepping and focus returned to the last viewed logo. New prop: note.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "gallery-layouts",
+      "catalog": [
+        "layout-morph"
+      ],
+      "status": "verified",
+      "gaps": "Head, toolbar and footer bands, boat chandlery sample data, half the cards were blank swatches, five layouts instead of six, modal panel inside the block.",
+      "changes": "24 sample templates with drawn covers; grid, masonry, list, stack, carousel and helix fly between each other; a selected card persists across layouts with a detail row, rolling price and one Save action; swipe with velocity on stack, carousel and helix; arrow keys; reduced motion stops drift and flights.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "layered-showcase",
+      "catalog": [
+        "exploded-view"
+      ],
+      "status": "verified",
+      "gaps": "Cider press line drawing, grey head band and a six row side index, labels overlapped the drawing.",
+      "changes": "A sample API usage screen in five real layers (surface, grid, content, controls with library ToggleGroup and Button, toast) that separate on scroll with followed leader labels, one caption and a bar stepper using ElasticIndicator. New layered-showcase-art.module.css. LayeredShowcaseArt and PHONE/PLATE exports kept. check-item small targets at 320 are Day/Week/Month inside the inert, aria-hidden artwork, which cannot be pressed.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "offices-map",
+      "catalog": [
+        "offices-map"
+      ],
+      "status": "verified",
+      "gaps": "Grey head band, a two column accordion of eight rows under the map, pegboard tool drawings and lending library data.",
+      "changes": "One soft surface: daylight dotted map with pins and arcs, a wrapping city choice (library ToggleGroup), and one office card that glides east or west with a drawn city scene, big local time, open status, AvatarGroup and CopyButton. sampleOffices export and props kept. check-item small targets on phones are the 20px map pins; the 44px city buttons below are the equivalent control (they cannot grow without overlapping).",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "product-turntable",
+      "catalog": [
+        "turntable-viewer"
+      ],
+      "status": "verified",
+      "gaps": "Lantern built from CSS slats looked crude, grey header band, three bands of hairlines, RadioCards stack.",
+      "changes": "A speaker rendered as smooth shaded SVG at any angle (drivers, back port, dial, perforated base), drag with velocity spring, arrow/Page/Home/End keys, angle and side readout, finish choice (ToggleGroup) that crossfades colour at the same angle, one Add to bag button with success state and count. Props kept; sample material ids changed to chalk, graphite, sage.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "voting-board",
+      "catalog": [
+        "feature-voting"
+      ],
+      "status": "verified",
+      "gaps": "Tram museum data, proposals split into stage columns so orders could not move rows across the board, banner, badge art and three lines of explanation before the first row.",
+      "changes": "One list that reorders in one glide for Top, New and Trending; stacked vote box that fills with accent and rolls (new voting-board-vote part, shared with request-board); status Badges; composer in a soft panel with similar-request voting, loading and fresh-row highlight. Public props and exports kept.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "request-board",
+      "catalog": [
+        "feedback-board"
+      ],
+      "status": "verified",
+      "gaps": "Head band, margin column status index with form beside a narrow list, dive-crew sample data, grey tags.",
+      "changes": "Single column board: New request opens a soft form with similar-request voting, validation and a posting state; wrapping status filter with counts and Top/New order; shared VoteBox; status Badges; threads expand in place; empty state with a way back. Public props and types kept. check-item is clean after enlarging the title hit areas.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "scroll-statement",
+      "catalog": [
+        "manifesto-scroll"
+      ],
+      "status": "verified",
+      "gaps": "Numbered ruled list with a head band and tally, small type, lending library sample copy.",
+      "changes": "One flowing statement in large display type; words rise and take the accent at the reading head, settle to ink when their sentence locks, marked phrases stay accent; drawn signature; short reading rail. Added optional title prop; other props kept.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "testimonial-stories",
+      "catalog": [
+        "testimonial-stage"
+      ],
+      "status": "verified",
+      "gaps": "Vertical tab list in a ruled card with a head band, tiny avatars instead of portraits, glass studio sample data, no reading state.",
+      "changes": "Large drawn portraits (three invented people) beside a display quote, crossfade and directional text, swipe on the portrait, bar stepper with ElasticIndicator and arrows, and a reading view that narrows the portrait and expands the longer story. New optional fields story and portrait on Perspective.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "account-health",
+      "catalog": [
+        "account-health"
+      ],
+      "status": "verified",
+      "gaps": "Grey head and brief bands, a hairline tile grid with an empty cell, food bank sample data, hand drawn score track and sparklines.",
+      "changes": "One card composing library Gauge, Sparkline, Progress, AnimatedCounter, Badge, SegmentedControl and Button: score and renewal countdown, five sourced signal rows, streamed summary that reserves its height, one recommended step with loading and success. Public props and types kept. Gauge percent sign hidden with a scoped selector (see requests).",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "lead-scoring",
+      "catalog": [
+        "lead-scoring"
+      ],
+      "status": "verified",
+      "gaps": "Split master and detail with head bands, bars under rows instead of score rings, greenhouse irrigation sample data.",
+      "changes": "Single column ranked list with animated score rings (new lead-scoring-ring part), rows that expand in place with signals, weighted breakdown, destination toggle and push button with loading, done and error states; Score/Newest reorder and rescore; arrows and Escape. Sample destinations are fictional (Relay CRM, Stackline; old ids still accepted). Behaviour change: autoPlay now defaults to false so the sample never pushes a lead on its own, and the sample opens its top lead.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction",
+        "reduced-motion"
+      ]
+    }
+  ]
+}

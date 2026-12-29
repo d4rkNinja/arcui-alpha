@@ -49,7 +49,7 @@ The system reads like a well-made instrument: cool neutrals, one accent, surface
 | Sunken track | `--surface-muted`, `box-shadow: inset 0 0 0 var(--border-width) var(--ring)` |
 | Card | `--surface`, `--shadow-resting` or `--border`, `--radius-panel`, `--card-pad` |
 | Menu, popover | `--surface-raised`, `--shadow-floating`, `--radius-panel`, `--menu-pad` |
-| Dialog | `--surface-raised`, `--shadow-modal`, `--radius-surface`, footer on `--frame-head` |
+| Dialog | `--surface-raised`, `--shadow-modal`, `--radius-surface`, actions in the padding with no tinted footer |
 
 Nested radii are concentric: the inner radius is the outer radius minus the padding between them.
 

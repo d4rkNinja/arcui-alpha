@@ -7,6 +7,7 @@ import { animate, AnimatePresence, motion } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { Tick02Icon, ArrowDown01Icon, Search01Icon, Cancel01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "../../../utilities/arc/icons";
+import { Plus } from "lucide-react";
 import {
   forwardRef,
   useEffect,
@@ -27,6 +28,8 @@ export interface ComboboxOption {
   disabled?: boolean;
   keywords?: string[];
   icon?: ReactNode;
+  /** A second, quieter line in the list, such as an email or a role. Typing searches it too. */
+  description?: string;
 }
 
 export interface ComboboxProps
@@ -42,7 +45,14 @@ export interface ComboboxProps
   /** Shows a quiet progress row while options are being fetched. */
   loading?: boolean;
   className?: string;
+  /** Adds a last row for text that matches no label. Return the new option's value to select it. */
+  onCreate?: (label: string) => string | void;
+  /** Wording of that row. */
+  createLabel?: (query: string) => string;
 }
+
+/** The create row's value. The NUL keeps it from colliding with any option. */
+const CREATE = "\u0000create";
 
 /** The part of a label that matches the query, marked without disturbing the option accessible name. */
 function MatchText({ text, query, className }: { text: string; query: string; className?: string }) {
@@ -77,6 +87,8 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
     placeholder = "Search or select…",
     emptyMessage = "No matches found",
     loading = false,
+    onCreate,
+    createLabel = (text: string) => `Create “${text}”`,
     id,
     className,
     disabled,
@@ -116,18 +128,22 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
     const normalizedQuery = query.trim().toLocaleLowerCase();
     if (!normalizedQuery) return options;
     return options.filter((option) =>
-      [option.label, ...(option.keywords ?? [])].some((term) => term.toLocaleLowerCase().includes(normalizedQuery)),
+      [option.label, option.description ?? "", ...(option.keywords ?? [])].some((term) => term.toLocaleLowerCase().includes(normalizedQuery)),
     );
   }, [options, query]);
 
-  const enabledIndices = filteredOptions.reduce<number[]>((indices, option, index) => {
+  const typed = query.trim();
+  const creatable = Boolean(onCreate && typed && !loading && !options.some((option) => option.label.toLocaleLowerCase() === typed.toLocaleLowerCase()));
+  const rows: ComboboxOption[] = creatable ? [...filteredOptions, { value: CREATE, label: createLabel(typed) }] : filteredOptions;
+
+  const enabledIndices = rows.reduce<number[]>((indices, option, index) => {
     if (!option.disabled) indices.push(index);
     return indices;
   }, []);
 
   useEffect(() => {
     if (!open) return;
-    const activeOption = activeIndex >= 0 ? filteredOptions[activeIndex] : undefined;
+    const activeOption = activeIndex >= 0 ? rows[activeIndex] : undefined;
     const option = activeOption ? optionRefs.current[activeOption.value] : null;
     const listbox = option?.parentElement;
     if (option && listbox) {
@@ -136,6 +152,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
       if (top < listbox.scrollTop) listbox.scrollTop = top;
       else if (bottom > listbox.scrollTop + listbox.clientHeight) listbox.scrollTop = bottom - listbox.clientHeight;
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- rows is rebuilt every render; these are the inputs that change it
   }, [activeIndex, filteredOptions, open]);
 
   useEffect(() => {
@@ -151,8 +168,11 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
 
   const choose = (option: ComboboxOption) => {
     if (option.disabled) return;
-    setUncontrolledValue(option.value);
-    onValueChange?.(option.value);
+    const next = option.value === CREATE ? onCreate?.(typed) : option.value;
+    if (typeof next === "string") {
+      setUncontrolledValue(next);
+      onValueChange?.(next);
+    }
     setQuery("");
     setOpen(false);
     inputRef.current?.focus();
@@ -192,7 +212,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
     }
     if (event.key === "Enter" && open && activeIndex >= 0) {
       event.preventDefault();
-      const option = filteredOptions[activeIndex];
+      const option = rows[activeIndex];
       if (option) choose(option);
       return;
     }
@@ -205,7 +225,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
   };
 
   const inputValue = open ? query : selectedOption?.label ?? "";
-  const activeOption = activeIndex >= 0 ? filteredOptions[activeIndex] : undefined;
+  const activeOption = activeIndex >= 0 ? rows[activeIndex] : undefined;
 
   return (
     <div ref={rootRef} className={styles.field}>
@@ -235,7 +255,8 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
           onChange={(event) => {
             setQuery(event.target.value);
             setOpen(true);
-            setActiveIndex(-1);
+            // The best match is highlighted as you type, so Enter picks it.
+            setActiveIndex(event.target.value.trim() ? 0 : -1);
           }}
           onKeyDown={handleKeyDown}
         />
@@ -260,7 +281,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
             <AutoHeight reduceMotion={reduceMotion}>
             <div id={listboxId} className={styles.listbox} role="listbox" aria-label={`${label} options`}>
               <GlideHighlight className={styles.glide} selector='[data-active="true"]' hover={`.${styles.option}`} />
-              {loading ? <div className={styles.empty} data-loading="" role="status"><span className={styles.spinner} aria-hidden="true" />Loading options</div> : filteredOptions.length ? filteredOptions.map((option, index) => (
+              {loading ? <div className={styles.empty} data-loading="" role="status"><span className={styles.spinner} aria-hidden="true" />Loading options</div> : <>{filteredOptions.length ? filteredOptions.map((option, index) => (
                 <div
                   key={option.value}
                   ref={(element) => { optionRefs.current[option.value] = element; }}
@@ -275,10 +296,25 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
                   onMouseEnter={() => !option.disabled && setActiveIndex(index)}
                   onClick={() => choose(option)}
                 >
-                  <span className={styles.optionContent}>{option.icon}<MatchText text={option.label} query={query} className={styles.match} /></span>
+                  <span className={styles.optionContent}>{option.icon}<span className={styles.optionText}><span><MatchText text={option.label} query={query} className={styles.match} /></span>{option.description && <span className={styles.description}><MatchText text={option.description} query={query} className={styles.match} /></span>}</span></span>
                   {option.value === selectedValue && <Icon icon={Tick02Icon} size={iconSize.md} className={styles.check} />}
                 </div>
-              )) : <motion.div className={styles.empty} role="status" initial={reduceMotion ? false : { opacity: 0, y: 4, filter: `blur(${motionTokens.blur.subtle}px)` }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }}>{emptyMessage}</motion.div>}
+              )) : creatable ? null : <motion.div className={styles.empty} role="status" initial={reduceMotion ? false : { opacity: 0, y: 4, filter: `blur(${motionTokens.blur.subtle}px)` }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }}>{emptyMessage}</motion.div>}
+              {creatable && (
+                <div
+                  ref={(element) => { optionRefs.current[CREATE] = element; }}
+                  id={`${controlId}-option-${CREATE}`}
+                  className={`${styles.option} ${styles.create}`}
+                  data-active={activeIndex === filteredOptions.length ? "true" : undefined}
+                  role="option"
+                  aria-selected={false}
+                  onMouseDown={(event) => event.preventDefault()}
+                  onMouseEnter={() => setActiveIndex(filteredOptions.length)}
+                  onClick={() => choose(rows[filteredOptions.length]!)}
+                >
+                  <span className={styles.optionContent}><Plus size={iconSize.md} aria-hidden="true" /><span>{createLabel(typed)}</span></span>
+                </div>
+              )}</>}
             </div>
             <span className={styles.srOnly} role="status" aria-live="polite">{query.trim() ? `${filteredOptions.length} ${filteredOptions.length === 1 ? "match" : "matches"}` : ""}</span>
             </AutoHeight>

@@ -1,0 +1,78 @@
+/* Scenes for the metric, list, tree, table, plan and type demos. Sizes follow the preview, not the page. */
+.scene { display: flex; flex-direction: column; gap: var(--space-4); width: 100%; min-width: 0; margin-inline: auto; }
+.narrow { max-width: calc(var(--unit) * 104); }
+.medium { max-width: calc(var(--unit) * 128); }
+.wide { max-width: calc(var(--unit) * 176); }
+.controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-3); }
+.note { margin: 0; color: var(--text-muted); font-size: var(--text-sm); text-align: center; }
+
+.surface { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; padding: var(--card-pad); border: var(--border-width) solid var(--border); border-radius: var(--radius-surface); background: var(--surface); box-shadow: var(--shadow-resting); }
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--control-height-md); }
+.title { display: grid; flex: 1 1 calc(var(--unit) * 40); gap: var(--space-0-5); min-width: 0; }
+.title strong { font-size: var(--text-lg); font-weight: var(--weight-medium); }
+.title span { color: var(--text-muted); font-size: var(--text-sm); }
+
+/* Presence and service health. */
+.you { display: flex; align-items: center; gap: var(--space-4); min-width: 0; }
+.youText { display: grid; justify-items: start; gap: var(--space-1); min-width: 0; }
+.youText strong { font-size: var(--text-lg); font-weight: var(--weight-medium); }
+.services { margin: 0; padding: var(--space-2) 0 0; border-top: var(--border-width) solid var(--border-subtle); list-style: none; }
+.services li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-3); min-height: var(--control-height-lg); font-size: var(--text-base); }
+
+/* File browser: the tree drives a detail pane. */
+.browser { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); min-width: 0; container-type: inline-size; }
+.panes { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+.file { display: grid; gap: var(--space-4); align-content: start; min-width: 0; padding: var(--space-4) var(--space-2) var(--space-1); border-top: var(--border-width) solid var(--border-subtle); }
+.fileName { margin: 0; overflow-wrap: anywhere; font-size: var(--text-xl); font-weight: var(--weight-medium); }
+.filePath { margin: 0; overflow-wrap: anywhere; color: var(--text-muted); font-family: var(--font-mono); font-size: var(--text-xs); }
+.facts { display: grid; gap: var(--space-2); margin: 0; font-size: var(--text-sm); }
+.facts div { display: flex; justify-content: space-between; gap: var(--space-3); }
+.facts dt { color: var(--text-muted); }
+.facts dd { margin: 0; text-align: end; font-variant-numeric: tabular-nums; }
+@container (min-width: 36rem) {
+  .panes { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--space-6); }
+  .file { min-height: 100%; padding: var(--space-2) 0 0 var(--space-6); border-top: 0; border-inline-start: var(--border-width) solid var(--border-subtle); }
+}
+
+.price { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: var(--space-1); }
+.price strong { color: var(--foreground); font-family: var(--font-display); font-size: var(--text-3xl); font-weight: var(--weight-medium); letter-spacing: var(--tracking-display); }
+
+/* Type demos: the words are the subject, so they are large. */
+.hero { display: flex; flex-direction: column; align-items: center; gap: var(--space-8); width: 100%; min-width: 0; text-align: center; }
+.headline { display: block; max-width: 100%; margin: 0; font-family: var(--font-display); font-size: clamp(var(--text-4xl), 7vw, var(--text-5xl)); font-weight: var(--weight-medium); letter-spacing: var(--tracking-display); line-height: var(--leading-display); text-align: center; text-wrap: balance; }
+.headline :is(h2, h3, p) { margin: 0; font: inherit; letter-spacing: inherit; }
+.headlineSlot { display: grid; align-content: center; justify-items: center; gap: var(--space-4); width: 100%; min-height: calc(var(--unit) * 28); }
+.support { max-width: calc(var(--unit) * 96); margin: 0; color: var(--text-secondary); font-size: var(--text-lg); line-height: var(--leading-body); text-wrap: balance; }
+.statusLine { display: flex; align-items: center; justify-content: center; gap: var(--space-3); }
+.dot { width: var(--space-3); height: var(--space-3); flex: none; border-radius: var(--radius-pill); background: var(--border-strong); transition: background-color var(--duration-standard) var(--ease-standard); }
+.dot[data-step="1"] { background: var(--warning); }
+.dot[data-step="2"] { background: var(--success); }
+
+/* A short page to scroll, so each title arrives the way it would in use. */
+.chapters { height: calc(var(--unit) * 88); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 0 var(--card-pad); border: var(--border-width) solid var(--border); border-radius: var(--radius-surface); background: var(--surface); box-shadow: var(--shadow-resting); }
+.chapters:focus-visible { outline: var(--focus-outline-width) solid var(--accent); outline-offset: var(--focus-outline-offset); }
+.chapters section { display: grid; align-content: center; justify-items: center; gap: var(--space-4); min-height: calc(var(--unit) * 72); text-align: center; }
+.chapters section:first-child { min-height: calc(var(--unit) * 80); }
+.chapters p { max-width: calc(var(--unit) * 80); margin: 0; color: var(--text-secondary); font-size: var(--text-lg); line-height: var(--leading-body); text-wrap: balance; }
+.chapterTitle { font-family: var(--font-display); font-size: clamp(var(--text-3xl), 6vw, var(--text-4xl)); font-weight: var(--weight-medium); letter-spacing: var(--tracking-display); line-height: var(--leading-display); text-wrap: balance; }
+.chapterTitle :is(h2) { margin: 0; font: inherit; letter-spacing: inherit; }
+
+/* Summary card: the shimmering line settles, then the result takes its place. */
+.summaryLine { font-size: var(--text-xl); font-weight: var(--weight-medium); }
+.summaryBody { overflow: hidden; }
+.summaryList { display: grid; gap: var(--space-2); margin: 0; padding: var(--space-4) 0 0; border-top: var(--border-width) solid var(--border-subtle); list-style: none; }
+.summaryList li { display: flex; justify-content: space-between; gap: var(--space-4); font-size: var(--text-base); line-height: var(--leading-body); }
+.summaryList li span:last-child { flex: none; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
+/* Revenue card. */
+.label { color: var(--text-secondary); font-size: var(--text-base); }
+.figure { font-size: clamp(var(--text-4xl), 9vw, var(--text-5xl)); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; letter-spacing: var(--tracking-display); line-height: var(--leading-display); }
+.figure > * { font-size: inherit; }
+.compare { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1); margin: 0; color: var(--text-muted); font-size: var(--text-sm); }
+
+@media (prefers-reduced-motion: reduce) { .dot { transition: none; } }
+
+.figureSmall { font-size: var(--text-3xl); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
+.figureSmall > * { font-size: inherit; }
+
+.owner { display: inline-flex; align-items: center; gap: var(--space-2); white-space: nowrap; }

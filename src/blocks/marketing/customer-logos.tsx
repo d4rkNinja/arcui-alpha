@@ -1,12 +1,12 @@
 'use client'
-import { ArrowUpRight, X } from 'lucide-react'
-import { AnimatePresence, motion } from 'motion/react'
+import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent, type PointerEvent } from 'react'
-import { transitions } from '../../design-system/motion/presets'
+import { GlideHighlight } from '../../design-system/motion/indicator'
 import { iconSize, spring } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
 import { Button } from '../../components/actions/button/button'
+import { Dialog, DialogContent } from '../../components/overlays/dialog/dialog'
 import { InlineCounter } from '../../components/kit/kit'
 import { sampleBrands, shapePaths, type LogoFieldBrand } from './customer-logos-data'
 import s from './customer-logos.module.css'
@@ -15,22 +15,24 @@ export type { LogoFieldBrand, LogoCaseStudy, LogoShape } from './customer-logos-
 export { sampleBrands } from './customer-logos-data'
 
 export type CustomerLogosProps = {
-  /** Collections to list. Only entries with a caseStudy become buttons. */
+  /** Customers to list. Only entries with a caseStudy become buttons. */
   brands?: LogoFieldBrand[]
-  /** Reel count that rolls up in the heading when it scrolls into view. */
+  /** Number that rolls up in the heading when it scrolls into view. */
   count?: number
   /** Heading text. {count} is replaced by the rolling number. */
   title?: string
   /** Line under the heading. */
   description?: string
-  /** Called when a story opens. Return false to handle it yourself, such as routing, instead of showing it beside the index. */
+  /** Quiet line under the wall, used to label sample data. Pass an empty string to hide it. */
+  note?: string
+  /** Called when a story opens. Return false to handle it yourself, such as routing, instead of showing the dialog. */
   onOpenCaseStudy?: (brand: LogoFieldBrand) => boolean | void
   /** Extra class on the section. */
   className?: string
 }
 
-const RADIUS = 230
-const PUSH = 36
+const RADIUS = 200
+const PUSH = 24
 const K = spring.responsive.stiffness
 const C = spring.responsive.damping
 
@@ -44,20 +46,18 @@ function Mark({ brand }: { brand: LogoFieldBrand }) {
   )
 }
 
-/** An index of depositing collections laid out as a ruled ledger. Entries drift away from the pointer and settle back, and choosing one shows its restoration story in the margin column beside the index. */
-export function CustomerLogos({ brands = sampleBrands, count = 24000, title = 'We have restored {count} reels for these collections', description = 'Choose a collection to read how its hardest reel came back.', onOpenCaseStudy, className }: CustomerLogosProps) {
+/** A customer logo wall. The logos part around the pointer and spring back, and each one opens its story in a dialog that steps through the rest. */
+export function CustomerLogos({ brands = sampleBrands, count = 2400, title = 'Where {count} teams plan their work', description = 'Choose a logo to read that team’s story.', note = 'Sample customers and figures.', onOpenCaseStudy, className }: CustomerLogosProps) {
   const reduced = useReducedMotion()
-  const uid = useId()
-  const titleId = `${uid}-title`
-  const storyId = `${uid}-story`
+  const titleId = useId()
   const [openId, setOpenId] = useState<string | null>(null)
+  const [shownId, setShownId] = useState<string | null>(null)
   const [active, setActive] = useState(0)
   const bodies = useRef<Body[]>([])
   const inner = useRef<(HTMLElement | null)[]>([])
   const cells = useRef<(HTMLElement | null)[]>([])
   const focusables = useRef<(HTMLElement | null)[]>([])
-  const storyHead = useRef<HTMLHeadingElement>(null)
-  const pointer = useRef<{ x: number; y: number; speed: number; at: number } | null>(null)
+  const pointer = useRef<{ x: number; y: number } | null>(null)
   const frame = useRef(0)
   const last = useRef(0)
 
@@ -65,20 +65,25 @@ export function CustomerLogos({ brands = sampleBrands, count = 24000, title = 'W
     const dt = Math.min((now - last.current) / 1000, 1 / 30)
     last.current = now
     const p = pointer.current
-    const gain = p ? 1 + Math.min(1, p.speed / 2) : 1
-    let moving = !!p
+    // Read every cell before writing any transform, so one frame costs one layout.
+    const centres = cells.current.map((cell) => {
+      if (!p || !cell) return null
+      const r = cell.getBoundingClientRect()
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 }
+    })
+    let moving = false
     brands.forEach((_, i) => {
       const body = (bodies.current[i] ??= { x: 0, y: 0, vx: 0, vy: 0 })
-      const cell = cells.current[i]
+      const centre = centres[i]
       let tx = 0
       let ty = 0
-      if (p && cell) {
-        const r = cell.getBoundingClientRect()
-        const dx = r.left + r.width / 2 - p.x
-        const dy = r.top + r.height / 2 - p.y
+      if (p && centre) {
+        const dx = centre.x - p.x
+        const dy = centre.y - p.y
         const d = Math.hypot(dx, dy)
-        if (d > 0 && d < RADIUS) {
-          const force = (1 - d / RADIUS) ** 2 * PUSH * gain
+        // The logo under the pointer stays put so it can be clicked; its neighbours make room.
+        if (d > 40 && d < RADIUS) {
+          const force = Math.sin((Math.PI * (d - 40)) / (RADIUS - 40)) * PUSH
           tx = (dx / d) * force
           ty = (dy / d) * force
         }
@@ -87,8 +92,8 @@ export function CustomerLogos({ brands = sampleBrands, count = 24000, title = 'W
       body.vy += (K * (ty - body.y) - C * body.vy) * dt
       body.x += body.vx * dt
       body.y += body.vy * dt
-      if (Math.abs(body.x) > 0.05 || Math.abs(body.y) > 0.05 || Math.abs(body.vx) > 0.5 || Math.abs(body.vy) > 0.5) moving = true
-      else { body.x = body.y = body.vx = body.vy = 0 }
+      if (Math.abs(tx - body.x) > 0.05 || Math.abs(ty - body.y) > 0.05 || Math.abs(body.vx) > 0.5 || Math.abs(body.vy) > 0.5) moving = true
+      else { body.x = tx; body.y = ty; body.vx = body.vy = 0 }
       const node = inner.current[i]
       if (node) node.style.transform = body.x || body.y ? `translate3d(${body.x.toFixed(2)}px, ${body.y.toFixed(2)}px, 0)` : ''
     })
@@ -103,19 +108,15 @@ export function CustomerLogos({ brands = sampleBrands, count = 24000, title = 'W
 
   useEffect(() => () => cancelAnimationFrame(frame.current), [])
   useEffect(() => {
-    if (reduced) {
-      pointer.current = null
-      inner.current.forEach((n) => { if (n) n.style.transform = '' })
-      bodies.current = []
-    }
+    if (!reduced) return
+    pointer.current = null
+    inner.current.forEach((n) => { if (n) n.style.transform = '' })
+    bodies.current = []
   }, [reduced])
 
   const move = (e: PointerEvent<HTMLElement>) => {
-    if (reduced) return
-    const now = performance.now()
-    const prev = pointer.current
-    const speed = prev ? Math.hypot(e.clientX - prev.x, e.clientY - prev.y) / Math.max(1, now - prev.at) : 0
-    pointer.current = { x: e.clientX, y: e.clientY, speed: prev ? prev.speed * 0.6 + speed * 0.4 : 0, at: now }
+    if (reduced || e.pointerType === 'touch') return
+    pointer.current = { x: e.clientX, y: e.clientY }
     wake()
   }
   const leave = () => { pointer.current = null; wake() }
@@ -123,21 +124,25 @@ export function CustomerLogos({ brands = sampleBrands, count = 24000, title = 'W
     setActive(i)
     if (reduced || !e.currentTarget.matches(':focus-visible')) return
     const r = e.currentTarget.getBoundingClientRect()
-    pointer.current = { x: r.left + r.width / 2, y: r.top + r.height / 2, speed: 0, at: performance.now() }
+    pointer.current = { x: r.left + r.width / 2, y: r.top + r.height / 2 }
     wake()
   }
+
+  const stories = brands.filter((b) => b.caseStudy)
+  const current = brands.find((b) => b.id === (openId ?? shownId))
+  const at = current ? stories.findIndex((b) => b.id === current.id) : -1
 
   const open = (brand: LogoFieldBrand) => {
     if (!brand.caseStudy) return
     if (onOpenCaseStudy?.(brand) === false) return
-    pointer.current = null
-    wake()
+    leave()
     setOpenId(brand.id)
+    setShownId(brand.id)
+    setActive(brands.indexOf(brand))
   }
-  const close = () => {
-    const i = brands.findIndex((b) => b.id === openId)
-    setOpenId(null)
-    if (i >= 0) focusables.current[i]?.focus()
+  const step = (by: number) => {
+    const next = stories[(at + by + stories.length) % stories.length]
+    if (next) open(next)
   }
 
   const columns = () => {
@@ -156,80 +161,73 @@ export function CustomerLogos({ brands = sampleBrands, count = 24000, title = 'W
     focusables.current[target]?.focus()
   }
 
-  const current = brands.find((b) => b.id === openId)
   const [before, after] = title.split('{count}')
-  const hasCount = title.includes('{count}')
+  const study = current?.caseStudy
 
   return (
     <section className={`${s.root} ${className ?? ''}`} data-house="" aria-labelledby={titleId}>
-      <div className={s.margin}>
-        <header className={s.header}>
-          <h2 id={titleId} className={s.title}>
-            {hasCount ? <>{before}<InlineCounter value={count} animateOnView />{after}</> : title}
-          </h2>
-          {description && <p className={s.description}>{description}</p>}
-        </header>
-        <AnimatePresence initial={false}>
-          {current?.caseStudy && (
-            <motion.article
-              key={current.id}
-              id={storyId}
-              className={s.story}
-              aria-label={`Restoration story, ${current.name}`}
-              onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); close() } }}
-              initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              transition={reduced ? transitions.instant : transitions.enter}
-              onAnimationStart={() => storyHead.current?.focus({ preventScroll: true })}
-            >
-              <div className={s.storyHead}>
-                {/* reuse-ok: shared-element flight of the logo from its tile into the story, not a selection marker. */}
-                <motion.span className={s.bigMark} layoutId={reduced ? undefined : `logo-${current.id}`} transition={spring.smooth}><Mark brand={current} /></motion.span>
-                <h3 ref={storyHead} tabIndex={-1} className={s.storyTitle}>{current.name}</h3>
-                <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Close story" onClick={close}><X size={iconSize.sm} aria-hidden="true" /></Button>
-              </div>
-              <p className={s.stat}><span>{current.caseStudy.stat}</span> {current.caseStudy.statLabel}</p>
-              <blockquote className={s.quote}>{current.caseStudy.quote}</blockquote>
+      <header className={s.header}>
+        <h2 id={titleId} className={s.title}>
+          {title.includes('{count}') ? <>{before}<InlineCounter value={count} animateOnView />{after}</> : title}
+        </h2>
+        {description && <p className={s.description}>{description}</p>}
+      </header>
+
+      <ul className={s.field} onPointerMove={move} onPointerLeave={leave} onPointerCancel={leave} onKeyDown={key}>
+        <GlideHighlight hover="li[data-story]" className={s.highlight} />
+        {brands.map((brand, i) => {
+          const body = (
+            <span className={s.body} ref={(n) => { inner.current[i] = n }}>
+              <span className={s.mark}><Mark brand={brand} /></span>
+              <span className={s.name}>{brand.name}</span>
+            </span>
+          )
+          return (
+            <li key={brand.id} className={s.cell} data-story={brand.caseStudy ? '' : undefined} ref={(n) => { cells.current[i] = n }}>
+              {brand.caseStudy ? (
+                // reuse-ok: the whole logo tile is one hit area that opens its story.
+                <button type="button" className={s.hit} ref={(n) => { focusables.current[i] = n }} tabIndex={active === i ? 0 : -1} aria-haspopup="dialog" aria-label={`${brand.name}. Read story`} onFocus={focusIn(i)} onBlur={leave} onClick={() => open(brand)}>{body}</button>
+              ) : (
+                <div className={s.hit} data-static="">{body}</div>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+
+      {note && <p className={s.note}>{note}</p>}
+
+      <Dialog open={openId !== null} onOpenChange={(next) => { if (!next) setOpenId(null) }}>
+        {current && study && (
+          <DialogContent
+            title={current.name}
+            size="sm"
+            icon={<span className={s.dialogMark}><Mark brand={current} /></span>}
+            onCloseAutoFocus={(e) => { e.preventDefault(); focusables.current[brands.indexOf(current)]?.focus() }}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowRight') step(1)
+              if (e.key === 'ArrowLeft') step(-1)
+            }}
+            footer={
+              <>
+                <span className={s.position} data-start="" aria-live="polite">{at + 1} of {stories.length}</span>
+                <Button type="button" variant="secondary" iconOnly aria-label="Previous story" onClick={() => step(-1)}><ChevronLeft size={iconSize.sm} aria-hidden="true" /></Button>
+                <Button type="button" variant="secondary" iconOnly aria-label="Next story" onClick={() => step(1)}><ChevronRight size={iconSize.sm} aria-hidden="true" /></Button>
+              </>
+            }
+          >
+            <div className={s.story} key={current.id}>
+              <p className={s.stat}><span className={s.statValue}>{study.stat}</span><span>{study.statLabel}</span></p>
+              <blockquote className={s.quote}>{study.quote}</blockquote>
               <div className={s.person}>
-                <img className={s.avatar} src={v2Avatar(current.caseStudy.person.name)} alt="" />
-                <span><span className={s.personName}>{current.caseStudy.person.name}</span><span className={s.personRole}>{current.caseStudy.person.role}</span></span>
+                <img className={s.avatar} src={v2Avatar(study.person.name)} alt="" />
+                <span><span className={s.personName}>{study.person.name}</span><span className={s.personRole}>{study.person.role}</span></span>
               </div>
-              {current.caseStudy.href && <a className={s.link} href={current.caseStudy.href}>Read the full story <ArrowUpRight size={iconSize.sm} aria-hidden="true" /></a>}
-            </motion.article>
-          )}
-        </AnimatePresence>
-      </div>
-      <div className={s.panel}>
-        <div className={s.panelHead}><span className={s.panelTitle}>Depositor index</span><span className={s.panelMeta}>{brands.length} collections</span></div>
-        <ul className={s.field} onPointerMove={move} onPointerLeave={leave} onPointerCancel={leave} onKeyDown={key}>
-          {brands.map((brand, i) => {
-            const body = (
-              <span className={s.body} ref={(n) => { inner.current[i] = n }}>
-                <span className={s.mark}>
-                  {/* reuse-ok: shared-element flight of the logo from its tile into the story, not a selection marker. */}
-                  {openId !== brand.id && <motion.span className={s.glyph} layoutId={reduced ? undefined : `logo-${brand.id}`} transition={spring.smooth}><Mark brand={brand} /></motion.span>}
-                </span>
-                <span className={s.names}>
-                  <span className={s.name}>{brand.name}</span>{' '}
-                  {brand.caseStudy && <span className={s.meta}>{brand.caseStudy.stat}</span>}
-                </span>
-                {brand.caseStudy && <ArrowUpRight className={s.arrow} size={iconSize.sm} aria-hidden="true" />}
-              </span>
-            )
-            return (
-              <li key={brand.id} className={s.cell} data-open={openId === brand.id || undefined} ref={(n) => { cells.current[i] = n }}>
-                {brand.caseStudy ? (
-                  // reuse-ok: the whole logo tile is one hit area that opens its story.
-                  <button type="button" className={s.hit} ref={(n) => { focusables.current[i] = n }} tabIndex={active === i ? 0 : -1} aria-expanded={openId === brand.id} aria-controls={openId === brand.id ? storyId : undefined} aria-label={`${brand.name}. ${brand.caseStudy.stat}. Read story`} onFocus={focusIn(i)} onBlur={leave} onClick={() => (openId === brand.id ? close() : open(brand))}>{body}</button>
-                ) : (
-                  <div className={s.hit} data-static="">{body}</div>
-                )}
-              </li>
-            )
-          })}
-        </ul>
-      </div>
+              {study.href && <a className={s.link} href={study.href}>Read the full story <ArrowUpRight size={iconSize.sm} aria-hidden="true" /></a>}
+            </div>
+          </DialogContent>
+        )}
+      </Dialog>
     </section>
   )
 }

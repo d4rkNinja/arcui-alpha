@@ -1,13 +1,13 @@
-/** Little cap and stem outlines used as the marks for the two farm scouts. Strokes use currentColor. */
-export type ScoutKind = 'tent' | 'spawn'
+/** Small line marks for the two sample agents. Strokes use currentColor. */
+export type AgentMarkKind = 'code' | 'research'
 
-export const scoutArt: Record<ScoutKind, { viewBox: string; paths: readonly string[] }> = {
-  tent: {
+export const agentMarks: Record<AgentMarkKind, { viewBox: string; paths: readonly string[] }> = {
+  code: {
     viewBox: '0 0 16 16',
-    paths: ['M2 13 8 3l6 10z', 'M6.500 13 8 9.500l1.500 3.500'],
+    paths: ['M8 2v12', 'M2.800 5l10.400 6', 'M13.200 5 2.800 11'],
   },
-  spawn: {
+  research: {
     viewBox: '0 0 16 16',
-    paths: ['M3 8c0-3 2-5 5-5s5 2 5 5z', 'M7 8v5h2V8', 'M3.500 13h9'],
+    paths: ['M8 2c.600 3.600 2.400 5.400 6 6-3.600.600-5.400 2.400-6 6-.600-3.600-2.400-5.400-6-6 3.600-.600 5.400-2.400 6-6z'],
   },
 }

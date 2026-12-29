@@ -27,10 +27,13 @@ export interface MultiSelectProps {
   onValueChange?: (value: string[]) => void;
   placeholder?: string;
   description?: string;
+  /** Most chips shown before the rest fold into "+N". By default the field shows as many as fit its width. */
   maxVisible?: number;
   /** Offers select all and clear above the options. On by default. */
   selectAll?: boolean;
   disabled?: boolean;
+  /** Message under the field when the choice needs fixing. Marks the field invalid. */
+  error?: string;
   className?: string;
 }
 
@@ -61,12 +64,12 @@ const roll: Variants = {
 
 /** A check that draws itself when an option is picked and retracts when it is removed. */
 function CheckMark({ reduce }: { reduce: boolean | null }) {
-  return <svg className={styles.check} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  return <svg className={styles.check} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <motion.path d="M4 12.5 9 17.5 20 6.5" initial={reduce ? { opacity: 0 } : { pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} exit={reduce ? { opacity: 0 } : { pathLength: 0, opacity: 0 }} transition={reduce ? { duration: motionTokens.duration.instant } : { pathLength: { duration: motionTokens.duration.standard, ease: enter }, opacity: { duration: motionTokens.duration.instant } }} />
   </svg>;
 }
 
-export function MultiSelect({ label, options, value, defaultValue = [], onValueChange, placeholder = "Select options", description, maxVisible = 2, selectAll = true, disabled = false, className }: MultiSelectProps) {
+export function MultiSelect({ label, options, value, defaultValue = [], onValueChange, placeholder = "Select options", description, maxVisible, selectAll = true, disabled = false, error, className }: MultiSelectProps) {
   const id = useId();
   const labelId = `${id}-label`;
   const valueId = `${id}-value`;
@@ -77,7 +80,36 @@ export function MultiSelect({ label, options, value, defaultValue = [], onValueC
   const selected = value ?? internal;
   const selectedSet = useMemo(() => new Set(selected), [selected]);
   const labelFor = (item: string) => options.find((option) => option.value === item)?.label ?? item;
-  const visible = selected.slice(0, maxVisible).map((item) => ({ value: item, label: labelFor(item) }));
+  // Chips are measured on a hidden ruler, so the field shows every one that fits instead of a fixed pair.
+  const valueRef = useRef<HTMLSpanElement>(null);
+  const rulerRef = useRef<HTMLSpanElement>(null);
+  const [fit, setFit] = useState<number | null>(null);
+  const labels = selected.map(labelFor);
+  const measureKey = labels.join("\u0000");
+  useEffect(() => {
+    const box = valueRef.current, ruler = rulerRef.current;
+    if (!box || !ruler || typeof ResizeObserver === "undefined") return;
+    const measure = () => {
+      const room = box.clientWidth;
+      const widths = Array.from(ruler.children, (node) => (node as HTMLElement).offsetWidth + parseFloat(getComputedStyle(node).marginRight || "0"));
+      const more = widths.pop() ?? 0;
+      if (!room || !widths.length) { setFit(null); return; }
+      let used = 0, count = 0;
+      for (const width of widths) {
+        const rest = count + 1 < widths.length ? more : 0;
+        if (used + width + rest > room) break;
+        used += width; count += 1;
+      }
+      setFit(Math.max(1, count));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(box);
+    void document.fonts?.ready.then(measure);
+    return () => observer.disconnect();
+  }, [measureKey]);
+  const shownCount = Math.min(fit ?? maxVisible ?? 2, maxVisible ?? Number.POSITIVE_INFINITY);
+  const visible = selected.slice(0, shownCount).map((item) => ({ value: item, label: labelFor(item) }));
   const remaining = Math.max(0, selected.length - visible.length);
   // A closed menu forgets its highlight, so the next open starts clean instead of on a stale hovered row.
   const [wasOpen, setWasOpen] = useState(open);
@@ -119,9 +151,14 @@ export function MultiSelect({ label, options, value, defaultValue = [], onValueC
 
   return <div ref={rootRef} className={[styles.field, className].filter(Boolean).join(" ")}>
     <span id={labelId} className={styles.label}>{label}</span>
-    <div className={styles.control}><button type="button" role="combobox" className={`${styles.trigger} ${selected.length ? styles.hasClear : ""}`} disabled={disabled} aria-labelledby={`${labelId} ${valueId}`} aria-haspopup="listbox" aria-expanded={open} aria-activedescendant={open && activeIndex >= 0 ? `${id}-option-${activeIndex}` : undefined} aria-controls={`${id}-listbox`} onClick={() => setOpen((current) => !current)} onKeyDown={onKeyDown}>
+    <div className={styles.control}><button type="button" role="combobox" className={`${styles.trigger} ${selected.length ? styles.hasClear : ""}`} disabled={disabled} aria-labelledby={`${labelId} ${valueId}`} aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-error` : undefined} aria-haspopup="listbox" aria-expanded={open} aria-activedescendant={open && activeIndex >= 0 ? `${id}-option-${activeIndex}` : undefined} aria-controls={`${id}-listbox`} onClick={() => setOpen((current) => !current)} onKeyDown={onKeyDown}>
       <span id={valueId} className={styles.srOnly}>{selected.length ? selected.map(labelFor).join(", ") : placeholder}</span>
-      <span className={styles.value} aria-hidden="true">
+      <span ref={valueRef} className={styles.value} aria-hidden="true">
+        {/* Text comes from CSS, so the ruler adds no second copy of the labels to the document. */}
+        <span ref={rulerRef} className={styles.ruler}>
+          {labels.map((text, index) => <span key={index} className={`v2-badge ${styles.chip}`} data-text={text} />)}
+          <span className={styles.more} data-text={`+${selected.length}`} />
+        </span>
         <AnimatePresence initial={false}>
           {visible.map((item) => <motion.span key={`chip-${item.value}`} className={styles.slot} variants={reduce ? slotFade : slot} initial="hidden" animate="shown" exit="gone"><motion.span className={`v2-badge ${styles.chip}`} variants={reduce ? chipStill : chip}>{item.label}</motion.span></motion.span>)}
           {remaining > 0 && <motion.span key="more" className={styles.slot} variants={reduce ? slotFade : slot} initial="hidden" animate="shown" exit="gone"><motion.span className={styles.more} variants={reduce ? chipStill : chip}>+<span className={styles.count}><AnimatePresence initial={false} custom={countDirection}><motion.span key={remaining} custom={countDirection} variants={reduce ? fade : roll} initial="hidden" animate="shown" exit="gone">{remaining}</motion.span></AnimatePresence></span></motion.span></motion.span>}
@@ -146,13 +183,13 @@ export function MultiSelect({ label, options, value, defaultValue = [], onValueC
         <div id={`${id}-listbox`} className={styles.listbox} role="listbox" aria-label={label} aria-multiselectable="true">
           <GlideHighlight className={styles.glide} selector='[data-active="true"]' hover={`.${styles.option}`} />
           {options.map((option, index) => <button type="button" role="option" id={`${id}-option-${index}`} tabIndex={-1} onMouseDown={event => event.preventDefault()} aria-selected={selectedSet.has(option.value)} aria-disabled={option.disabled || undefined} key={option.value} className={styles.option} data-active={activeIndex === index || undefined} disabled={option.disabled} onPointerMove={() => { if (activeIndex !== index) setActiveIndex(index); }} onClick={() => toggle(option)}>
-            <span>{option.label}</span><AnimatePresence initial={false}>{selectedSet.has(option.value) && <CheckMark key="check" reduce={reduce} />}</AnimatePresence>
+            <span className={styles.box} aria-hidden="true"><AnimatePresence initial={false}>{selectedSet.has(option.value) && <CheckMark key="check" reduce={reduce} />}</AnimatePresence></span><span>{option.label}</span>
           </button>)}
         </div>
       </motion.div>}
     </AnimatePresence>
     </div>
-    {description && <span className={styles.description}>{description}</span>}
+    {error ? <span id={`${id}-error`} className={styles.error} role="alert">{error}</span> : description && <span className={styles.description}>{description}</span>}
   </div>;
 }
 

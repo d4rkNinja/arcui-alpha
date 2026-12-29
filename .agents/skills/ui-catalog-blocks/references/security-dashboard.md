@@ -24,7 +24,7 @@ import { SecurityDashboard } from './components/ui-system/templates/security-das
 
 Start here for a new app. Pass `brand`, replace pages with your blocks, keep the shell.
 
-Built from: `agent-log`, `horizon-overview`, `network-graph`, `roles-permissions`, `security-settings`, `stat-row`, `status-page`, `trace-waterfall`.
+Built from: `network-graph`, `roles-permissions`, `security-settings`, `stat-row`, `status-page`, `timeline`, `trace-waterfall`.
 
 ## Density
 

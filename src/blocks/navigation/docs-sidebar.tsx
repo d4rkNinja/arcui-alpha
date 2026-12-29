@@ -1,86 +1,51 @@
 'use client'
-import { iconSize } from '../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
-import { BookOpen, Bug, ChevronDown, ChevronRight, Droplets, FileCode, Flower2, Folder, List, PanelLeft, Search, Sprout, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BookOpen, ChevronDown, ChevronRight, Code2, CreditCard, Folder, FolderKanban, List, PanelLeft, Search, Webhook, type LucideIcon } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { Button } from '../../components/actions/button/button'
 import { CopyButton } from '../../components/actions/copy-button/copy-button'
-import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 import { Avatar } from '../../components/data-display/avatar/avatar'
+import { CodeBlock } from '../../components/data-display/code-block/code-block'
+import { DropdownMenu } from '../../components/overlays/dropdown-menu/dropdown-menu'
 import { Tooltip } from '../../components/overlays/tooltip/tooltip'
 import { TextMorph } from '../../components/typography/text-morph/text-morph'
 import { GlideHighlight } from '../../design-system/motion/indicator'
-import { transitions } from '../../design-system/motion/presets'
+import { collapse, enter } from '../../design-system/motion/presets'
+import { iconSize } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
-import { v2Avatar } from '../../utilities/arc/v2-avatars'
 import { cx } from '../../utilities/cx'
+import { AppShellMark } from './app-shell-mark'
+import { sampleDocs, type DocGroup, type DocPage } from './docs-sidebar-data'
 import styles from './docs-sidebar.module.css'
 
-export type DocGroup = { title: string; pages: { id: string; title: string; headings: string[] }[] }
+export type { DocGroup, DocPage, DocSection } from './docs-sidebar-data'
 
-type Seg = string | { code: string }
-type Block = { kind: 'p'; segs: Seg[] } | { kind: 'code'; title: string; lang: string; code: string }
-type DocPage = { description: string; sections: { heading: string; blocks: Block[] }[] }
+const railIcons: LucideIcon[] = [BookOpen, FolderKanban, Webhook, CreditCard, Code2]
+const sampleVersions = ['v3, latest', 'v2', 'v1, deprecated']
 
-const sample: DocGroup[] = [
-  { title: 'Starting out', pages: [{ id: 'bench-basics', title: 'Bench basics', headings: ['Read a bench label', 'The daily walk'] }, { id: 'soil-mixes', title: 'Soil mixes', headings: ['Peat free blends', 'Grit and bark'] }] },
-  { title: 'Propagation', pages: [{ id: 'seed-trays', title: 'Seed trays', headings: ['Sowing depth', 'Germination checks'] }, { id: 'cuttings', title: 'Cuttings', headings: ['Taking a cutting', 'Rooting powder'] }, { id: 'hardening-off', title: 'Hardening off', headings: ['Why seedlings need it', 'A seven day schedule', 'Record each batch'] }] },
-  { title: 'Watering', pages: [{ id: 'schedules', title: 'Schedules', headings: ['The morning round', 'Dry spells'] }, { id: 'hard-water', title: 'Hard water', headings: ['Test the supply', 'Rainwater tanks'] }] },
-  { title: 'Pests', pages: [{ id: 'aphids', title: 'Aphids', headings: ['Spot early signs', 'Predator insects'] }, { id: 'fungus-gnats', title: 'Fungus gnats', headings: ['Sticky traps', 'Drying the top layer'] }] },
-  { title: 'Records', pages: [{ id: 'batch-labels', title: 'Batch labels', headings: ['Label fields', 'Printing a sheet'] }, { id: 'stock-counts', title: 'Stock counts', headings: ['The weekly count', 'Recording losses'] }] },
-]
-const railIcons: LucideIcon[] = [BookOpen, Sprout, Droplets, Bug, Flower2]
-const versions = ['Spring 2026', 'Autumn 2025', 'Spring 2025']
-
-const hardening: DocPage = {
-  description: 'Move young plants from the heated house to open benches in small steps, so the first cold night does not undo six weeks of growing.',
-  sections: [
-    { heading: 'Why seedlings need it', blocks: [
-      { kind: 'p', segs: ['Plants raised under glass have thin leaf skin and soft stems. Wind, direct sun and a drop in temperature all arrive at once when they go outside, and a tray can scorch in an afternoon.'] },
-      { kind: 'code', title: 'Schedule card', lang: 'log', code: 'Batch: TOM-0412\nDay 1: 2 hours in open shade\nDay 3: 4 hours, morning sun\nDay 7: outside all day and night' },
-    ] },
-    { heading: 'A seven day schedule', blocks: [
-      { kind: 'p', segs: ['Stand the trays on the north bench first. Add two hours a day and watch the leaves. Curling at the edges means the tray goes back under cover for a day, with the step count kept as ', { code: 'day_held' }, '.'] },
-      { kind: 'p', segs: ['Water before the trays go out, not while they are outside. Wet leaves in low sun burn.'] },
-    ] },
-    { heading: 'Record each batch', blocks: [
-      { kind: 'p', segs: ['Log the batch when it leaves the house, not when it comes back. A late entry hides how long the tray really stood in the cold.'] },
-      { kind: 'code', title: 'tray-log.ts', lang: 'ts', code: 'const batch = fernhollow.batches.record({\n  tray: "T-18",\n  sown: "2026-03-02",\n  cells: 72,\n})\n\n// Recheck any batch that stood outside below 8 degrees.\nif (batch.coldHours > 0) throw new Error("recheck")' },
-      { kind: 'p', segs: ['The call throws when a batch has cold hours, so catch it and move the tray to the ', { code: 'recheck' }, ' bench.'] },
-    ] },
-  ],
-}
-const content: Record<string, DocPage> = { 'hardening-off': hardening }
-
-const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-')
-const pageFor = (id: string, title: string, headings: string[]): DocPage =>
-  content[id] ?? {
-    description: `Notes on ${title.toLowerCase()} for the potting shed. Sample text.`,
-    sections: headings.map((h) => ({ heading: h, blocks: [{ kind: 'p', segs: [`This part covers ${h.toLowerCase()} under ${title.toLowerCase()}. Swap in your own growing notes.`] }, { kind: 'p', segs: ['Every page lists its headings in the chapter strip so readers can jump between them.'] }] })),
+const slug = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+const inline = (text: string): ReactNode[] => text.split('`').map((part, i) => (i % 2 ? <code key={i} className={styles.inline}>{part}</code> : part))
+const pageFor = (title: string, headings: string[], content?: DocPage): DocPage =>
+  content ?? {
+    description: `${title} has no written content yet. Sample text.`,
+    sections: headings.map((heading) => ({ heading, paragraphs: [`Add your notes about ${heading.toLowerCase()} here.`] })),
   }
 
-function highlight(code: string, lang: string): ReactNode[] {
-  const rx = lang === 'log' ? /(^[\w-]+(?=:))|(\b\d+\b)/gm : /(\/\/.*$)|("[^"]*")|\b(const|if|throw|new|await|return)\b|(\b\d+\b)/gm
-  const out: ReactNode[] = []
-  let last = 0
-  for (const m of code.matchAll(rx)) {
-    const i = m.index ?? 0
-    if (i > last) out.push(code.slice(last, i))
-    const kind = lang === 'log' ? (m[1] ? 'key' : 'num') : m[1] ? 'com' : m[2] ? 'str' : m[3] ? 'kw' : 'num'
-    out.push(<span key={i} className={styles[kind]}>{m[0]}</span>)
-    last = i + m[0].length
-  }
-  out.push(code.slice(last))
-  return out
-}
-
-/** A growing handbook layout: a header band with the navigation fold, a copy link button and an inline edition picker, a filtering page tree that folds to a rail, a right margin index that follows the scroll, and code set beside the paragraph it belongs to. Sample content. */
-export function DocsSidebar({ groups = sample, className, defaultCollapsed = true, onCollapsedChange }: {
-  /** Navigation tree. Pages without written content get generated sample text. */
+/** A documentation layout: a filtering page tree that folds to an icon rail, a version menu, previous and next links and an "on this page" outline that follows the scroll. Sample content. */
+export function DocsSidebar({ groups = sampleDocs, title = 'Northline API', versions = sampleVersions, initial = 'verify-signatures', onPageChange, className, defaultCollapsed, onCollapsedChange }: {
+  /** Navigation tree. A page with `content` shows it; others get placeholder text from their headings. */
   groups?: DocGroup[]
+  /** Product name above the tree. */
+  title?: string
+  /** Versions in the menu, the first one selected. An empty list hides the menu. */
+  versions?: string[]
+  /** The page open at first. */
+  initial?: string
+  /** Called when a page is opened. */
+  onPageChange?: (id: string) => void
   /** Extra class on the root element. */
   className?: string
-  /** Start with the navigation folded to its icon rail. */
+  /** Start with the navigation folded to its icon rail. Left out, it folds only when the block is small. */
   defaultCollapsed?: boolean
   /** Called when the navigation folds or unfolds, from the toggle or the [ key. */
   onCollapsedChange?: (collapsed: boolean) => void
@@ -91,49 +56,43 @@ export function DocsSidebar({ groups = sample, className, defaultCollapsed = tru
   const scroller = useRef<HTMLDivElement>(null)
   const filter = useRef<HTMLInputElement>(null)
   const tree = useRef<HTMLDivElement>(null)
-  const editionToggle = useRef<HTMLButtonElement>(null)
   const pages = groups.flatMap((g) => g.pages)
-  const fallback = pages.find((p) => p.id === 'hardening-off') ?? pages[0]
-  const [pageId, setPageId] = useState(fallback.id)
+  const [pageId, setPageId] = useState(initial)
   const [heading, setHeading] = useState(0)
   const [collapsed, setCollapsed] = useState(defaultCollapsed)
-  const [width, setWidth] = useState(613)
+  const [width, setWidth] = useState(880)
   const [treeOpen, setTreeOpen] = useState(false)
   const [outlineOpen, setOutlineOpen] = useState(false)
-  const [editionOpen, setEditionOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [closed, setClosed] = useState<string[]>([])
   const [version, setVersion] = useState(versions[0])
   const [status, setStatus] = useState('')
-  const narrow = width < 480
-  const wide = width >= 960
-  const rail = collapsed && !narrow
-  const meta = pages.find((p) => p.id === pageId) ?? fallback
-  const doc = pageFor(meta.id, meta.title, meta.headings)
+  const [byKeyboard, setByKeyboard] = useState(false)
+  const narrow = width > 0 && width < 600
+  const wide = width >= 1000
+  const rail = (collapsed ?? width < 720) && !narrow
+  const at = Math.max(0, pages.findIndex((p) => p.id === pageId))
+  const meta = pages[at]
+  const doc = pageFor(meta.title, meta.headings, meta.content)
   const current = doc.sections[Math.min(heading, doc.sections.length - 1)]?.heading ?? ''
   const q = query.trim().toLowerCase()
-  const activeGroup = groups.findIndex((g) => g.pages.some((p) => p.id === pageId))
-  const spring = reduced ? transitions.instant : transitions.layout
-  const fold$ = reduced ? transitions.instant : transitions.collapse
-  const foldIn = reduced ? false as const : { height: 0, opacity: 0 }
-  const foldOut = reduced ? { opacity: 0, transition: transitions.instant } : { height: 0, opacity: 0 }
+  const group = groups.find((g) => g.pages.some((p) => p.id === meta.id))
 
   useEffect(() => {
     const node = root.current
     if (!node || typeof ResizeObserver === 'undefined') return
-    const observer = new ResizeObserver(([entry]) => entry && setWidth(entry.contentRect.width))
+    const observer = new ResizeObserver(([entry]) => entry && entry.contentRect.width > 0 && setWidth(entry.contentRect.width))
     observer.observe(node)
     return () => observer.disconnect()
   }, [])
 
   const fold = useCallback(() => {
     if (narrow) { setTreeOpen((o) => !o); return }
-    setCollapsed((c) => !c)
-  }, [narrow])
+    setCollapsed(!rail)
+    onCollapsedChange?.(!rail)
+  }, [narrow, rail, onCollapsedChange])
   const foldRef = useRef(fold)
   useEffect(() => { foldRef.current = fold })
-  const first = useRef(true)
-  useEffect(() => { if (first.current) { first.current = false; return } onCollapsedChange?.(collapsed) }, [collapsed, onCollapsedChange])
   useEffect(() => {
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.key !== '[' || e.metaKey || e.ctrlKey || e.altKey) return
@@ -150,53 +109,71 @@ export function DocsSidebar({ groups = sample, className, defaultCollapsed = tru
   // Scroll spy: one measurement per frame.
   const frame = useRef(0)
   useEffect(() => () => window.cancelAnimationFrame(frame.current), [])
+  // A chosen outline row holds until the person scrolls again, so the smooth scroll cannot overrule it.
+  const chosen = useRef(false)
+  const release = () => { chosen.current = false }
   const spy = () => {
+    if (chosen.current) return
     window.cancelAnimationFrame(frame.current)
     frame.current = window.requestAnimationFrame(() => {
       const box = scroller.current
       if (!box) return
-      const top = box.getBoundingClientRect().top + 96
+      const headings = [...box.querySelectorAll<HTMLElement>('[data-heading]')]
+      const top = box.getBoundingClientRect().top + box.clientHeight / 4
       let index = 0
-      box.querySelectorAll<HTMLElement>('[data-heading]').forEach((h, i) => { if (h.getBoundingClientRect().top <= top) index = i })
+      headings.forEach((h, i) => { if (h.getBoundingClientRect().top <= top) index = i })
+      // The last sections may never reach the line, so the bottom of the page selects the last one.
+      if (box.scrollTop > 0 && box.scrollTop + box.clientHeight >= box.scrollHeight - 2) index = headings.length - 1
       setHeading(index)
     })
   }
   const jump = (i: number) => {
     setHeading(i)
     setOutlineOpen(false)
-    const el = scroller.current?.querySelectorAll<HTMLElement>('[data-heading]')[i]
-    el?.scrollIntoView?.({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
+    chosen.current = true
+    const box = scroller.current
+    const el = box?.querySelectorAll<HTMLElement>('[data-heading]')[i]
+    // Scroll the article only; scrollIntoView would move the page around the block too.
+    if (box && el) box.scrollTo?.({ top: box.scrollTop + el.getBoundingClientRect().top - box.getBoundingClientRect().top - box.clientHeight / 8, behavior: reduced ? 'auto' : 'smooth' })
   }
   const open = (id: string) => {
     setPageId(id)
+    onPageChange?.(id)
+    chosen.current = false
     setHeading(0)
     setOutlineOpen(false)
-    if (narrow) setTreeOpen(false)
+    setTreeOpen(false)
     if (scroller.current) scroller.current.scrollTop = 0
-    const t = pages.find((p) => p.id === id)
-    if (t) setStatus(`${t.title} page`)
+    const next = pages.find((p) => p.id === id)
+    if (next) setStatus(`${next.title} page`)
   }
 
   const shown = groups.map((g) => ({ ...g, pages: g.pages.filter((p) => p.title.toLowerCase().includes(q)) })).filter((g) => g.pages.length > 0)
   const count = shown.reduce((n, g) => n + g.pages.length, 0)
   const onTreeKey = (e: KeyboardEvent<HTMLDivElement>) => {
     const items = [...(tree.current?.querySelectorAll<HTMLElement>('[data-nav]') ?? [])]
-    const i = items.indexOf(document.activeElement as HTMLElement)
+    const el = document.activeElement as HTMLElement | null
+    const i = items.indexOf(el as HTMLElement)
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Home' || e.key === 'End') {
       e.preventDefault()
       const next = e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1 : Math.max(0, Math.min(items.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)))
       items[next]?.focus()
     }
-    const el = document.activeElement as HTMLElement | null
-    const title = el?.dataset.group
-    if (title && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+    const name = el?.dataset.group
+    if (name && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
       e.preventDefault()
-      setClosed((c) => (e.key === 'ArrowLeft' ? (c.includes(title) ? c : [...c, title]) : c.filter((x) => x !== title)))
+      setClosed((c) => (e.key === 'ArrowLeft' ? (c.includes(name) ? c : [...c, name]) : c.filter((x) => x !== name)))
     }
   }
 
   const treePanel = (
     <div className={styles.treePanel}>
+      <div className={styles.treeHead}>
+        <span className={styles.brand}>{title}</span>
+        {versions.length > 0 && (
+          <DropdownMenu label={version} title="Version" items={versions.map((v) => ({ label: v, checked: v === version, onSelect: () => { setVersion(v); setStatus(`Version ${v}`) } }))} />
+        )}
+      </div>
       <label className={styles.filter}>
         <Search size={iconSize.md} aria-hidden="true" />
         {/* reuse-ok: compact tree filter with no visible label; SearchField and Input always draw one */}
@@ -208,29 +185,39 @@ export function DocsSidebar({ groups = sample, className, defaultCollapsed = tru
             if (e.key === 'ArrowDown') { e.preventDefault(); tree.current?.querySelector<HTMLElement>('[data-nav]')?.focus() }
           }} />
       </label>
-      <div ref={tree} className={styles.tree} onKeyDown={onTreeKey}>
-        {shown.map((g) => {
-          const isOpen = !!q || !closed.includes(g.title)
-          return (
-            <div key={g.title} className={styles.treeGroup}>
-              {/* reuse-ok: full-width left-aligned tree row; Button centres one label */}
-              <button type="button" data-nav="" data-group={g.title} className={styles.groupButton} aria-expanded={isOpen} onClick={() => setClosed(isOpen ? [...closed, g.title] : closed.filter((x) => x !== g.title))}>
-                <ChevronRight size={iconSize.sm} className={cx(styles.chev, isOpen && styles.chevOpen)} aria-hidden="true" />{g.title}
-              </button>
-              <AnimatePresence initial={false}>
-                {isOpen && (
-                  <motion.ul className={styles.pageList} initial={foldIn} animate={{ height: 'auto', opacity: 1 }} exit={foldOut} transition={fold$}>
-                    {g.pages.map((p) => (
-                      // reuse-ok: full-width truncating tree row; Button centres one label
-                      <li key={p.id}><button type="button" data-nav="" className={styles.pageButton} aria-current={p.id === pageId ? 'page' : undefined} onClick={() => open(p.id)}>{p.title}</button></li>
-                    ))}
-                  </motion.ul>
-                )}
-              </AnimatePresence>
-            </div>
-          )
-        })}
-        {count === 0 && <p className={styles.none}>No pages match that name.</p>}
+      <div className={styles.tree}>
+        <div ref={tree} className={styles.treeList} onKeyDown={onTreeKey}>
+          <GlideHighlight hover="[data-nav]" className={styles.glide} />
+          <AppShellMark instant={byKeyboard || !!q} className={styles.mark} />
+          {shown.map((g) => {
+            const isOpen = !!q || !closed.includes(g.title)
+            return (
+              <div key={g.title} className={styles.treeGroup}>
+                {/* reuse-ok: full-width left-aligned tree row; Button centres one label */}
+                <button type="button" data-nav="" data-group={g.title} className={styles.groupButton} aria-expanded={isOpen} onClick={() => setClosed(isOpen ? [...closed, g.title] : closed.filter((x) => x !== g.title))}>
+                  <span>{g.title}</span>
+                  <ChevronRight size={iconSize.sm} className={cx(styles.chev, isOpen && styles.chevOpen)} aria-hidden="true" />
+                </button>
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.ul className={styles.pageList} {...collapse}>
+                      {g.pages.map((p) => (
+                        // reuse-ok: full-width truncating tree row; Button centres one label
+                        <li key={p.id}><button type="button" data-nav="" className={styles.pageButton} aria-current={p.id === meta.id ? 'page' : undefined} onClick={(e) => { setByKeyboard(e.detail === 0); open(p.id) }}>{p.title}</button></li>
+                      ))}
+                    </motion.ul>
+                  )}
+                </AnimatePresence>
+              </div>
+            )
+          })}
+        </div>
+        {count === 0 && (
+          <div className={styles.none}>
+            <p>No pages match “{query.trim()}”.</p>
+            <Button variant="secondary" size="sm" onClick={() => { setQuery(''); filter.current?.focus() }}>Clear filter</Button>
+          </div>
+        )}
       </div>
     </div>
   )
@@ -238,126 +225,101 @@ export function DocsSidebar({ groups = sample, className, defaultCollapsed = tru
   const outline = (
     <div className={styles.outline}>
       <ul className={styles.outlineList}>
-      {doc.sections.map((s, i) => (
-        <li key={s.heading} className={styles.outlineItem}>
-          {/* reuse-ok: full-width index row that may wrap; Button keeps one centred line */}
-          <button type="button" className={styles.outlineButton} aria-current={i === heading ? 'location' : undefined} onClick={() => jump(i)}>{s.heading}</button>
-        </li>
-      ))}
-    </ul>
-      <GlideHighlight selector='[aria-current="location"]' className={styles.glide} />
+        {doc.sections.map((s, i) => (
+          <li key={s.heading}>
+            {/* reuse-ok: full-width index row that may wrap; Button keeps one centred line */}
+            <button type="button" className={styles.outlineButton} aria-current={i === heading ? 'location' : undefined} onClick={() => jump(i)}>{s.heading}</button>
+          </li>
+        ))}
+      </ul>
+      <GlideHighlight selector='[aria-current="location"]' className={styles.outlineMark} />
     </div>
   )
 
+  const previous = pages[at - 1]
+  const next = pages[at + 1]
+
   return (
     <div ref={root} className={cx(styles.root, className)} data-house="">
-      <header className={styles.top}>
-        <Button iconOnly variant="ghost" className={styles.fold} aria-label={narrow ? (treeOpen ? 'Hide navigation' : 'Show navigation') : rail ? 'Expand navigation' : 'Collapse navigation'} aria-expanded={narrow ? treeOpen : !rail} aria-keyshortcuts="[" onClick={fold}><PanelLeft size={iconSize.lg} /></Button>
-        <span className={styles.brand}>Fernhollow growing handbook</span>
-        <CopyButton value={`https://handbook.fernhollow.example/${meta.id}`} label="Copy link" iconOnly />
-        <Button ref={editionToggle} variant="secondary" className={styles.edition} aria-expanded={editionOpen} aria-controls={`${uid}-editions`} onClick={() => setEditionOpen((o) => !o)}>
-          <span className={styles.editionLabel}>Edition</span>
-          <span className={styles.editionValue}>{version}</span>
-          <ChevronDown size={iconSize.sm} className={cx(styles.chev, editionOpen && styles.flip)} aria-hidden="true" />
-        </Button>
-      </header>
-      <AnimatePresence initial={false}>
-        {editionOpen && (
-          <motion.div id={`${uid}-editions`} className={styles.editions} initial={foldIn} animate={{ height: 'auto', opacity: 1 }} exit={foldOut} transition={fold$}>
-            <div className={styles.editionSet} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setEditionOpen(false); editionToggle.current?.focus() } }}>
-              <SegmentedControl
-                label="Handbook edition"
-                value={version}
-                onValueChange={(v) => { setVersion(v); setStatus(`Edition ${v}`) }}
-                options={versions.map((v, i) => ({ value: v, label: v, accessory: i === 0 ? <span className={styles.latest}>Newest</span> : undefined }))}
-              />
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {!narrow && (
+        <aside className={styles.side} data-rail={rail || undefined} aria-label="Documentation pages">
+          {rail ? (
+            <nav className={styles.rail} aria-label="Documentation sections">
+              <Tooltip content="Search pages" side="right">
+                <Button iconOnly variant="ghost" aria-label="Search pages" onClick={() => { setCollapsed(false); onCollapsedChange?.(false); window.requestAnimationFrame(() => filter.current?.focus()) }}><Search size={iconSize.lg} aria-hidden="true" /></Button>
+              </Tooltip>
+              {groups.map((g, i) => {
+                const Icon = railIcons[i] ?? Folder
+                const active = g === group
+                return (
+                  <Tooltip key={g.title} content={g.title} side="right">
+                    <Button iconOnly variant="ghost" className={styles.railButton} aria-label={g.title} aria-current={active ? 'true' : undefined} onClick={() => open(g.pages[0].id)}><Icon size={iconSize.lg} aria-hidden="true" /></Button>
+                  </Tooltip>
+                )
+              })}
+            </nav>
+          ) : treePanel}
+        </aside>
+      )}
 
-      <div className={styles.shell}>
-        {!narrow && (
-          <motion.aside className={styles.side} aria-label="Handbook pages" initial={false} animate={{ width: rail ? 64 : 256 }} transition={spring}>
-            {rail ? (
-              <nav className={styles.rail} aria-label="Handbook parts">
-                <Tooltip content="Search" side="right">
-                  <Button iconOnly variant="ghost" className={styles.railButton} aria-label="Search pages" onClick={() => { setCollapsed(false); window.requestAnimationFrame(() => filter.current?.focus()) }}><Search size={iconSize.lg} /></Button>
-                </Tooltip>
-                {groups.map((g, i) => {
-                  const Icon = railIcons[i] ?? Folder
-                  return (
-                    <Tooltip key={g.title} content={g.title} side="right">
-                      <Button iconOnly variant="ghost" className={styles.railButton} data-active={i === activeGroup || undefined} aria-label={g.title} aria-current={i === activeGroup ? 'true' : undefined} onClick={() => open(g.pages[0].id)}><Icon size={iconSize.lg} /></Button>
-                    </Tooltip>
-                  )
-                })}
-              </nav>
-            ) : treePanel}
-          </motion.aside>
-        )}
-
-        <div className={styles.main}>
-          {!wide && (
-            <div className={styles.bar}>
-              {/* reuse-ok: the whole bar is one disclosure hit area with a truncating heading */}
-              <button type="button" className={styles.outlineToggle} aria-expanded={outlineOpen} aria-controls={`${uid}-outline`} onClick={() => setOutlineOpen(!outlineOpen)}>
-                <List size={iconSize.md} aria-hidden="true" />
-                <span className={styles.outlineLabel}>Jump to</span>
-                <span className={styles.outlineCurrent}><TextMorph>{current}</TextMorph></span>
-                <ChevronDown size={iconSize.sm} className={cx(styles.chev, outlineOpen && styles.flip)} aria-hidden="true" />
-              </button>
-            </div>
+      <div className={styles.main}>
+        <div className={styles.bar}>
+          <Button iconOnly variant="ghost" size="sm" aria-label={narrow ? (treeOpen ? 'Hide navigation' : 'Show navigation') : rail ? 'Expand navigation' : 'Collapse navigation'} aria-expanded={narrow ? treeOpen : !rail} aria-keyshortcuts="[" onClick={fold}><PanelLeft size={iconSize.md} aria-hidden="true" /></Button>
+          {wide ? (
+            <p className={styles.crumbs}><span>{group?.title}</span><span aria-hidden="true">/</span><span className={styles.crumbPage}>{meta.title}</span></p>
+          ) : (
+            // reuse-ok: the whole bar is one disclosure hit area with a truncating heading
+            <button type="button" className={styles.outlineToggle} aria-expanded={outlineOpen} aria-controls={`${uid}-outline`} onClick={() => setOutlineOpen(!outlineOpen)}>
+              <List size={iconSize.md} aria-hidden="true" />
+              <span className={styles.outlineLabel}>On this page</span>
+              <span className={styles.outlineCurrent}><TextMorph>{current}</TextMorph></span>
+              <ChevronDown size={iconSize.sm} className={cx(styles.chev, outlineOpen && styles.flip)} aria-hidden="true" />
+            </button>
           )}
-          <AnimatePresence initial={false}>
-            {narrow && treeOpen && (
-              <motion.div className={styles.drawer} initial={foldIn} animate={{ height: 'auto', opacity: 1 }} exit={foldOut} transition={fold$}>{treePanel}</motion.div>
-            )}
-            {!wide && outlineOpen && (
-              <motion.nav id={`${uid}-outline`} aria-label="Sections on this page" className={styles.drawer} initial={foldIn} animate={{ height: 'auto', opacity: 1 }} exit={foldOut} transition={fold$}>{outline}</motion.nav>
-            )}
-          </AnimatePresence>
+          <CopyButton value={`https://docs.northline.example/${meta.id}`} label="Copy link to this page" iconOnly />
+        </div>
+        <AnimatePresence initial={false}>
+          {narrow && treeOpen && (
+            <motion.div key="tree" className={styles.drawer} {...collapse}>{treePanel}</motion.div>
+          )}
+          {!wide && outlineOpen && (
+            <motion.nav key="outline" id={`${uid}-outline`} aria-label="Sections on this page" className={styles.drawer} {...collapse}><div className={styles.drawerPad}>{outline}</div></motion.nav>
+          )}
+        </AnimatePresence>
 
-          <div className={styles.body}>
-          <div ref={scroller} className={styles.scroller} onScroll={spy}>
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.article key={meta.id} className={styles.article} initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: reduced ? transitions.instant : transitions.exit }} transition={reduced ? transitions.instant : transitions.enter}>
-                <h1 className={styles.title}>{meta.title}</h1>
-                <p className={styles.lead}>{doc.description}</p>
-                {doc.sections.map((s) => (
-                  <section key={s.heading} className={styles.section}>
-                    <h2 id={`${uid}-${meta.id}-${slug(s.heading)}`} data-heading="" className={styles.h2}>{s.heading}</h2>
-                    {s.blocks.map((b, i) => b.kind === 'p' ? (
-                      <p key={i} className={styles.p}>{b.segs.map((seg, j) => typeof seg === 'string' ? seg : <code key={j} className={styles.inline}>{seg.code}</code>)}</p>
-                    ) : (
-                      <figure key={i} className={styles.code}>
-                        <pre className={styles.pre} tabIndex={0} aria-label={`${b.title} code`}><code>{highlight(b.code, b.lang)}</code></pre>
-                        <figcaption className={styles.codeFoot}>
-                          <FileCode size={iconSize.md} aria-hidden="true" /><span className={styles.codeTitle}>{b.title}</span><span className={styles.codeLang}>{b.lang}</span>
-                          <span className={styles.codeCopy}><CopyButton value={b.code} label={`Copy ${b.title}`} iconOnly /></span>
-                        </figcaption>
-                      </figure>
-                    ))}
-                  </section>
-                ))}
-                <footer className={styles.record}>
-                  <dl className={styles.recordList}>
-                    <div className={styles.recordCell}>
-                      <dt>Author</dt>
-                      <dd><Avatar name="Tamsin Ardley" src={v2Avatar('Tamsin Ardley')} size="sm" />Tamsin Ardley</dd>
-                    </div>
-                    <div className={styles.recordCell}>
-                      <dt>Checked on</dt>
-                      <dd>2 Oct 2026</dd>
-                    </div>
-                    <div className={styles.recordCell}>
-                      <dt>Edition</dt>
-                      <dd><TextMorph>{version}</TextMorph></dd>
-                    </div>
-                  </dl>
-                </footer>
-              </motion.article>
-            </AnimatePresence>
+        <div className={styles.body}>
+          <div ref={scroller} className={styles.scroller} onScroll={spy} onWheel={release} onTouchStart={release} onPointerDown={release} onKeyDown={release} tabIndex={-1}>
+            <motion.article key={meta.id} className={styles.article} {...enter} initial={pageId === initial && !status ? false : enter.initial}>
+              <h1 className={styles.title}>{meta.title}</h1>
+              <p className={styles.lead}>{doc.description}</p>
+              <p className={styles.byline}>
+                <Avatar name="Mina Rahal" size="sm" />
+                <span>Mina Rahal, updated 18 June{versions.length > 0 && <>, {version}</>}</span>
+              </p>
+              {doc.sections.map((s) => (
+                <section key={s.heading} className={styles.section}>
+                  <h2 id={`${uid}-${meta.id}-${slug(s.heading)}`} data-heading="" className={styles.h2}>{s.heading}</h2>
+                  {s.paragraphs.map((p) => <p key={p} className={styles.p}>{inline(p)}</p>)}
+                  {s.code && <CodeBlock code={s.code.code} filename={s.code.filename} language={s.code.language} />}
+                </section>
+              ))}
+              <nav className={styles.pager} aria-label="Previous and next page">
+                {previous && (
+                  // reuse-ok: a two line previous page card; Button centres one label
+                  <button type="button" className={styles.pageCard} onClick={() => open(previous.id)}>
+                    <span className={styles.pageHint}><ArrowLeft size={iconSize.sm} aria-hidden="true" /> Previous</span>
+                    <span>{previous.title}</span>
+                  </button>
+                )}
+                {next && (
+                  // reuse-ok: a two line next page card; Button centres one label
+                  <button type="button" className={cx(styles.pageCard, styles.next)} onClick={() => open(next.id)}>
+                    <span className={styles.pageHint}>Next <ArrowRight size={iconSize.sm} aria-hidden="true" /></span>
+                    <span>{next.title}</span>
+                  </button>
+                )}
+              </nav>
+            </motion.article>
           </div>
           {wide && (
             <nav className={styles.margin} aria-label="Sections on this page">
@@ -365,7 +327,6 @@ export function DocsSidebar({ groups = sample, className, defaultCollapsed = tru
               {outline}
             </nav>
           )}
-          </div>
         </div>
       </div>
       <p className={styles.srOnly} role="status" aria-live="polite">{q ? `${count} ${count === 1 ? 'page matches' : 'pages match'}` : status}</p>

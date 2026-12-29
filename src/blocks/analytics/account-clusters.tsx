@@ -1,457 +1,256 @@
 'use client'
-import { iconSize } from '../../design-system/tokens/tokens'
 import { motion } from 'motion/react'
-import { ArrowLeft, Hammer, ShieldCheck, TriangleAlert, Wrench, type LucideIcon } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
-import { transitions } from '../../design-system/motion/presets'
-import { useReducedMotion } from '../../hooks/use-reduced-motion'
-import { InlineCounter } from '../../components/kit/kit'
+import { Minus, Plus, Scan, X } from 'lucide-react'
+import { useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { Button } from '../../components/actions/button/button'
+import { EmptyState } from '../../components/feedback/empty-state/empty-state'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
-import { Select } from '../../components/inputs/select/select'
+import { InlineCounter } from '../../components/kit/kit'
 import { GlideHighlight } from '../../design-system/motion/indicator'
-import { cx, seeded } from '../../utilities/cx'
+import { transitions } from '../../design-system/motion/presets'
+import { iconSize } from '../../design-system/tokens/tokens'
+import { useReducedMotion } from '../../hooks/use-reduced-motion'
+import { cx } from '../../utilities/cx'
+import { GROUPS, HEALTH, groupAccounts, industryName, makeAccounts, money, planName, regionName, type Account, type GroupKey } from './account-clusters-data'
+import { AccountMap, type MapHandle } from './account-clusters-map'
 import styles from './account-clusters.module.css'
 
-type GroupDim = 'plan' | 'region' | 'health' | 'industry'
-type Dim = 'all' | GroupDim
-type Metric = 'volume' | 'trees'
+const BY: Record<GroupKey, string> = { all: 'health', plan: 'plan', region: 'region', health: 'health', industry: 'industry' }
+const tone = (health: number) => ({ '--tone': `var(${HEALTH[health].token})` }) as CSSProperties
+const count0 = (n: number) => n.toLocaleString('en-US')
 
-interface ConditionDef {
-  id: 'healthy' | 'expanding' | 'watch' | 'risk'
-  label: string
-  /** Sample repair hours at the default asset count. */
-  volume: number
-  /** Sample asset count at the default asset count. */
-  trees: number
-  icon: LucideIcon
-}
-const BASE = 1860
-const CONDITION: ConditionDef[] = [
-  { id: 'healthy', label: 'Holding up', volume: 1480, trees: 1010, icon: ShieldCheck },
-  { id: 'expanding', label: 'Fresh work', volume: 275, trees: 190, icon: Hammer },
-  { id: 'watch', label: 'Wearing', volume: 1120, trees: 410, icon: Wrench },
-  { id: 'risk', label: 'Failing', volume: 905, trees: 250, icon: TriangleAlert },
-]
-/** Legend order, left to right. */
-const LEGEND = [3, 2, 0, 1]
-const NAMES: Record<GroupDim, string[]> = {
-  plan: ['Drain dip', 'Pipe culvert', 'Stone steps', 'Plank bridge'],
-  region: ['Heron Marsh loop', 'Tallow Creek path', 'Cinder Quarry spur', 'Old Kiln grade'],
-  health: CONDITION.map((c) => c.label),
-  industry: ['Within a week', 'Within a month', 'Within a quarter', 'Within a year', 'Over a year ago', 'Never inspected'],
-}
-/** Singular words used in headings and aria text. */
-const WORD: Record<Dim, string> = { all: 'condition', plan: 'asset type', region: 'trail', health: 'condition', industry: 'last inspection' }
-const INDEX: { value: Dim; label: string }[] = [
-  { value: 'all', label: 'Condition only' },
-  { value: 'plan', label: 'Asset type' },
-  { value: 'region', label: 'Trail' },
-  { value: 'health', label: 'Condition, then type' },
-  { value: 'industry', label: 'Last inspection' },
-]
-/** Height of a group's title band in the treemap, in pixels. */
-const HEAD = 28
-
-interface Asset {
-  condition: number
-  kind: number
-  trail: number
-  checked: number
-  hours: number
-}
-const pick = (asset: Asset, dim: GroupDim) => (dim === 'plan' ? asset.kind : dim === 'region' ? asset.trail : dim === 'health' ? asset.condition : asset.checked)
-
-function makeAssets(count: number): Asset[] {
-  const rand = seeded(83)
-  const gauss = () => (rand() + rand() + rand() - 1.5) / 0.5
-  const scale = count / BASE
-  const counts = CONDITION.map((c) => Math.round(c.trees * scale))
-  counts[0] += count - counts.reduce((a, b) => a + b, 0)
-  const list: Asset[] = []
-  CONDITION.forEach((c, condition) => {
-    const raw = Array.from({ length: counts[condition] }, () => Math.exp(gauss() * 0.45))
-    const total = raw.reduce((a, b) => a + b, 0)
-    raw.forEach((r) => {
-      const p = rand()
-      const q = rand()
-      list.push({
-        condition,
-        kind: p < 0.35 ? 0 : p < 0.65 ? 1 : p < 0.88 ? 2 : 3,
-        trail: q < 0.22 ? 0 : q < 0.55 ? 1 : q < 0.82 ? 2 : 3,
-        checked: Math.floor(rand() * NAMES.industry.length),
-        hours: (r / total) * c.volume * scale,
-      })
-    })
-  })
-  return list
+function Money({ value }: { value: number }) {
+  const m = money(value)
+  return <InlineCounter prefix="$" value={m.value} decimals={m.decimals} suffix={m.suffix} />
 }
 
-interface Rect { x: number; y: number; w: number; h: number }
-
-/** Balanced binary treemap: split the sorted values into two halves of near equal weight, cutting the longer side. Returns one rectangle per value, in input order. */
-function treemap(values: number[], area: Rect): Rect[] {
-  const out: Rect[] = values.map(() => ({ x: area.x, y: area.y, w: 0, h: 0 }))
-  const items = values.map((v, i) => ({ v: Math.max(v, 0.0001), i })).sort((a, b) => b.v - a.v)
-  const place = (list: typeof items, r: Rect) => {
-    if (list.length === 1) {
-      out[list[0].i] = r
-      return
-    }
-    const total = list.reduce((a, b) => a + b.v, 0)
-    let acc = 0
-    let cut = 1
-    let best = Infinity
-    for (let k = 1; k < list.length; k += 1) {
-      acc += list[k - 1].v
-      const gap = Math.abs(acc - total / 2)
-      if (gap < best) {
-        best = gap
-        cut = k
-      }
-    }
-    const left = list.slice(0, cut)
-    const right = list.slice(cut)
-    const f = left.reduce((a, b) => a + b.v, 0) / total
-    if (r.w >= r.h) {
-      place(left, { x: r.x, y: r.y, w: r.w * f, h: r.h })
-      place(right, { x: r.x + r.w * f, y: r.y, w: r.w * (1 - f), h: r.h })
-    } else {
-      place(left, { x: r.x, y: r.y, w: r.w, h: r.h * f })
-      place(right, { x: r.x, y: r.y + r.h * f, w: r.w, h: r.h * (1 - f) })
-    }
+function tally(accounts: Account[], ids: number[], shown: boolean[]) {
+  const mrr = [0, 0, 0, 0]
+  const n = [0, 0, 0, 0]
+  for (const id of ids) {
+    const a = accounts[id]
+    if (!shown[a.health]) continue
+    mrr[a.health] += a.mrr
+    n[a.health] += 1
   }
-  if (items.length) place(items, area)
-  return out
+  return { mrr, n, total: mrr.reduce((s, v) => s + v, 0), accounts: n.reduce((s, v) => s + v, 0) }
 }
-
-interface Tally { assets: number; hours: number }
-interface Group extends Tally { gi: number; name: string; leaves: Array<Tally & { ii: number; name: string }> }
-
-const hoursOf = (v: number) => ({ value: Math.round(v), suffix: '\u00a0h' })
-const hoursText = (v: number) => `${Math.round(v).toLocaleString('en-US')} h`
 
 export interface AccountClustersProps {
-  /** Number of sample trail assets in the survey. */
+  /** Number of sample accounts on the map. */
   count?: number
-  /** Grouping shown first: all (condition only), plan (asset type), region (trail), health (condition, then type) or industry (last inspection). */
-  defaultGroup?: Dim
+  /** Grouping shown first: all (one cluster), plan, region, health or industry. */
+  defaultGroup?: GroupKey
   /** Class on the root. */
   className?: string
 }
 
-/** A treemap of a sample trail upkeep backlog: each block is a group of drain dips, culverts, stone steps and plank bridges, sized by repair hours or asset count and tinted by condition. Regroup it, switch the size measure and open a block to fill the frame. Sample data. */
-export function AccountClusters({ count = BASE, defaultGroup = 'all', className }: AccountClustersProps) {
+/** Every account as a dot, sized by monthly revenue and coloured by health. Regroup the map by plan, region, health or industry, filter by health, fly into a cluster and open a single account. Sample data. */
+export function AccountClusters({ count = 1860, defaultGroup = 'all', className }: AccountClustersProps) {
   const reduced = useReducedMotion()
-  const assets = useMemo(() => makeAssets(count), [count])
-  const [dim, setDim] = useState<Dim>(defaultGroup)
-  const [sel, setSel] = useState<number | null>(null)
-  const [metric, setMetric] = useState<Metric>('volume')
-  const [size, setSize] = useState({ w: 640, h: 360 })
-  const [tip, setTip] = useState<{ x: number; y: number; title: string; text: string } | null>(null)
-  const stage = useRef<HTMLDivElement>(null)
-  const heads = useRef<Array<HTMLButtonElement | null>>([])
+  const titleId = useId()
+  const helpId = useId()
+  const map = useRef<MapHandle>(null)
+  const rows = useRef<HTMLUListElement>(null)
+  const accounts = useMemo(() => makeAccounts(count), [count])
+  const [group, setGroup] = useState<GroupKey>(defaultGroup)
+  const [shown, setShown] = useState([true, true, true, true])
+  const [focus, setFocus] = useState<number | null>(null)
+  const [selected, setSelected] = useState<number | null>(null)
+  const [measure, setMeasure] = useState<'mrr' | 'accounts'>('mrr')
 
-  const flat = dim === 'all'
-  const top: GroupDim = flat ? 'health' : dim
-  const inner: GroupDim | null = flat ? null : top === 'health' ? 'plan' : 'health'
+  const clusters = useMemo(() => groupAccounts(accounts, group), [accounts, group])
+  const everyId = useMemo(() => accounts.map((a) => a.id), [accounts])
+  const byHealth = group === 'all' || group === 'health'
+  const scopeIds = focus === null || !clusters[focus] ? everyId : clusters[focus].ids
+  const scope = tally(accounts, scopeIds, shown)
+  const scopeName = focus === null || !clusters[focus] ? 'All accounts' : clusters[focus].name
+  const account = selected === null ? null : accounts[selected]
 
-  useEffect(() => {
-    const node = stage.current
-    if (!node || typeof ResizeObserver === 'undefined') return
-    const watch = new ResizeObserver(() => {
-      const box = node.getBoundingClientRect()
-      if (box.width < 10 || box.height < 10) return
-      setSize((s) => (Math.round(box.width) === s.w && Math.round(box.height) === s.h ? s : { w: Math.round(box.width), h: Math.round(box.height) }))
-    })
-    watch.observe(node)
-    return () => watch.disconnect()
-  }, [])
+  const breakdown = byHealth
+    ? HEALTH.map((h, i) => {
+        const t = tally(accounts, everyId, shown.map((_, j) => j === i))
+        return { key: h.id, name: h.label, index: i, total: t.total, accounts: t.accounts, parts: t.mrr, counts: t.n }
+      })
+    : clusters.map((c, i) => {
+        const t = tally(accounts, c.ids, shown)
+        return { key: c.key, name: c.name, index: i, total: t.total, accounts: t.accounts, parts: t.mrr, counts: t.n }
+      })
+  const value = (r: (typeof breakdown)[number]) => (measure === 'mrr' ? r.total : r.accounts)
+  const ranked = [...breakdown].sort((a, b) => value(b) - value(a))
+  const largest = Math.max(1, ...breakdown.map(value))
 
-  const groups = useMemo<Group[]>(
-    () =>
-      NAMES[top].map((name, gi) => {
-        const members = assets.filter((a) => pick(a, top) === gi)
-        const leaves = inner
-          ? NAMES[inner].map((leafName, ii) => {
-              const part = members.filter((a) => pick(a, inner) === ii)
-              return { ii, name: leafName, assets: part.length, hours: part.reduce((s, a) => s + a.hours, 0) }
-            })
-          : []
-        return { gi, name, assets: members.length, hours: members.reduce((s, a) => s + a.hours, 0), leaves }
-      }),
-    [assets, top, inner],
-  )
-  const valueOf = (t: Tally) => (metric === 'volume' ? t.hours : t.assets)
-
-  // Rectangles for every group and leaf. A chosen group takes the whole frame; the others stay put and fade out.
-  const boxes = useMemo(() => {
-    const area: Rect = { x: 0, y: 0, w: size.w, h: size.h }
-    const normal = treemap(groups.map(valueOf), area)
-    return groups.map((g, gi) => {
-      const rect = sel === gi ? area : normal[gi]
-      const body: Rect = { x: 0, y: flat ? 0 : HEAD, w: rect.w, h: Math.max(0, rect.h - (flat ? 0 : HEAD)) }
-      const leaves = g.leaves.length ? treemap(g.leaves.map(valueOf), body) : []
-      return { rect, leaves }
-    })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [groups, size, sel, metric, flat])
-
-  const scope = sel === null ? groups : [groups[sel]]
-  const totalHours = scope.reduce((s, g) => s + g.hours, 0)
-  const totalAssets = scope.reduce((s, g) => s + g.assets, 0)
-  const conditionHours = (ci: number) =>
-    assets.filter((a) => a.condition === ci && (sel === null || pick(a, top) === sel)).reduce((s, a) => s + a.hours, 0)
-  const leader = groups.reduce((best, g) => (g.hours > best.hours ? g : best), groups[0])
-  const scopeName = sel === null ? 'All assets' : groups[sel].name
-  const grand = groups.reduce((s, g) => s + g.hours, 0)
-
-  const choose = (gi: number | null) => {
-    setSel(gi)
-    setTip(null)
+  const changeGroup = (next: string) => {
+    setGroup(next as GroupKey)
+    setFocus(null)
+    setSelected(null)
   }
-  const changeDim = (next: Dim) => {
-    setDim(next)
-    setSel(null)
-    setTip(null)
+  const focusCluster = (index: number | null) => {
+    setFocus(index)
+    setSelected(null)
   }
-  const showTip = (event: ReactPointerEvent<HTMLElement>, title: string, text: string) => {
-    const box = stage.current?.getBoundingClientRect()
-    if (!box) return
-    setTip({ x: event.clientX - box.left, y: event.clientY - box.top, title, text })
+  const toggle = (i: number) => {
+    const next = shown.map((on, j) => (j === i ? !on : on))
+    setShown(next.some(Boolean) ? next : [true, true, true, true])
+    if (selected !== null && !next[accounts[selected].health]) setSelected(null)
   }
-  const stageKey = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === 'Escape' && sel !== null) {
-      choose(null)
-      heads.current[sel]?.focus()
-      event.preventDefault()
-    }
-  }
-  const headKey = (event: KeyboardEvent<HTMLButtonElement>, gi: number) => {
-    const last = groups.length - 1
-    const to = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? Math.min(last, gi + 1) : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? Math.max(0, gi - 1) : event.key === 'Home' ? 0 : event.key === 'End' ? last : -1
-    if (to >= 0 && sel === null) {
-      heads.current[to]?.focus()
-      event.preventDefault()
-    } else if ((event.key === '+' || event.key === '=') && sel === null) {
-      choose(gi)
-      event.preventDefault()
-    } else if (event.key === '-' && sel !== null) {
-      choose(null)
-      event.preventDefault()
-    }
+  const isolated = (i: number) => shown.every((on, j) => on === (j === i))
+  const isolate = (i: number) => {
+    setShown(isolated(i) ? [true, true, true, true] : shown.map((_, j) => j === i))
+    setSelected(null)
   }
 
-  const spring = reduced ? transitions.instant : transitions.layout
-  const figure = (t: Tally) => (metric === 'volume' ? hoursText(t.hours) : `${t.assets.toLocaleString('en-US')} assets`)
-  const toneOf = (g: Group) => (top === 'health' ? CONDITION[g.gi].id : undefined)
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.target !== event.currentTarget && event.key !== 'Escape') return
+    const many = clusters.length > 1
+    if (event.key === 'Escape') {
+      if (selected !== null) setSelected(null)
+      else if (focus !== null) setFocus(null)
+      else map.current?.reset()
+    } else if (event.key === '+' || event.key === '=') map.current?.zoom(1.5)
+    else if (event.key === '-') map.current?.zoom(1 / 1.5)
+    else if ((event.key === 'ArrowRight' || event.key === 'ArrowLeft') && many) {
+      const step = event.key === 'ArrowRight' ? 1 : -1
+      focusCluster(focus === null ? (step > 0 ? 0 : clusters.length - 1) : (focus + step + clusters.length) % clusters.length)
+    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      const ids = (focus === null ? [...everyId].sort((a, b) => accounts[b].mrr - accounts[a].mrr) : clusters[focus].ids).filter((id) => shown[accounts[id].health])
+      const at = selected === null ? -1 : ids.indexOf(selected)
+      const next = Math.min(ids.length - 1, Math.max(0, at + (event.key === 'ArrowDown' ? 1 : -1)))
+      setSelected(ids[next] ?? null)
+    } else return
+    event.preventDefault()
+  }
+
+  const move = reduced ? transitions.instant : transitions.layout
 
   return (
-    <section className={cx(styles.root, className)} data-house="" aria-label="Trail upkeep backlog">
+    <section className={cx(styles.root, className)} data-house="" aria-labelledby={titleId}>
       <header className={styles.head}>
-        <h3 className={styles.title}>Trail upkeep backlog</h3>
-        <div className={styles.pickers}>
-          <div className={styles.field}>
-            <span aria-hidden="true">Group blocks by</span>
-            <Select
-              label="Group blocks by"
-              variant="inline"
-              value={dim}
-              onValueChange={(value) => changeDim(value as Dim)}
-              options={INDEX.map((o) => ({ value: o.value, label: o.label }))}
-            />
-          </div>
-          <SegmentedControl
-            label="Block size shows"
-            value={metric}
-            onValueChange={(v) => setMetric(v as Metric)}
-            options={[
-              { value: 'volume', label: 'Hours' },
-              { value: 'trees', label: 'Assets' },
-            ]}
-          />
+        <div className={styles.intro}>
+          <h3 id={titleId} className={styles.title}>Account clusters</h3>
+          <p className={styles.description}>{count0(count)} sample accounts, sized by monthly revenue and coloured by health.</p>
         </div>
+        <SegmentedControl label="Group accounts by" value={group} onValueChange={changeGroup} options={GROUPS} />
       </header>
 
-      <div className={styles.layout}>
-        <aside className={styles.rail} aria-label="Backlog summary">
-          <div className={styles.railHead}>
-            <h4 className={styles.railTitle}>{scopeName}</h4>
-            {sel !== null && (
-              <Button variant="secondary" size="xs" onClick={() => choose(null)}>
-                <ArrowLeft size={iconSize.sm} aria-hidden="true" />
-                All blocks
-              </Button>
-            )}
-          </div>
-          <dl className={styles.facts}>
-            <div className={styles.lead}>
-              <dt>Repair hours owed</dt>
-              <dd className={styles.big}>
-                <InlineCounter label="Repair hours" {...hoursOf(totalHours)} />
-              </dd>
+      {count < 1 ? (
+        <EmptyState title="No accounts yet" description="Accounts appear here once they are billed." />
+      ) : (
+        <div className={styles.layout}>
+          <div className={styles.main}>
+            <div className={styles.legend} role="group" aria-label="Show health states">
+              {HEALTH.map((h, i) => (
+                // reuse-ok: legend keys that filter the map, styled as keys rather than buttons.
+                <button key={h.id} type="button" className={styles.key} style={tone(i)} aria-pressed={shown[i]} onClick={() => toggle(i)}>
+                  <span className={styles.swatch} aria-hidden="true" />
+                  {h.label}
+                </button>
+              ))}
             </div>
-            <div>
-              <dt>Assets</dt>
-              <dd>
-                <InlineCounter value={totalAssets} />
-              </dd>
-            </div>
-            <div data-health="risk">
-              <dt>
-                <i className={styles.bubble} aria-hidden="true" />
-                Failing
-              </dt>
-              <dd>
-                <InlineCounter {...hoursOf(conditionHours(3))} />
-              </dd>
-            </div>
-            <div data-health="expanding">
-              <dt>
-                <i className={styles.bubble} aria-hidden="true" />
-                Fresh work
-              </dt>
-              <dd>
-                <InlineCounter {...hoursOf(conditionHours(1))} />
-              </dd>
-            </div>
-            <div>
-              <dt>Heaviest {WORD[flat ? 'health' : dim]}</dt>
-              <dd>{leader.name}</dd>
-            </div>
-          </dl>
-          <ul className={styles.legend} aria-label="Condition colours">
-            {LEGEND.map((i) => (
-              <li key={CONDITION[i].id} data-health={CONDITION[i].id}>
-                <i className={styles.bubble} aria-hidden="true" />
-                {CONDITION[i].label}
-              </li>
-            ))}
-          </ul>
-        </aside>
-
-        <div className={styles.main}>
-          <div
-            ref={stage}
-            className={styles.stage}
-            role="group"
-            aria-label={`Treemap of ${count.toLocaleString('en-US')} sample trail assets grouped by ${WORD[dim]}. Tab moves between blocks, arrow keys step to the next one, Enter opens a block, Escape goes back.`}
-            onKeyDown={stageKey}
-            onPointerLeave={() => setTip(null)}
-          >
-            {groups.map((g, gi) => {
-              const box = boxes[gi]
-              const away = sel !== null && sel !== gi
-              const target = { x: box.rect.x, y: box.rect.y, width: box.rect.w, height: box.rect.h }
-              return (
-                <motion.div
-                  key={`${dim}-${g.gi}`}
-                  className={styles.group}
-                  data-flat={flat || undefined}
-                  data-health={toneOf(g)}
-                  data-open={sel === gi || undefined}
-                  initial={reduced ? false : { ...target, opacity: 0 }}
-                  animate={{ ...target, opacity: away ? 0 : 1 }}
-                  transition={spring}
-                  style={{ zIndex: sel === gi ? 2 : 1, pointerEvents: away ? 'none' : undefined }}
-                  inert={away ? true : undefined}
-                >
-                  {box.leaves.map((r, li) => {
-                    const leaf = g.leaves[li]
-                    const showName = r.w > 74 && r.h > 36
-                    const tone = inner === 'health' ? CONDITION[leaf.ii].id : undefined
-                    return (
-                      <motion.div
-                        key={leaf.ii}
-                        className={styles.leaf}
-                        data-health={tone}
-                        data-shade={top === 'health' ? leaf.ii : undefined}
-                        initial={false}
-                        animate={{ x: r.x, y: r.y, width: r.w, height: r.h }}
-                        transition={spring}
-                        aria-hidden="true"
-                        onPointerMove={(event) => showTip(event, `${g.name}, ${leaf.name.toLowerCase()}`, `${leaf.assets.toLocaleString('en-US')} assets, ${hoursText(leaf.hours)} of repairs`)}
-                      >
-                        {showName && (
-                          <span className={styles.leafText}>
-                            <span>{leaf.name}</span>
-                            {r.h > 54 && <span>{figure(leaf)}</span>}
-                          </span>
-                        )}
-                      </motion.div>
-                    )
-                  })}
-                  {/* reuse-ok: group label placed on the treemap itself, part of the chart canvas. */}
-                  <button
-                    ref={(node) => {
-                      heads.current[gi] = node
-                    }}
-                    type="button"
-                    className={styles.groupHead}
-                    style={flat ? undefined : { height: HEAD }}
-                    aria-pressed={sel === gi}
-                    aria-label={`${g.name}, ${metric === 'volume' ? `${hoursText(g.hours)} of repairs, ${g.assets.toLocaleString('en-US')} assets` : `${figure(g)}, ${hoursText(g.hours)} of repairs`}`}
-                    onClick={() => choose(sel === gi ? null : gi)}
-                    onKeyDown={(event) => headKey(event, gi)}
-                    onPointerMove={flat ? (event) => showTip(event, g.name, `${g.assets.toLocaleString('en-US')} assets, ${hoursText(g.hours)} of repairs`) : undefined}
-                  >
-                    <span className={styles.gName}>{g.name}</span>{' '}
-                    <span className={styles.gFig}>{figure(g)}</span>
-                  </button>
+            <div className={styles.frame}>
+              <AccountMap
+                ref={map}
+                accounts={accounts}
+                clusters={clusters}
+                shown={shown}
+                focus={focus}
+                selected={selected}
+                label={`Map of ${count0(count)} accounts grouped by ${group === 'all' ? 'nothing, one cluster' : BY[group]}`}
+                describedBy={helpId}
+                onFocusCluster={focusCluster}
+                onSelect={setSelected}
+                onKeyDown={onKeyDown}
+              />
+              {focus !== null && (
+                <motion.div className={styles.back} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }}>
+                  <Button variant="secondary" size="sm" onClick={() => focusCluster(null)}>
+                    <X size={iconSize.sm} aria-hidden="true" />
+                    Show all
+                  </Button>
                 </motion.div>
-              )
-            })}
-            {tip && (
-              <div className={styles.tip} aria-hidden="true" data-flip={tip.x > size.w / 2 || undefined} style={{ left: tip.x, top: tip.y }}>
-                <strong>{tip.title}</strong>
-                <span>{tip.text}</span>
+              )}
+              <div className={styles.zoom} role="group" aria-label="Map zoom">
+                <Button variant="ghost" size="sm" iconOnly aria-label="Zoom out" onClick={() => map.current?.zoom(1 / 1.6)}><Minus size={iconSize.md} aria-hidden="true" /></Button>
+                <Button variant="ghost" size="sm" iconOnly aria-label="Zoom in" onClick={() => map.current?.zoom(1.6)}><Plus size={iconSize.md} aria-hidden="true" /></Button>
+                <Button variant="ghost" size="sm" iconOnly aria-label="Fit to view" onClick={() => { focusCluster(null); map.current?.reset() }}><Scan size={iconSize.md} aria-hidden="true" /></Button>
+              </div>
+            </div>
+            <p id={helpId} className={styles.srOnly}>
+              Left and right arrows move between clusters, up and down step through accounts by revenue, plus and minus zoom, Escape goes back. Drag to pan.
+            </p>
+          </div>
+
+          <aside className={styles.panel} aria-label="Selection summary">
+            {account ? (
+              <motion.div key="account" className={styles.summary} initial={reduced ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={move}>
+                <div className={styles.accountHead}>
+                  <div className={styles.intro}>
+                    <h4 className={styles.scope}>{account.name}</h4>
+                    <p className={styles.description}>{planName(account)} plan, {regionName(account)}</p>
+                  </div>
+                  <Button variant="ghost" size="sm" iconOnly aria-label="Close account" onClick={() => setSelected(null)}><X size={iconSize.md} aria-hidden="true" /></Button>
+                </div>
+                <div>
+                  <span className={styles.caption}>Monthly recurring revenue</span>
+                  <span className={styles.big}><Money value={account.mrr} /></span>
+                </div>
+                <dl className={styles.stats}>
+                  <div><dt>Health</dt><dd className={styles.state} style={tone(account.health)}><span className={styles.swatch} aria-hidden="true" />{HEALTH[account.health].label}</dd></div>
+                  <div><dt>Seats</dt><dd><InlineCounter value={account.seats} /></dd></div>
+                  <div><dt>Industry</dt><dd>{industryName(account)}</dd></div>
+                </dl>
+              </motion.div>
+            ) : (
+              <div className={styles.summary}>
+                <h4 className={styles.scope}>{scopeName}</h4>
+                <div>
+                  <span className={styles.caption}>Monthly recurring revenue</span>
+                  <span className={styles.big}><Money value={scope.total} /></span>
+                </div>
+                <dl className={styles.stats}>
+                  <div><dt>Accounts</dt><dd><InlineCounter value={scope.accounts} /></dd></div>
+                  <div><dt>Expanding</dt><dd><Money value={scope.mrr[0]} /></dd></div>
+                  <div><dt>At risk</dt><dd><Money value={scope.mrr[3]} /></dd></div>
+                </dl>
               </div>
             )}
-          </div>
-          <p className={styles.hint}>Select a block to open it. Escape steps back.</p>
 
-          <div className={styles.tableWrap}>
-            <GlideHighlight hover={`${styles.table} tbody tr`} className={styles.glide} />
-            {/* reuse-ok: these rows drive and mirror the single selection on the treemap; SortableDataTable only offers checkbox multi-selection. */}
-            <table className={styles.table}>
-            <caption className={styles.caption}>Backlog by {WORD[flat ? 'health' : dim]}</caption>
-            <thead>
-              <tr>
-                <th scope="col">{flat ? 'Condition' : WORD[dim][0].toUpperCase() + WORD[dim].slice(1)}</th>
-                <th scope="col" className={styles.num}>Assets</th>
-                <th scope="col" className={styles.num}>Repair hours</th>
-                <th scope="col" className={cx(styles.num, styles.optional)}>Share of hours</th>
-              </tr>
-            </thead>
-            <tbody>
-              {groups.map((g) => {
-                const Icon = top === 'health' ? CONDITION[g.gi].icon : null
+            <div className={styles.breakdownHead}>
+              <h4 className={styles.scope}>By {BY[group]}</h4>
+              <SegmentedControl label="Compare by" value={measure} onValueChange={(v) => setMeasure(v as 'mrr' | 'accounts')} options={[{ value: 'mrr', label: 'MRR' }, { value: 'accounts', label: 'Accounts' }]} />
+            </div>
+            <ul ref={rows} className={styles.rows}>
+              <GlideHighlight hover="li" className={styles.glide} />
+              {ranked.map((r) => {
+                const on = byHealth ? isolated(r.index) : focus === r.index
+                const risk = r.accounts ? Math.round((r.counts[3] / r.accounts) * 100) : 0
                 return (
-                  <tr key={g.name} data-on={sel === g.gi || undefined} data-health={toneOf(g)}>
-                    <th scope="row">
-                      {/* reuse-ok: text-only row selector inside a header cell; Button padding and height would break the column alignment. */}
-                      <button type="button" className={styles.rowBtn} aria-pressed={sel === g.gi} onClick={() => choose(sel === g.gi ? null : g.gi)}>
-                        {Icon ? <Icon size={iconSize.md} aria-hidden="true" /> : null}
-                        {g.name}
-                      </button>
-                    </th>
-                    <td className={styles.num}>
-                      <InlineCounter value={g.assets} />
-                    </td>
-                    <td className={styles.num}>
-                      <InlineCounter {...hoursOf(g.hours)} />
-                    </td>
-                    <td className={cx(styles.num, styles.optional)}>{grand ? Math.round((g.hours / grand) * 100) : 0}%</td>
-                  </tr>
+                  <motion.li key={r.key} layout={reduced ? false : 'position'} transition={move}>
+                    {/* reuse-ok: a full width data row that toggles the map; Button cannot lay out a value and a bar. */}
+                    <button type="button" className={styles.row} aria-pressed={on} onClick={() => (byHealth ? isolate(r.index) : focusCluster(focus === r.index ? null : r.index))}>
+                      <span className={styles.rowName}>{r.name}</span>
+                      <span className={styles.rowValue}>{measure === 'mrr' ? <Money value={r.total} /> : <InlineCounter value={r.accounts} />}</span>
+                      <span className={styles.bar} aria-hidden="true">
+                        {HEALTH.map((h, i) => {
+                          const part = measure === 'mrr' ? r.parts[i] : r.counts[i]
+                          return <motion.span key={h.id} style={tone(i)} initial={false} animate={{ width: `${(part / largest) * 100}%` }} transition={move} />
+                        })}
+                      </span>
+                      <span className={styles.rowMeta}>
+                        {byHealth ? `${count0(r.accounts)} accounts` : `${count0(r.accounts)} accounts, ${risk}% at risk`}
+                      </span>
+                    </button>
+                  </motion.li>
                 )
               })}
-            </tbody>
-            </table>
-          </div>
+            </ul>
+          </aside>
         </div>
-      </div>
+      )}
       <span className={styles.srOnly} role="status">
-        {scopeName}: {totalAssets.toLocaleString('en-US')} assets, {hoursText(totalHours)} of repairs
+        {account
+          ? `${account.name}, ${money(account.mrr).value.toFixed(money(account.mrr).decimals)}${money(account.mrr).suffix} dollars a month, ${HEALTH[account.health].label}`
+          : `${scopeName}: ${count0(scope.accounts)} accounts`}
       </span>
     </section>
   )

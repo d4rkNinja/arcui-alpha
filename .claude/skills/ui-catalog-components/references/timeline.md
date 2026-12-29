@@ -42,12 +42,15 @@ export function Activity({ now }: { now: number }) {
 | `defaultExpanded` | `string[]` | `[]` |  |
 | `headingLevel` | `2 \| 3 \| 4 \| 5 \| 6` | `3` | Heading level for the day labels. |
 | `className` | `string` |  |  |
+| `loading` | `boolean` | `false` | Shows placeholder rows while the first updates are on their way. |
+| `emptyMessage` | `ReactNode` | `"No updates yet."` | Shown when there are no updates. |
 
 ## Composition
 
 A heading row with filters, then the table or list, then the selection bar. Numbers right aligned with tabular figures. Set `data-density="compact"` on the data region when people scan many rows.
 
 Built from: `animated-counter`.
+Used by: `docs-starter`, `security-dashboard`.
 
 ## Tokens
 
@@ -55,7 +58,7 @@ Built from: `animated-counter`.
 
 ## Density
 
-Follows the density mode through `--control-height-sm`, `--radius-control`, `--space-3`, `--space-4`.
+Follows the density mode through `--control-height-sm`, `--radius-control`, `--space-3`, `--space-4`, `--space-5`, `--space-8`.
 
 ## Motion
 
@@ -74,7 +77,7 @@ Follows the density mode through `--control-height-sm`, `--radius-control`, `--s
 
 ## Responsive
 
-- Has breakpoints for narrow screens.
+- Adapts to its container width.
 
 ## Anti-patterns
 

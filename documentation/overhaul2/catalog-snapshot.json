@@ -1,0 +1,2120 @@
+[
+ {
+  "name": "button",
+  "kind": "component",
+  "tier": "free",
+  "title": "Button"
+ },
+ {
+  "name": "action-swap",
+  "kind": "component",
+  "tier": "free",
+  "title": "Action swap"
+ },
+ {
+  "name": "action-button",
+  "kind": "component",
+  "tier": "free",
+  "title": "Action button"
+ },
+ {
+  "name": "split-button",
+  "kind": "component",
+  "tier": "free",
+  "title": "Split button"
+ },
+ {
+  "name": "button-group",
+  "kind": "component",
+  "tier": "free",
+  "title": "Button group"
+ },
+ {
+  "name": "floating-button-group",
+  "kind": "component",
+  "tier": "free",
+  "title": "Floating button group"
+ },
+ {
+  "name": "dropdown-menu",
+  "kind": "component",
+  "tier": "free",
+  "title": "Dropdown menu"
+ },
+ {
+  "name": "context-menu",
+  "kind": "component",
+  "tier": "free",
+  "title": "Context menu"
+ },
+ {
+  "name": "copy-button",
+  "kind": "component",
+  "tier": "free",
+  "title": "Copy button"
+ },
+ {
+  "name": "drawer",
+  "kind": "component",
+  "tier": "free",
+  "title": "Drawer"
+ },
+ {
+  "name": "theme-switch",
+  "kind": "component",
+  "tier": "free",
+  "title": "Theme switcher"
+ },
+ {
+  "name": "theme-switch-split",
+  "kind": "component",
+  "tier": "free",
+  "title": "Split"
+ },
+ {
+  "name": "theme-switch-rise",
+  "kind": "component",
+  "tier": "free",
+  "title": "Rise"
+ },
+ {
+  "name": "avatar",
+  "kind": "component",
+  "tier": "free",
+  "title": "Avatar"
+ },
+ {
+  "name": "avatar-group",
+  "kind": "component",
+  "tier": "free",
+  "title": "Avatar group"
+ },
+ {
+  "name": "input",
+  "kind": "component",
+  "tier": "free",
+  "title": "Input"
+ },
+ {
+  "name": "textarea",
+  "kind": "component",
+  "tier": "free",
+  "title": "Textarea"
+ },
+ {
+  "name": "select",
+  "kind": "component",
+  "tier": "free",
+  "title": "Select"
+ },
+ {
+  "name": "combobox",
+  "kind": "component",
+  "tier": "free",
+  "title": "Combobox"
+ },
+ {
+  "name": "checkbox",
+  "kind": "component",
+  "tier": "free",
+  "title": "Checkbox"
+ },
+ {
+  "name": "switch",
+  "kind": "component",
+  "tier": "free",
+  "title": "Switch"
+ },
+ {
+  "name": "multi-select",
+  "kind": "component",
+  "tier": "free",
+  "title": "Multi-select"
+ },
+ {
+  "name": "number-field",
+  "kind": "component",
+  "tier": "free",
+  "title": "Number field"
+ },
+ {
+  "name": "password-field",
+  "kind": "component",
+  "tier": "free",
+  "title": "Password field"
+ },
+ {
+  "name": "search-field",
+  "kind": "component",
+  "tier": "free",
+  "title": "Search field"
+ },
+ {
+  "name": "tag-input",
+  "kind": "component",
+  "tier": "free",
+  "title": "Tag input"
+ },
+ {
+  "name": "file-dropzone",
+  "kind": "component",
+  "tier": "free",
+  "title": "File dropzone"
+ },
+ {
+  "name": "radio-group",
+  "kind": "component",
+  "tier": "free",
+  "title": "Radio group"
+ },
+ {
+  "name": "segmented-control",
+  "kind": "component",
+  "tier": "free",
+  "title": "Segmented control"
+ },
+ {
+  "name": "calendar",
+  "kind": "component",
+  "tier": "free",
+  "title": "Calendar"
+ },
+ {
+  "name": "date-picker",
+  "kind": "component",
+  "tier": "free",
+  "title": "Date picker"
+ },
+ {
+  "name": "time-picker",
+  "kind": "component",
+  "tier": "free",
+  "title": "Time picker"
+ },
+ {
+  "name": "accordion",
+  "kind": "component",
+  "tier": "free",
+  "title": "Accordion"
+ },
+ {
+  "name": "dialog",
+  "kind": "component",
+  "tier": "free",
+  "title": "Dialog"
+ },
+ {
+  "name": "popover",
+  "kind": "component",
+  "tier": "free",
+  "title": "Popover"
+ },
+ {
+  "name": "tooltip",
+  "kind": "component",
+  "tier": "free",
+  "title": "Tooltip"
+ },
+ {
+  "name": "tabs",
+  "kind": "component",
+  "tier": "free",
+  "title": "Tabs"
+ },
+ {
+  "name": "expandable-card",
+  "kind": "component",
+  "tier": "free",
+  "title": "Expandable card"
+ },
+ {
+  "name": "breadcrumb",
+  "kind": "component",
+  "tier": "free",
+  "title": "Breadcrumb"
+ },
+ {
+  "name": "alert",
+  "kind": "component",
+  "tier": "free",
+  "title": "Alert"
+ },
+ {
+  "name": "toast",
+  "kind": "component",
+  "tier": "free",
+  "title": "Toast"
+ },
+ {
+  "name": "rating",
+  "kind": "component",
+  "tier": "free",
+  "title": "Rating"
+ },
+ {
+  "name": "progress",
+  "kind": "component",
+  "tier": "free",
+  "title": "Progress"
+ },
+ {
+  "name": "skeleton",
+  "kind": "component",
+  "tier": "free",
+  "title": "Skeleton"
+ },
+ {
+  "name": "badge",
+  "kind": "component",
+  "tier": "free",
+  "title": "Badge"
+ },
+ {
+  "name": "card",
+  "kind": "component",
+  "tier": "free",
+  "title": "Card"
+ },
+ {
+  "name": "metric-card",
+  "kind": "component",
+  "tier": "free",
+  "title": "Metric card"
+ },
+ {
+  "name": "empty-state",
+  "kind": "component",
+  "tier": "free",
+  "title": "Empty state"
+ },
+ {
+  "name": "tree-view",
+  "kind": "component",
+  "tier": "free",
+  "title": "Tree view"
+ },
+ {
+  "name": "pagination",
+  "kind": "component",
+  "tier": "free",
+  "title": "Pagination"
+ },
+ {
+  "name": "filter-toolbar",
+  "kind": "component",
+  "tier": "free",
+  "title": "Filter toolbar"
+ },
+ {
+  "name": "sortable-data-table",
+  "kind": "component",
+  "tier": "free",
+  "title": "Sortable data table"
+ },
+ {
+  "name": "sparkline",
+  "kind": "component",
+  "tier": "free",
+  "title": "Sparkline"
+ },
+ {
+  "name": "gauge",
+  "kind": "component",
+  "tier": "free",
+  "title": "Gauge"
+ },
+ {
+  "name": "animated-counter",
+  "kind": "component",
+  "tier": "free",
+  "title": "Animated counter"
+ },
+ {
+  "name": "code-block",
+  "kind": "component",
+  "tier": "free",
+  "title": "Code block"
+ },
+ {
+  "name": "reorderable-list",
+  "kind": "component",
+  "tier": "free",
+  "title": "Reorderable list"
+ },
+ {
+  "name": "text-reveal",
+  "kind": "component",
+  "tier": "free",
+  "title": "Text reveal"
+ },
+ {
+  "name": "in-view-title",
+  "kind": "component",
+  "tier": "free",
+  "title": "In-view title"
+ },
+ {
+  "name": "text-morph",
+  "kind": "component",
+  "tier": "free",
+  "title": "Text morph"
+ },
+ {
+  "name": "text-shimmer",
+  "kind": "component",
+  "tier": "free",
+  "title": "Text shimmer"
+ },
+ {
+  "name": "hold-to-confirm",
+  "kind": "component",
+  "tier": "free",
+  "title": "Hold to confirm"
+ },
+ {
+  "name": "swipe-actions",
+  "kind": "component",
+  "tier": "free",
+  "title": "Swipe actions"
+ },
+ {
+  "name": "reactions",
+  "kind": "component",
+  "tier": "free",
+  "title": "Reactions"
+ },
+ {
+  "name": "slider",
+  "kind": "component",
+  "tier": "free",
+  "title": "Slider"
+ },
+ {
+  "name": "elastic-slider",
+  "kind": "component",
+  "tier": "free",
+  "title": "Elastic slider"
+ },
+ {
+  "name": "range-histogram-slider",
+  "kind": "component",
+  "tier": "free",
+  "title": "Range histogram slider"
+ },
+ {
+  "name": "ruler-slider",
+  "kind": "component",
+  "tier": "free",
+  "title": "Ruler slider"
+ },
+ {
+  "name": "inline-edit",
+  "kind": "component",
+  "tier": "free",
+  "title": "Inline edit"
+ },
+ {
+  "name": "expanding-search",
+  "kind": "component",
+  "tier": "free",
+  "title": "Expanding search"
+ },
+ {
+  "name": "chip-group",
+  "kind": "component",
+  "tier": "free",
+  "title": "Chip group"
+ },
+ {
+  "name": "password-strength",
+  "kind": "component",
+  "tier": "free",
+  "title": "Password strength"
+ },
+ {
+  "name": "bottom-sheet",
+  "kind": "component",
+  "tier": "free",
+  "title": "Bottom sheet"
+ },
+ {
+  "name": "hover-card",
+  "kind": "component",
+  "tier": "free",
+  "title": "Hover card"
+ },
+ {
+  "name": "resizable-panels",
+  "kind": "component",
+  "tier": "free",
+  "title": "Resizable panels"
+ },
+ {
+  "name": "toast-stack",
+  "kind": "component",
+  "tier": "free",
+  "title": "Toast stack"
+ },
+ {
+  "name": "usage-meter",
+  "kind": "component",
+  "tier": "free",
+  "title": "Usage meter"
+ },
+ {
+  "name": "onboarding-checklist",
+  "kind": "component",
+  "tier": "free",
+  "title": "Onboarding checklist"
+ },
+ {
+  "name": "image-compare",
+  "kind": "component",
+  "tier": "free",
+  "title": "Image compare"
+ },
+ {
+  "name": "carousel",
+  "kind": "component",
+  "tier": "free",
+  "title": "Carousel"
+ },
+ {
+  "name": "card-stack",
+  "kind": "component",
+  "tier": "free",
+  "title": "Card stack"
+ },
+ {
+  "name": "wallet-stack",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Wallet stack"
+ },
+ {
+  "name": "liquid-tab-bar",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Liquid tab bar"
+ },
+ {
+  "name": "now-playing",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Now playing"
+ },
+ {
+  "name": "control-center",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Control center"
+ },
+ {
+  "name": "cover-flow",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Cover flow"
+ },
+ {
+  "name": "activity-rings",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Activity rings"
+ },
+ {
+  "name": "bar-chart",
+  "kind": "component",
+  "tier": "free",
+  "title": "Bar chart"
+ },
+ {
+  "name": "activity-heatmap",
+  "kind": "component",
+  "tier": "free",
+  "title": "Activity heatmap"
+ },
+ {
+  "name": "timeline",
+  "kind": "component",
+  "tier": "free",
+  "title": "Timeline"
+ },
+ {
+  "name": "stretch-refresh",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Stretch refresh"
+ },
+ {
+  "name": "orbit-menu",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Orbit menu"
+ },
+ {
+  "name": "time-dial",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Time dial"
+ },
+ {
+  "name": "feedback-morph",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Feedback morph"
+ },
+ {
+  "name": "booking-pill",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Booking pill"
+ },
+ {
+  "name": "voice-recorder",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Voice recorder"
+ },
+ {
+  "name": "user-menu",
+  "kind": "component",
+  "tier": "free",
+  "title": "User menu"
+ },
+ {
+  "name": "data-grid",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Data grid"
+ },
+ {
+  "name": "stepper",
+  "kind": "component",
+  "tier": "free",
+  "title": "Stepper"
+ },
+ {
+  "name": "morph-loader",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Morph loader"
+ },
+ {
+  "name": "voice-orb",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Voice orb"
+ },
+ {
+  "name": "signature-pad",
+  "kind": "component",
+  "tier": "free",
+  "title": "Signature pad"
+ },
+ {
+  "name": "icon-morph",
+  "kind": "component",
+  "tier": "free",
+  "title": "Icon morph"
+ },
+ {
+  "name": "date-range-picker",
+  "kind": "component",
+  "tier": "free",
+  "title": "Date range picker"
+ },
+ {
+  "name": "color-picker",
+  "kind": "component",
+  "tier": "free",
+  "title": "Color picker"
+ },
+ {
+  "name": "morph-select",
+  "kind": "component",
+  "tier": "free",
+  "title": "Morph select"
+ },
+ {
+  "name": "action-morph",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Action morph"
+ },
+ {
+  "name": "share-sheet",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Share sheet"
+ },
+ {
+  "name": "line-chart",
+  "kind": "component",
+  "tier": "free",
+  "title": "Line chart"
+ },
+ {
+  "name": "donut-chart",
+  "kind": "component",
+  "tier": "free",
+  "title": "Donut chart"
+ },
+ {
+  "name": "streamgraph",
+  "kind": "component",
+  "tier": "free",
+  "title": "Streamgraph"
+ },
+ {
+  "name": "brush-chart",
+  "kind": "component",
+  "tier": "free",
+  "title": "Brush chart"
+ },
+ {
+  "name": "beeswarm",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Beeswarm"
+ },
+ {
+  "name": "race-bar-chart",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Race bar chart"
+ },
+ {
+  "name": "ridgeline",
+  "kind": "component",
+  "tier": "free",
+  "title": "Ridgeline"
+ },
+ {
+  "name": "chord-diagram",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Chord diagram"
+ },
+ {
+  "name": "treemap",
+  "kind": "component",
+  "tier": "free",
+  "title": "Treemap"
+ },
+ {
+  "name": "sunburst",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Sunburst"
+ },
+ {
+  "name": "sankey-flow",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Sankey flow"
+ },
+ {
+  "name": "waffle-chart",
+  "kind": "component",
+  "tier": "free",
+  "title": "Waffle chart"
+ },
+ {
+  "name": "funnel-chart",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Funnel chart"
+ },
+ {
+  "name": "radar-chart",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Radar chart"
+ },
+ {
+  "name": "realtime-stream",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Realtime stream"
+ },
+ {
+  "name": "slope-chart",
+  "kind": "component",
+  "tier": "free",
+  "title": "Slope chart"
+ },
+ {
+  "name": "countdown",
+  "kind": "component",
+  "tier": "free",
+  "title": "Countdown"
+ },
+ {
+  "name": "cookie-consent",
+  "kind": "component",
+  "tier": "free",
+  "title": "Cookie consent"
+ },
+ {
+  "name": "announcement-bar",
+  "kind": "component",
+  "tier": "free",
+  "title": "Announcement bar"
+ },
+ {
+  "name": "json-viewer",
+  "kind": "component",
+  "tier": "free",
+  "title": "JSON viewer"
+ },
+ {
+  "name": "scrub-input",
+  "kind": "component",
+  "tier": "free",
+  "title": "Scrub input"
+ },
+ {
+  "name": "product-gallery",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Product gallery"
+ },
+ {
+  "name": "tree-table",
+  "kind": "component",
+  "tier": "free",
+  "title": "Tree table"
+ },
+ {
+  "name": "sheet-stack",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Sheet stack"
+ },
+ {
+  "name": "phone-input",
+  "kind": "component",
+  "tier": "free",
+  "title": "Phone input"
+ },
+ {
+  "name": "money-input",
+  "kind": "component",
+  "tier": "free",
+  "title": "Money input"
+ },
+ {
+  "name": "shortcut-recorder",
+  "kind": "component",
+  "tier": "free",
+  "title": "Shortcut recorder"
+ },
+ {
+  "name": "confirm-morph",
+  "kind": "component",
+  "tier": "free",
+  "title": "Confirm morph"
+ },
+ {
+  "name": "mention-input",
+  "kind": "component",
+  "tier": "free",
+  "title": "Mention input"
+ },
+ {
+  "name": "chat-thread",
+  "kind": "component",
+  "tier": "free",
+  "title": "Chat thread"
+ },
+ {
+  "name": "rich-text-editor",
+  "kind": "component",
+  "tier": "free",
+  "title": "Rich text editor"
+ },
+ {
+  "name": "billing-toggle",
+  "kind": "component",
+  "tier": "free",
+  "title": "Billing toggle"
+ },
+ {
+  "name": "plan-matrix",
+  "kind": "component",
+  "tier": "free",
+  "title": "Plan matrix"
+ },
+ {
+  "name": "scroll-area",
+  "kind": "component",
+  "tier": "free",
+  "title": "Scroll area"
+ },
+ {
+  "name": "radio-cards",
+  "kind": "component",
+  "tier": "free",
+  "title": "Radio cards"
+ },
+ {
+  "name": "gooey-menu",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Gooey menu"
+ },
+ {
+  "name": "holo-card",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Holo card"
+ },
+ {
+  "name": "folder-stack",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Folder stack"
+ },
+ {
+  "name": "keycap-keyboard",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Keycap keyboard"
+ },
+ {
+  "name": "slot-text",
+  "kind": "component",
+  "tier": "free",
+  "title": "Slot text"
+ },
+ {
+  "name": "ticket-tear",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Ticket tear"
+ },
+ {
+  "name": "image-trail",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Image trail"
+ },
+ {
+  "name": "wave-text",
+  "kind": "component",
+  "tier": "free",
+  "title": "Wave text"
+ },
+ {
+  "name": "card-to-article",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Card to article"
+ },
+ {
+  "name": "glass-magnifier",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Glass magnifier"
+ },
+ {
+  "name": "skeleton-morph",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Skeleton morph"
+ },
+ {
+  "name": "celebrate-button",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Celebrate button"
+ },
+ {
+  "name": "orbit-logos",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Orbit logos"
+ },
+ {
+  "name": "infinite-moodboard",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Infinite moodboard"
+ },
+ {
+  "name": "data-flow",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Data flow"
+ },
+ {
+  "name": "code-magic-move",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Code magic move"
+ },
+ {
+  "name": "prize-wheel",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Prize wheel"
+ },
+ {
+  "name": "slide-to-confirm",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Slide to confirm"
+ },
+ {
+  "name": "date-reel",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Date reel"
+ },
+ {
+  "name": "dns-resolution",
+  "kind": "component",
+  "tier": "pro",
+  "title": "DNS resolution"
+ },
+ {
+  "name": "observability-trace",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Observability trace"
+ },
+ {
+  "name": "agent-timeline",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Agent timeline"
+ },
+ {
+  "name": "spoiler-dust",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Spoiler dust"
+ },
+ {
+  "name": "typewriter-terminal",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Typewriter terminal"
+ },
+ {
+  "name": "context-window",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Context window"
+ },
+ {
+  "name": "agent-status",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Agent status"
+ },
+ {
+  "name": "tool-call",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Tool call"
+ },
+ {
+  "name": "agent-handoffs",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Agent handoffs"
+ },
+ {
+  "name": "model-race",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Model race"
+ },
+ {
+  "name": "agent-console",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Agent console"
+ },
+ {
+  "name": "agent-plan",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Agent plan"
+ },
+ {
+  "name": "prompt-cache",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Prompt cache"
+ },
+ {
+  "name": "source-cards",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Source cards"
+ },
+ {
+  "name": "model-card",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Model card"
+ },
+ {
+  "name": "ai-workflow",
+  "kind": "component",
+  "tier": "pro",
+  "title": "AI workflow"
+ },
+ {
+  "name": "code-suggestion",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Code suggestion"
+ },
+ {
+  "name": "image-generation",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Image generation"
+ },
+ {
+  "name": "dictation-button",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Dictation button"
+ },
+ {
+  "name": "pii-redaction",
+  "kind": "component",
+  "tier": "pro",
+  "title": "PII redaction"
+ },
+ {
+  "name": "response-feedback",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Response feedback"
+ },
+ {
+  "name": "llm-cost-calculator",
+  "kind": "component",
+  "tier": "pro",
+  "title": "LLM cost calculator"
+ },
+ {
+  "name": "provider-keys",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Provider keys"
+ },
+ {
+  "name": "generation-stats",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Generation stats"
+ },
+ {
+  "name": "ai-translate",
+  "kind": "component",
+  "tier": "pro",
+  "title": "AI translate"
+ },
+ {
+  "name": "connector-setup",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Connector setup"
+ },
+ {
+  "name": "enrich-column",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Enrich column"
+ },
+ {
+  "name": "ticket-router",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Ticket router"
+ },
+ {
+  "name": "ask-your-data",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Ask your data"
+ },
+ {
+  "name": "agent-cursor",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Agent cursor"
+ },
+ {
+  "name": "provider-status",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Provider status"
+ },
+ {
+  "name": "training-run",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Training run"
+ },
+ {
+  "name": "ai-command",
+  "kind": "component",
+  "tier": "pro",
+  "title": "AI command"
+ },
+ {
+  "name": "ai-mascot",
+  "kind": "component",
+  "tier": "pro",
+  "title": "AI mascot"
+ },
+ {
+  "name": "upgrade-prompt",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Upgrade prompt"
+ },
+ {
+  "name": "referral-card",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Referral card"
+ },
+ {
+  "name": "trial-banner",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Trial banner"
+ },
+ {
+  "name": "team-switcher",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Team switcher"
+ },
+ {
+  "name": "live-visitors",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Live visitors"
+ },
+ {
+  "name": "social-proof-toast",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Social proof toast"
+ },
+ {
+  "name": "install-snippet",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Install snippet"
+ },
+ {
+  "name": "branch-graph",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Branch graph"
+ },
+ {
+  "name": "link-unfurl",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Link unfurl"
+ },
+ {
+  "name": "cursor-trail-draw",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Cursor trail draw"
+ },
+ {
+  "name": "window-range",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Window range"
+ },
+ {
+  "name": "lens-range",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Lens range"
+ },
+ {
+  "name": "dot-matrix-loader",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Dot matrix loader"
+ },
+ {
+  "name": "cart-fly",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Cart fly"
+ },
+ {
+  "name": "quantity-morph",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Quantity morph"
+ },
+ {
+  "name": "promo-code",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Promo code"
+ },
+ {
+  "name": "mega-menu-morph",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Mega menu morph"
+ },
+ {
+  "name": "toc-progress",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Table of contents progress"
+ },
+ {
+  "name": "presence-stack",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Presence stack"
+ },
+ {
+  "name": "share-access",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Share access"
+ },
+ {
+  "name": "split-bar",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Split bar"
+ },
+ {
+  "name": "undo-toast",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Undo toast"
+ },
+ {
+  "name": "confirm-popover",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Confirm popover"
+ },
+ {
+  "name": "kbd",
+  "kind": "component",
+  "tier": "free",
+  "title": "Kbd"
+ },
+ {
+  "name": "toggle-group",
+  "kind": "component",
+  "tier": "free",
+  "title": "Toggle group"
+ },
+ {
+  "name": "status-dot",
+  "kind": "component",
+  "tier": "free",
+  "title": "Status dot"
+ },
+ {
+  "name": "form-field",
+  "kind": "component",
+  "tier": "free",
+  "title": "Form field"
+ },
+ {
+  "name": "input-group",
+  "kind": "component",
+  "tier": "free",
+  "title": "Input group"
+ },
+ {
+  "name": "avatar-upload",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Avatar upload"
+ },
+ {
+  "name": "expandable-text",
+  "kind": "component",
+  "tier": "free",
+  "title": "Expandable text"
+ },
+ {
+  "name": "emoji-picker",
+  "kind": "component",
+  "tier": "pro",
+  "title": "Emoji picker"
+ },
+ {
+  "name": "release-readiness",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Release readiness"
+ },
+ {
+  "name": "signup-form",
+  "kind": "block",
+  "tier": "free",
+  "title": "Sign up form"
+ },
+ {
+  "name": "wallet-card",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Wallet card"
+ },
+ {
+  "name": "logo-marquee",
+  "kind": "block",
+  "tier": "free",
+  "title": "Logo marquee"
+ },
+ {
+  "name": "team-directory",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Team directory"
+ },
+ {
+  "name": "project-board",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Project board"
+ },
+ {
+  "name": "invoice-studio",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Invoice studio"
+ },
+ {
+  "name": "plan-comparison",
+  "kind": "block",
+  "tier": "free",
+  "title": "Plan comparison"
+ },
+ {
+  "name": "metrics-dashboard",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Metrics dashboard"
+ },
+ {
+  "name": "support-conversation",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Support conversation"
+ },
+ {
+  "name": "inbox-triage",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Inbox triage"
+ },
+ {
+  "name": "command-palette",
+  "kind": "block",
+  "tier": "free",
+  "title": "Command palette"
+ },
+ {
+  "name": "notification-center",
+  "kind": "block",
+  "tier": "free",
+  "title": "Notification center"
+ },
+ {
+  "name": "selection-toolbar",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Selection toolbar"
+ },
+ {
+  "name": "otp-input",
+  "kind": "block",
+  "tier": "free",
+  "title": "OTP input"
+ },
+ {
+  "name": "multi-step-form",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Multi-step form"
+ },
+ {
+  "name": "team-showcase",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Team showcase"
+ },
+ {
+  "name": "testimonial-stage",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Studio perspectives"
+ },
+ {
+  "name": "delivery-tracker",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Delivery tracker"
+ },
+ {
+  "name": "ai-composer",
+  "kind": "block",
+  "tier": "pro",
+  "title": "AI composer"
+ },
+ {
+  "name": "workspace-sidebar",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Workspace sidebar"
+ },
+ {
+  "name": "sidebar-rail",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Sidebar rail"
+ },
+ {
+  "name": "onboarding-illustration",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Onboarding illustration"
+ },
+ {
+  "name": "docs-sidebar",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Docs sidebar"
+ },
+ {
+  "name": "billing-overview",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Billing overview"
+ },
+ {
+  "name": "api-keys",
+  "kind": "block",
+  "tier": "pro",
+  "title": "API keys"
+ },
+ {
+  "name": "inbox-sidebar",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Inbox sidebar"
+ },
+ {
+  "name": "team-members",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Team members"
+ },
+ {
+  "name": "page-header",
+  "kind": "block",
+  "tier": "free",
+  "title": "Page header"
+ },
+ {
+  "name": "revenue-explorer",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Revenue explorer"
+ },
+ {
+  "name": "journey-flow",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Journey flow"
+ },
+ {
+  "name": "empty-states",
+  "kind": "block",
+  "tier": "free",
+  "title": "Empty states"
+ },
+ {
+  "name": "login-centered",
+  "kind": "block",
+  "tier": "free",
+  "title": "Centered login"
+ },
+ {
+  "name": "security-settings",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Security settings"
+ },
+ {
+  "name": "cancel-flow",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Cancel flow"
+ },
+ {
+  "name": "login-split",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Login split"
+ },
+ {
+  "name": "cohort-retention",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Cohort retention"
+ },
+ {
+  "name": "support-widget",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Support widget"
+ },
+ {
+  "name": "uptime-status",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Uptime status"
+ },
+ {
+  "name": "usage-forecast",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Usage forecast"
+ },
+ {
+  "name": "mrr-waterfall",
+  "kind": "block",
+  "tier": "pro",
+  "title": "MRR waterfall"
+ },
+ {
+  "name": "webhooks",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Webhooks"
+ },
+ {
+  "name": "roles-permissions",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Roles and permissions"
+ },
+ {
+  "name": "metric-explorer",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Metric explorer"
+ },
+ {
+  "name": "activity-terrain",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Activity terrain"
+ },
+ {
+  "name": "revenue-globe",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Revenue globe"
+ },
+ {
+  "name": "customer-galaxy",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Customer galaxy"
+ },
+ {
+  "name": "semantic-zoom",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Semantic zoom"
+ },
+ {
+  "name": "layout-morph",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Layout morph"
+ },
+ {
+  "name": "agent-run",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Agent run"
+ },
+ {
+  "name": "week-calendar",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Week calendar"
+ },
+ {
+  "name": "invite-people",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Invite people"
+ },
+ {
+  "name": "pricing-calculator",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Pricing calculator"
+ },
+ {
+  "name": "gantt-timeline",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Gantt timeline"
+ },
+ {
+  "name": "ai-chat",
+  "kind": "block",
+  "tier": "pro",
+  "title": "AI chat"
+ },
+ {
+  "name": "checkout-summary",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Checkout summary"
+ },
+ {
+  "name": "site-footer",
+  "kind": "block",
+  "tier": "free",
+  "title": "Site footer"
+ },
+ {
+  "name": "faq-section",
+  "kind": "block",
+  "tier": "free",
+  "title": "FAQ section"
+ },
+ {
+  "name": "contact-section",
+  "kind": "block",
+  "tier": "free",
+  "title": "Contact section"
+ },
+ {
+  "name": "settings-command",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Settings command"
+ },
+ {
+  "name": "checkout-live",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Live checkout"
+ },
+ {
+  "name": "kanban-board",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Kanban board"
+ },
+ {
+  "name": "usage-billing",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Usage billing"
+ },
+ {
+  "name": "activity-feed",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Activity feed"
+ },
+ {
+  "name": "ai-side-panel",
+  "kind": "block",
+  "tier": "pro",
+  "title": "AI side panel"
+ },
+ {
+  "name": "ai-inline-edit",
+  "kind": "block",
+  "tier": "pro",
+  "title": "AI inline edit"
+ },
+ {
+  "name": "code-review",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Code review"
+ },
+ {
+  "name": "onboarding-tour",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Onboarding tour"
+ },
+ {
+  "name": "import-wizard",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Import wizard"
+ },
+ {
+  "name": "kpi-drilldown",
+  "kind": "block",
+  "tier": "pro",
+  "title": "KPI drilldown"
+ },
+ {
+  "name": "offices-map",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Offices map"
+ },
+ {
+  "name": "comparison-table",
+  "kind": "block",
+  "tier": "free",
+  "title": "Comparison table"
+ },
+ {
+  "name": "stats-band",
+  "kind": "block",
+  "tier": "free",
+  "title": "Stats band"
+ },
+ {
+  "name": "cta-section",
+  "kind": "block",
+  "tier": "free",
+  "title": "CTA section"
+ },
+ {
+  "name": "manifesto-scroll",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Manifesto scroll"
+ },
+ {
+  "name": "crm-contacts",
+  "kind": "block",
+  "tier": "pro",
+  "title": "CRM contacts"
+ },
+ {
+  "name": "product-listing",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Product listing"
+ },
+ {
+  "name": "feedback-board",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Feedback board"
+ },
+ {
+  "name": "profile-page",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Profile page"
+ },
+ {
+  "name": "help-center",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Help center"
+ },
+ {
+  "name": "month-calendar",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Month calendar"
+ },
+ {
+  "name": "logo-field",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Logo field"
+ },
+ {
+  "name": "pivot-builder",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Pivot builder"
+ },
+ {
+  "name": "notification-preferences",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Notification preferences"
+ },
+ {
+  "name": "alert-rules",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Alert rules"
+ },
+ {
+  "name": "env-variables",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Environment variables"
+ },
+ {
+  "name": "market-terminal",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Market terminal"
+ },
+ {
+  "name": "budget-variance",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Budget variance"
+ },
+ {
+  "name": "choropleth-explorer",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Choropleth explorer"
+ },
+ {
+  "name": "small-multiples",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Small multiples"
+ },
+ {
+  "name": "connected-scatter",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Connected scatter"
+ },
+ {
+  "name": "horizon-chart",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Horizon chart"
+ },
+ {
+  "name": "line-replay",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Line replay"
+ },
+ {
+  "name": "exploded-view",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Exploded view"
+ },
+ {
+  "name": "seat-map",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Seat map"
+ },
+ {
+  "name": "ai-answer",
+  "kind": "block",
+  "tier": "pro",
+  "title": "AI answer"
+ },
+ {
+  "name": "model-picker",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Model picker"
+ },
+ {
+  "name": "model-arena",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Model arena"
+ },
+ {
+  "name": "prompt-studio",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Prompt studio"
+ },
+ {
+  "name": "document-extract",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Document extraction"
+ },
+ {
+  "name": "agent-tasks",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Agent tasks"
+ },
+ {
+  "name": "agent-approvals",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Agent approvals"
+ },
+ {
+  "name": "agent-routines",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Agent routines"
+ },
+ {
+  "name": "agent-orchestrator",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Agent orchestrator"
+ },
+ {
+  "name": "mcp-servers",
+  "kind": "block",
+  "tier": "pro",
+  "title": "MCP servers"
+ },
+ {
+  "name": "knowledge-base",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Knowledge base"
+ },
+ {
+  "name": "eval-suite",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Eval suite"
+ },
+ {
+  "name": "ai-insight-card",
+  "kind": "block",
+  "tier": "pro",
+  "title": "AI insight card"
+ },
+ {
+  "name": "ai-feature-launch",
+  "kind": "block",
+  "tier": "pro",
+  "title": "AI feature launch"
+ },
+ {
+  "name": "ai-search-bar",
+  "kind": "block",
+  "tier": "pro",
+  "title": "AI search bar"
+ },
+ {
+  "name": "smart-scheduler",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Smart scheduler"
+ },
+ {
+  "name": "call-insights",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Call insights"
+ },
+ {
+  "name": "lead-scoring",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Lead scoring"
+ },
+ {
+  "name": "domain-verify",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Domain verify"
+ },
+ {
+  "name": "two-factor-setup",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Two-factor setup"
+ },
+ {
+  "name": "onboarding-survey",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Onboarding survey"
+ },
+ {
+  "name": "webhook-tester",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Webhook tester"
+ },
+ {
+  "name": "seat-manager",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Seat manager"
+ },
+ {
+  "name": "account-health",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Account health"
+ },
+ {
+  "name": "magic-link",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Magic link"
+ },
+ {
+  "name": "feature-voting",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Feature voting"
+ },
+ {
+  "name": "goal-tracker",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Goal tracker"
+ },
+ {
+  "name": "spend-alert",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Spend alert"
+ },
+ {
+  "name": "docs-site",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Docs site"
+ },
+ {
+  "name": "turntable-viewer",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Turntable viewer"
+ },
+ {
+  "name": "glass-split-signin",
+  "kind": "block",
+  "tier": "pro",
+  "title": "Glass split sign in"
+ }
+]

@@ -1,13 +1,14 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
-import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode, type RefObject } from 'react'
-import { Check, CircleAlert, CircleX, ExternalLink, RefreshCw, TriangleAlert, X } from 'lucide-react'
-import { fade, sheet } from '../../../design-system/motion/presets'
+import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
+import { Check, ChevronDown, CircleAlert, CircleX, ExternalLink, RefreshCw, TriangleAlert } from 'lucide-react'
+import { collapse, fade, transitions } from '../../../design-system/motion/presets'
 import { iconSize, duration, easing } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval } from '../../../hooks/use-timers'
 import { cx } from '../../../utilities/cx'
-import { CalenderMark, DryerMark, PulpMark, TypeHallMark, WetPressMark, WinderMark } from './service-status-art'
+import { ApiMark, AuthMark, DashboardMark, DatabaseMark, MailMark, WebhookMark } from './service-status-art'
+import { AnimatedCounter } from '../animated-counter/animated-counter'
 import s from './service-status.module.css'
 
 export type ProviderHealth = 'operational' | 'degraded' | 'outage'
@@ -26,27 +27,27 @@ export type ProviderStatusItem = {
 }
 
 export type ServiceStatusProps = {
-  /** The mill sections to show as cards. Leave it out to play the built in sample. */
+  /** The services to show as rows. Leave it out to play the built in sample. */
   providers?: ProviderStatusItem[]
-  /** Reads fresh status on the countdown and the refresh button. Return the new sections, or update `providers` yourself. Throw to show the error state. */
+  /** Reads fresh status on the countdown and the refresh button. Return the new services, or update `providers` yourself. Throw to show the error state. */
   onRefresh?: (signal: AbortSignal) => Promise<ProviderStatusItem[] | void>
   /** Milliseconds between automatic readings. Null turns auto refresh off. The sample uses 8000. */
   refreshInterval?: number | null
-  /** Shows skeleton cards with the same height. */
+  /** Shows skeleton rows. */
   loading?: boolean
   /** An error to show beside the counts, such as a failed first load. */
   error?: string | null
   /** Panel title. */
   title?: string
-  /** Which section's incident drawer is open (controlled). */
+  /** Which service's incident is expanded (controlled). */
   expandedId?: string | null
-  /** The incident drawer open on first render when uncontrolled. */
+  /** The report expanded on first render when uncontrolled. */
   defaultExpandedId?: string | null
-  /** Called when an incident drawer is opened or closed. */
+  /** Called when a report is expanded or collapsed. */
   onExpandedChange?: (id: string | null) => void
-  /** Called by the Shift log button in an open incident drawer. */
+  /** Called by the incident log button in an expanded incident. */
   onOpenIncident?: (provider: ProviderStatusItem, incident: ProviderIncident) => void
-  /** A quiet line under the cards. */
+  /** A quiet line under the list. */
   footnote?: ReactNode
   /** A one-off message for screen readers. */
   notice?: string
@@ -54,13 +55,13 @@ export type ServiceStatusProps = {
   className?: string
 }
 
-/* Marks: small original glyphs that follow currentColor. The old export names stay so imports keep working. */
-export const AnthropicMark = PulpMark
-export const OpenaiMark = WetPressMark
-export const GeminiColorMark = DryerMark
-export const MistralColorMark = CalenderMark
-export const XaiMark = WinderMark
-export const AwsMark = TypeHallMark
+/* Marks: small line glyphs that follow currentColor. The older export names stay so imports keep working. */
+export const AnthropicMark = ApiMark
+export const OpenaiMark = DashboardMark
+export const GeminiColorMark = AuthMark
+export const MistralColorMark = DatabaseMark
+export const XaiMark = WebhookMark
+export const AwsMark = MailMark
 
 /* Sample data. Every number is a plausible sample, not a measurement. */
 const BASE_DATE = Date.UTC(2026, 11, 27)
@@ -69,71 +70,70 @@ const makeDays = (dips: Array<[number, number]>): ProviderDay[] =>
   Array.from({ length: 30 }, (_, i) => ({ date: dayString(29 - i), uptime: dips.find(([at]) => at === i)?.[1] ?? 100 }))
 
 const history: Record<string, Array<[number, number]>> = {
-  pulp: [[5, 99.6], [21, 99.4]],
-  wetpress: [[11, 98.2], [24, 99.5]],
-  dryer: [[2, 99.8], [14, 96.5], [27, 99.3]],
-  calender: [[9, 99.5]],
-  winder: [[18, 94.1]],
-  hall: [[7, 99.2], [25, 99.8]],
+  api: [[5, 99.6], [21, 99.4]],
+  dashboard: [[11, 98.2], [24, 99.5]],
+  database: [[2, 99.8], [14, 96.5], [27, 99.3]],
+  webhooks: [[9, 99.5]],
+  email: [[18, 94.1]],
+  auth: [[7, 99.2], [25, 99.8]],
 }
 const T = (hh: number, mm: number) => Date.UTC(2026, 11, 27, hh, mm)
 const stageOrder: IncidentUpdate['stage'][] = ['investigating', 'identified', 'monitoring', 'resolved']
 
-/** The sample behind the preview: `check` is how many simulated readings have run. The story loops every 11 readings. */
+/** The sample behind the preview: `check` is how many simulated checks have run. The story loops every 11 checks. */
 export function sampleProviders(check = 0): ProviderStatusItem[] {
   const c = ((check % 11) + 11) % 11
   const jitter = (i: number) => ((check * 29 + i * 13) % 19) - 9
-  const calStage = c < 3 ? 1 : c < 5 ? 2 : c < 7 ? 3 : 4
-  const dryStage = c < 4 ? 1 : c < 6 ? 2 : 3
-  const winStage = c < 7 ? 0 : c < 9 ? 1 : c < 11 ? 2 : 0
-  const calUpdates: IncidentUpdate[] = [
-    { stage: 'investigating', at: T(5, 32), message: 'A bearing on nip roll B is running hot. The stack is slowed to half speed while the crew checks it.' },
-    { stage: 'identified', at: T(6, 10), message: 'The grease feed to that bearing was blocked. The line is being flushed.' },
-    { stage: 'monitoring', at: T(6, 58), message: 'Fresh grease is flowing and the bearing temperature is falling.' },
-    { stage: 'resolved', at: T(7, 40), message: 'Bearing temperature is normal and the stack is back at full speed.' },
+  const hookStage = c < 3 ? 1 : c < 5 ? 2 : c < 7 ? 3 : 4
+  const dbStage = c < 4 ? 1 : c < 6 ? 2 : 3
+  const mailStage = c < 7 ? 0 : c < 9 ? 1 : c < 11 ? 2 : 0
+  const hookUpdates: IncidentUpdate[] = [
+    { stage: 'investigating', at: T(5, 32), message: 'Deliveries are timing out in one region. Events are queued and will be retried.' },
+    { stage: 'identified', at: T(6, 10), message: 'A worker pool ran out of connections after a deploy. We are rolling it back.' },
+    { stage: 'monitoring', at: T(6, 58), message: 'The rollback is complete and the queue is draining.' },
+    { stage: 'resolved', at: T(7, 40), message: 'All queued events were delivered.' },
   ]
-  const dryUpdates: IncidentUpdate[] = [
-    { stage: 'investigating', at: T(4, 50), message: 'Steam pressure on cans 9 to 12 is drifting low and the sheet is leaving slightly damp.' },
-    { stage: 'monitoring', at: T(5, 45), message: 'A trap valve was reset and pressure is holding.' },
-    { stage: 'resolved', at: T(6, 20), message: 'Sheet moisture is back in range.' },
+  const dbUpdates: IncidentUpdate[] = [
+    { stage: 'investigating', at: T(4, 50), message: 'Read queries are slower than usual on one replica.' },
+    { stage: 'monitoring', at: T(5, 45), message: 'The replica was replaced and latency is falling.' },
+    { stage: 'resolved', at: T(6, 20), message: 'Read latency is back to normal.' },
   ]
-  const winUpdates: IncidentUpdate[] = [
-    { stage: 'investigating', at: T(8, 14), message: 'Cardboard cores for reel 7 ran out and the winder is waiting for more.' },
-    { stage: 'resolved', at: T(8, 52), message: 'A pallet of cores arrived and winding resumed.' },
+  const mailUpdates: IncidentUpdate[] = [
+    { stage: 'investigating', at: T(8, 14), message: 'Receipts are arriving a few minutes late.' },
+    { stage: 'resolved', at: T(8, 52), message: 'The mail queue has cleared.' },
   ]
-  const calStatus: ProviderHealth = c < 3 ? 'outage' : c < 6 ? 'degraded' : 'operational'
-  const winStatus: ProviderHealth = winStage === 1 ? 'degraded' : 'operational'
+  const hookStatus: ProviderHealth = c < 3 ? 'outage' : c < 6 ? 'degraded' : 'operational'
+  const mailStatus: ProviderHealth = mailStage === 1 ? 'degraded' : 'operational'
   const days = (id: string): ProviderDay[] => {
     const list = makeDays(history[id])
-    if (id === 'calender') list[29] = { ...list[29], uptime: c < 3 ? 91.4 : c < 7 ? 98.6 : 99.7 }
-    if (id === 'dryer' && c >= 6) list[29] = { ...list[29], uptime: 100 }
+    if (id === 'webhooks') list[29] = { ...list[29], uptime: c < 3 ? 91.4 : c < 7 ? 98.6 : 99.7 }
+    if (id === 'database' && c >= 6) list[29] = { ...list[29], uptime: 100 }
     return list
   }
   return [
-    { id: 'pulp', name: 'Pulp intake', mark: <PulpMark />, detail: 'Chip yard, digester 2', status: 'operational', latencyMs: 276 + jitter(0), days: days('pulp') },
-    { id: 'wetpress', name: 'Wet press', mark: <WetPressMark />, detail: 'Felt line 3, couch roll', status: 'operational', latencyMs: 331 + jitter(1), days: days('wetpress') },
+    { id: 'api', name: 'Public API', mark: <ApiMark />, detail: 'REST and GraphQL', status: 'operational', latencyMs: 126 + jitter(0), days: days('api') },
+    { id: 'dashboard', name: 'Web dashboard', mark: <DashboardMark />, detail: 'The signed in app', status: 'operational', latencyMs: 231 + jitter(1), days: days('dashboard') },
     {
-      id: 'dryer', name: 'Dryer section', mark: <DryerMark />, detail: 'Steam cans 1 to 24', status: c < 4 ? 'degraded' : 'operational', latencyMs: c < 4 ? 960 + jitter(2) * 4 : 294 + jitter(2), days: days('dryer'),
-      incident: { id: 'inc-dryer', title: 'Low steam pressure on cans 9 to 12', updates: dryUpdates.slice(0, dryStage), url: '#dryer-log' },
+      id: 'database', name: 'Database', mark: <DatabaseMark />, detail: 'Primary and two replicas', status: c < 4 ? 'degraded' : 'operational', latencyMs: c < 4 ? 960 + jitter(2) * 4 : 48 + jitter(2), days: days('database'),
+      incident: { id: 'inc-database', title: 'Slow reads on one replica', updates: dbUpdates.slice(0, dbStage), url: '#database-incident' },
     },
     {
-      id: 'calender', name: 'Calender stack', mark: <CalenderMark />, detail: 'Nip rolls A and B', status: calStatus, latencyMs: c < 3 ? 1840 + jitter(3) * 5 : c < 6 ? 820 + jitter(3) * 2 : 318 + jitter(3), days: days('calender'),
-      incident: { id: 'inc-calender', title: 'Hot bearing on nip roll B', updates: calUpdates.slice(0, calStage), url: '#calender-log' },
+      id: 'webhooks', name: 'Webhooks', mark: <WebhookMark />, detail: 'Event delivery', status: hookStatus, latencyMs: c < 3 ? 1840 + jitter(3) * 5 : c < 6 ? 820 + jitter(3) * 2 : 184 + jitter(3), days: days('webhooks'),
+      incident: { id: 'inc-webhooks', title: 'Webhook deliveries are failing', updates: hookUpdates.slice(0, hookStage), url: '#webhooks-incident' },
     },
     {
-      id: 'winder', name: 'Cutter and winder', mark: <WinderMark />, detail: 'Reel 7', status: winStatus, latencyMs: winStage === 1 ? 740 + jitter(4) : 352 + jitter(4), days: days('winder'),
-      incident: winStage > 0 ? { id: 'inc-winder', title: 'Reel 7 waiting for cores', updates: winUpdates.slice(0, winStage), url: '#winder-log' } : undefined,
+      id: 'email', name: 'Email delivery', mark: <MailMark />, detail: 'Receipts and invites', status: mailStatus, latencyMs: mailStage === 1 ? 740 + jitter(4) : 312 + jitter(4), days: days('email'),
+      incident: mailStage > 0 ? { id: 'inc-email', title: 'Receipts are delayed', updates: mailUpdates.slice(0, mailStage), url: '#email-incident' } : undefined,
     },
-    { id: 'hall', name: 'Letterpress hall', mark: <TypeHallMark />, detail: 'Platen presses 1 to 4', status: 'operational', latencyMs: 387 + jitter(5), days: days('hall') },
+    { id: 'auth', name: 'Sign in', mark: <AuthMark />, detail: 'Passwords and single sign-on', status: 'operational', latencyMs: 187 + jitter(5), days: days('auth') },
   ]
 }
 
 /* Formatting and derivation. */
-const healthLabel: Record<ProviderHealth, string> = { operational: 'Running', degraded: 'Slow', outage: 'Stopped' }
-const stageLabel: Record<IncidentUpdate['stage'], string> = { investigating: 'Looking into it', identified: 'Cause found', monitoring: 'Watching', resolved: 'Resolved' }
+const healthLabel: Record<ProviderHealth, string> = { operational: 'Operational', degraded: 'Degraded', outage: 'Outage' }
+const stageLabel: Record<IncidentUpdate['stage'], string> = { investigating: 'Investigating', identified: 'Identified', monitoring: 'Monitoring', resolved: 'Resolved' }
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const two = (n: number) => String(n).padStart(2, '0')
-const latency = (ms: number) => (ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(2)} s`)
 const clock = (at: Date | number | string) => (typeof at === 'string' ? at : (() => { const d = new Date(at); return `${two(d.getUTCHours())}:${two(d.getUTCMinutes())} UTC` })())
 const dayHealth = (d: ProviderDay): ProviderHealth | 'none' => (d.uptime === null ? 'none' : d.status ?? (d.uptime < 99 ? 'outage' : d.uptime < 99.9 ? 'degraded' : 'operational'))
 const dayName = (date: string, today: boolean) => {
@@ -180,11 +180,11 @@ const wait = (ms: number, signal: AbortSignal) =>
   })
 
 const SAMPLE_INTERVAL = 8000
-const SAMPLE_ERROR = 'The sensor feeds did not answer. Showing the last readings.'
+const SAMPLE_ERROR = 'The status check did not answer. Showing the last results.'
 
-/** A board of section cards for the mill floor. A count rail at the side tallies stopped, slow and running sections. Each card shows health, uptime, reading lag and a 30 day track read out day by day. A section with a report opens it in a separate drawer with a stage rail and a note log. A linear countdown leads to the next reading. */
+/** A list of services with their health, response time and a 30 day uptime track that reads out day by day. A row with an incident expands in place to its updates, newest first. */
 export function ServiceStatus({
-  providers: given, onRefresh, refreshInterval, loading = false, error = null, title = 'Mill sections', expandedId, defaultExpandedId, onExpandedChange, onOpenIncident, footnote, notice, className,
+  providers: given, onRefresh, refreshInterval, loading = false, error = null, title = 'Service status', expandedId, defaultExpandedId, onExpandedChange, onOpenIncident, footnote, notice, className,
 }: ServiceStatusProps) {
   const reduced = useReducedMotion()
   const isSample = !given
@@ -198,20 +198,16 @@ export function ServiceStatus({
   const [inner, setInner] = useState<string | null>(defaultExpandedId === undefined ? null : defaultExpandedId)
   const open = expandedId === undefined ? inner : expandedId
   const triggers = useRef<Record<string, HTMLButtonElement | null>>({})
-  const closeBtn = useRef<HTMLButtonElement>(null)
-  const returnTo = useRef<string | null>(null)
   const setOpen = (next: string | null) => { if (expandedId === undefined) setInner(next); onExpandedChange?.(next) }
-  const openReport = (id: string) => { returnTo.current = id; setOpen(id) }
   const closeReport = () => {
     const id = open
     setOpen(null)
-    if (id) window.requestAnimationFrame(() => triggers.current[id]?.focus())
+    if (id) triggers.current[id]?.focus()
   }
 
   const [checking, setChecking] = useState(false)
   const [err, setErr] = useState<string | null>(null)
   const [left, setLeft] = useState(interval ? Math.round(interval / 1000) : 0)
-  const [cycle, setCycle] = useState(0)
   const [visible, setVisible] = useState(true)
   const [live, setLive] = useState('')
   const [tip, setTip] = useState<{ id: string; i: number } | null>(null)
@@ -232,12 +228,6 @@ export function ServiceStatus({
   useEffect(() => () => ctrl.current?.abort(), [])
   useEffect(() => { if (notice) setLive(notice) }, [notice])
 
-  const openProvider = providers.find((p) => p.id === open && p.incident)
-  const drawerShown = Boolean(openProvider)
-  useEffect(() => {
-    if (drawerShown && returnTo.current) closeBtn.current?.focus()
-  }, [drawerShown])
-
   const check = useCallback(async () => {
     if (busy.current) return
     busy.current = true
@@ -246,7 +236,7 @@ export function ServiceStatus({
     ctrl.current = c
     const { onRefresh: refresh, interval: every, isSample: sample, sampleCheck: n } = cfg.current
     setChecking(true)
-    setLive('Reading the sensors')
+    setLive('Checking the services')
     try {
       if (refresh) {
         const next = (await refresh(c.signal)) as ProviderStatusItem[] | undefined
@@ -258,15 +248,15 @@ export function ServiceStatus({
       }
       setErr(null)
       setLeft(every ? Math.round(every / 1000) : 0)
-      setLive(sample ? 'Readings updated. Simulated, no sensors were read.' : 'Readings updated')
+      setLive(sample ? 'Status updated. Simulated, nothing was requested.' : 'Status updated')
     } catch (e) {
       if (c.signal.aborted) return
-      const message = e instanceof Error && e.message ? e.message : 'The sensor feeds did not answer. Showing the last readings.'
+      const message = e instanceof Error && e.message ? e.message : SAMPLE_ERROR
       setErr(message)
       setLeft(Math.min(every ? Math.round(every / 1000) : 10, 10))
-      setLive(`Reading failed. ${message}`)
+      setLive(`Check failed. ${message}`)
     } finally {
-      if (!c.signal.aborted) { busy.current = false; setChecking(false); setCycle((x) => x + 1) }
+      if (!c.signal.aborted) { busy.current = false; setChecking(false) }
     }
   }, [reduced])
 
@@ -295,203 +285,191 @@ export function ServiceStatus({
 
   const counts = { outage: 0, degraded: 0, operational: 0 }
   for (const p of providers) counts[p.status] += 1
-  const rail: Array<{ h: ProviderHealth; label: string }> = [{ h: 'outage', label: 'Stopped' }, { h: 'degraded', label: 'Slow' }, { h: 'operational', label: 'Running' }]
+  const rail: Array<{ h: ProviderHealth; label: string }> = [{ h: 'outage', label: 'outage' }, { h: 'degraded', label: 'degraded' }, { h: 'operational', label: 'operational' }]
   const message = error ?? err
-  const drain = interval ? `${err ? Math.min(Math.round(interval / 1000), 10) : Math.round(interval / 1000)}s` : '0s'
-  const drawerMotion = reduced ? fade : sheet('right')
+  const worst: ProviderHealth = counts.outage ? 'outage' : counts.degraded ? 'degraded' : 'operational'
+  const period = interval ? Math.max(1, Math.round(interval / 1000)) : 1
 
   return (
     <section ref={rootRef} data-house="" className={cx(s.root, className)} aria-labelledby={`${uid}-t`} aria-busy={checking || loading}>
       <header className={s.head}>
-        <h3 id={`${uid}-t`} className={s.title}>{title}</h3>
+        <div className={s.heading}>
+          <h3 id={`${uid}-t`} className={s.title}>{title}</h3>
+          {!loading && providers.length > 0 && (
+            <div className={s.summary} data-health={worst}>
+              <Fade id={worst}><HealthIcon h={worst} size={iconSize.md} /></Fade>
+              <ul className={s.counts} aria-label="Service counts">
+                {rail.filter((r) => counts[r.h] > 0).map((r) => (
+                  <li key={r.h}><Fade id={counts[r.h]}>{counts[r.h]}</Fade> {r.label}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
         {canRefresh && (
           <div className={s.tools} data-tone={err ? 'danger' : undefined}>
-            <Fade id={checking ? 'checking' : err ? 'retry' : interval === null ? 'manual' : 'in'}>
-              {checking ? <span className={s.reading}>Reading</span> : interval === null ? null : <span>{err ? 'Retry' : 'Next reading'} in {left}s</span>}
-            </Fade>
-            <button type="button" className={s.iconBtn} aria-label="Read sensors now" disabled={checking} onClick={() => void check()}>
-              <RefreshCw size={iconSize.sm} className={checking ? s.spin : undefined} aria-hidden="true" />
+            <span className={s.next}>
+              <Fade id={checking ? 'checking' : err ? 'retry' : interval === null ? 'manual' : 'in'}>
+                {checking ? <span>Checking</span> : interval === null ? null : <span>{err ? 'Retry' : 'Next'} in {left}s</span>}
+              </Fade>
+            </span>
+            <button type="button" className={s.iconBtn} aria-label="Check status now" disabled={checking} onClick={() => void check()}>
+              {interval !== null && (
+                <svg className={s.ring} viewBox="0 0 36 36" aria-hidden="true">
+                  <circle cx="18" cy="18" r="16" pathLength={1} strokeDasharray="1" strokeDashoffset={checking ? 1 : 1 - left / period} />
+                </svg>
+              )}
+              <RefreshCw size={iconSize.md} className={checking ? s.spin : undefined} aria-hidden="true" />
             </button>
           </div>
         )}
       </header>
-      {canRefresh && interval !== null && (
-        <div className={s.track} data-paused={!visible} data-busy={checking} aria-hidden="true">
-          {!checking && <span key={cycle} className={s.drain} style={{ '--drain': drain } as never} />}
-        </div>
+
+      <AnimatePresence initial={false}>
+        {message && (
+          <motion.p key="err" className={s.error} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <CircleAlert size={iconSize.md} aria-hidden="true" />{message}
+          </motion.p>
+        )}
+      </AnimatePresence>
+
+      {loading ? (
+        <ul className={s.rows} aria-label="Loading services">
+          {Array.from({ length: 4 }, (_, i) => (
+            <li key={i} className={cx(s.row, s.loading)}><span className={s.skeleton} data-w="wide" /><span className={s.skeleton} data-w="track" /></li>
+          ))}
+        </ul>
+      ) : (
+        <ul className={s.rows} aria-label="Services">
+          {providers.length === 0 ? <li className={s.empty}>No services are being watched yet.</li> : providers.map((p) => {
+            const days = normalize(p.days)
+            const pct = average(days)
+            const inc = p.incident
+            const isOpen = Boolean(inc) && open === p.id
+            const out = days.filter((d) => dayHealth(d) === 'outage').length
+            const deg = days.filter((d) => dayHealth(d) === 'degraded').length
+            const resolved = inc?.updates.some((u) => u.stage === 'resolved')
+            const shown = tip?.id === p.id ? tip.i : null
+            const summary = (
+              <>
+                <span className={s.mark} aria-hidden="true">{p.mark}</span>
+                <span className={s.names}>
+                  <span className={s.name}>{p.name}</span>
+                  {p.detail && <span className={s.detail}>{p.detail}</span>}
+                </span>
+                <span className={s.figures}>
+                  <Fade id={p.status}><span className={s.state} data-health={p.status}><HealthIcon h={p.status} />{healthLabel[p.status]}</span></Fade>
+                  <span className={s.latency}><AnimatedCounter value={Math.round(p.latencyMs)} suffix=" ms" /></span>
+                </span>
+              </>
+            )
+            return (
+              <li key={p.id} className={s.row} data-health={p.status} data-open={isOpen}>
+                {inc ? (
+                  <button
+                    type="button"
+                    ref={(el) => { triggers.current[p.id] = el }}
+                    className={cx(s.rowHead, s.rowButton)}
+                    aria-expanded={isOpen}
+                    aria-controls={isOpen ? `${uid}-${p.id}` : undefined}
+                    aria-description={`${isOpen ? 'Close incident' : resolved ? 'View incident' : 'Open incident'}: ${inc.title}`}
+                    onClick={() => setOpen(isOpen ? null : p.id)}
+                  >
+                    {summary}
+                    <ChevronDown size={iconSize.md} className={s.chevron} aria-hidden="true" />
+                  </button>
+                ) : (
+                  <div className={s.rowHead}>{summary}<span className={s.chevron} aria-hidden="true" /></div>
+                )}
+                <div className={s.history}>
+                  <div className={s.track}>
+                    <div
+                      className={s.bar}
+                      role="group"
+                      tabIndex={0}
+                      data-active={shown !== null}
+                      aria-label={`${p.name}, past month: ${pctText(pct)} uptime, ${out} outage ${out === 1 ? 'day' : 'days'}, ${deg} degraded ${deg === 1 ? 'day' : 'days'}. Use the arrow keys to inspect each day.`}
+                      onPointerMove={(e) => pointerDay(e, p.id)}
+                      onPointerDown={(e) => pointerDay(e, p.id)}
+                      onPointerLeave={() => setTip(null)}
+                      onFocus={() => setTip({ id: p.id, i: 29 })}
+                      onBlur={() => setTip(null)}
+                      onKeyDown={(e) => keyDay(e, p.id)}
+                    >
+                      {days.map((d, i) => <span key={i} className={s.tick} data-h={dayHealth(d)} data-on={shown === i} />)}
+                    </div>
+                    <AnimatePresence>
+                      {shown !== null && (
+                        <motion.span
+                          key="tip"
+                          aria-hidden="true"
+                          className={s.tipRail}
+                          initial={{ opacity: 0, x: `${((shown + 0.5) / 30) * 100}%` }}
+                          animate={{ opacity: 1, x: `${((shown + 0.5) / 30) * 100}%` }}
+                          exit={{ opacity: 0, transition: { duration: reduced ? 0 : duration.exit } }}
+                          transition={reduced ? { duration: 0 } : transitions.glide}
+                        >
+                          <span className={s.tip} style={{ translate: `-${((shown + 0.5) / 30) * 100}% 0` }}>{dayText(days[shown], shown === 29)}</span>
+                        </motion.span>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                  <span className={s.uptime}>{pctText(pct)}</span>
+                </div>
+                <AnimatePresence initial={false}>
+                  {isOpen && inc && (
+                    <motion.div
+                      key="report"
+                      id={`${uid}-${p.id}`}
+                      className={s.clip}
+                      role="region"
+                      aria-label={`${p.name} incident`}
+                      onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); closeReport() } }}
+                      {...(reduced ? fade : collapse)}
+                    >
+                      <Report incident={inc} onShiftLog={() => { if (onOpenIncident) onOpenIncident(p, inc); else setLive('Simulated, no log was opened') }} sample={isSample} hasHandler={Boolean(onOpenIncident)} />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </li>
+            )
+          })}
+        </ul>
       )}
 
-      <div className={s.body}>
-        <aside className={s.rail} aria-label="Section counts">
-          <ul className={s.counts}>
-            {rail.map((r) => (
-              <li key={r.h} className={s.count} data-health={r.h} data-zero={counts[r.h] === 0}>
-                <span className={s.countNum}><Fade id={counts[r.h]}>{loading ? '–' : counts[r.h]}</Fade></span>
-                <span className={s.countLabel}><HealthIcon h={r.h} size={iconSize.xs} />{r.label}</span>
-              </li>
-            ))}
-          </ul>
-          <AnimatePresence initial={false}>
-            {message && (
-              <motion.p key="err" className={s.railErr} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : duration.standard }}>
-                <CircleAlert size={iconSize.sm} aria-hidden="true" />{message}
-              </motion.p>
-            )}
-          </AnimatePresence>
-        </aside>
-
-        {loading ? (
-          <ul className={s.cards} aria-label="Loading sections">
-            {Array.from({ length: 6 }, (_, i) => (
-              <li key={i} className={s.card}><span className={s.skeleton} data-w="wide" /><span className={s.skeleton} /><span className={s.skeleton} data-w="track" /></li>
-            ))}
-          </ul>
-        ) : (
-          <ul className={s.cards} aria-label="Sections">
-            {providers.length === 0 ? <li className={s.empty}>No sections are being watched yet.</li> : providers.map((p) => {
-              const days = normalize(p.days)
-              const pct = average(days)
-              const inc = p.incident
-              const isOpen = Boolean(inc) && open === p.id
-              const out = days.filter((d) => dayHealth(d) === 'outage').length
-              const deg = days.filter((d) => dayHealth(d) === 'degraded').length
-              const resolved = inc?.updates.some((u) => u.stage === 'resolved')
-              const shown = tip?.id === p.id ? tip.i : null
-              return (
-                <li key={p.id} className={s.card} data-health={p.status} data-open={isOpen}>
-                  <div className={s.cardTop}>
-                    <span className={s.mark} aria-hidden="true">{p.mark}</span>
-                    <span className={s.names}><span className={s.name}>{p.name}</span>{p.detail && <span className={s.detail}>{p.detail}</span>}</span>
-                    <Fade id={p.status}><span className={s.state} data-health={p.status}><HealthIcon h={p.status} />{healthLabel[p.status]}</span></Fade>
-                  </div>
-                  <dl className={s.stats}>
-                    <div><dt>Uptime</dt><dd><Fade id={pctText(pct)}>{pctText(pct)}</Fade></dd></div>
-                    <div><dt>Lag</dt><dd><Fade id={latency(p.latencyMs)}>{latency(p.latencyMs)}</Fade></dd></div>
-                  </dl>
-                  <div
-                    className={s.bar}
-                    role="group"
-                    tabIndex={0}
-                    data-active={shown !== null}
-                    aria-label={`${p.name}, past month: ${pctText(pct)} uptime, ${out} stopped ${out === 1 ? 'day' : 'days'}, ${deg} slow ${deg === 1 ? 'day' : 'days'}. Use the arrow keys to inspect each day.`}
-                    onPointerMove={(e) => pointerDay(e, p.id)}
-                    onPointerDown={(e) => pointerDay(e, p.id)}
-                    onPointerLeave={() => setTip(null)}
-                    onFocus={() => setTip({ id: p.id, i: 29 })}
-                    onBlur={() => setTip(null)}
-                    onKeyDown={(e) => keyDay(e, p.id)}
-                  >
-                    {days.map((d, i) => <span key={i} className={s.tick} data-h={dayHealth(d)} data-on={shown === i} />)}
-                  </div>
-                  <span className={s.readout} aria-hidden="true">{shown !== null ? dayText(days[shown], shown === 29) : 'Past 30 days'}</span>
-                  {inc ? (
-                    <button
-                      type="button"
-                      ref={(el) => { triggers.current[p.id] = el }}
-                      className={s.reportBtn}
-                      aria-haspopup="dialog"
-                      aria-expanded={isOpen}
-                      aria-controls={`${uid}-drawer`}
-                      aria-label={`${resolved ? 'View report' : 'Open report'}: ${p.name}, ${inc.title}`}
-                      onClick={() => (isOpen ? closeReport() : openReport(p.id))}
-                    >
-                      <span className={s.reportDot} data-resolved={resolved} aria-hidden="true" />
-                      <span className={s.reportText}>{resolved ? 'View report' : 'Open report'}</span>
-                    </button>
-                  ) : (
-                    <span className={s.quiet}>No open report</span>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
-        )}
-
-        <AnimatePresence initial={false}>
-          {openProvider?.incident && (
-            <motion.div key="scrim" className={s.scrim} aria-hidden="true" onClick={closeReport} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : duration.standard }} />
-          )}
-          {openProvider?.incident && (
-            <motion.aside
-              key="drawer"
-              id={`${uid}-drawer`}
-              data-house=""
-              className={s.drawer}
-              role="dialog"
-              aria-label={`${openProvider.name} report`}
-              onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); closeReport() } }}
-              {...drawerMotion}
-            >
-              <DrawerBody provider={openProvider} incident={openProvider.incident} closeRef={closeBtn} onClose={closeReport} onShiftLog={() => { if (onOpenIncident && openProvider.incident) onOpenIncident(openProvider, openProvider.incident); else setLive('Simulated, no log was opened') }} sample={isSample} reduced={reduced} hasHandler={Boolean(onOpenIncident)} />
-            </motion.aside>
-          )}
-        </AnimatePresence>
-      </div>
-
-      {(footnote ?? (isSample ? 'Simulated readings over 30 days.' : null)) && <p className={s.foot}>{footnote ?? 'Simulated readings over 30 days.'}</p>}
+      {(footnote ?? (isSample ? 'Simulated uptime over the last 30 days.' : null)) && <p className={s.foot}>{footnote ?? 'Simulated uptime over the last 30 days.'}</p>}
 
       <div className={s.sr} role="status" aria-live="polite">{live}</div>
     </section>
   )
 }
 
-function DrawerBody({ provider, incident, closeRef, onClose, onShiftLog, sample, reduced, hasHandler }: {
-  provider: ProviderStatusItem
+function Report({ incident, onShiftLog, sample, hasHandler }: {
   incident: ProviderIncident
-  closeRef: RefObject<HTMLButtonElement | null>
-  onClose: () => void
   onShiftLog: () => void
   sample: boolean
-  reduced: boolean
   hasHandler: boolean
 }) {
-  const ups = [...incident.updates].sort((a, b) => stageOrder.indexOf(a.stage) - stageOrder.indexOf(b.stage))
-  const latest = ups[ups.length - 1]
-  const reached = latest ? stageOrder.indexOf(latest.stage) : -1
-  const started = ups.length ? clock(ups[0].at) : ''
+  const ups = [...incident.updates].sort((a, b) => stageOrder.indexOf(b.stage) - stageOrder.indexOf(a.stage))
+  const first = ups[ups.length - 1]
   return (
-    <>
-      <div className={s.drawerHead}>
-        <span className={s.drawerWho}><span className={s.mark} aria-hidden="true">{provider.mark}</span>{provider.name}</span>
-        <button ref={closeRef} type="button" className={s.iconBtn} aria-label="Close report" onClick={onClose}><X size={iconSize.sm} aria-hidden="true" /></button>
-      </div>
-      <div className={s.drawerScroll}>
-        <h4 className={s.incTitle}>{incident.title}</h4>
-        {started && <p className={s.started}>Started {started}</p>}
-        <ol className={s.stages} aria-label="Report stage">
-          {stageOrder.map((st, i) => (
-            <li key={st} className={s.stageItem} data-reached={i <= reached} aria-current={i === reached ? 'step' : undefined}>
-              <span className={s.stageBar} />
-              <span className={s.stageName}>{stageLabel[st]}</span>
-            </li>
-          ))}
-        </ol>
-        {latest && (
-          <div className={s.latest}>
-            <span className={s.latestStage}>{stageLabel[latest.stage]} · {clock(latest.at)}</span>
-            <p className={s.latestMsg}>{latest.message}</p>
-          </div>
-        )}
-        <h5 className={s.logHead}>Notes in order</h5>
-        <ol className={s.notes} aria-label="Notes in order">
-          <AnimatePresence initial={false}>
-            {ups.map((u) => (
-              <motion.li key={u.stage} className={s.note} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: reduced ? 0 : duration.standard, ease: [...easing.enter] }}>
-                <span className={s.noteTime}>{clock(u.at)}</span>
-                <span className={s.noteBody}><b>{stageLabel[u.stage]}</b> {u.message}</span>
-              </motion.li>
-            ))}
-          </AnimatePresence>
-        </ol>
-      </div>
-      <div className={s.drawerFoot}>
-        {(hasHandler || sample) ? (
-          <button type="button" className={s.link} onClick={onShiftLog}>Shift log <ExternalLink size={iconSize.sm} aria-hidden="true" /></button>
-        ) : incident.url ? (
-          <a className={s.link} href={incident.url} target="_blank" rel="noreferrer">Shift log <ExternalLink size={iconSize.sm} aria-hidden="true" /></a>
-        ) : null}
-      </div>
-    </>
+    <div className={s.report}>
+      <h4 className={s.incTitle}>{incident.title}</h4>
+      {first && <p className={s.started}>Started {clock(first.at)}</p>}
+      <ol className={s.notes} aria-label="Incident updates, newest first">
+        {ups.map((u, i) => (
+          <li key={u.stage} className={s.note} aria-current={i === 0 ? 'step' : undefined}>
+            <span className={s.noteStage}>{stageLabel[u.stage]} <time>{clock(u.at)}</time></span>
+            <p className={s.noteBody}>{u.message}</p>
+          </li>
+        ))}
+      </ol>
+      {(hasHandler || sample) ? (
+        <button type="button" className={s.link} onClick={onShiftLog}>Incident log <ExternalLink size={iconSize.sm} aria-hidden="true" /></button>
+      ) : incident.url ? (
+        <a className={s.link} href={incident.url} target="_blank" rel="noreferrer">Incident log <ExternalLink size={iconSize.sm} aria-hidden="true" /></a>
+      ) : null}
+    </div>
   )
 }
 

@@ -46,7 +46,7 @@ export function ArchiveButton() {
 
 `dialog` for a decision (with `icon`, `tone` and `footer`), `drawer` for side work, `popover` for small controls, `dropdown-menu` for actions, `tooltip` for a short name. Overlays return focus to their trigger.
 
-Used by: `answer-card`, `chat-workspace`, `docs-sidebar`, `floating-button-group`, `prompt-composer`, `sidebar-rail`, `workspace-sidebar`.
+Used by: `answer-card`, `app-shell`, `chat-workspace`, `docs-sidebar`, `floating-button-group`, `invoice-studio`, `mail-sidebar`, `prompt-composer`, `workspace-sidebar`.
 
 ## Tokens
 

@@ -1,12 +1,14 @@
 'use client'
 import { animate, motion, useMotionValue, useMotionValueEvent, useSpring, useTransform, useVelocity, type AnimationPlaybackControls } from 'motion/react'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
-import { transitions } from '../../../design-system/motion/presets'
-import { duration, easing, iconSize, scale, spring } from '../../../design-system/tokens/tokens'
+import { shake, transitions } from '../../../design-system/motion/presets'
+import { delay, duration, easing, iconSize, scale, spring } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
-import { useInterval, useTimeout } from '../../../hooks/use-timers'
+import { useTimeout } from '../../../hooks/use-timers'
 import { cx } from '../../../utilities/cx'
-import { HOUSE_ROWS, PERFORATION_PATH, TICKET_PATH } from './drag-confirm-art'
+import SegmentedControl from '../../inputs/segmented-control/segmented-control'
+import { Avatar } from '../../data-display/avatar/avatar'
+import { sampleInvoice } from './drag-confirm-art'
 import styles from './drag-confirm.module.css'
 
 const CHEVRON = 'M6 6 L12 12 L6 18 M12 6 L18 12 L12 18'
@@ -19,7 +21,7 @@ export interface DragConfirmProps {
   label?: string
   /** Text beside the check once the action succeeds. It is also announced. */
   confirmedLabel?: string
-  /** Replaces the instruction once the stub is past the tear line, so people know that letting go now confirms. */
+  /** Replaces the instruction once the key is past the mark, so people know that letting go now confirms. */
   releaseLabel?: string
   /** Older name for `confirmedLabel`, kept so existing callers still work. */
   doneLabel?: string
@@ -29,11 +31,11 @@ export interface DragConfirmProps {
   errorLabel?: string
   /** Called once when a slide completes. Return a promise to get pending, success and error states. */
   onConfirm?: () => void | Promise<unknown>
-  /** Share of the track the stub must pass for a release to confirm. The tear line marks it. */
+  /** Share of the track the key must pass for a release to confirm. A mark in the track shows it. */
   threshold?: number
   /** Milliseconds after success before the control goes back to idle. Leave out to stay confirmed. */
   resetAfter?: number
-  /** Nudges the stub every few seconds while it is idle and untouched. Off with reduced motion. */
+  /** Nudges the key once after it appears, to show that it slides. Off with reduced motion. */
   hint?: boolean
   /** Dims the control and ignores pointer and keyboard input. */
   disabled?: boolean
@@ -45,12 +47,12 @@ export interface DragConfirmProps {
 
 /** A key you drag along a track to confirm. Arrow keys move it, End confirms, and holding Space or Enter glides it to the end. */
 export function DragConfirm({
-  label = 'Slide to hold 2 seats',
+  label = 'Slide to pay $1,280',
   confirmedLabel,
   releaseLabel = 'Release to confirm',
   doneLabel,
-  pendingLabel = 'Holding your seats',
-  errorLabel = 'Seats not held, slide to retry',
+  pendingLabel = 'Sending payment',
+  errorLabel = 'Payment failed, slide again',
   onConfirm,
   threshold = 0.9,
   resetAfter,
@@ -59,7 +61,7 @@ export function DragConfirm({
   className,
   style,
 }: DragConfirmProps) {
-  const doneText = confirmedLabel ?? doneLabel ?? 'Seats held'
+  const doneText = confirmedLabel ?? doneLabel ?? 'Payment sent'
   const reduced = useReducedMotion()
   const describedBy = useId()
   const rootRef = useRef<HTMLDivElement>(null)
@@ -76,6 +78,10 @@ export function DragConfirm({
   const [track, setTrack] = useState(0)
   const [percent, setPercent] = useState(0)
   const [armed, setArmed] = useState(false)
+  const [held, setHeld] = useState(false)
+  const [failures, setFailures] = useState(0)
+  const message = useRef<HTMLSpanElement>(null)
+  const [messageWidth, setMessageWidth] = useState(0)
   const max = Math.max(0, width - track)
   const instant = transitions.instant
 
@@ -84,7 +90,9 @@ export function DragConfirm({
   const fillShift = useTransform(fillX, (v) => v - width + track)
   const speed = useSpring(useVelocity(x), { stiffness: spring.responsive.stiffness, damping: spring.responsive.damping })
   const stretch = useTransform(speed, (v) => (reduced ? 1 : 1 + Math.min(Math.abs(v) / 5000, 0.16)))
-  const labelOpacity = useTransform(x, (v) => 1 - Math.min(v / Math.max(max, 1), 1) * 0.75)
+  const fillOpacity = useTransform(x, [0, 12], [0, 1])
+  /** The white copy of the label shows only where the fill already covers it. */
+  const covered = useTransform(fillX, (v) => `inset(0px ${Math.max(0, width - v - track)}px 0px 0px)`)
 
   const setPhase = useCallback((next: Phase) => {
     phaseRef.current = next
@@ -104,6 +112,21 @@ export function DragConfirm({
     observer.observe(node)
     return () => observer.disconnect()
   }, [])
+
+  const statusText = phase === 'pending' ? pendingLabel : phase === 'done' ? doneText : ''
+  useLayoutEffect(() => {
+    setMessageWidth(message.current?.offsetWidth ?? 0)
+  }, [statusText])
+
+  /** Width of the finished pill: the key, its insets and the message with room around it. */
+  const pill = Math.min(width, track + messageWidth * 1 + 24)
+  const rest = Math.max(0, (width - pill) / 2)
+
+  useEffect(() => {
+    if (phaseRef.current === 'idle' || !width) return
+    const move = animate(x, rest, reduced ? { duration: 0 } : transitions.morph)
+    return () => move.stop()
+  }, [phase, rest, width, x, reduced])
 
   useEffect(() => {
     alive.current = true
@@ -133,7 +156,6 @@ export function DragConfirm({
     if (phaseRef.current !== 'idle' || disabled) return
     setPhase('pending')
     setFailed(false)
-    animate(x, max, reduced ? instant : transitions.spring)
     try {
       await onConfirm?.()
       if (!alive.current) return
@@ -142,22 +164,27 @@ export function DragConfirm({
     } catch {
       if (!alive.current) return
       setFailed(true)
+      setFailures((n) => n + 1)
       setPhase('idle')
       settle(0)
     }
-  }, [disabled, setPhase, x, max, reduced, instant, onConfirm, resetAfter, later, reset, settle])
+  }, [disabled, setPhase, onConfirm, resetAfter, later, reset, settle])
 
   const idle = phase === 'idle' && !disabled
 
-  useInterval(
-    () => {
-      if (phaseRef.current !== 'idle' || x.get() > 0) return
-      animate(x, [0, 14, 0], { duration: duration.considered * 2, ease: easing.standard })
-    },
-    hint && idle && !touched && !reduced ? 4000 : null,
-  )
+  const canNudge = hint && idle && !touched && !reduced
+  const nudged = useRef(false)
+  useEffect(() => {
+    if (!canNudge || nudged.current) return
+    const timer = window.setTimeout(() => {
+      nudged.current = true
+      if (phaseRef.current === 'idle' && x.get() === 0) animate(x, [0, 16, 0], { duration: duration.deliberate * 2, ease: easing.standard })
+    }, delay.tooltip * 3000)
+    return () => window.clearTimeout(timer)
+  }, [canNudge, x])
 
   const onDragEnd = () => {
+    setHeld(false)
     if (!idle) return
     if (max > 0 && x.get() / max >= threshold) void confirm()
     else settle(0)
@@ -231,43 +258,56 @@ export function DragConfirm({
     if (event.key === 'Enter' || event.key === ' ') cancelHold()
   }
 
-  const status = phase === 'pending' ? pendingLabel : phase === 'done' ? doneText : failed ? errorLabel : ''
-  const closed = `inset(0px 0px 0px ${Math.max(width - track, 0)}px round var(--radius-control))`
-  const open = 'inset(0px 0px 0px 0px round var(--radius-control))'
+  const status = statusText || (failed ? errorLabel : '')
+  const closed = `inset(0px ${rest}px 0px ${rest}px round var(--radius-pill))`
+  const open = 'inset(0px 0px 0px 0px round var(--radius-pill))'
   const move = reduced ? instant : transitions.morph
   const tear = track / 2 + Math.min(Math.max(threshold, 0), 1) * max
+  const instruction = armed ? releaseLabel : failed ? errorLabel : label
 
   return (
-    <div
+    <motion.div
       ref={rootRef}
       data-house
       className={cx(styles.root, className)}
       style={style}
       data-phase={phase}
       data-disabled={disabled || undefined}
+      data-failed={failed || undefined}
       data-armed={(armed && phase === 'idle') || undefined}
     >
-      <motion.div className={styles.surface} initial={false} animate={{ clipPath: phase === 'done' ? closed : open }} transition={move}>
-        <motion.div className={styles.fill} aria-hidden="true" style={{ x: fillShift }} />
+      <motion.div
+        className={styles.surface}
+        initial={false}
+        animate={{ clipPath: phase === 'idle' ? open : closed, scaleY: held && !reduced ? 1.05 : 1 }}
+        transition={move}
+      >
+        <motion.div className={styles.fill} aria-hidden="true" style={{ x: fillShift, opacity: phase === 'idle' ? fillOpacity : 0 }} />
         {max > 0 && <span className={styles.tear} aria-hidden="true" style={{ left: tear }} />}
       </motion.div>
-      <motion.span className={styles.instruction} aria-hidden="true" data-error={failed || undefined} style={{ opacity: phase !== 'idle' ? 0 : armed ? 1 : labelOpacity }}>
-        {armed ? releaseLabel : failed ? errorLabel : label}
+      <motion.span key={`label-${failures}`} className={styles.instruction} aria-hidden="true" data-error={failed || undefined} animate={{ opacity: phase === 'idle' ? 1 : 0, x: failed && !reduced ? shake.animate.x : 0 }} transition={shake.transition}>
+        <span>{instruction}</span>
       </motion.span>
+      {phase === 'idle' && (
+        <motion.span className={cx(styles.instruction, styles.covered)} aria-hidden="true" style={{ clipPath: covered, opacity: fillOpacity }}>
+          <span>{instruction}</span>
+        </motion.span>
+      )}
       <motion.span
         className={styles.status}
         aria-hidden="true"
         initial={false}
+        style={{ left: rest + track }}
         animate={{ opacity: phase === 'idle' ? 0 : 1 }}
         transition={reduced ? instant : transitions.enter}
       >
-        {phase === 'idle' ? '' : status}
+        <span ref={message}>{statusText}</span>
       </motion.span>
       <span className={styles.srOnly} role="status" aria-live="polite">
         {status}
       </span>
       <span id={describedBy} className={styles.srOnly}>
-        Drag the stub right to confirm. Arrow keys move it, End confirms, and holding Space or Enter slides it to the end.
+        Drag right to confirm. Arrow keys move it, End confirms, and holding Space or Enter slides it to the end.
       </span>
       <motion.div
         ref={thumbRef}
@@ -287,7 +327,9 @@ export function DragConfirm({
         dragConstraints={{ left: 0, right: max }}
         dragElastic={0}
         dragMomentum={false}
-        onPointerDown={() => setTouched(true)}
+        onPointerDown={() => { x.stop(); setTouched(true); if (idle) setHeld(true) }}
+        onPointerUp={() => setHeld(false)}
+        onPointerCancel={() => setHeld(false)}
         onDragEnd={onDragEnd}
         onKeyDown={onKeyDown}
         onKeyUp={onKeyUp}
@@ -304,55 +346,33 @@ export function DragConfirm({
           </svg>
         )}
       </motion.div>
-    </div>
+    </motion.div>
   )
 }
 
-/** A seat hold for a stage show: a house plan beside the booking terms, with the slider as a full width bar at the foot. The hold is simulated and nothing is charged. */
+/** An invoice payment: who is paid, how much and the slider. The transfer is simulated, and it can be made to fail. */
 export function DragConfirmDemo() {
   const later = useTimeout()
-  const hold = useCallback(() => new Promise<void>((resolve) => later(resolve, 1100)), [later])
+  const [result, setResult] = useState('success')
+  const pay = useCallback(
+    () => new Promise<void>((resolve, reject) => later(() => (result === 'success' ? resolve() : reject(new Error('Simulated failure'))), 1200)),
+    [later, result],
+  )
   return (
-    <section className={styles.card} data-house aria-label="Seat hold">
-      <div className={styles.head}>
-        <h3 className={styles.heading}>
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
-            <path d={TICKET_PATH} />
-            <path d={PERFORATION_PATH} strokeDasharray="2 2" />
-          </svg>
-          Seat hold
-        </h3>
-        <span className={styles.chip}>Simulated, nothing charged</span>
-      </div>
-      <div className={styles.body}>
-        <div className={styles.plan} role="img" aria-label="House plan. Row C, seats 4 and 5 are the pair being held.">
-          <span className={styles.stage} aria-hidden="true">Stage</span>
-          {HOUSE_ROWS.map(({ row, seats }) => (
-            <div key={row} className={styles.seatRow} aria-hidden="true">
-              <span className={styles.rowName}>{row}</span>
-              {seats.map((state, index) => (
-                <span key={index} className={styles.seat} data-state={state} />
-              ))}
-            </div>
-          ))}
-        </div>
-        <dl className={styles.ledger}>
-          <div>
-            <dt>Held for</dt>
-            <dd className={styles.holder}>
-              <span className={styles.initials} aria-hidden="true">TA</span>
-              Tobias Adeyemi
-            </dd>
+    <div className={styles.demo}>
+      <section className={styles.card} data-house aria-label="Invoice payment">
+        <div className={styles.head}>
+          <Avatar name={sampleInvoice.payee} size="lg" />
+          <div className={styles.what}>
+            <h3 className={styles.heading}>{sampleInvoice.payee}</h3>
+            <p>{sampleInvoice.detail}</p>
           </div>
-          <div><dt>Show</dt><dd>Salt and Lantern, matinee</dd></div>
-          <div><dt>Date</dt><dd>Sunday, 2:00 pm</dd></div>
-          <div><dt>Seats</dt><dd>Row C, 4 and 5</dd></div>
-          <div><dt>Total</dt><dd className={styles.amount}>$42.00</dd></div>
-        </dl>
-      </div>
-      <div className={styles.foot}>
-        <DragConfirm onConfirm={hold} resetAfter={2600} />
-      </div>
-    </section>
+          <span className={styles.amount}>{sampleInvoice.amount}</span>
+        </div>
+        <DragConfirm key={result} onConfirm={pay} resetAfter={2600} />
+        <p className={styles.note}>Simulated transfer, nothing is charged</p>
+      </section>
+      <SegmentedControl label="Simulated result" options={[{ value: 'success', label: 'Succeeds' }, { value: 'failure', label: 'Fails' }]} value={result} onValueChange={setResult} />
+    </div>
   )
 }

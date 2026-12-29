@@ -1,0 +1,123 @@
+{
+  "batch": "W3-blocks-onboarding",
+  "requests": [
+    "Stepper (src/components/feedback/stepper): add a prop to hide the narrow-width caption (for example caption={false}). Under 30rem import-wizard shows the current step label under the markers and again in its own title.",
+    "alert-rules is new: add a use-cases entry in src/registry/use-cases.json (\"Monitoring rule editors where a threshold should be checked against real history before saving\"), map alert-rules in src/registry/alternatives.json if needed, then run npm run registry and npm run skills."
+  ],
+  "items": [
+    {
+      "name": "import-wizard",
+      "catalog": [
+        "import-wizard"
+      ],
+      "status": "redesigned",
+      "gaps": "Tinted header band, side step column and boxed tallies; whimsical tool-library data; flagged cells gave no reason; retry after a failed batch re-sent rows already imported; blur plus layout animation on table rows.",
+      "changes": "Compact single-surface card: horizontal Stepper, title with one live description, footer actions with one primary. Column mapping rows with confidence bars and rolling percentages; Issues list with inline reasons and in-place editing (works at 320px) plus an All rows table; cascading Fix formatting issues; batched progress with rolling count, result figures, real skipped-rows CSV download; retry resumes after the last sent batch. New plain contact sample data and a `sample` prop.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "multi-step-form",
+      "catalog": [
+        "multi-step-form"
+      ],
+      "status": "redesigned",
+      "gaps": "Tinted header and footer bands, side step column, its own step markers, pottery sample data, browser error bubbles only, no pending or failure state, custom steps still announced as workshop enrolment.",
+      "changes": "Single soft surface with the library Stepper (completed steps clickable), directional step slide with height morph, rolling step count, inline field errors with shake and focus, pending and error states for async onComplete, confirmation with drawn check and answer summary. Plain course enrolment sample. New props: title, doneTitle, doneDescription, summary; FormStep.label and validate.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "onboarding-card",
+      "catalog": [
+        "onboarding-illustration"
+      ],
+      "status": "redesigned",
+      "gaps": "Wide two column tour with header and footer bands for a job that is a compact first-run card; potting shed sample copy; each drawing was swapped, never morphed; no gesture.",
+      "changes": "Compact card: drawing stage with Skip, title and one line, elastic progress dots, Back and Next. Nine shared SVG pieces morph between workspace, team, repository and shipped drawings with a drawn stroke; swipe on the drawing, arrow keys on the dots, finished state with restart. New sample copy. New props: onSkip, doneTitle, doneBody.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "onboarding-survey",
+      "catalog": [
+        "onboarding-survey"
+      ],
+      "status": "redesigned",
+      "gaps": "Tinted header holding the actions, side index, small list rows, greenhouse sample copy, summary as a separate grid; focus was lost after moving to the next question.",
+      "changes": "One card: progress line, rolling question count, large option cards with icons and key hints (2 columns, 1 when narrow), Back, Skip and one morphing primary in the footer, ticking preparation list, editable summary with gliding highlight. Focus now lands on the next question's option. New workspace sample questions. Art file reduced to the drawn tick.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "onboarding-tour",
+      "catalog": [
+        "onboarding-tour"
+      ],
+      "status": "redesigned",
+      "gaps": "Docked side column instead of a corner checklist, segmented bars instead of a ring, stone cutting sample data, admin table app behind it, and Next in the tooltip marked steps done without the action happening.",
+      "changes": "Floating corner checklist with progress ring, drawn ticks and Show me per row, which morphs into an arrowed tooltip over a spotlight on the real control; minimize to pill; pause and resume; finished state. Steps complete only when the action is done in the sample project workspace. Checklist sits under the app on narrow screens. New prop: title. New sample steps.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "alert-rules",
+      "catalog": [
+        "alert-rules"
+      ],
+      "status": "redesigned",
+      "gaps": "Did not exist.",
+      "changes": "New original block (src/blocks/monitoring/alert-rules.tsx with -chart, -data and module.css): rule list with elastic selection; seven day preview with a draggable and keyboard threshold, fired and ignored breaches, gliding crosshair and tooltip; condition editor that updates the count live; unsaved bar with discard and save; routing switches, on-call rotation, snooze and mute, simulated test alert, incident history with acknowledge that highlights the chart. Deterministic sample data. AlertRules props all have sample defaults.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    }
+  ]
+}

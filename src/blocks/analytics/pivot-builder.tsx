@@ -1,6 +1,6 @@
 'use client'
 import * as Menu from '@radix-ui/react-dropdown-menu'
-import { ArrowLeftRight, Building2, CalendarDays, Check, ChevronDown, ChevronRight, ChevronsDownUp, ChevronsUpDown, Clock, Download, Film, GripVertical, Hash, Layers, Percent, Thermometer, Wrench } from 'lucide-react'
+import { ArrowLeftRight, Briefcase, CalendarDays, Check, ChevronDown, ChevronRight, ChevronsDownUp, ChevronsUpDown, CircleDollarSign, Download, Globe, GripVertical, Hash, MapPin, Package, Percent, Store, Table2, Users } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { transitions } from '../../design-system/motion/presets'
@@ -12,12 +12,14 @@ import {
   type Agg, type PivotChip, type PivotExclusions, type PivotField, type PivotLayout, type PivotRecord, type PivotWell,
 } from './pivot-builder-data'
 import { Button } from '../../components/actions/button/button'
+import { EmptyState } from '../../components/feedback/empty-state/empty-state'
+import { Skeleton } from '../../components/feedback/skeleton/skeleton'
 import s from './pivot-builder.module.css'
 
 export type { Agg, PivotChip, PivotExclusions, PivotField, PivotLayout, PivotRecord, PivotWell } from './pivot-builder-data'
 
 export type PivotBuilderProps = {
-  /** Flat records to aggregate, one object per row keyed by field id. Defaults to 1,184 sample bench jobs, one per reel. */
+  /** Flat records to aggregate, one object per row keyed by field id. Defaults to 1,184 sample orders. */
   records?: PivotRecord[]
   /** Fields in the rail: dimensions and measures. */
   fields?: PivotField[]
@@ -33,15 +35,17 @@ export type PivotBuilderProps = {
   fileName?: string
   /** Called after every committed change to the lanes, an aggregation or the bar overlay. */
   onLayoutChange?: (layout: PivotLayout) => void
+  /** Show a skeleton while records load. */
+  loading?: boolean
   /** Class on the root element. */
   className?: string
 }
 
 const icons: Record<string, ReactNode> = {
-  site: <Building2 size={iconSize.md} />, bench: <Wrench size={iconSize.md} />, format: <Film size={iconSize.md} />, stock: <Layers size={iconSize.md} />, condition: <Thermometer size={iconSize.md} />,
-  quarter: <CalendarDays size={iconSize.md} />, hours: <Clock size={iconSize.md} />, frames: <Film size={iconSize.md} />, shrinkage: <Percent size={iconSize.md} />, reels: <Hash size={iconSize.md} />,
+  region: <Globe size={iconSize.md} />, country: <MapPin size={iconSize.md} />, channel: <Store size={iconSize.md} />, product: <Package size={iconSize.md} />, segment: <Briefcase size={iconSize.md} />,
+  quarter: <CalendarDays size={iconSize.md} />, revenue: <CircleDollarSign size={iconSize.md} />, seats: <Users size={iconSize.md} />, discount: <Percent size={iconSize.md} />, customers: <Users size={iconSize.md} />,
 }
-const laneNames: Record<PivotWell, string> = { filters: 'Limits', columns: 'Column heads', rows: 'Row heads', values: 'Figures' }
+const laneNames: Record<PivotWell, string> = { filters: 'Filters', columns: 'Columns', rows: 'Rows', values: 'Values' }
 const wellOrder: PivotWell[] = ['filters', 'columns', 'rows', 'values']
 
 type Drag = { chip: PivotChip; kind: 'dimension' | 'measure'; from: PivotWell | null; over: { well: PivotWell; index: number } | null; outside: boolean }
@@ -91,8 +95,8 @@ function Draggable({ id, disabled, className, onStart, onMove, onEnd, children }
   )
 }
 
-/** A drag and drop pivot builder for a restoration bench log. A field rail sits beside ruled lanes, menus cover every drag, the table previews live, and results export to CSV. Sample data is generated locally. */
-export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defaultLayout = starterLayout, defaultExclusions = {}, title = 'Bench log pivot', description = 'Halden Film Trust, 2025 restoration jobs', fileName = 'halden-bench-log-pivot.csv', onLayoutChange, className }: PivotBuilderProps) {
+/** A drag and drop pivot builder. Drag fields into Rows, Columns, Values and Filters, or use their menus. The table previews a drag or a highlighted menu choice before you commit, and exports to CSV. Sample data is generated locally. */
+export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defaultLayout = starterLayout, defaultExclusions = {}, title = 'Sales pivot', description = 'Sample orders, 2025', fileName = 'sales-pivot.csv', onLayoutChange, loading = false, className }: PivotBuilderProps) {
   const reduced = useReducedMotion()
   const titleId = useId()
   const [layout, setLayout] = useState<PivotLayout>(defaultLayout)
@@ -101,7 +105,11 @@ export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defa
   const [drag, setDrag] = useState<Drag | null>(null)
   const [note, setNote] = useState('')
   const [swaps, setSwaps] = useState(0)
-  const [menu, setMenu] = useState<string | null>(null)
+  const [menu, setMenuState] = useState<string | null>(null)
+  /** A layout shown, but not committed, while a menu choice is highlighted. */
+  const [peek, setPeek] = useState<PivotLayout | null>(null)
+  const [exported, setExported] = useState(false)
+  const setMenu = (id: string | null) => { setMenuState(id); setPeek(null) }
   const seq = useRef(0)
   const lastDrag = useRef(0)
   const later = useTimeout()
@@ -110,7 +118,7 @@ export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defa
   const measures = fields.filter((f) => f.kind === 'measure')
 
   const announce = (text: string) => setNote(text)
-  const commit = (next: PivotLayout, text: string) => { setLayout(next); onLayoutChange?.(next); announce(text) }
+  const commit = (next: PivotLayout, text: string) => { setLayout(next); setPeek(null); onLayoutChange?.(next); announce(text) }
   const newChip = (field: PivotField, well: PivotWell): PivotChip => {
     seq.current += 1
     return { id: `${well[0]}-${field.id}-${seq.current}`, field: field.id, ...(field.kind === 'measure' ? { agg: defaultAgg(field), heat: false } : {}) }
@@ -124,32 +132,33 @@ export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defa
     const to = Math.max(0, Math.min(layout[well].length - 1, i + d))
     if (to !== i) commit(moveChip(layout, chip, well, to), `${label(chip.field)} moved ${d < 0 ? 'earlier' : 'later'} in ${laneNames[well].toLowerCase()}`)
   }
-  const swap = () => { commit({ ...layout, rows: layout.columns, columns: layout.rows }, 'Row heads and column heads flipped'); setSwaps(swaps + 1) }
-  const clear = () => { commit({ filters: [], columns: [], rows: [], values: [] }, 'Bench log table cleared'); setExclusions({}) }
+  const swap = () => { commit({ ...layout, rows: layout.columns, columns: layout.rows }, 'Rows and columns swapped'); setSwaps(swaps + 1) }
+  const clear = () => { commit({ filters: [], columns: [], rows: [], values: [] }, 'Pivot cleared'); setExclusions({}) }
 
   // Drag handling: the table previews the drop, a dashed slot opens in the target lane.
-  const start = (chip: PivotChip, kind: Drag['kind'], from: PivotWell | null) => setDrag({ chip, kind, from, over: null, outside: false })
+  // The pointer comes up on the dragged chip before the drag ends, so clicks stay blocked from the first movement.
+  const start = (chip: PivotChip, kind: Drag['kind'], from: PivotWell | null) => { lastDrag.current = Number.POSITIVE_INFINITY; setDrag({ chip, kind, from, over: null, outside: false }) }
   const move = (x: number, y: number) => setDrag((d) => {
     if (!d) return d
     const over = hitTest(x, y, d.kind, d.chip.id)
     if (over?.well === d.over?.well && over?.index === d.over?.index) return d
     return { ...d, over, outside: !over }
   })
-  const end = (x: number, y: number) => {
+  // Motion keeps the handlers it had when the gesture began, so the drop reads the chip it was given, not state.
+  const end = (chip: PivotChip, kind: Drag['kind'], from: PivotWell | null, x: number, y: number) => {
     lastDrag.current = performance.now()
-    if (!drag) return
-    const over = hitTest(x, y, drag.kind, drag.chip.id)
-    const name = label(drag.chip.field)
-    if (over) commit(moveChip(layout, drag.chip, over.well, over.index), `${name} moved to ${laneNames[over.well].toLowerCase()}`)
-    else if (drag.from) commit(moveChip(layout, drag.chip, null, 0), `${name} removed`)
     setDrag(null)
+    const over = hitTest(x, y, kind, chip.id)
+    const name = label(chip.field)
+    if (over) commit(moveChip(layout, from ? chip : newChip(byId.get(chip.field)!, over.well), over.well, over.index), `${name} moved to ${laneNames[over.well].toLowerCase()}`)
+    else if (from) commit(moveChip(layout, chip, null, 0), `${name} removed`)
   }
 
   const preview = useMemo(() => {
-    if (!drag) return layout
+    if (!drag) return peek ?? layout
     if (drag.over) return moveChip(layout, drag.chip, drag.over.well, drag.over.index)
     return drag.from ? moveChip(layout, drag.chip, null, 0) : layout
-  }, [drag, layout])
+  }, [drag, layout, peek])
 
   const result = useMemo(() => computePivot(records, fields, preview, exclusions), [records, fields, preview, exclusions])
   const valueFields = preview.values.map((c) => ({ chip: c, field: byId.get(c.field) })).filter((v): v is { chip: PivotChip; field: PivotField } => !!v.field)
@@ -165,7 +174,7 @@ export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defa
   const toggleGroup = (key: string) => { setCollapsed(collapsed.includes(key) ? collapsed.filter((k) => k !== key) : [...collapsed, key]); }
 
   const exportCsv = () => {
-    const text = toCsv(result, preview, fields, rowFields.join(' / ') || 'Jobs')
+    const text = toCsv(result, preview, fields, rowFields.join(' / ') || 'Orders')
     try {
       const url = URL.createObjectURL(new Blob([text], { type: 'text/csv' }))
       const a = document.createElement('a')
@@ -175,6 +184,8 @@ export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defa
       later(() => URL.revokeObjectURL(url), 1000)
     } catch { /* no download support: the announcement below still reports the export */ }
     announce(`Downloaded ${fileName}`)
+    setExported(true)
+    later(() => setExported(false), 1800)
   }
 
   const chipKeys = (well: PivotWell, chip: PivotChip) => (e: KeyboardEvent) => {
@@ -214,7 +225,7 @@ export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defa
             <Menu.Label className={s.menuLabel}>Aggregation</Menu.Label>
             <Menu.RadioGroup value={chip.agg ?? defaultAgg(field)} onValueChange={(v) => patch(well, chip, { agg: v as Agg }, `${field.label} now ${aggLabels[v as Agg].toLowerCase()}`)}>
               {(field.aggs ?? ['sum', 'average', 'count']).map((a) => (
-                <Menu.RadioItem key={a} value={a} className={s.menuItem}><Menu.ItemIndicator className={s.menuCheck}><Check size={iconSize.sm} /></Menu.ItemIndicator>{aggLabels[a]}</Menu.RadioItem>
+                <Menu.RadioItem key={a} value={a} className={s.menuItem} onFocus={() => setPeek({ ...layout, values: layout.values.map((c) => (c.id === chip.id ? { ...c, agg: a } : c)) })}><Menu.ItemIndicator className={s.menuCheck}><Check size={iconSize.sm} /></Menu.ItemIndicator>{aggLabels[a]}</Menu.RadioItem>
               ))}
             </Menu.RadioGroup>
             <Menu.Separator className={s.menuRule} />
@@ -232,18 +243,18 @@ export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defa
           </>
         )}
         {well !== 'values' && (['rows', 'columns', 'filters'] as PivotWell[]).filter((w) => w !== well).map((w) => (
-          <Menu.Item key={w} className={s.menuItem} onSelect={() => commit(moveChip(layout, chip, w, layout[w].length), `${label(chip.field)} moved to ${laneNames[w].toLowerCase()}`)}>Move to {laneNames[w].toLowerCase()}</Menu.Item>
+          <Menu.Item key={w} className={s.menuItem} onFocus={() => setPeek(moveChip(layout, chip, w, layout[w].length))} onSelect={() => commit(moveChip(layout, chip, w, layout[w].length), `${label(chip.field)} moved to ${laneNames[w].toLowerCase()}`)}>Move to {laneNames[w].toLowerCase()}</Menu.Item>
         ))}
         {i > 0 && <Menu.Item className={s.menuItem} onSelect={() => shift(well, chip, -1)}>Move earlier</Menu.Item>}
         {i < layout[well].length - 1 && <Menu.Item className={s.menuItem} onSelect={() => shift(well, chip, 1)}>Move later</Menu.Item>}
         <Menu.Separator className={s.menuRule} />
-        <Menu.Item className={s.menuItem} onSelect={() => remove(chip)}>Remove</Menu.Item>
+        <Menu.Item className={s.menuItem} onFocus={() => setPeek(moveChip(layout, chip, null, 0))} onSelect={() => remove(chip)}>Remove</Menu.Item>
       </>
     )
   }
 
   const renderChip = (well: PivotWell, chip: PivotChip) => (
-    <Draggable key={chip.id} id={chip.id} className={s.chip} onStart={() => start(chip, byId.get(chip.field)?.kind ?? 'dimension', well)} onMove={move} onEnd={end}>
+    <Draggable key={chip.id} id={chip.id} className={s.chip} onStart={() => start(chip, byId.get(chip.field)?.kind ?? 'dimension', well)} onMove={move} onEnd={(x, y) => end(chip, byId.get(chip.field)?.kind ?? 'dimension', well, x, y)}>
       <span className={s.grip} aria-hidden="true"><GripVertical size={iconSize.sm} /></span>
       <Menu.Root open={menu === chip.id} onOpenChange={(o) => setMenu(o ? chip.id : null)}>
         <Menu.Trigger asChild>
@@ -262,14 +273,9 @@ export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defa
     const placed = (['filters', 'columns', 'rows', 'values'] as PivotWell[]).filter((w) => layout[w].some((c) => c.field === field.id))
     const id = `field-${field.id}`
     const target: PivotWell[] = field.kind === 'dimension' ? ['rows', 'columns', 'filters'] : []
+    const fieldDrag = (): PivotChip => ({ id, field: field.id, ...(field.kind === 'measure' ? { agg: defaultAgg(field), heat: false } : {}) })
     return (
-      <Draggable key={field.id} id={id} className={s.field} onStart={() => start({ id, field: field.id, ...(field.kind === 'measure' ? { agg: defaultAgg(field), heat: false } : {}) }, field.kind, null)} onMove={move} onEnd={(x, y) => {
-        lastDrag.current = performance.now()
-        if (!drag) return
-        const over = hitTest(x, y, drag.kind, drag.chip.id)
-        if (over) place(field, over.well, over.index)
-        setDrag(null)
-      }}>
+      <Draggable key={field.id} id={id} className={s.field} onStart={() => start(fieldDrag(), field.kind, null)} onMove={move} onEnd={(x, y) => end(fieldDrag(), field.kind, null, x, y)}>
         <Menu.Root open={menu === id} onOpenChange={(o) => setMenu(o ? id : null)}>
           <Menu.Trigger asChild>
             {/* reuse-ok: draggable full-width field row, one hit area. */}
@@ -282,12 +288,12 @@ export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defa
             <Menu.Content className={s.menu} data-house="" align="start" sideOffset={4}>
               {field.kind === 'dimension' ? target.map((w) => {
                 const here = layout[w].find((c) => c.field === field.id)
-                return <Menu.Item key={w} className={s.menuItem} onSelect={() => (here ? remove(here) : place(field, w))}>{here ? `Remove from ${laneNames[w].toLowerCase()}` : `Add to ${laneNames[w].toLowerCase()}`}</Menu.Item>
+                return <Menu.Item key={w} className={s.menuItem} onFocus={() => setPeek(here ? moveChip(layout, here, null, 0) : moveChip(layout, { id: `peek-${field.id}`, field: field.id }, w, layout[w].length))} onSelect={() => (here ? remove(here) : place(field, w))}>{here ? `Remove from ${laneNames[w].toLowerCase()}` : `Add to ${laneNames[w].toLowerCase()}`}</Menu.Item>
               }) : (
                 <>
-                  <Menu.Label className={s.menuLabel}>Add to figures</Menu.Label>
+                  <Menu.Label className={s.menuLabel}>Add to values</Menu.Label>
                   {(field.aggs ?? ['sum']).map((a) => (
-                    <Menu.Item key={a} className={s.menuItem} onSelect={() => { seq.current += 1; commit(moveChip(layout, { id: `v-${field.id}-${seq.current}`, field: field.id, agg: a, heat: layout.values.length === 0 }, 'values', layout.values.length), `${field.label} ${aggLabels[a].toLowerCase()} added to figures`) }}>{aggLabels[a]}</Menu.Item>
+                    <Menu.Item key={a} className={s.menuItem} onFocus={() => setPeek(moveChip(layout, { id: `peek-${field.id}`, field: field.id, agg: a, heat: layout.values.length === 0 }, 'values', layout.values.length))} onSelect={() => { seq.current += 1; commit(moveChip(layout, { id: `v-${field.id}-${seq.current}`, field: field.id, agg: a, heat: layout.values.length === 0 }, 'values', layout.values.length), `${field.label} ${aggLabels[a].toLowerCase()} added to values`) }}>{aggLabels[a]}</Menu.Item>
                   ))}
                 </>
               )}
@@ -332,31 +338,35 @@ export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defa
           {description && <p className={s.description}>{description}</p>}
         </div>
         <div className={s.actions}>
-          <Button type="button" variant="ghost" size="sm" className={s.ghost} onClick={swap}>
-            <motion.span className={s.swapIcon} animate={{ rotate: swaps * 180 }} transition={reduced ? transitions.instant : transitions.spring}><ArrowLeftRight size={iconSize.md} aria-hidden="true" /></motion.span>Flip
+          <Button type="button" variant="ghost" size="sm" onClick={swap}>
+            <motion.span className={s.swapIcon} animate={{ rotate: swaps * 180 }} transition={reduced ? transitions.instant : transitions.spring}><ArrowLeftRight size={iconSize.sm} aria-hidden="true" /></motion.span>Swap
           </Button>
-          <Button type="button" variant="ghost" size="sm" className={s.ghost} onClick={clear}>Clear</Button>
-          <Button type="button" variant="secondary" size="sm" className={s.outline} onClick={exportCsv} disabled={empty}><Download size={iconSize.md} aria-hidden="true" />Download CSV</Button>
+          <Button type="button" variant="ghost" size="sm" onClick={clear}>Clear</Button>
+          <Button type="button" size="sm" onClick={exportCsv} disabled={empty || loading} status={exported ? 'success' : 'idle'} successLabel="Exported"><Download size={iconSize.sm} aria-hidden="true" />Export CSV</Button>
         </div>
       </header>
 
       <div className={s.body}>
       <aside className={s.rail} aria-label="Field list">
-        <div className={s.fieldGroup}><span className={s.groupName}>Categories</span><div className={s.fieldList}>{dimensions.map(fieldChip)}</div></div>
-        <div className={s.fieldGroup}><span className={s.groupName}>Quantities</span><div className={s.fieldList}>{measures.map(fieldChip)}</div></div>
+        <div className={s.fieldGroup}><span className={s.groupName}>Fields</span><div className={s.fieldList}>{dimensions.map(fieldChip)}</div></div>
+        <div className={s.fieldGroup}><span className={s.groupName}>Measures</span><div className={s.fieldList}>{measures.map(fieldChip)}</div></div>
       </aside>
 
       <div className={s.work}>
       <div className={s.wells}>{wellOrder.map((w) => <div key={w} className={s.wellCell} data-lane={w}>{lane(w)}</div>)}</div>
 
       <div className={s.card}>
-        {empty ? (
-          <div className={s.emptyState}>
-            <p className={s.emptyTitle}>No figures yet</p>
-            <p className={s.emptyText}>Put a quantity in Figures, then a category in Row heads or Column heads. Drag a field from the rail, or press Enter on it to open its menu.</p>
-          </div>
+        {loading ? (
+          <div className={s.loading}><Skeleton lines={8} label="Loading records" /></div>
+        ) : empty ? (
+          <EmptyState
+            icon={<Table2 size={iconSize.lg} aria-hidden="true" />}
+            title="Add a value to see the table"
+            description="Put a measure in Values, then a field in Rows or Columns."
+            action={<Button type="button" variant="secondary" size="sm" onClick={() => { commit(starterLayout, 'Starting layout restored'); setExclusions({}) }}>Restore starting layout</Button>}
+          />
         ) : (
-          <motion.div key={structure} className={s.scroll} tabIndex={0} role="region" aria-label="Bench log table" initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={transitions.enter}>
+          <motion.div key={structure} className={s.scroll} tabIndex={0} role="region" aria-label="Pivot table" initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={transitions.enter}>
             {/* reuse-ok: pivot with two header levels, collapsible groups and heat cells; no library table models columns this way. */}
             <table className={s.table}>
               <thead>
@@ -366,7 +376,7 @@ export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defa
                       <Button type="button" variant="ghost" size="xs" iconOnly className={s.iconButton} disabled={groupKeys.length === 0} aria-label={allCollapsed ? 'Expand all groups' : 'Collapse all groups'} onClick={() => { setCollapsed(allCollapsed ? [] : groupKeys); announce(allCollapsed ? 'All groups expanded' : 'All groups collapsed') }}>
                         {allCollapsed ? <ChevronsUpDown size={iconSize.md} aria-hidden="true" /> : <ChevronsDownUp size={iconSize.md} aria-hidden="true" />}
                       </Button>
-                      <span>{rowFields.join(' / ') || 'Jobs'}</span>
+                      <span>{rowFields.join(' / ') || 'Orders'}</span>
                     </span>
                   </th>
                   {result.columns.map((c) => <th key={c.key} className={s.colHead} colSpan={colSpan} scope="colgroup">{c.label}</th>)}
@@ -374,7 +384,7 @@ export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defa
                 </tr>
                 {showTwoHeaderRows && (
                   <tr>
-                    {[...result.columns.map((c) => c.key), 'total'].flatMap((k) => valueFields.map((v) => <th key={`${k}-${v.chip.id}`} className={`${s.subHead} ${k === 'total' ? s.totalHead : ''}`} scope="col">{v.field.label} <span className={s.subAgg}>{aggLabels[v.chip.agg ?? defaultAgg(v.field)]}</span></th>))}
+                    {[...result.columns.map((c) => c.key), 'total'].flatMap((k) => valueFields.map((v) => <th key={`${k}-${v.chip.id}`} className={`${k === 'total' ? s.totalHead : ''}`} scope="col">{v.field.label} <span className={s.subAgg}>{aggLabels[v.chip.agg ?? defaultAgg(v.field)]}</span></th>))}
                   </tr>
                 )}
               </thead>
@@ -397,7 +407,7 @@ export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defa
                   ))}
                 </AnimatePresence>
                 <tr className={s.grandRow}>
-                  <th scope="row" className={s.rowHead}>Whole log</th>
+                  <th scope="row" className={s.rowHead}>Grand total</th>
                   {result.grand.cells.flatMap((cell, ci) => cell.map((v, mi) => <td key={`${result.columns[ci]?.key}-${mi}`} className={s.cell}>{cellView(v, mi)}</td>))}
                   {result.grand.total.map((v, mi) => <td key={`g-${mi}`} className={`${s.cell} ${s.totalCell}`}>{cellView(v, mi)}</td>)}
                 </tr>
@@ -405,16 +415,18 @@ export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defa
             </table>
           </motion.div>
         )}
-        <footer className={s.footer}>
-          <span>{result.count.toLocaleString('en-US')} reel jobs counted</span>
-          {heatChip && (
-            <span className={s.key} aria-label={`${heatChip.field.label} bars run from smallest to largest cell`}>
-              {heatChip.field.label}<span className={s.keyText}>Least</span>
-              <span className={s.swatches} aria-hidden="true">{[0.1, 0.35, 0.65, 1].map((r) => <i key={r} className={s.swatch} style={{ ['--heat' as string]: r }} />)}</span>
-              <span className={s.keyText}>Most</span>
-            </span>
-          )}
-        </footer>
+        {!loading && (
+          <div className={s.footer}>
+            <span>{result.count.toLocaleString('en-US')} orders</span>
+            {heatChip && (
+              <span className={s.key}>
+                {heatChip.field.label}<span>Low</span>
+                <span className={s.swatches} aria-hidden="true">{[0, 0.25, 0.5, 0.75, 1].map((r) => <i key={r} style={{ '--heat': r } as CSSProperties} />)}</span>
+                <span>High</span>
+              </span>
+            )}
+          </div>
+        )}
       </div>
       </div>
       </div>
@@ -423,8 +435,8 @@ export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defa
   )
 }
 
-/** Kept for compatibility with earlier callers: a two dimension sum or count over six fixed bench facts (site, stage, season, frames in thousands). */
-const facts = [['Annex', 'Scanner', 'Q1', 40], ['Annex', 'Splicer', 'Q1', 22], ['Cold store', 'Scanner', 'Q1', 31], ['Cold store', 'Splicer', 'Q2', 45], ['Annex', 'Scanner', 'Q2', 52], ['Cold store', 'Scanner', 'Q2', 28]] as const
+/** Kept for compatibility with earlier callers: a two dimension sum or count over six fixed facts (region, channel, quarter, seats). */
+const facts = [['Americas', 'Sales', 'Q1', 40], ['Americas', 'Partner', 'Q1', 22], ['Europe', 'Sales', 'Q1', 31], ['Europe', 'Partner', 'Q2', 45], ['Americas', 'Sales', 'Q2', 52], ['Europe', 'Sales', 'Q2', 28]] as const
 export function pivot(rows: number, cols: number, agg: 'sum' | 'count') {
   const rk = [...new Set(facts.map((f) => String(f[rows])))], ck = [...new Set(facts.map((f) => String(f[cols])))]
   const cell = (r: string, c: string) => facts.filter((f) => f[rows] === r && f[cols] === c).reduce((a, f) => a + (agg === 'sum' ? f[3] : 1), 0)

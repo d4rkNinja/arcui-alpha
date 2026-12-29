@@ -26,16 +26,16 @@ import { DragConfirm } from './components/ui-system/components/actions/drag-conf
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `label` | `string` | `'Slide to hold 2 seats'` | Instruction printed in the track. Also the accessible name of the slider. |
+| `label` | `string` | `'Slide to pay $1` | Instruction printed in the track. Also the accessible name of the slider. |
 | `confirmedLabel` | `string` |  | Text beside the check once the action succeeds. It is also announced. |
-| `releaseLabel` | `string` | `'Release to confirm'` | Replaces the instruction once the stub is past the tear line, so people know that letting go now confirms. |
+| `releaseLabel` | `string` | `'Release to confirm'` | Replaces the instruction once the key is past the mark, so people know that letting go now confirms. |
 | `doneLabel` | `string` |  | Older name for `confirmedLabel`, kept so existing callers still work. |
-| `pendingLabel` | `string` | `'Holding your seats'` | Text beside the spinner while the promise from onConfirm is pending. It is also announced. |
-| `errorLabel` | `string` | `'Seats not held` | Replaces the instruction in the danger colour after the promise rejects, until the next slide. |
+| `pendingLabel` | `string` | `'Sending payment'` | Text beside the spinner while the promise from onConfirm is pending. It is also announced. |
+| `errorLabel` | `string` | `'Payment failed` | Replaces the instruction in the danger colour after the promise rejects, until the next slide. |
 | `onConfirm` | `() => void \| Promise<unknown>` |  | Called once when a slide completes. Return a promise to get pending, success and error states. |
-| `threshold` | `number` | `0.9` | Share of the track the stub must pass for a release to confirm. The tear line marks it. |
+| `threshold` | `number` | `0.9` | Share of the track the key must pass for a release to confirm. A mark in the track shows it. |
 | `resetAfter` | `number` |  | Milliseconds after success before the control goes back to idle. Leave out to stay confirmed. |
-| `hint` | `boolean` | `true` | Nudges the stub every few seconds while it is idle and untouched. Off with reduced motion. |
+| `hint` | `boolean` | `true` | Nudges the key once after it appears, to show that it slides. Off with reduced motion. |
 | `disabled` | `boolean` | `false` | Dims the control and ignores pointer and keyboard input. |
 | `className` | `string` |  | Extra class on the root element. |
 | `style` | `CSSProperties` |  | Inline styles on the root element. |
@@ -44,17 +44,19 @@ import { DragConfirm } from './components/ui-system/components/actions/drag-conf
 
 One primary `Button` per surface. Put the second action beside it as `soft` or `secondary` and dismissals as `ghost`. Report the outcome on the button itself with `status`, and reserve a toast for results that happen elsewhere.
 
+Built from: `avatar`, `segmented-control`.
+
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-line`, `--accent-soft`, `--accent-soft-hover`, `--accent-strong`, `--accent-subtle`, `--border-strong`, `--control-height-lg`, `--danger`, `--field-shadow`, `--foreground`, `--radius-control`, `--ring`, `--ring-strong`, `--shadow-accent`, `--shadow-accent-hover`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--accent-line`, `--accent-soft`, `--accent-strong`, `--control-height-lg`, `--danger`, `--field-shadow`, `--foreground`, `--radius-surface`, `--ring`, `--ring-strong`, `--shadow-raised`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-lg`, `--radius-control`, `--space-12`, `--space-3`, `--space-4`, `--space-6`, `--space-8`.
+Follows the density mode through `--control-height-lg`, `--radius-surface`, `--space-3`, `--space-4`, `--space-5`.
 
 ## Motion
 
-- Presets: `transitions`.
+- Presets: `shake`, `transitions`.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 

@@ -1,15 +1,18 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
-import { Check, CircleAlert, Copy, Database, LoaderCircle, PanelRight, Square, X } from 'lucide-react'
+import { Check, CircleAlert, Code, Copy, LoaderCircle, Square } from 'lucide-react'
 import { useId, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
-import { transitions } from '../../../design-system/motion/presets'
+import { collapse, transitions } from '../../../design-system/motion/presets'
+import { ElasticIndicator } from '../../../design-system/motion/indicator'
 import { iconSize, duration, stagger } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval, useTimeout } from '../../../hooks/use-timers'
 import { cx } from '../../../utilities/cx'
-import { lampArt, trainArt } from './query-chart-art'
 import styles from './query-chart.module.css'
-import { ChartFrame } from '../core/chart'
+import { Button } from '../../actions/button/button'
+import { ChartState } from '../core/chart'
+import { ChartCard, ChartDemo, ChartHeadline } from '../radial-chart/radial-chart-card'
+import { percentChange } from '../sparkline/sparkline-delta'
 
 export type QueryChartView = 'bar' | 'line' | 'table'
 
@@ -49,6 +52,8 @@ export type AskYourDataResult = {
   rowCount?: number
   /** Query time in milliseconds. */
   durationMs?: number
+  /** Total of every series in the period before. Shows the change beside the headline. */
+  previousTotal?: number
 }
 
 export type QueryChartProps = {
@@ -80,44 +85,49 @@ export type QueryChartProps = {
   onChartChange?: (chart: QueryChartView) => void
   /** Asks the starting question once the panel is on screen. */
   autoRun?: boolean
-  /** Keeps the query panel open after the query starts. */
+  /** Keeps the query text open after the query starts. */
   keepSqlOpen?: boolean
-  /** Class on the root panel. */
+  /** The card title. */
+  title?: string
+  /** Class on the card. */
   className?: string
   /** Show a skeleton in the shape of the chart while data arrives. */
   loading?: boolean
 }
 
-const nights = ['Dec 1', 'Dec 2', 'Dec 3', 'Dec 4', 'Dec 5', 'Dec 6', 'Dec 7', 'Dec 8', 'Dec 9', 'Dec 10', 'Dec 11', 'Dec 12', 'Dec 13', 'Dec 14']
+const days = ['Dec 1', 'Dec 2', 'Dec 3', 'Dec 4', 'Dec 5', 'Dec 6', 'Dec 7', 'Dec 8', 'Dec 9', 'Dec 10', 'Dec 11', 'Dec 12', 'Dec 13', 'Dec 14']
+const dollars = (n: number) => `$${n.toLocaleString('en-US')}`
 const sampleResult: AskYourDataResult = {
-  title: 'Delay minutes by line',
-  subtitle: 'Nights of 1 to 14 Dec · 1,049 minutes in all',
-  categories: nights,
-  categoryLabel: 'Night',
-  stacked: false,
+  title: 'Revenue by plan',
+  subtitle: 'Paid invoices, 1 to 14 December',
+  categories: days,
+  categoryLabel: 'Day',
+  stacked: true,
   legendValue: 'sum',
+  formatValue: dollars,
   rowCount: 42,
   durationMs: 187,
-  insight: 'The Northern line lost the most time, 564 minutes, and all three lines were slowest on 6 Dec.',
+  previousTotal: 40850,
+  insight: 'Business brought in the most, and all three plans peaked on 8 December.',
   series: [
-    { id: 'harbour', label: 'Harbour line', color: 'var(--series-1)', values: [18, 22, 15, 19, 31, 44, 27, 20, 17, 21, 16, 23, 28, 19] },
-    { id: 'northern', label: 'Northern line', color: 'var(--series-2)', values: [34, 29, 41, 38, 52, 67, 48, 36, 33, 39, 31, 35, 44, 37] },
-    { id: 'coastal', label: 'Coastal line', color: 'var(--series-3)', values: [9, 12, 8, 11, 14, 19, 13, 10, 9, 12, 10, 11, 15, 12] },
+    { id: 'business', label: 'Business', color: 'var(--series-1)', values: [1480, 1620, 1390, 1550, 1710, 640, 590, 2440, 1980, 1760, 1690, 1830, 720, 660] },
+    { id: 'team', label: 'Team', color: 'var(--series-2)', values: [1120, 1090, 1240, 1180, 1310, 480, 420, 1790, 1430, 1350, 1290, 1400, 530, 470] },
+    { id: 'pro', label: 'Pro', color: 'var(--series-3)', values: [640, 690, 610, 720, 700, 310, 280, 980, 810, 760, 740, 790, 340, 300] },
   ],
 }
-const sampleSql = `-- Delay minutes by line, nights since 1 Dec
+const sampleSql = `-- Revenue by plan, 1 to 14 December
 select
-  date_trunc('day', t.departs_at)::date as night,
-  l.line_name as line,
-  sum(t.delay_minutes) as delay_minutes
-from trips t
-join lines l on l.id = t.line_id
-where t.departs_at >= date '2026-12-01'
-  and t.departs_at < date '2026-12-15'
+  date_trunc('day', i.paid_at)::date as day,
+  p.name as plan,
+  sum(i.amount_cents) / 100 as revenue
+from invoices i
+join plans p on p.id = i.plan_id
+where i.paid_at >= date '2025-12-01'
+  and i.paid_at < date '2025-12-15'
 group by 1, 2
 order by 1, 2;`
-const sampleSuggestions = ['Delay minutes by line each night', 'Passengers by berth class', 'Busiest stations by boardings']
-const matches = (q: string) => /delay|minute|line|passenger|berth|booking|night|cabin|seat|couchette|trip|train|station|boarding/i.test(q)
+const sampleSuggestions = ['Revenue by plan each day', 'Refunds by plan', 'New subscriptions by week']
+const matches = (q: string) => /revenue|plan|invoice|refund|payment|subscription|customer|signup|seat|churn|day|week|month/i.test(q)
 
 const keywords = new Set(['select', 'from', 'join', 'on', 'where', 'group', 'order', 'by', 'and', 'or', 'as', 'date', 'left', 'inner', 'having', 'limit', 'distinct', 'desc', 'asc', 'with', 'not', 'null', 'in'])
 type Tok = { text: string; kind: 'kw' | 'fn' | 'num' | 'str' | 'com' | 'plain'; i: number }
@@ -216,13 +226,13 @@ function Panels({ result, view, reduced }: { result: AskYourDataResult; view: 'b
 
 type StepState = 'pending' | 'active' | 'done' | 'error'
 
-/** A question box for a night train operations database. The answer leads: a reading of the data, then one small panel per series as lines, columns or a grid. The question sits at the foot. A query panel at the side holds the streaming, highlighted SQL and can be opened or closed. Simulated with sample data unless `generateSql` and `runQuery` are passed. */
+/** A question box for a database. The answer leads with a total and one sentence, then a small chart per series as lines, columns or a table. The streaming, highlighted SQL opens above the answer. Simulated with sample data unless `generateSql` and `runQuery` are passed. */
 export function QueryChart({
-  defaultQuestion = 'Delay minutes by line each night',
+  defaultQuestion = 'Revenue by plan each day',
   question: controlled,
   onQuestionChange,
-  placeholder = 'Ask about the night trains',
-  source = { name: 'night_ops', dialect: 'SQL' },
+  placeholder = 'Ask about billing',
+  source = { name: 'billing_prod', dialect: 'SQL' },
   suggestions = sampleSuggestions,
   generateSql,
   runQuery,
@@ -233,14 +243,14 @@ export function QueryChart({
   onChartChange,
   autoRun = false,
   keepSqlOpen = false,
+  title = 'Ask your data',
   className, loading = false,
 }: QueryChartProps) {
   const reduced = useReducedMotion()
   const later = useTimeout()
   const simulated = !generateSql && !runQuery
-  const root = useRef<HTMLElement>(null)
+  const root = useRef<HTMLDivElement>(null)
   const sqlId = useId()
-  const titleId = useId()
   const [qState, setQState] = useState(defaultQuestion)
   const q = controlled ?? qState
   const [stage, setStage] = useState<'idle' | 'writing' | 'running' | 'done' | 'error'>(simulated ? 'done' : 'idle')
@@ -416,168 +426,139 @@ export function QueryChart({
 
   const fmt = result?.formatValue ?? ((n: number) => nf.format(n))
   const taken = result?.durationMs ? (result.durationMs >= 1000 ? `${(result.durationMs / 1000).toFixed(1)}s` : `${result.durationMs}ms`) : ''
-  const states: StepState[] =
-    stage === 'writing' ? ['active', 'pending', 'pending']
-    : stage === 'running' ? ['done', 'active', 'pending']
-    : stage === 'done' ? ['done', 'done', 'done']
-    : stage === 'error' ? (failedAt === 'sql' ? ['error', 'pending', 'pending'] : ['done', 'error', 'pending'])
-    : ['pending', 'pending', 'pending']
   const rowText = stage === 'running' ? `${nf.format(rows)}${total ? ` of ${nf.format(total)}` : ''} rows` : stage === 'done' ? `${nf.format(rows)} rows${taken ? ` in ${taken}` : ''}` : ''
-  const stepRows: Array<{ label: string; detail: string }> = [
-    { label: 'Write SQL', detail: source.dialect ?? '' },
-    { label: 'Run query', detail: rowText },
-    { label: 'Chart the answer', detail: stage === 'done' ? 'Ready' : '' },
-  ]
   const stepIcon = (s: StepState): ReactNode => (s === 'done' ? <Check size={iconSize.sm} className={styles.ok} aria-hidden="true" /> : s === 'error' ? <CircleAlert size={iconSize.sm} className={styles.bad} aria-hidden="true" /> : s === 'active' ? <LoaderCircle size={iconSize.sm} className={styles.spin} aria-hidden="true" /> : <span className={styles.dot} />)
   const swap = reduced ? { initial: false as const } : { initial: { opacity: 0, y: 2 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0 }, transition: transitions.instant }
+  const sum = result ? result.series.reduce((a, s) => a + s.values.reduce((x, y) => x + y, 0), 0) : 0
+  const summary = stage === 'done' ? `${source.dialect ? `${source.dialect} query` : 'Query'} returned ${rowText}` : stage === 'writing' ? 'Writing the query' : stage === 'running' ? `Running the query${rows ? `, ${rowText}` : ''}` : failedAt === 'sql' ? 'No query was written' : 'The query did not finish'
+  const mark: StepState = stage === 'done' ? 'done' : stage === 'error' ? 'error' : 'active'
 
-  const trainSvg = (
-    <svg className={cx(styles.train, busy && !reduced && styles.breathe)} viewBox={trainArt.viewBox} width="160" height="56" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {trainArt.track.map((d) => <path key={d} d={d} className={styles.rail} />)}
-      {trainArt.body.map((d) => <path key={d} d={d} />)}
-      {trainArt.wheels.map((d) => <path key={d} d={d} />)}
-      {trainArt.moon.map((d) => <path key={d} d={d} style={{ color: trainArt.moonTone }} />)}
-    </svg>
-  )
-
-  const panelOpen = open && stage !== 'idle'
+  const panelOpen = open && stage !== 'idle' && !(stage === 'error' && !sql)
 
   return (
-    <ChartFrame loading={loading} shape="line"><section ref={root} data-house className={cx(styles.root, className)} aria-labelledby={titleId}>
-      <header className={styles.head}>
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" style={{ color: lampArt.tone }} aria-hidden="true">
-          {lampArt.paths.map((d) => <path key={d} d={d} />)}
-        </svg>
-        <h3 id={titleId} className={styles.heading}>Night operations answers</h3>
-        <span className={styles.source}><Database size={iconSize.sm} aria-hidden="true" /><span className={styles.sourceName}>{source.name}</span></span>
-        {stage !== 'idle' && (
-          <button type="button" className={cx(styles.panelToggle, panelOpen && styles.panelToggleOn)} aria-expanded={panelOpen} aria-controls={sqlId} aria-label="Query log" onClick={toggle}>
-            <PanelRight size={iconSize.sm} aria-hidden="true" />
-            <span className={styles.toggleText}>Query log</span>
-          </button>
-        )}
-      </header>
+    <div ref={root} className={styles.shell}>
+      <ChartCard className={className} title={title} detail={`Read only on ${source.name}`}>
+        {loading ? <ChartState state="loading" height={360} shape="line" /> : (
+          <>
+            <form className={styles.ask} onSubmit={(e) => { e.preventDefault(); if (busy) stop(); else ask() }}>
+              <input className={styles.input} value={q} placeholder={placeholder} aria-label="Question" onChange={(e) => setQuestion(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape' && busy) stop() }} />
+              <Button type="submit" variant="primary">
+                {busy ? <Square size={iconSize.xs} fill="currentColor" aria-hidden="true" /> : null}
+                {busy ? 'Stop' : 'Ask'}
+              </Button>
+            </form>
 
-      <div className={cx(styles.work, panelOpen && styles.split)}>
-        <div className={styles.main}>
-          {stage !== 'idle' && (
-            <ol className={styles.strip} aria-label="Progress">
-              {stepRows.map((s, i) => (
-                <li key={s.label} className={styles.step} data-state={states[i]}>
-                  <span className={styles.stepIcon}>{stepIcon(states[i])}</span>
-                  <span className={styles.stepLabel}>{s.label}</span>
-                  <AnimatePresence mode="wait" initial={false}>
-                    <motion.span key={s.detail} className={styles.stepDetail} {...swap}>{s.detail}</motion.span>
-                  </AnimatePresence>
-                </li>
-              ))}
-            </ol>
-          )}
-          <div className={styles.stage} aria-busy={busy}>
-            <AnimatePresence mode="wait" initial={false}>
-              {stage === 'done' && result ? (
-                <motion.div key={`${result.title}-${asked.current}`} className={styles.result} {...swap}>
-                  {insight && (
-                    <p className={styles.insight}>
-                      {insightWords.map((w, i) => <span key={i} className={cx(styles.tok, i >= insightShown && styles.hide)}>{w}</span>)}
-                    </p>
+            {stage !== 'idle' && (
+              <div className={styles.query}>
+                <div className={styles.queryBar}>
+                  <span className={styles.summary} data-state={mark}>{stepIcon(mark)}<span>{summary}</span></span>
+                  {!(stage === 'error' && !sql) && <Button size="sm" variant="ghost" aria-expanded={panelOpen} aria-controls={sqlId} onClick={toggle}>
+                    <Code size={iconSize.sm} aria-hidden="true" />
+                    {panelOpen ? 'Hide query' : 'Show query'}
+                  </Button>}
+                </div>
+                <AnimatePresence initial={false}>
+                  {panelOpen && (
+                    <motion.div key="log" id={sqlId} className={styles.log} role="region" aria-label="Query log" {...collapse}>
+                      <div className={styles.sheet}>
+                        <pre className={styles.code} tabIndex={0} aria-label="Query text">
+                          <code>
+                            {lines.map((line, li) => (
+                              <span key={li} className={styles.line}>
+                                <span className={styles.ln} aria-hidden="true">{li + 1}</span>
+                                <span>
+                                  {line.map((t) => (
+                                    <span key={t.i} className={cx(styles.tok, styles[t.kind], t.i >= shown && styles.hide)} aria-hidden={t.i >= shown || undefined}>{t.text}</span>
+                                  ))}
+                                </span>
+                              </span>
+                            ))}
+                          </code>
+                        </pre>
+                        <span className={styles.copy}><Button size="sm" variant="ghost" iconOnly onClick={copy} aria-label={copied ? 'Copied query' : 'Copy query'} disabled={!sql}>{copied ? <Check size={iconSize.sm} aria-hidden="true" /> : <Copy size={iconSize.sm} aria-hidden="true" />}</Button></span>
+                      </div>
+                    </motion.div>
                   )}
-                  <div className={styles.rhead}>
-                    <div className={styles.rtitle}>
-                      <h4>{result.title}</h4>
-                      {result.subtitle && <p>{result.subtitle}</p>}
+                </AnimatePresence>
+              </div>
+            )}
+
+            <div className={styles.stage} aria-busy={busy}>
+              <AnimatePresence mode="wait" initial={false}>
+                {stage === 'done' && result ? (
+                  <motion.div key={`${result.title}-${asked.current}`} className={styles.result} {...swap}>
+                    <div className={styles.answer}>
+                      <h4 className={styles.rtitle}>{result.title}{result.subtitle && <span>{result.subtitle}</span>}</h4>
+                      <ChartHeadline
+                        figure={<span>{fmt(sum)}</span>}
+                        change={percentChange(sum, result.previousTotal)}
+                        caption={insight && insightWords.map((w, i) => <span key={i} className={cx(styles.tok, i >= insightShown && styles.hide)}>{w}</span>)}
+                      />
                     </div>
                     <div className={styles.seg} role="radiogroup" aria-label="Chart view" onKeyDown={onSeg}>
+                      <ElasticIndicator selector='[aria-checked="true"]' className={styles.pill} />
                       {order.map((v) => (
-                        <button key={v} type="button" role="radio" aria-checked={view === v} tabIndex={view === v ? 0 : -1} className={cx(styles.segBtn, view === v && styles.segOn)} onClick={() => setView(v)}>{viewLabel[v]}</button>
+                        <button key={v} type="button" role="radio" aria-checked={view === v} tabIndex={view === v ? 0 : -1} className={styles.segBtn} onClick={() => setView(v)}>{viewLabel[v]}</button>
                       ))}
                     </div>
-                  </div>
-                  <AnimatePresence mode="wait" initial={false}>
-                    <motion.div key={view} className={styles.view} {...swap}>
-                      {view === 'table' ? (
-                        <div className={styles.tableWrap} tabIndex={0} role="region" aria-label={`${result.title} table`}>
-                          <table className={styles.table}>
-                            <thead>
-                              <tr><th scope="col">{result.categoryLabel ?? 'Category'}</th>{result.series.map((s) => <th scope="col" key={s.id} className={styles.r}>{s.label}</th>)}{result.stacked === true && <th scope="col" className={styles.r}>Total</th>}</tr>
-                            </thead>
-                            <tbody>
-                              {result.categories.map((c, i) => (
-                                <tr key={c}><th scope="row">{c}</th>{result.series.map((s) => <td key={s.id} className={styles.r}>{fmt(s.values[i] ?? 0)}</td>)}{result.stacked === true && <td className={styles.r}>{fmt(result.series.reduce((a, s) => a + (s.values[i] ?? 0), 0))}</td>}</tr>
-                              ))}
-                            </tbody>
-                          </table>
-                        </div>
-                      ) : (
-                        <Panels result={result} view={view} reduced={reduced} />
-                      )}
-                    </motion.div>
-                  </AnimatePresence>
-                </motion.div>
-              ) : stage === 'writing' || stage === 'running' ? (
-                <motion.div key="busy" className={styles.waiting} {...swap}>
-                  {trainSvg}
-                  <span className={styles.waitText}>{stage === 'writing' ? 'Writing SQL' : 'Running query'}</span>
-                </motion.div>
-              ) : stage === 'error' ? (
-                <motion.div key="error" className={styles.empty} {...swap}>
-                  <p className={styles.errMsg}><CircleAlert size={iconSize.md} aria-hidden="true" />{error}</p>
-                  <div className={styles.chips}>
-                    <button type="button" className={styles.chip} onClick={() => ask()}>Try again</button>
-                    {suggestions.map((s) => <button key={s} type="button" className={styles.chip} onClick={() => { setQuestion(s); ask(s) }}>{s}</button>)}
-                  </div>
-                </motion.div>
-              ) : (
-                <motion.div key="idle" className={styles.empty} {...swap}>
-                  {trainSvg}
-                  <p className={styles.hint}>Ask about {source.name} and the answer is charted here.</p>
-                  {suggestions.length > 0 && (
+                    <AnimatePresence mode="wait" initial={false}>
+                      <motion.div key={view} className={styles.view} {...swap}>
+                        {view === 'table' ? (
+                          <div className={styles.tableWrap} tabIndex={0} role="region" aria-label={`${result.title} table`}>
+                            <table className={styles.table}>
+                              <thead>
+                                <tr><th scope="col">{result.categoryLabel ?? 'Category'}</th>{result.series.map((s) => <th scope="col" key={s.id} className={styles.r}>{s.label}</th>)}{result.stacked === true && <th scope="col" className={styles.r}>Total</th>}</tr>
+                              </thead>
+                              <tbody>
+                                {result.categories.map((c, i) => (
+                                  <tr key={c}><th scope="row">{c}</th>{result.series.map((s) => <td key={s.id} className={styles.r}>{fmt(s.values[i] ?? 0)}</td>)}{result.stacked === true && <td className={styles.r}>{fmt(result.series.reduce((a, s) => a + (s.values[i] ?? 0), 0))}</td>}</tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        ) : (
+                          <Panels result={result} view={view} reduced={reduced} />
+                        )}
+                      </motion.div>
+                    </AnimatePresence>
+                  </motion.div>
+                ) : stage === 'writing' || stage === 'running' ? (
+                  <motion.div key="busy" {...swap}>
+                    <ChartState state="loading" height={240} shape="line" />
+                  </motion.div>
+                ) : stage === 'error' ? (
+                  <motion.div key="error" className={styles.empty} {...swap}>
+                    <p className={styles.errMsg}><CircleAlert size={iconSize.md} aria-hidden="true" />{error}</p>
                     <div className={styles.chips}>
-                      {suggestions.map((s) => <button key={s} type="button" className={styles.chip} onClick={() => { setQuestion(s); ask(s) }}>{s}</button>)}
+                      <Button size="sm" variant="secondary" onClick={() => ask()}>Try again</Button>
+                      {suggestions.map((s) => <Button key={s} size="sm" variant="ghost" onClick={() => { setQuestion(s); ask(s) }}>{s}</Button>)}
                     </div>
-                  )}
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-          <form className={styles.ask} onSubmit={(e) => { e.preventDefault(); if (busy) stop(); else ask() }}>
-            <input className={styles.input} value={q} placeholder={placeholder} aria-label="Question" onChange={(e) => setQuestion(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape' && busy) stop() }} />
-            <button type="submit" className={styles.submit}>
-              {busy ? <Square size={iconSize.xs} fill="currentColor" aria-hidden="true" /> : null}
-              {busy ? 'Stop' : 'Ask'}
-            </button>
-          </form>
-        </div>
+                  </motion.div>
+                ) : (
+                  <motion.div key="idle" className={styles.empty} {...swap}>
+                    <p className={styles.hint}>Ask about {source.name} and the answer is charted here.</p>
+                    {suggestions.length > 0 && (
+                      <div className={styles.chips}>
+                        {suggestions.map((s) => <Button key={s} size="sm" variant="secondary" onClick={() => { setQuestion(s); ask(s) }}>{s}</Button>)}
+                      </div>
+                    )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          </>
+        )}
+        <span role="status" className={styles.sr}>{message}</span>
+      </ChartCard>
+    </div>
+  )
+}
 
-        <AnimatePresence initial={false}>
-          {panelOpen && (
-            <motion.aside key="log" id={sqlId} className={styles.log} aria-label="Query log" initial={reduced ? false : { opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={reduced ? { opacity: 0 } : { opacity: 0, x: 12 }} transition={reduced ? transitions.instant : transitions.enter}>
-              <div className={styles.logHead}>
-                <span className={styles.logTitle}>Query text</span>
-                <span className={styles.logActions}>
-                  <button type="button" className={styles.icon} onClick={copy} aria-label={copied ? 'Copied query' : 'Copy query'} disabled={!sql}>{copied ? <Check size={iconSize.sm} /> : <Copy size={iconSize.sm} />}</button>
-                  <button type="button" className={styles.icon} onClick={toggle} aria-label="Close query log"><X size={iconSize.sm} /></button>
-                </span>
-              </div>
-              <pre className={styles.code} tabIndex={0} aria-label="Query text">
-                <code>
-                  {lines.map((line, li) => (
-                    <span key={li} className={styles.line}>
-                      <span className={styles.ln} aria-hidden="true">{li + 1}</span>
-                      <span>
-                        {line.map((t) => (
-                          <span key={t.i} className={cx(styles.tok, styles[t.kind], t.i >= shown && styles.hide)} aria-hidden={t.i >= shown || undefined}>{t.text}</span>
-                        ))}
-                      </span>
-                    </span>
-                  ))}
-                </code>
-              </pre>
-            </motion.aside>
-          )}
-        </AnimatePresence>
-      </div>
-      <span role="status" className={styles.sr}>{message}</span>
-    </section></ChartFrame>
+/** The question card with its loading and empty states one click away. */
+export function QueryChartDemo() {
+  return (
+    <ChartDemo label="Query chart" note="Simulated with sample data. Nothing is queried.">
+      {({ loading, empty }) => <QueryChart key={String(empty)} loading={loading} defaultQuestion={empty ? '' : undefined} {...(empty ? { generateSql: async () => '', runQuery: async () => sampleResult } : {})} />}
+    </ChartDemo>
   )
 }

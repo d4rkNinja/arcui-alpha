@@ -1,11 +1,11 @@
-/** Card finishes for the seed library wallet: kraft paper, dark soil, pale sage and a tinted leaf green. Colors are literal because this is artwork. */
+/** Card materials: brushed metal, matte graphite, frosted pale pine and a tinted enamel. Colors are literal because this is artwork. */
 
 export type CardMaterial = 'metal' | 'black' | 'glass' | 'color'
 
 export type CardFinish = {
   /** Base paint of the card. */
   paint: string
-  /** Seed pattern drawn over the paint. */
+  /** Surface texture drawn over the paint. */
   texture: string
   /** Main text color on the card. */
   ink: string
@@ -13,55 +13,44 @@ export type CardFinish = {
   inkSoft: string
 }
 
-const uri = (body: string, size: number) =>
-  `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${body}</svg>`)}")`
-
-/** A tile of scattered seeds and small leaves. */
-const seedTile = (fill: string) =>
-  uri(
-    `<g fill="${fill}">` +
-      '<ellipse cx="9" cy="11" rx="4.2" ry="2.3" transform="rotate(-28 9 11)"/>' +
-      '<ellipse cx="38" cy="19" rx="4.2" ry="2.3" transform="rotate(35 38 19)"/>' +
-      '<ellipse cx="22" cy="42" rx="4.2" ry="2.3" transform="rotate(-70 22 42)"/>' +
-      '<ellipse cx="50" cy="48" rx="3.6" ry="2" transform="rotate(12 50 48)"/>' +
-      '<path d="M26 24c0-5 3-8 8-9-.4 5-3 8-8 9z"/>' +
-      '<path d="M2 36c0-4 2-6 6-7-.3 4-2 6-6 7z"/>' +
-      '</g>',
-    56,
-  )
+const brushed = (alpha: number) => `repeating-linear-gradient(90deg, rgba(255,255,255,${alpha}) 0 1px, rgba(0,0,0,${alpha / 3}) 1px 2px, transparent 2px 3px)`
+const rings = (color: string) => `repeating-radial-gradient(circle at 108% -12%, transparent 0 22px, ${color} 22px 23px)`
 
 const finishes: Record<Exclude<CardMaterial, 'color'>, CardFinish> = {
   metal: {
-    paint: 'linear-gradient(160deg, #eadfc6, #d6c4a0)',
-    texture: seedTile('rgba(90, 70, 40, 0.16)'),
-    ink: '#2f2516',
-    inkSoft: '#54452c',
+    paint: 'linear-gradient(135deg, #f4f5f6 0%, #cfd3d8 38%, #eef0f2 58%, #c3c8ce 100%)',
+    texture: brushed(0.22),
+    ink: '#16191d',
+    inkSoft: '#3d434b',
   },
   black: {
-    paint: 'linear-gradient(155deg, #2b2218, #17120c)',
-    texture: seedTile('rgba(255, 238, 205, 0.09)'),
-    ink: '#f7f0e3',
-    inkSoft: '#d9cdb8',
+    paint: 'linear-gradient(150deg, #2a2e34, #101215)',
+    texture: rings('rgba(255,255,255,0.07)'),
+    ink: '#f5f6f7',
+    inkSoft: '#b9bfc7',
   },
   glass: {
-    paint: 'linear-gradient(140deg, #d3e8d6, #a8d1b3)',
-    texture: seedTile('rgba(20, 70, 40, 0.13)'),
-    ink: '#10301b',
-    inkSoft: '#2b5738',
+    paint: 'linear-gradient(140deg, #e6f4f0, #b4dcd2)',
+    texture: rings('rgba(255,255,255,0.7)'),
+    ink: '#0d2f2a',
+    inkSoft: '#2d5850',
   },
 }
 
-/** Finish for a card material. The color material mixes the given tint, any CSS color, with a dark leaf shade. */
+/** Finish for a card material. The color material mixes the given tint, any CSS color, into an enamel. */
 export function cardFinish(material: CardMaterial, tint?: string): CardFinish {
   if (material !== 'color') return finishes[material]
-  const base = tint ?? '#1f5b4e'
+  const base = tint ?? '#00695f'
   return {
-    paint: `linear-gradient(160deg, color-mix(in oklab, ${base} 86%, white), color-mix(in oklab, ${base} 78%, black))`,
-    texture: seedTile('rgba(255, 255, 255, 0.12)'),
+    paint: `linear-gradient(145deg, color-mix(in oklab, ${base} 84%, white), color-mix(in oklab, ${base} 70%, black))`,
+    texture: rings('rgba(255,255,255,0.1)'),
     ink: '#ffffff',
     inkSoft: 'rgba(255, 255, 255, 0.86)',
   }
 }
 
 /** Soft highlight that follows the pointer. */
-export const cardSheen = 'radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 55%)'
+export const cardSheen = 'radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 55%)'
+
+/** The gold of the contact chip and its contact lines. */
+export const chipColors = { plate: '#d9b66a', line: '#8a6a2c' }

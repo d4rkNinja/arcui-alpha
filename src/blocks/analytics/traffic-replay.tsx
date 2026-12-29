@@ -1,13 +1,13 @@
 'use client'
 import { animate, motion, useInView, useMotionValue, useMotionValueEvent, useTransform, type MotionValue } from 'motion/react'
-import { Award, DoorOpen, Pause, Play, RotateCcw, TriangleAlert, Truck, Users, type LucideIcon } from 'lucide-react'
+import { Mail, Newspaper, Pause, Play, Rocket, RotateCcw, TriangleAlert, Trophy, type LucideIcon } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { iconSize, spring } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { Button } from '../../components/actions/button/button'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 import { cx } from '../../utilities/cx'
-import { formatClock, formatHour, formatRate, replayMoments, replayPoints, type ReplayKind, type ReplayMoment, type ReplayPoint } from './traffic-replay-data'
+import { formatClock, formatCount, formatHour, replayMoments, replayPoints, type ReplayKind, type ReplayMoment, type ReplayPoint } from './traffic-replay-data'
 import { GlideHighlight } from '../../design-system/motion/indicator'
 import s from './traffic-replay.module.css'
 
@@ -16,15 +16,15 @@ export type { ReplayKind, ReplayMoment, ReplayPoint }
 export interface TrafficReplayProps {
   /** Points in time order: minutes from the start, the replayed value and an optional usual value. */
   data?: ReplayPoint[]
-  /** Numbered moments of the evening, on the same clock as the points. */
+  /** Numbered moments, on the same clock as the points. */
   moments?: ReplayMoment[]
   /** Heading of the block. */
   title?: string
   /** One line under the heading naming what is measured and when. */
   description?: string
-  /** Legend name of the replayed bars. */
+  /** Legend name of the replayed line. */
   seriesLabel?: string
-  /** Legend name of the usual range. */
+  /** Legend name of the usual line. */
   baselineLabel?: string
   /** Label of the value under the playhead. */
   valueLabel?: string
@@ -48,11 +48,14 @@ export interface TrafficReplayProps {
   className?: string
 }
 
-const icons: Record<ReplayKind, LucideIcon> = { launch: DoorOpen, press: Users, email: Truck, incident: TriangleAlert, milestone: Award }
-const PAD = { l: 40, r: 16, t: 46, b: 34 }
-const GRID = 500
-/** Share of the usual value that the shaded range reaches either side. */
-const SPREAD = 0.25
+const icons: Record<ReplayKind, LucideIcon> = { launch: Rocket, press: Newspaper, email: Mail, incident: TriangleAlert, milestone: Trophy }
+const PAD = { l: 34, r: 8, t: 46, b: 34 }
+/** A round gridline step that splits `most` into about four rows. */
+const gridStep = (most: number) => {
+  const raw = (most || 1) / 4
+  const power = 10 ** Math.floor(Math.log10(raw))
+  return [1, 2, 2.5, 5, 10].map((m) => m * power).find((v) => v >= raw) ?? raw
+}
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
 const windowOf = (m: ReplayMoment) => (m.kind === 'incident' ? 20 : 60)
 const axisLabel = (v: number) => (v >= 1000 ? `${v / 1000}k` : String(v))
@@ -62,12 +65,12 @@ function Tick({ x, label, head }: { x: number; label: string; head: MotionValue<
   return <motion.text x={x} textAnchor="middle" className={s.tickText} style={{ opacity }}>{label}</motion.text>
 }
 
-/** Replay an evening at a quayside gate as bars that fill in behind a playhead. The moments run down a timeline beside the chart, and play, scrubber and speed sit together in a bar under it. */
+/** Replay a day of traffic as a line that draws behind a playhead, with play, scrubber and speed under it and the key moments listed beside it. */
 export function TrafficReplay({
-  data = replayPoints, moments = replayMoments, title = 'Lantern night at the quay',
-  description = 'Visitors per hour through the Quillbrook Quay gate on Saturday 21 November 2026, counted every five minutes. Sample data.',
-  seriesLabel = 'Lantern night', baselineLabel = 'Usual range', valueLabel = 'At the gate',
-  formatTime = formatClock, formatTick = formatHour, formatValue = formatRate,
+  data = replayPoints, moments = replayMoments, title = 'Launch day traffic',
+  description = 'People on the site every five minutes, Tuesday 15 September 2026. Sample data.',
+  seriesLabel = 'Launch day', baselineLabel = 'Typical Tuesday', valueLabel = 'On site',
+  formatTime = formatClock, formatTick = formatHour, formatValue = formatCount,
   duration: fullRun = 14, defaultSpeed = 1, defaultPosition = 'end', autoPlay = false, onMomentReached, className,
 }: TrafficReplayProps) {
   const reduced = useReducedMotion()
@@ -76,10 +79,12 @@ export function TrafficReplay({
   const end = data[data.length - 1].time
   const step = data.length > 1 ? data[1].time - data[0].time : 1
   const hasBase = data.every((p) => p.baseline !== undefined)
-  const top = useMemo(() => {
-    const most = data.reduce((m, p) => Math.max(m, p.value, (p.baseline ?? 0) * (1 + SPREAD)), 0)
-    return Math.max(GRID * 3, Math.ceil(most / GRID) * GRID)
+  const grid = useMemo(() => {
+    const most = data.reduce((m, p) => Math.max(m, p.value, p.baseline ?? 0), 0)
+    const size = gridStep(most)
+    return { size, top: Math.max(size, Math.ceil(most / size) * size) }
   }, [data])
+  const top = grid.top
 
   const pos = useMotionValue(defaultPosition === 'end' ? end : 0)
   const [playing, setPlaying] = useState(false)
@@ -120,14 +125,10 @@ export function TrafficReplay({
     return data.map((pt, i) => { if (pt.value > data[best].value) best = i; return best })
   }, [data])
 
-  const barW = Math.max(1, (pw / Math.max(1, data.length - 1)) * 0.7)
-  const bars = useMemo(() => data.map((pt) => `M${(PAD.l + (pt.time / end) * pw - barW / 2).toFixed(1)} ${floor}V${(PAD.t + ph * (1 - pt.value / top)).toFixed(1)}h${barW.toFixed(1)}V${floor}Z`).join(''), [data, end, pw, ph, top, barW, floor])
-  const range = useMemo(() => {
-    if (!hasBase) return ''
-    const hi = data.map((pt) => `${(PAD.l + (pt.time / end) * pw).toFixed(1)} ${(PAD.t + ph * (1 - ((pt.baseline ?? 0) * (1 + SPREAD)) / top)).toFixed(1)}`)
-    const lo = data.map((pt) => `${(PAD.l + (pt.time / end) * pw).toFixed(1)} ${(PAD.t + ph * (1 - ((pt.baseline ?? 0) * (1 - SPREAD)) / top)).toFixed(1)}`).reverse()
-    return `M${hi.join('L')}L${lo.join('L')}Z`
-  }, [data, end, pw, ph, top, hasBase])
+  const points = (value: (p: ReplayPoint) => number) => data.map((pt) => `${(PAD.l + (pt.time / end) * pw).toFixed(1)} ${(PAD.t + ph * (1 - value(pt) / top)).toFixed(1)}`).join('L')
+  const line = `M${points((p) => p.value)}`
+  const area = `${line}L${PAD.l + pw} ${floor}L${PAD.l} ${floor}Z`
+  const usualLine = hasBase ? `M${points((p) => p.baseline ?? 0)}` : ''
 
   const describe = (p: number) => `${formatTime(data[index(p)].time)}, ${formatValue(data[index(p)].value)} ${valueLabel.toLowerCase()}`
   const [rest, setRest] = useState(() => describe(pos.get()))
@@ -135,12 +136,12 @@ export function TrafficReplay({
   // Everything that changes every frame is written from the motion value, so React does not render per frame.
   const clockText = useTransform(pos, (p) => formatTime(data[index(p)].time))
   const valueText = useTransform(pos, (p) => formatValue(data[index(p)].value))
-  const shareText = useTransform(pos, (p) => { const b = data[index(p)].baseline; return b ? `${Math.round((data[index(p)].value / b) * 100)}%` : '' })
+  const shareText = useTransform(pos, (p) => { const b = data[index(p)].baseline; return b ? `${(data[index(p)].value / b).toFixed(1)}\u00d7` : '' })
   const peakText = useTransform(pos, (p) => { const k = data[peaks[index(p)]]; return `${formatValue(k.value)} at ${formatTime(k.time)}` })
   const headX = useTransform(pos, (p) => X(p))
   const headY = useTransform(pos, (p) => Y(data[index(p)].value))
   const clockX = useTransform(headX, (x) => clamp(x, PAD.l + 30, width - 30))
-  const playedW = useTransform(headX, (x) => Math.max(0, x - PAD.l + barW))
+  const playedW = useTransform(headX, (x) => Math.max(0, x - PAD.l + 2))
   const scrubX = useTransform(pos, (p) => `${(p / end) * 100}%`)
   const scrubScale = useTransform(pos, (p) => p / end)
   const tipX = useTransform([headX, headY], (v: number[]) => v[0] - 10)
@@ -164,7 +165,7 @@ export function TrafficReplay({
     setPlaying(false)
     setRest(describe(end))
     const k = data[peaks[data.length - 1]]
-    setNote(`The evening has finished. The busiest moment was ${formatValue(k.value)} at ${formatTime(k.time)}.`)
+    setNote(`The day has finished. The busiest moment was ${formatValue(k.value)} at ${formatTime(k.time)}.`)
   }
   const play = (rate = Number(speed)) => {
     stop()
@@ -251,15 +252,15 @@ export function TrafficReplay({
   const active = prog.r - 1
   const atEnd = !playing && pos.get() >= end - 0.01
   const yTicks: number[] = []
-  for (let v = 0; v <= top; v += GRID) yTicks.push(v)
+  for (let v = 0; v <= top; v += grid.size) yTicks.push(v)
   const xTicks: number[] = []
-  const every = narrow ? 180 : 120
+  const every = narrow ? 360 : 180
   for (let t = every; t < end; t += every) xTicks.push(t)
-  const label = playing ? 'Pause the evening' : atEnd ? 'Replay the evening' : 'Play the evening'
+  const label = playing ? 'Pause the day' : atEnd ? 'Replay the day' : 'Play the day'
   const caption = playing ? 'Pause' : atEnd ? 'Replay' : 'Play'
 
   return (
-    <section data-house className={cx(s.root, className)} aria-labelledby={heading}>
+    <section className={cx(s.root, className)} aria-labelledby={heading}>
       <header className={s.head}>
         <h3 id={heading} className={s.title}>{title}</h3>
         {description && <p className={s.desc}>{description}</p>}
@@ -270,18 +271,18 @@ export function TrafficReplay({
           <dl className={s.readout} aria-label="At the playhead">
             <div><dt>Time</dt><dd><motion.span>{clockText}</motion.span></dd></div>
             <div className={s.lead}><dt>{valueLabel}</dt><dd><motion.span>{valueText}</motion.span></dd></div>
-            {hasBase && <div><dt>Share of a usual night</dt><dd><motion.span>{shareText}</motion.span></dd></div>}
+            {hasBase && <div><dt>Versus typical</dt><dd><motion.span>{shareText}</motion.span></dd></div>}
             <div><dt>Peak so far</dt><dd><motion.span>{peakText}</motion.span></dd></div>
           </dl>
 
           <div className={s.keys} aria-hidden="true">
-            <span><i className={s.kBar} />{seriesLabel}</span>
-            {hasBase && <span><i className={s.kBand} />{baselineLabel}</span>}
+            <span><i className={s.kLine} />{seriesLabel}</span>
+            {hasBase && <span><i className={s.kDash} />{baselineLabel}</span>}
           </div>
           <div ref={box} className={s.chart} style={{ height }}>
             <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
               <defs>
-                <clipPath id={clipId}><motion.rect x={PAD.l - barW} y={0} height={height} width={playedW} /></clipPath>
+                <clipPath id={clipId}><motion.rect x={PAD.l - 2} y={0} height={height} width={playedW} /></clipPath>
               </defs>
               {yTicks.map((v) => (
                 <g key={v}>
@@ -290,16 +291,19 @@ export function TrafficReplay({
                 </g>
               ))}
               {xTicks.map((t) => <g key={t} transform={`translate(0 ${floor + 20})`}><Tick x={X(t)} label={formatTick(t)} head={headX} /></g>)}
-              {hasBase && <path d={range} className={s.range} />}
-              <path d={bars} className={s.barsRest} />
-              <path d={bars} className={s.barsPlayed} clipPath={`url(#${clipId})`} />
+              {hasBase && <path d={usualLine} className={s.usual} />}
+              <path d={line} className={s.lineRest} />
+              <g clipPath={`url(#${clipId})`}>
+                <path d={area} className={s.area} />
+                <path d={line} className={s.line} />
+              </g>
               {moments.map((m, i) => {
                 const on = i < prog.r
                 const x = X(m.time)
                 return (
                   <g key={m.id} className={s.moment} data-on={on ? '' : undefined} data-active={i === active ? '' : undefined} data-incident={m.kind === 'incident' ? '' : undefined}>
                     <line x1={x} x2={x} y1={PAD.t - 18} y2={floor} className={s.stem} />
-                    <circle cx={x} cy={PAD.t - 26} r={8} className={s.flag} />
+                    <circle cx={x} cy={PAD.t - 26} r={narrow ? 6 : 8} className={s.flag} />
                     <text x={x} y={PAD.t - 26} dy="0.34em" textAnchor="middle" className={s.flagText}>{i + 1}</text>
                   </g>
                 )
@@ -333,7 +337,7 @@ export function TrafficReplay({
               className={s.rail}
               role="slider"
               tabIndex={0}
-              aria-label="Time of evening"
+              aria-label="Time of day"
               aria-valuemin={0}
               aria-valuemax={end}
               aria-valuenow={data[index(pos.get())].time}
@@ -353,8 +357,8 @@ export function TrafficReplay({
           </div>
         </div>
 
-        <section className={s.timeline} aria-label="Moments of the evening">
-          <h4 className={s.timelineTitle}>Moments of the evening</h4>
+        <section className={s.timeline} aria-label="Key moments">
+          <h4 className={s.timelineTitle}>Key moments</h4>
           <ol className={s.list}>
             <GlideHighlight hover="[data-glide-row]" className={s.glide} />
             {moments.map((m, i) => {
@@ -364,10 +368,9 @@ export function TrafficReplay({
                 <li key={m.id} className={s.entry} data-reached={i < prog.r ? '' : undefined}>
                   {/* reuse-ok: the whole timeline moment is one hit area. */}
                   <button type="button" data-glide-row="" className={s.item} aria-current={i === active ? 'true' : undefined} data-incident={m.kind === 'incident' ? '' : undefined} onClick={() => jump(m.time)}>
-                    <span className={s.node} aria-hidden="true">{i + 1}</span>
+                    <span className={s.node} aria-hidden="true"><Icon size={iconSize.sm} /></span>
                     <span className={s.itemBody}>
-                      <span className={s.itemTime}>{formatTime(m.time)}</span>
-                      <span className={s.itemTitle}><Icon size={iconSize.sm} aria-hidden="true" className={s.icon} />{m.title}</span>
+                      <span className={s.itemTitle}><span>{i + 1}. {m.title}</span><span className={s.itemTime}>{formatTime(m.time)}</span></span>
                       {m.detail && <span className={s.itemDetail}>{m.detail}</span>}
                       {m.effect && <span className={s.effect} data-on={revealed ? '' : undefined} aria-hidden={revealed ? undefined : true}>{m.effect}</span>}
                     </span>

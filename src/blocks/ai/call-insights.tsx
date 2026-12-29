@@ -1,17 +1,17 @@
 'use client'
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { AlertTriangle, Check, CheckCircle2, ChevronDown, Copy, Flag, Loader2, MessageSquareWarning, Pause, Play, RotateCcw, Scale, ShieldAlert, Sparkles, Video } from 'lucide-react'
+import { AlertTriangle, Check, CheckCircle2, Copy, DollarSign, Loader2, MessageSquareWarning, Pause, Play, RotateCcw, ShieldAlert, Sparkles, Swords, Video } from 'lucide-react'
 import { useInterval, useTimeout } from '../../hooks/use-timers'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
-import { collapse, transitions } from '../../design-system/motion/presets'
-import { iconSize, stagger } from '../../design-system/tokens/tokens'
+import { transitions } from '../../design-system/motion/presets'
+import { iconSize } from '../../design-system/tokens/tokens'
 import { Checkbox } from '../../components/inputs/checkbox/checkbox'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
 import { cx } from '../../utilities/cx'
-import { caseMark, emptyPlinth } from './call-insights-art'
 import { Button } from '../../components/actions/button/button'
-import { GlideHighlight } from '../../design-system/motion/indicator'
+import { ElasticIndicator } from '../../design-system/motion/indicator'
+import { AnimatedCounter } from '../../components/data-display/animated-counter/animated-counter'
 import styles from './call-insights.module.css'
 
 export interface CallDetails {
@@ -40,7 +40,7 @@ export interface CallSpeaker {
 
 export interface CallMoment {
   id: string
-  /** The sample labels these Insured value, Other offer and Open worry. */
+  /** Shown as Pricing, Competitor or Objection. */
   type: 'pricing' | 'competitor' | 'objection'
   /** Seconds into the call. */
   at: number
@@ -57,7 +57,7 @@ export interface CallNextStep {
   ownerId: string
   due: string
   done?: boolean
-  /** Whether the open step keeps the loan at risk. Defaults to true. */
+  /** Whether the open step keeps the deal at risk. Defaults to true. */
   risk?: boolean
 }
 
@@ -76,7 +76,7 @@ export interface CallInsightsProps {
   summaryModel?: string
   /** Promises with owners and due dates, listed in the order given. */
   nextSteps?: CallNextStep[]
-  /** Fixed loan risk. When omitted it follows the open risk promises. */
+  /** Fixed deal risk. When omitted it follows the open next steps. */
   risk?: CallRisk
   /** Tours the markers and plays each clip while the block is on screen, until the first pointer or key press. */
   autoPlay?: boolean
@@ -100,50 +100,49 @@ export function deriveRisk(steps: CallNextStep[], done: Record<string, boolean>)
   return open.length === all.length && all.length >= 2 ? 'high' : 'medium'
 }
 
-const CaseMark = () => <span className={styles.caseSvg} aria-hidden="true" dangerouslySetInnerHTML={{ __html: caseMark }} />
-
-export const sampleCall: CallDetails = { title: 'Ebbwater stone, two season loan', company: 'Harrowgate Museum', platform: 'Video room', date: 'Mar 11, 2027', seconds: 2640 }
+export const sampleCall: CallDetails = { title: 'Analytics platform evaluation', company: 'Northwind', platform: 'Video call', date: 'Mar 11, 2026', seconds: 2040 }
 export const sampleSpeakers: CallSpeaker[] = [
-  { id: 'linnea', name: 'Linnea Voss', title: 'Society secretary', side: 'internal', talk: 38 },
-  { id: 'idris', name: 'Idris Okafor', title: 'Keeper of weights', side: 'internal', talk: 11 },
-  { id: 'calla', name: 'Calla Merrow', title: 'Curator, Harrowgate', side: 'external', talk: 29 },
-  { id: 'ruaridh', name: 'Ruaridh Penhale', title: 'Registrar, Harrowgate', side: 'external', talk: 7 },
+  { id: 'maya', name: 'Maya Chen', title: 'Account executive', side: 'internal', talk: 36 },
+  { id: 'leo', name: 'Leo Park', title: 'Solutions engineer', side: 'internal', talk: 16 },
+  { id: 'priya', name: 'Priya Raman', title: 'Head of data, Northwind', side: 'external', talk: 31 },
+  { id: 'jonas', name: 'Jonas Weber', title: 'Procurement, Northwind', side: 'external', talk: 17 },
 ]
 export const sampleMoments: CallMoment[] = [
-  { id: 'm1', type: 'pricing', at: 247, speakerId: 'calla', quote: 'What insured value would you put on the stone for a full season in our east gallery?', clip: 8 },
-  { id: 'm2', type: 'competitor', at: 703, speakerId: 'ruaridh', quote: 'A mining society up the coast has offered us a larger boulder with no loan fee.', clip: 9 },
-  { id: 'm3', type: 'objection', at: 1186, speakerId: 'calla', quote: 'Our conservator will not sign off until she has seen the case drawings.', clip: 7 },
-  { id: 'm4', type: 'pricing', at: 1759, speakerId: 'ruaridh', quote: 'If the value is fixed for both seasons, finance can approve it in one pass.', clip: 6 },
-  { id: 'm5', type: 'objection', at: 2398, speakerId: 'calla', quote: 'The crate is the open question. Neither of us owns one that fits.', clip: 8 },
+  { id: 'm1', type: 'pricing', at: 252, speakerId: 'jonas', quote: 'We can sign this quarter if the per seat price holds for two years.', clip: 8 },
+  { id: 'm2', type: 'competitor', at: 668, speakerId: 'priya', quote: 'We are also looking at a tool that bundles the warehouse sync for free.', clip: 9 },
+  { id: 'm3', type: 'objection', at: 1085, speakerId: 'priya', quote: 'Security will not approve it until they have the audit report.', clip: 7 },
+  { id: 'm4', type: 'pricing', at: 1502, speakerId: 'jonas', quote: 'Is onboarding included, or is that a separate line on the order?', clip: 6 },
+  { id: 'm5', type: 'objection', at: 1861, speakerId: 'priya', quote: 'My team cannot spend more than two weeks on a migration.', clip: 8 },
 ]
 export const sampleNextSteps: CallNextStep[] = [
-  { id: 's1', label: 'Send the humidity log and case drawings', ownerId: 'idris', due: 'Mar 14' },
-  { id: 's2', label: 'Quote both seasons at one fixed insured value', ownerId: 'linnea', due: 'Mar 18', done: true },
-  { id: 's3', label: 'Invite the conservator to walk the east gallery', ownerId: 'ruaridh', due: 'Mar 22' },
-  { id: 's4', label: 'Settle which crate size holds the stone', ownerId: 'idris', due: 'Mar 29' },
+  { id: 's1', label: 'Send the audit report and SSO guide', ownerId: 'leo', due: 'Mar 13' },
+  { id: 's2', label: 'Draft a two year proposal', ownerId: 'maya', due: 'Mar 17', done: true },
+  { id: 's3', label: 'Book a migration scoping session', ownerId: 'leo', due: 'Mar 20' },
 ]
-const sampleSummary = 'Harrowgate wants the Ebbwater stone for two seasons at one fixed insured value. Another society has offered them a bigger boulder for free, and their conservator is holding sign-off until the case drawings arrive.'
+const sampleSummary = 'Northwind wants 120 seats at a fixed rate for two years. Security needs the audit report before approval, and the data team can give a migration two weeks at most.'
 
 const kinds = {
-  pricing: { label: 'Insured value', icon: Scale },
-  competitor: { label: 'Other offer', icon: Flag },
-  objection: { label: 'Open worry', icon: MessageSquareWarning },
+  pricing: { label: 'Pricing', icon: DollarSign },
+  competitor: { label: 'Competitor', icon: Swords },
+  objection: { label: 'Objection', icon: MessageSquareWarning },
 } as const
-const riskUi = { high: { label: 'Stall likely', icon: AlertTriangle }, medium: { label: 'Watch closely', icon: ShieldAlert }, low: { label: 'Clear to go', icon: CheckCircle2 } } as const
-const long = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`
+const riskUi = { high: { label: 'High risk', icon: AlertTriangle }, medium: { label: 'Medium risk', icon: ShieldAlert }, low: { label: 'On track', icon: CheckCircle2 } } as const
 const short = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
+/** A fixed, deterministic waveform for each clip. */
+const bars = (seed: number) => Array.from({ length: 48 }, (_, i) => 0.25 + 0.75 * Math.abs(Math.sin((i + 1) * (seed + 2) * 0.73) * Math.cos(i * 0.21 + seed)))
+const tones = { internal: ['var(--accent)', 'color-mix(in oklab, var(--accent) 45%, var(--surface))'], external: ['var(--text-secondary)', 'color-mix(in oklab, var(--text-secondary) 40%, var(--surface))'] } as const
 const chunks = [4, 6, 3, 7, 5]
 
-/** A loan call as a debrief. A margin column holds the written note and a talk time disclosure. The main column is a ledger of marked points with an inspector that quotes the point and plays its clip against a one tick per second ruler. Promises sit in a dated table underneath. Sample call. */
+/** A sales call on one card: talk time, flagged moments on a timeline that play their quote, the written summary and owned next steps that lower the deal risk. Sample call. */
 export function CallInsights({
   call = sampleCall,
   speakers = sampleSpeakers,
   moments = sampleMoments,
   summary = sampleSummary,
-  summaryModel = 'Perihelion Reader 2',
+  summaryModel = 'Atlas Large',
   nextSteps = sampleNextSteps,
   risk,
-  autoPlay = true,
+  autoPlay = false,
   defaultMomentId,
   loadClip,
   onMomentChange,
@@ -169,7 +168,7 @@ export function CallInsights({
   const [read, setRead] = useState(0)
   const [summaryOn, setSummaryOn] = useState(false)
   const [copied, setCopied] = useState(false)
-  const [talkOpen, setTalkOpen] = useState(false)
+  const [who, setWho] = useState<string | null>(null)
   const [announce, setAnnounce] = useState('')
   const said = useRef(false)
 
@@ -178,15 +177,13 @@ export function CallInsights({
   const bySpeaker = useMemo(() => new Map(speakers.map((s) => [s.id, s])), [speakers])
   const totalTalk = speakers.reduce((n, s) => n + s.talk, 0) || 1
   const pctOf = (s: CallSpeaker) => Math.round((s.talk / totalTalk) * 100)
-  const minutesOf = (s: CallSpeaker) => Math.max(1, Math.round(((s.talk / totalTalk) * call.seconds) / 60))
+  const ourShare = speakers.filter((s) => s.side === 'internal').reduce((n, s) => n + pctOf(s), 0)
+  const toneOf = (s: CallSpeaker) => tones[s.side][speakers.filter((x) => x.side === s.side).indexOf(s) % 2]
   const level = risk ?? deriveRisk(nextSteps, done)
   const RiskIcon = riskUi[level].icon
   const closedCount = nextSteps.filter((s) => done[s.id]).length
-  const openCount = nextSteps.length - closedCount
   const words = useMemo(() => summary.split(/\s+/).filter(Boolean), [summary])
   const tourOn = tour && !touched && !reduced
-  const ranked = useMemo(() => [...speakers].sort((a, b) => b.talk - a.talk), [speakers])
-  const topShare = ranked[0]?.talk ?? 1
 
   useEffect(() => {
     const node = root.current
@@ -339,7 +336,7 @@ export function CallInsights({
     setDone(next)
     onNextStepChange?.(step, value)
     const lvl = risk ?? deriveRisk(nextSteps, next)
-    setAnnounce(`${step.label} ${value ? 'closed' : 'reopened'}. ${lvl === level ? '' : `The loan outlook is now ${riskUi[lvl].label.toLowerCase()}.`}`)
+    setAnnounce(`${step.label} ${value ? 'closed' : 'reopened'}. ${lvl === level ? '' : `The deal is now ${riskUi[lvl].label.toLowerCase()}.`}`)
   }
   const copy = () => {
     void navigator.clipboard?.writeText(summary)?.catch(() => undefined)
@@ -349,170 +346,139 @@ export function CallInsights({
 
   if (!sel) return null
   const label = `${call.title}, ${call.company}`
-  const playLabel = playing ? 'Hold clip' : clip === 'loading' ? 'Cancel loading' : clip === 'error' ? 'Retry clip' : 'Play clip'
+  const playLabel = playing ? 'Pause clip' : clip === 'loading' ? 'Cancel loading' : clip === 'error' ? 'Retry clip' : 'Play clip'
+  const speaker = bySpeaker.get(sel.speakerId)
+  const Kind = kinds[sel.type].icon
+  const wave = bars(idx)
 
   return (
     <section ref={root} data-house className={cx(styles.root, className)} aria-label={label} onPointerDownCapture={() => setTouched(true)} onKeyDownCapture={() => setTouched(true)}>
-      <div className={styles.card}>
-        <header className={styles.head}>
-          <span className={styles.logo}>{call.logo ?? <CaseMark />}</span>
-          <div className={styles.headText}>
-            <h3 className={styles.title}>{call.title}</h3>
-            <p className={styles.sub}>
-              <span className={styles.company}>{call.company}</span> <span aria-hidden="true">/</span>{' '}
-              {call.platform && (
-                <>
-                  <span className={styles.platform}>{call.platformMark ?? <Video size={iconSize.sm} className={styles.room} aria-hidden="true" />}<span className={styles.platformName}>{call.platform}</span></span> <span aria-hidden="true">/</span>{' '}
-                </>
-              )}
-              {call.date} <span aria-hidden="true">/</span> {Math.round(call.seconds / 60)} min
-            </p>
-          </div>
-          <span className={styles.risk} data-level={level}>
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.span key={level} className={styles.riskIn} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.instant}>
-                <RiskIcon size={iconSize.sm} aria-hidden="true" /> {riskUi[level].label}
-              </motion.span>
-            </AnimatePresence>
-          </span>
-        </header>
-
-        <div className={styles.layout}>
-          <aside className={styles.margin} aria-label="Call notes">
-            <section className={styles.note} aria-labelledby={`${uid}-note`} aria-busy={!summaryDone && summaryOn}>
-              <div className={styles.band}>
-                <h4 id={`${uid}-note`} className={styles.h}><span className={styles.spark}><Sparkles size={iconSize.sm} aria-hidden="true" /></span> Written note</h4>
-                <Button type="button" variant="ghost" size="sm" iconOnly className={styles.icon} aria-label={copied ? 'Note copied' : 'Copy note'} onClick={copy} disabled={!summary}>
-                  {copied ? <Check size={iconSize.md} aria-hidden="true" /> : <Copy size={iconSize.md} aria-hidden="true" />}
-                </Button>
-              </div>
-              <div className={styles.noteBody}>
-                {summary ? (
-                  <p className={styles.summary} aria-hidden={!summaryDone}>
-                    {words.map((w, i) => <span key={i} className={styles.w} data-read={i < read || undefined} data-fresh={(streaming && i >= read - 8) || undefined}>{w} </span>)}
-                    {!summaryDone && read === 0 && <span className={styles.thinking} aria-hidden="true">Replaying the call</span>}
-                  </p>
-                ) : (
-                  <div className={styles.empty}>
-                    <span className={styles.plinth} aria-hidden="true" dangerouslySetInnerHTML={{ __html: emptyPlinth }} />
-                    <p className={styles.emptyText}>No note has been written for this call.</p>
-                  </div>
-                )}
-                <p className={styles.model}>Written by {summaryModel}</p>
-              </div>
-            </section>
-
-            <section className={styles.talk} aria-label="Talk time">
-              {/* reuse-ok: a full width disclosure row, the whole row is one hit area */}
-              <button type="button" className={styles.disc} aria-expanded={talkOpen} aria-controls={`${uid}-talk`} onClick={() => setTalkOpen((v) => !v)}>
-                <ChevronDown size={iconSize.sm} className={styles.chev} aria-hidden="true" />
-                <span className={styles.discTitle}>Talk time</span>
-                <span className={styles.discMeta}>{ranked[0]?.name.split(' ')[0]} spoke longest</span>
-              </button>
-              <AnimatePresence initial={false}>
-                {talkOpen && (
-                  <motion.div key="talk" id={`${uid}-talk`} className={styles.talkBody} {...collapse} transition={reduced ? transitions.instant : transitions.collapse}>
-                    <ol className={styles.minutes} aria-label="Minutes on the call per person">
-                      {ranked.map((s, rank) => (
-                        <li key={s.id} className={styles.minute}>
-                          <span className={styles.mName}>{s.name}</span>
-                          <span className={styles.mVal}>{minutesOf(s)} min, {pctOf(s)}%</span>
-                          <span className={styles.mTrack} aria-hidden="true">
-                            <motion.i className={styles.mBar} data-rank={Math.min(rank, 2)} initial={reduced ? false : { scaleX: 0 }} animate={{ scaleX: s.talk / topShare }} transition={reduced ? transitions.instant : { ...transitions.enter, delay: rank * stagger.word * 1.25 }} />
-                          </span>
-                        </li>
-                      ))}
-                    </ol>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </section>
-          </aside>
-
-          <section className={styles.main} aria-labelledby={`${uid}-points`}>
-            <div className={styles.band}>
-              <h4 id={`${uid}-points`} className={styles.h}>Replay points</h4>
-              <span className={styles.meta}>Point {idx + 1} of {moments.length}</span>
-            </div>
-            <div className={styles.reel}>
-              <div className={styles.ledger} role="radiogroup" aria-label="Marked points on the call" onKeyDown={listKey}>
-                <GlideHighlight hover="[data-glide-row]" className={styles.glide} />
-                {moments.map((m, i) => {
-                  const Icon = kinds[m.type].icon
-                  const on = m.id === sel.id
-                  const who = bySpeaker.get(m.speakerId)
-                  return (
-                    // reuse-ok: each replay point is a whole ledger tile that acts as one radio; RadioCards cannot lay out this grid
-                    <button key={m.id} type="button" role="radio" aria-checked={on} tabIndex={on ? 0 : -1} data-glide-row="" className={styles.row} onClick={() => choose(i, false)}>
-                      <span className={styles.rowTime}>{long(m.at)}</span>
-                      <span className={styles.rowKind}><Icon size={iconSize.sm} aria-hidden="true" /> {kinds[m.type].label}</span>
-                      <span className={styles.rowWho}>{who?.name.split(' ')[0] ?? 'Unknown'}</span>
-                      <span className={styles.rowQuote}>{m.quote}</span>
-                      <span className={styles.locator} aria-hidden="true"><i style={{ left: `${(m.at / call.seconds) * 100}%` }} /></span>
-                    </button>
-                  )
-                })}
-              </div>
-
-              <div className={styles.inspector}>
-                <div className={styles.quotes}>
-                  {moments.map((m) => {
-                    const s = bySpeaker.get(m.speakerId)
-                    const Icon = kinds[m.type].icon
-                    const on = m.id === sel.id
-                    return (
-                      <div key={m.id} className={styles.quote} data-on={on || undefined} aria-hidden={!on} inert={!on}>
-                        <p className={styles.qHead}>
-                          <span className={styles.qType}><Icon size={iconSize.sm} aria-hidden="true" /> {kinds[m.type].label}</span>
-                          <span className={styles.qAt}>{long(m.at)} into the call</span>
-                        </p>
-                        <blockquote className={styles.qText}>{'\u201C'}{m.quote}{'\u201D'}</blockquote>
-                        <p className={styles.qBy}>
-                          <img className={styles.qAvatar} src={s?.avatar ?? v2Avatar(s?.name ?? m.speakerId)} alt="" width={20} height={20} />
-                          <span className={styles.qName}>{s?.name}</span>
-                          <span className={styles.qTitle}>{s?.title}</span>
-                        </p>
-                      </div>
-                    )
-                  })}
-                </div>
-                <div className={styles.player}>
-                  <Button type="button" variant="primary" size="sm" className={styles.play} onClick={() => void toggle()}>
-                    {clip === 'loading' ? <Loader2 size={iconSize.sm} className={styles.spin} aria-hidden="true" /> : clip === 'error' ? <RotateCcw size={iconSize.sm} aria-hidden="true" /> : playing ? <Pause size={iconSize.sm} fill="currentColor" aria-hidden="true" /> : <Play size={iconSize.sm} fill="currentColor" aria-hidden="true" />}
-                    {playLabel}
-                  </Button>
-                  <div ref={ruler} className={styles.ruler} role="slider" tabIndex={0} aria-label="Clip scrubber" aria-valuemin={0} aria-valuemax={sel.clip} aria-valuenow={pos} aria-valuetext={`${short(pos)} of ${short(sel.clip)}`} onKeyDown={seek} onClick={seekPointer} style={{ '--played': 0 } as CSSProperties}>
-                    <span className={styles.ticks} aria-hidden="true">{Array.from({ length: sel.clip }, (_, i) => <i key={i} />)}</span>
-                    <span className={cx(styles.ticks, styles.ticksOn)} aria-hidden="true">{Array.from({ length: sel.clip }, (_, i) => <i key={i} />)}</span>
-                    <span className={styles.playhead} aria-hidden="true" />
-                  </div>
-                  <span className={styles.time}>{clip === 'error' ? 'Clip unavailable' : `${Math.max(0, sel.clip - pos)} s left`}</span>
-                </div>
-              </div>
-            </div>
-          </section>
+      <header className={styles.head}>
+        <span className={styles.logo} aria-hidden="true">{call.logo ?? call.company.charAt(0)}</span>
+        <div className={styles.headText}>
+          <h3 className={styles.title}>{call.title}</h3>
+          <p className={styles.sub}>
+            <span>{call.company}</span>
+            {call.platform && <span className={styles.platform}>{call.platformMark ?? <Video size={iconSize.sm} aria-hidden="true" />}{call.platform}</span>}
+            <span>{call.date}</span>
+            <span>{Math.round(call.seconds / 60)} min</span>
+          </p>
         </div>
+        <motion.span layout={!reduced} transition={transitions.spring} className={styles.risk} data-level={level}>
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.span key={level} className={styles.riskIn} initial={reduced ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={transitions.enter}>
+              <RiskIcon size={iconSize.sm} aria-hidden="true" /> {riskUi[level].label}
+            </motion.span>
+          </AnimatePresence>
+        </motion.span>
+      </header>
 
-        <section className={styles.promises} aria-labelledby={`${uid}-promises`}>
-          <div className={styles.band}>
-            <h4 id={`${uid}-promises`} className={styles.h}>Promises made</h4>
-            <span className={styles.meter}>
-              <span className={styles.segs} aria-hidden="true">{nextSteps.map((s) => <i key={s.id} data-on={done[s.id] || undefined} />)}</span>
-              <span className={styles.meta}>{openCount === 0 ? 'Everything closed' : `${openCount} open, ${closedCount} closed`}</span>
-            </span>
+      <section className={styles.section} aria-labelledby={`${uid}-talk`}>
+        <div className={styles.band}>
+          <h4 id={`${uid}-talk`} className={styles.h}>Talk time</h4>
+          <span className={styles.meta}>Your team {ourShare}% · {call.company} {100 - ourShare}%</span>
+        </div>
+        <div className={styles.share} aria-hidden="true">
+          {speakers.map((s) => (
+            <motion.i key={s.id} data-dim={(who !== null && who !== s.id) || undefined} style={{ flexGrow: s.talk, background: toneOf(s) }} initial={reduced ? false : { scaleX: 0 }} animate={{ scaleX: 1 }} transition={reduced ? transitions.instant : transitions.page} />
+          ))}
+        </div>
+        <ul className={styles.legend}>
+          {speakers.map((s) => (
+            <li key={s.id} onMouseEnter={() => setWho(s.id)} onMouseLeave={() => setWho(null)}>
+              <span className={styles.key} style={{ background: toneOf(s) }} aria-hidden="true" />
+              <span className={styles.legendName}>{s.name}</span>
+              <span className={styles.legendValue}>{pctOf(s)}%</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className={styles.section} aria-labelledby={`${uid}-points`}>
+        <div className={styles.band}>
+          <h4 id={`${uid}-points`} className={styles.h}>Key moments</h4>
+          <span className={styles.meta}>{moments.length} flagged</span>
+        </div>
+        <div className={styles.timeline}>
+          <span className={styles.line} aria-hidden="true"><i style={{ transform: `scaleX(${sel.at / call.seconds})` }} /></span>
+          <div className={styles.markers} role="radiogroup" aria-label="Flagged moments" onKeyDown={listKey}>
+            <ElasticIndicator selector='[aria-checked="true"]' className={styles.thumb} />
+            {moments.map((m, i) => {
+              const Icon = kinds[m.type].icon
+              const on = m.id === sel.id
+              return (
+                // reuse-ok: a marker placed by time on a timeline, acting as one radio
+                <button key={m.id} type="button" role="radio" aria-checked={on} tabIndex={on ? 0 : -1} className={styles.marker} style={{ '--at': m.at / call.seconds } as CSSProperties} aria-label={`${kinds[m.type].label} at ${short(m.at)}, ${bySpeaker.get(m.speakerId)?.name ?? 'Unknown'}`} title={`${kinds[m.type].label}, ${short(m.at)}`} onClick={() => choose(i, false)}>
+                  <Icon size={iconSize.sm} aria-hidden="true" />
+                </button>
+              )
+            })}
           </div>
-          <ul className={styles.table}>
-            {nextSteps.map((s) => (
-              <li key={s.id} className={styles.promise}>
+        </div>
+        <p className={styles.scale} aria-hidden="true">
+          <span>0:00</span>
+          <span className={styles.types}>
+            {Object.values(kinds).map(({ label: name, icon: Icon }) => <span key={name}><Icon size={iconSize.xs} />{name}</span>)}
+          </span>
+          <span>{short(call.seconds)}</span>
+        </p>
+
+        <motion.div key={sel.id} className={styles.quote} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={transitions.enter}>
+          <div className={styles.qHead}>
+            <img className={styles.avatar} src={speaker?.avatar ?? v2Avatar(speaker?.name ?? sel.speakerId)} alt="" width={28} height={28} />
+            <span className={styles.qName}>{speaker?.name}</span>
+            <span className={styles.meta}>{speaker?.title}</span>
+            <span className={styles.qType}><Kind size={iconSize.sm} aria-hidden="true" />{kinds[sel.type].label} · {short(sel.at)}</span>
+          </div>
+          <blockquote className={styles.qText}>{'\u201C'}{sel.quote}{'\u201D'}</blockquote>
+          <div className={styles.player}>
+            <Button type="button" variant="primary" size="sm" iconOnly className={styles.play} aria-label={playLabel} onClick={() => void toggle()}>
+              {clip === 'loading' ? <Loader2 size={iconSize.md} className={styles.spin} aria-hidden="true" /> : clip === 'error' ? <RotateCcw size={iconSize.md} aria-hidden="true" /> : playing ? <Pause size={iconSize.md} fill="currentColor" aria-hidden="true" /> : <Play size={iconSize.md} fill="currentColor" aria-hidden="true" />}
+            </Button>
+            <div ref={ruler} className={styles.wave} role="slider" tabIndex={0} aria-label="Clip scrubber" aria-valuemin={0} aria-valuemax={sel.clip} aria-valuenow={pos} aria-valuetext={`${short(pos)} of ${short(sel.clip)}`} onKeyDown={seek} onClick={seekPointer}>
+              <span aria-hidden="true">{wave.map((h, i) => <i key={i} style={{ '--h': h } as CSSProperties} />)}</span>
+              <span className={styles.waveOn} aria-hidden="true">{wave.map((h, i) => <i key={i} style={{ '--h': h } as CSSProperties} />)}</span>
+            </div>
+            <span className={styles.time}>{clip === 'error' ? 'Clip unavailable' : `${short(pos)} / ${short(sel.clip)}`}</span>
+          </div>
+        </motion.div>
+        {!loadClip && <p className={styles.meta}>Sample clips make no sound.</p>}
+      </section>
+
+      <section className={styles.section} aria-labelledby={`${uid}-note`} aria-busy={!summaryDone && summaryOn}>
+        <div className={styles.band}>
+          <h4 id={`${uid}-note`} className={styles.h}><Sparkles size={iconSize.sm} className={styles.spark} aria-hidden="true" />Summary</h4>
+          <span className={styles.meta}>{summaryModel}</span>
+          <Button type="button" variant="ghost" size="sm" iconOnly aria-label={copied ? 'Summary copied' : 'Copy summary'} onClick={copy} disabled={!summary}>
+            {copied ? <Check size={iconSize.md} aria-hidden="true" /> : <Copy size={iconSize.md} aria-hidden="true" />}
+          </Button>
+        </div>
+        {summary ? (
+          <p className={styles.summary}>
+            {words.map((w, i) => <span key={i} className={styles.w} data-read={i < read || undefined}>{w} </span>)}
+          </p>
+        ) : <p className={styles.meta}>No summary has been written for this call.</p>}
+      </section>
+
+      <section className={styles.section} aria-labelledby={`${uid}-steps`}>
+        <div className={styles.band}>
+          <h4 id={`${uid}-steps`} className={styles.h}>Next steps</h4>
+          <span className={styles.count}><AnimatedCounter value={closedCount} /> of {nextSteps.length} done</span>
+        </div>
+        <ul className={styles.steps}>
+          {nextSteps.map((s) => {
+            const owner = bySpeaker.get(s.ownerId)
+            return (
+              <li key={s.id} className={styles.step}>
                 <Checkbox id={`${uid}-${s.id}`} aria-label={s.label} checked={Boolean(done[s.id])} onCheckedChange={(v) => check(s, v === true)} />
-                <label htmlFor={`${uid}-${s.id}`} className={styles.pLabel} data-done={done[s.id] || undefined}>{s.label}</label>
-                <span className={styles.pOwner}>{bySpeaker.get(s.ownerId)?.name.split(' ')[0] ?? s.ownerId}</span>
-                <span className={styles.pDue}>{s.due}</span>
+                <label htmlFor={`${uid}-${s.id}`} className={styles.stepLabel} data-done={done[s.id] || undefined}>{s.label}</label>
+                <span className={styles.owner}><img className={styles.avatar} data-small="" src={owner?.avatar ?? v2Avatar(owner?.name ?? s.ownerId)} alt="" width={20} height={20} />{owner?.name.split(' ')[0] ?? s.ownerId}</span>
+                <span className={styles.due}>{s.due}</span>
               </li>
-            ))}
-          </ul>
-        </section>
-      </div>
+            )
+          })}
+        </ul>
+      </section>
       <p className={styles.sr} role="status" aria-live="polite">{announce}</p>
     </section>
   )

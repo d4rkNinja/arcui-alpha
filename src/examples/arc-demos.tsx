@@ -1,22 +1,22 @@
-/** Live demos for the vendored (free, MIT) items. Original items render with their own sample defaults. */
+/** Live demos for the vendored (free, MIT) items. The component is the subject: variants sit one click below it. */
 import { iconSize } from '../design-system/tokens/tokens'
-import { useEffect, useRef, useState, type ComponentType } from 'react'
+import { useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { Archive, ArrowRight, Check, ChevronLeft, ChevronRight, Clock, Download, Eye, ExternalLink, FileText, Folder, Globe, HardDrive, Heart, Image, Inbox, Lightbulb, Link2, ListMusic, Lock, MessageSquare, Minus, MousePointer2, Music2, PartyPopper, Pencil, Pin, Play, Plus, Redo2, RefreshCw, Save, Search, Send, Settings, ShieldCheck, SlidersHorizontal, ThumbsUp, Trash2, Undo2, UserPlus } from 'lucide-react'
+import { Archive, ArrowUp, Check, ChevronLeft, ChevronRight, Clock, Copy, Eye, FileText, Folder, Lock, MessageSquare, Minus, MousePointer2, Pencil, Pin, Play, Plus, Redo2, RefreshCw, Save, Send, Settings, ShieldCheck, ThumbsUp, Trash2, Undo2, Upload, UserPlus, Heart, Lightbulb, PartyPopper, Link2 } from 'lucide-react'
 import { enter } from '../design-system/motion/presets'
-import { Button } from '../components/actions/button/button'
+import { Button, type ButtonStatus } from '../components/actions/button/button'
 import { ActionButton } from '../components/actions/action-button/action-button'
 import { ActionSwap } from '../components/actions/action-swap/action-swap'
-import { ButtonGroup } from '../components/actions/button-group/button-group'
+import { ButtonGroup, type ButtonGroupVariant } from '../components/actions/button-group/button-group'
 import { ConfirmMorph, type ConfirmMorphMode } from '../components/actions/confirm-morph/confirm-morph'
 import { CopyButton } from '../components/actions/copy-button/copy-button'
-import { FloatingButtonGroup } from '../components/actions/floating-button-group/floating-button-group'
+import { FloatingButtonGroup, type FloatingButtonGroupOrientation } from '../components/actions/floating-button-group/floating-button-group'
 import { HoldToConfirm } from '../components/actions/hold-to-confirm/hold-to-confirm'
 import { IconMorph, type IconMorphName } from '../components/actions/icon-morph/icon-morph'
 import { Reactions } from '../components/actions/reactions/reactions'
 import { SplitButton } from '../components/actions/split-button/split-button'
 import { SwipeActions, SwipeActionsRow } from '../components/actions/swipe-actions/swipe-actions'
-import { ThemeSwitch } from '../components/actions/theme-switch/theme-switch'
+import { ThemeSwitch, runThemeTransition, type ThemeSwitchVariant } from '../components/actions/theme-switch/theme-switch'
 import * as Inputs from './demo-imports'
 import { Accordion } from '../components/disclosure/accordion/accordion'
 import { ExpandableCard } from '../components/disclosure/expandable-card/expandable-card'
@@ -32,7 +32,7 @@ import { Switch } from '../components/inputs/switch/switch'
 import { v2Avatar } from '../utilities/arc/v2-avatars'
 import { art } from '../utilities/art'
 import { useReducedMotion } from '../hooks/use-reduced-motion'
-import { Center, Foot, Lines, Meta, Muted, Photo, Row, Surface, Title, Window } from './stage'
+import { Center, Muted, Photo, Row, Title } from './stage'
 import * as Over from './demo-overlays'
 import * as Data from './demo-data'
 import * as Charts from './demo-charts'
@@ -40,7 +40,6 @@ import { blockDemos } from './demo-blocks'
 import { inputDemosA } from './demo-inputs-a'
 import { inputDemosB } from './demo-inputs-b'
 import { inputDemosC } from './demo-inputs-c'
-import s from './stage.module.css'
 import x from './arc-demos.module.css'
 
 const later = (ms = 900) => new Promise<void>((resolve) => setTimeout(resolve, ms))
@@ -57,146 +56,114 @@ function useMediaQuery(query: string) {
   return matches
 }
 
-function Theme({ variant }: { variant?: 'rise' | 'split' }) {
-  const [theme, setTheme] = useState<'light' | 'dark'>('light')
-  const tiny = useMediaQuery('(max-width: 360px)')
+/** A labelled variant picker. `options` are the values themselves, shown in sentence case. */
+function Pick<T extends string>({ label, value, onChange, options }: { label: string; value: T; onChange: (value: T) => void; options: readonly T[] }) {
   return (
-    <Center width="lg">
-      <Window title="Appearance" width="lg">
-        <div className={x.preferenceRow}>
-          <Title detail="Applies to this sample workspace">Theme</Title>
-          <ThemeSwitch theme={theme} variant={variant} label="Switch theme" iconOnly={tiny} onThemeChange={(next) => setTheme(next)} />
-        </div>
-        <div className={x.themePreview} data-theme={theme}>
-          <div className={x.themePreviewCard}>
-            <div className={x.themePreviewHead}><span /><span /></div>
-            <Lines count={2} />
-            <div className={x.themePreviewActions}><span>Publish</span><span>Save draft</span></div>
-          </div>
-        </div>
-        <Meta><Eye size={iconSize.sm} aria-hidden="true" /> Preview only. The documentation theme does not change.</Meta>
-      </Window>
+    <div className={x.pick}>
+      <span aria-hidden="true">{label}</span>
+      <SegmentedControl label={label} value={value} onValueChange={(next) => onChange(next as T)} options={options.map((option) => ({ value: option, label: option.length <= 2 ? option.toUpperCase() : option[0]!.toUpperCase() + option.slice(1) }))} />
+    </div>
+  )
+}
+
+/** The subject in the middle, its variant pickers underneath. */
+function Scene({ children, controls, note, width = 'lg' }: { children: ReactNode; controls?: ReactNode; note?: string; width?: 'md' | 'lg' | 'xl' }) {
+  return (
+    <Center width={width} className={x.scene}>
+      <div className={x.subject}>{children}</div>
+      {controls && <div className={x.controls}>{controls}</div>}
+      {note && <Muted>{note}</Muted>}
     </Center>
   )
 }
 
-function ButtonDemo() {
-  const [status, setStatus] = useState<'idle' | 'loading' | 'success'>('idle')
-  const upload = () => {
+/** Runs a fake request and walks a status through loading, the outcome, and back to idle. */
+function useStatus(outcome: 'succeeds' | 'fails') {
+  const [status, setStatus] = useState<ButtonStatus>('idle')
+  const run = () => {
     setStatus('loading')
-    void later(1200).then(() => setStatus('success')).then(() => later(1600)).then(() => setStatus('idle'))
+    void later(1100).then(() => setStatus(outcome === 'fails' ? 'error' : 'success')).then(() => later(1600)).then(() => setStatus('idle'))
   }
+  return [status, run] as const
+}
+
+const outcomes = ['succeeds', 'fails'] as const
+
+function ButtonDemo() {
+  const [outcome, setOutcome] = useState<(typeof outcomes)[number]>('succeeds')
+  const [status, upload] = useStatus(outcome)
   return (
-    <Center width="lg">
-      <Window title="Weekly revenue report">
-        <Meta><FileText size={iconSize.sm} aria-hidden="true" /> Draft · edited 2 hours ago</Meta>
-        <Lines count={3} />
-        <Foot>
-          <Button status={status} successLabel="Published" onClick={upload}><Send size={iconSize.md} aria-hidden="true" /> Publish report</Button>
-          <Button variant="soft">Save draft</Button>
-          <span data-push="" style={{ display: 'inline-flex', gap: 'var(--space-1)' }}>
-            <Button variant="ghost">Preview <ArrowRight size={iconSize.md} data-nudge="" aria-hidden="true" /></Button>
-            <Button variant="secondary" iconOnly aria-label="Report settings"><Settings size={iconSize.md} aria-hidden="true" /></Button>
-          </span>
-        </Foot>
-      </Window>
-      <Muted>Sample report. Publishing goes nowhere.</Muted>
-    </Center>
+    <Scene width="md" controls={<Pick label="Outcome" value={outcome} onChange={setOutcome} options={outcomes} />} note="Sample upload. No file leaves your browser.">
+      <Button size="lg" className={x.hero} status={status} successLabel="Uploaded" errorLabel="Try again" onClick={upload}><Upload size={iconSize.md} aria-hidden="true" /> Upload file</Button>
+      <p className={x.status} role="status">{status === 'success' ? 'q3-report.pdf uploaded' : status === 'error' ? 'The upload failed. Press to retry.' : ''}</p>
+      <div className={x.variants}>
+        <Button variant="secondary">Save draft</Button>
+        <Button variant="soft">Preview</Button>
+        <Button variant="ghost">Cancel</Button>
+        <Button variant="danger">Delete</Button>
+        <Button variant="secondary" iconOnly aria-label="Settings"><Settings size={iconSize.md} aria-hidden="true" /></Button>
+      </div>
+    </Scene>
   )
 }
 
 function ActionButtonDemo() {
-  const [offline, setOffline] = useState(false)
-  const save = () => later(1100).then(() => { if (offline) throw new Error('offline') })
+  const [outcome, setOutcome] = useState<(typeof outcomes)[number]>('succeeds')
+  const save = () => later(1100).then(() => { if (outcome === 'fails') throw new Error('offline') })
   return (
-    <Center width="lg">
-      <Window title="Workspace settings" width="lg">
-        <Row className={x.projectIdentity}>
-          <Avatar className={x.avatar40} name="Northwind Studio" size="md" />
-          <Title detail="Sample workspace · 8 members">Workspace profile</Title>
-        </Row>
-        <div className={x.settingsList}>
-          <div><span>Workspace name</span><strong>Northwind Studio</strong></div>
-          <div><span>Public profile</span><strong>Visible to members</strong></div>
-        </div>
-        <Row between className={x.settingControl}>
-          <Switch label="Simulate offline" checked={offline} onCheckedChange={setOffline} />
-          <Meta>Failure state</Meta>
-        </Row>
-        <Foot>
-          <ActionButton label="Save changes" successLabel="Saved" pendingLabel="Saving" errorLabel="Try again" onAction={save} />
-          <Button variant="soft">Discard</Button>
-          <span data-push=""><Button variant="ghost">Advanced <ArrowRight size={iconSize.md} data-nudge="" aria-hidden="true" /></Button></span>
-        </Foot>
-      </Window>
-      <Muted>Sample settings. Saving goes nowhere.</Muted>
-    </Center>
+    <Scene width="md" controls={<Pick label="Outcome" value={outcome} onChange={setOutcome} options={outcomes} />} note="Sample request. Nothing is saved.">
+      <ActionButton size="lg" className={x.hero} label="Save changes" successLabel="Saved" pendingLabel="Saving" errorLabel="Try again" onAction={save} />
+    </Scene>
   )
 }
 
 function CopyButtonDemo() {
-  const link = 'https://reports.example.com/northwind/weekly'
-  const embed = '<iframe src="https://reports.example.com/embed/weekly" title="Weekly report"></iframe>'
+  const link = 'https://example.com/q3'
   return (
-    <Center width="lg">
-      <Window title="Share report" width="lg">
-        <Row between>
-          <Row className={x.projectIdentity}>
-            <span className={x.projectIcon}><Globe size={iconSize.md} aria-hidden="true" /></span>
-            <Title detail="Anyone with the link can view">Public link</Title>
-          </Row>
-          <Meta className={x.shareAccess}>Sample access</Meta>
-        </Row>
-        <CopyButton preview value={link} label="Copy link" />
-        <div className={x.embedRow}>
-          <div className={x.embedCopy}><span>Embed code</span><code>{embed}</code></div>
-          <CopyButton iconOnly value={embed} label="Copy embed code" />
-        </div>
-        <Foot>
-          <Button variant="soft"><Lock size={iconSize.sm} aria-hidden="true" /> Manage access</Button>
-          <span data-push=""><Button variant="ghost">Open link <ExternalLink size={iconSize.md} data-nudge="" aria-hidden="true" /></Button></span>
-        </Foot>
-      </Window>
-      <Muted>Sample sharing. Copying uses your clipboard.</Muted>
-    </Center>
+    <Scene note="Copying uses your clipboard.">
+      <div className={x.share}>
+        <span>Share link</span>
+        <CopyButton preview size="md" value={link} label="Copy link" />
+      </div>
+      <div className={x.variants}>
+        <CopyButton size="md" value="npm install motion" label="Copy install command" />
+        <CopyButton size="md" iconOnly value={link} label="Copy link address" />
+      </div>
+    </Scene>
   )
 }
 
 const people = [
-  { name: 'Emma Collins', note: 'Product designer', off: 'Follow', on: 'Following', undo: 'Unfollow', pending: 'Following', icon: <UserPlus size={iconSize.sm} />, avatar: true, tone: 'accent' as const },
-  { name: 'Calm interfaces', note: 'Article · 8 min read', off: 'Save', on: 'Saved', undo: 'Remove', pending: 'Saving', icon: <Plus size={iconSize.sm} />, avatar: false, tone: 'quiet' as const },
-  { name: 'Ava Mitchell', note: 'Research lead', off: 'Invite', on: 'Invited', undo: 'Revoke', pending: 'Inviting', icon: <Send size={iconSize.sm} />, avatar: true, tone: 'accent' as const },
+  { name: 'Emma Collins', note: 'Product designer', off: 'Follow', on: 'Following', undo: 'Unfollow', pending: 'Following', said: ['You follow Emma Collins', 'You unfollowed Emma Collins'], icon: <UserPlus size={iconSize.sm} />, avatar: true, tone: 'accent' as const },
+  { name: 'Calm interfaces', note: 'Article, 8 min read', off: 'Save', on: 'Saved', undo: 'Remove', pending: 'Saving', said: ['Saved to your reading list', 'Removed from your reading list'], icon: <Plus size={iconSize.sm} />, avatar: false, tone: 'quiet' as const },
+  { name: 'Ava Mitchell', note: 'Research lead', off: 'Invite', on: 'Invited', undo: 'Revoke', pending: 'Inviting', said: ['Ava Mitchell is invited', 'Invite to Ava Mitchell revoked'], icon: <Send size={iconSize.sm} />, avatar: true, tone: 'accent' as const },
 ]
+
 function ActionSwapDemo() {
   const [offline, setOffline] = useState(false)
+  const [message, setMessage] = useState('')
   return (
-    <Center width="lg">
-      <Window title="Community" width="lg">
-        <Row between className={x.sceneHead}>
-          <Title detail="People and saved items">Network</Title>
-          <Meta>{people.length} connections</Meta>
-        </Row>
-        <ul className={x.swapList}>
-          {people.map((p) => (
-            <li key={p.name} className={x.swapItem}>
-              <Avatar className={x.avatar32} name={p.name} src={p.avatar ? v2Avatar(p.name) : undefined} shape={p.avatar ? 'circle' : 'square'} size="sm" />
-              <Title detail={p.note}>{p.name}</Title>
-              <ActionSwap
-                size="sm"
-                states={[{ id: 'off', label: p.off, icon: p.icon, tone: p.tone, pendingLabel: p.pending }, { id: 'on', label: p.on, icon: <Check size={iconSize.sm} />, tone: 'success', hoverLabel: p.undo }]}
-                onAction={() => later(800).then(() => { if (offline) throw new Error('offline') })}
-              />
-            </li>
-          ))}
-          <li className={`${x.swapItem} ${x.swapControl}`}><Switch label="Simulate offline" checked={offline} onCheckedChange={setOffline} /><span>Failure state</span></li>
-        </ul>
-      </Window>
-      <Muted>Sample network. Invitations are not sent.</Muted>
-    </Center>
+    <Scene width="md" controls={<Switch label="Simulate offline" checked={offline} onCheckedChange={(next) => { setOffline(next); setMessage('') }} />} note="Sample people. Nothing is sent.">
+      <ul className={x.card}>
+        {people.map((p) => (
+          <li key={p.name} className={x.person}>
+            <Avatar className={x.avatar40} name={p.name} src={p.avatar ? v2Avatar(p.name) : undefined} shape={p.avatar ? 'circle' : 'square'} size="md" />
+            <Title detail={p.note}>{p.name}</Title>
+            <ActionSwap
+              states={[{ id: 'off', label: p.off, icon: p.icon, tone: p.tone }, { id: 'on', label: p.on, icon: <Check size={iconSize.sm} />, tone: 'success', hoverLabel: p.undo, pendingLabel: p.pending }]}
+              onAction={() => later(800).then(() => { if (offline) { setMessage('You are offline. Nothing changed.'); throw new Error('offline') } })}
+              onValueChange={(value) => setMessage(p.said[value === 'on' ? 0 : 1]!)}
+            />
+          </li>
+        ))}
+      </ul>
+      <p className={x.status}>{message}</p>
+    </Scene>
   )
 }
 
 function ButtonGroupDemo() {
+  const [variant, setVariant] = useState<ButtonGroupVariant>('solid')
   const [zoom, setZoom] = useState(100)
   const [saved, setSaved] = useState(false)
   const save = () => {
@@ -204,228 +171,144 @@ function ButtonGroupDemo() {
     void later(1800).then(() => setSaved(false))
   }
   return (
-    <Center width="lg">
-      <Window title="Product spec" width="lg">
-        <div className={x.editorToolbar}>
-          <ButtonGroup
-            variant="solid" label="Document" collapseLabels
-            items={[
-              { id: 'save', label: saved ? 'Saved' : 'Save', reserve: ['Save', 'Saved'], icon: saved ? <Check size={iconSize.sm} /> : <Save size={iconSize.sm} />, onSelect: save },
-              { id: 'preview', label: 'Preview', icon: <Eye size={iconSize.sm} /> },
-            ]}
-            menu={{ label: 'More document actions', items: [{ id: 'schedule', label: 'Schedule', description: 'Pick a date and time', icon: <Clock size={iconSize.sm} /> }, { id: 'discard', label: 'Discard', icon: <Trash2 size={iconSize.sm} />, destructive: true }] }}
-          />
-          <ButtonGroup
-            label="Zoom" collapseLabels
-            items={[
-              { id: 'out', label: 'Zoom out', icon: <Minus size={iconSize.sm} />, iconOnly: true, disabled: zoom <= 50, onSelect: () => setZoom((z) => z - 25) },
-              { id: 'reset', label: `${zoom}%, reset zoom`, content: `${zoom}%`, onSelect: () => setZoom(100) },
-              { id: 'in', label: 'Zoom in', icon: <Plus size={iconSize.sm} />, iconOnly: true, disabled: zoom >= 200, onSelect: () => setZoom((z) => z + 25) },
-            ]}
-          />
-        </div>
-        <Meta><FileText size={iconSize.sm} aria-hidden="true" /> Draft · edited 12 minutes ago · {zoom}% zoom</Meta>
-        <Lines count={4} />
-      </Window>
-      <Muted>Sample document. Toolbar actions stay local.</Muted>
-    </Center>
+    <Scene controls={<Pick label="Variant" value={variant} onChange={setVariant} options={['solid', 'soft', 'outline']} />} note="Sample document. Nothing is saved.">
+      <ButtonGroup
+        variant={variant} label="Document" collapseLabels
+        items={[
+          { id: 'save', label: saved ? 'Saved' : 'Save', reserve: ['Save', 'Saved'], icon: saved ? <Check size={iconSize.md} /> : <Save size={iconSize.md} />, onSelect: save },
+          { id: 'preview', label: 'Preview', icon: <Eye size={iconSize.md} /> },
+          { id: 'duplicate', label: 'Duplicate', icon: <Copy size={iconSize.md} /> },
+        ]}
+        menu={{ label: 'More document actions', items: [{ id: 'schedule', label: 'Schedule', description: 'Pick a date and time', icon: <Clock size={iconSize.sm} /> }, { id: 'discard', label: 'Discard', icon: <Trash2 size={iconSize.sm} />, destructive: true }] }}
+      />
+      <ButtonGroup
+        label="Zoom" collapseLabels
+        items={[
+          { id: 'out', label: 'Zoom out', icon: <Minus size={iconSize.md} />, iconOnly: true, disabled: zoom <= 50, onSelect: () => setZoom((z) => z - 25) },
+          { id: 'reset', label: `${zoom}%, reset zoom`, content: `${zoom}%`, onSelect: () => setZoom(100) },
+          { id: 'in', label: 'Zoom in', icon: <Plus size={iconSize.md} />, iconOnly: true, disabled: zoom >= 200, onSelect: () => setZoom((z) => z + 25) },
+        ]}
+      />
+    </Scene>
   )
 }
 
 function CanvasToolsDemo() {
+  const [orientation, setOrientation] = useState<FloatingButtonGroupOrientation>('horizontal')
   const [tool, setTool] = useState('select')
   const [copied, setCopied] = useState(false)
-  const compact = useMediaQuery('(max-width: 520px)')
-  const tiny = useMediaQuery('(max-width: 360px)')
+  const compact = useMediaQuery('(max-width: 640px)')
+  const tiny = useMediaQuery('(max-width: 420px)')
   const share = () => { setCopied(true); void later(1600).then(() => setCopied(false)) }
   const tools = [['select', 'Select', MousePointer2], ['draw', 'Draw', Pencil], ['comment', 'Comment', MessageSquare]] as const
-  const toolItems = tools.map(([id, label, ToolIcon]) => ({ id, label, icon: <ToolIcon size={iconSize.md} />, iconOnly: true, pressed: tool === id, onSelect: () => setTool(id) }))
-  const shareItem = { id: 'share', label: copied ? 'Copied' : 'Share', reserveLabels: ['Share', 'Copied'], icon: copied ? <Check size={iconSize.md} /> : <Link2 size={iconSize.md} />, onSelect: share }
-  const presentItem = { id: 'present', label: 'Present', icon: <Play size={iconSize.md} /> }
+  const toolItems = tools.map(([id, label, ToolIcon]) => ({ id, label, icon: <ToolIcon size={iconSize.lg} />, iconOnly: true, pressed: tool === id, onSelect: () => setTool(id) }))
+  const shareItem = { id: 'share', label: copied ? 'Copied' : 'Share', reserveLabels: ['Share', 'Copied'], icon: copied ? <Check size={iconSize.lg} /> : <Link2 size={iconSize.lg} />, onSelect: share }
+  const items = tiny && orientation === 'horizontal'
+    ? [...toolItems, shareItem]
+    : [
+      ...toolItems,
+      { type: 'separator' as const },
+      { id: 'undo', label: 'Undo', icon: <Undo2 size={iconSize.lg} />, iconOnly: true },
+      { id: 'redo', label: 'Redo', icon: <Redo2 size={iconSize.lg} />, iconOnly: true, disabled: true },
+      { type: 'separator' as const },
+      shareItem,
+      { id: 'present', label: 'Present', icon: <Play size={iconSize.lg} /> },
+    ]
   return (
-    <Center width="xl">
-      <Window title="Homepage wireframe" width="xl">
-        <Row between className={x.canvasHead}>
-          <Title detail="Frame 24 · Marketing page">Hero exploration</Title>
-          <Meta>100% · Sample canvas</Meta>
-        </Row>
-        <div className={x.canvasBoard}>
-          <div className={x.artboard}>
-            <div className={x.artboardBar}><span /><span /></div>
-            <div className={x.artboardHero}>
-              <div className={x.artboardCopy}><Lines count={3} /><span className={x.artboardButton} /></div>
-              <div className={x.artboardMedia}><Image size={iconSize.lg} aria-hidden="true" /></div>
-            </div>
-            <div className={x.artboardCards}><span /><span /><span /></div>
-          </div>
-          <div className={x.canvasDock} role="region" aria-label="Canvas tools, scrollable" tabIndex={0}>
-            <FloatingButtonGroup
-              variant="floating"
-              label="Canvas tools"
-              exclusive
-              iconOnly={compact}
-              items={tiny
-                ? [...toolItems, shareItem]
-                : compact
-                  ? [...toolItems, { type: 'separator' as const }, shareItem, presentItem]
-                  : [
-                    ...toolItems,
-                    { type: 'separator' as const },
-                    { id: 'undo', label: 'Undo', icon: <Undo2 size={iconSize.md} />, iconOnly: true },
-                    { id: 'redo', label: 'Redo', icon: <Redo2 size={iconSize.md} />, iconOnly: true, disabled: true },
-                    { type: 'separator' as const },
-                    shareItem,
-                    presentItem,
-                  ]}
-            />
-          </div>
-        </div>
-      </Window>
-      <Muted>Sample canvas. Share feedback is simulated.</Muted>
-    </Center>
+    <Scene width="xl" controls={<Pick label="Direction" value={orientation} onChange={setOrientation} options={['horizontal', 'vertical']} />} note="Sample canvas tools. Sharing is simulated.">
+      <div className={x.dock} role="region" aria-label="Canvas tools, scrollable" tabIndex={0}>
+        <FloatingButtonGroup variant="floating" orientation={orientation} label="Canvas tools" exclusive iconOnly={compact || orientation === 'vertical'} items={items} />
+      </div>
+    </Scene>
   )
 }
 
 function SplitDemo() {
-  const [status, setStatus] = useState<'idle' | 'loading' | 'success'>('idle')
-  const publish = () => {
-    setStatus('loading')
-    void later(900).then(() => setStatus('success')).then(() => later(1600)).then(() => setStatus('idle'))
-  }
+  const [outcome, setOutcome] = useState<(typeof outcomes)[number]>('succeeds')
+  const [status, publish] = useStatus(outcome)
   return (
-    <Center width="lg">
-      <Window title="March product update" width="lg">
-        <Meta><FileText size={iconSize.sm} aria-hidden="true" /> Newsletter draft · sample audience</Meta>
-        <Lines count={3} />
-        <Foot>
-          <SplitButton
-            label="Publish" icon={<Send size={iconSize.sm} />} status={status} successLabel="Published" onClick={publish}
-            actions={[
-              { label: 'Schedule', description: 'Pick a date and time', icon: <Clock size={iconSize.sm} /> },
-              { label: 'Save draft', description: 'Keep it private for now', icon: <Save size={iconSize.sm} /> },
-              { label: 'Discard', icon: <Trash2 size={iconSize.sm} />, destructive: true },
-            ]}
-          />
-          <Button variant="soft"><Eye size={iconSize.sm} aria-hidden="true" /> Preview</Button>
-          <span data-push=""><Meta>Autosaved 2 minutes ago</Meta></span>
-        </Foot>
-      </Window>
-      <Muted>Sample action. Nothing is published.</Muted>
-    </Center>
+    <Scene width="md" controls={<Pick label="Outcome" value={outcome} onChange={setOutcome} options={outcomes} />} note="Sample release note. Nothing is published.">
+      <SplitButton
+        size="lg" label="Publish" icon={<Send size={iconSize.md} />} status={status} successLabel="Published" errorLabel="Try again" onClick={publish}
+        actions={[
+          { label: 'Schedule', description: 'Pick a date and time', icon: <Clock size={iconSize.md} /> },
+          { label: 'Save draft', description: 'Keep it private for now', icon: <Save size={iconSize.md} /> },
+          { label: 'Discard draft', icon: <Trash2 size={iconSize.md} />, destructive: true },
+        ]}
+      />
+    </Scene>
   )
 }
 
 function ConfirmMorphDemo() {
-  const [mode, setMode] = useState('press')
-  const [outcome, setOutcome] = useState('ok')
-  const run = () => later(1100).then(() => { if (outcome === 'fail') throw new Error('failed') })
+  const [mode, setMode] = useState<ConfirmMorphMode>('press')
+  const [fails, setFails] = useState(false)
+  const [deleted, setDeleted] = useState(false)
+  const [round, setRound] = useState(0)
+  const restart = () => { setDeleted(false); setRound((current) => current + 1) }
+  const run = () => later(1100).then(() => { if (fails) throw new Error('failed') })
   return (
-    <Center width="lg">
-      <Window title="Project settings" width="lg">
-        <Row between className={x.projectHead}>
-          <Row className={x.projectIdentity}>
-            <span className={x.projectIcon}><Folder size={iconSize.md} aria-hidden="true" /></span>
-            <Title detail="Sample project · 12 documents">Northwind redesign</Title>
-          </Row>
-          <Meta><ShieldCheck size={iconSize.sm} aria-hidden="true" /> Private</Meta>
-        </Row>
-        <div className={x.dangerZone}>
-          <div className={x.dangerCopy}>
-            <strong>Delete project</strong>
-            <span>Removes this sample project, its files and its sharing links.</span>
-          </div>
-          <ConfirmMorph key={mode} label="Delete project" icon={<Trash2 size={iconSize.sm} />} prompt="Delete it?" confirmMode={mode as ConfirmMorphMode} onConfirm={run} onUndo={() => later(600)} />
-        </div>
-        <div className={x.demoControls}>
-          <div><span>Confirm with</span><SegmentedControl label="Confirm with" value={mode} onValueChange={setMode} options={[{ value: 'press', label: 'Click' }, { value: 'hold', label: 'Hold' }, { value: 'countdown', label: 'Countdown' }]} /></div>
-          <div><span>Outcome</span><SegmentedControl label="Outcome" value={outcome} onValueChange={setOutcome} options={[{ value: 'ok', label: 'Succeeds' }, { value: 'fail', label: 'Fails' }]} /></div>
-        </div>
-      </Window>
-      <Muted>Sample destructive action. Nothing is deleted.</Muted>
-    </Center>
+    <Scene
+      controls={<><Pick label="Confirm with" value={mode} onChange={(next) => { setMode(next); restart() }} options={['press', 'hold', 'countdown']} /><Switch label="Fail the request" checked={fails} onCheckedChange={setFails} /></>}
+      note="Sample project. Nothing is deleted."
+    >
+      <div className={x.project}>
+        <span className={x.projectName} data-gone={deleted || undefined}>
+          <Folder size={iconSize.lg} aria-hidden="true" />
+          {deleted ? 'No projects' : 'Northwind redesign'}
+        </span>
+        <ConfirmMorph
+          key={`${mode}-${round}`} label="Delete project" icon={<Trash2 size={iconSize.md} />} prompt="Delete it?" confirmMode={mode} resultTimeout={0}
+          onConfirm={run} onUndo={() => later(600)}
+          onStateChange={(state) => { if (state === 'done') setDeleted(true); if (state === 'idle') setDeleted(false) }}
+        />
+      </div>
+      <div className={x.after}>{deleted && <Button size="sm" variant="ghost" onClick={restart}><RefreshCw size={iconSize.sm} aria-hidden="true" /> Restore sample</Button>}</div>
+    </Scene>
   )
 }
 
 function HoldDemo() {
-  const [round, setRound] = useState(0)
+  const [holding, setHolding] = useState(false)
   const [done, setDone] = useState(false)
   return (
-    <Center width="lg">
-      <Window title="Storage" width="lg">
-        <Row between>
-          <Row className={x.projectIdentity}>
-            <span className={x.projectIcon}><HardDrive size={iconSize.md} aria-hidden="true" /></span>
-            <Title detail="Northwind redesign · sample archive">Project archive</Title>
-          </Row>
-          <Meta>8.4 GB</Meta>
-        </Row>
-        <div className={x.dangerZone}>
-          <div className={x.dangerCopy}>
-            <strong>Delete archive</strong>
-            <span>Removes stored exports and local backups in this sample.</span>
-          </div>
-          <HoldToConfirm key={round} tone="danger" label="Hold to delete archive" holdingLabel="Keep holding" confirmedLabel="Archive deleted" onConfirm={() => setDone(true)} />
-        </div>
-        <Foot>
-          {done
-            ? <Button size="sm" variant="secondary" onClick={() => { setDone(false); setRound(round + 1) }}><RefreshCw size={iconSize.sm} aria-hidden="true" /> Restore sample</Button>
-            : <Meta>Hold for 1.2 seconds. Releasing early rewinds the fill.</Meta>}
-        </Foot>
-      </Window>
-      <Muted>Sample archive. Nothing is deleted.</Muted>
-    </Center>
+    <Scene width="md" note="Sample project. Nothing is deleted.">
+      <HoldToConfirm size="lg" tone="danger" label="Hold to delete project" holdingLabel="Keep holding" confirmedLabel="Project deleted" confirmed={done} onHoldChange={setHolding} onConfirm={() => setDone(true)} />
+      <div className={x.after}>
+        {done
+          ? <Button size="sm" variant="ghost" onClick={() => setDone(false)}><RefreshCw size={iconSize.sm} aria-hidden="true" /> Restore sample</Button>
+          : <p className={x.status}>{holding ? 'Keep holding to delete' : 'Hold for 1.2 seconds, or hold Space'}</p>}
+      </div>
+    </Scene>
   )
 }
 
-function MorphToggle({ name, state, label, primary = false, onToggle }: { name: IconMorphName; state: boolean; label: string; primary?: boolean; onToggle: () => void }) {
-  return (
-    <Button type="button" variant={primary ? 'primary' : 'secondary'} size={primary ? 'lg' : 'md'} iconOnly aria-label={label} aria-pressed={state} className={primary ? x.playerPlay : undefined} onClick={onToggle}>
-      <IconMorph name={name} state={state} size={primary ? iconSize.xl : iconSize.lg} />
-    </Button>
-  )
-}
+const morphs: { name: IconMorphName; off: string; on: string }[] = [
+  { name: 'menu', off: 'Menu', on: 'Close menu' },
+  { name: 'play', off: 'Paused', on: 'Playing' },
+  { name: 'plus', off: 'Add to list', on: 'Added' },
+  { name: 'copy', off: 'Copy', on: 'Copied' },
+  { name: 'theme', off: 'Light', on: 'Dark' },
+  { name: 'chevron', off: 'Show details', on: 'Hide details' },
+  { name: 'bell', off: 'Alerts off', on: 'Alerts on' },
+  { name: 'heart', off: '128 likes', on: '129 likes' },
+]
 
 function IconMorphDemo() {
-  const [on, setOn] = useState<Record<IconMorphName, boolean>>({ menu: false, play: true, plus: false, copy: false, theme: false, chevron: false, bell: true, heart: false })
-  const toggle = (name: IconMorphName) => {
-    setOn((current) => ({ ...current, [name]: !current[name] }))
-    if (name === 'copy') void later(1600).then(() => setOn((current) => ({ ...current, copy: false })))
-  }
+  const [on, setOn] = useState<Partial<Record<IconMorphName, boolean>>>({ bell: true })
+  const toggle = (name: IconMorphName) => setOn((current) => ({ ...current, [name]: !current[name] }))
   return (
-    <Center width="lg">
-      <Window title="Now playing" width="lg">
-        <div className={x.playerBar}>
-          <MorphToggle name="menu" state={on.menu} label={on.menu ? 'Close player menu' : 'Open player menu'} onToggle={() => toggle('menu')} />
-          <Title detail="Design systems podcast">Motion as feedback</Title>
-          <MorphToggle name="theme" state={on.theme} label={on.theme ? 'Use light player theme' : 'Use dark player theme'} onToggle={() => toggle('theme')} />
-        </div>
-        <div className={x.playerBody}>
-          <div className={x.album}>
-            <Photo src={art.dusk} alt="Dusk coloured episode artwork" />
-            <span><Music2 size={iconSize.sm} aria-hidden="true" /></span>
-          </div>
-          <div className={x.trackInfo}>
-            <div className={x.trackTitle}>
-              <strong>Motion as feedback</strong>
-              <span>Chapter 4 · 18 minutes remaining</span>
-            </div>
-            <div className={x.playProgress} aria-hidden="true"><span /></div>
-            <div className={x.playerControls}>
-              <MorphToggle name="plus" state={on.plus} label={on.plus ? 'Remove episode from queue' : 'Add episode to queue'} onToggle={() => toggle('plus')} />
-              <MorphToggle name="play" state={on.play} primary label={on.play ? 'Pause episode' : 'Play episode'} onToggle={() => toggle('play')} />
-              <MorphToggle name="copy" state={on.copy} label={on.copy ? 'Episode link copied' : 'Copy episode link'} onToggle={() => toggle('copy')} />
-              <MorphToggle name="heart" state={on.heart} label={on.heart ? 'Unlike episode' : 'Like episode'} onToggle={() => toggle('heart')} />
-            </div>
-            <Meta><ListMusic size={iconSize.sm} aria-hidden="true" /> Episode 12 · sample audio player</Meta>
-          </div>
-        </div>
-        <div className={x.playerFoot}>
-          <Button size="sm" variant="ghost" aria-pressed={on.bell} onClick={() => toggle('bell')}><IconMorph name="bell" state={on.bell} size={iconSize.lg} />{on.bell ? 'Alerts on' : 'Alerts off'}</Button>
-          <Button size="sm" variant="ghost" aria-expanded={on.chevron} onClick={() => toggle('chevron')}><IconMorph name="chevron" state={on.chevron} size={iconSize.lg} />{on.chevron ? 'Hide details' : 'Show details'}</Button>
-        </div>
-      </Window>
-      <Muted>Sample player. No audio plays.</Muted>
-    </Center>
+    <Scene>
+      <div className={x.tiles}>
+        {morphs.map((morph) => (
+          // reuse-ok: the whole tile is one toggle with a stacked icon and caption
+          <button key={morph.name} type="button" className={x.tile} aria-pressed={Boolean(on[morph.name])} onClick={() => toggle(morph.name)}>
+            <IconMorph name={morph.name} state={Boolean(on[morph.name])} size={iconSize.xl} />
+            <span>{on[morph.name] ? morph.on : morph.off}</span>
+          </button>
+        ))}
+      </div>
+    </Scene>
   )
 }
 
@@ -435,177 +318,191 @@ const reactionOptions = [
   { id: 'love', label: 'Love', icon: Heart },
   { id: 'idea', label: 'Idea', icon: Lightbulb },
 ]
+
 function ReactionsDemo() {
   return (
-    <Center width="lg">
-      <Surface width="lg" className={x.postCard}>
-        <Row between>
-          <Row className={x.projectIdentity}>
-            <Avatar className={x.avatar32} name="Sofia Ramirez" src={v2Avatar('Sofia Ramirez')} size="sm" />
-            <Title detail="Atlas 2.4 · Sep 16">Sofia Ramirez</Title>
-          </Row>
-          <Meta>Release notes</Meta>
+    <Scene note="Sample post. Reactions stay on this page.">
+      <article className={`${x.card} ${x.post}`}>
+        <Row className={x.identity}>
+          <Avatar className={x.avatar40} name="Sofia Ramirez" src={v2Avatar('Sofia Ramirez')} size="md" />
+          <Title detail="Atlas 2.4, Sep 16">Sofia Ramirez</Title>
         </Row>
-        <div className={x.postText}><strong>Offline drafts are here</strong><span>Keep editing offline. Drafts sync when you reconnect. This sample update shows how a team can acknowledge the release without opening a reply thread.</span></div>
-        <div className={x.postFooter}>
+        <div className={x.postText}><strong>Offline drafts are here</strong><span>Keep editing offline. Drafts sync when you reconnect.</span></div>
+        <div className={x.postFoot}>
           <Reactions options={reactionOptions} defaultValue={[{ id: 'party', count: 12, reacted: false, people: ['Emma', 'Marcus'] }, { id: 'like', count: 9, reacted: false, people: ['Ava', 'Emma'] }, { id: 'idea', count: 4, reacted: true, people: ['Marcus', 'Ava'] }]} />
-          <Meta><MessageSquare size={iconSize.sm} aria-hidden="true" /> 6 sample comments</Meta>
         </div>
-      </Surface>
-      <Muted>Sample update. Reactions stay local.</Muted>
-    </Center>
+      </article>
+    </Scene>
   )
 }
 
 const inbox = [
-  { id: 'e', name: 'Emma Collins', subject: 'Launch checklist', preview: 'QA signed off.', time: '9:41' },
+  { id: 'e', name: 'Emma Collins', subject: 'Launch checklist', preview: 'QA signed off this morning.', time: '9:41' },
   { id: 'm', name: 'Marcus Johnson', subject: 'Invoice INV-2048', preview: 'Due October 3.', time: '8:15' },
   { id: 'a', name: 'Ava Mitchell', subject: 'Friday readout', preview: 'Room 4B at 2 pm.', time: 'Yesterday' },
   { id: 's', name: 'Sofia Ramirez', subject: 'Design crit notes', preview: 'New navigation ideas.', time: 'Mon' },
 ]
+
 function SwipeDemo() {
   const [rows, setRows] = useState(inbox)
   const remove = (id: string) => setRows((r) => r.filter((row) => row.id !== id))
   return (
-    <Center width="lg">
-      <Window title="Mail" width="lg">
-        <Row between className={x.swipeHead}>
-          <Row className={x.projectIdentity}>
-            <span className={x.projectIcon}><Inbox size={iconSize.md} aria-hidden="true" /></span>
-            <Title detail="Sample account">Inbox</Title>
-          </Row>
-          <Meta>{rows.length} remaining</Meta>
-        </Row>
-        <div className={x.swipeBody}>
-          <SwipeActions label="Messages">
-            {rows.map((mail) => (
-              <SwipeActionsRow
-                key={mail.id}
-                label={`Message from ${mail.name}`}
-                leading={[{ label: 'Pin', icon: <Pin size={iconSize.md} />, tone: 'accent', keepRow: true, onSelect: () => setRows((r) => [mail, ...r.filter((row) => row.id !== mail.id)]) }]}
-                trailing={[{ label: 'Archive', icon: <Archive size={iconSize.md} />, onSelect: () => remove(mail.id) }, { label: 'Delete', icon: <Trash2 size={iconSize.md} />, tone: 'danger', onSelect: () => remove(mail.id) }]}
-              >
-                <div className={x.mail}>
-                  <Avatar className={x.avatar40} name={mail.name} src={v2Avatar(mail.name)} size="md" />
-                  <div className={x.mailBody}>
-                    <div className={x.mailHead}><strong>{mail.name}</strong><span>{mail.time}</span></div>
-                    <span>{mail.subject}</span>
-                    <span>{mail.preview}</span>
-                  </div>
-                </div>
-              </SwipeActionsRow>
-            ))}
-          </SwipeActions>
-        </div>
-        <Foot>
+    <Scene width="md" note="Sample mail. Swipe a row or use its menu.">
+      <div className={x.inbox}>
+        <Row between>
+          <strong className={x.heading}>Inbox</strong>
           {rows.length < inbox.length
-            ? <Button size="sm" variant="secondary" onClick={() => setRows(inbox)}><RefreshCw size={iconSize.sm} aria-hidden="true" /> Restore inbox</Button>
-            : <Meta>Swipe a message, or open its row menu for the same actions.</Meta>}
-        </Foot>
-      </Window>
-      <Muted>Sample messages. Archive and delete stay local.</Muted>
-    </Center>
+            ? <Button size="sm" variant="ghost" onClick={() => setRows(inbox)}><RefreshCw size={iconSize.sm} aria-hidden="true" /> Restore</Button>
+            : <span className={x.quiet}>{rows.length} messages</span>}
+        </Row>
+        <SwipeActions label="Messages">
+          {rows.map((mail) => (
+            <SwipeActionsRow
+              key={mail.id}
+              label={`Message from ${mail.name}`}
+              leading={[{ label: 'Pin', icon: <Pin size={iconSize.md} />, tone: 'accent', keepRow: true, onSelect: () => setRows((r) => [mail, ...r.filter((row) => row.id !== mail.id)]) }]}
+              trailing={[{ label: 'Archive', icon: <Archive size={iconSize.md} />, onSelect: () => remove(mail.id) }, { label: 'Delete', icon: <Trash2 size={iconSize.md} />, tone: 'danger', onSelect: () => remove(mail.id) }]}
+            >
+              <div className={x.mail}>
+                <Avatar className={x.avatar40} name={mail.name} src={v2Avatar(mail.name)} size="md" />
+                <div className={x.mailBody}>
+                  <div className={x.mailHead}><strong>{mail.name}</strong><span>{mail.time}</span></div>
+                  <span>{mail.subject}</span>
+                  <span>{mail.preview}</span>
+                </div>
+              </div>
+            </SwipeActionsRow>
+          ))}
+        </SwipeActions>
+      </div>
+    </Scene>
   )
 }
+
+function Theme({ variant: initial = 'reveal' }: { variant?: ThemeSwitchVariant }) {
+  const [theme, setTheme] = useState<'light' | 'dark'>('light')
+  const [variant, setVariant] = useState<ThemeSwitchVariant>(initial)
+  // The sample starts in the page's theme; read after mount so the first render stays deterministic.
+  useEffect(() => { if (document.documentElement.dataset.theme === 'dark') setTheme('dark') }, [])
+  const change = (next: 'light' | 'dark', kind: ThemeSwitchVariant, trigger: HTMLElement) => runThemeTransition(() => setTheme(next), kind, trigger)
+  return (
+    <Scene
+      width="md"
+      controls={<Pick label="Transition" value={variant} onChange={setVariant} options={['reveal', 'eclipse', 'split', 'rise']} />}
+      note="Only the sample panel changes theme."
+    >
+      <div className={x.themeRow}>
+        <ThemeSwitch size="lg" theme={theme} variant={variant} onThemeChange={change} />
+        <ThemeSwitch size="lg" iconOnly theme={theme} variant={variant} onThemeChange={change} />
+      </div>
+      <div className={x.themeCard} data-theme={theme}>
+        <Title detail="Last 30 days">Northwind revenue</Title>
+        <strong className={x.figureValue}>$48,250</strong>
+        <Row between>
+          <span className={x.quiet}>312 invoices paid</span>
+          <Button size="sm" variant="secondary">Export</Button>
+        </Row>
+      </div>
+    </Scene>
+  )
+}
+
+const answers = [
+  { title: 'Can I change plans later?', content: 'Yes. A new plan starts right away, and the difference is prorated on your next invoice.' },
+  { title: 'What happens to my data if I cancel?', content: 'Your workspace stays readable for 30 days. You can export projects and invoices during that time.' },
+  { title: 'Do you support single sign-on?', content: 'Single sign-on with SAML is available on the Business plan. Admins turn it on under Security.' },
+  { title: 'How many people can I invite?', content: 'Each paid seat covers one member. Guests can view shared projects without a seat.' },
+]
 
 function AccordionDemo() {
-  const items = [
-    { title: 'What is included?', icon: <FileText size={iconSize.sm} aria-hidden="true" />, meta: 'Overview', content: 'React components, blocks and templates with keyboard support, semantic markup and reduced-motion paths.' },
-    { title: 'Can I use this in a product?', icon: <Lock size={iconSize.sm} aria-hidden="true" />, meta: 'License', content: 'Yes. The vendored items are MIT licensed. Check the third-party notices when you redistribute them.' },
-    { title: 'How do design values ship?', icon: <Settings size={iconSize.sm} aria-hidden="true" />, meta: 'Tokens', content: 'One token source feeds the CSS custom properties, component styles, documentation and registry output.' },
-    { title: 'Does motion respect accessibility?', icon: <ShieldCheck size={iconSize.sm} aria-hidden="true" />, meta: 'Access', content: 'Every animated component has a reduced-motion branch, and interactions remain available from the keyboard.' },
-  ]
+  const [mode, setMode] = useState<'single' | 'multiple'>('single')
   return (
-    <Center width="lg">
-      <Window title="Help center" width="lg">
-        <Row between>
-          <Title detail="Answers about the component library">Getting started</Title>
-          <Meta>{items.length} answers</Meta>
-        </Row>
-        <Accordion size="lg" items={items} />
-      </Window>
-      <Muted>Sample help content for the library.</Muted>
-    </Center>
+    <Scene controls={<Pick label="Open" value={mode} onChange={setMode} options={['single', 'multiple']} />} note="Sample help questions.">
+      <Accordion key={mode} size="lg" multiple={mode === 'multiple'} items={answers} />
+    </Scene>
   )
 }
 
+const checklist = ['Copy review', 'Empty states', 'Keyboard pass', 'Dark mode', 'Release notes', 'Rollback plan']
+
 function ExpandableCardDemo() {
-  const [done, setDone] = useState(['Copy review', 'Empty states', 'Keyboard pass', 'Dark mode'])
-  const all = ['Copy review', 'Empty states', 'Keyboard pass', 'Dark mode', 'Release notes', 'Rollback plan']
+  const [done, setDone] = useState(checklist.slice(0, 4))
   return (
-    <Center width="xl">
-      <Window title="Launch operations" width="xl">
-        <Row between>
-          <Title detail="Website refresh · sample rollout">Launch plan</Title>
-          <Meta>Owner Ava Mitchell</Meta>
-        </Row>
-        <ExpandableCard defaultExpanded title="Launch checklist" description={`${done.length} of ${all.length} items complete`} progress={done.length / all.length} width={320} expandedWidth={520} icon={<Send size={iconSize.md} aria-hidden="true" />}>
-          <div className={x.checklistMeta}><span>Review before Friday</span><span>Sample checklist</span></div>
-          <ul className={s.list}>
-            {all.map((task) => (
-              <li key={task} className={s.item}>
+    <Scene>
+      <div className={x.expandStage}>
+        <ExpandableCard title="Launch checklist" description={`${done.length} of ${checklist.length} items complete`} progress={done.length / checklist.length} width={420} expandedWidth={520} icon={<Send size={iconSize.md} aria-hidden="true" />}>
+          <ul className={x.tasks}>
+            {checklist.map((task) => (
+              <li key={task}>
                 <Switch label={task} labelPosition="start" checked={done.includes(task)} onCheckedChange={(v) => setDone(v ? [...done, task] : done.filter((t) => t !== task))} />
               </li>
             ))}
           </ul>
         </ExpandableCard>
-      </Window>
-      <Muted>Sample rollout. Checklist state stays local.</Muted>
-    </Center>
+      </div>
+    </Scene>
   )
 }
 
 function ExpandableTextDemo() {
   return (
-    <Center width="lg">
-      <Window title="Catalogue" width="lg">
-        <Row between>
-          <Title detail="Studio ceramics · sample object">Cobalt stoneware vase</Title>
-          <Meta>Object 04</Meta>
-        </Row>
-        <div className={x.textCard}>
-          <div className={x.thumb}><Photo src={art.vase} alt="Cobalt stoneware vase" /></div>
-          <div>
-            <div className={x.objectFacts}><span>Hand finished</span><span>Stoneware</span></div>
-            <ExpandableText lines={3}>Thrown in three soft curves, this vase catches the light along each ridge. The glaze pools darker in the hollows and runs thin at the lip, so no two pieces read the same. Each one is fired twice and finished by hand. The sample description continues with care notes, dimensions and the small variations a buyer should expect before choosing a piece.</ExpandableText>
-          </div>
+    <Scene note="Sample catalogue copy.">
+      <div className={`${x.card} ${x.object}`}>
+        <div className={x.thumb}><Photo src={art.vase} alt="Cobalt stoneware vase" /></div>
+        <div>
+          <strong className={x.title}>Cobalt stoneware vase</strong>
+          <span className={x.quiet}>$86, ships in 3 days</span>
+          <ExpandableText lines={3}>
+            <p>Thrown in three soft curves, this vase catches the light along each ridge. The cobalt glaze pools darker in the hollows and runs thin at the lip.</p>
+            <p>The narrow neck holds a single stem upright. A sanded foot keeps it steady on a shelf. Fired twice, 24 cm tall, hand wash only.</p>
+          </ExpandableText>
         </div>
-      </Window>
-      <Muted>Sample catalogue copy.</Muted>
-    </Center>
+      </div>
+    </Scene>
   )
 }
 
+const rooms = [['Living room', art.lamp], ['Sunroom', art.coast], ['Study', art.desk], ['Lounge', art.chair], ['Terrace', art.dusk], ['Studio', art.vase]] as const
+const updates = [
+  ['Emma Collins', 'approved the onboarding redesign', '2m'],
+  ['Marcus Johnson', 'merged a fix for the checkout test', '9m'],
+  ['Ava Mitchell', 'shared the retention report', '21m'],
+  ['Daniel Kim', 'rotated the staging API keys', '38m'],
+  ['Sofia Ramirez', 'moved the vendor review to Thursday', '1h'],
+  ['Chloe Nguyen', 'left 4 comments on the pricing page', '1h'],
+  ['Liam Patel', 'closed 3 support tickets', '2h'],
+  ['Emma Collins', 'invited two new members', '3h'],
+] as const
+
 function ScrollDemo() {
-  const rooms = [['Living room', art.lamp], ['Sunroom', art.coast], ['Study', art.desk], ['Lounge', art.chair], ['Terrace', art.dusk], ['Studio', art.vase]]
-  const [tab, setTab] = useState('rooms')
+  const [view, setView] = useState<'rooms' | 'activity'>('rooms')
+  const [scrolled, setScrolled] = useState(false)
   const viewport = useRef<HTMLDivElement>(null)
   const reduceMotion = useReducedMotion()
+  const behavior = reduceMotion ? 'auto' as const : 'smooth' as const
   const nudge = (dir: number) => {
-    const view = viewport.current
-    const card = view?.querySelector('figure')
-    if (!view || !card) return
+    const node = viewport.current
+    const card = node?.querySelector('figure')
+    if (!node || !card) return
     const gap = parseFloat(getComputedStyle(card.parentElement ?? card).columnGap) || 0
-    view.scrollBy({ left: dir * (card.getBoundingClientRect().width + gap), behavior: reduceMotion ? 'auto' : 'smooth' })
+    node.scrollBy({ left: dir * (card.getBoundingClientRect().width + gap), behavior })
   }
   return (
-    <Center width="lg">
-      <Surface width="lg" className={x.roomsCard}>
+    <Scene width="xl" note="Sample rooms and activity.">
+      <div className={`${x.card} ${x.rooms}`}>
         <Row between>
-          <Title detail="Six sample spaces">Interior portfolio</Title>
-          <Meta>Updated this week</Meta>
-        </Row>
-        <div className={x.roomsBar}>
-          <SegmentedControl label="Section" value={tab} onValueChange={setTab} options={[{ value: 'rooms', label: 'Rooms' }, { value: 'activity', label: 'Activity' }]} />
-          {tab === 'rooms' && (
+          <SegmentedControl label="View" value={view} onValueChange={(next) => { setView(next as 'rooms' | 'activity'); setScrolled(false) }} options={[{ value: 'rooms', label: 'Rooms' }, { value: 'activity', label: 'Activity' }]} />
+          {view === 'rooms' ? (
             <div className={x.roomsNav}>
-              <Button size="sm" variant="ghost" iconOnly aria-label="Scroll left" onClick={() => nudge(-1)}><ChevronLeft size={iconSize.md} /></Button>
-              <Button size="sm" variant="ghost" iconOnly aria-label="Scroll right" onClick={() => nudge(1)}><ChevronRight size={iconSize.md} /></Button>
+              <Button variant="ghost" iconOnly aria-label="Scroll left" onClick={() => nudge(-1)}><ChevronLeft size={iconSize.md} /></Button>
+              <Button variant="ghost" iconOnly aria-label="Scroll right" onClick={() => nudge(1)}><ChevronRight size={iconSize.md} /></Button>
             </div>
+          ) : (
+            <Button variant="ghost" iconOnly aria-label="Back to top" disabled={!scrolled} onClick={() => viewport.current?.scrollTo({ top: 0, behavior })}><ArrowUp size={iconSize.md} /></Button>
           )}
-        </div>
-        {tab === 'rooms' ? (
-          <ScrollArea orientation="horizontal" scrollbars="auto" label="Rooms" snap="x proximity" viewportRef={viewport}>
+        </Row>
+        {view === 'rooms' ? (
+          <ScrollArea key="rooms" orientation="horizontal" label="Rooms" snap="x proximity" viewportRef={viewport} className={x.strip}>
             <div className={x.roomsRow}>
               {rooms.map(([name, src]) => (
                 <figure key={name} className={x.figure}>
@@ -616,80 +513,64 @@ function ScrollDemo() {
             </div>
           </ScrollArea>
         ) : (
-          <ul className={s.list}>
-            {rooms.map(([name]) => <li key={name} className={s.item}><span>{name} was updated</span><span>Sample data</span></li>)}
-          </ul>
+          <ScrollArea key="activity" label="Activity" className={x.updates} viewportRef={viewport} onEdgeChange={(edges) => setScrolled(edges.top)}>
+            <ul className={x.feed}>
+              {updates.map(([name, action, time]) => (
+                <li key={`${name}-${action}`}>
+                  <Avatar name={name} src={v2Avatar(name)} size="sm" />
+                  <span><strong>{name}</strong> {action}</span>
+                  <small>{time}</small>
+                </li>
+              ))}
+            </ul>
+          </ScrollArea>
         )}
-      </Surface>
-      <Muted>Sample interiors. Scrolling is native.</Muted>
-    </Center>
+      </div>
+    </Scene>
   )
 }
 
+const projects = [['Website refresh', 'Due Friday'], ['Mobile onboarding', '8 open tasks'], ['Design system audit', 'In progress']]
+const activity = [['Ava moved Website refresh to review', '9:41'], ['Marcus commented on Mobile onboarding', '8:15'], ['Sofia updated the motion tokens', 'Yesterday']]
+
 function TabsDemo() {
+  const [variant, setVariant] = useState<'pill' | 'line'>('pill')
   const [alerts, setAlerts] = useState(true)
   const [digest, setDigest] = useState(false)
-  const projects = [
-    ['Website refresh', 'Design review', 'Due Friday'],
-    ['Mobile onboarding', 'Prototype pass', '8 tasks'],
-    ['Design system audit', 'Token cleanup', 'In progress'],
-  ]
-  const activity = [
-    ['Ava moved Website refresh to review', '9:41'],
-    ['Marcus commented on Mobile onboarding', '8:15'],
-    ['Sofia updated the motion tokens', 'Yesterday'],
-  ]
+  const list = (rows: string[][]) => <ul className={x.rows}>{rows.map(([name, meta]) => <li key={name}><span>{name}</span><span className={x.quiet}>{meta}</span></li>)}</ul>
   return (
-    <Center width="lg">
-      <Window title="Northwind workspace" width="lg">
-        <Row between>
-          <Title detail="Sample workspace">Projects</Title>
-          <Button size="sm" variant="secondary"><Plus size={iconSize.sm} aria-hidden="true" /> New project</Button>
-        </Row>
-        <Tabs defaultValue="overview" className={x.workspaceTabs}>
-          <TabsList aria-label="Workspace sections" variant="line">
-            <TabsTrigger value="overview" count={12}>Overview</TabsTrigger>
-            <TabsTrigger value="activity" count={8}>Activity</TabsTrigger>
+    <Scene controls={<Pick label="Style" value={variant} onChange={setVariant} options={['pill', 'line']} />} note="Sample workspace.">
+      <div className={`${x.card} ${x.tabsCard}`}>
+        <Tabs defaultValue="overview" className={x.tabs}>
+          <TabsList aria-label="Workspace sections" variant={variant}>
+            <TabsTrigger value="overview" count={3}>Overview</TabsTrigger>
+            <TabsTrigger value="activity" count={3}>Activity</TabsTrigger>
             <TabsTrigger value="settings">Settings</TabsTrigger>
           </TabsList>
-          <TabsContent value="overview" className={x.tabPanel}>
-            <div className={x.statGrid}>
-              <div className={x.stat}><span>Active</span><strong>12</strong></div>
-              <div className={x.stat}><span>In review</span><strong>4</strong></div>
-              <div className={x.stat}><span>Members</span><strong>8</strong></div>
-            </div>
-            <ul className={x.plainList}>
-              {projects.map(([name, status, meta]) => <li key={name}><FileText size={iconSize.sm} aria-hidden="true" /><span>{name}</span><em>{status}</em><small>{meta}</small></li>)}
-            </ul>
-          </TabsContent>
-          <TabsContent value="activity" className={x.tabPanel}>
-            <ul className={x.plainList}>
-              {activity.map(([text, time]) => <li key={text}><Clock size={iconSize.sm} aria-hidden="true" /><span>{text}</span><small>{time}</small></li>)}
-            </ul>
-          </TabsContent>
+          <TabsContent value="overview" className={x.tabPanel}>{list(projects)}</TabsContent>
+          <TabsContent value="activity" className={x.tabPanel}>{list(activity)}</TabsContent>
           <TabsContent value="settings" className={x.tabPanel}>
-            <div className={x.settingsRows}>
-              <div><Settings size={iconSize.sm} aria-hidden="true" /><Switch label="Project alerts" checked={alerts} onCheckedChange={setAlerts} /></div>
-              <div><Clock size={iconSize.sm} aria-hidden="true" /><Switch label="Weekly digest" checked={digest} onCheckedChange={setDigest} /></div>
-            </div>
+            <ul className={x.tasks}>
+              <li><Switch label="Project alerts" labelPosition="start" checked={alerts} onCheckedChange={setAlerts} /></li>
+              <li><Switch label="Weekly digest" labelPosition="start" checked={digest} onCheckedChange={setDigest} /></li>
+            </ul>
           </TabsContent>
         </Tabs>
-      </Window>
-      <Muted>Sample workspace. Settings stay local.</Muted>
-    </Center>
+      </div>
+    </Scene>
   )
 }
 
 type FileNode = { label: string; kind: 'folder' | 'file'; meta: string }
 const fileTree: Record<string, FileNode[]> = {
   Projects: [
-    { label: 'Arc launch', kind: 'folder', meta: '12 items' },
+    { label: 'Atlas launch', kind: 'folder', meta: '12 items' },
     { label: 'Brand studio', kind: 'folder', meta: '8 items' },
     { label: 'Research', kind: 'folder', meta: '5 items' },
   ],
-  'Arc launch': [
+  'Atlas launch': [
     { label: 'Website refresh', kind: 'folder', meta: '6 items' },
-    { label: 'Press kit', kind: 'file', meta: 'PDF · 2.4 MB' },
+    { label: 'Press kit', kind: 'file', meta: 'PDF, 2.4 MB' },
     { label: 'Launch plan', kind: 'file', meta: 'Document' },
   ],
   'Website refresh': [
@@ -701,144 +582,94 @@ const fileTree: Record<string, FileNode[]> = {
   'Design review': [
     { label: 'Motion pass', kind: 'file', meta: 'Edited 9:41' },
     { label: 'Final copy', kind: 'file', meta: 'Edited yesterday' },
-    { label: 'Prototype recording', kind: 'file', meta: 'Video · 3:12' },
+    { label: 'Prototype recording', kind: 'file', meta: 'Video, 3:12' },
     { label: 'Measurement notes', kind: 'file', meta: 'Document' },
   ],
 }
-const fileKind = (label: string) => Object.values(fileTree).flat().find((node) => node.label === label)?.kind ?? 'folder'
+
 function BreadcrumbDemo() {
-  const [path, setPath] = useState(['Projects', 'Arc launch', 'Website refresh', 'Design review'])
-  const leaf = path[path.length - 1]!
-  const children = fileTree[leaf] ?? []
-  const leafKind = fileKind(leaf)
+  const [path, setPath] = useState(['Projects', 'Atlas launch', 'Website refresh', 'Design review'])
+  const children = fileTree[path[path.length - 1]!] ?? []
+  const compact = useMediaQuery('(max-width: 640px)')
   return (
-    <Center width="lg">
-      <Window title="Project files" width="lg">
-        <div className={x.crumbsBar}>
-          <Breadcrumb maxItems={3} items={path.map((label, i) => (i === path.length - 1 ? { label } : { label, onClick: () => setPath(path.slice(0, i + 1)) }))} />
+    <Scene note="Sample files.">
+      <div className={`${x.card} ${x.files}`}>
+        <div className={x.path}>
+          <Breadcrumb maxItems={compact ? 2 : 4} items={path.map((label, i) => (i === path.length - 1 ? { label } : { label, onClick: () => setPath(path.slice(0, i + 1)) }))} />
         </div>
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.div key={path.join('/')} {...enter} className={x.filePanel}>
             {children.map((node) => (
               // reuse-ok: the whole file row is one hit area
-              <button key={node.label} type="button" className={x.crumbRow} onClick={() => setPath([...path, node.label])}>
-                {node.kind === 'folder' ? <Folder size={iconSize.sm} aria-hidden="true" /> : <FileText size={iconSize.sm} aria-hidden="true" />}
-                <span>{node.label}</span><small>{node.meta}</small><ChevronRight size={iconSize.sm} aria-hidden="true" />
+              <button key={node.label} type="button" className={x.fileRow} disabled={node.kind === 'file'} onClick={() => setPath([...path, node.label])}>
+                {node.kind === 'folder' ? <Folder size={iconSize.md} aria-hidden="true" /> : <FileText size={iconSize.md} aria-hidden="true" />}
+                <span>{node.label}</span><small>{node.meta}</small>
+                {node.kind === 'folder' && <ChevronRight size={iconSize.sm} aria-hidden="true" />}
               </button>
             ))}
-            {!children.length && (
-              <div className={x.filePreview}>
-                <span className={x.projectIcon}>{leafKind === 'folder' ? <Folder size={iconSize.md} aria-hidden="true" /> : <FileText size={iconSize.md} aria-hidden="true" />}</span>
-                <Title detail="Sample preview">{leaf}</Title>
-                <Lines count={3} />
-              </div>
-            )}
           </motion.div>
         </AnimatePresence>
-      </Window>
-      <Muted>Sample files. Navigation stays local.</Muted>
-    </Center>
+      </div>
+    </Scene>
   )
 }
 
 const invoiceClients = ['Northwind', 'Aster Studio', 'Brightline', 'Fieldstone', 'Mira Labs', 'Studio K']
-const invoiceStatus = ['Paid', 'Open', 'Draft', 'Paid', 'Open', 'Review']
 const invoiceAmounts = [1840, 960, 2320, 1180, 740, 1490]
-const invoices = Array.from({ length: 24 }, (_, index) => ({
-  id: `INV-${2048 + index}`,
-  client: invoiceClients[index % invoiceClients.length]!,
-  status: invoiceStatus[index % invoiceStatus.length]!,
-  amount: `$${invoiceAmounts[index % invoiceAmounts.length]!.toLocaleString('en-US')}`,
-}))
+const pageSize = 4
+const invoiceTotal = 96
+
 function PaginationDemo() {
-  const pageSize = 4
   const [page, setPage] = useState(2)
-  const rows = invoices.slice((page - 1) * pageSize, page * pageSize)
+  const first = (page - 1) * pageSize
   return (
-    <Center width="lg">
-      <Window title="Invoice archive" width="lg">
-        <Row between>
-          <Title detail="Sample billing records">Invoices</Title>
-          <Button size="sm" variant="secondary"><Download size={iconSize.sm} aria-hidden="true" /> Export</Button>
-        </Row>
-        <div className={x.invoiceHead} aria-hidden="true"><span>Invoice</span><span>Client</span><span>Status</span><span>Amount</span></div>
-        <ul className={x.invoiceList}>
-          {rows.map((row) => <li key={row.id}><span>{row.id}</span><span>{row.client}</span><em data-tone={row.status.toLowerCase()}>{row.status}</em><strong>{row.amount}</strong></li>)}
+    <Scene note="Sample invoices.">
+      <div className={`${x.card} ${x.invoiceCard}`}>
+        <strong className={x.title}>Invoices</strong>
+        <ul className={x.invoices}>
+          {Array.from({ length: pageSize }, (_, i) => first + i).map((index) => (
+            <li key={index}>
+              <span>INV-{2048 + index}</span>
+              <span className={x.quiet}>{invoiceClients[index % invoiceClients.length]}</span>
+              <strong>${invoiceAmounts[index % invoiceAmounts.length]!.toLocaleString('en-US')}</strong>
+            </li>
+          ))}
         </ul>
-        <div className={x.paginationFoot}>
-          <Pagination page={page} pageCount={Math.ceil(invoices.length / pageSize)} total={invoices.length} pageSize={pageSize} onPageChange={setPage} />
-        </div>
-      </Window>
-      <Muted>Sample invoices. Export is not wired.</Muted>
-    </Center>
+      </div>
+      <Pagination page={page} pageCount={Math.ceil(invoiceTotal / pageSize)} total={invoiceTotal} pageSize={pageSize} onPageChange={setPage} />
+    </Scene>
   )
 }
 
 function ResizableDemo() {
-  const compact = useMediaQuery('(max-width: 520px)')
-  const tiny = useMediaQuery('(max-width: 360px)')
-  const [shares, setShares] = useState([24, 46, 30])
-  const [width, setWidth] = useState(650)
-  const box = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const node = box.current
-    if (!node) return
-    const watch = new ResizeObserver(() => setWidth(node.clientWidth))
-    watch.observe(node)
-    setWidth(node.clientWidth)
-    return () => watch.disconnect()
-  }, [])
-  useEffect(() => { setShares(compact ? [34, 66] : [24, 46, 30]) }, [compact])
-  const px = (i: number) => `${Math.round(((shares[i] ?? [24, 46, 30][i] ?? 0) / 100) * width)} px`
-  const filesPane = (
-    <div className={`${x.pane} ${x.paneSide}`}>
-      <div className={x.paneTop}><Title>Files</Title><span className={x.size}>{px(0)}</span></div>
-      <div className={x.searchLine}><Search size={iconSize.sm} aria-hidden="true" /><em>{compact ? 'Search' : 'Search files'}</em></div>
-      <div className={x.fileTree}>
-        <span data-active="true"><Folder size={iconSize.sm} aria-hidden="true" /><em>{compact ? 'Website' : 'Website refresh'}</em></span>
-        <span><FileText size={iconSize.sm} aria-hidden="true" /><em>{compact ? 'Hero' : 'Hero copy'}</em></span>
-        <span><FileText size={iconSize.sm} aria-hidden="true" /><em>{compact ? 'Tasks' : 'Launch checklist'}</em></span>
-      </div>
+  const compact = useMediaQuery('(max-width: 640px)')
+  const [shares, setShares] = useState([26, 44, 30])
+  useEffect(() => { setShares(compact ? [40, 60] : [26, 44, 30]) }, [compact])
+  const pane = (title: string, index: number, rows: [ReactNode, string][]) => (
+    <div className={x.pane} data-main={index === 1 || undefined}>
+      <div className={x.paneTop}><strong>{title}</strong><span>{Math.round(shares[index] ?? 0)}%</span></div>
+      <ul>{rows.map(([icon, label]) => <li key={label}>{icon}<span>{label}</span></li>)}</ul>
     </div>
   )
-  const documentPane = (
-    <div className={`${x.pane} ${x.paneMain}`}>
-      <div className={x.paneTop}><Title detail="Draft">Hero copy</Title><span className={x.size}>{px(1)}</span></div>
-      <div className={x.documentHead}><span>Website refresh</span><strong>{compact ? 'Calm launch page' : 'Design the calmest launch page'}</strong></div>
-      <Lines count={4} />
-    </div>
-  )
-  const inspectorPane = (
-    <div className={`${x.pane} ${x.paneSide}`}>
-      <div className={x.paneTop}><Title>Inspector</Title><span className={x.size}>{px(2)}</span></div>
-      <div className={x.detailRows}>
-        <div><SlidersHorizontal size={iconSize.sm} aria-hidden="true" /><span>Layout</span><strong>2 columns</strong></div>
-        <div><Eye size={iconSize.sm} aria-hidden="true" /><span>Visibility</span><strong>Private</strong></div>
-        <div><Clock size={iconSize.sm} aria-hidden="true" /><span>Edited</span><strong>12 min ago</strong></div>
-      </div>
-    </div>
-  )
+  const icon = { size: iconSize.md, 'aria-hidden': true } as const
   return (
-    <Center width="xl">
-      <Window title="Editor workspace" width="xl">
-        <div ref={box} className={x.panels}>
-          <ResizablePanels key={tiny ? 'tiny' : compact ? 'compact' : 'wide'} label="Editor workspace" onLayoutChange={setShares}>
-            <ResizablePanel id="sidebar" label="Files" defaultSize={compact ? 34 : 24} minSize={compact ? 84 : 110} collapsible defaultCollapsed={tiny}>
-              {filesPane}
+    <Scene width="xl">
+      <div className={x.panels}>
+        <ResizablePanels key={compact ? 'compact' : 'wide'} label="Editor workspace" onLayoutChange={setShares}>
+          <ResizablePanel id="sidebar" label="Files" defaultSize={compact ? 40 : 26} minSize={compact ? 96 : 132} collapsible>
+            {pane('Files', 0, [[<Folder {...icon} />, 'Website'], [<FileText {...icon} />, 'Hero copy'], [<FileText {...icon} />, 'Checklist']])}
+          </ResizablePanel>
+          <ResizablePanel id="content" label="Document" defaultSize={compact ? 60 : 44} minSize={compact ? 140 : 220}>
+            {pane('Document', 1, [[<Pencil {...icon} />, 'A calmer launch page'], [<Check {...icon} />, 'Headline approved'], [<Clock {...icon} />, 'Edited 12 min ago']])}
+          </ResizablePanel>
+          {!compact && (
+            <ResizablePanel id="details" label="Inspector" defaultSize={30} minSize={132} collapsible>
+              {pane('Inspector', 2, [[<Eye {...icon} />, 'Visible to team'], [<Lock {...icon} />, 'Private link'], [<ShieldCheck {...icon} />, 'Reviewed']])}
             </ResizablePanel>
-            <ResizablePanel id="content" label="Document" defaultSize={compact ? 66 : 46} minSize={compact ? 140 : 160}>
-              {documentPane}
-            </ResizablePanel>
-            {!compact && (
-              <ResizablePanel id="details" label="Inspector" defaultSize={30} minSize={110} collapsible>
-                {inspectorPane}
-              </ResizablePanel>
-            )}
-          </ResizablePanels>
-        </div>
-      </Window>
-      <Muted>Sample editor. Drag the dividers or use arrow keys.</Muted>
-    </Center>
+          )}
+        </ResizablePanels>
+      </div>
+    </Scene>
   )
 }
 

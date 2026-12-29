@@ -48,7 +48,7 @@ const thumbSpring = physical(spring.snappy);
 /** Return the stretched rail to rest without oscillating. */
 const snapBack = physical(spring.smooth, .05);
 /** Pixels the track may stretch past a limit, the pixel reach of a detent, and the speed a key press at a limit hits the wall with. */
-const STRETCH = 26, DETENT_PX = 7, BUMP_PX = 260;
+const TAG_REACH = 28, STRETCH = 26, DETENT_PX = 7, BUMP_PX = 260;
 /** iOS style resistance: each pixel past the limit gives less, and never more than `limit`. */
 const rubber = (distance: number, limit = STRETCH) => Math.sign(distance) * (1 - 1 / (Math.abs(distance) * .55 / limit + 1)) * limit;
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
@@ -257,10 +257,17 @@ export function ElasticSlider({ label, value, defaultValue, onValueChange, onVal
   const text = formatValue(current);
   const labelled = markList.filter(mark => mark.label);
   const bubble = dragging || keyed || linger;
+  // Near the start of the rail the tag would sit on the label, so the label steps back like the readout does.
+  const labelRef = useRef<HTMLSpanElement>(null);
+  const [covered, setCovered] = useState(false);
+  useLayoutEffect(() => {
+    const next = bubble && (pct(current) / 100) * width.current < (labelRef.current?.offsetWidth ?? 0) + TAG_REACH;
+    if (next !== covered) setCovered(next);
+  });
 
-  return <div className={[styles.root, className].filter(Boolean).join(" ")} data-disabled={disabled || undefined} data-dragging={dragging || undefined} data-tag={bubble || undefined} data-marks={labelled.length > 0 || undefined}>
+  return <div className={[styles.root, className].filter(Boolean).join(" ")} data-disabled={disabled || undefined} data-dragging={dragging || undefined} data-tag={bubble || undefined} data-covered={covered || undefined} data-marks={labelled.length > 0 || undefined}>
     <div className={styles.header}>
-      <span id={labelId} className={styles.label}>{label}</span>
+      <span ref={labelRef} id={labelId} className={styles.label}>{label}</span>
       {showValue && <span className={styles.readout} aria-hidden="true">{text}</span>}
     </div>
     <div className={styles.body}>

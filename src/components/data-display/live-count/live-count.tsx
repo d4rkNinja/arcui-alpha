@@ -8,49 +8,50 @@ import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval } from '../../../hooks/use-timers'
 import { cx } from '../../../utilities/cx'
 import { InlineCounter } from '../../kit/kit'
-import { areaGlyphs, areaNames, fallbackGlyph, FLOOR_H, FLOOR_W, floorHolds, floorMats, floorOutline, floorPoint, floorWalls, spot } from './live-count-art'
+import { Button } from '../../actions/button/button'
+import { cities, landPath, MAP_H, MAP_W, mapPoint } from './live-count-art'
 import styles from './live-count.module.css'
 
 export interface LivePage {
-  /** The wall or area name, such as Slab wall. */
+  /** The page path, such as /pricing. */
   path: string
-  /** Climbers on it. */
+  /** People on it now. */
   visitors: number
 }
 export interface LiveVisitorPing {
   id: string
-  /** Floor plan row. Read as latitude: 80 is the top of the plan and -60 the bottom. */
+  /** Latitude, drawn between 80 north and 55 south. */
   lat: number
-  /** Floor plan column. Read as longitude: -180 is the left edge and 180 the right. */
+  /** Longitude. */
   lon: number
-  /** "event" draws a stronger ring. */
+  /** "event" draws a larger dot. */
   kind?: 'visit' | 'event'
 }
 export interface LiveVisitorEvent {
   id: string
-  /** What the climber did, such as Sent a project. */
+  /** What happened, such as Signed up. */
   label: string
-  /** Where on the floor it happened. */
+  /** The city it happened in. */
   city: string
-  /** Area code. The default ticker draws a small mark for SL, RF, AR, KD and TB. */
+  /** Two letter country code, shown beside the row. */
   country: string
   /** When it happened, in milliseconds (Date.now() scale for real data). */
   at: number
   lat?: number
   lon?: number
-  /** Replaces the drawn area mark. */
+  /** Replaces the country code mark. */
   flag?: ReactNode
 }
 export type LiveConnection = 'live' | 'connecting' | 'reconnecting'
 
 export interface LiveCountProps {
-  /** Climbers in the gym right now. Leave it out to play the simulated floor. */
+  /** People online right now. Leave it out to play the simulated site. */
   count?: number
-  /** Walls with climbers on them. The card sorts them and draws meters scaled to the busiest. */
+  /** Pages with people on them. The card sorts them and draws bars scaled to the busiest. */
   pages?: LivePage[]
-  /** Climbers as dots on the floor plan. New ids ping in, removed ids fade out. */
+  /** Visitors as dots on the map. New ids ping in, removed ids fade out. */
   visitors?: LiveVisitorPing[]
-  /** Recent sends and check ins, newest first. */
+  /** Recent sign ups and upgrades, newest first. */
   events?: LiveVisitorEvent[]
   /** The feed's state. */
   connection?: LiveConnection
@@ -64,9 +65,9 @@ export interface LiveCountProps {
   hidePause?: boolean
   /** The words after the number, pluralized from the count. */
   label?: (count: number) => string
-  /** How many walls to list. */
+  /** How many pages to list. */
   maxPages?: number
-  /** How many ticker rows to list. */
+  /** How many activity rows to list. */
   maxEvents?: number
   /** Accessible name of the card. */
   title?: string
@@ -74,38 +75,21 @@ export interface LiveCountProps {
   className?: string
 }
 
-const AreaGlyph = ({ code }: { code: string }) => (
-  <svg className={styles.glyph} viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
-    {(areaGlyphs[code.toUpperCase()] ?? fallbackGlyph).map((d) => <path key={d} d={d} />)}
-  </svg>
+const CountryMark = ({ code, flag }: { code: string; flag?: ReactNode }) => (
+  <span className={styles.country} aria-hidden="true">{flag ?? code.toUpperCase()}</span>
 )
 
-const mats: Array<[string, number, number]> = [
-  ['Slab mat', 90, 70], ['Slab mat', 150, 96], ['Roof cave', 300, 62], ['Roof cave', 350, 88], ['Arete corner', 500, 60],
-  ['Arete corner', 520, 100], ['Training board', 200, 164], ['Training board', 330, 170], ['Training board', 420, 158], ['Slab mat', 70, 100],
-]
-const upcoming: Array<[string, string, string, number, number]> = [
-  ['Checked in', 'Slab mat', 'SL', 90, 70], ['Sent a project', 'Roof cave', 'RF', 300, 62], ['Flashed a route', 'Arete corner', 'AR', 500, 60],
-  ['Checked in', 'Training board', 'TB', 300, 170], ['Sent a project', 'Kids wall', 'KD', 540, 120], ['Flashed a route', 'Slab mat', 'SL', 150, 96], ['Checked in', 'Roof cave', 'RF', 350, 88],
-]
-const pagePaths = ['Slab wall', 'Roof cave', 'Arete corner', 'Kids wall', 'Training board']
-const basePages = [15, 11, 8, 5, 4]
-
-const at = (x: number, y: number) => spot(x, y)
-const initialPings: LiveVisitorPing[] = [
-  { id: 'i0', ...at(90, 70), kind: 'event' }, { id: 'i1', ...at(300, 62), kind: 'visit' }, { id: 'i2', ...at(500, 60), kind: 'visit' },
-  { id: 'i3', ...at(200, 164), kind: 'event' }, { id: 'i4', ...at(330, 170), kind: 'visit' }, { id: 'i5', ...at(520, 100), kind: 'visit' },
-]
-const initialEvents: LiveVisitorEvent[] = [
-  { id: 'e0', label: 'Checked in', city: 'Slab mat', country: 'SL', at: 0, ...at(90, 70) },
-  { id: 'e1', label: 'Flashed a route', city: 'Roof cave', country: 'RF', at: 0 },
-  { id: 'e2', label: 'Sent a project', city: 'Arete corner', country: 'AR', at: -7000 },
-  { id: 'e3', label: 'Checked in', city: 'Training board', country: 'TB', at: -20000 },
-]
+const pagePaths = ['/pricing', '/docs/quickstart', '/', '/blog/release-notes', '/changelog']
+const basePages = [33, 27, 21, 12, 8]
+const actions = ['Signed up', 'Upgraded to Pro', 'Signed up', 'Upgraded to Team', 'Started a trial']
+const ping = (id: string, i: number, kind: 'visit' | 'event' = 'visit'): LiveVisitorPing => ({ id, lat: cities[i % cities.length].lat, lon: cities[i % cities.length].lon, kind })
+const entry = (id: string, i: number, action: string, at: number): LiveVisitorEvent => ({ id, label: action, at, ...cities[i % cities.length] })
+const initialPings: LiveVisitorPing[] = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => ping(`i${i}`, i, i === 2 ? 'event' : 'visit'))
+const initialEvents: LiveVisitorEvent[] = [entry('e0', 2, 'Upgraded to Team', 0), entry('e1', 3, 'Upgraded to Pro', -5000), entry('e2', 0, 'Signed up', -9000), entry('e3', 1, 'Upgraded to Pro', -21000)]
 
 interface Stream { count: number; pages: LivePage[]; visitors: LiveVisitorPing[]; events: LiveVisitorEvent[]; now: number }
 
-/** The simulated floor behind the default demo: about 41 climbers, an arrival every 600ms and a ticker line every 2.4s. Nothing is fetched or tracked. */
+/** The simulated site behind the default demo: about 130 people, an arrival every 900ms and an activity line every 3.6s. Nothing is fetched or tracked. */
 export function useLiveVisitorsSimulation(active = true): Stream {
   const [n, setN] = useState(0)
   const [pings, setPings] = useState(initialPings)
@@ -113,20 +97,17 @@ export function useLiveVisitorsSimulation(active = true): Stream {
   useInterval(() => {
     const next = n + 1
     setN(next)
-    const [, x, y] = mats[next % mats.length]
-    const jitter = ((next * 7) % 5) * 3
-    setPings((p) => [...p, { id: `v${next}`, ...spot(x + jitter, y + ((next * 3) % 5) * 2), kind: 'visit' as const }].slice(-9))
+    setPings((p) => [...p, ping(`v${next}`, next * 5)].slice(-12))
     if (next % 4 === 0) {
-      const [label, city, country, ex, ey] = upcoming[(next / 4 - 1) % upcoming.length]
-      setEvents((e) => [{ id: `e${next}`, label, city, country, at: next * 600, ...spot(ex, ey) }, ...e].slice(0, 6))
-      setPings((p) => [...p, { id: `x${next}`, ...spot(ex, ey), kind: 'event' as const }].slice(-9))
+      const city = next / 4 + 3
+      setEvents((e) => [entry(`e${next}`, city, actions[(next / 4) % actions.length], next * 900), ...e].slice(0, 8))
+      setPings((p) => [...p, ping(`x${next}`, city, 'event')].slice(-12))
     }
-  }, active ? 600 : null)
-  const count = Math.round(41 + 5 * Math.sin(n / 3.1) + 3 * Math.sin(n / 1.7))
-  const pages = pagePaths.map((path, i) => ({ path, visitors: Math.round(basePages[i] + 2 * Math.sin(n / (2 + i * 0.9)) + (i === 1 ? Math.sin(n / 5) : 0)) }))
-  return { count, pages, visitors: pings, events, now: n * 600 }
+  }, active ? 900 : null)
+  const count = Math.round(129 + 7 * Math.sin(n / 3.1) + 4 * Math.sin(n / 1.7))
+  const pages = pagePaths.map((path, i) => ({ path, visitors: Math.round(basePages[i] + 4 * Math.sin(n / (2 + i * 0.9)) + (i === 1 ? 5 * Math.sin(n / 5) : 0)) }))
+  return { count, pages, visitors: pings, events, now: n * 900 }
 }
-
 const ago = (ms: number) => {
   const s = Math.max(0, Math.round(ms / 1000))
   if (s < 3) return 'now'
@@ -141,7 +122,7 @@ const agoWords = (ms: number) => {
   return `${v} ${t.endsWith('s') ? 'seconds' : t.endsWith('m') ? 'minutes' : 'hours'} ago`
 }
 
-/** A live floor card for a climbing gym: a status chip, a rolling headcount, a ledger of the busiest walls with meters, a floor plan with arrival pings and a ticker of sends. Simulated unless you pass data. */
+/** A realtime visitors card: the count rolls digit by digit, arrivals ping in on a dotted world map, the top pages reorder with bars, and sign ups and upgrades tick in. Simulated unless you pass data. */
 export function LiveCount({
   count,
   pages,
@@ -152,10 +133,10 @@ export function LiveCount({
   defaultPaused = false,
   onPausedChange,
   hidePause = false,
-  label = (n) => (n === 1 ? 'climber on the walls' : 'climbers on the walls'),
+  label = (n) => (n === 1 ? 'person online' : 'people online'),
   maxPages = 4,
-  maxEvents = 4,
-  title = 'Climbers on the floor',
+  maxEvents = 3,
+  title = 'Visitors right now',
   className,
 }: LiveCountProps) {
   const reduced = useReducedMotion()
@@ -190,7 +171,7 @@ export function LiveCount({
     const next = !paused
     if (pausedProp === undefined) setInnerPaused(next)
     onPausedChange?.(next)
-    setStatus(next ? 'Floor counts paused' : 'Floor counts running again')
+    setStatus(next ? 'Live updates paused' : 'Live updates running again')
   }
 
   const sorted = useMemo(() => [...data.pages].sort((a, b) => b.visitors - a.visitors).slice(0, maxPages), [data.pages, maxPages])
@@ -199,112 +180,100 @@ export function LiveCount({
   const newest = data.events.find((e) => e.lat !== undefined && e.lon !== undefined && data.now - e.at < 2000)
   const connecting = connection === 'connecting'
   const state = paused ? 'Paused' : connecting ? 'Connecting' : connection === 'reconnecting' ? 'Reconnecting' : 'Live'
-  const dotClass = paused ? styles.dotIdle : connection === 'reconnecting' ? styles.dotWarn : styles.dotLive
   const animate = !reduced && !paused && visible && connection === 'live'
-  const tagPoint = newest && newest.lat !== undefined && newest.lon !== undefined ? floorPoint(newest.lat, newest.lon) : null
+  const tagPoint = newest && newest.lat !== undefined && newest.lon !== undefined ? mapPoint(newest.lat, newest.lon) : null
 
   return (
     <section ref={root} data-house className={cx(styles.card, className)} aria-label={title}>
-      <header className={styles.band}>
-        <h3 className={styles.bandTitle}>{title}</h3>
+      <header className={styles.head}>
+        <span className={styles.status} data-state={paused ? 'paused' : connection}>
+          <span className={cx(styles.dot, animate && styles.pulse)} aria-hidden="true" />
+          <motion.span key={state} initial={reduced ? false : { opacity: 0, y: 2 }} animate={{ opacity: 1, y: 0 }} transition={transitions.enter}>{state}</motion.span>
+        </span>
         <div className={styles.headTools}>
-          {simulated ? <span className={styles.sample}>Sample counts</span> : null}
+          {simulated ? <span>Sample data</span> : null}
           {hidePause ? null : (
-            <button type="button" className={styles.pause} aria-pressed={paused} aria-label={paused ? 'Resume floor counts' : 'Pause floor counts'} title={paused ? 'Resume floor counts' : 'Pause floor counts'} onClick={togglePause}>
-              {paused ? <Play size={iconSize.sm} aria-hidden="true" /> : <Pause size={iconSize.sm} aria-hidden="true" />}
-            </button>
+            <Button variant="ghost" size="sm" iconOnly aria-pressed={paused} aria-label={paused ? 'Resume live updates' : 'Pause live updates'} title={paused ? 'Resume live updates' : 'Pause live updates'} onClick={togglePause}>
+              {paused ? <Play size={iconSize.md} aria-hidden="true" /> : <Pause size={iconSize.md} aria-hidden="true" />}
+            </Button>
           )}
         </div>
       </header>
 
-      <div className={styles.body}>
-        <div className={styles.side}>
-          <div className={styles.headline}>
-            <span className={cx(styles.status, paused && styles.statusIdle, connection === 'reconnecting' && styles.statusWarn)}>
-              <span className={cx(styles.dot, dotClass, animate && styles.pulse)} aria-hidden="true" />
-              <motion.span key={state} initial={reduced ? false : { opacity: 0, y: 2 }} animate={{ opacity: 1, y: 0 }} transition={transitions.enter}>{state}</motion.span>
-            </span>
-            <p className={styles.countLine}>
-              {connecting ? (
-                <span className={styles.skeleton} aria-hidden="true" />
-              ) : (
-                <>
-                  <span className={styles.count} aria-hidden="true"><InlineCounter value={data.count} /></span>
-                  <span className={styles.countLabel} aria-hidden="true">{label(data.count)}</span>
-                  <span className={styles.srOnly}>{data.count} {label(data.count)}</span>
-                </>
-              )}
-            </p>
-          </div>
-          <div className={styles.colHead}><h4 className={styles.colTitle}>Busiest walls</h4><span>Climbers</span></div>
-          <ul className={styles.pages} aria-label="Busiest walls">
-            {connecting
-              ? Array.from({ length: maxPages }, (_, i) => <li key={i} className={styles.pageRow}><span className={styles.skeletonBar} aria-hidden="true" /></li>)
-              : sorted.map((p) => (
-                  <motion.li key={p.path} layout={!reduced} transition={transitions.layout} className={styles.pageRow}>
-                    <span className={styles.path}>{p.path}</span>
-                    <span className={styles.track} aria-hidden="true">
-                      <motion.span className={styles.fill} initial={false} animate={{ width: `${(p.visitors / top) * 100}%` }} transition={reduced ? transitions.instant : transitions.layout} />
-                    </span>
-                    <span className={styles.num}>{p.visitors}</span>
-                  </motion.li>
-                ))}
-          </ul>
-        </div>
+      <p className={styles.countLine}>
+        {connecting ? (
+          <span className={styles.skeleton} aria-hidden="true" />
+        ) : (
+          <>
+            <span className={styles.count} aria-hidden="true"><InlineCounter value={data.count} /></span>
+            <span className={styles.countLabel} aria-hidden="true">{label(data.count)}</span>
+            <span className={styles.srOnly}>{data.count} {label(data.count)}</span>
+          </>
+        )}
+      </p>
 
-        <div className={styles.plan}>
-          <div className={styles.planInner} aria-hidden="true">
-            <svg viewBox={`0 0 ${FLOOR_W} ${FLOOR_H}`} className={styles.planSvg} preserveAspectRatio="xMidYMid meet">
-              <path d={floorOutline} className={styles.outline} />
-              {floorMats.map((d) => <path key={d} d={d} className={styles.mat} />)}
-              {floorWalls.map((w) => <path key={w.code} d={w.d} className={styles.wall} />)}
-              <path d={floorHolds} className={styles.holds} />
-              <AnimatePresence initial={false}>
-                {data.visitors.map((v) => {
-                  const { x, y } = floorPoint(v.lat, v.lon)
-                  return (
-                    <motion.g key={v.id} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: transitions.exit }} transition={transitions.enter}>
-                      {animate ? <circle cx={x} cy={y} r="4" className={cx(styles.ring, v.kind === 'event' && styles.ringStrong)} /> : v.kind === 'event' ? <circle cx={x} cy={y} r="5" className={styles.ringStatic} /> : null}
-                      <circle cx={x} cy={y} r={v.kind === 'event' ? 3 : 2.4} className={styles.pin} />
-                    </motion.g>
-                  )
-                })}
-              </AnimatePresence>
-            </svg>
-            <AnimatePresence>
-              {newest && tagPoint ? (
-                <motion.span
-                  key={newest.id}
-                  className={styles.tag}
-                  style={{ left: `${(tagPoint.x / FLOOR_W) * 100}%`, top: `${(tagPoint.y / FLOOR_H) * 100}%` }}
-                  initial={reduced ? false : { opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                  transition={transitions.enter}
-                >
-                  {newest.flag ?? <AreaGlyph code={newest.country} />}
-                  {newest.city}
-                </motion.span>
-              ) : null}
-            </AnimatePresence>
-          </div>
-        </div>
+      <div className={styles.map} aria-hidden="true">
+        <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} className={styles.mapSvg}>
+          <path d={landPath} className={styles.land} strokeWidth="0.5" strokeLinecap="round" fill="none" />
+          <AnimatePresence initial={false}>
+            {(connecting ? [] : data.visitors).map((v) => {
+              const { x, y } = mapPoint(v.lat, v.lon)
+              return (
+                <motion.g key={v.id} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: transitions.exit }} transition={transitions.enter}>
+                  {animate ? <circle cx={x} cy={y} r="0.9" strokeWidth="0.25" className={styles.ring} /> : null}
+                  <circle cx={x} cy={y} r={v.kind === 'event' ? 0.8 : 0.55} className={styles.pin} />
+                </motion.g>
+              )
+            })}
+          </AnimatePresence>
+        </svg>
+        <AnimatePresence>
+          {newest && tagPoint ? (
+            <motion.span
+              key={newest.id}
+              className={styles.tag}
+              style={{ left: `clamp(15%, ${(tagPoint.x / MAP_W) * 100}%, 85%)`, top: `${(tagPoint.y / MAP_H) * 100}%` }}
+              initial={reduced ? false : { opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={transitions.enter}
+            >
+              <CountryMark code={newest.country} flag={newest.flag} />
+              {newest.city}
+            </motion.span>
+          ) : null}
+        </AnimatePresence>
       </div>
 
-      <div className={styles.ticker}>
-        <div className={styles.colHead}><h4 className={styles.colTitle}>Latest on the mats</h4><span>When</span></div>
-        <ul className={styles.events} aria-label="Latest on the mats">
+      <div className={styles.section}>
+        <div className={styles.colHead}><h4 className={styles.colTitle}>Top pages</h4><span>Visitors</span></div>
+        <ul className={styles.pages} aria-label="Top pages">
+          {connecting
+            ? Array.from({ length: maxPages }, (_, i) => <li key={i} className={styles.pageRow}><span className={styles.skeletonBar} aria-hidden="true" /></li>)
+            : sorted.map((p) => (
+                <motion.li key={p.path} layout={reduced ? false : 'position'} transition={transitions.layout} className={styles.pageRow}>
+                  <motion.span className={styles.fill} aria-hidden="true" initial={false} animate={{ width: `${(p.visitors / top) * 100}%` }} transition={reduced ? transitions.instant : transitions.layout} />
+                  <span className={styles.path}>{p.path}</span>
+                  <span className={styles.num}><InlineCounter value={p.visitors} /></span>
+                </motion.li>
+              ))}
+        </ul>
+        {!connecting && sorted.length === 0 && <p className={styles.empty}>Nobody is on the site right now.</p>}
+      </div>
+
+      <div className={styles.section}>
+        <div className={styles.colHead}><h4 className={styles.colTitle}>Just now</h4><span>Activity</span></div>
+        <ul className={styles.events} aria-label="Latest activity">
           {connecting
             ? Array.from({ length: maxEvents }, (_, i) => <li key={i} className={styles.eventRow}><span className={styles.skeletonBar} aria-hidden="true" /></li>)
             : (
-              <AnimatePresence initial={false}>
+              <AnimatePresence initial={false} mode="popLayout">
                 {shownEvents.map((e) => (
-                  <motion.li key={e.id} layout={!reduced} initial={reduced ? false : { opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={transitions.layout} className={styles.eventRow}>
-                    <span className={styles.srOnly}>{e.label}, {e.city}, {areaNames[e.country] ?? e.country}, {agoWords(data.now - e.at)}</span>
+                  <motion.li key={e.id} layout={reduced ? false : 'position'} initial={reduced ? false : { opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: transitions.exit }} transition={transitions.layout} className={styles.eventRow}>
+                    <span className={styles.srOnly}>{e.label}, {e.city}, {e.country}, {agoWords(data.now - e.at)}</span>
                     <span className={styles.eventVisual} aria-hidden="true">
-                      {e.flag ?? <AreaGlyph code={e.country} />}
-                      <span className={styles.eventLabel}>{e.label}</span>
-                      <span className={styles.city}>{e.city}</span>
+                      <CountryMark code={e.country} flag={e.flag} />
+                      <span className={styles.eventText}><span>{e.label}</span> <span className={styles.city}>{e.city}</span></span>
                     </span>
                     <span className={styles.time} aria-hidden="true">{ago(data.now - e.at)}</span>
                   </motion.li>
@@ -312,6 +281,7 @@ export function LiveCount({
               </AnimatePresence>
             )}
         </ul>
+        {!connecting && shownEvents.length === 0 && <p className={styles.empty}>No sign ups or upgrades yet.</p>}
       </div>
       <span className={styles.srOnly} role="status" aria-live="polite">{status}</span>
     </section>

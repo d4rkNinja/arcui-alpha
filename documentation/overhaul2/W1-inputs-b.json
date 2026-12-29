@@ -1,0 +1,109 @@
+{
+  "batch": "W1-inputs-b",
+  "requests": [
+    "Run `npm run skills` so the catalogue references pick up the new props: MentionInput `footer`, PasswordStrength `suggest` (and `messages.suggest`), the changed `showCount` doc on Input and the `maxVisible` doc on MultiSelect.",
+    "Update the visual baselines tests/e2e/*/input-light.png and input-dark.png (tests/e2e/visual.spec.ts). The input demo and component changed, so they will fail until updated. I did not run the e2e suite.",
+    "settings-search is also in the visual set and uses RadioCards; the grid `meta` type got larger, so check its baseline.",
+    "Owners of blocks that use these components should look at them once: Input now shows the error in place of the description instead of under it; RadioCards grid `meta` is larger (billing-overview, multi-step-form, onboarding-survey, notification-preferences, settings-search, product-turntable); MoneyInput amount is larger (wallet-overview).",
+    "Seen while checking consumers, not fixed because the files are not mine: wallet-overview reports squeezed=4 (amount cells), billing-overview squeezed=1 at 320px, file-manager axe label-content-name-mismatch on folder buttons.",
+    "`npm run check:tokens` currently fails on other batches' files: src/examples/demo-data.tsx:268 (#917) and undefined --focus-outline in access-panel, nested-sheets and share-panel."
+  ],
+  "items": [
+    {
+      "name": "inline-edit",
+      "catalog": ["inline-edit"],
+      "status": "verified",
+      "gaps": "Multiline editing clipped the last line when the textarea wrapped earlier than the mirrored text. On touch, reserved padding truncated short values. Failed-save icon sat off the sentence. Demo copied the reference's text.",
+      "changes": "The multiline box now fits the textarea's own height. Touch padding reserves only the two actions. Failed message centres with its button. New project settings demo with name, description and a validated support email. On a 360px phone a long email still truncates with an ellipsis; the full value is in the accessible name.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "input",
+      "catalog": ["input"],
+      "status": "redesigned",
+      "gaps": "The count ring read as a spinner and crowded the field with the clear button and success tick. Error stacked under the description and shifted the form. A trailing unit longer than a few letters wrapped. Demo copied the reference's text.",
+      "changes": "Used/max count moved to the label row (shown on focus or near the limit). One message slot rewords from hint to error. Invalid mark takes the success tick's place. Trailing text no longer wraps early. New create-workspace demo with a simulated availability check, taken and created states.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "mention-input",
+      "catalog": ["mention-input"],
+      "status": "redesigned",
+      "gaps": "Composer was a bordered field inside a bordered card. axe aria-allowed-role on the textarea. Demo too close to the reference.",
+      "changes": "New `footer` prop puts the actions inside one field surface that takes the focus edge. Removed role=combobox and aria-expanded from the textarea (autocomplete, controls and activedescendant stay). New support ticket thread demo. Not tested with a screen reader.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "money-input",
+      "catalog": ["money-input"],
+      "status": "verified",
+      "gaps": "Amount was small for the headline value. Card was narrower than intended, so the range wrapped under the chips. Demo copied the reference's text.",
+      "changes": "Amount uses --text-4xl and drops to 3xl only under 260px. New contractor payment demo with a sent state.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "morph-select",
+      "catalog": ["morph-select"],
+      "status": "verified",
+      "gaps": "Component matched the reference in the states compared. The demo copied its text and did not show search, groups or meta.",
+      "changes": "Component unchanged by me. New support ticket demo with a searchable, grouped assignee list and meta.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "multi-select",
+      "catalog": ["multi-select"],
+      "status": "redesigned",
+      "gaps": "Always showed two chips and a +N, leaving the rest of the field empty.",
+      "changes": "Chips are measured and the field shows as many as fit; `maxVisible` is now an optional cap. New webhook events demo with empty-selection error and saved state.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "number-field",
+      "catalog": ["number-field"],
+      "status": "verified",
+      "gaps": "Typing past the maximum left dependent totals on a partial value (typing 44 showed the price for 4). Demo copied the reference's text.",
+      "changes": "A typed value past the maximum now reports the maximum, which is what the field commits. New plan change demo with a rolling monthly total and update state.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "password-field",
+      "catalog": ["password-field"],
+      "status": "verified",
+      "gaps": "The input was 25px tall inside the field (small touch target). Caps Lock only showed under the field. Demo had an instructional caption.",
+      "changes": "Input fills the field height. Caps Lock mark inside the field alongside the message. New sign-in demo with error, loading and success. Caps Lock was exercised with a synthetic key event, not a real keyboard.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "password-strength",
+      "catalog": ["password-strength"],
+      "status": "verified",
+      "gaps": "Suggesting a password lived in the demo and filled a masked field, so the person could not see or copy it. Demo matched the reference button for button.",
+      "changes": "New `suggest` prop: an action on the label row that fills the field and reveals it. New change-password demo.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "phone-input",
+      "catalog": ["phone-input"],
+      "status": "verified",
+      "gaps": "Flag emoji rendered as misaligned bare letters on Windows. The dial code crowded the chevron. Demo copied the reference's text.",
+      "changes": "ISO code tag replaces the emoji (flagOf is still exported). Accessible name now includes the visible code. Hidden search field no longer has a box. New recovery phone demo with sending and sent states.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "radio-cards",
+      "catalog": ["radio-cards"],
+      "status": "verified",
+      "gaps": "Price was body-sized in grid cards. Demo copied the reference's options and prices.",
+      "changes": "Grid meta is a larger figure. New database size demo with a rolling project total and grid/list switch.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "radio-group",
+      "catalog": ["radio-group"],
+      "status": "redesigned",
+      "gaps": "Separate boxed rows. Disabled state was very faint. The selection frame used one global layoutId, so two groups on a page would share it. Demo copied the reference's text.",
+      "changes": "One surface with hairlines between rows and the travelling frame inside it. Disabled text stays readable; only marks and frame fade. layoutId is per group. New dashboard access demo.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    }
+  ]
+}

@@ -1,12 +1,14 @@
 'use client'
-import { iconSize } from '../../../design-system/tokens/tokens'
-import { AnimatePresence, motion } from 'motion/react'
-import { AlarmClock, Bell, BookOpen, Check, ChevronDown, Loader2, Lock, Map as MapIcon, Users, X, type LucideIcon } from 'lucide-react'
-import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { transitions } from '../../../design-system/motion/presets'
+import { AnimatePresence, LayoutGroup, motion } from 'motion/react'
+import { AlarmClock, Check, ChevronDown, FileClock, FolderKanban, KeyRound, Lock, Users, X, type LucideIcon } from 'lucide-react'
+import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
+import { collapse, fade, press, swap, transitions } from '../../../design-system/motion/presets'
+import { iconSize, stagger } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { cx } from '../../../utilities/cx'
+import { Button } from '../../actions/button/button'
+import { AnimatedCounter } from '../../data-display/animated-counter/animated-counter'
 import SegmentedControl from '../../inputs/segmented-control/segmented-control'
 import styles from './trial-countdown.module.css'
 
@@ -21,21 +23,21 @@ export interface TrialFeature {
 }
 
 export interface TrialCountdownProps {
-  /** banner: a framed row with the day count in a margin cell. card: the same content as a ledger. pill: a header toggle that opens the card below it. */
+  /** banner: a slim strip for the top of a page. card: a sidebar card listing what the plan adds. pill: a header toggle that opens the card below it. */
   variant?: TrialVariant
   /** The plan being trialed, used in every line of copy. */
   plan?: string
   /** Whole days left. 0 or less shows the expired state. */
   daysLeft?: number
-  /** Trial length in days. The track shows daysLeft / trialDays. */
+  /** Trial length in days. The strip draws one tick per day, up to 31. */
   trialDays?: number
   /** When the trial ends, for the date copy. Defaults to a sample date plus daysLeft. */
   endsAt?: Date | number | string
   /** The last N days switch to the warning tone. */
   warnAt?: number
-  /** The club name, used in the expired copy. */
+  /** The workspace name, used in the expired copy. */
   workspace?: string
-  /** What the club loses without paying, listed in the card. */
+  /** What the workspace loses without paying, listed in the card. */
   features?: TrialFeature[]
   /** One short phrase for the banner copy. */
   lossSummary?: string
@@ -60,62 +62,54 @@ export interface TrialCountdownProps {
 }
 
 const defaultFeatures: TrialFeature[] = [
-  { id: 'map', label: 'Swarm map', detail: 'Reports from 40 nearby apiaries', icon: MapIcon },
-  { id: 'alerts', label: 'Disease alerts', detail: 'Texts from the regional inspector', icon: Bell },
-  { id: 'logs', label: 'Shared hive logs', detail: 'Co-keepers edit one record', icon: BookOpen },
-  { id: 'seats', label: 'Club seats', detail: '12 members on this plan', icon: Users },
+  { id: 'projects', label: 'Unlimited projects', detail: '14 in use', icon: FolderKanban },
+  { id: 'audit', label: 'Audit log', detail: '90 days', icon: FileClock },
+  { id: 'sso', label: 'Single sign-on', detail: 'SAML', icon: KeyRound },
+  { id: 'members', label: 'Members', detail: '12 seats', icon: Users },
 ]
 const sampleStart = Date.UTC(2026, 2, 6)
 const day = 86_400_000
 const snoozeOptions: Array<{ id: TrialSnooze; label: string }> = [
-  { id: 'tomorrow', label: 'Remind me tomorrow' },
-  { id: 'three-days', label: 'Remind me in 3 days' },
-  { id: 'warning', label: 'When the warning starts' },
+  { id: 'tomorrow', label: 'Tomorrow' },
+  { id: 'three-days', label: 'In 3 days' },
+  { id: 'warning', label: 'Near the end' },
 ]
 
 const plural = (n: number) => `${n} ${n === 1 ? 'day' : 'days'}`
 const formatDate = (ms: number) => new Intl.DateTimeFormat('en-GB', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(ms))
 
-/** A straight track that shows how much of the trial is left. Moves with transform only. */
-function DayTrack({ fraction }: { fraction: number }) {
+/** One tick per trial day. The days still ahead carry the tone, so the strip drains as the end gets closer. */
+function DayStrip({ left, total, upgraded }: { left: number; total: number; upgraded: boolean }) {
   const reduced = useReducedMotion()
+  const ticks = Math.max(1, Math.min(31, Math.round(total)))
+  const lit = upgraded ? ticks : Math.round(Math.min(1, left / Math.max(1, total)) * ticks)
   return (
-    <span className={styles.track} aria-hidden="true">
-      <motion.span className={styles.trackFill} initial={false} animate={{ scaleX: Math.max(0.02, Math.min(1, fraction)) }} transition={reduced ? transitions.instant : transitions.layout} />
+    <span className={styles.strip} aria-hidden="true">
+      {Array.from({ length: ticks }, (_, i) => (
+        <motion.span
+          key={i}
+          className={styles.tick}
+          data-lit={i < lit || undefined}
+          initial={reduced ? false : { opacity: 0, scaleY: 0.4 }}
+          animate={{ opacity: 1, scaleY: 1 }}
+          transition={reduced ? transitions.instant : { ...transitions.spring, delay: i * (stagger.item / 2) }}
+        />
+      ))}
     </span>
   )
 }
 
-function Fade({ id, children, className }: { id: string; children: ReactNode; className?: string }) {
-  const reduced = useReducedMotion()
-  return (
-    <motion.span key={id} className={cx(styles.fade, className)} initial={reduced ? false : { opacity: 0, y: 2 }} animate={{ opacity: 1, y: 0 }} transition={reduced ? transitions.instant : transitions.enter}>
-      {children}
-    </motion.span>
-  )
-}
-
-/** Height-only disclosure used for the snooze choices and the pill's card. */
-function Disclosure({ id, children }: { id?: string; children: ReactNode }) {
-  const reduced = useReducedMotion()
-  return (
-    <motion.div id={id} className={styles.disclosure} initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={reduced ? { opacity: 0 } : { height: 0, opacity: 0 }} transition={reduced ? transitions.instant : transitions.collapse}>
-      {children}
-    </motion.div>
-  )
-}
-
-/** A trial status block for a beekeeping club: day count, a linear track, what the club loses, and a one step upgrade. Banner, card and pill share one state model. */
+/** A trial status block: days left, what the workspace keeps by paying, and a one step upgrade. Banner, card and pill share one state model. */
 export function TrialCountdown({
   variant = 'banner',
-  plan = 'Records Plus',
+  plan = 'Pro',
   daysLeft = 9,
   trialDays = 14,
   endsAt,
   warnAt = 3,
-  workspace = 'Marsh Valley Beekeepers',
+  workspace = 'Northwind',
   features = defaultFeatures,
-  lossSummary = 'the swarm map and disease alerts',
+  lossSummary = 'unlimited projects and the audit log',
   onAddPayment,
   onComparePlans,
   onManageBilling,
@@ -160,25 +154,22 @@ export function TrialCountdown({
   const expired = left <= 0
   const warning = !expired && left <= warnAt
   const upgraded = phase === 'upgraded'
-  const tone = upgraded ? 'toneSuccess' : expired ? 'toneDanger' : warning ? 'toneWarning' : 'toneAccent'
-  const fraction = upgraded ? 1 : left / Math.max(1, trialDays)
+  const tone = upgraded ? 'success' : expired ? 'danger' : warning ? 'warning' : 'accent'
 
   let title = `${plan} trial, ${plural(left)} left`
   let sub = `Keep ${lossSummary} after ${endDate}.`
   if (upgraded) {
     title = `${plan} is active`
-    sub = 'Your card is saved. Thank you for upgrading.'
+    sub = `Your card is saved and ${workspace} keeps every ${plan} feature.`
   } else if (expired) {
-    title = `${plan} trial ended`
-    sub = `${workspace} is back on free membership. Save a card to bring back ${lossSummary}.`
+    title = `Your ${plan} trial ended`
+    sub = `${workspace} is on the free plan. Add a card to restore ${lossSummary}.`
   } else if (warning) {
-    title = `${plan} trial ends ${left === 1 ? 'tomorrow' : `in ${left} days`}`
-    sub = `Ends ${endDate}. Save a card to keep ${lossSummary}.`
+    title = left === 1 ? `${plan} trial ends tomorrow` : `${plan} trial ends in ${left} days`
+    sub = `Add a card before ${endDate} to keep ${lossSummary}.`
   }
-  if (phase === 'error') sub = 'The card step did not finish. Nothing was charged.'
+  if (phase === 'error') sub = 'The card was not saved and nothing was charged.'
   const pillText = upgraded ? `${plan} active` : expired ? 'Trial ended' : `${plural(left)} left`
-  const unitText = upgraded ? 'active' : expired ? 'ended' : left === 1 ? 'day' : 'days'
-  const countContent: ReactNode = upgraded ? <Check size={iconSize.lg} aria-hidden="true" /> : expired ? <Lock size={iconSize.lg} aria-hidden="true" /> : left
 
   const addPayment = useCallback(async () => {
     if (phase === 'pending') return
@@ -190,12 +181,13 @@ export function TrialCountdown({
       if (onAddPayment) await onAddPayment(ctl.signal)
       else await new Promise<void>((resolve) => window.setTimeout(resolve, 900))
       if (!alive.current) return
+      setSnoozing(false)
       setPhase('upgraded')
-      setStatus(onAddPayment ? `${plan} is active` : 'Simulated, no card was charged')
+      setStatus(onAddPayment ? `${plan} is active` : `${plan} is active. Simulated, no card was charged.`)
     } catch {
       if (alive.current) {
         setPhase('error')
-        setStatus('The card step failed')
+        setStatus('The card was not saved')
       }
     }
   }, [phase, onAddPayment, plan])
@@ -206,7 +198,7 @@ export function TrialCountdown({
       note(() => setStatus(''), 3000)
     }
   }
-  const collapse = () => {
+  const fold = () => {
     focusNext.current = 'pill'
     setOpen(false)
     setSnoozing(false)
@@ -215,13 +207,13 @@ export function TrialCountdown({
   const dismiss = () => {
     onDismiss?.()
     setStatus('Trial banner dismissed')
-    collapse()
+    fold()
   }
   const snooze = (id: TrialSnooze) => {
     const days = id === 'tomorrow' ? 1 : id === 'three-days' ? 3 : Math.max(1, left - warnAt)
     onSnooze?.({ id, until: new Date(sampleStart + days * day) })
     setStatus('Reminder snoozed')
-    collapse()
+    fold()
   }
   const reopen = () => {
     focusNext.current = 'primary'
@@ -239,148 +231,168 @@ export function TrialCountdown({
     }
   }
 
-  const primaryLabel = phase === 'pending' ? 'Saving card' : phase === 'error' ? 'Try again' : expired ? 'Save a card to restore' : 'Save a card'
-  const primary = upgraded ? (
-    <button type="button" className={styles.secondary} onClick={onManageBilling}>Manage billing</button>
-  ) : (
-    <button ref={primaryRef} type="button" className={styles.primary} onClick={() => void addPayment()} aria-busy={phase === 'pending'}>
-      <Fade id={primaryLabel}>
-        {phase === 'pending' ? <Loader2 size={iconSize.sm} className={styles.spin} aria-hidden="true" /> : null}
-        {primaryLabel}
-      </Fade>
-    </button>
+  const count = (size?: 'md') => upgraded ? <Check size={size ? iconSize.lg : iconSize.xs} aria-hidden="true" />
+    : expired ? <Lock size={size ? iconSize.lg : iconSize.xs} aria-hidden="true" />
+    : size ? <AnimatedCounter value={left} size={size} /> : left
+  const tile = (
+    <motion.span layoutId={reduced ? undefined : `${uid}-count`} className={styles.tile} transition={transitions.layout}>
+      {count('md')}
+      {!upgraded && !expired && <span className={styles.unit} aria-hidden="true">{left === 1 ? 'day' : 'days'}</span>}
+    </motion.span>
   )
-  const compareButton = upgraded ? null : <button type="button" className={styles.ghost} onClick={compare}>See the tiers</button>
+
+  const copy = (
+    <div className={styles.copy}>
+      <AnimatePresence mode="popLayout" initial={false}>
+        <motion.span key={title} className={styles.title} {...(reduced ? fade : swap())}>{title}</motion.span>
+      </AnimatePresence>
+      <AnimatePresence mode="popLayout" initial={false}>
+        <motion.span key={sub} className={styles.subline} data-error={phase === 'error' || undefined} {...fade}>{sub}</motion.span>
+      </AnimatePresence>
+    </div>
+  )
+
+  const primaryLabel = phase === 'error' ? 'Try again' : expired ? 'Add card to restore' : 'Add card'
+  const actions = (
+    <div className={styles.actions}>
+      {upgraded ? (
+        <Button variant="secondary" size="sm" onClick={onManageBilling}>Manage billing</Button>
+      ) : (
+        <>
+          <Button variant="ghost" size="sm" onClick={compare}>View plans</Button>
+          <Button ref={primaryRef} size="sm" status={phase === 'pending' ? 'loading' : 'idle'} onClick={() => void addPayment()}>{primaryLabel}</Button>
+        </>
+      )}
+    </div>
+  )
 
   const snoozeId = `${uid}-snooze`
-  const snoozeToggle = (text: boolean) =>
-    snoozable && !upgraded ? (
-      <button ref={snoozeRef} type="button" className={text ? styles.textTool : styles.iconButton} aria-label="Snooze trial reminder" aria-expanded={snoozing} aria-controls={snoozeId} onClick={() => setSnoozing((v) => !v)}>
-        <AlarmClock size={iconSize.md} aria-hidden="true" />
-        {text ? 'Snooze' : null}
-      </button>
-    ) : null
-  const dismissButton = (text: boolean) =>
-    dismissible ? (
-      <button type="button" className={text ? styles.textTool : styles.iconButton} aria-label="Dismiss trial banner" onClick={dismiss}>
-        <X size={iconSize.md} aria-hidden="true" />
-        {text ? 'Dismiss' : null}
-      </button>
-    ) : null
+  const tools = (
+    <div className={styles.tools}>
+      {snoozable && !upgraded && !expired && (
+        <Button ref={snoozeRef} variant="ghost" size="sm" iconOnly aria-label="Snooze trial reminder" aria-expanded={snoozing} aria-controls={snoozeId} onClick={() => setSnoozing((v) => !v)}>
+          <AlarmClock size={iconSize.md} aria-hidden="true" />
+        </Button>
+      )}
+      {dismissible && (
+        <Button variant="ghost" size="sm" iconOnly aria-label="Dismiss trial banner" onClick={dismiss}>
+          <X size={iconSize.md} aria-hidden="true" />
+        </Button>
+      )}
+    </div>
+  )
   const snoozePanel = (
     <AnimatePresence initial={false}>
-      {snoozing && snoozable && !upgraded ? (
-        <Disclosure id={snoozeId}>
+      {snoozing && snoozable && !upgraded && (
+        <motion.div key="snooze" id={snoozeId} className={styles.disclosure} {...(reduced ? fade : collapse)}>
           <div className={styles.snoozeRow} role="group" aria-label="Snooze choices">
+            <span className={styles.snoozeLabel}>Remind me</span>
             {snoozeOptions.map((o) => (
-              <button key={o.id} type="button" className={styles.snoozeOption} onClick={() => snooze(o.id)}>{o.label}</button>
+              <motion.button key={o.id} type="button" className={styles.chip} {...(reduced ? {} : press)} onClick={() => snooze(o.id)}>{o.label}</motion.button>
             ))}
           </div>
-        </Disclosure>
-      ) : null}
+        </motion.div>
+      )}
     </AnimatePresence>
   )
 
   const pillId = `${uid}-card`
   const pill = (asToggle: boolean) => (
-    <button ref={pillRef} type="button" className={cx(styles.pill, styles[tone])} onClick={asToggle ? () => setOpen((v) => !v) : reopen} aria-expanded={asToggle ? open : undefined} aria-controls={asToggle ? pillId : undefined} aria-label={`${plan} trial: ${pillText}${asToggle ? '' : '. Show banner'}`}>
-      <span className={styles.pillCount} aria-hidden="true">{upgraded ? <Check size={iconSize.xs} /> : expired ? <Lock size={iconSize.xs} /> : left}</span>
-      <Fade id={pillText}>{pillText}</Fade>
-      {asToggle ? (
+    <motion.button ref={pillRef} type="button" className={styles.pill} data-tone={tone} {...(reduced ? {} : press)} onClick={asToggle ? () => setOpen((v) => !v) : reopen} aria-expanded={asToggle ? open : undefined} aria-controls={asToggle && open ? pillId : undefined} aria-label={`${plan} trial: ${pillText}${asToggle ? '' : '. Show banner'}`}>
+      <motion.span layoutId={reduced ? undefined : `${uid}-count`} className={styles.pillCount} transition={transitions.layout} aria-hidden="true">{count()}</motion.span>
+      <span>{pillText}</span>
+      {asToggle && (
         <motion.span className={styles.chevron} initial={false} animate={{ rotate: open ? 180 : 0 }} transition={reduced ? transitions.instant : transitions.press} aria-hidden="true">
           <ChevronDown size={iconSize.sm} />
         </motion.span>
-      ) : null}
-    </button>
+      )}
+    </motion.button>
   )
 
   const live = <span className={styles.srOnly} role="status" aria-live="polite">{status}</span>
 
-  const copy = (
-    <div className={styles.copy}>
-      <Fade id={title} className={styles.title}>{title}</Fade>
-      <Fade id={sub} className={styles.subline}>{sub}</Fade>
-    </div>
-  )
-
-  const cardBody = (
-    <div className={cx(styles.card, styles[tone])} role="region" aria-label={`${plan} trial`} onKeyDown={onEscape}>
+  const card = (
+    <div className={styles.card} data-tone={tone} role="region" aria-label={`${plan} trial`} onKeyDown={onEscape}>
       <div className={styles.cardHead}>
-        <span className={styles.cardCount}>{countContent}<span className={styles.unit}>{unitText}</span></span>
-        {copy}
-        <div className={styles.tools}>{snoozeToggle(false)}{dismissButton(false)}</div>
+        {tile}
+        {variant === 'card' && tools}
       </div>
+      {copy}
       {snoozePanel}
-      <div className={styles.cardBody}>
-        <DayTrack fraction={fraction} />
-        {!upgraded ? (
-          <ul className={styles.features} aria-label={`What you lose without ${plan}`}>
-            {features.map((f) => {
-              const Icon = f.icon ?? Check
-              return (
-                <li key={f.id} className={cx(styles.feature, expired && styles.featureLost)}>
-                  <Icon size={iconSize.sm} aria-hidden="true" />
-                  <span className={styles.featureLabel}>{f.label}</span>
-                  {f.detail ? <span className={styles.featureDetail}>{f.detail}</span> : null}
-                </li>
-              )
-            })}
-          </ul>
-        ) : null}
-        <div className={styles.cardActions}>{primary}{compareButton}</div>
-      </div>
-      {live}
+      <DayStrip left={left} total={trialDays} upgraded={upgraded} />
+      <ul className={styles.features} aria-label={upgraded ? `Included in ${plan}` : `What ${plan} adds`}>
+        {features.map((f) => {
+          const Icon = f.icon ?? Check
+          return (
+            <li key={f.id} className={styles.feature} data-lost={(expired && !upgraded) || undefined}>
+              <Icon size={iconSize.md} aria-hidden="true" />
+              <span className={styles.featureLabel}>{f.label}</span>
+              {f.detail && <span className={styles.featureDetail}>{f.detail}</span>}
+            </li>
+          )
+        })}
+      </ul>
+      {actions}
     </div>
   )
 
-  if (collapsed) {
-    return collapseTo === 'none' ? <div data-house="">{live}</div> : <div data-house="" className={cx(styles.pillWrap, className)}>{pill(false)}{live}</div>
-  }
+  if (collapsed && collapseTo === 'none') return <div data-house="">{live}</div>
 
-  if (variant === 'pill') {
+  if (variant === 'pill' && !collapsed) {
     return (
       <div data-house="" className={cx(styles.pillStack, className)} onKeyDown={onEscape}>
-        <div className={styles.pillWrap}>{pill(true)}</div>
+        {pill(true)}
         <AnimatePresence initial={false}>
-          {open ? <Disclosure id={pillId}>{cardBody}</Disclosure> : null}
+          {open && <motion.div key="card" id={pillId} className={styles.drop} {...(reduced ? fade : collapse)}><div className={styles.dropPad}>{card}</div></motion.div>}
         </AnimatePresence>
-        {open ? null : live}
+        {live}
       </div>
     )
   }
 
-  if (variant === 'card') return <div data-house="" className={cx(styles.cardWrap, className)}>{cardBody}</div>
-
   return (
-    <div data-house="" className={cx(styles.bannerWrap, className)}>
-      <div className={cx(styles.banner, styles[tone])} role="region" aria-label={`${plan} trial`} onKeyDown={onEscape}>
-        <div className={styles.bannerTop}>
-          <div className={styles.mid}>{copy}</div>
-          <div className={styles.countCell}>{countContent}<span className={styles.unit}>{unitText}</span></div>
-        </div>
-        <div className={styles.trackRow}><DayTrack fraction={fraction} /></div>
-        <div className={styles.bannerActions}>
-          <div className={styles.actions}>{primary}{compareButton}</div>
-          {(snoozable && !upgraded) || dismissible ? <div className={styles.textTools}>{snoozeToggle(true)}{dismissButton(true)}</div> : null}
-        </div>
-        <div className={styles.bannerExtra}>{snoozePanel}</div>
-        {live}
-      </div>
+    <div data-house="" className={cx(styles.shell, variant === 'card' && !collapsed && styles.narrow, className)}>
+      <LayoutGroup id={uid}>
+        <AnimatePresence mode="popLayout" initial={false}>
+          {collapsed ? (
+            <motion.div key="pill" className={styles.folded} {...fade}>{pill(false)}</motion.div>
+          ) : variant === 'card' ? (
+            <motion.div key="card" className={styles.full} {...fade}>{card}</motion.div>
+          ) : (
+            <motion.div key="banner" className={styles.full} {...fade}>
+              <div className={styles.banner} data-tone={tone} role="region" aria-label={`${plan} trial`} onKeyDown={onEscape}>
+                <div className={styles.bannerGrid}>
+                  <div className={styles.areaTile}>{tile}</div>
+                  <div className={styles.areaCopy}>{copy}</div>
+                  <div className={styles.areaActions}>{actions}</div>
+                  <div className={styles.areaTools}>{tools}</div>
+                </div>
+                {snoozePanel}
+                <DayStrip left={left} total={trialDays} upgraded={upgraded} />
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </LayoutGroup>
+      {live}
     </div>
   )
 }
 
-/** The trial block with preview controls for the variant and the days left. */
+/** The trial block with preview controls for the layout and the days left. */
 export function TrialCountdownDemo(props: TrialCountdownProps) {
   const [variant, setVariant] = useState<string>(props.variant ?? 'banner')
   const [scenario, setScenario] = useState<string>(props.daysLeft === undefined ? '9' : String(props.daysLeft))
   return (
-    <div className={styles.demo}>
+    <div className={styles.demo} data-house="">
+      <div className={styles.stage}>
+        <TrialCountdown key={`${variant}-${scenario}`} {...props} variant={variant as TrialVariant} daysLeft={Number(scenario)} />
+      </div>
       <div className={styles.controls}>
-        <SegmentedControl label="Layout" value={variant} onValueChange={setVariant} options={[{ value: 'banner', label: 'Strip' }, { value: 'card', label: 'Ledger' }, { value: 'pill', label: 'Chip' }]} />
+        <SegmentedControl label="Layout" value={variant} onValueChange={setVariant} options={[{ value: 'banner', label: 'Banner' }, { value: 'card', label: 'Card' }, { value: 'pill', label: 'Pill' }]} />
         <SegmentedControl label="Days left" value={scenario} onValueChange={setScenario} options={[{ value: '9', label: '9 days' }, { value: '2', label: '2 days' }, { value: '0', label: 'Ended' }]} />
       </div>
-      <TrialCountdown key={`${variant}-${scenario}`} {...props} variant={variant as TrialVariant} daysLeft={Number(scenario)} />
+      <p className={styles.note}>Sample workspace. No card is charged.</p>
     </div>
   )
 }

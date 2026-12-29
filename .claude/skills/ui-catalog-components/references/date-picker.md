@@ -48,20 +48,22 @@ export function StartDateField() {
 | `format` | `Intl.DateTimeFormatOptions` | `{ month: "short"` |  |
 | `showToday` | `boolean` |  | Adds a Today button to the calendar header. |
 | `presets` | `{ label: string; date: Date }[]` |  | One-press shortcuts above the calendar, such as "Tomorrow" or "Next Monday". Dates come from the caller. |
+| `showRelative` | `boolean` | `false` | Shows how far the picked day is from today, such as "In 3 days", inside the field. |
 
 ## Composition
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
 Built from: `button`, `calendar`.
+Used by: `gantt-timeline`, `invoice-studio`, `kanban-board`, `project-board`, `week-calendar`.
 
 ## Tokens
 
-`--accent-line`, `--control-height-lg`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-gap`, `--field-height`, `--field-pad-x`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-panel`, `--shadow-floating`, `--surface-muted`, `--surface-raised`, `--text-muted`
+`--accent-line`, `--accent-soft`, `--control-height-md`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-gap`, `--field-height`, `--field-pad-x`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-panel`, `--shadow-floating`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-lg`, `--field-height`, `--radius-control`, `--radius-panel`, `--space-3`, `--space-4`, `--space-5`, `--space-8`.
+Follows the density mode through `--control-height-md`, `--field-height`, `--radius-control`, `--radius-panel`, `--space-3`, `--space-4`, `--space-5`, `--space-8`.
 
 ## Motion
 

@@ -66,7 +66,7 @@ Works with Vite and Next.js. In Next.js, use interactive items from `"use client
 
 ## What is inside
 
-`src/registry/inventory.json` lists every item with its source, variants, animation, responsive and accessibility results, tests and dependencies. It lists all 350 entries of the reference catalogue: 139 free Arc items (MIT, vendored) and 211 Pro use cases, 196 of which have original alternatives. The other 15 are application views that this repository does not cover. There are also extra charts and components. No Arc Pro code is included.
+`src/registry/inventory.json` lists every item with its source, variants, animation, responsive and accessibility results, tests and dependencies. [documentation/COVERAGE.md](documentation/COVERAGE.md) tracks all 353 entries of the reference catalogue (227 components and 126 blocks, including 15 full application screens). Free Arc items are MIT ports or redesigns. Pro use cases are original work built from public demos and descriptions; no Arc Pro code is included.
 
 Simulated behaviour: AI replies, payments, DNS checks, syncs and similar flows run on local sample data. Connect your own services through the component callbacks or by editing your installed copy. Do not ship the sample data or the demo two factor code.
 

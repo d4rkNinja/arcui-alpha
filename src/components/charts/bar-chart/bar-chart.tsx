@@ -8,6 +8,7 @@ import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
 import styles from "./bar-chart.module.css";
 import { ChartFrame } from '../core/chart'
+import { SparklineDelta, percentChange } from '../sparkline/sparkline-delta'
 
 export interface BarChartDatum {
   /** Stable identity, such as an ISO date. A bar whose key survives a data change keeps its place, so switching ranges morphs instead of redrawing. */
@@ -39,6 +40,12 @@ export interface BarChartProps {
   /** Plot height in pixels. */
   height?: number;
   formatValue?: (value: number) => string;
+  /** The average of the period before this one. Shows the change beside the headline. */
+  previous?: number;
+  /** What `previous` covers, such as "vs prior week". */
+  previousLabel?: string;
+  /** Which way a change is good news. Use "down" for costs, errors and durations. */
+  goodDirection?: "up" | "down";
   /** Show a skeleton in the shape of the chart while data arrives. */
   loading?: boolean
   /** Message when there is nothing to draw. */
@@ -64,7 +71,7 @@ function soon(start: () => { stop: () => void }) {
 }
 
 /** Room above the top gridline, the share of each slot a bar fills, its widest size, and the radius of its data end. */
-const TOP = 12, FILL = .58, MAX_BAR = 28, RADIUS = 4;
+const TOP = 12, FILL = .64, MAX_BAR = 44, RADIUS = 6;
 const grouped = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 
@@ -226,7 +233,7 @@ function useReducedMotionSafe() {
   return !!useReducedMotion() && hydrated;
 }
 
-export function BarChart({ data, label, period, unit = "", averageLabel = "Daily average", valueLabel = "Total", categoryLabel = "Day", showAverage = true, height = 176, formatValue = value => grouped.format(value), loading = false, emptyLabel = 'No data for this period' }: BarChartProps) {
+export function BarChart({ data, label, period, unit = "", averageLabel = "Daily average", valueLabel = "Total", categoryLabel = "Day", showAverage = true, height = 232, previous, previousLabel = "vs previous period", goodDirection = "up", formatValue = value => grouped.format(value), loading = false, emptyLabel = 'No data for this period' }: BarChartProps) {
   const reduced = useReducedMotionSafe();
   const figure = useRef<HTMLElement>(null);
   const plot = useRef<HTMLDivElement>(null);
@@ -341,6 +348,8 @@ export function BarChart({ data, label, period, unit = "", averageLabel = "Daily
 
   const scrubbed = scrubbing ? data[index] : null;
   const reading = scrubbed ?? data[last];
+  // At rest the change is against the period before; while scrubbing it is that bar against the average.
+  const delta = scrubbed ? percentChange(scrubbed.value, average) : percentChange(average, previous);
   const valueText = reading ? `${reading.label}: ${formatValue(reading.value)}${suffix}` : "No data";
   const highest = data.reduce<BarChartDatum | null>((best, item) => !best || item.value > best.value ? item : best, null);
   const lowest = data.reduce<BarChartDatum | null>((best, item) => !best || item.value < best.value ? item : best, null);
@@ -352,8 +361,8 @@ export function BarChart({ data, label, period, unit = "", averageLabel = "Daily
     <figcaption id={titleId} className={styles.srOnly}>{label}, {period}</figcaption>
     <div className={styles.header} aria-hidden="true">
       <span className={styles.kind}><Swap text={scrubbing ? valueLabel : averageLabel} direction={1} reduced={reduced} /></span>
-      <span className={styles.value}><Roll text={formatValue(scrubbing ? data[index]!.value : Math.round(average))} direction={trend.valueWay} reduced={reduced} />{unit && <span className={styles.unit}>{unit}</span>}</span>
-      <span className={styles.when}><Swap text={scrubbed ? scrubbed.label : period} direction={scrubbing ? trend.indexWay : 1} reduced={reduced} /></span>
+      <span className={styles.value}><Roll text={formatValue(scrubbing ? data[index]!.value : Math.round(average))} direction={trend.valueWay} reduced={reduced} />{unit && <span className={styles.unit}>{unit}</span>}{delta && data.length > 0 && <span className={styles.delta}><SparklineDelta change={delta.change} text={delta.text} goodDirection={goodDirection} /></span>}</span>
+      <span className={styles.when}><Swap text={scrubbed ? `${scrubbed.label}${delta ? ", compared with the average" : ""}` : delta ? `${period}, ${previousLabel}` : period} direction={scrubbing ? trend.indexWay : 1} reduced={reduced} /></span>
     </div>
     <div className={styles.chart} data-scrubbing={scrubbing || undefined}>
       <div ref={plot} className={styles.plot} style={{ height }}>

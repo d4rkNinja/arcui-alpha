@@ -42,12 +42,16 @@ export type SortableDataTableProps<T extends Record<string, unknown>> = {
   onSelectionChange?: (keys: string[]) => void;
   /** Noun for the count line, as in "6 projects". */
   itemName?: { one: string; other: string };
-  /** Actions for the selected rows, shown in the footer bar while anything is selected. */
+  /** Actions for the selected rows, shown in the heading (or the footer bar) while anything is selected. */
   bulkActions?: (keys: string[]) => ReactNode;
   /** Caps the height of the table. The header stays put while rows scroll under it. */
   maxHeight?: number | string;
   /** Shows placeholder rows while the data is on its way. */
   loading?: boolean;
+  /** A heading inside the table's surface. With it, the count and the selection actions live in the heading and there is no footer bar. */
+  title?: ReactNode;
+  /** A short note after the count under the title. */
+  description?: ReactNode;
 };
 
 const collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
@@ -134,7 +138,7 @@ function SelectBox({ checked, mixed = false, label, nav, reduced, onToggle, inpu
   </label>;
 }
 
-export function SortableDataTable<T extends Record<string, unknown>>({ rows, columns, rowKey, caption = "Data table", emptyMessage = "No rows to show", defaultSort, onSortChange, selectable = false, selectedKeys, defaultSelectedKeys, onSelectionChange, itemName = { one: "row", other: "rows" }, bulkActions, maxHeight, loading = false }: SortableDataTableProps<T>) {
+export function SortableDataTable<T extends Record<string, unknown>>({ rows, columns, rowKey, caption = "Data table", emptyMessage = "No rows to show", defaultSort, onSortChange, selectable = false, selectedKeys, defaultSelectedKeys, onSelectionChange, itemName = { one: "row", other: "rows" }, bulkActions, maxHeight, loading = false, title, description }: SortableDataTableProps<T>) {
   const reduced = useReducedMotion() ?? false;
   const tableRef = useRef<HTMLTableElement>(null);
   const selectAllRef = useRef<HTMLInputElement>(null);
@@ -183,33 +187,6 @@ export function SortableDataTable<T extends Record<string, unknown>>({ rows, col
     observer.observe(table);
     return () => observer.disconnect();
   }, [loading, signature, widths]);
-
-  // A still tint under the sorted column fills the gaps that open while rows pass each other.
-  const [band, setBand] = useState<{ left: number; width: number } | null>(null);
-  const seenSort = useRef(false);
-  useLayoutEffect(() => {
-    const table = tableRef.current;
-    const key = sort?.key;
-    const update = () => {
-      const cell = key ? table?.querySelector<HTMLElement>(`thead th[data-key="${CSS.escape(key)}"]`) : null;
-      setBand(current => !cell ? null : current?.left === cell.offsetLeft && current.width === cell.offsetWidth ? current : { left: cell.offsetLeft, width: cell.offsetWidth });
-    };
-    update();
-    if (!table || !key) return;
-    // On a phone the header is a scrolling strip of sort controls; keep the active one in view.
-    const cell = table.querySelector<HTMLElement>(`thead th[data-key="${CSS.escape(key)}"]`);
-    const strip = cell?.parentElement;
-    if (cell && strip && strip.scrollWidth > strip.clientWidth && getComputedStyle(table).display !== "table") {
-      const bounds = strip.getBoundingClientRect(), target = cell.getBoundingClientRect(), inset = 8;
-      const start = Math.max(bounds.left, strip.querySelector("th:not([data-key])")?.getBoundingClientRect().right ?? bounds.left) + inset;
-      const shift = target.right > bounds.right - inset ? target.right - bounds.right + inset : target.left < start ? target.left - start : 0;
-      if (shift) strip.scrollTo({ left: strip.scrollLeft + shift, behavior: reduced || !seenSort.current ? "auto" : "smooth" });
-    }
-    seenSort.current = true;
-    const observer = new ResizeObserver(update);
-    observer.observe(table);
-    return () => observer.disconnect();
-  }, [reduced, sort?.key, widths]);
 
   const shownCount = selectedCount || keys.length;
   const noun = selectedCount ? "selected" : keys.length === 1 ? itemName.one : itemName.other;
@@ -277,9 +254,31 @@ export function SortableDataTable<T extends Record<string, unknown>>({ rows, col
     next.focus();
   }
 
+  const count = <>
+    <span className={styles.srOnly}>{shownCount} {noun}</span>
+    <span className={styles.count} data-active={selectedCount > 0 || undefined} aria-hidden="true">
+      <Swap className={styles.number} value={String(shownCount)} direction={countDirection} reduced={reduced} />
+      <Swap value={noun} direction={selectedCount ? 1 : -1} reduced={reduced} />
+    </span>
+  </>;
+  const actions = selectedCount ? <>
+    {bulkActions?.(keys.filter(key => selection.has(key)))}
+    <Button type="button" size="sm" variant="ghost" data-clear="" onClick={clearSelection}>Clear selection</Button>
+  </> : null;
+
   return <div className={styles.wrapper} onKeyDown={onKeyDown} aria-busy={loading || undefined}>
+    {title ? <div className={styles.top}>
+      <div className={styles.heading}>
+        <strong>{title}</strong>
+        <span className={styles.summary}>{loading ? <span>Loading</span> : count}{description ? <span className={styles.note}>{description}</span> : null}</span>
+      </div>
+      <AnimatePresence initial={false}>
+        {actions ? <motion.div key="actions" className={styles.headActions} initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0, transition: reduced ? instant : leave }} transition={reduced ? instant : motionTokens.spring.smooth}>
+          <div className={styles.actions}>{actions}</div>
+        </motion.div> : null}
+      </AnimatePresence>
+    </div> : null}
     <div className={styles.scroller} style={maxHeight === undefined ? undefined : { maxHeight }} data-capped={maxHeight === undefined ? undefined : ""}>
-      {band ? <span className={styles.band} style={{ left: band.left, width: band.width }} aria-hidden="true" /> : null}
       <table ref={tableRef} role="table" className={styles.table} data-fixed={widths ? "" : undefined} data-selectable={selectable || undefined}>
         <caption>{caption}</caption>
         <colgroup>
@@ -311,17 +310,10 @@ export function SortableDataTable<T extends Record<string, unknown>>({ rows, col
         }) : <tr role="row"><td role="cell" className={styles.empty} colSpan={columns.length + (selectable ? 1 : 0)}>{emptyMessage}</td></tr>}</tbody>
       </table>
     </div>
-    {selectable ? <div className={styles.footer} data-active={selectedCount > 0 || undefined}>
-      <span className={styles.srOnly}>{shownCount} {noun}</span>
-      <span className={styles.count} data-active={selectedCount > 0 || undefined} aria-hidden="true">
-        <Swap className={styles.number} value={String(shownCount)} direction={countDirection} reduced={reduced} />
-        <Swap value={noun} direction={selectedCount ? 1 : -1} reduced={reduced} />
-      </span>
+    {selectable && !title ? <div className={styles.footer} data-active={selectedCount > 0 || undefined}>
+      {count}
       <AnimatePresence initial={false}>
-        {selectedCount ? <motion.div key="actions" className={styles.actions} initial={reduced ? false : { opacity: 0, y: motionTokens.distance.sm }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: reduced ? instant : leave }} transition={reduced ? instant : motionTokens.spring.snappy}>
-          {bulkActions?.(keys.filter(key => selection.has(key)))}
-          <Button type="button" size="sm" variant="ghost" data-clear="" onClick={clearSelection}>Clear selection</Button>
-        </motion.div> : null}
+        {actions ? <motion.div key="actions" className={styles.actions} initial={reduced ? false : { opacity: 0, y: motionTokens.distance.sm }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: reduced ? instant : leave }} transition={reduced ? instant : motionTokens.spring.snappy}>{actions}</motion.div> : null}
       </AnimatePresence>
     </div> : null}
     <p className={styles.srOnly} role="status">{announcement}</p>

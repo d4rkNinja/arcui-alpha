@@ -1,20 +1,21 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { Check, CircleAlert, Eye, EyeOff, LoaderCircle, RotateCw, X } from 'lucide-react'
+import { Check, CircleAlert, Eye, EyeOff, LoaderCircle, RotateCw, Send, X } from 'lucide-react'
 import { Button } from '../../components/actions/button/button'
 import { CopyButton } from '../../components/actions/copy-button/copy-button'
+import { Badge } from '../../components/data-display/badge/badge'
+import { CodeBlock } from '../../components/data-display/code-block/code-block'
 import { Kbd } from '../../components/data-display/kbd/kbd'
-import { SortableDataTable, type DataColumn } from '../../components/data-display/sortable-data-table/sortable-data-table'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/disclosure/tabs/tabs'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '../../components/inputs/input-group/input-group'
-import { fade, transitions } from '../../design-system/motion/presets'
-import { iconSize, duration, easing } from '../../design-system/tokens/tokens'
+import { Select } from '../../components/inputs/select/select'
+import { ElasticIndicator, GlideHighlight } from '../../design-system/motion/indicator'
+import { collapse, fade, transitions } from '../../design-system/motion/presets'
+import { iconSize } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
 import { cx } from '../../utilities/cx'
-import { idleDock, tallyMark } from './webhook-tester-art'
-import { Select } from '../../components/inputs/select/select'
+import { sourceMark } from './webhook-tester-art'
 import s from './webhook-tester.module.css'
 
 export interface WebhookTestRequest {
@@ -48,14 +49,14 @@ export interface WebhookEvent {
 }
 
 const sampleEvents: WebhookEvent[] = [
-  { type: 'load.rejected', payload: { ref: 'ev-4412', sent_at: '2026-11-17T08:41:10Z', sandbox: true, data: { load: 'LD-5026', reason: 'seal_broken', cases: 14, inspector: { badge: 'QA-07' } } } },
-  { type: 'pickup.booked', payload: { ref: 'ev-4413', sent_at: '2026-11-17T08:43:55Z', sandbox: true, data: { agency: 'Eastgate Community Kitchen', slot: '2026-11-19T14:30', pallets: 4, dock: 2 } } },
-  { type: 'pallet.received', payload: { ref: 'ev-4414', sent_at: '2026-11-17T08:46:02Z', sandbox: true, data: { pallet: 'PL-31590', donor: 'Alder Street Grocers', cases: 36, weight_kg: 248, chilled: true, bay: 'C-03' } } },
-  { type: 'coldroom.temp_high', payload: { ref: 'ev-4415', sent_at: '2026-11-17T08:49:37Z', sandbox: true, data: { room: 'Cold room 1', celsius: 6.1, limit: 4, minutes_over: 26 } } },
-  { type: 'donation.logged', payload: { ref: 'ev-4416', sent_at: '2026-11-17T08:52:20Z', sandbox: true, data: { donor: 'Birchfield Orchard Co-op', item: 'pears', weight_kg: 410, pickup: 'donor_drop' } } },
+  { type: 'invoice.paid', payload: { id: 'evt_8QhT2sKZ3v', type: 'invoice.paid', livemode: false, data: { invoice: 'INV-26-2204', customer: 'cus_Rk4b7Tz', amount_cents: 4800, currency: 'usd' } } },
+  { type: 'payment.failed', payload: { id: 'evt_8QhT3mWq1x', type: 'payment.failed', livemode: false, data: { invoice: 'INV-26-2205', customer: 'cus_Rk4b7Tz', attempt: 2, reason: 'card_declined' } } },
+  { type: 'customer.created', payload: { id: 'evt_8QhT4cVn7d', type: 'customer.created', livemode: false, data: { customer: 'cus_P2mZr6L', email: 'priya@northwind.example', plan: 'team' } } },
+  { type: 'subscription.canceled', payload: { id: 'evt_8QhT5pLs2f', type: 'subscription.canceled', livemode: false, data: { subscription: 'sub_71Hq', customer: 'cus_P2mZr6L', ends_on: '2026-11-30' } } },
+  { type: 'member.invited', payload: { id: 'evt_8QhT6dXa9k', type: 'member.invited', livemode: false, data: { email: 'jonas@northwind.example', role: 'editor', seats_used: 9 } } },
 ]
 
-const SAMPLE_SECRET = 'dockkey_2Wn6RtBq9XcJ4mHy5LsE'
+const SAMPLE_SECRET = 'whsec_2Wn6RtBq9XcJ4mHy5LsE'
 const statusText: Record<number, string> = { 200: 'OK', 201: 'Created', 202: 'Accepted', 204: 'No Content', 400: 'Bad Request', 401: 'Unauthorized', 403: 'Forbidden', 404: 'Not Found', 429: 'Too Many Requests', 500: 'Server Error', 502: 'Bad Gateway', 503: 'Unavailable' }
 const ok = (status: number) => status >= 200 && status < 300
 const payloadText = (e: WebhookEvent | undefined) => (e ? (typeof e.payload === 'string' ? e.payload : JSON.stringify(e.payload, null, 2)) : '{}')
@@ -119,7 +120,8 @@ function jsonError(text: string) {
     if (line) return Number(line)
     const pos = /position (\d+)/.exec(message)?.[1]
     if (pos) return text.slice(0, Number(pos)).split('\n').length
-    return text.split('\n').length
+    // Some engines name no position, so no line is claimed.
+    return -1
   }
 }
 
@@ -133,20 +135,32 @@ function pretty(body: string | undefined) {
 }
 
 type RunPhase = 'idle' | 'signing' | 'sending' | 'done'
-type Tab = 'body' | 'headers' | 'request'
-const TABS: { id: Tab; label: string }[] = [{ id: 'body', label: 'Reply' }, { id: 'headers', label: 'Reply headers' }, { id: 'request', label: 'Sent request' }]
-type NodeState = 'pending' | 'active' | 'done' | 'failed'
+type StepState = 'pending' | 'active' | 'done' | 'failed'
 
-function Node({ state }: { state: NodeState }) {
+/** Signed, sent, answered. The line into each step fills as the event gets there. */
+function Trail({ steps }: { steps: { title: string; detail: string; state: StepState }[] }) {
   const reduced = useReducedMotion()
   return (
-    <span className={s.node} data-state={state}>
-      <AnimatePresence mode="popLayout" initial={false}>
-        <motion.span key={state} style={{ display: 'grid', placeItems: 'center' }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : { duration: duration.fast, ease: easing.standard }}>
-          {state === 'done' ? <Check size={iconSize.md} aria-hidden="true" /> : state === 'failed' ? <X size={iconSize.md} aria-hidden="true" /> : state === 'active' ? <LoaderCircle size={iconSize.md} className={reduced ? undefined : s.spin} aria-hidden="true" /> : <span className={s.hollow} />}
-        </motion.span>
-      </AnimatePresence>
-    </span>
+    <ol className={s.trail}>
+      {steps.map((step, i) => (
+        <li key={i} className={s.step} data-state={step.state}>
+          <span className={s.track} aria-hidden="true">
+            <span className={s.node}>
+              {step.state === 'done' ? <Check size={iconSize.sm} /> : step.state === 'failed' ? <X size={iconSize.sm} /> : step.state === 'active' ? <LoaderCircle size={iconSize.sm} className={reduced ? undefined : s.spin} /> : null}
+            </span>
+            {i < steps.length - 1 && (
+              <span className={s.line}>
+                <motion.span className={s.lineFill} initial={false} animate={{ scaleX: step.state === 'done' ? 1 : 0 }} transition={reduced ? transitions.instant : transitions.spring} />
+              </span>
+            )}
+          </span>
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.span key={step.title} className={s.stepTitle} {...fade} transition={reduced ? transitions.instant : fade.transition}>{step.title}</motion.span>
+          </AnimatePresence>
+          <span className={s.stepDetail}>{step.detail}</span>
+        </li>
+      ))}
+    </ol>
   )
 }
 
@@ -161,7 +175,7 @@ export interface WebhookTesterProps {
   defaultEvent?: string
   /** The endpoint's signing secret, shown masked. The body is signed in the browser as HMAC SHA-256. */
   secret?: string
-  /** Deliveries in the log on first render, newest first. The first one is selected. */
+  /** Deliveries in the list on first render, newest first. The first one is selected. */
   defaultDeliveries?: WebhookDelivery[]
   /** Sends the signed test event, usually through your backend. Without it every delivery is simulated. */
   onSend?: (request: WebhookTestRequest, signal: AbortSignal) => Promise<WebhookTestResponse>
@@ -177,10 +191,10 @@ export interface WebhookTesterProps {
   className?: string
 }
 
-const tallySource = <span className={s.mark} aria-hidden="true" dangerouslySetInnerHTML={{ __html: tallyMark }} />
+const defaultSource = <span className={s.mark} aria-hidden="true" dangerouslySetInnerHTML={{ __html: sourceMark }} />
 
-/** Rehearse a stock event against your own endpoint. Pick an event from the dropdown, edit its JSON, fire it signed from the header, follow it on the status banner, then read the reply through a side index. Failed rows in the log can be sent again. Simulated unless onSend is passed. */
-export function WebhookTester({ defaultEndpoint = 'https://intake.northquay-foodbank.example/hooks/dock', onEndpointChange, events = sampleEvents, defaultEvent, secret = SAMPLE_SECRET, defaultDeliveries, onSend, onRetry, source = { name: 'Tallyhouse', mark: tallySource }, signatureHeader = 'x-tally-signature', autoPlay, className }: WebhookTesterProps) {
+/** Send a signed test event to an endpoint. Pick an event, edit its JSON, send it, follow it from signed to answered, read the reply and retry failures from the recent list. Simulated unless onSend is passed. */
+export function WebhookTester({ defaultEndpoint = 'https://api.acme.example/webhooks', onEndpointChange, events = sampleEvents, defaultEvent, secret = SAMPLE_SECRET, defaultDeliveries, onSend, onRetry, source = { name: 'Northwind', mark: defaultSource }, signatureHeader = 'webhook-signature', autoPlay, className }: WebhookTesterProps) {
   const reduced = useReducedMotion()
   const baseId = useId()
   const cardRef = useRef<HTMLElement>(null)
@@ -202,18 +216,16 @@ export function WebhookTester({ defaultEndpoint = 'https://intake.northquay-food
   const [deliveries, setDeliveries] = useState<WebhookDelivery[]>(() =>
     defaultDeliveries ?? (sampleEvents === events
       ? [
-          sampleDelivery('d4', 'pickup.booked', '09:03:51', { status: 201, durationMs: 73, headers: { 'content-type': 'application/json', 'x-request-id': 'req_Lm4xPw' }, body: '{\n  "stored": true\n}' }, signatureHeader, defaultEndpoint),
-          sampleDelivery('d3', 'coldroom.temp_high', '08:47:28', { status: 0, durationMs: 8000, error: 'No reply after 8 s', timedOut: true }, signatureHeader, defaultEndpoint),
-          sampleDelivery('d2', 'load.rejected', '08:12:05', { status: 503, durationMs: 418, headers: { 'content-type': 'application/json' }, body: '{\n  "error": "queue_full"\n}' }, signatureHeader, defaultEndpoint),
-          sampleDelivery('d1', 'donation.logged', '07:39:33', { status: 202, durationMs: 129, headers: { 'content-type': 'application/json', 'x-request-id': 'req_Vd7hQs' }, body: '{\n  "stored": true\n}' }, signatureHeader, defaultEndpoint),
+          sampleDelivery('d4', 'invoice.paid', '14:28:06', { status: 200, durationMs: 184, headers: { 'content-type': 'application/json', 'x-request-id': 'req_Lm4xPw' }, body: '{\n  "received": true\n}' }, signatureHeader, defaultEndpoint),
+          sampleDelivery('d3', 'subscription.canceled', '14:11:42', { status: 500, durationMs: 418, headers: { 'content-type': 'application/json' }, body: '{\n  "error": "database_unavailable"\n}' }, signatureHeader, defaultEndpoint),
+          sampleDelivery('d2', 'member.invited', '13:57:19', { status: 0, durationMs: 8000, error: 'No reply after 8 s', timedOut: true }, signatureHeader, defaultEndpoint),
+          sampleDelivery('d1', 'customer.created', '13:40:33', { status: 200, durationMs: 96, headers: { 'content-type': 'application/json' }, body: '{\n  "received": true\n}' }, signatureHeader, defaultEndpoint),
         ]
       : []),
   )
   const [selectedId, setSelectedId] = useState<string | null>(() => defaultDeliveries?.[0]?.id ?? (sampleEvents === events ? 'd4' : null))
   const [phase, setPhase] = useState<RunPhase>('idle')
-  const [live, setLive] = useState<WebhookDelivery | null>(null)
   const [retrying, setRetrying] = useState<string | null>(null)
-  const [tab, setTab] = useState<Tab>('body')
   const [secretCopied, setSecretCopied] = useState(false)
   const [note, setNote] = useState('')
 
@@ -226,19 +238,17 @@ export function WebhookTester({ defaultEndpoint = 'https://intake.northquay-food
   const error = useMemo(() => jsonError(body), [body])
   const urlOk = validUrl(url)
   const busy = phase === 'signing' || phase === 'sending'
-  const canSend = !error && urlOk && !busy
+  const canSend = !error && urlOk && !busy && !retrying
   const lines = body.split('\n')
   const selected = deliveries.find((d) => d.id === selectedId) ?? null
   const failed = deliveries.filter((d) => !ok(d.response.status)).length
-  const masked = `${secret.startsWith('dockkey_') ? 'dockkey_' : ''}${'•'.repeat(20)}`
+  const masked = `${secret.startsWith('whsec_') ? 'whsec_' : ''}${'•'.repeat(16)}`
 
   const finish = useCallback(
     (delivery: WebhookDelivery, replaceId?: string) => {
       setDeliveries((list) => (replaceId ? list.map((d) => (d.id === replaceId ? delivery : d)) : [delivery, ...list]))
       setSelectedId(delivery.id)
-      setLive(delivery)
       setPhase('done')
-      setTab('body')
       const r = delivery.response
       setNote(r.status ? `${delivery.event} came back ${r.status} after ${r.durationMs} ms${simulated ? '. Simulated, nothing left this page.' : ''}` : `${delivery.event} failed: ${r.error ?? 'no reply'}`)
     },
@@ -251,10 +261,11 @@ export function WebhookTester({ defaultEndpoint = 'https://intake.northquay-food
       const timestamp = Math.floor(Date.now() / 1000)
       if (mode === 'send') {
         setPhase('signing')
-        setLive(null)
         setNote(`Signing ${source_.event}`)
       } else {
         setRetrying(mode.retry.id)
+        setSelectedId(mode.retry.id)
+        setPhase('sending')
         setNote(`Sending ${source_.event} again`)
       }
       try {
@@ -264,7 +275,7 @@ export function WebhookTester({ defaultEndpoint = 'https://intake.northquay-food
         if (mode === 'send') {
           await wait(signal, reduced ? 0 : 450)
           setPhase('sending')
-          setNote('On its way, waiting for the reply')
+          setNote('Sent, waiting for the reply')
         }
         let response: WebhookTestResponse
         try {
@@ -272,7 +283,7 @@ export function WebhookTester({ defaultEndpoint = 'https://intake.northquay-food
           else if (onSend) response = await onSend(request, signal)
           else {
             await wait(signal, reduced ? 0 : 900)
-            response = { status: 202, durationMs: mode === 'send' ? 97 : 118, headers: { 'content-type': 'application/json', 'x-request-id': 'req_Qa2nTz' }, body: '{\n  "stored": true\n}' }
+            response = { status: 200, durationMs: mode === 'send' ? 184 : 132, headers: { 'content-type': 'application/json', 'x-request-id': 'req_Qa2nTz' }, body: '{\n  "received": true\n}' }
           }
         } catch (e) {
           if (signal.aborted) return
@@ -352,210 +363,186 @@ export function WebhookTester({ defaultEndpoint = 'https://intake.northquay-food
     if (error) return
     const next = JSON.stringify(JSON.parse(body), null, 2)
     if (next !== body) setBody(next)
-    setNote('Payload reformatted')
+    setNote('Payload formatted')
   }
   const pickEvent = (type: string) => {
     interacted.current = true
     setEventType(type)
     setBody(payloadText(events.find((e) => e.type === type)))
   }
-  // Status banner: live run while sending, otherwise the selected delivery.
-  const shown = busy ? null : phase === 'done' && live ? live : selected
+  const choose = (id: string) => {
+    interacted.current = true
+    setSelectedId(id)
+    if (phase === 'done') setPhase('idle')
+  }
+
+  const shown = busy ? null : selected
   const resp = shown?.response
-  const bannerState: NodeState = busy ? 'active' : shown ? (ok(shown.response.status) ? 'done' : 'failed') : 'pending'
-  const banner = busy
-    ? phase === 'signing' ? { title: 'Signing the payload', sub: 'HMAC SHA-256 with your key' } : { title: 'Waiting for a reply', sub: 'The event has left for the target URL' }
-    : resp
-      ? resp.status
-        ? { title: `${resp.status} ${statusText[resp.status] ?? ''}`.trim(), sub: `${shown?.event ?? ''} answered in ${resp.durationMs} ms` }
-        : { title: resp.timedOut ? 'Gave up waiting' : 'No reply', sub: resp.error ?? '' }
-      : { title: 'Nothing sent yet', sub: 'Fire an event to read the reply here' }
-  const barScale = busy ? (phase === 'signing' ? 0.3 : 0.7) : shown ? 1 : 0
-
-  const panelText = !shown
-    ? ''
-    : tab === 'body' ? (shown.response.body ? pretty(shown.response.body) : shown.response.error ?? '')
-    : tab === 'headers' ? Object.entries(shown.response.headers ?? {}).map(([k, v]) => `${k}: ${v}`).join('\n')
-    : `POST ${shown.request.url}\n${Object.entries(shown.request.headers).map(([k, v]) => `${k}: ${v}`).join('\n')}\n\n${shown.request.body}`
-  const tabLabel = TABS.find((t) => t.id === tab)?.label ?? ''
-
-  const choose = (id: string) => { interacted.current = true; setSelectedId(id); setLive(null); if (phase === 'done') setPhase('idle') }
-  const logRows = deliveries.map((d) => ({ id: d.id, status: d.response.status, event: d.event, time: d.time, took: ok(d.response.status) ? d.response.durationMs : undefined, delivery: d }))
-  const logColumns: DataColumn<(typeof logRows)[number]>[] = [
-    { key: 'status', label: 'Result', numeric: false, render: (_, { delivery: d }) => {
-      const good = ok(d.response.status)
-      return (
-        <span className={s.chip} data-ok={good}>
-          {good ? <Check size={iconSize.xs} aria-hidden="true" /> : <X size={iconSize.xs} aria-hidden="true" />}
-          {d.response.status ? String(d.response.status) : d.response.timedOut ? 'No answer' : 'Error'}
-        </span>
-      )
-    } },
-    { key: 'event', label: 'Event', render: (_, { delivery: d }) => (
-      <Button type="button" variant={d.id === selectedId ? 'soft' : 'ghost'} size="xs" className={s.mono} aria-current={d.id === selectedId || undefined} onClick={() => choose(d.id)}>{d.event}</Button>
-    ) },
-    { key: 'time', label: 'Time', render: (_, row) => <span className={s.num}>{row.time}</span> },
-    { key: 'took', label: 'Took', numeric: true, render: (_, row) => <span className={s.num}>{row.took === undefined ? '' : `${row.took} ms`}</span> },
-    { key: 'delivery', label: 'Actions', sortable: false, render: (_, { delivery: d }) => !ok(d.response.status) && (
-      <Button type="button" variant="secondary" size="xs" disabled={retrying === d.id || busy} aria-label={`Retry ${d.event} from ${d.time}`} onClick={() => { interacted.current = true; void run({ event: d.event, body: d.request.body, url: d.request.url }, { retry: d }) }}>
-        {retrying === d.id ? <LoaderCircle size={iconSize.sm} className={reduced ? undefined : s.spin} aria-hidden="true" /> : <RotateCw size={iconSize.sm} aria-hidden="true" />}
-        Retry
-      </Button>
-    ) },
+  const good = resp ? ok(resp.status) : false
+  const answer = !resp
+    ? { title: busy ? 'Waiting' : 'Reply', detail: busy ? 'For your endpoint' : 'Not sent yet' }
+    : resp.status
+      ? { title: `${resp.status} ${statusText[resp.status] ?? ''}`.trim(), detail: `${resp.durationMs} ms` }
+      : { title: resp.timedOut ? 'Timed out' : 'No reply', detail: resp.error ?? '' }
+  const steps: { title: string; detail: string; state: StepState }[] = [
+    { title: phase === 'signing' ? 'Signing' : 'Signed', detail: 'HMAC SHA-256', state: phase === 'signing' ? 'active' : busy || shown ? 'done' : 'pending' },
+    { title: phase === 'sending' ? 'Sending' : 'Sent', detail: 'POST', state: phase === 'sending' ? 'active' : shown ? 'done' : 'pending' },
+    { ...answer, state: shown ? (good ? 'done' : 'failed') : 'pending' },
   ]
 
+  const replyTabs = shown
+    ? [
+        { label: 'Body', language: 'json', code: shown.response.body ? pretty(shown.response.body) : shown.response.error ?? '' },
+        { label: 'Headers', language: 'http', code: Object.entries(shown.response.headers ?? {}).map(([k, v]) => `${k}: ${v}`).join('\n') || 'No headers came back' },
+        { label: 'Request', language: 'http', code: `POST ${shown.request.url}\n${Object.entries(shown.request.headers).map(([k, v]) => `${k}: ${v}`).join('\n')}\n\n${shown.request.body}` },
+      ]
+    : null
+
   return (
-    <section ref={cardRef} data-house="" className={cx(s.card, className)} aria-label="Dock event rehearsal" onPointerDownCapture={() => { interacted.current = true }} onKeyDownCapture={() => { interacted.current = true }}>
+    <section ref={cardRef} data-house="" className={cx(s.card, className)} aria-label="Webhook tester" onPointerDownCapture={() => { interacted.current = true }} onKeyDownCapture={() => { interacted.current = true }}>
       <header className={s.header}>
-        <div className={s.headText}>
-          <h3 className={s.title}>Rehearse a stock event</h3>
-          <p className={s.sub}>Signed test events from {source.mark}{source.name}</p>
-        </div>
-        <Button disabled={!canSend && !busy} loading={busy} onClick={send}>Fire signed event</Button>
+        <h2 className={s.title}>Send a test event</h2>
+        <p className={s.sub}>{source.mark}Signed by {source.name}{simulated ? '. Delivery is simulated.' : ''}</p>
       </header>
 
-      <div className={s.cols}>
-        <div className={s.compose}>
-          <dl className={s.fields}>
-            <div className={s.field}>
-              <dt><label className={s.fieldLabel} htmlFor={`${baseId}-url`}>Target URL</label></dt>
-              <dd className={s.fieldBody}>
-                <InputGroup>
-                  <InputGroupAddon variant="segment">Push to</InputGroupAddon>
-                  <InputGroupInput
-                    id={`${baseId}-url`}
-                    className={s.mono}
-                    value={url}
-                    inputMode="url"
-                    spellCheck={false}
-                    autoComplete="off"
-                    aria-invalid={!urlOk || undefined}
-                    aria-describedby={`${baseId}-status`}
-                    onChange={(e) => {
-                      setUrl(e.target.value)
-                      onEndpointChange?.(e.target.value)
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault()
-                        send()
-                      }
-                    }}
-                  />
-                </InputGroup>
-              </dd>
-            </div>
-            <div className={s.field}>
-              <dt><span className={s.fieldLabel} id={`${baseId}-secret-label`}>Signing key</span></dt>
-              <dd className={s.fieldBody}>
-                <span className={cx(s.secret, s.mono)} aria-labelledby={`${baseId}-secret-label`}>
-                  {revealed ? secret : <><span aria-hidden="true">{masked}</span><span className={s.srOnly}>Signing key hidden</span></>}
-                </span>
-                <Button type="button" variant="ghost" size="sm" iconOnly className={s.iconBtn} aria-pressed={revealed} aria-label={revealed ? 'Hide signing key' : 'Show signing key'} onClick={() => setRevealed((v) => !v)}>
-                  {revealed ? <EyeOff size={iconSize.md} aria-hidden="true" /> : <Eye size={iconSize.md} aria-hidden="true" />}
-                </Button>
-                <CopyButton value={secret} iconOnly variant="plain" label="Copy signing key" onCopied={() => { setSecretCopied(true); copyT(() => setSecretCopied(false), 1600) }} />
-                <span className={s.srOnly} role="status">{secretCopied ? 'Signing key copied' : ''}</span>
-              </dd>
-            </div>
-          </dl>
-
-          <div className={s.events}>
-            <Select id={`${baseId}-event`} label="Stock event" className={s.mono} value={eventType} onValueChange={(next) => pickEvent(next as typeof eventType)} options={events.map((e) => ({ value: e.type, label: e.type }))} />
-          </div>
-
-          <div className={s.editor}>
-            <div className={s.scroll}>
-              <div className={s.gutter} aria-hidden="true">
-                {lines.map((_, i) => <span key={i}>{i + 1}</span>)}
-              </div>
-              <div className={s.code}>
-                <pre className={cx(s.pre, s.mono)} aria-hidden="true">
-                  <Tint text={body} />
-                  {'\n'}
-                </pre>
-                {/* reuse-ok: a transparent layer over the tinted payload; CodeEditor is uncontrolled and takes no invalid state or send key */}
-                <textarea
-                  ref={areaRef}
-                  className={cx(s.area, s.mono)}
-                  aria-label={`Payload for ${eventType}`}
-                  aria-invalid={error ? true : undefined}
-                  aria-describedby={`${baseId}-json`}
-                  value={body}
-                  rows={lines.length}
-                  wrap="off"
-                  spellCheck={false}
-                  autoCapitalize="none"
-                  autoCorrect="off"
-                  onChange={(e) => setBody(e.target.value)}
-                  onKeyDown={onEditorKey}
-                />
-              </div>
-            </div>
-            <div className={s.editorFoot}>
-              <span className={cx(s.valid, error ? s.invalid : false)} id={`${baseId}-json`}>
-                <AnimatePresence mode="popLayout" initial={false}>
-                  <motion.span key={error ? 'bad' : 'ok'} className={s.validIn} {...fade} transition={reduced ? transitions.instant : fade.transition}>
-                    {error ? <><CircleAlert size={iconSize.sm} aria-hidden="true" />Line {error} does not parse</> : <><Check size={iconSize.sm} aria-hidden="true" />Payload parses cleanly ({bytes(body)} bytes)</>}
-                  </motion.span>
-                </AnimatePresence>
-              </span>
-              <span className={s.hintKeys}>
-                Fire with <Kbd keys="mod+enter" size="sm" />
-              </span>
-              <Button type="button" variant="ghost" size="xs" className={s.format} disabled={Boolean(error)} onClick={format}>Reformat</Button>
-            </div>
-          </div>
-          <p className={s.srOnly} id={`${baseId}-status`} role="status" aria-live="polite">{!urlOk ? 'The endpoint must be https, or http on localhost.' : note}</p>
+      <div className={s.compose}>
+        <div className={s.field}>
+          <label className={s.fieldLabel} htmlFor={`${baseId}-url`}>Endpoint URL</label>
+          <InputGroup>
+            <InputGroupAddon variant="segment">POST</InputGroupAddon>
+            <InputGroupInput
+              id={`${baseId}-url`}
+              className={s.mono}
+              value={url}
+              inputMode="url"
+              spellCheck={false}
+              autoComplete="off"
+              aria-invalid={!urlOk || undefined}
+              aria-describedby={`${baseId}-status`}
+              onChange={(e) => {
+                setUrl(e.target.value)
+                onEndpointChange?.(e.target.value)
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault()
+                  send()
+                }
+              }}
+            />
+          </InputGroup>
           {!urlOk && <p className={s.urlHint}>Use an https address, or http on localhost.</p>}
         </div>
 
-        <div className={s.result}>
-          <div className={s.banner} data-state={bannerState} role="group" aria-label="Delivery status">
-            <Node state={bannerState} />
-            <span className={s.bannerText}>
-              <AnimatePresence mode="popLayout" initial={false}>
-                <motion.span key={banner.title} className={s.bannerTitle} {...fade} transition={reduced ? transitions.instant : fade.transition}>{banner.title}</motion.span>
-              </AnimatePresence>
-              <span className={s.bannerSub}>{banner.sub || '\u00a0'}</span>
-            </span>
-            <span className={s.bar} aria-hidden="true">
-              <motion.span className={s.barFill} initial={false} animate={{ scaleX: barScale }} transition={reduced ? transitions.instant : { duration: duration.considered, ease: easing.enter }} />
-            </span>
+        <div className={s.pair}>
+          <div className={s.field}>
+            <Select id={`${baseId}-event`} label="Event" className={s.mono} value={eventType} onValueChange={(next) => pickEvent(next as typeof eventType)} options={events.map((e) => ({ value: e.type, label: e.type }))} />
           </div>
-
-          <div className={s.viewer}>
-            <Tabs value={tab} onValueChange={(next) => setTab(next as Tab)}>
-              <div className={s.index}>
-                <TabsList variant="line" aria-label="Reply details">
-                  {TABS.map((t) => <TabsTrigger key={t.id} value={t.id}>{t.label}</TabsTrigger>)}
-                </TabsList>
-              </div>
-              {/* Force mounted: the panel keeps its own crossfade between replies. */}
-              <TabsContent forceMount value={tab} className={s.panelBody}>
-                <span className={s.copy}><CopyButton value={panelText} iconOnly variant="plain" label={`Copy ${tabLabel.toLowerCase()}`} disabled={!panelText} /></span>
-                <AnimatePresence mode="popLayout" initial={false}>
-                  <motion.pre key={`${shown?.id ?? 'none'}-${tab}`} className={cx(s.out, s.mono)} {...fade} transition={reduced ? transitions.instant : fade.transition}>
-                    {panelText ? (tab === 'body' ? <Tint text={panelText} /> : panelText) : (
-                      <span className={s.empty}>
-                        <span className={s.idle} aria-hidden="true" dangerouslySetInnerHTML={{ __html: idleDock }} />
-                        {busy ? 'Waiting for the reply' : 'Send an event to see the reply'}
-                      </span>
-                    )}
-                  </motion.pre>
-                </AnimatePresence>
-              </TabsContent>
-            </Tabs>
+          <div className={s.field}>
+            <span className={s.fieldLabel} id={`${baseId}-secret-label`}>Signing secret</span>
+            <div className={s.secretBox}>
+              <span className={cx(s.secret, s.mono)} aria-labelledby={`${baseId}-secret-label`}>
+                {revealed ? secret : <><span aria-hidden="true">{masked}</span><span className={s.srOnly}>Signing secret hidden</span></>}
+              </span>
+              <Button type="button" variant="ghost" size="sm" iconOnly aria-pressed={revealed} aria-label={revealed ? 'Hide signing secret' : 'Show signing secret'} onClick={() => setRevealed((v) => !v)}>
+                {revealed ? <EyeOff size={iconSize.md} aria-hidden="true" /> : <Eye size={iconSize.md} aria-hidden="true" />}
+              </Button>
+              <CopyButton value={secret} iconOnly variant="plain" label="Copy signing secret" onCopied={() => { setSecretCopied(true); copyT(() => setSecretCopied(false), 1600) }} />
+              <span className={s.srOnly} role="status">{secretCopied ? 'Signing secret copied' : ''}</span>
+            </div>
           </div>
         </div>
+
+        <div className={s.editor} data-invalid={error ? true : undefined}>
+          <div className={s.scroll}>
+            <div className={s.gutter} aria-hidden="true">
+              {lines.map((_, i) => <span key={i}>{i + 1}</span>)}
+            </div>
+            <div className={s.code}>
+              <pre className={cx(s.pre, s.mono)} aria-hidden="true">
+                <Tint text={body} />
+                {'\n'}
+              </pre>
+              {/* reuse-ok: a transparent layer over the tinted payload; CodeEditor is uncontrolled and takes no invalid state or send key */}
+              <textarea
+                ref={areaRef}
+                className={cx(s.area, s.mono)}
+                aria-label={`Payload for ${eventType}`}
+                aria-invalid={error ? true : undefined}
+                aria-describedby={`${baseId}-json`}
+                value={body}
+                rows={lines.length}
+                wrap="off"
+                spellCheck={false}
+                autoCapitalize="none"
+                autoCorrect="off"
+                onChange={(e) => setBody(e.target.value)}
+                onKeyDown={onEditorKey}
+              />
+            </div>
+          </div>
+          <div className={s.editorFoot}>
+            <span className={cx(s.valid, error ? s.invalid : false)} id={`${baseId}-json`}>
+              <AnimatePresence mode="popLayout" initial={false}>
+                <motion.span key={error ? 'bad' : 'ok'} className={s.validIn} {...fade} transition={reduced ? transitions.instant : fade.transition}>
+                  {error ? <><CircleAlert size={iconSize.sm} aria-hidden="true" />{error > 0 ? `Line ${error} does not parse` : 'Not valid JSON'}</> : <><Check size={iconSize.sm} aria-hidden="true" />Valid JSON, {bytes(body)} bytes</>}
+                </motion.span>
+              </AnimatePresence>
+            </span>
+            <Button type="button" variant="ghost" size="xs" disabled={Boolean(error)} onClick={format}>Format</Button>
+          </div>
+        </div>
+
+        <div className={s.sendRow}>
+          <span className={s.hintKeys}><Kbd keys="mod+enter" size="sm" /> to send</span>
+          <Button className={s.send} disabled={!canSend && !busy} loading={busy && !retrying} onClick={send}>
+            <Send size={iconSize.sm} aria-hidden="true" /> Send test event
+          </Button>
+        </div>
+        <p className={s.srOnly} id={`${baseId}-status`} role="status" aria-live="polite">{!urlOk ? 'The endpoint must be https, or http on localhost.' : note}</p>
+      </div>
+
+      <div className={s.result} role="group" aria-label="Delivery status">
+        <Trail steps={steps} />
+        {replyTabs ? (
+          <CodeBlock key={shown?.id} maxLines={8} tabs={replyTabs} />
+        ) : (
+          <p className={s.empty}>{busy ? 'Waiting for the reply' : 'Send an event to read the reply here.'}</p>
+        )}
       </div>
 
       <div className={s.log}>
         <div className={s.logHead}>
-          <h4 className={s.logTitle}>Delivery log</h4>
-          {failed > 0 && <span className={s.failed}>{failed} did not go through</span>}
+          <h3 className={s.logTitle}>Recent deliveries</h3>
+          {failed > 0 && <span className={s.failed}>{failed} failed</span>}
         </div>
-        <SortableDataTable rows={logRows} columns={logColumns} rowKey="id" caption="Latest dispatches" emptyMessage="Nothing has been sent yet." />
+        {deliveries.length === 0 ? (
+          <p className={s.empty}>Nothing has been sent yet.</p>
+        ) : (
+          <ul className={s.rows}>
+            <GlideHighlight hover="li" className={s.glide} />
+            <ElasticIndicator selector="[data-selected]" className={s.picked} />
+            <AnimatePresence initial={false}>
+              {deliveries.map((d) => (
+                <motion.li key={d.id} className={s.item} data-selected={d.id === selectedId || undefined} {...collapse} transition={reduced ? transitions.instant : transitions.collapse}>
+                  {/* reuse-ok: status, event, time and latency are one row hit area */}
+                  <button type="button" className={s.row} aria-current={d.id === selectedId || undefined} onClick={() => choose(d.id)}>
+                    <Badge size="sm" tone={ok(d.response.status) ? 'success' : 'danger'}>{d.response.status || (d.response.timedOut ? 'Timeout' : 'Error')}</Badge>
+                    <span className={s.rowText}>
+                      <span className={cx(s.rowEvent, s.mono)}>{d.event}</span>
+                      <span className={s.rowMeta}>{d.time}{ok(d.response.status) ? ` · ${d.response.durationMs} ms` : ''}</span>
+                    </span>
+                  </button>
+                  {!ok(d.response.status) && (
+                    <Button type="button" variant="secondary" size="sm" disabled={busy || Boolean(retrying && retrying !== d.id)} loading={retrying === d.id} aria-label={`Retry ${d.event} from ${d.time}`} onClick={() => { interacted.current = true; void run({ event: d.event, body: d.request.body, url: d.request.url }, { retry: d }) }}>
+                      <RotateCw size={iconSize.sm} aria-hidden="true" /> Retry
+                    </Button>
+                  )}
+                </motion.li>
+              ))}
+            </AnimatePresence>
+          </ul>
+        )}
       </div>
     </section>
   )

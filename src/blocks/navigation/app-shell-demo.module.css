@@ -1,0 +1,1 @@
+.demo { --app-shell-height: min(calc(var(--unit) * 180), calc(100dvh - var(--space-8))); }

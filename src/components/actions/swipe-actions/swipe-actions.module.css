@@ -5,12 +5,12 @@
 .surface:not(:has(> .list > .row:not([data-removing]))) { border-color: transparent; background-color: transparent; }
 .surface:has(> .list:empty) { display: none; }
 /* Pulled down one pixel so the last separator tucks under the frame, instead of toggling with :last-child while rows leave. */
-.list { margin: 0 0 -1px; padding: 0; list-style: none; }
+.list { margin: 0 0 calc(-1 * var(--space-px)); padding: 0; list-style: none; }
 .list:focus-visible { outline: none; }
 .row { position: relative; isolation: isolate; overflow: hidden; }
 /* The content follows the finger by transform only; vertical pans stay with the page. */
 .content { position: relative; z-index: var(--z-sticky); display: flex; min-height: calc(var(--unit) * 16); align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-2) var(--space-3) var(--space-4); background: var(--surface); touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.content::after { position: absolute; right: 0; bottom: 0; left: var(--swipe-actions-inset, var(--space-4)); height: 1px; background: var(--border); content: ""; pointer-events: none; }
+.content::after { position: absolute; right: 0; bottom: 0; left: var(--swipe-actions-inset, var(--space-4)); height: var(--border-width); background: var(--border); content: ""; pointer-events: none; }
 .content img { -webkit-user-drag: none; }
 .body { min-width: 0; flex: 1 1 auto; }
 .content .more { width: var(--control-height-sm); flex: none; padding: 0; }

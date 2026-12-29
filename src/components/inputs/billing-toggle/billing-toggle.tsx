@@ -1,7 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
-import { useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { AnimatePresence, motion, type Transition, type Variants } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { AnimatedCounter } from "../../data-display/animated-counter/animated-counter";
@@ -60,6 +60,8 @@ function StableSwap({ text, candidates, reduced, className }: { text: string; ca
 }
 
 type Thumb = { x: number; width: number };
+/** Pixels a press may wander before it counts as a drag, so a shaky tap stays a tap. */
+const DRAG_SLOP = 6;
 
 /**
  * A billing period switch. One thumb glides between the options on a critically damped spring, and
@@ -71,6 +73,22 @@ export function BillingToggle({ value, onValueChange, options = DEFAULT_OPTIONS,
   const refs = useRef<Array<HTMLButtonElement | null>>([]);
   const [thumb, setThumb] = useState<Thumb | null>(null);
   const selectedIndex = Math.max(0, options.findIndex(option => option.value === value));
+  /** A horizontal drag across the track scrubs between options; the thumb springs after the pointer. */
+  const drag = useRef<{ id: number; x: number; active: boolean } | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const endDrag = () => { drag.current = null; setDragging(false); };
+  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    const state = drag.current;
+    if (!state || state.id !== event.pointerId) return;
+    if (!state.active) {
+      if (Math.abs(event.clientX - state.x) < DRAG_SLOP) return;
+      state.active = true;
+      event.currentTarget.setPointerCapture(event.pointerId);
+      setDragging(true);
+    }
+    const over = refs.current.findIndex(node => { const box = node?.getBoundingClientRect(); return box && event.clientX >= box.left && event.clientX < box.right; });
+    if (over >= 0 && over !== selectedIndex) onValueChange(options[over]!.value);
+  };
 
   const measure = useCallback(() => {
     const node = refs.current[selectedIndex];
@@ -97,7 +115,9 @@ export function BillingToggle({ value, onValueChange, options = DEFAULT_OPTIONS,
   };
 
   return (
-    <div ref={rootRef} role="radiogroup" aria-label={label} className={[styles.root, className].filter(Boolean).join(" ")} data-size={size}>
+    <div ref={rootRef} role="radiogroup" aria-label={label} className={[styles.root, className].filter(Boolean).join(" ")} data-size={size} data-dragging={dragging || undefined}
+      onPointerDown={event => { if (event.button === 0 && event.isPrimary) drag.current = { id: event.pointerId, x: event.clientX, active: false }; }}
+      onPointerMove={onPointerMove} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag}>
       {thumb ? (
         <motion.span
           className={styles.thumb}

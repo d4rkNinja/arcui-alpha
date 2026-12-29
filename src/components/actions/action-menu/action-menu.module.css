@@ -1,9 +1,9 @@
-.trigger { width: fit-content; align-self: center; justify-self: center; }
+.trigger { flex: none; width: fit-content; align-self: center; justify-self: center; }
 .chevron { color: var(--text-muted); transition: rotate var(--duration-standard) var(--ease-enter); }
 .trigger[data-state='open'] .chevron { rotate: 180deg; }
 
 /* The menu grows from the trigger edge. Transitions rather than keyframes, so a close that interrupts the open reverses from where the menu is. */
-.menu { --menu-y: calc(-1 * var(--distance-sm)); position: relative; z-index: var(--z-modal); box-sizing: border-box; min-width: min(calc(var(--unit) * 64), var(--radix-dropdown-menu-content-available-width)); max-width: var(--radix-dropdown-menu-content-available-width); max-height: var(--radix-dropdown-menu-content-available-height); overflow-y: auto; overscroll-behavior: contain; padding: var(--menu-pad); border-radius: var(--radius-panel); background: var(--surface-raised); color: var(--foreground); box-shadow: var(--shadow-floating); transform-origin: var(--radix-dropdown-menu-content-transform-origin); transition: opacity var(--duration-fast) var(--ease-enter), transform var(--duration-standard) var(--ease-enter); }
+.menu { --menu-y: calc(-1 * var(--distance-sm)); z-index: var(--z-modal); box-sizing: border-box; width: max-content; min-width: min(calc(var(--unit) * 52), var(--radix-dropdown-menu-content-available-width)); max-width: min(calc(var(--unit) * 72), var(--radix-dropdown-menu-content-available-width)); max-height: var(--radix-dropdown-menu-content-available-height); overflow-y: auto; overscroll-behavior: contain; border-radius: var(--radius-panel); background: var(--surface-raised); color: var(--foreground); box-shadow: var(--shadow-floating); transform-origin: var(--radix-dropdown-menu-content-transform-origin); transition: opacity var(--duration-fast) var(--ease-enter), transform var(--duration-standard) var(--ease-enter); }
 .menu[data-side='top'] { --menu-y: var(--distance-sm); }
 @starting-style {
   .menu[data-state='open'] { opacity: 0; transform: translateY(var(--menu-y)) scale(var(--scale-enter)); }
@@ -12,46 +12,70 @@
 .menu[data-state='closed'] { opacity: 0; transform: translateY(var(--menu-y)) scale(var(--scale-press-wide)); transition: opacity var(--duration-instant) var(--ease-standard), transform var(--duration-instant) var(--ease-standard); animation: action-menu-exit var(--duration-instant) linear both; pointer-events: none; }
 @keyframes action-menu-exit { to { --menu-exit: 1; } }
 
+.morph { overflow: hidden; }
+.inner { position: relative; isolation: isolate; padding: var(--menu-pad); }
 .highlight { z-index: 0; border-radius: var(--menu-item-radius); background: var(--highlight); }
 .menu:has([data-tone='danger'][data-highlighted]) .highlight { background: color-mix(in oklab, var(--danger) var(--v2-tint), transparent); }
 .groupLabel { display: block; padding: var(--space-2) var(--menu-item-pad-x) var(--space-1); color: var(--text-muted); font-size: var(--text-xs); }
 .separator { height: var(--border-width); margin: var(--menu-pad) var(--space-1); background: var(--ring); }
-.item, .choice { position: relative; z-index: var(--z-raised); display: flex; align-items: center; gap: var(--space-3); min-height: var(--menu-item-height); padding: var(--space-1) var(--menu-item-pad-x); border-radius: var(--menu-item-radius); font-size: var(--text-sm); line-height: var(--leading-snug); cursor: pointer; outline: none; -webkit-user-select: none; user-select: none; }
-.item[data-disabled] { cursor: default; opacity: var(--opacity-disabled); }
-.item[aria-busy='true'] { cursor: progress; }
-.item > span:first-child { color: var(--text-muted); }
-.item[data-highlighted] > span:first-child { color: var(--foreground); }
-.text { display: grid; flex: 1; min-width: 0; }
-.description { color: var(--text-muted); font-size: var(--text-xs); overflow-wrap: anywhere; }
-.danger, .danger > span:first-child, .item.danger[data-highlighted] > span:first-child { color: var(--danger); }
-/* The inline question takes the row's place, tinted so it reads as a different kind of thing. */
-.question { display: block; max-width: calc(var(--unit) * 64); margin-bottom: var(--space-1); padding: var(--space-2) var(--menu-item-pad-x); border-radius: var(--menu-item-radius); background: var(--surface-muted); color: var(--foreground); font-size: var(--text-sm); }
-.choice { justify-content: center; font-weight: var(--weight-medium); }
-
-.hidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
-
-/* Demo scene: a quiet document fragment whose natural header action is the menu trigger. */
-.demo { width: 100%; max-width: calc(var(--unit) * 136); margin-inline: auto; overflow: hidden; border: var(--frame-border); border-radius: var(--frame-radius); background: var(--surface); box-shadow: var(--shadow-resting); color: var(--foreground); }
-.demoHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4); border-bottom: var(--border-width) solid var(--border); background: var(--frame-head); }
-.demoTitle { display: grid; gap: var(--space-0-5); min-width: 0; }
-.demoTitle h3 { margin: 0; overflow: hidden; font-size: var(--text-base); font-weight: var(--weight-medium); line-height: var(--leading-snug); text-overflow: ellipsis; white-space: nowrap; }
-.demoTitle p { margin: 0; color: var(--text-muted); font-size: var(--text-xs); }
-.demoBody { display: grid; gap: var(--space-3); padding: var(--space-5) var(--space-4); }
-.demoDocTitle { width: 46%; height: var(--space-3); border-radius: var(--radius-pill); background: var(--border-strong); }
-.demoLine { display: block; width: 100%; height: var(--space-2); border-radius: var(--radius-pill); background: var(--border); }
-.demoLine:nth-of-type(3) { width: 86%; }
-.demoLine:nth-of-type(4) { width: 64%; }
-.demoFoot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2) var(--space-4); padding: var(--space-2) var(--space-4); border-top: var(--border-width) solid var(--border-subtle); color: var(--text-muted); font-size: var(--text-xs); }
-
-@media (max-width: 420px) {
-  .demoHead { align-items: flex-start; }
-  .demoFoot span:last-child { width: 100%; }
+.item { position: relative; z-index: var(--z-raised); display: flex; align-items: center; gap: var(--space-3); min-height: var(--menu-item-height); padding: var(--space-1) var(--menu-item-pad-x); border-radius: var(--menu-item-radius); font-size: var(--text-sm); line-height: var(--leading-snug); cursor: pointer; outline: none; -webkit-user-select: none; user-select: none; transition: opacity var(--duration-standard) var(--ease-enter), translate var(--duration-standard) var(--ease-enter); transition-delay: calc(var(--delay-follow) * var(--i) / 2); }
+/* Rows arrive a few milliseconds apart. */
+@starting-style {
+  .item { opacity: 0; translate: 0 calc(-1 * var(--distance-sm)); }
 }
+.item[data-disabled] { cursor: default; color: var(--text-muted); }
+.item[aria-busy='true'] { cursor: progress; }
+.item > span:first-child { color: var(--text-secondary); }
+.item[data-highlighted] > span:first-child { color: var(--foreground); }
+.item[data-disabled] > span:first-child { color: var(--text-muted); }
+.text { display: grid; flex: 1; min-width: 0; }
+.name { overflow-wrap: anywhere; }
+.description { color: var(--text-muted); font-size: var(--text-xs); overflow-wrap: anywhere; }
+.danger, .item.danger > span:first-child, .item.danger[data-highlighted] > span:first-child { color: var(--danger); }
+.item.danger[data-disabled], .item.danger[data-disabled] > span:first-child { color: var(--text-muted); }
 
+/* The question takes the menu over: what will happen, then the safe answer and the deliberate one side by side. */
+.confirm { display: grid; gap: var(--space-3); box-sizing: border-box; width: calc(var(--unit) * 64); max-width: 100%; padding: var(--space-2); }
+.question { display: flex; align-items: start; gap: var(--space-3); color: var(--foreground); font-size: var(--text-sm); line-height: var(--leading-snug); overflow-wrap: anywhere; }
+.questionIcon { display: grid; flex: none; place-items: center; width: var(--control-height-sm); height: var(--control-height-sm); border-radius: var(--radius-control); background: var(--surface-muted); }
+.questionDanger { background: color-mix(in oklab, var(--danger) var(--v2-tint), var(--surface)); color: var(--danger); }
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.choice { display: flex; align-items: center; justify-content: center; min-height: var(--control-height-sm); padding-inline: var(--space-2); border-radius: var(--radius-control); background: var(--surface-muted); color: var(--foreground); font-size: var(--text-sm); font-weight: var(--weight-medium); cursor: pointer; outline: none; -webkit-user-select: none; user-select: none; transition: background-color var(--duration-fast) var(--ease-standard); }
+.choice[data-highlighted] { background: var(--highlight-strong); box-shadow: inset 0 0 0 var(--border-width-thick) var(--accent); }
+.go { background: var(--accent); color: var(--accent-foreground); }
+.go[data-highlighted] { background: var(--accent-hover); box-shadow: inset 0 0 0 var(--border-width-thick) var(--accent-strong); }
+.goDanger, .goDanger[data-highlighted] { background: var(--danger); color: var(--surface); box-shadow: none; }
+.goDanger[data-highlighted] { outline: var(--border-width-thick) solid var(--danger); outline-offset: var(--border-width-thick); }
+
+.hidden { position: absolute; width: var(--space-px); height: var(--space-px); padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+/* Demo: a file list whose selection the menu acts on. */
+.demo { display: grid; gap: var(--space-3); box-sizing: border-box; width: 100%; max-width: calc(var(--unit) * 128); margin-inline: auto; padding: var(--space-4); border: var(--frame-border); border-radius: var(--radius-surface); background: var(--surface); box-shadow: var(--shadow-resting); color: var(--foreground); }
+.demoHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-1) var(--space-2) 0; }
+.demoTitle { display: grid; gap: var(--space-0-5); min-width: 0; }
+.demoTitle h3 { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-medium); line-height: var(--leading-snug); letter-spacing: var(--tracking-snug); }
+.demoTitle p { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); }
+.demoList { position: relative; isolation: isolate; display: grid; margin: 0; padding: 0; list-style: none; }
+.demoPick { z-index: -1; border-radius: var(--radius-panel); background: var(--accent-soft); }
+.demoFile { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: calc(var(--row-height) + var(--space-4)); padding: var(--space-2) var(--space-3); border: 0; border-radius: var(--radius-panel); background: transparent; color: var(--foreground); font: inherit; font-size: var(--text-sm); text-align: start; cursor: pointer; }
+@media (hover: hover) and (pointer: fine) { .demoFile[aria-pressed='false']:hover { background: var(--highlight); } }
+.demoIcon { display: grid; flex: none; color: var(--text-secondary); }
+.demoFile[aria-pressed='true'] .demoIcon { color: var(--accent-strong); }
+.demoName { display: grid; gap: var(--space-0-5); min-width: 0; line-height: var(--leading-snug); }
+.demoName span:first-child { overflow: hidden; font-weight: var(--weight-medium); text-overflow: ellipsis; white-space: nowrap; }
+.demoName span:last-child { color: var(--text-muted); font-size: var(--text-xs); }
+.demoEmpty { display: grid; justify-items: center; gap: var(--space-2); padding: var(--space-6) var(--space-3); color: var(--text-secondary); font-size: var(--text-sm); }
+.demoEmpty p { margin: 0; }
+.demoStatus { min-height: calc(var(--control-height-sm) + var(--space-4)); padding: 0 var(--space-2) 0 var(--space-3); border-radius: var(--radius-control); background: var(--surface-muted); }
+
+/* Touch screens have no keys to press, and the room goes to the words. */
 @media (pointer: coarse) {
   .item, .choice { min-height: var(--touch-target); }
+  .keys { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .chevron, .menu, .menu[data-state='closed'] { transition: none; animation: none; transform: none; }
+  .chevron, .menu, .menu[data-state='closed'], .item, .choice { transition: none; animation: none; transform: none; }
 }
-.name { font-weight: var(--weight-medium); }
+@media (prefers-reduced-motion: reduce) {
+  @starting-style { .item { opacity: 1; translate: none; } }
+}

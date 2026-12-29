@@ -1,0 +1,217 @@
+{
+  "batch": "W2-blocks-ai-a",
+  "requests": [
+    "tests/interaction.test.tsx line 88 currently fails: change it to expect(rank('refund billing days')[0].source).toBe('refund-policy.pdf'). The old assertion depends on the replaced dye studio sample data in knowledge-base.",
+    "Delete these now unused files and regenerate registry/inventory: src/blocks/ai/{agent-session-art.ts, assistant-panel-art.ts, call-insights-art.ts, chat-workspace-art.ts, document-extract-art.ts, eval-suite-art.ts, feature-launch-art.ts, inline-ai-edit-art.ts, knowledge-base-art.ts}.",
+    "Regenerate registry, inventory and skill catalogues: block dependencies and descriptions changed for all 11 items."
+  ],
+  "items": [
+    {
+      "name": "agent-approvals",
+      "catalog": [
+        "agent-approvals"
+      ],
+      "status": "verified",
+      "gaps": "Wrong form factor: a two-pane chess arbiter console with tabs, rank bars and a shortcut footer. Whimsical data, small text, boxed cells.",
+      "changes": "Rebuilt as one approval card: riskiest call open in place with reason and editable arguments, other calls as rows that expand, Deny / Always allow menu / one primary Approve with loading, success and retry, rules popover, resolved history, empty state, keyboard (Enter, D, J/K). Plain product sample data. Public props and types unchanged.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "agent-session",
+      "catalog": [
+        "agent-run"
+      ],
+      "status": "verified",
+      "gaps": "Side column of stats wasted space, numbered hairline ledger, label crossfade leaked over the next row, truncation at 320px, whimsical puppet-workshop data.",
+      "changes": "Compact header (task, model, status badge, timer, restart icon), soft step list with gliding highlight, library Tabs for the reviewed files, one Approve action, result with file list, checks and a status button. New rate-limiting sample script. Props and types unchanged.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "answer-card",
+      "catalog": [
+        "ai-answer"
+      ],
+      "status": "verified",
+      "gaps": "Sources side rail, bordered fact cells, three footer bands and whimsical orchard data; not a readable article.",
+      "changes": "Set as one article: question, thinking and stacked-source disclosures, source cards, cited bulleted answer whose chips and source cards light the supported sentence, icon reply actions with copy morph, regenerate menu, rating, share and version pager, related questions with gliding highlight, follow-up field. New plain sample data. Props unchanged.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "interaction",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "assistant-panel",
+      "catalog": [
+        "ai-side-panel"
+      ],
+      "status": "verified",
+      "gaps": "A floating chat covered the page it was editing, grey header bands, hairline prompt list, hint footer and kiln-room sample data.",
+      "changes": "Assistant is now docked beside the page (width collapse) and becomes a bottom sheet under 640px; suggestion chips, context chip, single-field composer, added-column preview for table edits, apply sweep and undo, error with retry. New product brief sample. Props and types unchanged.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "call-insights",
+      "catalog": [
+        "call-insights"
+      ],
+      "status": "verified",
+      "gaps": "Ledger tiles, grey head bands, hairline table, hidden talk time and a whimsical stone loan story.",
+      "changes": "One card: risk pill that morphs as next steps close, talk share bar with legend highlight, time placed moment markers with an elastic selection, quote card with waveform playback and keyboard scrub, streamed summary with copy, owned next steps with rolling done count. autoPlay now defaults to false (the looping tour is opt in). New sales call sample. Props unchanged.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "chat-workspace",
+      "catalog": [
+        "ai-chat"
+      ],
+      "status": "verified",
+      "gaps": "Tea desk sample, speaker margin column, replies boxed in an Answer card with head band, grey rail with dividers, table clipped on phones.",
+      "changes": "Slim rail with elastic selection, right aligned user bubbles, plain streamed replies with foldable thinking line, tool chip with sources, code and table, one reply action row, versions, chip suggestions when empty, rail becomes a conversation picker when narrow. New engineering sample in data file. Props and types unchanged. Small-target note: inline citation chips are 24px, which meets WCAG 2.2 AA for inline links.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "document-extract",
+      "catalog": [
+        "document-extract"
+      ],
+      "status": "verified",
+      "gaps": "Three step wizard rail, source document hidden in a tab, coloured group bands, empty grey boxes in a tall clipped card, whimsical cider co-op slip.",
+      "changes": "Document and fields side by side (stacked when narrow). Values land as the page is scanned, hovering or focusing a value lights its source, low confidence fields carry an inline note with Looks right, Next to check, Fields/JSON/Schema segments, one primary that moves from Extract to Accept all. Invoice sample; zoom controls removed because the page is now fluid. Props and exports unchanged.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "interaction",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "eval-suite",
+      "catalog": [
+        "eval-suite"
+      ],
+      "status": "verified",
+      "gaps": "Admin grid with cells split by hairlines, two columns of faint bars, a seven row build ledger, small text and dye studio sample data.",
+      "changes": "One column: model chips, large pass rate with delta, hoverable and keyboard past-runs line, category bars that fill by outcome as results stream and filter the case list on click, segmented case filter, calmer drill-down with side by side outputs and judge scores. Support reply sample suite. Props and types unchanged.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "feature-launch",
+      "catalog": [
+        "ai-feature-launch"
+      ],
+      "status": "verified",
+      "gaps": "Wide two column register page with a numbered index, hairline cells, the primary action in the header and meteorite society copy. Clicking a step while hovering froze an empty preview.",
+      "changes": "Narrow launch card: looping swipeable mini demo, tour dots that stretch into progress bars, title and benefit rows, workspace switch with saving, saved and error states, Learn more and one Try it now. Preview keeps looping on hover; only auto advance pauses. New rewrite, thread and ask demos. Props unchanged, sample defaults updated.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "inline-ai-edit",
+      "catalog": [
+        "ai-inline-edit"
+      ],
+      "status": "verified",
+      "gaps": "Grey head and foot bands, boxed and divided rewrite menu, review bar covering the title and clashing with per change buttons, unstyled small title, seed library sample, axe heading role violation.",
+      "changes": "Calm document surface, Ask AI field with icon actions and gliding highlight, review, receipt and error bars dock under the text, shimmer while writing, ghost text also offered while the receipt shows, title keeps a real h1. New billing update sample. Props and types unchanged.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "knowledge-base",
+      "catalog": [
+        "knowledge-base"
+      ],
+      "status": "verified",
+      "gaps": "Vertical tab rail, four green bars under every finished source, custom add strip, dye studio sample data.",
+      "changes": "One card: title, stats, library DropdownMenu for Add source, segmented Sources / Test retrieval / Settings, source rows with step segments only while ingesting or failed, remove on hover or focus, dashed drop area, ranked passages with rerank and neighbour context. Support team sample data. Props and types unchanged.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction",
+        "reduced-motion"
+      ]
+    }
+  ]
+}

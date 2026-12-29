@@ -1,0 +1,33 @@
+{
+  "batch": "W4-screens-d",
+  "requests": [
+    "Kanban (src/components/data-display/kanban) has no controlled cards, open handler, card renderer, priority or lanes, so kanban-board draws its own columns in kanban-board-lanes.tsx. Add those to Kanban and the screen can move onto it.",
+    "New screen blocks under src/blocks/screens: add use-cases entries in src/registry/use-cases.json, then npm run registry, inventory and skills. kanban-board: 'A team issue board screen with projects, filters, drag between columns or assignee lanes and an editable issue panel.' crm-contacts: 'The people screen of a CRM with saved views, bulk actions, a record panel and company, deal and task pages.' product-listing: 'A store admin products page with grid or list, drag to arrange, bulk actions and an editable product panel.'"
+  ],
+  "items": [
+    {
+      "name": "kanban-board",
+      "catalog": ["kanban-board"],
+      "status": "verified",
+      "gaps": "Did not exist.",
+      "changes": "New screen on AppShell: views and projects in the sidebar with cycle progress; Board or By assignee; search and filter chips; pointer and touch-hold drag with drop slot, edge scrolling and Undo; Alt+arrow moves; editable issue panel with sub-issues and comments; new, delete, empty, loading and error states. Sample data.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "crm-contacts",
+      "catalog": ["crm-contacts"],
+      "status": "verified",
+      "gaps": "Did not exist.",
+      "changes": "New screen on AppShell: People table (SortableDataTable) with saved views, search, status and owner filters, bulk status, owner and delete with Undo; record panel with editable properties, activity, deals and tasks; new person form with validation; Companies, Deals and Tasks pages from the same records; empty, loading and error states. Sample data.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "interaction"]
+    },
+    {
+      "name": "product-listing",
+      "catalog": ["product-listing"],
+      "status": "verified",
+      "gaps": "Did not exist.",
+      "changes": "New screen on AppShell: collections and channels in the sidebar, live totals, status tabs, stock and channel filters, photo grid or sortable table, drag or keyboard arrange of storefront order (ReorderableList), bulk actions with Undo (SelectionToolbar), editable product panel, add, delete, CSV copy, inventory by size, empty, loading and error states. Product art is drawn locally. Sample data.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    }
+  ]
+}

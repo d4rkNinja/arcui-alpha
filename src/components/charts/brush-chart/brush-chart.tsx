@@ -166,7 +166,7 @@ function useWidth<T extends HTMLElement>() {
   return [node, width] as const;
 }
 
-export function BrushChart({ data, label, unit = "", formatValue = value => grouped.format(value), formatTick = value => compact.format(value), formatDate = date => fullDate.format(date), annotations = [], range, defaultRange, onRangeChange, minSpan = 7 * DAY, height = 240, overviewHeight = 52, emptyLabel = "No data yet", ref, className, loading = false }: BrushChartProps) {
+export function BrushChart({ data, label, unit = "", formatValue = value => grouped.format(value), formatTick = value => compact.format(value), formatDate = date => fullDate.format(date), annotations = [], range, defaultRange, onRangeChange, minSpan = 7 * DAY, height = 264, overviewHeight = 64, emptyLabel = "No data yet", ref, className, loading = false }: BrushChartProps) {
   const reduced = useReducedMotionSafe();
   const uid = `brush${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const figure = useRef<HTMLElement>(null);
@@ -250,15 +250,18 @@ export function BrushChart({ data, label, unit = "", formatValue = value => grou
   // How much of the raw line shows: all of it past about four pixels a point, none below about three.
   const pxPerPoint = empty ? width : (width * (lastT - first)) / (points.length - 1) / span;
   const detail = clamp((pxPerPoint - 2.75) / 1.5, 0, 1);
-  const ticks = scale.top > 0 ? Array.from({ length: Math.round(scale.top / scale.step) + 1 }, (_, index) => clean(index * scale.step)) : [];
+  const ticks = !empty && scale.top > 0 ? Array.from({ length: Math.round(scale.top / scale.step) + 1 }, (_, index) => clean(index * scale.step)) : [];
   const xTicks = width && !empty ? timeTicks(start, end, width) : [];
 
   // Overview: the whole series, drawn once per width.
   const ox = (t: number) => ((t - first) / (lastT - first || 1)) * stripWidth;
   const overview = useMemo(() => {
     if (!stripWidth || empty) return { line: "", area: "", marks: [] };
-    const max = niceTop(smooth.reduce((m, point) => Math.max(m, point.value), 0)).top || 1;
-    const oy = (value: number) => 4 + (1 - value / max) * (overviewHeight - 4);
+    const max = smooth.reduce((m, point) => Math.max(m, point.value), 0) || 1;
+    // The overview is a shape, not a reading, so its floor sits a little under the quietest stretch.
+    const least = smooth.reduce((m, point) => Math.min(m, point.value), max);
+    const floor = Math.max(0, least - (max - least) * .25);
+    const oy = (value: number) => 6 + (1 - (value - floor) / (max - floor || 1)) * (overviewHeight - 10);
     const path = linePath(smooth, 0, smooth.length, ox, oy, stripWidth * 4);
     const marks = events.map(event => { const at = clamp(lowerBound(smooth, event.t), 0, smooth.length - 1); return { t: event.t, x: ox(event.t), y: oy(smooth[at]!.value) }; });
     return { line: path, area: `${path}L${stripWidth},${overviewHeight}L0,${overviewHeight}Z`, marks };

@@ -1,6 +1,7 @@
 'use client'
 import { motion, useMotionValueEvent, useScroll, useSpring, useTransform, type MotionValue } from 'motion/react'
-import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
+import { ElasticIndicator } from '../../design-system/motion/indicator'
 import { spring } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { cx } from '../../utilities/cx'
@@ -9,7 +10,7 @@ import s from './layered-showcase.module.css'
 
 export interface ExplodedLayer {
   id: string
-  /** Name printed on the label and in the side index. */
+  /** Name printed on the label and in the caption. */
   name: string
   /** Short note under the name on wide stages. */
   note: string
@@ -22,28 +23,28 @@ export interface ExplodedEnds {
 }
 
 const sampleLayers: ExplodedLayer[] = [
-  { id: 'frame', name: 'Timber frame', note: 'Posts and juice tray', body: 'Oak posts and a lipped tray carry the load and catch every drop.' },
-  { id: 'marks', name: 'Press marks', note: 'Fill lines and widths', body: 'Painted lines show how high to stack the cloths and how wide the basket is.' },
-  { id: 'cheese', name: 'Pomace cheese', note: 'Pulp in cloths', body: 'Ground apples are folded into cloths and stacked, pulp and cloth in turn, into a cheese.' },
-  { id: 'screw', name: 'Screw and bar', note: 'Pressing force', body: 'The oak screw and the capstan bar press the plate down a quarter turn at a time.' },
-  { id: 'juice', name: 'Fresh juice', note: 'Out of the spout', body: 'Juice runs from the tray spout into the jug, about 62 litres in each pressing.' },
+  { id: 'surface', name: 'Surface', note: 'Semantic tokens', body: 'One soft panel, coloured by tokens so light and dark themes come with it.' },
+  { id: 'grid', name: 'Layout grid', note: 'Four columns', body: 'Four columns on a 4px rhythm line up the title, chart and rows.' },
+  { id: 'content', name: 'Content', note: 'Tabular figures', body: 'The headline figure reads first, then the week, then the rows.' },
+  { id: 'controls', name: 'Controls', note: 'One primary action', body: 'A range switch and a single primary button, both reachable by keyboard.' },
+  { id: 'floating', name: 'Floating layer', note: 'The only shadow', body: 'A toast sits above the screen and leaves the layout where it was.' },
 ]
 const sampleEnds: ExplodedEnds = {
-  start: { title: 'One press', body: 'Scroll to lift the layers apart.' },
-  end: { title: 'One press again', body: 'Five layers settle back into a single press.' },
+  start: { title: 'One screen', body: 'Scroll inside, or choose a layer, to take it apart.' },
+  end: { title: 'One screen again', body: 'The five layers settle back into place.' },
 }
 
 // Scroll timeline, as shares of the scroll distance.
-const OPEN_FROM = 0.04
-const OPEN_TO = 0.22
-const CLOSE_FROM = 0.78
-const CLOSE_TO = 0.94
+const OPEN_FROM = 0.02
+const OPEN_TO = 0.2
+const CLOSE_FROM = 0.8
+const CLOSE_TO = 0.96
 const SLICE = (CLOSE_FROM - OPEN_TO) / 5
-const P = 1400
-const RX = 58
-const RZ = 32
-const GAP = 80
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t
+const P = 1600
+const RX = 56
+const RZ = -34
+const GAP = 92
+const lerp = (from: number, to: number, t: number) => from + (to - from) * t
 const smooth = (t: number) => t * t * (3 - 2 * t)
 
 const stopOf = (p: number) => (p < OPEN_TO ? 0 : p >= CLOSE_FROM ? 6 : Math.min(5, 1 + Math.floor((p - OPEN_TO) / SLICE)))
@@ -62,31 +63,49 @@ function project(x: number, y: number, z: number, tilt: number) {
   return { x: x1 * f, y: y2 * f }
 }
 
-interface Fit { scaleAt: (amount: number) => number; shiftAt: (amount: number) => number }
+/** The box the fully separated stack covers on screen, used to centre and scale it. */
+const APART = (() => {
+  const points = [-1, 1].flatMap((sx) => [-1, 1].flatMap((sy) => [-2, 2].map((sz) => project((sx * PLATE.width) / 2, (sy * PLATE.height) / 2, sz * GAP, 1))))
+  const xs = points.map((q) => q.x)
+  const ys = points.map((q) => q.y)
+  const left = Math.min(...xs)
+  const right = Math.max(...xs)
+  const top = Math.min(...ys)
+  const bottom = Math.max(...ys)
+  return { width: right - left, height: bottom - top, cx: (left + right) / 2, cy: (top + bottom) / 2 }
+})()
+
+interface Fit { scaleAt: (amount: number) => number; xAt: (amount: number) => number; yAt: (amount: number) => number }
 
 function Plane({ index, spread, dim, focus }: { index: number; spread: MotionValue<number>; dim: boolean; focus: boolean }) {
   const Layer = layerArt[index]
-  const z = useTransform(spread, (a) => (index - 2) * GAP * a)
-  const opacity = useTransform(spread, (a) => (index === 1 ? a : 1))
+  const z = useTransform(spread, (amount) => (index - 2) * GAP * amount)
+  const opacity = useTransform(spread, (amount) => (index === 1 ? amount : 1))
+  const outline = useTransform(spread, (amount) => (index === 0 ? 0 : amount))
   return (
     <motion.div className={s.plane} style={{ z, opacity }}>
-      <div className={s.art} data-dim={dim ? '' : undefined} data-focus={focus ? '' : undefined}><Layer /></div>
+      <motion.span className={s.outline} data-focus={focus ? '' : undefined} style={{ opacity: outline }} />
+      <div className={s.art} data-dim={dim ? '' : undefined}><Layer /></div>
+      {focus && index === 0 && <span className={s.outline} data-focus="" />}
     </motion.div>
   )
 }
 
-/** A label on the left edge of one plate, joined to it by a leader line that follows the plate while it moves. */
-function Tag({ index, layer, tilt, spread, fit, focus, dim, compact }: { index: number; layer: ExplodedLayer; tilt: MotionValue<number>; spread: MotionValue<number>; fit: Fit; focus: boolean; dim: boolean; compact: boolean }) {
-  const at = useTransform([tilt, spread], (v: number[]) => {
-    const q = project(-PLATE.width / 2, 0, (index - 2) * GAP * v[1], v[0])
-    const k = fit.scaleAt(v[1])
-    return [q.x * k + fit.shiftAt(v[1]), q.y * k]
+/** A label to the right of the stack, joined to its plate by a leader line that follows while the plate moves. */
+function Tag({ index, layer, spread, fit, column, focus }: { index: number; layer: ExplodedLayer; spread: MotionValue<number>; fit: Fit; column: number; focus: boolean }) {
+  const at = useTransform(spread, (amount) => {
+    const q = project(PLATE.width / 2, -PLATE.height * 0.08, (index - 2) * GAP * amount, amount)
+    const k = fit.scaleAt(amount)
+    return { x: q.x * k + fit.xAt(amount), y: q.y * k + fit.yAt(amount) }
   })
-  const x = useTransform(at, (v) => v[0])
-  const y = useTransform(at, (v) => v[1])
+  const x = useTransform(at, (v) => v.x)
+  const y = useTransform(at, (v) => v.y)
+  const leader = useTransform(at, (v) => Math.max(0, column - v.x))
+  const opacity = useTransform(spread, (amount) => Math.max(0, amount * 2 - 1))
   return (
-    <motion.div className={s.tag} style={{ x, y, opacity: spread }} data-focus={focus ? '' : undefined} data-dim={dim ? '' : undefined}>
-      <span className={s.tagText}><strong>{layer.name}</strong>{!compact && <small>{layer.note}</small>}</span>
+    <motion.div className={s.tag} style={{ x, y, opacity }} data-focus={focus ? '' : undefined}>
+      <motion.span className={s.leader} style={{ width: leader }} />
+      <motion.span className={s.tagText} style={{ x: leader }}><strong>{layer.name}</strong><span>{layer.note}</span></motion.span>
     </motion.div>
   )
 }
@@ -112,9 +131,9 @@ export interface LayeredShowcaseProps {
   className?: string
 }
 
-/** Scroll to lift a cider press apart into five 3D layers, bring each layer into focus from a side index, then settle the stack again. */
+/** A product screen that separates into five layers as you scroll, brings each one forward in turn, then settles back together. */
 export function LayeredShowcase({
-  title = 'Inside the press', description = 'Take a cider press apart one layer at a time, from the oak frame to the first juice.', layers = sampleLayers, names, ends = sampleEnds,
+  title = 'Built in layers', description = 'Take a sample usage screen apart, from the surface to the toast on top.', layers = sampleLayers, names, ends = sampleEnds,
   scroll = 'container', length = 4, onStopChange, className,
 }: LayeredShowcaseProps) {
   const reduced = useReducedMotion()
@@ -123,7 +142,7 @@ export function LayeredShowcase({
   const track = useRef<HTMLDivElement>(null)
   const scene = useRef<HTMLDivElement>(null)
   const page = scroll === 'page'
-  const [size, setSize] = useState({ w: 540, h: 520 })
+  const [size, setSize] = useState({ w: 832, h: 480 })
   const [stop, setStop] = useState(0)
   const named = layers.map((l, i) => ({ ...l, name: names?.[i] ?? l.name }))
 
@@ -135,23 +154,27 @@ export function LayeredShowcase({
     return () => observer.disconnect()
   }, [])
 
-  const compact = size.w < 560
-  const room = compact ? 84 : 150
+  const tagged = size.w >= 560
+  const room = tagged ? 180 : 0
+  const rest = Math.max(0.1, Math.min((size.h - 16) / PLATE.height, (size.w - 32) / PLATE.width, 1))
+  const apart = Math.max(0.1, Math.min((size.h - 24) / APART.height, (size.w - room - 32) / APART.width, 1))
   const fit: Fit = {
-    scaleAt: (a) => lerp(Math.min(size.h / (PLATE.height + 30), size.w / (PLATE.width + 24), 1.1), Math.min(size.h / 680, (size.w - room) / 580, 1.1), a),
-    shiftAt: (a) => (room / 2) * a,
+    scaleAt: (amount) => lerp(rest, apart, amount),
+    xAt: (amount) => (-APART.cx * apart - room / 2) * amount,
+    yAt: (amount) => -APART.cy * apart * amount,
   }
+  // Labels hang from one column just right of the widest point of the stack.
+  const column = (APART.width / 2) * apart - room / 2 + 24
 
   const { scrollYProgress } = useScroll(page ? { target: track, offset: ['start start', 'end end'] } : { container: frame })
   const eased = useSpring(scrollYProgress, { stiffness: spring.responsive.stiffness, damping: spring.responsive.damping })
   const progress = useTransform([scrollYProgress, eased], (v: number[]) => (reduced ? v[0] : v[1]))
   const amount = useTransform(progress, (p) => (reduced ? (stopOf(p) >= 1 && stopOf(p) <= 5 ? 1 : 0) : amountAt(p)))
-  const tilt = amount
-  const spread = amount
-  const rotateX = useTransform(tilt, (t) => t * RX)
-  const rotateZ = useTransform(tilt, (t) => t * RZ)
-  const scale = useTransform(spread, (a) => fit.scaleAt(a))
-  const shift = useTransform(spread, (a) => fit.shiftAt(a))
+  const rotateX = useTransform(amount, (t) => t * RX)
+  const rotateZ = useTransform(amount, (t) => t * RZ)
+  const scale = useTransform(amount, (t) => fit.scaleAt(t))
+  const x = useTransform(amount, (t) => fit.xAt(t))
+  const y = useTransform(amount, (t) => fit.yAt(t))
 
   const stopRef = useRef(0)
   useMotionValueEvent(progress, 'change', (p) => {
@@ -164,15 +187,24 @@ export function LayeredShowcase({
 
   const goTo = (target: number) => {
     const p = stopProgress(target)
+    const behavior = reduced ? 'auto' : 'smooth'
     if (page) {
       const box = track.current
       if (!box) return
       const top = box.getBoundingClientRect().top + window.scrollY
-      window.scrollTo({ top: top + p * (box.offsetHeight - window.innerHeight), behavior: reduced ? 'auto' : 'smooth' })
+      window.scrollTo({ top: top + p * (box.offsetHeight - window.innerHeight), behavior })
     } else {
       const node = frame.current
-      if (node) node.scrollTo({ top: p * (node.scrollHeight - node.clientHeight), behavior: reduced ? 'auto' : 'smooth' })
+      if (node) node.scrollTo({ top: p * (node.scrollHeight - node.clientHeight), behavior })
     }
+  }
+  const stepKey = (e: KeyboardEvent<HTMLOListElement>) => {
+    const next = { ArrowRight: stop + 1, ArrowLeft: stop - 1, Home: 0, End: 6 }[e.key]
+    if (next === undefined) return
+    e.preventDefault()
+    const target = Math.max(0, Math.min(6, next))
+    goTo(target)
+    e.currentTarget.querySelectorAll('button')[target]?.focus()
   }
 
   const caption = stop === 0 ? ends.start : stop === 6 ? ends.end : { title: named[stop - 1].name, body: named[stop - 1].body }
@@ -187,31 +219,32 @@ export function LayeredShowcase({
         {description && <p className={s.desc}>{description}</p>}
       </header>
 
-      <div className={s.body}>
-        <div ref={scene} className={s.scene} aria-hidden="true">
-          <motion.div className={s.fit} style={{ scale, x: shift, width: PLATE.width, height: PLATE.height }}>
-            <motion.div className={s.group} style={{ rotateX, rotateZ }}>
-              {layerArt.map((_, i) => <Plane key={i} index={i} spread={spread} dim={focusIndex >= 0 && focusIndex !== i} focus={focusIndex === i} />)}
-            </motion.div>
+      <div ref={scene} className={s.scene} aria-hidden="true" inert>
+        <motion.div className={s.fit} style={{ x, y, scale }}>
+          <motion.div className={s.group} style={{ rotateX, rotateZ }}>
+            {layerArt.map((_, i) => <Plane key={i} index={i} spread={amount} dim={focusIndex >= 0 && focusIndex !== i} focus={focusIndex === i} />)}
           </motion.div>
+        </motion.div>
+        {tagged && (
           <div className={s.tags}>
-            {named.map((layer, i) => <Tag key={layer.id} index={i} layer={layer} tilt={tilt} spread={spread} fit={fit} focus={focusIndex === i} dim={focusIndex >= 0 && focusIndex !== i} compact={compact} />)}
+            {named.map((layer, i) => <Tag key={layer.id} index={i} layer={layer} spread={amount} fit={fit} column={column} focus={focusIndex === i} />)}
           </div>
-        </div>
+        )}
+      </div>
 
-        <aside className={s.margin}>
-          <div className={s.caption} aria-live="polite" aria-atomic="true">
-            <p key={stop} className={s.captionBody}><strong>{caption.title}</strong><span>{caption.body}</span></p>
-          </div>
-          <ol className={s.stops} aria-label="Layers">
-            {stopNames.map((name, i) => (
-              <li key={i}>
-                {/* reuse-ok: each numbered layer row is one hit area with a current-step edge; StepRail tracks task status, not scroll stops. */}
-                <button type="button" className={s.stopBtn} data-end={i === 0 || i === 6 ? '' : undefined} aria-current={stop === i ? 'step' : undefined} onClick={() => goTo(i)}>{name}</button>
-              </li>
-            ))}
-          </ol>
-        </aside>
+      <div className={s.foot}>
+        <div className={s.caption} aria-live="polite" aria-atomic="true">
+          <p key={stop} className={s.captionBody}><strong>{caption.title}</strong><span>{caption.body}</span></p>
+        </div>
+        <ol className={s.stops} aria-label="Layers" onKeyDown={stepKey}>
+          <ElasticIndicator selector='li:has([aria-current="step"])' className={s.current} />
+          {stopNames.map((name, i) => (
+            <li key={i}>
+              {/* reuse-ok: each short bar is a scroll stop; no library stepper marks scroll positions. */}
+              <button type="button" className={s.stopBtn} aria-label={name} title={name} aria-current={stop === i ? 'step' : undefined} onClick={() => goTo(i)} />
+            </li>
+          ))}
+        </ol>
       </div>
     </div>
   )
@@ -221,7 +254,7 @@ export function LayeredShowcase({
       {page ? (
         <div ref={track} className={s.track}>{stage}</div>
       ) : (
-        <div ref={frame} className={s.frame} tabIndex={0} role="region" aria-label={`${title}. Scroll to lift the layers apart.`}>
+        <div ref={frame} className={s.frame} tabIndex={0} role="region" aria-label={`${title}. Scroll to take the screen apart.`}>
           <div ref={track} className={s.track}>{stage}</div>
         </div>
       )}

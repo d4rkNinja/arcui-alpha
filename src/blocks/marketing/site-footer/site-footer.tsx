@@ -37,7 +37,7 @@ export interface SiteFooterNewsletter {
 }
 
 export interface SiteFooterProps {
-  /** `columns` pairs a newsletter with link columns, `minimal` is one quiet row, `logo` ends in a large fading Arc mark. */
+  /** `columns` pairs a newsletter with link columns, `minimal` is one quiet row, `logo` ends in the brand name, set large and fading out. */
   variant?: SiteFooterVariant;
   brand?: { name: string; href?: string; mark?: ReactNode };
   /** One short line under the brand. */
@@ -63,8 +63,8 @@ type Bezier = [number, number, number, number];
 const enter = [...motionTokens.ease.enter] as Bezier;
 
 export const siteFooterExampleColumns: SiteFooterColumn[] = [
-  { title: "Product", links: [{ label: "Components" }, { label: "Blocks" }, { label: "Templates" }, { label: "Pricing" }] },
-  { title: "Resources", links: [{ label: "Documentation" }, { label: "Changelog" }, { label: "Guides" }, { label: "Figma kit", external: true }] },
+  { title: "Product", links: [{ label: "Metering" }, { label: "Invoicing" }, { label: "Spend alerts" }, { label: "Pricing" }] },
+  { title: "Developers", links: [{ label: "Documentation" }, { label: "API reference" }, { label: "Changelog" }, { label: "Client libraries", external: true }] },
   { title: "Company", links: [{ label: "About" }, { label: "Customers" }, { label: "Careers" }, { label: "Contact" }] },
 ];
 const exampleLegal: SiteFooterLink[] = [{ label: "Privacy" }, { label: "Terms" }, { label: "Licenses" }];
@@ -78,11 +78,9 @@ function FooterLink({ link, onNavigate, className }: { link: SiteFooterLink; onN
   return <Button size="sm" variant="ghost" type="button" className={className ?? styles.link} onClick={onClick}>{content}</Button>;
 }
 
-function ArcMark({ className }: { className?: string }) {
-  return <svg className={className} viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M9 48V29C9 15 19 7 32 7s23 8 23 22v19" />
-    <path d="M20 48V31c0-8 5-13 12-13s12 5 12 13v17" />
-    <path d="M32 38v10" />
+function BrandMark({ className }: { className?: string }) {
+  return <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M3 12h4v8H3zm7-4h4v12h-4zm7-4h4v16h-4z" />
   </svg>;
 }
 
@@ -152,17 +150,17 @@ function Newsletter({ title, description, placeholder = "Work email", onSubscrib
 
 /**
  * A website footer in three layouts: link columns with a newsletter signup, a single quiet row, and a closing
- * variant where the Arc arch rises in, oversized and cropped by the bottom edge, fading into the page.
+ * variant where the brand name rises in, set edge to edge and fading into the page.
  */
 export const SiteFooter = forwardRef<HTMLElement, SiteFooterProps>(function SiteFooter({
   variant = "columns",
-  brand = { name: "Arc" },
-  tagline = "React components with motion.",
+  brand = { name: "Tallyhouse" },
+  tagline = "Usage billing for API products.",
   columns = siteFooterExampleColumns,
   links,
   legal = exampleLegal,
   socials = exampleSocials,
-  newsletter = { title: "Monthly release notes", description: "One email a month. Unsubscribe anytime." },
+  newsletter = { title: "Monthly product notes", description: "One email a month. Unsubscribe anytime." },
   status = { label: "All systems normal", tone: "success" },
   year,
   onNavigate,
@@ -170,9 +168,8 @@ export const SiteFooter = forwardRef<HTMLElement, SiteFooterProps>(function Site
 }, ref) {
   const reduced = !!useReducedMotion();
   const [currentYear] = useState(() => new Date().getFullYear());
-  const gradientId = useId().replace(/:/g, "");
   const brandNode = <FooterLink link={{ label: brand.name, href: brand.href }} onNavigate={onNavigate} className={styles.brand} />;
-  const brandWithMark = <span className={styles.brandRow}>{brand.mark ?? <ArcMark className={styles.brandMark} />}{brandNode}</span>;
+  const brandWithMark = <span className={styles.brandRow}>{brand.mark ?? <BrandMark className={styles.brandMark} />}{brandNode}</span>;
   const statusContent = status && <span className="v2-badge" data-tone={status.tone === "warning" ? "amber" : status.tone === "danger" ? "red" : "green"}>{status.label}</span>;
   const statusNode = status && (status.href
     ? <a className={styles.status} href={status.href} onClick={() => onNavigate?.({ label: status.label, href: status.href })}>{statusContent}</a>
@@ -221,19 +218,9 @@ export const SiteFooter = forwardRef<HTMLElement, SiteFooterProps>(function Site
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: .3 }}
       transition={{ duration: reduced ? 0 : motionTokens.duration.considered, ease: enter }}>
-      {/* The top of the arch, drawn oversized and cropped by its viewBox, in the brand gradient and fading toward the bottom edge. */}
-      <svg className={styles.bigMark} viewBox="0 3.5 64 30" fill="none" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" preserveAspectRatio="xMidYMin meet">
-        <defs>
-          <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" style={{ stopColor: "var(--arc-gradient-from)" }} />
-            <stop offset="1" style={{ stopColor: "var(--arc-gradient-to)" }} />
-          </linearGradient>
-        </defs>
-        <g stroke={`url(#${gradientId})`}>
-          <path d="M9 48V29C9 15 19 7 32 7s23 8 23 22v19" />
-          <path d="M20 48V31c0-8 5-13 12-13s12 5 12 13v17" />
-          <path d="M32 38v10" />
-        </g>
+      {/* The name fills the width whatever its length, and fades toward the bottom edge. */}
+      <svg className={styles.bigMark} viewBox="0 0 100 20">
+        <text x="50" y="18" textAnchor="middle" textLength="100" lengthAdjust="spacingAndGlyphs">{brand.name}</text>
       </svg>
     </motion.div>}
   </footer>;

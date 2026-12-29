@@ -42,7 +42,7 @@ export function Owner() {
 
 A heading row with filters, then the table or list, then the selection bar. Numbers right aligned with tabular figures. Set `data-density="compact"` on the data region when people scan many rows.
 
-Used by: `avatar-group`, `contact-section`, `delivery-tracker`, `docs-sidebar`, `login-split`, `notification-center`, `page-header`, `sidebar-rail`, `workspace-sidebar`.
+Used by: `access-panel`, `api-keys`, `app-shell`, `avatar-group`, `contact-section`, `crm-contacts`, `delivery-tracker`, `docs-sidebar`, `drag-confirm`, `gantt-timeline`, `help-center`, `inbox-triage` and 20 more.
 
 ## Tokens
 

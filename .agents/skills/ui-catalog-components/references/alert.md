@@ -47,14 +47,15 @@ export function BillingNotice() {
 Each data region has `skeleton` while loading, `empty-state` when there is nothing, `alert` with a retry when it fails. `toast` confirms results that leave no other trace.
 
 Built from: `button`.
+Used by: `docs-site`, `help-center`, `market-terminal`.
 
 ## Tokens
 
-`--accent`, `--control-height-md`, `--control-height-sm`, `--danger`, `--radius-panel`, `--ring`, `--shadow-resting`, `--success`, `--surface`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--control-height-sm`, `--danger`, `--radius-panel`, `--ring`, `--shadow-resting`, `--success`, `--surface`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--control-height-sm`, `--radius-panel`, `--space-3`, `--space-4`.
+Follows the density mode through `--control-height-sm`, `--radius-panel`, `--space-3`, `--space-4`.
 
 ## Motion
 

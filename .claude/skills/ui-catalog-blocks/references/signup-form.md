@@ -38,11 +38,11 @@ Built from: `button`, `checkbox`, `input`, `password-field`.
 
 ## Tokens
 
-`--accent`, `--border-strong`, `--control-height-md`, `--danger`, `--foreground`, `--radius-panel`, `--radius-surface`, `--success`, `--surface`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--border-strong`, `--danger`, `--foreground`, `--radius-panel`, `--radius-surface`, `--success`, `--surface`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--radius-panel`, `--radius-surface`, `--space-3`, `--space-4`, `--space-8`.
+Follows the density mode through `--radius-panel`, `--radius-surface`, `--space-3`, `--space-4`, `--space-6`, `--space-8`.
 
 ## Motion
 

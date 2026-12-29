@@ -32,7 +32,7 @@ import { FaqSection } from './components/ui-system/blocks/marketing/faq-section/
 | --- | --- | --- | --- |
 | `variant` | `"accordion" \| "columns" \| "search"` | `"accordion"` | `accordion` is one centered list, `columns` groups questions beside a category rail, `search` filters as you type. |
 | `title` | `string` | `"Frequently asked questions"` |  |
-| `description` | `string` | `"Installation` |  |
+| `description` | `string` | `"Metering` |  |
 | `items` | `FaqItem[]` | `faqExampleItems` |  |
 | `multiple` | `boolean` | `false` | Allow several answers open at once. Defaults to false. |
 | `value` | `string[]` |  | Open item ids (controlled). |
@@ -60,7 +60,7 @@ Used by: `marketing-site`.
 
 ## Tokens
 
-`--accent-soft`, `--accent-subtle`, `--foreground`, `--radius-control`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent-soft`, `--accent-subtle`, `--foreground`, `--radius-control`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 

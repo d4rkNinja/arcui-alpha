@@ -1,0 +1,206 @@
+{
+ "batch": "W3-blocks-ops",
+ "requests": [
+  "UsageMeter legend buttons are named \"Media , 157 MB\" (stray space before the comma); src/components/feedback/usage-meter is outside this batch.",
+  "src/registry/use-cases.json: update wording that describes the old samples. activity-feed (inspections or site events, \"seen\") -> a team activity feed with comments, changes, deploys and files. delivery-tracker (\"home visit\") -> an order delivery. goal-tracker (\"by season\") -> by quarter. release-readiness (\"crew\", \"switch-on\", \"sign-off summary beside it\") -> a release checklist that unlocks one action. status-page (\"waiting times\", \"Simulate a fault\") -> response time, \"Simulate incident\". support-widget (\"docked drawer\") -> a help launcher with a popover. code-review \"line notes\" -> line comments. Then run npm run skills."
+ ],
+ "items": [
+  {
+   "name": "code-review",
+   "catalog": [
+    "code-review"
+   ],
+   "status": "verified",
+   "gaps": "Grey header, file and hunk bands; whimsical ferry sample data; odd verbs (Settle, Answer, Take this edit); horizontal scrolling diff; approval did not morph.",
+   "changes": "One soft card with no grey bands; realistic billing pull request; pill file tabs with viewed tick and comment count; rolling viewed count with progress bar; wrapping diff; standard Resolve/Reply/Apply suggestion copy; Approve button morphs through loading to Approved with a sent-count line. Touch diff rows are 24px (meets AA minimum, below the 32px the check flags for line-number gutters).",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction"
+   ]
+  },
+  {
+   "name": "status-page",
+   "catalog": [
+    "uptime-status"
+   ],
+   "status": "verified",
+   "gaps": "Two-column admin layout with grey head bands, oversized day grid, whimsical wharf data, hand-drawn SVG chart.",
+   "changes": "One narrow surface: state line, 90 day strip per service (keyboard slider with gliding tooltip), ElasticIndicator selection, library LineChart for p95/p50/target with legend filtering and morph, library Accordion for incidents, simulated incident morphs the state. Realistic sample data.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction"
+   ]
+  },
+  {
+   "name": "webhook-console",
+   "catalog": [
+    "webhooks"
+   ],
+   "status": "verified",
+   "gaps": "Grey head bands, two-column admin frame, whimsical creamery data, hand-rolled tabs/code panel, retry without success or failure states.",
+   "changes": "One surface: endpoint list with ElasticIndicator pill and rolling success rate, keyboard histogram, delivery list with retry button that morphs to Delivered or Failed, inspector beside the list (library CodeBlock with Payload/Headers), add-endpoint form with field errors, test event button with status. Realistic sample data.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction"
+   ]
+  },
+  {
+   "name": "webhook-tester",
+   "catalog": [
+    "webhook-tester"
+   ],
+   "status": "verified",
+   "gaps": "Two-column admin frame with grey bands and a data table, whimsical food-bank data, odd labels, status banner instead of a signed-sent-answered trail.",
+   "changes": "One narrow surface: endpoint, event select, masked secret, tinted JSON editor with inline validity, one primary Send with loading, three-step trail with filling connectors, reply in library CodeBlock (Body, Headers, Request), recent deliveries with gliding selection and per-row retry. Realistic data. Line number is no longer claimed when the engine gives no parse position.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction"
+   ]
+  },
+  {
+   "name": "delivery-tracker",
+   "catalog": [
+    "delivery-tracker"
+   ],
+   "status": "verified",
+   "gaps": "Vet-visit sample data, grey head and footer bands, two-column grid cut by hairlines, small arrival time.",
+   "changes": "One narrow surface: morphing stage title, large rolling arrival time, horizontal route with fill and gliding marker (transform only), update log that expands new entries, courier button that morphs into chat and call panel, parcel list. Realistic order data. Fixed a page overflow from the marker rail.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction"
+   ]
+  },
+  {
+   "name": "seat-map",
+   "catalog": [
+    "seat-map"
+   ],
+   "status": "verified",
+   "gaps": "Barn bench diagram with tiny dots, whimsical supper data, grey bands, no curved hall, no pinch, unreadable seats on phones.",
+   "changes": "Curved concert hall (new venue data), price tier cards with availability that filter and zoom, seat tooltip, floating zoom controls, pan, pinch, first-tap zoom on touch, sold/held/wheelchair marks, summary with tickets, fee and rolling total, hold with loading, countdown and release. Removed the unused seat-map-art.ts. check-item still reports small targets for the individual seats: a seating plan cannot give every seat 32px at phone width; touch users are zoomed to 3x on first tap, and zoom buttons, keyboard and tier filter are available.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction"
+   ]
+  },
+  {
+   "name": "file-manager",
+   "catalog": [],
+   "status": "verified",
+   "gaps": "Three segmented controls in a row, folder buttons with an accessible name that did not match their text, names in faint secondary ink that collapsed on phones, no header action hierarchy.",
+   "changes": "Header with one primary Upload, folder tiles with ElasticIndicator (name now comes from visible text), search plus sort and view, list and grid with GlideHighlight, upload progress per file, error band, expanding undo bar, storage with the library UsageMeter in MB, drop overlay. Public props unchanged.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction"
+   ]
+  },
+  {
+   "name": "activity-feed",
+   "catalog": [
+    "activity-feed"
+   ],
+   "status": "verified",
+   "gaps": "Beekeeping sample data, grey head, day and footer bands, full-width admin frame, three-line rows, full-width new-entries bar.",
+   "changes": "One narrow surface: unread badge and Mark all read in the header, type filter, avatar timeline with type mark, sentence rows with gliding highlight, unread dot that sweeps away, floating new updates pill, details that open in place, empty state. Realistic team data. The `action` field is now read as the verb between actor and target (\"commented on\").",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction"
+   ]
+  },
+  {
+   "name": "support-widget",
+   "catalog": [
+    "support-widget"
+   ],
+   "status": "verified",
+   "gaps": "Boat-hire sample data and artwork, edge tab launcher, full-height drawer with topic tiles, two send forms, decorative fake app.",
+   "changes": "Round Help launcher that grows a compact popover: live search (library SearchField), popular article rows with GlideHighlight, article view with feedback, Talk to us button with avatars, chat with suggestions and typing state, view transitions, Escape and focus return (fixed focus loss after a suggestion). Sample page is now a small exports list. Removed the unused support-widget-art.ts.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "release-readiness",
+   "catalog": [
+    "release-readiness"
+   ],
+   "status": "verified",
+   "gaps": "Solar-array sample with artwork, grey head and footer bands, two-column layout, numbered vertical rail, heavy for a checklist.",
+   "changes": "Compact checklist card: title, team avatars, checks-left line with rolling count and progress, whole-row targets with status icon, footer switch and one Ship release button that morphs through loading to Released or Try again, expanding result note. Props and tested names kept. Removed the unused release-readiness-art.ts.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction"
+   ]
+  },
+  {
+   "name": "goal-tracker",
+   "catalog": [
+    "goal-tracker"
+   ],
+   "status": "verified",
+   "gaps": "Tram museum sample data, season rail plus two-column card grid, rings, segmented bars, grey card feet, check-in form detached from the key result.",
+   "changes": "One card: quarter stepper with morphing label, rolling overall score, objective disclosure rows, key results with confidence, values and progress bar, check-in that opens under the key result (value, confidence, note) with loading, invalid and retry states, footer due date and Check in. Public props and exported helpers kept. Removed the unused goal-tracker-art.ts.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction"
+   ]
+  }
+ ]
+}

@@ -48,6 +48,7 @@ export function HeaderSearch() {
 | `maxResults` | `number` | `6` |  |
 | `anchor` | `"start" \| "center" \| "end"` | `"end"` | Where the button sits: on the start or end edge, growing away from it, or in the middle, growing evenly to both sides. |
 | `emptyHint` | `string` | `"Try a shorter word or check the spelling."` | A short tip under the empty state. |
+| `shortcut` | `string` | `""` | A single key, such as "/", that opens the field from anywhere outside another field. It opens without motion. |
 | `className` | `string` |  |  |
 
 ## Composition
@@ -58,7 +59,7 @@ Built from: `button`.
 
 ## Tokens
 
-`--accent-line`, `--accent-soft`, `--control-height-md`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-panel`, `--shadow-floating`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-line`, `--accent-soft`, `--control-height-md`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-panel`, `--shadow-floating`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
 
 ## Density
 

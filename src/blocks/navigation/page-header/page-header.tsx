@@ -28,18 +28,18 @@ const EXPAND_AT = 4;
 /** Secondary actions fold into the overflow menu when the breadcrumbs would get less room than this, and return with a little slack. */
 const LEAD_MIN = 240;
 const LEAD_RETURN = 272;
-const DONE_AT_START = 31;
-const PROJECT_URL = "https://northline.example/projects/checkout-redesign";
+const DONE_AT_START = 24;
+const PROJECT_URL = "https://tallyhouse.example/projects/usage-billing";
 
-type PersonId = "emma" | "marcus" | "ava" | "sofia" | "jasmine";
+type PersonId = "priya" | "daniel" | "lena" | "mateo" | "mei";
 const people: Record<PersonId, { name: string; src: string }> = {
-  emma: { name: "Emma Collins", src: v2Avatar("emma-collins") },
-  marcus: { name: "Marcus Johnson", src: v2Avatar("marcus-johnson") },
-  ava: { name: "Ava Mitchell", src: v2Avatar("ava-mitchell") },
-  sofia: { name: "Sofia Ramirez", src: v2Avatar("sofia-ramirez") },
-  jasmine: { name: "Jasmine Brooks", src: v2Avatar("jasmine-brooks") },
+  priya: { name: "Priya Nair", src: v2Avatar("priya-nair") },
+  daniel: { name: "Daniel Okafor", src: v2Avatar("daniel-okafor") },
+  lena: { name: "Lena Fischer", src: v2Avatar("lena-fischer") },
+  mateo: { name: "Mateo Rivera", src: v2Avatar("mateo-rivera") },
+  mei: { name: "Mei Tanaka", src: v2Avatar("mei-tanaka") },
 };
-const members = (["emma", "marcus", "ava", "sofia", "jasmine"] as const).map(key => people[key]);
+const members = (["priya", "daniel", "lena", "mateo", "mei"] as const).map(key => people[key]);
 
 type Section = "overview" | "issues" | "updates" | "files";
 const sections: { value: Section; label: string }[] = [{ value: "overview", label: "Overview" }, { value: "issues", label: "Issues" }, { value: "updates", label: "Updates" }, { value: "files", label: "Files" }];
@@ -47,50 +47,50 @@ const order = (section: Section) => sections.findIndex(item => item.value === se
 
 type Issue = { id: string; title: string; owner: PersonId; label: string; fresh?: boolean };
 const startingIssues: Issue[] = [
-  { id: "CHK-138", title: "Saved card list clips the expiry date on small screens", owner: "sofia", label: "Bug" },
-  { id: "CHK-136", title: "Add an edit link beside each section of the review step", owner: "emma", label: "Design" },
-  { id: "CHK-135", title: "Wallet sheet opens twice after a failed card check", owner: "marcus", label: "Bug" },
-  { id: "CHK-133", title: "Show the delivery estimate before payment", owner: "ava", label: "Research" },
-  { id: "CHK-131", title: "Promo code field loses focus after an invalid code", owner: "sofia", label: "Bug" },
-  { id: "CHK-129", title: "Track drop-off between review and pay", owner: "ava", label: "Analytics" },
-  { id: "CHK-127", title: "Preselect the last used card for returning customers", owner: "marcus", label: "Feature" },
-  { id: "CHK-124", title: "Write clearer copy for declined cards", owner: "emma", label: "Content" },
-  { id: "CHK-122", title: "Address autocomplete drops apartment numbers", owner: "sofia", label: "Bug" },
+  { id: "BIL-212", title: "Usage chart drops the last hour of each day", owner: "mateo", label: "Bug" },
+  { id: "BIL-209", title: "Show the included quota beside current usage", owner: "priya", label: "Design" },
+  { id: "BIL-207", title: "Retried webhooks count an API call twice", owner: "daniel", label: "Bug" },
+  { id: "BIL-204", title: "Ask five admins how they forecast monthly spend", owner: "lena", label: "Research" },
+  { id: "BIL-201", title: "Spend alert field rejects amounts with commas", owner: "mateo", label: "Bug" },
+  { id: "BIL-198", title: "Track how often people open the invoice preview", owner: "lena", label: "Analytics" },
+  { id: "BIL-195", title: "Export metered usage as CSV", owner: "daniel", label: "Feature" },
+  { id: "BIL-191", title: "Explain overage charges in the invoice email", owner: "priya", label: "Content" },
+  { id: "BIL-188", title: "Proration is wrong when a plan changes mid cycle", owner: "mateo", label: "Bug" },
 ];
-const draftIssues = ["Keyboard focus skips the save card checkbox", "Recalculate tax when the shipping country changes", "Pay button needs a pressed and loading state", "Review totals wrap awkwardly at large text sizes"];
+const draftIssues = ["Focus skips the spend alert checkbox", "Recalculate tax when the billing country changes", "Save limit button needs a loading state", "Invoice totals wrap badly at large text sizes"];
 
 type Update = { id: string; author: PersonId; date: string; tone: "success" | "warning"; status: string; body: string; fresh?: boolean };
 const startingUpdates: Update[] = [
-  { id: "u4", author: "emma", date: "Sep 19", tone: "success", status: "On track", body: "Saved cards lifted checkout completion on iOS by 3.1 points." },
-  { id: "u3", author: "ava", date: "Sep 12", tone: "success", status: "On track", body: "Five usability sessions confirmed that totals should stay visible during edits." },
-  { id: "u2", author: "marcus", date: "Sep 5", tone: "warning", status: "At risk", body: "We moved review ahead while payments finishes card tokenization." },
-  { id: "u1", author: "emma", date: "Aug 29", tone: "success", status: "On track", body: "Saved cards and review are scheduled for October 14." },
+  { id: "u4", author: "priya", date: "Nov 18", tone: "success", status: "On track", body: "Metering matched the old invoices to the cent for all twelve pilot accounts." },
+  { id: "u3", author: "lena", date: "Nov 11", tone: "success", status: "On track", body: "Admins want a spend alert before the limit, so it ships with the first release." },
+  { id: "u2", author: "daniel", date: "Nov 4", tone: "warning", status: "At risk", body: "Duplicate webhook events are inflating counts. We are adding idempotency keys first." },
+  { id: "u1", author: "priya", date: "Oct 28", tone: "success", status: "On track", body: "Usage billing is scheduled to reach all workspaces on December 9." },
 ];
-const draftUpdates = ["The review step is in staging behind a flag. If error rates hold through Friday, we open it to 10% of traffic on Monday.", "Declined card copy is final and with support for review. No change to the October 14 rollout."];
+const draftUpdates = ["Metering is running in shadow mode. If totals still match on Friday, we bill the first 10% of workspaces next cycle.", "Invoice copy is final and support has reviewed it. No change to the December 9 rollout."];
 
 const files: { name: string; kind: string; size: string; owner: PersonId; date: string; icon: typeof FileTextIcon }[] = [
-  { name: "Checkout flows v3", kind: "Design file", size: "18.4 MB", owner: "emma", date: "Sep 20", icon: PenToolIcon },
-  { name: "Review step walkthrough", kind: "Video", size: "46 MB", owner: "emma", date: "Sep 18", icon: FileVideoIcon },
-  { name: "Payments API notes", kind: "Document", size: "96 KB", owner: "marcus", date: "Sep 16", icon: FileTextIcon },
-  { name: "Usability findings, round two", kind: "PDF", size: "2.1 MB", owner: "ava", date: "Sep 13", icon: FileTextIcon },
-  { name: "Rollout plan", kind: "Slides", size: "4.8 MB", owner: "sofia", date: "Sep 11", icon: PresentationIcon },
-  { name: "Conversion baseline", kind: "Spreadsheet", size: "640 KB", owner: "ava", date: "Sep 9", icon: LayoutTable01Icon },
-  { name: "Empty and error states", kind: "Design file", size: "9.2 MB", owner: "emma", date: "Sep 6", icon: PenToolIcon },
-  { name: "Launch checklist", kind: "Document", size: "54 KB", owner: "sofia", date: "Sep 2", icon: FileTextIcon },
+  { name: "Billing screens v4", kind: "Design file", size: "14.2 MB", owner: "priya", date: "Nov 19", icon: PenToolIcon },
+  { name: "Spend alert walkthrough", kind: "Video", size: "38 MB", owner: "priya", date: "Nov 17", icon: FileVideoIcon },
+  { name: "Metering API notes", kind: "Document", size: "112 KB", owner: "daniel", date: "Nov 14", icon: FileTextIcon },
+  { name: "Admin interview findings", kind: "PDF", size: "1.8 MB", owner: "lena", date: "Nov 10", icon: FileTextIcon },
+  { name: "Rollout plan", kind: "Slides", size: "3.6 MB", owner: "mateo", date: "Nov 7", icon: PresentationIcon },
+  { name: "Invoice comparison", kind: "Spreadsheet", size: "720 KB", owner: "lena", date: "Nov 5", icon: LayoutTable01Icon },
+  { name: "Limit and error states", kind: "Design file", size: "7.4 MB", owner: "priya", date: "Nov 3", icon: PenToolIcon },
+  { name: "Launch checklist", kind: "Document", size: "48 KB", owner: "mateo", date: "Oct 30", icon: FileTextIcon },
 ];
 
 const milestoneIcons = { done: Tick02Icon, active: CircleDashedIcon, planned: CircleIcon };
 const milestones: { name: string; note: string; state: keyof typeof milestoneIcons }[] = [
-  { name: "Saved payment methods", note: "Shipped Sep 18", state: "done" },
-  { name: "Single review step", note: "In progress, due Oct 1", state: "active" },
-  { name: "Staged rollout", note: "Planned for Oct 14", state: "planned" },
+  { name: "Usage metering", note: "Shipped Nov 14", state: "done" },
+  { name: "Spend alerts and limits", note: "In progress, due Nov 28", state: "active" },
+  { name: "Overage invoicing", note: "Planned for Dec 9", state: "planned" },
 ];
 const activity: { who: PersonId; text: string; time: string }[] = [
-  { who: "ava", text: "moved CHK-131 to review", time: "1h ago" },
-  { who: "marcus", text: "merged the saved cards endpoint", time: "3h ago" },
-  { who: "emma", text: "shared Checkout flows v3", time: "Yesterday" },
-  { who: "sofia", text: "closed CHK-119, a double charge on retry", time: "Yesterday" },
-  { who: "jasmine", text: "set the rollout date to October 14", time: "Sep 17" },
+  { who: "lena", text: "moved BIL-201 to review", time: "1h ago" },
+  { who: "daniel", text: "merged the metering endpoint", time: "3h ago" },
+  { who: "priya", text: "shared Billing screens v4", time: "Yesterday" },
+  { who: "mateo", text: "closed BIL-183, a double charge on retry", time: "Yesterday" },
+  { who: "mei", text: "set the rollout date to December 9", time: "Nov 17" },
 ];
 
 type Notice = { key: number; text: string; tone: "success" | "error" | "neutral" };
@@ -147,12 +147,12 @@ function OverflowMenu({ actions, reduce }: { actions: MenuAction[]; reduce: bool
 function OverviewPanel({ done, open }: { done: number; open: number }) {
   const total = done + open;
   return <div className={styles.overview}>
-    <div className={styles.progress}><Progress value={done} max={total} label={`${done} of ${total} issues done`} showValue /></div>
+    <div><Progress value={done} max={total} label={`${done} of ${total} issues done`} showValue /></div>
     <div>
       <h3 className={styles.sectionTitle}>Milestones</h3>
       <ol className={styles.milestones}>{milestones.map(item => {
         const glyph = milestoneIcons[item.state];
-        return <li key={item.name} data-state={item.state}><Icon icon={glyph} size={iconSize.md} /><span className={styles.milestoneName}>{item.name}</span><span className={styles.note}>{item.note}</span></li>;
+        return <li key={item.name} data-state={item.state}><Icon icon={glyph} size={iconSize.md} /><span>{item.name}</span><span className={styles.note}>{item.note}</span></li>;
       })}</ol>
     </div>
     <div>
@@ -316,7 +316,7 @@ export function PageHeader() {
   function toggleFollow() {
     const next = !following;
     setFollowing(next);
-    notify(next ? "Following Checkout redesign" : "Stopped following Checkout redesign", next ? "success" : "neutral");
+    notify(next ? "Following Usage billing" : "Stopped following Usage billing", next ? "success" : "neutral");
   }
 
   function shareUpdate() {
@@ -325,7 +325,7 @@ export function PageHeader() {
     later(() => {
       const index = counters.current.update++;
       const key = `draft-${index}`;
-      setUpdates(list => [{ id: key, author: "jasmine", date: "Just now", tone: "success", status: "On track", body: draftUpdates[index % draftUpdates.length]!, fresh: true }, ...list]);
+      setUpdates(list => [{ id: key, author: "mei", date: "Just now", tone: "success", status: "On track", body: draftUpdates[index % draftUpdates.length]!, fresh: true }, ...list]);
       setSharing("sent");
       selectSection("updates", true);
       notify("Update shared with the project team");
@@ -337,7 +337,7 @@ export function PageHeader() {
   function createIssue() {
     if (archived) return;
     const index = counters.current.issue++;
-    const issue: Issue = { id: `CHK-${139 + index}`, title: draftIssues[index % draftIssues.length]!, owner: "jasmine", label: "Triage", fresh: true };
+    const issue: Issue = { id: `BIL-${213 + index}`, title: draftIssues[index % draftIssues.length]!, owner: "mei", label: "Triage", fresh: true };
     setIssues(list => [issue, ...list]);
     selectSection("issues", true);
     notify(`${issue.id} created and assigned to you`);
@@ -407,13 +407,13 @@ export function PageHeader() {
             <div className={styles.lead}>
               <motion.nav className={styles.crumbs} aria-label="Breadcrumb" inert={condensed} initial={false} animate={condensed ? { opacity: 0, y: -8, filter: blur(motionTokens.blur.subtle) } : shown} transition={swap(!condensed)}>
                 <ol>
-                  <li className={styles.rootCrumb}><Button variant="ghost" size="sm" type="button" className={styles.crumb} onClick={() => openCrumb("Northline")}>Northline</Button><Icon icon={ArrowRight01Icon} size={iconSize.sm} /></li>
+                  <li className={styles.rootCrumb}><Button variant="ghost" size="sm" type="button" className={styles.crumb} onClick={() => openCrumb("Tallyhouse")}>Tallyhouse</Button><Icon icon={ArrowRight01Icon} size={iconSize.sm} /></li>
                   <li><Button variant="ghost" size="sm" type="button" className={styles.crumb} onClick={() => openCrumb("Projects")}>Projects</Button><Icon icon={ArrowRight01Icon} size={iconSize.sm} /></li>
-                  <li><span className={styles.current} aria-current="page">Checkout redesign</span></li>
+                  <li><span className={styles.current} aria-current="page">Usage billing</span></li>
                 </ol>
               </motion.nav>
               <motion.div className={styles.compact} inert={!condensed} initial={false} animate={condensed ? shown : { opacity: 0, y: 14, filter: blur(motionTokens.blur.subtle) }} transition={swap(condensed)}>
-                <Button variant="ghost" size="sm" aria-label="Checkout redesign, back to top" onClick={backToTop}><span className={styles.compactTitle}>Checkout redesign</span>
+                <Button variant="ghost" size="sm" aria-label="Usage billing, back to top" onClick={backToTop}><span className={styles.compactTitle}>Usage billing</span>
                 <span className={`v2-badge ${styles.compactBadge}`} data-tone={status.tone}>{status.label}</span>
               </Button>
               </motion.div>
@@ -436,15 +436,15 @@ export function PageHeader() {
           <motion.div className={styles.intro} initial={false} animate={{ height: condensed ? 0 : "auto" }} transition={reduce ? still : motionTokens.spring.smooth}>
             <div className={styles.introInner}>
               <motion.div className={styles.titleRow} initial={false} animate={condensed ? { opacity: 0, y: -10, scale: .97, filter: blur(motionTokens.blur.subtle) } : shown} transition={swap(!condensed)}>
-                <h2 ref={titleRef} id={`${id}-title`} className={styles.title} tabIndex={-1}>Checkout redesign</h2>
+                <h2 ref={titleRef} id={`${id}-title`} className={styles.title} tabIndex={-1}>Usage billing</h2>
                 <span className="v2-badge" data-tone={status.tone}>{status.label}</span>
               </motion.div>
               <motion.div className={styles.details} initial={false} animate={condensed ? { opacity: 0, y: -6 } : { opacity: 1, y: 0 }} transition={swap(!condensed)}>
-                <p className={styles.description}>Saved cards and a single review step for mobile checkout.</p>
+                <p className={styles.description}>Meter API calls and bill overages on the next invoice.</p>
                 <div className={styles.meta}>
                   <AvatarGroup members={members} max={4} size="sm" label="Project members" />
-                  <span>Led by <strong>Emma Collins</strong></span>
-                  <span className={styles.metaIcon}><Icon icon={Calendar03Icon} size={iconSize.sm} />Target Oct 14</span>
+                  <span>Led by <strong>Priya Nair</strong></span>
+                  <span className={styles.metaIcon}><Icon icon={Calendar03Icon} size={iconSize.sm} />Target Dec 9</span>
                 </div>
               </motion.div>
             </div>

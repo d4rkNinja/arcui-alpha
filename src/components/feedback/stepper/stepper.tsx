@@ -44,6 +44,8 @@ export interface StepperProps {
   /** Markers only; labels stay available to assistive tech. Horizontal steppers switch to this below 30rem on their own
    *  and show the current step's label underneath. */
   compact?: boolean;
+  /** Shows the current step's label and description under compact or narrow horizontal markers. Turn off where the content below already titles the step. */
+  caption?: boolean;
   /** Accessible name for the stepper. */
   label?: string;
   /** Announced, and shown in the compact caption, once every step is complete. */
@@ -120,7 +122,7 @@ function Marker({ number, kind, reduced }: { number: ReactNode; kind: GlyphKind;
 
 const statusText: Record<StepperStatus, string> = { complete: "Completed", current: "", upcoming: "Not started", error: "Error" };
 
-export function Stepper({ steps, current, orientation = "horizontal", onStepSelect, details = "all", compact = false, label = "Progress", completeLabel = "All steps complete", progress, className }: StepperProps) {
+export function Stepper({ steps, current, orientation = "horizontal", onStepSelect, details = "all", compact = false, caption = true, label = "Progress", completeLabel = "All steps complete", progress, className }: StepperProps) {
   const reduced = useReducedMotion() ?? false;
   const count = steps.length;
   const active = Math.min(Math.max(Math.round(current), 0), count);
@@ -175,7 +177,7 @@ export function Stepper({ steps, current, orientation = "horizontal", onStepSele
       })}
     </ol>
     </div>
-    {vertical ? null : <span className={styles.caption} aria-hidden="true">
+    {vertical || !caption ? null : <span className={styles.caption} aria-hidden="true">
       <SwapText text={now?.label ?? completeLabel} className={styles.captionLabel} reduced={reduced} />
       <SwapText text={now?.error ?? now?.description} className={now?.error ? styles.error : styles.description} reduced={reduced} />
     </span>}

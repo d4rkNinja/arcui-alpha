@@ -38,10 +38,13 @@ export function MeetingTime() {
 | `format` | `"12h" \| "24h"` | `"12h"` |  |
 | `disabled` | `boolean` | `false` |  |
 | `className` | `string` |  |  |
+| `getOptionHint` | `(value: string) => string \| undefined` |  | A quiet note beside an option, such as a duration from a start time. |
 
 ## Composition
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
+
+Used by: `week-calendar`.
 
 ## Tokens
 

@@ -1,125 +1,69 @@
 'use client'
-import { iconSize } from '../../../design-system/tokens/tokens'
-import { motion, useAnimationFrame } from 'motion/react'
+import { AnimatePresence, motion, useAnimationFrame, useMotionValue, useMotionValueEvent, useTransform, type MotionValue } from 'motion/react'
 import { Pause, Play } from 'lucide-react'
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
-import { transitions } from '../../../design-system/motion/presets'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
+import { enter } from '../../../design-system/motion/presets'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { clamp, cx } from '../../../utilities/cx'
-import { LOAF_PATH, STATION_PATHS } from './request-path-art'
+import { STATION_PATHS } from './request-path-art'
 import styles from './request-path.module.css'
 
-/* ---------- timeline: one 16 second clock drives every frame ---------- */
-
-const CYCLE = 16
-const STAGE = [0, 2.4, 5, 7.6, 10.2, 12.6]
-const SETTLE = [2.2, 4.9, 7.5, 10.1, 12.4, 14.4]
-const TTL_START = 10.3
-const TTL_END = 15.2
-const STEPS = ['Ask', 'Hub', 'Registry', 'Depot', 'Reply', 'Note']
-const TITLES = ['Cafe tablet', 'Regional hub', 'Registry', 'Depot desk', 'Confirmed', 'Pinned note']
-
-type Payload = 'query' | 'root' | 'tld' | 'answer'
-interface Leg {
-  route: 0 | 1 | 2 | 3
-  rev: boolean
-  start: number
-  end: number
-  rec: Payload
-}
-const LEGS: Leg[] = [
-  { route: 0, rev: false, start: 0.2, end: 1.9, rec: 'query' },
-  { route: 1, rev: false, start: 2.5, end: 3.6, rec: 'query' },
-  { route: 1, rev: true, start: 3.9, end: 4.9, rec: 'root' },
-  { route: 2, rev: false, start: 5.1, end: 6.2, rec: 'query' },
-  { route: 2, rev: true, start: 6.5, end: 7.5, rec: 'tld' },
-  { route: 3, rev: false, start: 7.7, end: 8.8, rec: 'query' },
-  { route: 3, rev: true, start: 9.1, end: 10.1, rec: 'answer' },
-  { route: 0, rev: true, start: 10.4, end: 11.8, rec: 'answer' },
-  { route: 0, rev: false, start: 12.8, end: 13.5, rec: 'query' },
-  { route: 0, rev: true, start: 13.8, end: 14.5, rec: 'answer' },
-]
-
-/* ---------- geometry: five stations down a rail, with side loops for the far hops ---------- */
-
 type NodeKey = 'browser' | 'resolver' | 'root' | 'tld' | 'authoritative'
-interface Pt {
-  x: number
-  y: number
-}
+type Record_ = 'query' | 'root' | 'tld' | 'answer'
+
 const NODE_KEYS: NodeKey[] = ['browser', 'resolver', 'root', 'tld', 'authoritative']
-const ROUTE_NODES: NodeKey[][] = [['browser', 'resolver'], ['resolver', 'root'], ['resolver', 'tld'], ['resolver', 'authoritative']]
-const ROW = 64
-const RAIL = 72
-const TRUNK = 18
-const rowY = (i: number) => i * ROW + ROW / 2
-const stop = (lane: number, i: number): Pt => ({ x: lane, y: rowY(i) })
+const SERVERS = ['root', 'tld', 'authoritative'] as const
 
-interface Route {
-  d: string
-  a: Pt
-  b: Pt
-  at: (u: number) => Pt
-}
-
-/** Builds a path through the points with rounded corners and a lookup by fraction of its length. */
-function makeRoute(pts: Pt[], radius: number): Route {
-  const first = pts[0]
-  const last = pts[pts.length - 1]
-  const samples: Pt[] = [first]
-  let d = `M${first.x} ${first.y}`
-  for (let i = 1; i < pts.length - 1; i += 1) {
-    const prev = pts[i - 1]
-    const cur = pts[i]
-    const next = pts[i + 1]
-    const lenIn = Math.hypot(cur.x - prev.x, cur.y - prev.y) || 1
-    const lenOut = Math.hypot(next.x - cur.x, next.y - cur.y) || 1
-    const r = Math.min(radius, lenIn / 2, lenOut / 2)
-    const enter = { x: cur.x - ((cur.x - prev.x) / lenIn) * r, y: cur.y - ((cur.y - prev.y) / lenIn) * r }
-    const leave = { x: cur.x + ((next.x - cur.x) / lenOut) * r, y: cur.y + ((next.y - cur.y) / lenOut) * r }
-    d += ` L${enter.x} ${enter.y} Q${cur.x} ${cur.y} ${leave.x} ${leave.y}`
-    samples.push(enter)
-    for (let k = 1; k <= 6; k += 1) {
-      const s = k / 6
-      samples.push({
-        x: (1 - s) * (1 - s) * enter.x + 2 * (1 - s) * s * cur.x + s * s * leave.x,
-        y: (1 - s) * (1 - s) * enter.y + 2 * (1 - s) * s * cur.y + s * s * leave.y,
-      })
-    }
-  }
-  d += ` L${last.x} ${last.y}`
-  samples.push(last)
-  const len = [0]
-  for (let i = 1; i < samples.length; i += 1) len.push(len[i - 1] + Math.hypot(samples[i].x - samples[i - 1].x, samples[i].y - samples[i - 1].y))
-  const total = len[len.length - 1] || 1
-  const at = (u: number): Pt => {
-    const goal = clamp(u, 0, 1) * total
-    let i = 1
-    while (i < samples.length - 1 && len[i] < goal) i += 1
-    const span = len[i] - len[i - 1] || 1
-    const s = clamp((goal - len[i - 1]) / span, 0, 1)
-    return { x: samples[i - 1].x + (samples[i].x - samples[i - 1].x) * s, y: samples[i - 1].y + (samples[i].y - samples[i - 1].y) * s }
-  }
-  return { d, a: first, b: last, at }
-}
-
-const ROUTES: Route[] = [
-  makeRoute([stop(TRUNK, 0), stop(TRUNK, 1)], 6),
-  makeRoute([stop(TRUNK, 1), stop(TRUNK, 2)], 6),
-  makeRoute([stop(TRUNK, 1), stop(40, 1), stop(40, 3), stop(TRUNK, 3)], 8),
-  makeRoute([stop(TRUNK, 1), stop(60, 1), stop(60, 4), stop(TRUNK, 4)], 8),
+/* One clock drives every frame. Each leg is a message travelling along one link. */
+const CYCLE = 16
+const STAGE = [0, 2.2, 5, 7.8, 10.6, 12.8]
+const LEGS: { from: NodeKey; to: NodeKey; start: number; end: number; record: Record_ }[] = [
+  { from: 'browser', to: 'resolver', start: 0.2, end: 1.8, record: 'query' },
+  { from: 'resolver', to: 'root', start: 2.3, end: 3.4, record: 'query' },
+  { from: 'root', to: 'resolver', start: 3.7, end: 4.8, record: 'root' },
+  { from: 'resolver', to: 'tld', start: 5.1, end: 6.2, record: 'query' },
+  { from: 'tld', to: 'resolver', start: 6.5, end: 7.6, record: 'tld' },
+  { from: 'resolver', to: 'authoritative', start: 7.9, end: 9, record: 'query' },
+  { from: 'authoritative', to: 'resolver', start: 9.3, end: 10.4, record: 'answer' },
+  { from: 'resolver', to: 'browser', start: 10.8, end: 12.3, record: 'answer' },
+  { from: 'browser', to: 'resolver', start: 13, end: 13.8, record: 'query' },
+  { from: 'resolver', to: 'browser', start: 14.1, end: 14.9, record: 'answer' },
 ]
+/** The resolver holds the answer from the moment it lands. */
+const CACHED_AT = LEGS[6].end
 
+const linkOf = (from: NodeKey, to: NodeKey) => (from === 'resolver' ? to : from) as Exclude<NodeKey, 'resolver'>
 const ease = (p: number) => (1 - Math.cos(Math.PI * clamp(p, 0, 1))) / 2
+const stepAt = (time: number) => STAGE.reduce((step, start, i) => (time >= start ? i : step), 0)
+const stepEnd = (i: number) => (i === STAGE.length - 1 ? CYCLE : STAGE[i + 1])
+/** The moment inside a step where all of its messages have landed. */
+const settledTime = (i: number) => stepEnd(i) - 0.05
 
-/* ---------- props ---------- */
+interface Frame {
+  step: number
+  /** Messages that have arrived. */
+  done: number
+  /** Message in flight, or -1. */
+  leg: number
+  /** Whole seconds since the answer was cached. */
+  age: number
+}
+
+function frameAt(time: number, ttl: number): Frame {
+  const done = LEGS.filter((leg) => leg.end <= time).length
+  const leg = LEGS.findIndex((l) => time >= l.start && time < l.end)
+  // The ring and the number drain together, compressed so the change is visible inside one cycle.
+  const age = time < CACHED_AT ? 0 : Math.floor(((time - CACHED_AT) / 12) * ttl * 0.2)
+  return { step: stepAt(time), done, leg, age }
+}
 
 export interface RequestPathNode {
-  /** Name shown on the station row. */
+  /** Name of the station. */
   label?: string
-  /** Small line next to the name, such as an address. */
+  /** Small line under the name, such as an address. */
   meta?: string
-  /** Text shown in a tag when the pointer rests on the row. */
+  /** One sentence about the station, shown in the caption while it is hovered or focused. */
   detail?: string
   /** Optional mark: a ReactNode, an image URL, or SVG path data. */
   icon?: string | ReactNode
@@ -128,27 +72,27 @@ export interface RequestPathNode {
 }
 
 export interface RequestPathProps {
-  /** The name being asked about. The registry suffix and the default depot desk are derived from it. */
+  /** The name being looked up. The registry suffix and the default nameserver are derived from it. */
   domain?: string
-  /** The address the depot desk replies with. */
+  /** The address the nameserver answers with. */
   address?: string
-  /** Seconds the dispatch desk keeps the reply pinned. The note counts it down. */
+  /** Seconds the resolver keeps the answer. The ring under it drains. */
   ttl?: number
-  /** Milliseconds the full ask takes, counted up in the tablet status. */
+  /** Milliseconds the full lookup takes. */
   lookupMs?: number
-  /** Milliseconds the repeat ask takes when the note is still pinned. */
+  /** Milliseconds the repeat lookup takes while the answer is cached. */
   cachedMs?: number
-  /** Overrides per station: name, meta line, hover detail and mark. */
+  /** Overrides per station: name, meta line, detail sentence and mark. */
   nodes?: Partial<Record<NodeKey, RequestPathNode>>
-  /** Multiplies the pace. One ask and repeat cycle takes 16 seconds at 1. 0 holds still. */
+  /** Multiplies the pace. One lookup and repeat takes 16 seconds at 1. 0 holds still. */
   speed?: number
-  /** Holds the animation. Paused from the start it shows the repeat ask with every stop answered. */
+  /** Holds the animation. Paused from the start it shows the finished lookup. */
   paused?: boolean
-  /** Any CSS color for the moving packet, lit routes, the countdown and the step bars. Defaults to the theme accent. */
+  /** Any CSS color for the message, lit links, the cache ring and the step bars. Defaults to the theme accent. */
   accent?: string
-  /** Shows the step index with the pause button. */
+  /** Shows play, pause and the six step buttons. */
   controls?: boolean
-  /** Shows the current stage title and one line that narrates it. */
+  /** Shows the current step title and one line that narrates it. */
   caption?: boolean
   /** Accessible description. Defaults to a sentence built from the props. */
   label?: string
@@ -158,50 +102,64 @@ export interface RequestPathProps {
   style?: CSSProperties
 }
 
-interface View {
-  step: number
-  browser: string
-  resolver: string
-  root: string
-  tld: string
-  authoritative: string
-  cache: string
-}
-
-/* ---------- drawing pieces ---------- */
-
 function NodeMark({ node, fallback }: { node?: RequestPathNode; fallback: NodeKey }) {
   const icon = node?.icon
   const style = node?.color ? { color: node.color } : undefined
-  if (icon === undefined) {
-    return (
-      <svg className={styles.mark} viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-        <path d={STATION_PATHS[fallback]} />
-      </svg>
-    )
-  }
-  if (typeof icon !== 'string') return <span className={styles.mark} style={style}>{icon}</span>
-  if (/^(https?:|\/|data:)/.test(icon)) return <img className={styles.mark} src={icon} alt="" width={16} height={16} />
+  if (icon !== undefined && typeof icon !== 'string') return <span className={styles.mark} style={style}>{icon}</span>
+  if (typeof icon === 'string' && /^(https?:|\/|data:)/.test(icon)) return <img className={styles.mark} src={icon} alt="" />
   return (
-    <svg className={styles.mark} style={style} viewBox="0 0 24 24" aria-hidden="true">
-      <path d={icon} fill="currentColor" />
+    <svg className={styles.mark} style={style} viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+      <path d={icon ?? STATION_PATHS[fallback]} />
     </svg>
   )
 }
 
-interface Cfg {
-  domain: string
-  address: string
-  ttl: number
-  lookupMs: number
-  cachedMs: number
-  tldName: string
-  nsHost: string
+function StepBar({ clock, index }: { clock: MotionValue<number>; index: number }) {
+  const scaleX = useTransform(clock, (time) => clamp((time - STAGE[index]) / (stepEnd(index) - STAGE[index] - 0.06), 0, 1))
+  return (
+    <span className={styles.bar} aria-hidden="true">
+      <motion.span className={styles.barFill} style={{ scaleX }} />
+    </span>
+  )
 }
 
-/** A simulated name lookup for a cafe order tablet: hub, registry and depot desk stops, a pinned reply that counts down, and a faster repeat ask. */
+/** Link geometry between measured tiles. Wide layouts fan out to the right, narrow layouts loop down a left rail. */
+function measure(diagram: HTMLElement, tiles: Partial<Record<NodeKey, HTMLElement | null>>) {
+  const origin = diagram.getBoundingClientRect()
+  const box = (key: NodeKey) => {
+    const r = tiles[key]!.getBoundingClientRect()
+    const left = r.left - origin.left
+    const top = r.top - origin.top
+    return { left, right: left + r.width, top, bottom: top + r.height, x: left + r.width / 2, y: top + r.height / 2 }
+  }
+  if (NODE_KEYS.some((key) => !tiles[key])) return null
+  const resolver = box('resolver')
+  const browser = box('browser')
+  const wide = box('root').left > resolver.right
+  const paths = {} as Record<Exclude<NodeKey, 'resolver'>, string>
+  // Every path is drawn from the resolver outwards, so a message coming back runs it in reverse.
+  paths.browser = wide ? `M${resolver.left} ${resolver.y} L${browser.right} ${browser.y}` : `M${resolver.x} ${resolver.top} L${browser.x} ${browser.bottom}`
+  SERVERS.forEach((key, i) => {
+    const end = box(key)
+    if (wide) {
+      const half = (end.left - resolver.right) / 2
+      paths[key] = `M${resolver.right} ${resolver.y} C${resolver.right + half} ${resolver.y} ${end.left - half} ${end.y} ${end.left} ${end.y}`
+    } else {
+      const lane = resolver.left - (resolver.left / 4) * (i + 1)
+      const radius = Math.min(10, (resolver.left - lane) / 1)
+      const from = resolver.y + (i - 1) * 6
+      paths[key] = `M${resolver.left} ${from} H${lane + radius} Q${lane} ${from} ${lane} ${from + radius} V${end.y - radius} Q${lane} ${end.y} ${lane + radius} ${end.y} H${end.left}`
+    }
+  })
+  return paths
+}
+
+/**
+ * A simulated name lookup: the browser asks a resolver, which asks the root, the registry and the nameserver in turn,
+ * caches the answer and serves the second lookup from that cache. Play it, or step through it.
+ */
 export function RequestPath({
-  domain = 'orders.marrow-lane.bake',
+  domain = 'app.meridian.dev',
   address = '198.51.100.42',
   ttl = 300,
   lookupMs = 84,
@@ -217,22 +175,36 @@ export function RequestPath({
   style,
 }: RequestPathProps) {
   const reduced = useReducedMotion()
-  const labels = domain.split('.')
-  const tldName = `.${labels[labels.length - 1]}`
-  const nsHost = nodes?.authoritative?.meta ?? `ns1.${labels.slice(-2).join('.')}`
+  const parts = domain.split('.')
+  const tldName = `.${parts[parts.length - 1]}`
+  const nsHost = nodes?.authoritative?.meta ?? `ns1.${parts.slice(-2).join('.')}`
+
+  const startAt = pausedProp || reduced ? settledTime(5) : 0
+  const clock = useMotionValue(startAt)
+  const [frame, setFrame] = useState(() => frameAt(startAt, ttl))
   const [paused, setPaused] = useState(pausedProp)
+  const [focusNode, setFocusNode] = useState<NodeKey | null>(null)
   useEffect(() => setPaused(pausedProp), [pausedProp])
-  const startT = pausedProp ? 14.4 : 0
-  const t = useRef(startT)
-  const rate = useRef(pausedProp ? 0 : 1)
-  const hover = useRef(false)
-  const visible = useRef(true)
+
   const figure = useRef<HTMLElement>(null)
-  const reg = useRef<{ [id: string]: Element | null }>({})
-  const written = useRef(new WeakMap<Element, { [k: string]: string }>())
-  const lastView = useRef('')
-  const cfg: Cfg = { domain, address, ttl, lookupMs, cachedMs, tldName, nsHost }
-  const [view, setView] = useState<View>(() => deriveView(startT, cfg))
+  const diagram = useRef<HTMLDivElement>(null)
+  const tiles = useRef<Partial<Record<NodeKey, HTMLElement | null>>>({})
+  const flight = useRef<SVGPathElement>(null)
+  const packet = useRef<SVGGElement>(null)
+  const chip = useRef<HTMLSpanElement>(null)
+  const visible = useRef(true)
+  const [paths, setPaths] = useState<ReturnType<typeof measure>>(null)
+
+  useLayoutEffect(() => {
+    const node = diagram.current
+    if (!node) return
+    const update = () => setPaths(measure(node, tiles.current))
+    update()
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(update)
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [domain, nodes])
 
   useEffect(() => {
     const node = figure.current
@@ -244,297 +216,209 @@ export function RequestPath({
     return () => observer.disconnect()
   }, [])
 
-  const attr = (id: string, name: string, value: string) => {
-    const el = reg.current[id]
-    if (!el) return
-    const rec = written.current.get(el) ?? {}
-    if (rec[`a:${name}`] === value) return
-    rec[`a:${name}`] = value
-    written.current.set(el, rec)
-    el.setAttribute(name, value)
-  }
-  const css = (id: string, name: string, value: string) => {
-    const el = reg.current[id] as HTMLElement | null
-    if (!el) return
-    const rec = written.current.get(el) ?? {}
-    if (rec[`s:${name}`] === value) return
-    rec[`s:${name}`] = value
-    written.current.set(el, rec)
-    el.style.setProperty(name, value)
-  }
-  const text = (id: string, value: string) => {
-    const el = reg.current[id]
-    if (!el) return
-    const rec = written.current.get(el) ?? {}
-    if (rec.text === value) return
-    rec.text = value
-    written.current.set(el, rec)
-    el.textContent = value
-  }
+  const records: Record<Record_, string> = { query: `A? ${domain}`, root: `Try ${tldName}`, tld: `Try ${nsHost}`, answer: `A ${address}` }
 
-  const apply = (time: number, settled: boolean) => {
-    const fade = settled ? 1 : 1 - clamp((time - 15.4) / 0.6, 0, 1)
-    css('stage', '--fade', String(fade))
-    // lit routes
-    for (let r = 0; r < 4; r += 1) {
-      const first = LEGS.find((l) => l.route === r && !l.rev)
-      const p = first ? (settled ? (time >= first.end ? 1 : 0) : ease((time - first.start) / (first.end - first.start))) : 0
-      attr(`lit${r}`, 'stroke-dashoffset', String(1 - p))
-      attr(`lit${r}`, 'opacity', String(fade))
+  /* Places the message on its link. Imperative so a frame costs no React render. */
+  const place = useCallback((time: number) => {
+    const index = LEGS.findIndex((l) => time >= l.start && time < l.end)
+    const path = flight.current
+    const group = packet.current
+    const tag = chip.current
+    const box = diagram.current
+    if (!path || !group || !tag || !box || !paths) return
+    if (index < 0 || reduced) {
+      group.style.opacity = '0'
+      tag.style.opacity = '0'
+      path.style.opacity = '0'
+      return
     }
-    // packet, trail and the record it carries
-    let shown = false
-    let carried = settled ? `A ${address} pinned` : 'Nothing in flight'
-    if (!settled) {
-      let index = -1
-      for (let i = 0; i < LEGS.length; i += 1) if (LEGS[i].start <= time) index = i
-      if (index >= 0) {
-        const leg = LEGS[index]
-        const next = LEGS[index + 1]
-        const route = ROUTES[leg.route]
-        const dir = (u: number) => route.at(leg.rev ? 1 - u : u)
-        let pt: Pt
-        let rec = leg.rec
-        let p = 1
-        if (time <= leg.end) {
-          p = ease((time - leg.start) / (leg.end - leg.start))
-          pt = dir(p)
-          shown = true
-        } else {
-          pt = leg.rev ? route.a : route.b
-          const chained = next && next.start - leg.end <= 0.7
-          if (chained) rec = next.rec
-          shown = Boolean(chained) || time - leg.end < 0.5
-        }
-        if (shown) {
-          const moving = time <= leg.end
-          attr('packet', 'transform', `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)})`)
-          const trail: string[] = []
-          if (moving) for (let k = 5; k >= 0; k -= 1) {
-            const q = dir(Math.max(0, p - k * 0.03))
-            trail.push(`${q.x.toFixed(1)},${q.y.toFixed(1)}`)
-          }
-          attr('trail', 'points', trail.join(' '))
-          const words = { query: `A? ${domain}`, root: `NS ${tldName}`, tld: `NS ${nsHost}`, answer: `A ${address}` }
-          carried = words[rec]
-        }
-      }
-    }
-    attr('packet', 'visibility', shown ? 'visible' : 'hidden')
-    attr('trail', 'visibility', shown ? 'visible' : 'hidden')
-    text('wire', carried)
-    // countdown under the dispatch desk and the confirmed loaf on the tablet
-    const remaining = 1 - clamp((time - TTL_START) / (TTL_END - TTL_START), 0, 1)
-    const countOn = time >= TTL_START
-    css('ttl', 'transform', `scaleX(${remaining.toFixed(3)})`)
-    css('ttl', 'opacity', countOn && remaining > 0 ? String(fade) : '0')
-    const loaf = clamp((time - 11.4) / 0.8, 0, 1) * (time < 15.4 ? 1 : fade)
-    attr('loaf', 'opacity', String(loaf))
-    // step bars
-    const step = stepAt(time)
-    for (let i = 0; i < 6; i += 1) {
-      const end = i === 5 ? CYCLE : STAGE[i + 1]
-      const p = settled ? (i <= step ? 1 : 0) : clamp((time - STAGE[i]) / (end - STAGE[i]), 0, 1)
-      css(`bar${i}`, 'transform', `scaleX(${p.toFixed(3)})`)
-    }
-    // active stations
-    const near = (n: NodeKey) => {
-      if (settled) return false
-      if (n === 'resolver' && ((time > 1.9 && time < 10.4) || (time > 12.8 && time < 14.5))) return true
-      return LEGS.some((l) => ROUTE_NODES[l.route].includes(n) && time >= l.start - 0.2 && time <= l.end + 0.5)
-    }
-    for (const n of NODE_KEYS) {
-      const on = String(near(n))
-      attr(`node-${n}`, 'data-active', on)
-      attr(`dot-${n}`, 'data-active', on)
-    }
-    // discrete view
-    const nextView = deriveView(time, cfg)
-    const key = JSON.stringify(nextView)
-    if (key !== lastView.current) {
-      lastView.current = key
-      setView(nextView)
-    }
-  }
+    const leg = LEGS[index]
+    const d = paths[linkOf(leg.from, leg.to)]
+    if (path.getAttribute('d') !== d) path.setAttribute('d', d)
+    if (typeof path.getTotalLength !== 'function') return
+    const inward = leg.to === 'resolver'
+    const total = path.getTotalLength()
+    const u = ease((time - leg.start) / (leg.end - leg.start))
+    const point = path.getPointAtLength((inward ? 1 - u : u) * total)
+    path.style.opacity = '1'
+    path.style.strokeDasharray = `${total}`
+    path.style.strokeDashoffset = `${inward ? -(1 - u) * total : (1 - u) * total}`
+    group.style.opacity = '1'
+    group.style.transform = `translate(${point.x}px, ${point.y}px)`
+    tag.style.opacity = '1'
+    const width = tag.offsetWidth
+    const x = clamp(point.x - width / 2, 0, Math.max(0, box.clientWidth - width))
+    tag.style.transform = `translate(${x}px, ${point.y - tag.offsetHeight - 10}px)`
+  }, [paths, reduced])
 
-  const applyRef = useRef(apply)
+  const sync = useCallback((time: number) => {
+    const next = frameAt(time, ttl)
+    setFrame((now) => (now.step === next.step && now.done === next.done && now.leg === next.leg && now.age === next.age ? now : next))
+    place(time)
+  }, [place, ttl])
+
+  useMotionValueEvent(clock, 'change', sync)
+  useLayoutEffect(() => sync(clock.get()), [sync, clock, frame.leg])
   useEffect(() => {
-    applyRef.current = apply
-  })
-
-  useLayoutEffect(() => {
-    applyRef.current(reduced ? (pausedProp ? 14.4 : SETTLE[stepAt(t.current)]) : t.current, reduced)
-  }, [reduced, pausedProp, address, domain, ttl, lookupMs, cachedMs, nodes])
+    if (reduced) clock.set(settledTime(pausedProp ? 5 : stepAt(clock.get()) || 5))
+  }, [reduced, pausedProp, clock])
 
   useAnimationFrame((_, delta) => {
-    if (reduced || !visible.current) return
-    const dt = Math.min(delta, 64)
-    const goal = paused || speed === 0 ? 0 : speed * (hover.current ? 0.5 : 1)
-    rate.current += (goal - rate.current) * (1 - Math.exp(-dt / 140))
-    if (Math.abs(goal - rate.current) < 0.002) rate.current = goal
-    if (rate.current === 0) return
-    t.current = (t.current + (dt / 1000) * rate.current) % CYCLE
-    applyRef.current(t.current, false)
+    if (reduced || paused || speed === 0 || !visible.current) return
+    clock.set((clock.get() + (Math.min(delta, 64) / 1000) * speed) % CYCLE)
   })
 
-  const jump = (i: number) => {
-    t.current = reduced ? SETTLE[i] : STAGE[i] + 0.05
-    applyRef.current(reduced ? SETTLE[i] : t.current, reduced)
-  }
+  const jump = (i: number) => clock.set(reduced || paused ? settledTime(i) : STAGE[i] + 0.01)
 
   const onStepKey = (event: KeyboardEvent<HTMLDivElement>) => {
-    const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('button[data-step]'))
-    const at = buttons.findIndex((b) => b === document.activeElement)
-    const go = (n: number) => {
-      event.preventDefault()
-      buttons[clamp(n, 0, buttons.length - 1)]?.focus()
-    }
-    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') go(at + 1)
-    else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') go(at - 1)
-    else if (event.key === 'Home') go(0)
-    else if (event.key === 'End') go(buttons.length - 1)
+    const buttons = Array.from(event.currentTarget.querySelectorAll('button'))
+    const at = buttons.indexOf(document.activeElement as HTMLButtonElement)
+    const next = { ArrowRight: at + 1, ArrowDown: at + 1, ArrowLeft: at - 1, ArrowUp: at - 1, Home: 0, End: buttons.length - 1 }[event.key]
+    if (next === undefined) return
+    event.preventDefault()
+    const target = clamp(next, 0, buttons.length - 1)
+    buttons[target].focus()
+    jump(target)
   }
 
-  const names: { [K in NodeKey]: { label: string; meta?: string } } = {
-    browser: { label: nodes?.browser?.label ?? 'Cafe tablet', meta: nodes?.browser?.meta },
-    resolver: { label: nodes?.resolver?.label ?? 'Dispatch desk', meta: nodes?.resolver?.meta },
-    root: { label: nodes?.root?.label ?? 'Regional hub', meta: nodes?.root?.meta },
-    tld: { label: nodes?.tld?.label ?? `${tldName} registry`, meta: nodes?.tld?.meta },
-    authoritative: { label: nodes?.authoritative?.label ?? 'Depot desk', meta: nsHost },
+  const { step, done, leg, age } = frame
+  const info: Record<NodeKey, { label: string; meta: string; detail: string; step: number }> = {
+    browser: { label: 'Browser', meta: domain, detail: 'Needs an address before it can open a connection.', step: 0 },
+    resolver: { label: 'Resolver', meta: '192.0.2.53', detail: 'Does the walking for you and remembers each answer until it expires.', step: 0 },
+    root: { label: 'Root server', meta: 'a.root-servers.net', detail: 'Knows which servers are responsible for every top level domain.', step: 1 },
+    tld: { label: `${tldName} registry`, meta: 'TLD server', detail: `Knows the nameservers for every ${tldName} name.`, step: 2 },
+    authoritative: { label: 'Nameserver', meta: nsHost, detail: `Holds the records for ${parts.slice(-2).join('.')} and gives the final answer.`, step: 3 },
   }
-  const description =
-    label ??
-    `Ask for ${domain}: the cafe tablet asks the dispatch desk, which asks the regional hub, the ${tldName} registry and the depot desk ${nsHost}. The reply is ${address}, found in ${lookupMs} ms and pinned for ${ttl} seconds, so the next ask takes ${cachedMs} ms.`
-  const status: { [K in NodeKey]: string } = { browser: view.browser, resolver: view.resolver, root: view.root, tld: view.tld, authoritative: view.authoritative }
-  const lines = [
-    `The cafe tablet asks the dispatch desk where ${domain} lives.`,
-    `The regional hub has no address, but names the ${tldName} registry.`,
-    `The ${tldName} registry names the depot desk ${nsHost}.`,
-    `${nsHost} replies with the address ${address}.`,
-    `The dispatch desk pins the reply for ${ttl} seconds and the tablet connects.`,
-    `The next ask is answered from the pinned note in ${cachedMs} ms until the time runs out.`,
+  NODE_KEYS.forEach((key) => {
+    const o = nodes?.[key]
+    info[key] = { ...info[key], label: o?.label ?? info[key].label, meta: o?.meta ?? info[key].meta, detail: o?.detail ?? info[key].detail }
+  })
+
+  const left = Math.max(0, ttl - age)
+  const status: Record<NodeKey, string> = {
+    browser: done >= 10 ? `Connected in ${cachedMs} ms` : step === 5 ? 'Asking again' : done >= 8 ? `Connected in ${lookupMs} ms` : 'Waiting for an address',
+    resolver: done >= 7 ? `Cached, ${left} s left` : done >= 5 ? 'Asking the nameserver' : done >= 3 ? `Asking ${tldName}` : done >= 1 ? 'Asking the root' : 'Cache is empty',
+    root: done >= 3 ? `Try ${tldName}` : done === 2 ? 'Looking up' : 'Not asked yet',
+    tld: done >= 5 ? `Try ${nsHost}` : done === 4 ? 'Looking up' : 'Not asked yet',
+    authoritative: done >= 7 ? address : done === 6 ? 'Looking up' : 'Not asked yet',
+  }
+  const answered: Record<NodeKey, boolean> = { browser: done >= 8, resolver: done >= 7, root: done >= 3, tld: done >= 5, authoritative: done >= 7 }
+  const inFlight = leg >= 0 ? LEGS[leg] : null
+  const active = (key: NodeKey) => (inFlight ? inFlight.from === key || inFlight.to === key : false)
+  const visited = (key: NodeKey) => LEGS.slice(0, done).some((l) => linkOf(l.from, l.to) === key)
+
+  const captions = [
+    { title: 'Ask the resolver', line: `The browser asks the resolver for ${domain}. Nothing is cached yet.` },
+    { title: 'Ask the root', line: `The root server has no address, but points to the ${tldName} registry.` },
+    { title: 'Ask the registry', line: `The ${tldName} registry points to ${nsHost}.` },
+    { title: 'Get the answer', line: `${nsHost} answers with ${address}.` },
+    { title: 'Connect', line: `The resolver keeps the answer for ${ttl} seconds and the browser connects in ${lookupMs} ms.` },
+    { title: 'Answer from cache', line: `The second lookup stops at the resolver and takes ${cachedMs} ms.` },
   ]
-  const reg1 = (id: string) => (el: Element | null) => {
-    reg.current[id] = el
-  }
-  const side = controls || caption
+  const shown = focusNode ? { key: focusNode, title: info[focusNode].label, line: info[focusNode].detail } : { key: String(step), ...captions[step] }
+  const description = label ?? `DNS lookup for ${domain}. The browser asks a resolver, which asks a root server, the ${tldName} registry and ${nsHost}. The answer is ${address}, found in ${lookupMs} ms and cached for ${ttl} seconds, so the next lookup takes ${cachedMs} ms.`
+
+  const node = (key: NodeKey) => (
+    <button
+      type="button"
+      className={styles.node}
+      data-node={key}
+      data-active={active(key)}
+      data-answered={answered[key]}
+      onClick={() => jump(info[key].step)}
+      onPointerEnter={(event) => event.pointerType === 'mouse' && setFocusNode(key)}
+      onPointerLeave={() => setFocusNode(null)}
+      onFocus={() => setFocusNode(key)}
+      onBlur={() => setFocusNode(null)}
+    >
+      <span className={styles.tile} ref={(el) => { tiles.current[key] = el }}>
+        <NodeMark node={nodes?.[key]} fallback={key} />
+        {key === 'resolver' ? (
+          <svg className={styles.ttl} viewBox="0 0 36 36" aria-hidden="true">
+            <circle cx="18" cy="18" r="17" pathLength={1} strokeDasharray="1" strokeDashoffset={done >= 7 ? 1 - left / ttl : 1} />
+          </svg>
+        ) : null}
+      </span>
+      <span className={styles.text}>
+        <span className={styles.name}>{info[key].label}</span>
+        <span className={styles.meta}>{info[key].meta}</span>
+        <span className={styles.status}>
+          <AnimatePresence initial={false} mode="popLayout">
+            <motion.span key={key === 'resolver' && done >= 7 ? 'cached' : status[key]} {...enter}>{status[key]}</motion.span>
+          </AnimatePresence>
+        </span>
+        <span className={styles.srOnly}>. Show this step.</span>
+      </span>
+    </button>
+  )
 
   return (
     <figure
       ref={figure}
-      data-house=""
       className={cx(styles.root, className)}
       style={{ ...(accent ? ({ '--path-accent': accent } as CSSProperties) : null), ...style }}
     >
-      <div className={styles.panel}>
-        <div className={styles.head}>
-          <h3 className={styles.title}>Where {domain} lives</h3>
-          {controls ? (
-            <button type="button" className={styles.pause} aria-pressed={paused} aria-label={paused ? 'Play' : 'Pause'} onClick={() => setPaused((v) => !v)}>
-              {paused ? <Play size={iconSize.md} aria-hidden="true" /> : <Pause size={iconSize.md} aria-hidden="true" />}
-            </button>
-          ) : null}
+      <figcaption className={styles.head}>
+        <h3 className={styles.title}>How {domain} resolves</h3>
+        <p className={styles.lede}>A simulated lookup, then the same question again.</p>
+      </figcaption>
+      <p className={styles.srOnly}>{description}</p>
+
+      <div ref={diagram} className={styles.diagram}>
+        <svg className={styles.links} aria-hidden="true">
+          {paths
+            ? (Object.keys(paths) as (keyof typeof paths)[]).map((key) => (
+                <path key={key} className={styles.link} data-lit={visited(key) || undefined} d={paths[key]} />
+              ))
+            : null}
+          <path ref={flight} className={styles.flight} style={{ opacity: 0 }} />
+          <g ref={packet} style={{ opacity: 0 }}>
+            <circle className={styles.halo} />
+            <circle className={styles.packet} />
+          </g>
+        </svg>
+        {node('browser')}
+        {node('resolver')}
+        <div className={styles.servers}>
+          {SERVERS.map((key) => (
+            <div key={key}>{node(key)}</div>
+          ))}
         </div>
-        <div className={styles.body} data-side={side || undefined}>
-          <div className={styles.path}>
-            <div
-              ref={reg1('stage')}
-              className={styles.ledger}
-              role="img"
-              aria-label={description}
-              onPointerEnter={() => {
-                hover.current = true
-              }}
-              onPointerLeave={() => {
-                hover.current = false
-              }}
-            >
-              <svg className={styles.rail} width={RAIL} height={ROW * 5} viewBox={`0 0 ${RAIL} ${ROW * 5}`} aria-hidden="true">
-                {ROUTES.map((route, r) => (
-                  <g key={r}>
-                    <path className={styles.route} d={route.d} />
-                    <path ref={reg1(`lit${r}`)} className={styles.lit} d={route.d} pathLength={1} strokeDasharray="1" strokeDashoffset="1" />
-                  </g>
-                ))}
-                {NODE_KEYS.map((k, i) => (
-                  <circle key={k} ref={reg1(`dot-${k}`)} className={styles.dot} cx={TRUNK} cy={rowY(i)} r={5} data-active="false" />
-                ))}
-                <polyline ref={reg1('trail')} className={styles.trail} fill="none" visibility="hidden" />
-                <g ref={reg1('packet')} visibility="hidden">
-                  <circle className={styles.packetRing} r={8} />
-                  <circle className={styles.packet} r={4} />
-                </g>
-              </svg>
-              <ol className={styles.rows}>
-                {NODE_KEYS.map((k) => {
-                  const n = names[k]
-                  const node = nodes?.[k]
-                  const chip = status[k]
-                  return (
-                    <li key={k} ref={reg1(`node-${k}`)} className={styles.row} data-active="false" data-node={k}>
-                      <span className={styles.line}>
-                        <NodeMark node={node} fallback={k} />
-                        <span className={styles.name}>{n.label}</span>
-                        {n.meta ? <span className={styles.meta}>{n.meta}</span> : null}
-                        {k === 'browser' ? (
-                          <svg ref={reg1('loaf')} className={styles.loaf} viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" opacity={0}>
-                            <path d={LOAF_PATH} />
-                          </svg>
-                        ) : null}
-                      </span>
-                      <span className={styles.notes}>
-                        {chip ? <span key={k === 'resolver' ? chip : k} className={styles.chip}>{chip}</span> : null}
-                        {k === 'resolver' && view.cache ? <span key={view.cache} className={styles.cache}>{view.cache}</span> : null}
-                      </span>
-                      {k === 'resolver' ? <span ref={reg1('ttl')} className={styles.ttl} style={{ opacity: 0 }} /> : null}
-                      {node?.detail ? <span className={styles.tag}>{node.detail}</span> : null}
-                    </li>
-                  )
-                })}
-              </ol>
-            </div>
-            <div className={styles.wire}>
-              <span className={styles.wireLabel}>Carrying</span>
-              <span ref={reg1('wire')} className={styles.wireText} />
-            </div>
-          </div>
-          {side ? (
-            <div className={styles.index}>
-              {controls ? (
-                <div className={styles.steps} role="group" aria-label="Stages of the ask" onKeyDown={onStepKey}>
-                  {STEPS.map((name, i) => (
-                    <button
-                      key={name}
-                      type="button"
-                      data-step=""
-                      className={styles.step}
-                      aria-label={`${i + 1} ${name}, step ${i + 1} of 6`}
-                      aria-current={view.step === i ? 'step' : undefined}
-                      onClick={() => jump(i)}
-                    >
-                      <span className={styles.stepNo} aria-hidden="true">{i + 1}</span>{' '}
-                      <span className={styles.stepName}>{name}</span>
-                      <span className={styles.bar}>
-                        <span ref={reg1(`bar${i}`)} className={styles.barFill} />
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              ) : null}
-              {caption ? (
-                <div className={styles.caption} aria-hidden="true">
-                  <motion.span key={view.step} className={styles.captionTitle} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={transitions.enter}>
-                    {TITLES[view.step]}
-                  </motion.span>
-                  <motion.span key={`l${view.step}`} className={styles.captionLine} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={transitions.enter}>
-                    {lines[view.step]}
-                  </motion.span>
-                </div>
-              ) : null}
-            </div>
-          ) : null}
-        </div>
+        <span ref={chip} className={styles.record} style={{ opacity: 0 }} aria-hidden="true">{inFlight ? records[inFlight.record] : ''}</span>
       </div>
+
+      {controls ? (
+        <div className={styles.transport}>
+          <button type="button" className={styles.play} aria-label={paused || reduced ? 'Play' : 'Pause'} disabled={reduced} onClick={() => setPaused((v) => !v)}>
+            {paused || reduced ? <Play size={iconSize.md} aria-hidden="true" /> : <Pause size={iconSize.md} aria-hidden="true" />}
+          </button>
+          <div className={styles.steps} role="group" aria-label="Lookup steps" onKeyDown={onStepKey}>
+            {captions.map((c, i) => (
+              <button
+                key={c.title}
+                type="button"
+                className={styles.step}
+                title={c.title}
+                aria-label={`Step ${i + 1} of 6: ${c.title}`}
+                aria-current={step === i ? 'step' : undefined}
+                tabIndex={step === i ? 0 : -1}
+                onClick={() => jump(i)}
+              >
+                <StepBar clock={clock} index={i} />
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      {caption ? (
+        <div className={styles.caption} aria-live={paused || reduced ? 'polite' : 'off'}>
+          <motion.div key={shown.key} initial={enter.initial} animate={enter.animate} transition={enter.transition}>
+            <p className={styles.captionTitle}>{shown.title}</p>
+            <p className={styles.captionLine}>{shown.line}</p>
+          </motion.div>
+        </div>
+      ) : null}
     </figure>
   )
 }
@@ -543,41 +427,3 @@ export function RequestPath({
 export const DnsResolution = RequestPath
 
 export { RequestPathDemo } from './request-path-demo'
-
-/* ---------- pure state for a moment in the cycle ---------- */
-
-function stepAt(time: number) {
-  let step = 0
-  for (let i = 0; i < STAGE.length; i += 1) if (time >= STAGE[i]) step = i
-  return step
-}
-
-function deriveView(time: number, c: Cfg): View {
-  const step = stepAt(time)
-  const remaining = 1 - clamp((time - TTL_START) / (TTL_END - TTL_START), 0, 1)
-  const expired = time >= TTL_END
-  let browser: string
-  if (time < 10.4) browser = `Asking, ${Math.round((c.lookupMs * time) / 10.4)} ms`
-  else if (time < 12.6) browser = `Linked in ${c.lookupMs} ms`
-  else if (time < 14.4) browser = `Asking again, ${c.cachedMs} ms`
-  else browser = `Linked in ${c.cachedMs} ms`
-  let resolver: string
-  if (time < 1.9) resolver = 'Idle'
-  else if (time < 2.5) resolver = 'Checking notes'
-  else if (time < 5.1) resolver = 'Asking the hub'
-  else if (time < 7.7) resolver = `Asking ${c.tldName}`
-  else if (time < 10.4) resolver = `Asking ${c.nsHost}`
-  else if (time < 12.8) resolver = `Reply pinned for ${c.ttl} s`
-  else if (!expired) resolver = 'Pinned note found'
-  else resolver = 'Pinned note expired'
-  const cache = time >= 10.6 ? (expired ? 'Expired' : `A ${c.address}, ${Math.ceil(c.ttl * remaining)} s left`) : ''
-  return {
-    step,
-    browser,
-    resolver,
-    root: time >= 2.6 ? `Points to ${c.tldName}` : '',
-    tld: time >= 5.2 ? `Points to ${c.nsHost}` : '',
-    authoritative: time >= 8.8 ? `Replies ${c.address}` : '',
-    cache,
-  }
-}

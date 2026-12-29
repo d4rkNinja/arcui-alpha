@@ -1,21 +1,25 @@
-/* Vendored from Arc (https://uiarc.dev), MIT. Restyled: one accent frame travels to the chosen row, attention glides separately. */
+/* Vendored from Arc (https://uiarc.dev), MIT. Restyled: one surface with hairline rows; one accent frame travels to the chosen row, attention glides separately. */
 .group { display: grid; min-width: 0; margin: 0; border: 0; padding: 0; }
 .group legend { margin-bottom: var(--field-gap); padding: 0; font-size: var(--text-sm); font-weight: var(--weight-medium); }
 .description { display: block; margin-bottom: var(--space-2); color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-body); }
-.group:disabled { opacity: var(--opacity-disabled); }
-.options { position: relative; isolation: isolate; display: grid; gap: var(--space-2); }
-.highlight { z-index: var(--z-raised); border-radius: var(--radius-control); background: var(--highlight); }
-.option { position: relative; display: flex; min-height: var(--row-height); align-items: center; gap: var(--space-3); border: var(--border-width) solid var(--border); border-radius: var(--radius-control); padding: var(--space-3) var(--space-3); background: var(--surface); box-shadow: var(--shadow-resting); cursor: pointer; overflow-wrap: anywhere; -webkit-tap-highlight-color: transparent; transition: border-color var(--duration-fast) var(--ease-standard); }
-@media (hover: hover) and (pointer: fine) { .option:not([data-disabled]):hover { border-color: var(--border-strong); } }
+/* Disabled choices stay readable: the surface sinks and only the marks and the frame fade. */
+.group:disabled .options { background: var(--surface-muted); box-shadow: none; }
+.options { position: relative; isolation: isolate; display: grid; gap: var(--space-0-5); border: var(--border-width) solid var(--border); border-radius: var(--radius-panel); padding: var(--space-1); background: var(--surface); box-shadow: var(--shadow-resting); }
+.highlight { z-index: var(--z-raised); border-radius: max(var(--radius-sm), calc(var(--radius-panel) - var(--space-1))); background: var(--highlight); }
+.option { position: relative; display: flex; min-height: var(--row-height); align-items: center; gap: var(--space-3); border-radius: max(var(--radius-sm), calc(var(--radius-panel) - var(--space-1))); padding: var(--space-3); cursor: pointer; overflow-wrap: anywhere; -webkit-tap-highlight-color: transparent; }
+/* A single hairline between rows. It steps aside next to the chosen row, whose frame already separates it. */
+.option + .option::before { content: ""; position: absolute; top: calc(-1 * var(--space-0-5) / 2 - var(--border-width) / 2); right: var(--space-3); left: calc(var(--space-3) * 2 + var(--check-size)); height: var(--border-width); background: var(--border-subtle); transition: opacity var(--duration-fast) var(--ease-standard); }
+.option:has(input:checked)::before, .option:has(input:checked) + .option::before { opacity: 0; }
 .option[data-disabled] { cursor: not-allowed; }
-.group:not(:disabled) .option[data-disabled] { opacity: var(--opacity-disabled); }
+.option[data-disabled] :is(strong, small), .option[data-disabled] .meta { color: var(--text-muted); }
+.option[data-disabled] .mark, .option[data-disabled] .frame { opacity: var(--opacity-disabled); }
 .option input { position: absolute; inset: 0; z-index: calc(var(--z-raised) + 2); width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .option input:disabled { cursor: not-allowed; }
 /* The frame is the value: it sits over the row's own border and travels when the choice changes. */
-.frame { position: absolute; inset: calc(-1 * var(--border-width)); z-index: var(--z-raised); border: var(--border-width) solid var(--accent-line); border-radius: var(--radius-control); background: var(--accent-soft); box-shadow: inset 0 0 0 var(--border-width) var(--accent-line); pointer-events: none; }
+.frame { position: absolute; inset: 0; z-index: var(--z-raised); border: var(--border-width) solid var(--accent-line); border-radius: max(var(--radius-sm), calc(var(--radius-panel) - var(--space-1))); background: var(--accent-soft); pointer-events: none; }
 .option:has(input:focus-visible) { outline: var(--focus-outline-width, var(--border-width-thick)) solid var(--focus-outline, var(--accent)); outline-offset: var(--focus-outline-offset, calc(var(--unit) * 0.5)); }
-.group[data-invalid] .option { border-color: color-mix(in oklab, var(--danger) 55%, var(--border)); }
-.group[data-invalid] .frame { border-color: var(--danger); box-shadow: inset 0 0 0 var(--border-width) var(--danger); }
+.group[data-invalid] .options { border-color: color-mix(in oklab, var(--danger) 55%, var(--border)); }
+.group[data-invalid] .frame { border-color: var(--danger); background: color-mix(in oklab, var(--danger) var(--v2-tint), var(--surface)); }
 .mark, .copy, .meta { position: relative; z-index: calc(var(--z-raised) + 1); }
 /* The same size as the checkbox square, so the two controls read as one family. */
 .mark { display: grid; width: var(--check-size); height: var(--check-size); flex: 0 0 auto; place-items: center; border: var(--border-width) solid var(--field-border-hover); border-radius: var(--radius-pill); background: var(--field-bg); box-shadow: var(--field-shadow); transition: border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard), scale var(--duration-spring) var(--ease-spring); }
@@ -30,8 +34,9 @@
 .copy { display: grid; flex: 1; min-width: 0; gap: var(--space-0-5); }
 .copy strong { color: var(--text-secondary); font-size: var(--text-sm); font-weight: var(--weight-medium); transition: color var(--duration-standard) var(--ease-standard); }
 .option:has(input:checked) strong { color: var(--foreground); }
-.copy small { color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-body); }
+.copy small { color: var(--text-muted); font-size: var(--text-sm); overflow-wrap: break-word; line-height: var(--leading-body); }
 .meta { flex: none; color: var(--text-secondary); font-size: var(--text-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .option:has(input:checked) .meta { color: var(--foreground); font-weight: var(--weight-medium); }
+.option[data-disabled]:has(input:checked) :is(strong, .meta) { color: var(--text-secondary); }
 @media (pointer: coarse) { .option { min-height: var(--touch-target); } }
-@media (prefers-reduced-motion: reduce) { .option, .mark, .mark::after, .copy strong { transition: none; } .option:active:not([data-disabled]) .mark { scale: none; } }
+@media (prefers-reduced-motion: reduce) { .option::before, .mark, .mark::after, .copy strong { transition: none; } .option:active:not([data-disabled]) .mark { scale: none; } }

@@ -36,6 +36,7 @@ export function SignInPassword() {
 | --- | --- | --- | --- |
 | `label` (required) | `string` |  |  |
 | `description` | `string` |  |  |
+| `error` | `string` |  | Message under the field, such as a rejected password. Marks the field invalid and replaces the description. |
 | `messages` | `Partial<PasswordFieldMessages>` |  | Translated or reworded toggle names. |
 | `capsLockWarning` | `boolean` | `true` | Warn under the field while Caps Lock is on. Defaults to true. |
 
@@ -44,7 +45,7 @@ export function SignInPassword() {
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
 Built from: `button`.
-Used by: `login-split`, `security-settings`, `signup-form`.
+Used by: `login-split`, `security-settings`, `signup-form`, `split-signup`.
 
 ## Tokens
 

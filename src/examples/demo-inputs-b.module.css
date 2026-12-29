@@ -1,52 +1,57 @@
-/* Scene furniture for the input demos: widths, panel heads, comment thread, invoice rows. Doubled width selectors win over the stage width classes. */
-.w380.w380 { max-width: calc(var(--unit) * 95); }
-.w440.w440 { max-width: calc(var(--unit) * 110); }
-.w460.w460 { max-width: calc(var(--unit) * 115); }
-.w480.w480 { max-width: calc(var(--unit) * 120); }
-.w520.w520 { max-width: calc(var(--unit) * 130); }
-.w560.w560 { max-width: calc(var(--unit) * 140); }
+/* Scene furniture for the input demos: widths, card heads, comment thread and totals. Doubled width selectors win over the stage width classes. */
+.w380.w380 { max-width: calc(var(--unit) * 104); }
+.w440.w440 { max-width: calc(var(--unit) * 118); }
+.w520.w520 { max-width: calc(var(--unit) * 136); }
 
-.card { gap: var(--space-4); padding: var(--space-4); }
-.panelHead { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
-.iconTile { display: grid; place-items: center; width: calc(var(--unit) * 9); height: calc(var(--unit) * 9); flex: none; border: var(--border-width) solid var(--border); border-radius: var(--radius-control); background: var(--surface-muted); color: var(--text-secondary); }
+.scene { gap: var(--space-4); }
+.switcher { display: flex; justify-content: center; margin-top: var(--space-2); }
+.note { text-align: center; }
+.caption { margin: 0; color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-body); }
+
+.card.card { gap: var(--space-5); padding: var(--card-pad); }
+/* Room below the field for its list to open inside the preview. */
+.card.roomy { overflow: visible; }
+.head { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.headText { display: flex; flex-direction: column; gap: var(--space-0-5); min-width: 0; }
+.title { margin: 0; color: var(--foreground); font-family: var(--font-body); font-size: var(--text-lg); line-height: var(--leading-tight); font-weight: var(--weight-medium); letter-spacing: var(--tracking-snug); }
+.detail { margin: 0; color: var(--text-muted); font-size: var(--text-sm); line-height: var(--leading-body); overflow-wrap: anywhere; }
 .group { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
-.groupWide { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
-.heading { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-regular); color: var(--foreground); }
+.fieldName { color: var(--text-muted); font-size: var(--text-xs); }
 
-/* Small round avatar used inside meta lines and option rows. */
+/* Small round avatar used inside option rows. */
 .dot { width: var(--space-5); height: var(--space-5); flex: none; border-radius: var(--radius-pill); object-fit: cover; }
 
-/* Mention composer and thread. */
-.composer { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); border: var(--border-width) solid var(--border); border-radius: var(--radius-panel); background: var(--surface); }
-.toolbar { display: flex; align-items: center; gap: var(--space-1); }
-.post { margin-inline-start: auto; }
-.postLabel { display: inline-flex; align-items: center; gap: var(--space-2); }
+/* Mention thread and composer. */
 .thread { display: flex; flex-direction: column; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
 .comment { display: flex; align-items: flex-start; gap: var(--space-3); min-width: 0; }
 .commentBody { display: flex; flex-direction: column; gap: var(--space-0-5); min-width: 0; }
-.commentHead { display: flex; align-items: baseline; gap: var(--space-2); font-size: var(--text-sm); }
+.commentHead { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); font-size: var(--text-sm); }
 .commentHead strong { font-weight: var(--weight-medium); }
 .commentHead span { color: var(--text-muted); font-size: var(--text-xs); }
 .commentText { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-body); overflow-wrap: anywhere; }
-.mention { color: var(--accent-strong, var(--accent)); font-weight: var(--weight-medium); }
+.mention { color: var(--accent-strong); font-weight: var(--weight-medium); }
+.post { margin-inline-start: auto; }
+.inline { display: inline-flex; align-items: center; gap: var(--space-2); }
 
-/* Money transfer. */
-.balance { color: var(--text-muted); font-size: var(--text-xs); }
-.balance strong { color: var(--foreground); font-weight: var(--weight-medium); font-size: var(--text-sm); }
+/* Payment. */
+.balance { min-width: 0; color: var(--text-muted); font-size: var(--text-sm); }
+.balance strong { color: var(--foreground); font-weight: var(--weight-medium); }
 
-/* Issue detail rows for morph-select. */
-.issueHead { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
-.issueKey { color: var(--text-muted); font-size: var(--text-xs); font-weight: var(--weight-medium); letter-spacing: var(--tracking-wide); }
-.issueTitle { margin: 0; font-size: var(--text-xl); line-height: var(--leading-tight); font-weight: var(--weight-medium); letter-spacing: var(--tracking-snug); color: var(--foreground); }
+/* Ticket property rows. */
 .propertyRows { display: flex; flex-direction: column; }
-.line { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding-block: var(--space-3); border-top: var(--border-width) solid var(--border-subtle); color: var(--text-secondary); font-size: var(--text-sm); }
+.line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); padding-block: var(--space-2); color: var(--text-secondary); font-size: var(--text-sm); }
 
-/* Cost breakdown rows shared by the billing and checkout scenes. */
-.invoice { display: flex; flex-direction: column; gap: var(--space-1-5); padding-top: var(--space-3); border-top: var(--border-width) solid var(--border-subtle); }
-.invoiceRow { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); color: var(--text-secondary); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
-.invoiceTotal { padding-top: var(--space-1-5); color: var(--foreground); font-weight: var(--weight-medium); }
+/* Plan total. */
+.total { display: flex; flex-direction: column; color: var(--foreground); font-family: var(--font-display); font-size: var(--text-3xl); line-height: var(--leading-tight); font-weight: var(--weight-medium); letter-spacing: var(--tracking-display); font-variant-numeric: tabular-nums; }
+.total > .caption { font-family: var(--font-body); font-weight: var(--weight-regular); letter-spacing: var(--tracking-body); }
 
-.suggest { display: inline-flex; align-items: center; gap: var(--space-2); }
+/* Database prices and the line that adds them up. */
+.per { color: var(--text-muted); font-family: var(--font-body); font-size: var(--text-xs); font-weight: var(--weight-regular); letter-spacing: var(--tracking-body); }
+.summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); padding-top: var(--space-4); border-top: var(--border-width) solid var(--border-subtle); color: var(--text-secondary); font-size: var(--text-sm); }
+.summaryValue { color: var(--foreground); font-size: var(--text-xl); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
 
-/* Billing steppers fill their row, so the minus and plus sit at the edges like a real seats editor. */
-.fill { --number-field-width: 100%; }
+.sent { text-align: center; }
+.sent:empty { display: none; }
+
+/* Steppers, fields and their action fill the row. */
+.fill { display: flex; flex-direction: column; gap: var(--space-4); --number-field-width: 100%; }

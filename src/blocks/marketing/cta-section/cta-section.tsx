@@ -80,7 +80,7 @@ function SetupVisual({ reduced }: { reduced: boolean }) {
 
   return <div ref={ref} className={styles.setup} aria-hidden="true" data-done={shown === total ? "" : undefined}>
     <div className={styles.setupHead}>
-      <span className={styles.workspaceMark}><svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20" aria-hidden="true"><path d="M2 19 10 4h5L7 19zm8 0 6.5-12L23 19h-5l-1.5-3-1.5 3z" /></svg></span>
+      <span className={styles.workspaceMark}><svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20" aria-hidden="true"><path d="M3 12h4v8H3zm7-4h4v12h-4zm7-4h4v16h-4z" /></svg></span>
       <span className={styles.setupTitle}>{ctaSetup.workspace}</span>
       <span className={styles.setupStatus}>
         <span data-shown={shown < total ? "" : undefined}>Setting up</span>

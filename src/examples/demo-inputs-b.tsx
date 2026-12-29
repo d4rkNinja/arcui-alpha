@@ -1,11 +1,12 @@
-/** Demos for the input components inline-edit to radio-group, each composed as a small scene from a product. */
+/** Demos for the input components inline-edit to radio-group. Each control sits in the small product task it belongs to. */
 import { iconSize } from '../design-system/tokens/tokens'
-import { useRef, useState, type ComponentType, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ComponentType, type FormEvent, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowUp, AtSign, CheckCircle2, CircleDashed, CircleDot, Eye, FileText, Hash, Newspaper, Package, ShieldCheck, SignalHigh, SignalLow, SignalMedium, Store, Truck, WandSparkles, Zap } from 'lucide-react'
+import { ArrowUp, AtSign, CheckCircle2, CircleDashed, CircleDot, CircleSlash, Copy, Hash, SignalHigh, SignalLow, SignalMedium } from 'lucide-react'
 import { enter } from '../design-system/motion/presets'
 import { cx } from '../utilities/cx'
 import { Button } from '../components/actions/button/button'
+import { AnimatedCounter } from '../components/data-display/animated-counter/animated-counter'
 import { Avatar } from '../components/data-display/avatar/avatar'
 import { InlineEdit } from '../components/inputs/inline-edit/inline-edit'
 import { Input } from '../components/inputs/input/input'
@@ -16,12 +17,13 @@ import { MultiSelect } from '../components/inputs/multi-select/multi-select'
 import { NumberField } from '../components/inputs/number-field/number-field'
 import { PasswordField } from '../components/inputs/password-field/password-field'
 import { PasswordStrength, type PasswordStrengthResult } from '../components/inputs/password-strength/password-strength'
-import { PhoneInput } from '../components/inputs/phone-input/phone-input'
+import { PhoneInput, formatPhoneNumber } from '../components/inputs/phone-input/phone-input'
 import { RadioCards } from '../components/inputs/radio-cards/radio-cards'
 import { RadioGroup } from '../components/inputs/radio-group/radio-group'
+import SegmentedControl from '../components/inputs/segmented-control/segmented-control'
 import { Switch } from '../components/inputs/switch/switch'
 import { v2Avatar } from '../utilities/arc/v2-avatars'
-import { Center, Foot, Meta, Muted, Surface, Title, Window } from './stage'
+import { Column, Foot, Muted, Surface } from './stage'
 import m from './demo-inputs-b.module.css'
 
 const later = (ms = 900) => new Promise<void>((resolve) => setTimeout(resolve, ms))
@@ -30,77 +32,120 @@ const dot = (name: string) => <img className={m.dot} src={v2Avatar(name)} alt=""
 
 type Status = 'idle' | 'loading' | 'success'
 /** Runs a simulated action: loading, a beat of success, then back to idle. */
-const useSimulatedAction = () => {
+const useSimulatedAction = (done?: () => void) => {
   const [status, setStatus] = useState<Status>('idle')
   const run = () => {
     if (status !== 'idle') return
     setStatus('loading')
-    void later(1100).then(() => setStatus('success')).then(() => later(1700)).then(() => setStatus('idle'))
+    void later(1100).then(() => { setStatus('success'); done?.() }).then(() => later(1700)).then(() => setStatus('idle'))
   }
   return [status, run] as const
 }
 
-function InlineEditDemo() {
-  const [name, setName] = useState('Atlas web app')
-  const [note, setNote] = useState('Field notes that sync when you reconnect.')
-  const [fail, setFail] = useState(false)
-  const save = (set: (v: string) => void) => (next: string) => later(900).then(() => {
-    if (fail) throw new Error('Could not save')
-    set(next)
-  })
+/** One scene: the control at a comfortable width, an optional view switch, and the sample-data note. */
+function Scene({ children, note, width = m.w440, states, state, onState }: { children: ReactNode; note: string; width?: string; states?: string[]; state?: string; onState?: (next: string) => void }) {
   return (
-    <Center width="xl">
-      <Surface className={m.w440}>
-        <div className={m.panelHead}>
-          <Avatar name="Atlas web app" shape="square" size="md" />
-          <Title>Project settings</Title>
+    <Column width="xl" className={cx(width, m.scene)}>
+      {children}
+      {states && state !== undefined && onState && (
+        <div className={m.switcher}>
+          <SegmentedControl label="Preview state" value={state} onValueChange={onState} options={states.map((value) => ({ value, label: value }))} />
         </div>
-        <div className={m.group}>
-          <Muted>Name</Muted>
-          <InlineEdit label="Project name" value={name} onSave={save(setName)} />
-        </div>
-        <div className={m.group}>
-          <Muted>Description</Muted>
-          <InlineEdit label="Description" value={note} multiline variant="body" as="p" onSave={save(setNote)} />
-        </div>
-        <Foot>
-          <Meta><img className={m.dot} src={v2Avatar('Emma Collins')} alt="" draggable={false} /> Edited by Emma Collins</Meta>
-        </Foot>
-      </Surface>
-      <Switch label="Fail the next save" checked={fail} onCheckedChange={setFail} />
-      <Muted>Sample project. Saving is simulated.</Muted>
-    </Center>
+      )}
+      <div className={m.note}><Muted>{note}</Muted></div>
+    </Column>
   )
 }
 
-function InputDemo() {
-  const [name, setName] = useState('Arc launch')
-  const [status, create] = useSimulatedAction()
-  const valid = name.trim().length > 3
+/** A card title with one quiet line under it. */
+function Head({ title, detail, lead }: { title: ReactNode; detail?: ReactNode; lead?: ReactNode }) {
   return (
-    <Center width="xl">
-      <Window title="New project" className={m.w520}>
-        <Input
-          label="Project name" value={name} maxLength={32} showCount clearable
-          success={valid} description="Shown to teammates."
-          error={name.trim() ? undefined : 'Enter a project name'}
-          onChange={(e) => setName(e.target.value)}
-        />
-        <Input label="Monthly budget" leading="$" trailing="USD" inputMode="numeric" defaultValue="4,200" description="Optional." />
+    <header className={m.head}>
+      {lead}
+      <div className={m.headText}>
+        <h2 className={m.title}>{title}</h2>
+        {detail && <p className={m.detail}>{detail}</p>}
+      </div>
+    </header>
+  )
+}
+
+function InlineEditDemo() {
+  const [name, setName] = useState('Billing portal')
+  const [about, setAbout] = useState('Invoices, receipts and payment methods for workspace admins.')
+  const [email, setEmail] = useState('billing@example.com')
+  const [fail, setFail] = useState(false)
+  const [saved, setSaved] = useState('Last edited by Daniel Kim')
+  const save = (set: (v: string) => void, what: string) => (next: string) => later(900).then(() => {
+    if (fail) throw new Error('Could not save')
+    set(next)
+    setSaved(`${what} saved just now`)
+  })
+  return (
+    <Scene width={m.w520} note="Sample project. Saving is simulated.">
+      <Surface width="xl" className={m.card}>
+        <div className={m.group}>
+          <span className={m.fieldName}>Project name</span>
+          <InlineEdit label="Project name" value={name} as="h2" onSave={save(setName, 'Name')} validate={(next) => (next.trim() ? null : 'Enter a project name')} />
+        </div>
+        <div className={m.group}>
+          <span className={m.fieldName}>Description</span>
+          <InlineEdit label="Description" value={about} multiline variant="body" as="p" placeholder="Add a description" onSave={save(setAbout, 'Description')} />
+        </div>
+        <div className={m.group}>
+          <span className={m.fieldName}>Support email</span>
+          <InlineEdit label="Support email" value={email} variant="body" onSave={save(setEmail, 'Email')} validate={(next) => (/^\S+@\S+\.\S+$/.test(next.trim()) ? null : 'Enter a full email address')} />
+        </div>
         <Foot>
-          <Button status={status} successLabel="Created" disabled={!valid} onClick={create}>Create project</Button>
-          <Button variant="ghost">Cancel</Button>
+          <Switch label="Fail the next save" checked={fail} onCheckedChange={setFail} />
+          <span className={m.caption} data-push="" role="status">{saved}</span>
         </Foot>
-      </Window>
-      <Muted>Sample form. Nothing is created.</Muted>
-    </Center>
+      </Surface>
+    </Scene>
+  )
+}
+
+const takenSlugs = ['acme', 'admin', 'app', 'billing']
+function InputDemo() {
+  const [name, setName] = useState('Northwind Studio')
+  const [slug, setSlug] = useState('northwind')
+  const [checking, setChecking] = useState(false)
+  const [status, create] = useSimulatedAction()
+  useEffect(() => {
+    if (!checking) return
+    const timer = setTimeout(() => setChecking(false), 700)
+    return () => clearTimeout(timer)
+  }, [checking, slug])
+  const taken = !checking && takenSlugs.includes(slug)
+  const slugError = !slug ? 'Enter an address' : taken ? `${slug} is already taken` : undefined
+  const free = !checking && !slugError
+  return (
+    <Scene note="Sample form. The address check is simulated.">
+      <Surface width="xl" className={m.card}>
+        <Head title="Create a workspace" detail="You can rename it later." />
+        <Input label="Workspace name" value={name} maxLength={32} showCount clearable autoComplete="off" description="Shown to everyone you invite." error={name.trim() ? undefined : 'Enter a workspace name'} onChange={(e) => setName(e.target.value)} />
+        <Input
+          label="Workspace address" value={slug} trailing=".example.app" autoComplete="off" spellCheck={false} success={free} error={slugError}
+          description={checking ? 'Checking availability' : 'This address is available'}
+          onChange={(e) => { setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '')); setChecking(true) }}
+        />
+        <Button status={status} successLabel="Workspace created" disabled={!name.trim() || !free} onClick={create}>Create workspace</Button>
+      </Surface>
+    </Scene>
   )
 }
 
 const mentionPeople = [
-  { id: 'emma', name: 'Emma Collins', role: 'Design', avatar: v2Avatar('Emma Collins') },
-  { id: 'marcus', name: 'Marcus Johnson', role: 'Engineering', avatar: v2Avatar('Marcus Johnson') },
-  { id: 'ava', name: 'Ava Mitchell', role: 'Product', avatar: v2Avatar('Ava Mitchell') },
+  { id: 'priya', name: 'Priya Nair', role: 'Support lead', avatar: v2Avatar('Priya Nair') },
+  { id: 'tom', name: 'Tom Becker', role: 'Backend', avatar: v2Avatar('Tom Becker') },
+  { id: 'lena', name: 'Lena Ortiz', role: 'Product', avatar: v2Avatar('Lena Ortiz') },
+  { id: 'sam', name: 'Sam Whitfield', role: 'Design', avatar: v2Avatar('Sam Whitfield') },
+  { id: 'noor', name: 'Noor Haddad', role: 'Quality', avatar: v2Avatar('Noor Haddad') },
+]
+const mentionChannels = [
+  { id: 'releases', name: 'releases', description: 'What ships and when', members: 24 },
+  { id: 'billing', name: 'billing-bugs', description: 'Payment and invoice issues', members: 9 },
+  { id: 'support', name: 'support-escalations', description: 'Tickets that need an engineer', members: 17 },
 ]
 
 type Comment = { id: string; name: string; time: string; value: MentionValue }
@@ -108,17 +153,16 @@ type Comment = { id: string; name: string; time: string; value: MentionValue }
 const say = (text: string, marks: { kind: 'person' | 'channel'; id: string; label: string }[]): Comment['value'] => {
   let from = 0
   const mentions = marks.map((mark) => {
-    const start = text.indexOf(`@${mark.label}`, from)
-    const at = start >= 0 ? start : text.indexOf(`#${mark.label}`, from)
-    from = at + mark.label.length + 1
-    return { kind: mark.kind, id: mark.id, label: mark.label, start: at, end: at + mark.label.length + 1 }
-  }).filter((mark) => mark.start >= 0)
+    const start = text.indexOf(`${mark.kind === 'person' ? '@' : '#'}${mark.label}`, from)
+    from = start + mark.label.length + 1
+    return { kind: mark.kind, id: mark.id, label: mark.label, start, end: from }
+  })
   return { text, mentions }
 }
 
 const seedComments: Comment[] = [
-  { id: 'seed-1', name: 'Marcus Johnson', time: '2 hours ago', value: say('Empty states are in. @Ava Mitchell can you check the copy before Thursday?', [{ kind: 'person', id: 'ava', label: 'Ava Mitchell' }]) },
-  { id: 'seed-2', name: 'Ava Mitchell', time: '1 hour ago', value: say('On it. Posting the shorter version to #launch once the hero is final.', [{ kind: 'channel', id: 'launch', label: 'launch' }]) },
+  { id: 'seed-1', name: 'Priya Nair', time: '2 hours ago', value: say('Refunds over $500 fail on retry. @Tom Becker can you check the webhook log?', [{ kind: 'person', id: 'tom', label: 'Tom Becker' }]) },
+  { id: 'seed-2', name: 'Tom Becker', time: '1 hour ago', value: say('Found it, the retry reuses the old request key. The fix is queued for #releases.', [{ kind: 'channel', id: 'releases', label: 'releases' }]) },
 ]
 
 /** Plain text with the mentions picked out in the accent colour, the way a posted comment renders them. */
@@ -139,266 +183,250 @@ function MentionDemo() {
   const counter = useRef(0)
   const [value, setValue] = useState<MentionValue>({ text: '', mentions: [] })
   const [posts, setPosts] = useState<Comment[]>(seedComments)
+  const notified = new Set(value.mentions.filter((mention) => mention.kind === 'person').map((mention) => mention.id)).size
   const post = () => {
     if (!value.text.trim()) return
     counter.current += 1
-    setPosts([{ id: `post-${counter.current}`, name: 'Emma Collins', time: 'Just now', value }, ...posts].slice(0, 4))
+    setPosts([...posts, { id: `post-${counter.current}`, name: 'Lena Ortiz', time: 'Just now', value }].slice(-3))
     setValue({ text: '', mentions: [] })
   }
   return (
-    <Center width="xl">
-      <Window title="Homepage refresh" className={m.w560}>
-        <ul className={m.thread}>
-          <AnimatePresence initial={false}>
-            {posts.map((comment) => (
-              <motion.li key={comment.id} layout="position" {...enter} className={m.comment}>
-                <Avatar name={comment.name} src={v2Avatar(comment.name)} size="sm" />
-                <div className={m.commentBody}>
-                  <span className={m.commentHead}><strong>{comment.name}</strong><span>{comment.time}</span></span>
-                  <CommentBody value={comment.value} />
-                </div>
-              </motion.li>
-            ))}
-          </AnimatePresence>
-        </ul>
-        <div className={m.composer}>
-          <MentionInput ref={ref} aria-label="Write a reply" placeholder="Write a reply..." value={value} onChange={setValue} onSubmit={post} submitOnEnter people={mentionPeople} channels={[{ id: 'design', name: 'design', members: 12 }, { id: 'launch', name: 'launch', members: 8 }]} />
-          <div className={m.toolbar}>
-            <Button size="sm" variant="ghost" iconOnly aria-label="Mention a person" onClick={() => ref.current?.openSuggestions('person')}><AtSign size={iconSize.md} aria-hidden="true" /></Button>
-            <Button size="sm" variant="ghost" iconOnly aria-label="Mention a channel" onClick={() => ref.current?.openSuggestions('channel')}><Hash size={iconSize.md} aria-hidden="true" /></Button>
-            <Button className={m.post} size="sm" disabled={!value.text.trim()} onClick={post}><span className={m.postLabel}>Post <ArrowUp size={iconSize.sm} aria-hidden="true" /></span></Button>
-          </div>
-        </div>
-      </Window>
-      <Muted>Sample thread. Replies stay on this page.</Muted>
-    </Center>
+    <Scene width={m.w520} note="Sample ticket. Replies stay on this page and nobody is notified.">
+      <Head title="Refund retries fail" detail="Ticket SUP-214, opened by Priya Nair" />
+      <ul className={m.thread} aria-label="Replies">
+        <AnimatePresence initial={false}>
+          {posts.map((comment) => (
+            <motion.li key={comment.id} layout="position" {...enter} className={m.comment}>
+              <Avatar name={comment.name} src={v2Avatar(comment.name)} size="md" />
+              <div className={m.commentBody}>
+                <span className={m.commentHead}><strong>{comment.name}</strong><span>{comment.time}</span></span>
+                <CommentBody value={comment.value} />
+              </div>
+            </motion.li>
+          ))}
+        </AnimatePresence>
+      </ul>
+      <MentionInput
+        ref={ref} aria-label="Write a reply" placeholder="Reply. Type @ or # to mention" minRows={2} value={value} onChange={setValue} onSubmit={post} submitOnEnter people={mentionPeople} channels={mentionChannels}
+        footer={<>
+          <Button size="sm" variant="ghost" iconOnly aria-label="Mention a person" onClick={() => ref.current?.openSuggestions('person')}><AtSign size={iconSize.md} aria-hidden="true" /></Button>
+          <Button size="sm" variant="ghost" iconOnly aria-label="Mention a channel" onClick={() => ref.current?.openSuggestions('channel')}><Hash size={iconSize.md} aria-hidden="true" /></Button>
+          <span className={m.caption} role="status">{notified ? `Notifies ${notified} ${notified === 1 ? 'person' : 'people'}` : ''}</span>
+          <Button className={m.post} size="sm" disabled={!value.text.trim()} onClick={post}><span className={m.inline}>Reply <ArrowUp size={iconSize.sm} aria-hidden="true" /></span></Button>
+        </>}
+      />
+    </Scene>
   )
 }
 
+const balance = 315000
 function MoneyDemo() {
-  const [amount, setAmount] = useState<number | null>(6000)
-  const [status, setStatus] = useState<Status>('idle')
-  const pay = () => {
-    setStatus('loading')
-    void later(1100).then(() => setStatus('success')).then(() => later(1700)).then(() => setStatus('idle'))
-  }
+  const [amount, setAmount] = useState<number | null>(45000)
+  const [currency, setCurrency] = useState('USD')
+  const [sent, setSent] = useState('')
+  const total = amount ? new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(amount / (currency === 'JPY' ? 1 : 100)) : ''
+  const [status, pay] = useSimulatedAction(() => setSent(`${total} sent to Lena Ortiz`))
   return (
-    <Center width="xl">
-      <Surface className={cx(m.w460, m.card)}>
-        <div className={m.panelHead}>
-          <Avatar name="Jasmine Brooks" src={v2Avatar('Jasmine Brooks')} size="md" />
-          <Title detail="Bakeshop team">Pay Jasmine Brooks</Title>
-        </div>
-        <MoneyInput label="Amount" value={amount} onValueChange={(v) => { setAmount(v); setStatus('idle') }} min={100} max={248000} quickAdd={[10, 50, 100]} currencies={['USD', 'EUR', 'GBP', 'JPY']} />
+    <Scene width={m.w520} note="Sample payment. No money moves.">
+      <Surface width="xl" className={m.card}>
+        <Head lead={<Avatar name="Lena Ortiz" src={v2Avatar('Lena Ortiz')} size="lg" />} title="Pay Lena Ortiz" detail="Design retainer for October" />
+        <MoneyInput label="Amount" value={amount} onValueChange={(next) => { setAmount(next); setSent('') }} currency={currency} onCurrencyChange={(next) => { setCurrency(next); setSent('') }} min={100} max={balance} quickAdd={[50, 100, 500]} currencies={['USD', 'EUR', 'GBP', 'JPY']} />
         <Foot>
-          <span className={m.balance}>Balance <strong>$2,480.00</strong></span>
-          <span data-push=""><Button status={status} successLabel="Sent" disabled={!amount} onClick={pay}>Pay {amount ? `$${(amount / 100).toFixed(2)}` : ''}</Button></span>
+          <span className={m.balance} role="status">{sent || <>Balance <strong>$3,150.00</strong></>}</span>
+          <span data-push=""><Button status={status} successLabel="Sent" disabled={!amount || amount < 100} onClick={pay}>{total ? `Pay ${total}` : 'Pay'}</Button></span>
         </Foot>
       </Surface>
-      <Muted>Sample transfer. No money moves.</Muted>
-    </Center>
+    </Scene>
   )
 }
 
-const assignees = ['Emma Collins', 'Marcus Johnson', 'Ava Mitchell', 'Sofia Ramirez', 'Daniel Kim'].map((n) => ({ value: n, label: n, icon: dot(n) }))
-const issueRows = [
+const statusItems = [
   {
-    label: 'Status', start: 'progress', items: [
-      { value: 'todo', label: 'Todo', icon: <CircleDashed size={iconSize.md} aria-hidden="true" /> },
+    label: 'Open', options: [
+      { value: 'new', label: 'New', icon: <CircleDashed size={iconSize.md} aria-hidden="true" /> },
       { value: 'progress', label: 'In progress', icon: <CircleDot size={iconSize.md} aria-hidden="true" /> },
-      { value: 'review', label: 'In review', icon: <Eye size={iconSize.md} aria-hidden="true" /> },
-      { value: 'done', label: 'Done', icon: <CheckCircle2 size={iconSize.md} aria-hidden="true" /> },
     ],
   },
-  { label: 'Assignee', start: 'Marcus Johnson', items: assignees },
   {
-    label: 'Priority', start: 'high', items: [
-      { value: 'urgent', label: 'Urgent', icon: <SignalHigh size={iconSize.md} aria-hidden="true" /> },
-      { value: 'high', label: 'High', icon: <SignalHigh size={iconSize.md} aria-hidden="true" /> },
-      { value: 'medium', label: 'Medium', icon: <SignalMedium size={iconSize.md} aria-hidden="true" /> },
-      { value: 'low', label: 'Low', icon: <SignalLow size={iconSize.md} aria-hidden="true" /> },
+    label: 'Closed', options: [
+      { value: 'resolved', label: 'Resolved', icon: <CheckCircle2 size={iconSize.md} aria-hidden="true" /> },
+      { value: 'duplicate', label: 'Duplicate', icon: <Copy size={iconSize.md} aria-hidden="true" /> },
+      { value: 'wontfix', label: 'Not planned', icon: <CircleSlash size={iconSize.md} aria-hidden="true" /> },
     ],
   },
 ]
+const person = (name: string, open: number) => ({ value: name, label: name, icon: dot(name), meta: `${open} open` })
+const assigneeItems = [
+  { label: 'Support', options: [person('Priya Nair', 6), person('Noor Haddad', 2)] },
+  { label: 'Engineering', options: [person('Tom Becker', 3), person('Daniel Kim', 5)] },
+]
+const priorityItems = [
+  { value: 'urgent', label: 'Urgent', icon: <SignalHigh size={iconSize.md} aria-hidden="true" />, meta: '4 h' },
+  { value: 'high', label: 'High', icon: <SignalHigh size={iconSize.md} aria-hidden="true" />, meta: '1 day' },
+  { value: 'medium', label: 'Medium', icon: <SignalMedium size={iconSize.md} aria-hidden="true" />, meta: '3 days' },
+  { value: 'low', label: 'Low', icon: <SignalLow size={iconSize.md} aria-hidden="true" />, meta: '1 week' },
+]
+const ticketRows = [
+  { label: 'Status', start: 'progress', items: statusItems, searchable: false },
+  { label: 'Assignee', start: 'Tom Becker', items: assigneeItems, searchable: true },
+  { label: 'Priority', start: 'high', items: priorityItems, searchable: false },
+]
 function MorphDemo() {
+  const [changed, setChanged] = useState('Updated 20 minutes ago by Priya Nair')
   return (
-    <Center width="xl">
-      <Surface className={cx(m.w520, m.card)}>
-        <div className={m.issueHead}>
-          <span className={m.issueKey}>ENG-142</span>
-          <h2 className={m.issueTitle}>Checkout stalls in Safari</h2>
-          <Meta><img className={m.dot} src={v2Avatar('Emma Collins')} alt="" draggable={false} /> Opened by Emma Collins</Meta>
-        </div>
+    <Scene note="Sample ticket. Changes are not saved.">
+      <Surface width="xl" className={m.card}>
+        <Head title="Refund retries fail" detail="Ticket SUP-214" />
         <div className={m.propertyRows}>
-          {issueRows.map((r) => (
-            <div key={r.label} className={m.line}><span>{r.label}</span><MorphSelect label={r.label} hideLabel align="end" items={r.items} defaultValue={r.start} /></div>
+          {ticketRows.map((r) => (
+            <div key={r.label} className={m.line}><span>{r.label}</span><MorphSelect label={r.label} hideLabel align="end" searchable={r.searchable} searchPlaceholder={r.searchable ? 'Find a teammate' : undefined} items={r.items} defaultValue={r.start} onValueChange={(_, option) => setChanged(`You set ${r.label.toLowerCase()} to ${option.label}`)} /></div>
           ))}
         </div>
+        <p className={m.caption} role="status">{changed}</p>
       </Surface>
-      <Muted>Sample issue. Changes are not saved.</Muted>
-    </Center>
+    </Scene>
   )
 }
 
-const focusAreas = ['Typography', 'Color', 'Motion', 'Accessibility', 'Layout', 'Components', 'Icons', 'Research']
-/** Sample article counts per topic, so the digest line reacts honestly to the selection. */
-const perTopic: Record<string, number> = { Typography: 3, Color: 2, Motion: 4, Accessibility: 2, Layout: 3, Components: 5, Icons: 1, Research: 2 }
+const webhookEvents = ['Invoice paid', 'Invoice failed', 'Refund issued', 'Member invited', 'Member removed', 'Deploy succeeded', 'Deploy failed', 'API key rotated']
+/** Sample deliveries a day for each event, so the line under the field follows the selection. */
+const perDay: Record<string, number> = { 'Invoice paid': 140, 'Invoice failed': 12, 'Refund issued': 8, 'Member invited': 21, 'Member removed': 4, 'Deploy succeeded': 63, 'Deploy failed': 7, 'API key rotated': 2 }
 
 function MultiSelectDemo() {
-  const [topics, setTopics] = useState(['Motion', 'Typography', 'Accessibility'])
+  const [events, setEvents] = useState(['Invoice paid', 'Invoice failed', 'Refund issued'])
   const [status, save] = useSimulatedAction()
-  const count = topics.reduce((sum, topic) => sum + (perTopic[topic] ?? 0), 0)
+  const count = events.reduce((sum, event) => sum + (perDay[event] ?? 0), 0)
   return (
-    <Center width="xl">
-      <Surface className={cx(m.w480, m.card)}>
-        <Title detail="Once a week, in your inbox">Design digest</Title>
-        <MultiSelect label="Topics" options={focusAreas.map((t) => ({ value: t, label: t }))} value={topics} onValueChange={setTopics} description="Articles, guides and videos. Choose as many as you like." />
-        <Meta><Newspaper size={iconSize.sm} aria-hidden="true" /> {topics.length ? `${count} articles in this week's sample issue` : 'Pick a topic to fill the digest'}</Meta>
-        <Foot>
-          <Button status={status} successLabel="Saved" disabled={!topics.length} onClick={save}>Save topics</Button>
-        </Foot>
+    <Scene width={m.w520} note="Sample endpoint. Nothing is delivered.">
+      <Surface width="xl" className={cx(m.card, m.roomy)}>
+        <Head title="Webhook endpoint" detail="https://api.example.com/hooks/billing" />
+        <MultiSelect
+          label="Events to send" options={webhookEvents.map((event) => ({ value: event, label: event }))} value={events}
+          onValueChange={setEvents} placeholder="Choose events"
+          error={events.length ? undefined : 'Pick at least one event'}
+          description={`About ${count} deliveries a day`}
+        />
+        <Button status={status} successLabel="Saved" disabled={!events.length} onClick={save}>Save endpoint</Button>
       </Surface>
-      <Muted>Sample preferences. Nothing is subscribed.</Muted>
-    </Center>
+    </Scene>
   )
 }
 
+const seatPrice = 12
+const minuteBlock = 5
 function NumberDemo() {
   const [seats, setSeats] = useState(8)
-  const [passes, setPasses] = useState(1)
+  const [minutes, setMinutes] = useState(2000)
   const [status, update] = useSimulatedAction()
+  const total = seats * seatPrice + (minutes / 1000) * minuteBlock
   return (
-    <Center width="xl">
-      <Surface className={cx(m.w460, m.card, m.fill)}>
-        <Title detail="Team plan">Seats and passes</Title>
-        <NumberField label="Seats" value={seats} onValueChange={setSeats} min={1} max={50} suffix=" seats" scrub description={`${usd(12.5)} each per month`} />
-        <NumberField label="Guest passes" size="sm" value={passes} onValueChange={setPasses} min={0} max={3} description={`${usd(4)} each · Up to 3`} />
-        <div className={m.invoice}>
-          <div className={m.invoiceRow}><span>{seats} {seats === 1 ? 'seat' : 'seats'} × {usd(12.5)}</span><span>{usd(seats * 12.5)}</span></div>
-          <div className={m.invoiceRow}><span>{passes} guest {passes === 1 ? 'pass' : 'passes'} × {usd(4)}</span><span>{usd(passes * 4)}</span></div>
-          <div className={cx(m.invoiceRow, m.invoiceTotal)}><span>Due monthly</span><span>{usd(seats * 12.5 + passes * 4)}</span></div>
+    <Scene note="Sample plan. No payment is taken.">
+      <Surface width="xl" className={m.card}>
+        <Head title="Change your plan" detail="Billed monthly. Takes effect today." />
+        <div className={m.fill}>
+          <NumberField label="Seats" size="lg" value={seats} onValueChange={setSeats} min={1} max={25} suffix={(n) => (n === 1 ? ' seat' : ' seats')} scrub description={`${usd(seatPrice)} per seat each month`} />
+          <NumberField label="Build minutes" size="lg" value={minutes} onValueChange={setMinutes} min={0} max={10000} step={500} largeStep={2000} description={`${usd(minuteBlock)} per 1,000 minutes`} />
         </div>
         <Foot>
-          <Button status={status} successLabel="Updated" onClick={update}>Update billing</Button>
+          <span className={m.total}><span className={m.caption}>Due monthly</span><AnimatedCounter value={total} prefix="$" decimals={2} /></span>
+          <span data-push=""><Button status={status} successLabel="Updated" onClick={update}>Update plan</Button></span>
         </Foot>
       </Surface>
-      <Muted>Sample billing. No payment is taken.</Muted>
-    </Center>
+    </Scene>
   )
 }
 
 function PasswordFieldDemo() {
+  const [password, setPassword] = useState('maple-river-9041')
+  const [error, setError] = useState('')
   const [status, signIn] = useSimulatedAction()
+  const submit = (event: FormEvent) => {
+    event.preventDefault()
+    if (password.length < 8) setError('That password does not match this account')
+    else signIn()
+  }
   return (
-    <Center width="xl">
-      <Surface className={cx(m.w380, m.card)}>
-        <Title detail="Sign in to the Atlas workspace">Welcome back</Title>
-        <Input label="Email" type="email" defaultValue="emma@atlas.example" autoComplete="username" />
-        <PasswordField label="Password" defaultValue="harbor-violet-cedar" autoComplete="current-password" />
-        <Foot>
-          <Button status={status} successLabel="Signed in" onClick={signIn}>Sign in</Button>
-          <span data-push=""><Button variant="ghost">Forgot password</Button></span>
-        </Foot>
+    <Scene width={m.w380} note="Sample sign in. Nothing is checked or sent.">
+      <Surface width="xl" className={m.card}>
+        <Head title="Sign in" detail="daniel.kim@example.com" />
+        <form className={m.fill} onSubmit={submit} noValidate>
+          <PasswordField label="Password" value={password} autoComplete="current-password" error={error || undefined} onChange={(e) => { setPassword(e.target.value); setError('') }} />
+          <Button type="submit" status={status} successLabel="Signed in">Sign in</Button>
+        </form>
       </Surface>
-      <Muted>Sample sign in. Nothing is checked.</Muted>
-    </Center>
+    </Scene>
   )
 }
 
+/** Fixed examples, so the preview behaves the same on every visit. A product would generate these. */
+const suggestions = ['Quartz-Meadow-Lantern-58', 'Copper.Harbor.Signal-73', 'Violet!Anchor!Pine!26']
 function PasswordDemo() {
   const [value, setValue] = useState('')
   const [level, setLevel] = useState(0)
-  const [status, create] = useSimulatedAction()
-  const strongEnough = level >= 3
+  const next = useRef(0)
+  const [status, update] = useSimulatedAction()
   return (
-    <Center width="xl">
-      <Surface className={cx(m.w440, m.card)}>
-        <Title detail="Join the Atlas workspace">Create your account</Title>
-        <Input label="Email" type="email" placeholder="you@example.com" autoComplete="username" />
-        <PasswordStrength label="New password" value={value} onValueChange={(v, strength: PasswordStrengthResult) => { setValue(v); setLevel(strength.level) }} />
-        <Foot>
-          <Button variant="secondary" onClick={() => { setValue('Harbor-Violet-Cedar-42'); setLevel(4) }}><span className={m.suggest}><WandSparkles size={iconSize.md} aria-hidden="true" />Suggest</span></Button>
-          <span data-push=""><Button status={status} successLabel="Account created" disabled={!strongEnough} onClick={create}>Create account</Button></span>
-        </Foot>
+    <Scene width={m.w380} note="Sample form. Suggestions are fixed examples and nothing is saved.">
+      <Surface width="xl" className={m.card}>
+        <Head title="Change password" detail="You stay signed in on this device." />
+        <PasswordStrength label="New password" value={value} onValueChange={(v, strength: PasswordStrengthResult) => { setValue(v); setLevel(strength.level) }} suggest={() => suggestions[next.current++ % suggestions.length]!} />
+        <Button status={status} successLabel="Password updated" disabled={level < 3} onClick={update}>Update password</Button>
       </Surface>
-      <Muted>Sample form. Nothing is submitted.</Muted>
-    </Center>
+    </Scene>
   )
 }
 
 function PhoneDemo() {
-  const [valid, setValid] = useState(false)
-  const [status, setStatus] = useState<Status>('idle')
-  const send = () => {
-    setStatus('loading')
-    void later(1100).then(() => setStatus('success')).then(() => later(1700)).then(() => setStatus('idle'))
-  }
+  const [phone, setPhone] = useState({ value: '', valid: false })
+  const [sent, setSent] = useState('')
+  const [status, send] = useSimulatedAction(() => setSent(formatPhoneNumber(phone.value)))
   return (
-    <Center width="xl">
-      <Surface className={cx(m.w440, m.card)}>
-        <div className={m.panelHead}>
-          <span className={m.iconTile} aria-hidden="true"><ShieldCheck size={iconSize.md} /></span>
-          <Title detail="One-time codes by text message">Two-step verification</Title>
-        </div>
-        <PhoneInput label="Mobile number" description="We text a code when you sign in on a new device." onValueChange={(_, d) => { setValid(d.valid); setStatus('idle') }} />
-        <Foot>
-          <Button status={status} successLabel="Code sent" disabled={!valid} onClick={send}>Send code</Button>
-        </Foot>
+    <Scene width={m.w380} note="Sample verification. No text is sent.">
+      <Surface width="xl" className={cx(m.card, m.roomy)}>
+        <Head title="Add a recovery phone" detail="Used only if you lose your authenticator." />
+        <PhoneInput label="Phone number" onValueChange={(value, details) => { setPhone({ value, valid: details.valid }); setSent('') }} />
+        <Button status={status} successLabel="Code sent" disabled={!phone.valid} onClick={send}>{sent ? 'Send again' : 'Text me a code'}</Button>
+        <p className={cx(m.caption, m.sent)} role="status">{sent ? `Simulated code sent to ${sent}` : ''}</p>
       </Surface>
-      <Muted>Sample verification. No text is sent.</Muted>
-    </Center>
+    </Scene>
   )
 }
 
-const shippingCost: Record<string, number> = { standard: 0, express: 12, overnight: 29, pickup: 0 }
+const databases = [
+  { value: 'hobby', label: 'Hobby', description: '1 GB storage, pauses when idle', price: 0 },
+  { value: 'starter', label: 'Starter', description: '10 GB storage, daily backups', price: 19 },
+  { value: 'growth', label: 'Growth', description: '50 GB storage, hourly backups', price: 49 },
+  { value: 'dedicated', label: 'Dedicated', description: '200 GB storage', price: 199, disabledReason: 'Not offered in Frankfurt' },
+]
 function RadioCardsDemo() {
-  const [method, setMethod] = useState('standard')
-  const subtotal = 86
-  const total = subtotal + (shippingCost[method] ?? 0)
+  const [size, setSize] = useState('starter')
+  const [layout, setLayout] = useState('Grid')
+  const price = databases.find((d) => d.value === size)?.price ?? 0
   return (
-    <Center width="xl">
-      <Surface className={cx(m.w520, m.card)}>
-        <Title detail="Order 1042 · 2 items">Checkout</Title>
-        <div className={m.groupWide}>
-          <span id="delivery-method" className={m.heading}>Delivery method</span>
-          <RadioCards aria-labelledby="delivery-method" layout="grid" value={method} onValueChange={setMethod} options={[
-            { value: 'standard', label: 'Standard', description: '5–7 business days', meta: 'Free', icon: <Package size={iconSize.md} aria-hidden="true" /> },
-            { value: 'express', label: 'Express', description: '2 business days', meta: '$12', icon: <Truck size={iconSize.md} aria-hidden="true" /> },
-            { value: 'overnight', label: 'Overnight', description: 'Tomorrow by 10 am', meta: '$29', icon: <Zap size={iconSize.md} aria-hidden="true" /> },
-            { value: 'pickup', label: 'Pickup', description: 'Unavailable nearby', meta: 'Free', icon: <Store size={iconSize.md} aria-hidden="true" />, disabled: true },
-          ]} />
-        </div>
-        <div className={m.invoice}>
-          <div className={m.invoiceRow}><span>Subtotal</span><span>{usd(subtotal)}</span></div>
-          <div className={m.invoiceRow}><span>Shipping</span><span>{shippingCost[method] ? usd(shippingCost[method]) : 'Free'}</span></div>
-          <div className={cx(m.invoiceRow, m.invoiceTotal)}><span>Total</span><span>{usd(total)}</span></div>
-        </div>
-        <Foot>
-          <span data-push=""><Button>Continue to payment</Button></span>
-        </Foot>
-      </Surface>
-      <Muted>Sample checkout. Nothing is charged.</Muted>
-    </Center>
+    <Scene width={m.w520} note="Sample project. Nothing is provisioned or charged." states={['Grid', 'List']} state={layout} onState={setLayout}>
+      <Head title={<span id="database-size">Database size</span>} detail="Frankfurt region. You can resize later." />
+      <RadioCards aria-labelledby="database-size" layout={layout === 'Grid' ? 'grid' : 'list'} value={size} onValueChange={setSize} options={databases.map((d) => ({
+        value: d.value, label: d.label, description: d.description, disabled: Boolean(d.disabledReason), disabledReason: d.disabledReason,
+        meta: <>${d.price}<span className={m.per}> /month</span></>,
+      }))} />
+      <div className={m.summary} role="status"><span>Project total</span><span className={m.summaryValue}><AnimatedCounter value={20 + price} prefix="$" suffix=" /month" /></span></div>
+    </Scene>
   )
 }
 
 function RadioGroupDemo() {
-  const [v, set] = useState('focused')
-  const [status, start] = useSimulatedAction()
+  const [access, setAccess] = useState('team')
+  const [state, setState] = useState('Ready')
   return (
-    <Center width="xl">
-      <Surface className={cx(m.w480, m.card)}>
-        <div className={m.panelHead}>
-          <span className={m.iconTile} aria-hidden="true"><FileText size={iconSize.md} /></span>
-          <Title detail="14 pages · Uploaded by Marcus Johnson">Q3 brand refresh.pdf</Title>
-        </div>
-        <RadioGroup label="Review mode" value={v} onValueChange={set} options={[{ value: 'focused', label: 'Focused', description: 'One reviewer at a time', meta: '1 seat' }, { value: 'open', label: 'Open', description: 'Everyone comments together', meta: '8 seats' }, { value: 'async', label: 'Async review', description: 'Reviewers respond in their own time', meta: 'No limit' }]} />
-        <Foot>
-          <Button status={status} successLabel="Review started" onClick={start}>Start review</Button>
-        </Foot>
-      </Surface>
-      <Muted>Sample review. Nothing is shared.</Muted>
-    </Center>
+    <Scene note="Sample dashboard. Nothing is shared." states={['Ready', 'Error', 'Disabled']} state={state} onState={setState}>
+      <RadioGroup label="Who can open Revenue overview" value={access} onValueChange={(next) => { setAccess(next); setState('Ready') }} disabled={state === 'Disabled'} invalid={state === 'Error'}
+        description={state === 'Error' ? 'Your admin turned this choice off. Pick another.' : 'Changes apply as soon as you choose.'}
+        options={[
+          { value: 'private', label: 'Only me', description: 'Hidden from search and lists', meta: '1 person' },
+          { value: 'team', label: 'Finance team', description: 'Members can view and comment', meta: '12 people' },
+          { value: 'workspace', label: 'Whole workspace', description: 'Everyone can view', meta: '86 people' },
+        ]} />
+    </Scene>
   )
 }
 

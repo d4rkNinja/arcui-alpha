@@ -1,11 +1,12 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
-import { AlertCircle, Check, Copy, ThumbsDown, ThumbsUp } from 'lucide-react'
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { iconSize, duration, easing } from '../../../design-system/tokens/tokens'
-import { transitions } from '../../../design-system/motion/presets'
+import { AlertCircle, Check, Copy, RefreshCw, ThumbsDown, ThumbsUp, X } from 'lucide-react'
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { fade, press, pressIcon, transitions } from '../../../design-system/motion/presets'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
+import { Button } from '../../actions/button/button'
 import { Switch } from '../../inputs/switch/switch'
 import { Collapse, Mark } from '../../kit/kit'
 import { COMPASS_POINTS, COMPASS_RING, COMPASS_TICKS } from './answer-rating-art'
@@ -86,11 +87,11 @@ function useFeedback({
   defaultRating = null,
   onRatingChange,
   negativeReasons,
-  positiveReasons = ['Correct figures', 'Clear steps', 'Good worked example', 'Saved a trip to the plotter'],
+  positiveReasons = ['Accurate', 'Clear', 'Complete', 'Good example'],
   allowComment = true,
-  commentPlaceholder = 'Add a note for the desk (optional)',
+  commentPlaceholder = 'Add details (optional)',
   commentMaxLength = 1000,
-  privacyNote = 'The desk reads this reply and your note',
+  privacyNote = 'Includes this reply in your report',
   thanksMessage,
   thanksDuration = 1600,
   disabled = false,
@@ -98,7 +99,7 @@ function useFeedback({
   onSubmit,
 }: FeedbackCore) {
   const reduced = useReducedMotion()
-  const negative = negativeReasons ?? reasons ?? ['Wrong scale or figures', 'Missed the question', 'Too long', 'Unsafe advice', 'Other']
+  const negative = negativeReasons ?? reasons ?? ['Incorrect', 'Off topic', 'Too long', 'Out of date', 'Other']
   const [inner, setInner] = useState<FeedbackRating>(defaultRating)
   const value = rating === undefined ? inner : rating
   const [panel, setPanel] = useState<Panel>('closed')
@@ -121,10 +122,19 @@ function useFeedback({
     [onFeedback],
   )
 
-  const close = useCallback(() => {
+  const rateRefs = useRef<Partial<Record<'up' | 'down', HTMLButtonElement | null>>>({})
+  const panelRef = useRef<HTMLDivElement>(null)
+
+  /** Hands focus back to the mark that opened the panel, but only if the panel still holds it. */
+  const restoreFocus = () => {
+    if (value && panelRef.current?.contains(document.activeElement)) rateRefs.current[value]?.focus()
+  }
+
+  const close = () => {
     control.current?.abort()
+    restoreFocus()
     setPanel('closed')
-  }, [])
+  }
 
   const choose = (next: 'up' | 'down') => {
     control.current?.abort()
@@ -140,13 +150,13 @@ function useFeedback({
     setPanel(follow ? 'open' : 'closed')
     deliver({ stage: 'rating', rating: target, reasons: [], comment: '', messageId }, ac).catch((err: unknown) => {
       if (ac.signal.aborted) return
-      setError(err instanceof Error ? err.message : 'Could not save your mark')
+      setError(err instanceof Error ? err.message : 'Could not save your rating')
       setPanel('error')
     })
   }
 
   const submit = () => {
-    if (!value) return
+    if (!value || panel === 'sending') return
     control.current?.abort()
     const ac = new AbortController()
     control.current = ac
@@ -155,13 +165,14 @@ function useFeedback({
     deliver({ stage: 'details', rating: value, reasons: picked, comment: comment.trim(), messageId }, ac).then(
       () => {
         if (ac.signal.aborted) return
+        restoreFocus()
         setPanel('thanks')
         onSubmit?.({ vote: value, reasons: picked })
         fold(() => setPanel('closed'), thanksDuration)
       },
       (err: unknown) => {
         if (ac.signal.aborted) return
-        setError(err instanceof Error ? err.message : 'Could not send your note')
+        setError(err instanceof Error ? err.message : 'Could not send your feedback')
         setPanel('error')
       },
     )
@@ -175,7 +186,8 @@ function useFeedback({
 
   const showForm = panel === 'open' || panel === 'sending' || panel === 'error'
   const chips = value === 'down' ? negative : positiveReasons
-  const fade = { duration: reduced ? duration.instant : duration.standard, ease: easing.standard }
+  const sending = panel === 'sending'
+  const question = value === 'down' ? 'What should be better?' : 'What did it get right?'
 
   const buttons = (
     [
@@ -187,6 +199,7 @@ function useFeedback({
     return (
       <motion.button
         key={key}
+        ref={(node) => { rateRefs.current[key] = node }}
         type="button"
         className={styles.tool}
         aria-label={label}
@@ -194,11 +207,10 @@ function useFeedback({
         aria-expanded={panel !== 'closed' && on ? true : undefined}
         aria-controls={on && panel !== 'closed' ? panelId : undefined}
         disabled={disabled}
-        whileTap={reduced ? undefined : { scale: 0.9 }}
-        transition={transitions.press}
+        {...(reduced ? {} : pressIcon)}
         onClick={() => choose(key)}
       >
-        <motion.span className={styles.icon} initial={false} animate={{ scale: on && !reduced ? 1.12 : 1 }} transition={reduced ? transitions.instant : transitions.gesture}>
+        <motion.span className={styles.icon} initial={false} animate={{ scale: on && !reduced ? 1.12 : 1, rotate: on && !reduced ? (key === 'up' ? -8 : 8) : 0 }} transition={reduced ? transitions.instant : transitions.gesture}>
           <Icon size={iconSize.md} aria-hidden="true" fill={on ? 'currentColor' : 'none'} />
         </motion.span>
       </motion.button>
@@ -207,69 +219,79 @@ function useFeedback({
 
   const details = (
     <Collapse open={panel !== 'closed' && !!value} id={panelId}>
-      <div
-        className={styles.panel}
-        role="group"
-        aria-label="Reply feedback"
-        onKeyDown={(event) => {
-          if (event.key === 'Escape' && panel !== 'sending') {
-            event.stopPropagation()
-            close()
-          }
-        }}
-      >
-        <AnimatePresence mode="wait" initial={false}>
-          {panel === 'thanks' ? (
-            <motion.div key="thanks" className={styles.thanks} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={fade}>
-              <Mark />
-              <div>
-                <p className={styles.thanksTitle} role="status">
-                  Noted, thank you
-                </p>
-                <p className={styles.muted}>{thanksMessage ?? (simulated ? 'Sample mode, nothing was sent.' : 'The desk will use it on the next revision.')}</p>
-              </div>
-            </motion.div>
-          ) : (
-            showForm && (
-              <motion.div key="form" className={styles.form} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={fade}>
-                {chips.length > 0 && (
-                  <fieldset className={styles.reasons}>
-                    <legend className={styles.question}>{value === 'down' ? 'What should the desk fix?' : 'What worked well?'}</legend>
-                    <div className={styles.list}>
-                      {chips.map((reason) => {
-                        const on = picked.includes(reason)
-                        return (
-                          <button key={reason} type="button" className={styles.reason} aria-pressed={on} disabled={panel === 'sending'} onClick={() => toggle(reason)}>
-                            <span className={styles.box} aria-hidden="true">
-                              {on && <Check size={iconSize.xs} />}
-                            </span>
-                            <span>{reason}</span>
-                          </button>
-                        )
-                      })}
+      <div className={styles.inset}>
+        <AutoHeight>
+          <div
+            ref={panelRef}
+            className={styles.panel}
+            role="group"
+            aria-label="Reply feedback"
+            onKeyDown={(event) => {
+              if (event.key === 'Escape' && !sending) {
+                event.stopPropagation()
+                close()
+              }
+            }}
+          >
+            <AnimatePresence mode="popLayout" initial={false}>
+              {panel === 'thanks' ? (
+                <motion.div key="thanks" className={styles.thanks} {...fade}>
+                  <Mark />
+                  <div>
+                    <p className={styles.thanksTitle} role="status">Thanks for the feedback</p>
+                    <p className={styles.muted}>{thanksMessage ?? (simulated ? 'Sample mode, nothing was sent.' : 'It goes to the team with this reply.')}</p>
+                  </div>
+                </motion.div>
+              ) : (
+                showForm && (
+                  <motion.div key={`form-${value}`} className={styles.form} {...fade}>
+                    <div className={styles.formHead}>
+                      <p className={styles.question} id={`${panelId}-q`}>{question}</p>
+                      <button type="button" className={styles.close} aria-label="Close feedback" disabled={sending} onClick={close}>
+                        <X size={iconSize.sm} aria-hidden="true" />
+                      </button>
                     </div>
-                  </fieldset>
-                )}
-                {value === 'down' && allowComment && (
-                  <textarea ref={note} className={styles.note} aria-label="Note for the desk" rows={2} maxLength={commentMaxLength} placeholder={commentPlaceholder} value={comment} disabled={panel === 'sending'} onChange={(event) => setComment(event.target.value)} />
-                )}
-                {panel === 'error' && (
-                  <p className={styles.error} role="alert">
-                    <AlertCircle size={iconSize.sm} aria-hidden="true" />
-                    {error || 'Could not send your note'}
-                  </p>
-                )}
-                <div className={styles.submitRow}>
-                  <span className={styles.privacy}>{privacyNote}</span>
-                  <button type="button" className={styles.submit} disabled={panel === 'sending'} onClick={submit}>
-                    {panel === 'sending' && <span className={styles.spin} aria-hidden="true" />}
-                    <span>{panel === 'error' ? 'Try again' : panel === 'sending' ? 'Sending' : 'Submit'}</span>
-                  </button>
-                </div>
-              </motion.div>
-            )
-          )}
-        </AnimatePresence>
+                    {chips.length > 0 && (
+                      <div className={styles.reasons} role="group" aria-labelledby={`${panelId}-q`}>
+                        {chips.map((reason) => {
+                          const on = picked.includes(reason)
+                          return (
+                            <motion.button key={reason} type="button" className={styles.reason} aria-pressed={on} disabled={sending} {...(reduced ? {} : press)} onClick={() => toggle(reason)}>
+                              <AnimatePresence initial={false}>
+                                {on && (
+                                  <motion.span key="tick" className={styles.tick} aria-hidden="true" initial={{ width: 0, opacity: 0 }} animate={{ width: 'auto', opacity: 1 }} exit={{ width: 0, opacity: 0 }} transition={reduced ? transitions.instant : transitions.morph}>
+                                    <Check size={iconSize.xs} />
+                                  </motion.span>
+                                )}
+                              </AnimatePresence>
+                              <span>{reason}</span>
+                            </motion.button>
+                          )
+                        })}
+                      </div>
+                    )}
+                    {value === 'down' && allowComment && (
+                      <textarea ref={note} className={styles.note} aria-label="Feedback details" rows={3} maxLength={commentMaxLength} placeholder={commentPlaceholder} value={comment} disabled={sending} onChange={(event) => setComment(event.target.value)} />
+                    )}
+                    {panel === 'error' && (
+                      <p className={styles.error} role="alert">
+                        <AlertCircle size={iconSize.sm} aria-hidden="true" />
+                        <span>{error || 'Could not send your feedback'}</span>
+                      </p>
+                    )}
+                    <div className={styles.submitRow}>
+                      <span className={styles.privacy}>{privacyNote}</span>
+                      <span className={styles.submitActions}>
+                        <Button variant="ghost" size="sm" disabled={sending} onClick={close}>Cancel</Button>
+                        <Button size="sm" status={sending ? 'loading' : 'idle'} onClick={submit}>{panel === 'error' ? 'Try again' : 'Submit'}</Button>
+                      </span>
+                    </div>
+                  </motion.div>
+                )
+              )}
+            </AnimatePresence>
+          </div>
+        </AutoHeight>
       </div>
     </Collapse>
   )
@@ -277,7 +299,26 @@ function useFeedback({
   return { buttons, details }
 }
 
-/** The feedback control on its own: helpful and unhelpful buttons, a reasons list that opens below them, and a short confirmation. */
+/** Follows the height of what it holds, so the form, an error line and the thank you grow and shrink instead of snapping. */
+function AutoHeight({ children }: { children: ReactNode }) {
+  const reduced = useReducedMotion()
+  const inner = useRef<HTMLDivElement>(null)
+  const [height, setHeight] = useState<number | 'auto'>('auto')
+  useLayoutEffect(() => {
+    const node = inner.current
+    if (!node || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(() => setHeight(node.offsetHeight))
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [])
+  return (
+    <motion.div className={styles.auto} initial={false} animate={{ height }} transition={reduced ? transitions.instant : transitions.morph}>
+      <div ref={inner}>{children}</div>
+    </motion.div>
+  )
+}
+
+/** The feedback control on its own: helpful and unhelpful buttons, reasons that open below them, and a short confirmation. */
 export function FeedbackActions({ leading, trailing, className, ...core }: FeedbackActionsProps) {
   const { buttons, details } = useFeedback(core)
   return (
@@ -302,30 +343,31 @@ function CompassMark() {
   )
 }
 
-const SAMPLE_PROMPT = 'Which paper keeps the 1:25,000 hiking sheets flat after they are folded?'
-const SAMPLE_REPLY = 'Use a 120 gsm uncoated matte stock. It folds cleanly along the grain and the ink does not crack at the creases. Fold parallel to the grain and press each crease once.'
+const SAMPLE_PROMPT = 'Why did last night’s deploy take 14 minutes?'
+const SAMPLE_REPLY = 'The lockfile changed, so the build cache was skipped and every package was installed again. Restoring the previous cache as a fallback should bring the build back to about 4 minutes.'
+const SAMPLE_RETRY = 'The install step did most of the damage: 9 of the 14 minutes. A changed lockfile invalidated the cache. Add a fallback cache key and only changed packages are fetched.'
 
 export interface AnswerRatingProps extends Omit<FeedbackActionsProps, 'leading'> {
   /** The assistant that wrote the reply. The mark draws at 16px and defaults to a compass rose. */
   model?: { name: string; mark?: ReactNode }
-  /** The question shown beside the reply. Pass null to hide it. */
+  /** The question shown above the reply. Pass null to hide it. */
   prompt?: ReactNode | null
-  /** The reply body. Defaults to a sample answer about map paper. */
+  /** The reply body. Defaults to a sample answer about a slow deploy. */
   children?: ReactNode
   /** Plain text for the copy action. Pass null to hide copy. */
   copyText?: string | null
-  /** Shows an ask again action in the header. */
+  /** Shows an ask again action in the message row. */
   onRegenerate?: () => void
 }
 
 /**
- * A reply panel from a print desk assistant. The header holds the assistant name with copy, ask again and the two rating buttons.
- * An unhelpful mark opens a reasons list and a note below the reply, a helpful mark asks what worked, and sending shows a short
- * confirmation before the panel folds shut.
+ * An assistant reply with its action row: copy, ask again and two rating buttons. An unhelpful rating opens reasons and a note,
+ * a helpful one asks what worked, and sending shows a short thank you before the panel folds back into the row.
  */
-export function AnswerRating({ model = { name: 'Plate Desk Assistant' }, prompt = SAMPLE_PROMPT, children, copyText, onRegenerate, className, trailing, ...feedback }: AnswerRatingProps) {
+export function AnswerRating({ model = { name: 'Workspace assistant' }, prompt = SAMPLE_PROMPT, children, copyText, onRegenerate, className, trailing, ...feedback }: AnswerRatingProps) {
   const reduced = useReducedMotion()
   const [copied, setCopied] = useState(false)
+  const [turns, setTurns] = useState(0)
   const later = useTimeout()
   const { buttons, details } = useFeedback(feedback)
   const text = copyText === undefined ? (children === undefined ? SAMPLE_REPLY : null) : copyText
@@ -337,54 +379,65 @@ export function AnswerRating({ model = { name: 'Plate Desk Assistant' }, prompt 
   }
   return (
     <section className={[styles.card, className].filter(Boolean).join(' ')} aria-label="Assistant reply" data-house="">
-      <header className={styles.head}>
-        <div className={styles.who}>
-          {model.mark ?? <CompassMark />}
-          <span>{model.name}</span>
-        </div>
-        <div className={styles.tools}>
-          {text && (
-            <button type="button" className={styles.tool} aria-label={copied ? 'Copied' : 'Copy reply'} onClick={copy}>
-              <AnimatePresence mode="popLayout" initial={false}>
-                <motion.span key={copied ? 'done' : 'copy'} className={styles.icon} initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: duration.fast, ease: easing.standard }}>
-                  {copied ? <Check size={iconSize.md} aria-hidden="true" /> : <Copy size={iconSize.md} aria-hidden="true" />}
-                </motion.span>
-              </AnimatePresence>
-            </button>
-          )}
-          {onRegenerate && (
-            <button type="button" className={styles.again} onClick={onRegenerate}>
-              Ask again
-            </button>
-          )}
-          {buttons}
-        </div>
-      </header>
       {prompt !== null && <p className={styles.prompt}>{prompt}</p>}
+      <div className={styles.who}>
+        {model.mark ?? <CompassMark />}
+        <span>{model.name}</span>
+      </div>
       <div className={styles.body}>{children ?? <p>{SAMPLE_REPLY}</p>}</div>
-      {trailing && <div className={styles.foot}>{trailing}</div>}
+      <div className={styles.row}>
+        {text && (
+          <motion.button type="button" className={styles.tool} aria-label={copied ? 'Copied' : 'Copy reply'} {...(reduced ? {} : pressIcon)} onClick={copy}>
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.span key={copied ? 'done' : 'copy'} className={styles.icon} {...fade}>
+                {copied ? <Check size={iconSize.md} aria-hidden="true" /> : <Copy size={iconSize.md} aria-hidden="true" />}
+              </motion.span>
+            </AnimatePresence>
+          </motion.button>
+        )}
+        {onRegenerate && (
+          <motion.button type="button" className={styles.tool} aria-label="Ask again" {...(reduced ? {} : pressIcon)} onClick={() => { setTurns((n) => n + 1); onRegenerate() }}>
+            <motion.span className={styles.icon} initial={false} animate={{ rotate: reduced ? 0 : turns * 360 }} transition={reduced ? transitions.instant : transitions.layout}>
+              <RefreshCw size={iconSize.md} aria-hidden="true" />
+            </motion.span>
+          </motion.button>
+        )}
+        {buttons}
+        {trailing && <span className={styles.trailing}>{trailing}</span>}
+      </div>
       {details}
     </section>
   )
 }
 
-/** The reply panel with a switch that makes the next send fail, so the inline error and Try again can be seen. */
+/** A sample reply where Ask again swaps the answer and a switch makes the next send fail, so the retry can be seen. */
 export function AnswerRatingDemo(props: AnswerRatingProps) {
   const [fail, setFail] = useState(false)
+  const [retry, setRetry] = useState(false)
   const failRef = useRef(fail)
   useEffect(() => {
     failRef.current = fail
   }, [fail])
   const onFeedback = useCallback(async (event: FeedbackEvent, { signal }: { signal: AbortSignal }) => {
     await sleep(event.stage === 'rating' ? 150 : 800, signal)
-    if (event.stage === 'details' && failRef.current) throw new Error('The note did not reach the desk. Check the connection and try again.')
+    if (event.stage === 'details' && failRef.current) throw new Error('Your feedback did not send. Check the connection and try again.')
   }, [])
+  const reply = retry ? SAMPLE_RETRY : SAMPLE_REPLY
   return (
     <div className={styles.demo} data-house="">
-      <AnswerRating onFeedback={onFeedback} {...props} />
+      <AnswerRating
+        onFeedback={onFeedback}
+        onRegenerate={() => setRetry((value) => !value)}
+        copyText={reply}
+        {...props}
+      >
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.p key={reply} {...fade}>{reply}</motion.p>
+        </AnimatePresence>
+      </AnswerRating>
       <div className={styles.demoControls}>
-        <p>Sample answer. Feedback is simulated.</p>
         <Switch label="Fail the next send" checked={fail} onCheckedChange={setFail} />
+        <p>Sample answer. Feedback is simulated.</p>
       </div>
     </div>
   )

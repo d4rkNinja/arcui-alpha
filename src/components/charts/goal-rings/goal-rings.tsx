@@ -1,13 +1,16 @@
 'use client'
 import { iconSize } from '../../../design-system/tokens/tokens'
-import { animate, AnimatePresence, motion, useMotionValue, useTransform } from 'motion/react'
-import { Mountain, RotateCcw, Sparkles, Wrench, type LucideIcon } from 'lucide-react'
-import { useEffect, useState, type KeyboardEvent } from 'react'
-import { transitions } from '../../../design-system/motion/presets'
+import { AnimatePresence, animate, motion, useMotionValue, useTransform } from 'motion/react'
+import { Check, GitPullRequest, LifeBuoy, Plus, Rocket, type LucideIcon } from 'lucide-react'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { pop, transitions } from '../../../design-system/motion/presets'
+import { ElasticIndicator } from '../../../design-system/motion/indicator'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
-import { clamp, cx } from '../../../utilities/cx'
+import { clamp } from '../../../utilities/cx'
+import { Button } from '../../actions/button/button'
 import css from './goal-rings.module.css'
-import { ChartFrame } from '../core/chart'
+import { ChartState } from '../core/chart'
+import { ChartCard, ChartDemo, ChartHeadline } from '../radial-chart/radial-chart-card'
 
 export type RingMetric = {
   id: string
@@ -16,76 +19,83 @@ export type RingMetric = {
   goal: number
   /** Any CSS color. Falls back to accent, amber and green. */
   color?: string
-  /** Quick add amount. Shows an add button in the header. */
+  /** Quick add amount. Shows an add button on the metric row. */
   step?: number
-  /** Icon of the quick add button. */
+  /** Icon shown beside the metric name. */
   icon?: LucideIcon
 }
 export type RingDay = {
   id: string
   /** Full date for assistive technology. */
   label: string
-  /** Shown in the day index. */
+  /** Shown in the day strip. */
   short: string
   /** Values keyed by metric id. */
   values: Record<string, number>
 }
 
 const sampleMetrics: RingMetric[] = [
-  { id: 'trips', label: 'Cabin trips', unit: 'trips', goal: 360, color: 'var(--accent)', step: 20, icon: Mountain },
-  { id: 'checks', label: 'Tower checks', unit: 'checks', goal: 14, color: 'var(--series-3)', step: 2, icon: Wrench },
-  { id: 'cabins', label: 'Cabins cleaned', unit: 'cabins', goal: 40, color: 'var(--success)', step: 5, icon: Sparkles },
+  { id: 'tickets', label: 'Tickets resolved', unit: 'tickets', goal: 40, color: 'var(--series-1)', step: 5, icon: LifeBuoy },
+  { id: 'reviews', label: 'Pull requests reviewed', unit: 'reviews', goal: 12, color: 'var(--series-3)', step: 2, icon: GitPullRequest },
+  { id: 'deploys', label: 'Deploys', unit: 'deploys', goal: 6, color: 'var(--series-2)', step: 1, icon: Rocket },
 ]
 const sampleDays: RingDay[] = [
-  { id: 'mon', label: 'Monday', short: 'Mon', values: { trips: 372, checks: 14, cabins: 41 } },
-  { id: 'tue', label: 'Tuesday', short: 'Tue', values: { trips: 210, checks: 9, cabins: 28 } },
-  { id: 'wed', label: 'Wednesday', short: 'Wed', values: { trips: 365, checks: 15, cabins: 44 } },
-  { id: 'thu', label: 'Thursday', short: 'Thu', values: { trips: 390, checks: 14, cabins: 40 } },
-  { id: 'fri', label: 'Friday', short: 'Fri', values: { trips: 240, checks: 10, cabins: 22 } },
-  { id: 'sat', label: 'Saturday', short: 'Sat', values: { trips: 120, checks: 6, cabins: 18 } },
-  { id: 'sun', label: 'Sunday', short: 'Sun', values: { trips: 310, checks: 11, cabins: 30 } },
+  { id: 'fri', label: 'Friday, Dec 12', short: 'Fri', values: { tickets: 42, reviews: 12, deploys: 7 } },
+  { id: 'sat', label: 'Saturday, Dec 13', short: 'Sat', values: { tickets: 14, reviews: 3, deploys: 1 } },
+  { id: 'sun', label: 'Sunday, Dec 14', short: 'Sun', values: { tickets: 11, reviews: 2, deploys: 0 } },
+  { id: 'mon', label: 'Monday, Dec 15', short: 'Mon', values: { tickets: 41, reviews: 13, deploys: 6 } },
+  { id: 'tue', label: 'Tuesday, Dec 16', short: 'Tue', values: { tickets: 29, reviews: 9, deploys: 4 } },
+  { id: 'wed', label: 'Wednesday, Dec 17', short: 'Wed', values: { tickets: 44, reviews: 12, deploys: 5 } },
+  { id: 'thu', label: 'Thursday, Dec 18', short: 'Thu', values: { tickets: 35, reviews: 10, deploys: 6 } },
 ]
 
-const fallback = ['var(--accent)', 'var(--series-3)', 'var(--success)', 'var(--series-2)']
+const fallback = ['var(--accent)', 'var(--series-3)', 'var(--series-2)', 'var(--series-4)']
 const colorOf = (m: RingMetric, i: number) => m.color ?? fallback[i % fallback.length]
 const fmt = (n: number) => Math.round(n).toLocaleString('en-US')
 
-/** One linear track. The fill sweeps to the value, a thin second lap runs along the lower edge past 100%, and a dark marker rides the head. */
-function Track({ color, ratio, dim, reduced }: { color: string; ratio: number; dim: boolean; reduced: boolean }) {
-  const r = useMotionValue(reduced ? ratio : 0)
+/** Ring geometry in a 100 by 100 view box. More than three metrics get thinner rings. */
+const geometry = (count: number) => {
+  const width = Math.min(10, 34 / Math.max(1, count))
+  return { width, radius: (i: number) => 50 - width / 2 - i * (width + 1.6) }
+}
+
+/** One ring. The arc sweeps to the value; past 100% a second, darker lap rides on top. */
+function Ring({ r, width, color, ratio, dim, reduced }: { r: number; width: number; color: string; ratio: number; dim: boolean; reduced: boolean }) {
+  const value = useMotionValue(reduced ? ratio : 0)
   useEffect(() => {
-    if (reduced) { r.set(ratio); return }
-    const run = animate(r, ratio, transitions.number)
+    if (reduced) { value.set(ratio); return }
+    const run = animate(value, ratio, transitions.number)
     return () => run.stop()
-  }, [ratio, r, reduced])
-  const lap1 = useTransform(r, (v) => clamp(v, 0, 1))
-  const lap2 = useTransform(r, (v) => clamp(v - 1, 0, 1))
-  const head = useTransform(r, (v) => `${(v >= 1 && v % 1 === 0 ? 1 : v % 1) * 100}%`)
-  const headOpacity = useTransform(r, (v) => (v > 0.004 ? 1 : 0))
+  }, [ratio, value, reduced])
+  const lap1 = useTransform(value, (v) => clamp(v, 0, 1))
+  const lap2 = useTransform(value, (v) => clamp(v - 1, 0, 1))
+  const on1 = useTransform(value, (v) => (v > 0.004 ? 1 : 0))
+  const on2 = useTransform(value, (v) => (v > 1.004 ? 1 : 0))
   return (
-    <motion.span className={css.track} aria-hidden="true" initial={false} animate={{ opacity: dim ? 0.3 : 1 }} transition={transitions.enter}>
-      <motion.span className={css.fill} style={{ background: color, scaleX: lap1 }} />
-      <motion.span className={css.lap} style={{ scaleX: lap2 }} />
-      <span className={css.cuts} />
-      <motion.span className={css.marker} style={{ left: head, opacity: headOpacity }} />
-    </motion.span>
+    <g className={css.ring} data-dim={dim || undefined} style={{ color }}>
+      <circle className={css.ringTrack} cx="50" cy="50" r={r} strokeWidth={width} />
+      <motion.circle className={css.ringFill} cx="50" cy="50" r={r} strokeWidth={width} style={{ pathLength: lap1, opacity: on1 }} />
+      <motion.circle className={css.ringLap} cx="50" cy="50" r={r} strokeWidth={width} style={{ pathLength: lap2, opacity: on2 }} />
+    </g>
   )
 }
 
-/** Three hairline bars for one day in the day index. */
-function DayBars({ ratios, colors, reduced }: { ratios: number[]; colors: string[]; reduced: boolean }) {
+/** Small static rings for one day in the day strip. */
+function MiniRings({ ratios, colors }: { ratios: number[]; colors: string[] }) {
+  const { width, radius } = geometry(ratios.length)
   return (
-    <span className={css.mini} aria-hidden="true">
+    <svg className={css.mini} viewBox="0 0 100 100" aria-hidden="true">
       {ratios.map((v, i) => (
-        <span key={i} className={css.miniTrack}>
-          <motion.span className={css.miniFill} style={{ background: colors[i] }} initial={false} animate={{ scaleX: clamp(v, 0, 1) }} transition={reduced ? transitions.instant : transitions.number} />
-        </span>
+        <g key={i} style={{ color: colors[i] }}>
+          <circle className={css.ringTrack} cx="50" cy="50" r={radius(i)} strokeWidth={width} />
+          {v > 0 && <circle className={css.miniFill} cx="50" cy="50" r={radius(i)} strokeWidth={width} pathLength={1} strokeDasharray={`${Math.min(1, v)} 1`} />}
+        </g>
       ))}
-    </span>
+    </svg>
   )
 }
 
-/** Daily targets for a cable car depot as a ledger of linear tracks, with a day index in a side column. Fills sweep to each day's value, a second lap runs along the lower edge past 100%, and numbers count to their new amounts. */
+/** Daily goals as concentric rings under a headline score, with a week of small rings to move between days. Arcs sweep to each day's value and a second lap runs past 100%. */
 export function GoalRings({
   metrics = sampleMetrics,
   days = sampleDays,
@@ -96,10 +106,10 @@ export function GoalRings({
   defaultFocused = null,
   onFocusedChange,
   onRingClose,
-  label = 'Depot targets',
-  className, loading = false, emptyLabel = 'No targets set',
+  label = 'Team goals',
+  className, loading = false, emptyLabel = 'No goals set yet',
 }: {
-  /** One track per metric, from the top down. */
+  /** One ring per metric, from the outside in. */
   metrics?: RingMetric[]
   /** Days with values keyed by metric id. */
   days?: RingDay[]
@@ -113,11 +123,11 @@ export function GoalRings({
   focused?: string | null
   /** Initial isolated metric when uncontrolled. */
   defaultFocused?: string | null
-  /** Called when a target is selected or cleared in the ledger. */
+  /** Called when a target is selected or cleared. */
   onFocusedChange?: (metric: string | null) => void
   /** Called when a value on the same day crosses its goal. */
   onRingClose?: (metric: string, day: string) => void
-  /** Accessible name of the section. */
+  /** The card title. */
   label?: string
   /** Extra class on the root. */
   className?: string
@@ -130,6 +140,7 @@ export function GoalRings({
   const [innerDay, setInnerDay] = useState(defaultDay ?? days[days.length - 1]?.id ?? '')
   const [innerFocus, setInnerFocus] = useState<string | null>(defaultFocused)
   const [extra, setExtra] = useState<Record<string, number>>({})
+  const week = useRef<HTMLDivElement>(null)
   const dayId = day ?? innerDay
   const focusId = focused === undefined ? innerFocus : focused
   const dayIndex = Math.max(0, days.findIndex((d) => d.id === dayId))
@@ -141,7 +152,7 @@ export function GoalRings({
   const focusMetric = metricIndex >= 0 ? metrics[metricIndex] : null
   const ratios = current ? metrics.map((m) => valueOf(current, m) / m.goal) : []
   const overall = ratios.length ? Math.round((ratios.reduce((a, v) => a + Math.min(v, 1), 0) / ratios.length) * 100) : 0
-  const centre = focusMetric && current ? valueOf(current, focusMetric) : overall
+  const centre = focusMetric ? Math.round(ratios[metricIndex] * 100) : overall
   useEffect(() => {
     if (reduced) { total.set(centre); return }
     const run = animate(total, centre, transitions.number)
@@ -149,84 +160,113 @@ export function GoalRings({
   }, [centre, total, reduced])
   const shown = useTransform(total, (v) => fmt(v))
 
-  if (!current) return null
   const pickDay = (id: string) => { if (day === undefined) setInnerDay(id); onDayChange?.(id) }
   const pickFocus = (id: string | null) => { if (focused === undefined) setInnerFocus(id); onFocusedChange?.(id) }
   const add = (m: RingMetric) => {
+    if (!current) return
     const before = valueOf(current, m)
     const after = before + (m.step ?? 0)
     setExtra((e) => ({ ...e, [`${current.id}:${m.id}`]: (e[`${current.id}:${m.id}`] ?? 0) + (m.step ?? 0) }))
     if (before < m.goal && after >= m.goal) onRingClose?.(m.id, current.id)
   }
-  const reset = () => setExtra((e) => Object.fromEntries(Object.entries(e).filter(([k]) => !k.startsWith(`${current.id}:`))))
+  const reset = () => setExtra((e) => Object.fromEntries(Object.entries(e).filter(([k]) => !k.startsWith(`${current?.id}:`))))
+  const added = Object.keys(extra).some((k) => k.startsWith(`${current?.id}:`))
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
     const n = days.length
     const next = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? (dayIndex + 1) % n : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? (dayIndex - 1 + n) % n : e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : -1
     if (next < 0) return
     e.preventDefault()
     pickDay(days[next].id)
-    e.currentTarget.querySelectorAll<HTMLElement>('[role=radio]')[next]?.focus()
+    week.current?.querySelectorAll<HTMLElement>('[role=radio]')[next]?.focus()
   }
+  const { width, radius } = geometry(metrics.length)
+  const empty = !current || metrics.length === 0
+  const score = (d: RingDay) => Math.round((metrics.reduce((sum, m) => sum + Math.min(valueOf(d, m) / m.goal, 1), 0) / (metrics.length || 1)) * 100)
+  const previous = dayIndex > 0 ? days[dayIndex - 1] : undefined
+  const points = !focusMetric && current && previous ? score(current) - score(previous) : null
+  const closed = ratios.filter((v) => v >= 1).length
+  const value = empty ? 0 : focusMetric ? valueOf(current, focusMetric) : overall
 
-  const quick = metrics.filter((m) => m.step)
   return (
-    <ChartFrame loading={loading} shape="rows" empty={metrics.length === 0} message={emptyLabel}><section data-house className={cx(css.root, className)} aria-label={label}>
-      <header className={css.head}>
-        <h3 className={css.title}>{label}</h3>
-        {quick.length > 0 && (
-          <div className={css.actions}>
-            {quick.map((m) => {
-              const Icon = m.icon
-              return (
-                <button key={m.id} type="button" className={css.chip} aria-label={`Add ${m.step} ${m.unit} to ${m.label}`} onClick={() => add(m)}>
-                  {Icon && <Icon size={iconSize.md} aria-hidden="true" />}{m.step} {m.unit}
-                </button>
-              )
-            })}
-            <button type="button" className={cx(css.chip, css.reset)} aria-label="Reset day" onClick={reset}><RotateCcw size={iconSize.md} aria-hidden="true" /></button>
-          </div>
-        )}
-      </header>
+    <ChartCard
+      className={className}
+      title={label}
+      detail={current?.label}
+      actions={<Button size="sm" variant="ghost" disabled={!added || loading} onClick={reset}>Reset day</Button>}
+    >
+      <ChartHeadline
+        loading={loading}
+        empty={empty}
+        value={value}
+        suffix={focusMetric ? '' : '%'}
+        unit={focusMetric ? `of ${fmt(focusMetric.goal)} ${focusMetric.unit}` : undefined}
+        change={points === null ? null : { change: points, text: `${points > 0 ? '+' : ''}${points} pts` }}
+        caption={focusMetric && current ? `${focusMetric.label} on ${current.short}. ${valueOf(current, focusMetric) >= focusMetric.goal ? 'Goal closed' : `${fmt(focusMetric.goal - valueOf(current, focusMetric))} to go`}` : `Of daily goals met, ${previous ? `compared with ${previous.short}` : 'first day on record'}`}
+      />
+      {loading || empty ? <ChartState state={loading ? 'loading' : 'empty'} height={360} shape="ring" message={emptyLabel} /> : (
+        <div className={css.root}>
+          <div className={css.main}>
+            <div className={css.dial}>
+              <svg viewBox="0 0 100 100" aria-hidden="true">
+                {metrics.map((m, i) => <Ring key={m.id} r={radius(i)} width={width} color={colorOf(m, i)} ratio={ratios[i]} dim={focusId !== null && focusId !== m.id} reduced={reduced} />)}
+              </svg>
+              <div className={css.centre} aria-hidden="true">
+                <span className={css.big}>{focusMetric ? <><motion.span>{shown}</motion.span>%</> : `${closed}/${metrics.length}`}</span>
+                <span className={css.caption}>{focusMetric ? 'of goal' : 'closed'}</span>
+              </div>
+            </div>
 
-      <div className={css.body}>
-        <div className={css.week} role="radiogroup" aria-label="Day" onKeyDown={onKey}>
-          {days.map((d) => (
-            <button key={d.id} type="button" role="radio" aria-checked={d.id === dayId} aria-label={d.label} tabIndex={d.id === dayId ? 0 : -1} className={cx(css.day, d.id === dayId && css.dayOn)} onClick={() => pickDay(d.id)}>
-              <span className={css.dayLabel}>{d.short}</span>
-              <DayBars ratios={metrics.map((m) => valueOf(d, m) / m.goal)} colors={metrics.map(colorOf)} reduced={reduced} />
-            </button>
-          ))}
-        </div>
-
-        <div className={css.ledger}>
-          <div className={css.total} aria-hidden="true">
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div key={focusMetric?.id ?? 'all'} className={css.totalInner} initial={reduced ? false : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={transitions.instant}>
-                <span className={css.big}><motion.span>{shown}</motion.span>{!focusMetric && <span className={css.pct}>%</span>}</span>
-                <span className={css.caption}>{focusMetric ? `${focusMetric.unit} of ${focusMetric.label.toLowerCase()} on ${current.label}` : `of daily targets met on ${current.label}`}</span>
-              </motion.div>
-            </AnimatePresence>
+            <ul className={css.list}>
+              {metrics.map((m, i) => {
+                const v = valueOf(current, m)
+                const done = v >= m.goal
+                const on = focusId === m.id
+                const Icon = m.icon
+                return (
+                  <li key={m.id} className={css.item} data-on={on || undefined} style={{ color: colorOf(m, i) }}>
+                    <button type="button" className={css.row} aria-pressed={on} onClick={() => pickFocus(on ? null : m.id)}>
+                      <span className={css.badge} data-done={done || undefined} aria-hidden="true">
+                        <AnimatePresence mode="popLayout" initial={false}>
+                          <motion.span key={done ? 'done' : 'open'} className={css.glyph} {...pop}>
+                            {done ? <Check size={iconSize.md} /> : Icon ? <Icon size={iconSize.md} /> : null}
+                          </motion.span>
+                        </AnimatePresence>
+                      </span>
+                      <span className={css.name}>{m.label}<span className={css.srOnly}>, {Math.round((v / m.goal) * 100)} percent</span></span>
+                      <span className={css.sub}><span className={css.value}>{fmt(v)}</span> of {fmt(m.goal)} {m.unit}</span>
+                    </button>
+                    {m.step ? (
+                      <Button size="sm" variant="secondary" aria-label={`Add ${m.step} ${m.unit} to ${m.label}`} onClick={() => add(m)}>
+                        <Plus size={iconSize.sm} aria-hidden="true" />{m.step}
+                      </Button>
+                    ) : null}
+                  </li>
+                )
+              })}
+            </ul>
           </div>
-          <ul className={css.list}>
-            {metrics.map((m, i) => {
-              const v = valueOf(current, m)
-              const pct = Math.round((v / m.goal) * 100)
-              const on = focusId === m.id
-              return (
-                <li key={m.id}>
-                  <button type="button" className={cx(css.row, focusId !== null && !on && css.rowDim)} aria-pressed={on} onClick={() => pickFocus(on ? null : m.id)}>
-                    <span className={css.name}>{m.label}</span>
-                    <span className={css.percent}>{pct}%</span>
-                    <Track color={colorOf(m, i)} ratio={ratios[i]} dim={focusId !== null && !on} reduced={reduced} />
-                    <span className={css.sub}>{fmt(v)} of {fmt(m.goal)} {m.unit}</span>
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
+
+          <div ref={week} className={css.week} role="radiogroup" aria-label="Day" onKeyDown={onKey}>
+            <ElasticIndicator selector='[aria-checked="true"]' className={css.pill} />
+            {days.map((d) => (
+              <button key={d.id} type="button" role="radio" aria-checked={d.id === dayId} aria-label={d.label} tabIndex={d.id === dayId ? 0 : -1} className={css.day} onClick={() => pickDay(d.id)}>
+                <MiniRings ratios={metrics.map((m) => valueOf(d, m) / m.goal)} colors={metrics.map(colorOf)} />
+                <span>{d.short}</span>
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
-      <span className={css.sr} role="status" aria-live="polite">{`${current.label}: ${overall} percent of daily targets met`}</span>
-    </section></ChartFrame>
+      )}
+      <span className={css.srOnly} role="status" aria-live="polite">{current ? `${current.label}: ${overall} percent of daily goals met` : ''}</span>
+    </ChartCard>
+  )
+}
+
+/** The goals card with its loading and empty states one click away. */
+export function GoalRingsDemo() {
+  return (
+    <ChartDemo label="Goal rings">
+      {({ loading, empty }) => <GoalRings loading={loading} days={empty ? [] : undefined} />}
+    </ChartDemo>
   )
 }

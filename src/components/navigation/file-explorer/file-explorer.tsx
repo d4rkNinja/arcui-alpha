@@ -1,26 +1,30 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
-import { ChevronRight, File, FileCode2, FileJson, FileSearch, FileText, Folder, FolderOpen, Search } from 'lucide-react'
-import { useState, type KeyboardEvent } from 'react'
+import { ChevronRight, File, FileCode2, FileJson, FileSearch, FileText, Folder, FolderOpen, Search, X } from 'lucide-react'
+import { useRef, useState, type KeyboardEvent } from 'react'
 import { collapse, fade } from '../../../design-system/motion/presets'
-import { GlideHighlight } from '../../../design-system/motion/indicator'
+import { ElasticIndicator, GlideHighlight } from '../../../design-system/motion/indicator'
 import { iconSize } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
-import { CopyButton } from '../../actions/copy-button/copy-button'
+import { Button } from '../../actions/button/button'
+import { CodeBlock } from '../../data-display/code-block/code-block'
 import css from './file-explorer.module.css'
 
 export type FsNode = { name: string; content?: string; children?: FsNode[] }
 const sample: FsNode[] = [
   { name: 'src', children: [
-    { name: 'app.tsx', content: "import { space, tone } from './tokens'\nimport { Shelf } from './shelf'\n\nexport const App = () => (\n  <main style={{ padding: space[4], color: tone.ink }}>\n    <h1>Seed library</h1>\n    <Shelf />\n  </main>\n)" },
-    { name: 'shelf.tsx', content: "export const Shelf = () => (\n  <section aria-label=\"Shelves\">\n    <p>Fourteen varieties are running low.</p>\n  </section>\n)" },
-    { name: 'tokens.ts', content: "export const space = {\n  1: '.25rem',\n  2: '.5rem',\n  4: '1rem',\n}\n\nexport const tone = {\n  ink: 'var(--foreground)',\n}" },
+    { name: 'app.tsx', content: "import { InvoiceTable } from './components/invoice-table'\nimport { useInvoices } from './lib/billing'\n\nexport const App = () => {\n  const invoices = useInvoices()\n  return (\n    <main>\n      <h1>Invoices</h1>\n      <InvoiceTable rows={invoices} />\n    </main>\n  )\n}" },
+    { name: 'components', children: [
+      { name: 'invoice-table.tsx', content: "export const InvoiceTable = ({ rows }) => (\n  <table>\n    <tbody>\n      {rows.map((row) => (\n        <tr key={row.id}>\n          <td>{row.id}</td>\n          <td>{row.total}</td>\n        </tr>\n      ))}\n    </tbody>\n  </table>\n)" },
+    ] },
+    { name: 'lib', children: [
+      { name: 'billing.ts', content: "const sample = [\n  { id: 'INV-2041', total: '$1,280.00' },\n  { id: 'INV-2042', total: '$420.00' },\n]\n\nexport const useInvoices = () => sample" },
+    ] },
   ] },
   { name: 'docs', children: [
-    { name: 'readme.md', content: '# Sample project\n\nThese files are sample data.\nNothing here is saved or run.' },
-    { name: 'packing.md', content: '# Packing notes\n\nRepack runner beans and chard\ninto small envelopes first.' },
+    { name: 'readme.md', content: '# atlas-web\n\nThese files are sample data.\nNothing here is saved or run.' },
   ] },
-  { name: 'package.json', content: '{\n  "name": "seed-library",\n  "private": true,\n  "version": "0.1.0"\n}' },
+  { name: 'package.json', content: '{\n  "name": "atlas-web",\n  "private": true,\n  "version": "1.4.0"\n}' },
 ]
 
 /** The first file node at a path, or null. */
@@ -40,6 +44,16 @@ type Row = { node: FsNode; path: string; depth: number }
 
 const iconFor = (name: string) => (/\.(tsx?|jsx?|css)$/.test(name) ? FileCode2 : name.endsWith('.json') ? FileJson : name.endsWith('.md') ? FileText : File)
 
+const languageFor = (path: string) => path.slice(path.lastIndexOf('.') + 1)
+const countFiles = (nodes: FsNode[]): number => nodes.reduce((sum, node) => sum + (node.children ? countFiles(node.children) : 1), 0)
+
+/** The name with the filtered part marked. */
+function Match({ name, query }: { name: string; query: string }) {
+  const at = query ? name.toLowerCase().indexOf(query) : -1
+  if (at < 0) return name
+  return <>{name.slice(0, at)}<mark className={css.match}>{name.slice(at, at + query.length)}</mark>{name.slice(at + query.length)}</>
+}
+
 /** Keeps the files whose name matches, and every folder on the way to one. */
 function filter(nodes: FsNode[], query: string): FsNode[] {
   return nodes.flatMap((node) => {
@@ -53,6 +67,8 @@ export interface FileExplorerProps {
   files?: FsNode[]
   /** Heading over the tree. */
   title?: string
+  /** Quiet line under the heading. Defaults to the number of files. */
+  description?: string
   /** Folder paths that start open. Defaults to the first folder. */
   defaultOpen?: string[]
   /** Path of the file open on first render, the way an editor restores the last file. */
@@ -63,8 +79,8 @@ export interface FileExplorerProps {
   searchable?: boolean
 }
 
-/** A keyboard navigable tree with indent guides, a name filter and a numbered preview. */
-export function FileExplorer({ files = sample, title = 'Files', defaultOpen, defaultSelected, onSelect, searchable = true }: FileExplorerProps) {
+/** A keyboard navigable file tree with a name filter beside a highlighted, numbered preview. */
+export function FileExplorer({ files = sample, title = 'Files', description, defaultOpen, defaultSelected, onSelect, searchable = true }: FileExplorerProps) {
   const reduced = useReducedMotion()
   const [open, setOpen] = useState<string[]>(() => defaultOpen ?? (files[0]?.children ? [files[0].name] : []))
   const [selected, setSelected] = useState<{ path: string; content: string } | null>(() => {
@@ -73,6 +89,9 @@ export function FileExplorer({ files = sample, title = 'Files', defaultOpen, def
     return node ? { path: defaultSelected, content: node.content ?? '' } : null
   })
   const [query, setQuery] = useState('')
+  // A selection made from the keyboard lands without travelling.
+  const [byKeys, setByKeys] = useState(false)
+  const field = useRef<HTMLInputElement>(null)
   const needle = query.trim().toLowerCase()
   const shown = needle ? filter(files, needle) : files
   const flat: Row[] = []
@@ -107,22 +126,23 @@ export function FileExplorer({ files = sample, title = 'Files', defaultOpen, def
     }
   }
 
-  const lines = selected ? selected.content.split('\n') : []
-  const crumbs = selected?.path.split('/') ?? []
+  const total = countFiles(files)
   return (
     <section className={css.explorer} aria-label={title}>
       <div className={css.side}>
         <header className={css.head}>
           <h3 className={css.title}>{title}</h3>
-          {searchable && (
-            <label className={css.search}>
-              <Search size={iconSize.sm} aria-hidden="true" />
-              <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Filter" aria-label="Filter files by name" />
-            </label>
-          )}
+          <p className={css.description}>{description ?? `${total} ${total === 1 ? 'file' : 'files'}`}</p>
         </header>
+        {searchable && (
+          <div className={css.search}>
+            <Search size={iconSize.sm} aria-hidden="true" />
+            <input ref={field} type="search" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape' && query) { e.preventDefault(); setQuery('') } }} placeholder="Filter by name" aria-label="Filter files by name" />
+            {query && <button type="button" className={css.clear} aria-label="Clear search" onClick={() => { setQuery(''); field.current?.focus() }}><X size={iconSize.sm} aria-hidden="true" /></button>}
+          </div>
+        )}
         <div className={css.tree} role="tree" aria-label="Project files" onKeyDown={onKeyDown}>
-          <GlideHighlight selector={'[role="treeitem"][aria-selected="true"]'} className={css.selection} />
+          <ElasticIndicator selector={'[role="treeitem"][aria-selected="true"]'} className={css.selection} instant={byKeys} />
           <GlideHighlight hover={'[role="treeitem"]'} className={css.hover} />
           <AnimatePresence initial={false}>
             {flat.map((row, index) => {
@@ -131,34 +151,34 @@ export function FileExplorer({ files = sample, title = 'Files', defaultOpen, def
               const Glyph = node.children ? (expanded ? FolderOpen : Folder) : iconFor(node.name)
               return (
                 <motion.div key={path} role="presentation" className={css.clip} {...(reduced ? fade : collapse)}>
-                  <button type="button" role="treeitem" className={css.row} aria-expanded={expanded} aria-selected={selected?.path === path} aria-level={depth + 1} tabIndex={(selected ? selected.path === path : index === 0) ? 0 : -1} onClick={() => activate(row)}>
+                  <button type="button" role="treeitem" className={css.row} aria-expanded={expanded} aria-selected={selected?.path === path} aria-level={depth + 1} tabIndex={(selected && flat.some((r) => r.path === selected.path) ? selected.path === path : index === 0) ? 0 : -1} onClick={(event) => { setByKeys(event.detail === 0); activate(row) }}>
                     {Array.from({ length: depth }, (_, level) => <span key={level} className={css.guide} aria-hidden="true" />)}
-                    <span className={css.twist} aria-hidden="true">{node.children && <ChevronRight size={iconSize.xs} />}</span>
+                    <span className={css.twist} aria-hidden="true">{node.children && <ChevronRight size={iconSize.sm} />}</span>
                     <span className={css.glyph} data-folder={node.children ? '' : undefined} aria-hidden="true"><Glyph size={iconSize.md} /></span>
-                    <span className={css.name}>{node.name}</span>
-                    {node.children && <span className={css.count} aria-hidden="true">{node.children.length}</span>}
+                    <span className={css.name}><Match name={node.name} query={needle} /></span>
                   </button>
                 </motion.div>
               )
             })}
           </AnimatePresence>
-          {!flat.length && <p className={css.none}>No file matches “{query}”.</p>}
         </div>
+        {!flat.length && (
+          <div className={css.none} role="status">
+            <p>{`No file matches \u201c${query.trim()}\u201d.`}</p>
+            <Button type="button" variant="soft" size="sm" onClick={() => setQuery('')}>Clear filter</Button>
+          </div>
+        )}
       </div>
-      <div className={css.viewer}>
-        <header className={css.head}>
+      <div className={css.viewer} role="region" aria-label="File preview">
+        <AnimatePresence mode="popLayout" initial={false}>
           {selected ? (
-            <p className={css.path}>{crumbs.map((part, index) => <span key={index}>{index > 0 && <ChevronRight size={iconSize.xs} aria-hidden="true" />}{part}</span>)}</p>
-          ) : <p className={css.path}>No file open</p>}
-          {selected && <CopyButton key={selected.path} value={selected.content} label={`Copy ${crumbs.at(-1)}`} iconOnly variant="plain" />}
-        </header>
-        <pre className={css.code} tabIndex={0} aria-label="File preview">
-          {selected ? (
-            <motion.code key={selected.path} className={css.lines} {...(reduced ? {} : fade)}>
-              {lines.map((line, index) => <span key={index} className={css.line}><span className={css.number} aria-hidden="true">{index + 1}</span>{line}{'\n'}</span>)}
-            </motion.code>
-          ) : <span className={css.placeholder}><FileSearch size={iconSize.lg} aria-hidden="true" />Select a file to preview it.</span>}
-        </pre>
+            <motion.div key="code" {...fade}>
+              <CodeBlock code={selected.content} filename={selected.path} language={languageFor(selected.path)} lineNumbers />
+            </motion.div>
+          ) : (
+            <motion.p key="empty" className={css.placeholder} {...fade}><FileSearch size={iconSize.xl} aria-hidden="true" />Select a file to preview it.</motion.p>
+          )}
+        </AnimatePresence>
       </div>
     </section>
   )

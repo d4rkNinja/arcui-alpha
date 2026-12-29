@@ -1,24 +1,27 @@
 'use client'
-import { AlertCircle, ArrowLeft, Check, ChevronRight, Minus, Play, Plus, Square, X } from 'lucide-react'
+import { ArrowRight, Check, ChevronDown, LoaderCircle, Play, Plus, Square } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useCallback, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
-import { transitions } from '../../design-system/motion/presets'
+import { Button } from '../../components/actions/button/button'
+import { InlineCounter } from '../../components/kit/kit'
+import { ChipGroup } from '../../components/inputs/chip-group/chip-group'
+import { Input } from '../../components/inputs/input/input'
+import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
+import { Select } from '../../components/inputs/select/select'
+import { Switch } from '../../components/inputs/switch/switch'
+import { TextShimmer } from '../../components/typography/text-shimmer/text-shimmer'
+import { GlideHighlight } from '../../design-system/motion/indicator'
+import { collapse, transitions } from '../../design-system/motion/presets'
+import { iconSize } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval } from '../../hooks/use-timers'
 import { cx } from '../../utilities/cx'
-import { Switch } from '../../components/inputs/switch/switch'
-import { Input } from '../../components/inputs/input/input'
-import { ChipGroup } from '../../components/inputs/chip-group/chip-group'
-import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
-import { Roll, Shimmer, type Provider } from './agent-approvals-marks'
-import { noticeBoard, sourceGlyph, weekSheet } from './scheduled-agents-art'
-import { pieceFor } from './agent-approvals-art'
-import { Button } from '../../components/actions/button/button'
-import { Select } from '../../components/inputs/select/select'
+import { ModelMark, type PickerMark } from './model-picker'
+import { sourceGlyph } from './scheduled-agents-art'
 import s from './scheduled-agents.module.css'
 
 export type Frequency = 'hourly' | 'daily' | 'weekdays' | 'weekly'
-export type SourceId = 'entries' | 'results' | 'ratings' | 'venues' | 'rulebook'
+export type SourceId = 'issues' | 'code' | 'errors' | 'calendar' | 'docs' | 'entries' | 'results' | 'ratings' | 'venues' | 'rulebook'
 export type RunStatus = 'success' | 'failed' | 'skipped'
 
 export interface RoutineSchedule {
@@ -44,7 +47,7 @@ export interface Routine {
   instruction: string
   schedule: RoutineSchedule
   sources: SourceId[]
-  /** A channel such as "#arbiters" or "Direct message". */
+  /** A channel such as "#eng" or "Direct message". */
   destination: string
   model: string
   enabled: boolean
@@ -63,34 +66,28 @@ export interface RoutineRunResult {
   report?: string
 }
 
-const sourceInfo: Record<SourceId, { label: string }> = {
-  entries: { label: 'Entry list' },
-  results: { label: 'Game results' },
-  ratings: { label: 'Rating list' },
-  venues: { label: 'Venue bookings' },
-  rulebook: { label: 'Rulebook notes' },
+const sourceLabel: Record<SourceId, string> = { issues: 'Issues', code: 'Pull requests', errors: 'Errors', calendar: 'Calendar', docs: 'Docs', entries: 'Entry list', results: 'Results', ratings: 'Ratings', venues: 'Venues', rulebook: 'Rulebook' }
+const offered: SourceId[] = ['issues', 'code', 'errors', 'calendar', 'docs']
+
+const modelInfo: Record<string, { name: string; mark: PickerMark }> = {
+  'atlas-large': { name: 'Atlas Large', mark: 'burst' },
+  'atlas-medium': { name: 'Atlas Medium', mark: 'burst' },
+  'atlas-mini': { name: 'Atlas Mini', mark: 'burst' },
+  'meridian-code': { name: 'Meridian Code', mark: 'knot' },
 }
 
-const modelInfo: Record<string, { name: string; provider: Provider }> = {
-  'tempo-3': { name: 'Tempo 3', provider: 'other' },
-  'castlewright-2': { name: 'Castlewright 2', provider: 'other' },
-  'fianchetto-mini': { name: 'Fianchetto Mini', provider: 'other' },
-  'zwischenzug-s': { name: 'Zwischenzug S', provider: 'other' },
-}
-
-const channels = ['#arbiters', '#players', '#press', 'Direct message']
+const channels = ['#triage', '#eng', '#incidents', 'Direct message']
 const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 const dayShort = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const monthShort = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const pad = (n: number) => String(n).padStart(2, '0')
-const freqLabel: Record<Frequency, string> = { hourly: 'Hourly', daily: 'Daily', weekdays: 'Weekdays', weekly: 'Weekly' }
-const exampleSentence = 'Every Sunday at 18:15, summarise game results to #press'
+const exampleSentence = 'Every Friday at 16:00, summarise merged pull requests to #eng'
 /** The demo clock starts on Wednesday 2 December 2026 at 10:41:12. */
 const demoStart = new Date(2026, 11, 2, 10, 41, 12).getTime()
-const defaultSteps = ['Opening the sources', 'Cross checking records', 'Drafting the note', 'Sending the note']
+const defaultSteps = ['Opening the sources', 'Reading new items', 'Writing the summary', 'Posting it']
 const maxRuns = 14
-const shownRuns = 8
-const agendaDays = 7
+const DAY = 86400000
+const HOUR = 3600000
 
 const localIso = (ms: number) => {
   const d = new Date(ms)
@@ -104,31 +101,26 @@ const series = (prefix: string, pattern: string, last: string, stepMs: number): 
     status: c === 's' ? 'success' : c === 'f' ? 'failed' : 'skipped',
     at: localIso(end - (pattern.length - 1 - i) * stepMs),
     durationMs: 18000 + ((i * 5 + prefix.length * 2) % 9) * 3100,
-    summary: c === 's' ? 'Posted to the channel' : c === 'f' ? 'The entry system timed out' : 'No new records to report',
+    summary: c === 's' ? 'Posted the summary' : c === 'f' ? 'The source API timed out' : 'Nothing new to report',
   }))
 }
-const DAY = 86400000
-const HOUR = 3600000
 
-/** Four sample routines for a chess federation. Names, events and numbers are made up. */
+/** Four sample routines for a software team. */
 export const sampleRoutines: Routine[] = [
-  { id: 'unpaid-sweep', name: 'Unpaid entry sweep', instruction: 'Read the entry list and venue bookings, then tell the arbiters which entrants have not paid or have no seat before play starts.', schedule: { frequency: 'weekdays', time: '07:50' }, sources: ['entries', 'venues'], destination: '#arbiters', model: 'castlewright-2', enabled: true, accent: 1, steps: ['Reading the entry list', 'Matching payments', 'Counting free seats', 'Posting to #arbiters'], history: series('us', 'sssskssssssfss', '2026-12-02T07:50:00', DAY), report: 'Sweep for Wednesday 2 December\n- The Harbour City Open has 6 entrants without payment.\n- The under 1200 section has 2 withdrawals and a waitlist of 4.\n61 entrants checked, 8 need a reminder.' },
-  { id: 'weekend-wrap', name: 'Weekend wrap', instruction: 'Summarise the games finished at the weekend and post the highlights to #press.', schedule: { frequency: 'weekly', time: '18:15', day: 0 }, sources: ['results'], destination: '#press', model: 'tempo-3', enabled: true, accent: 2, steps: ['Listing finished games', 'Picking upsets and long games', 'Writing the wrap', 'Posting to #press'], history: series('ww', 'sssssfsssskkss', '2026-11-29T18:15:00', 7 * DAY), report: 'Weekend results\n- A 1410 rated junior beat a 1830 rated opponent on board 6.\n- The shortest decisive game ended on move 14.\n212 games finished.' },
-  { id: 'rating-jumps', name: 'Rating jump alert', instruction: 'Compare new ratings with the last list and flag any change over 70 points to #arbiters.', schedule: { frequency: 'hourly', time: '00:20' }, sources: ['ratings', 'results'], destination: '#arbiters', model: 'zwischenzug-s', enabled: true, accent: 3, steps: ['Reading the rating list', 'Comparing with the last list', 'Flagging large changes', 'Posting to #arbiters'], history: series('rj', 'kskkkfkkskkksk', '2026-12-02T10:20:00', HOUR), report: 'No rating jumps at 10:20\n- The largest change this hour is 34 points, under the 70 point limit.' },
-  { id: 'hall-audit', name: 'Hall and clock audit', instruction: 'Read the venue bookings and the rulebook notes, then send me a short brief on boards, clocks and room changes.', schedule: { frequency: 'daily', time: '05:45' }, sources: ['venues', 'rulebook'], destination: 'Direct message', model: 'fianchetto-mini', enabled: false, accent: 4, steps: ['Reading the bookings', 'Opening the rulebook notes', 'Writing the brief', 'Sending the message'], history: series('ha', 'ssssssfssssssk', '2026-11-30T05:45:00', DAY), report: 'Brief for Monday 30 November\n- 09:00 Round 4 in the east hall, 28 boards, 6 clocks to swap\n- 12:30 Arbiter huddle on the touch move complaint' },
+  { id: 'triage', name: 'Morning triage', instruction: 'Read new issues and errors from overnight, then post the ones that need an owner to #triage.', schedule: { frequency: 'weekdays', time: '13:00' }, sources: ['issues', 'errors'], destination: '#triage', model: 'atlas-medium', enabled: true, accent: 1, steps: ['Reading new issues', 'Grouping errors', 'Finding owners', 'Posting to #triage'], history: series('tr', 'sssskssssssfss', '2026-12-01T13:00:00', DAY), report: 'Triage for Tuesday 1 December\n- 6 new issues need an owner.\n- 2 errors rose after the last release.\n14 items read.' },
+  { id: 'digest', name: 'Merged PR digest', instruction: 'Summarise the pull requests merged this week and post the highlights to #eng.', schedule: { frequency: 'weekly', time: '16:00', day: 5 }, sources: ['code'], destination: '#eng', model: 'atlas-large', enabled: true, accent: 2, steps: ['Listing merged pull requests', 'Grouping by area', 'Writing the digest', 'Posting to #eng'], history: series('pr', 'sssssfssssssss', '2026-11-27T16:00:00', 7 * DAY), report: 'Week of 23 November\n- Billing: retries for failed card payments.\n- Dashboard: saved filters on invoices.\n23 pull requests merged.' },
+  { id: 'watch', name: 'Error watch', instruction: 'Compare errors from the last hour with the hour before and flag any new one to #incidents.', schedule: { frequency: 'hourly', time: '00:00' }, sources: ['errors', 'code'], destination: '#incidents', model: 'meridian-code', enabled: true, accent: 3, steps: ['Reading the last hour', 'Comparing with the hour before', 'Checking recent deploys', 'Posting to #incidents'], history: series('ew', 'kskkkfkkskkkks', '2026-12-02T10:00:00', HOUR), report: 'Checked at 10:00\n- One new error: payment client timeout, 14 events.' },
+  { id: 'prep', name: 'Meeting prep', instruction: 'Read today’s calendar and the linked docs, then send me a short brief for each meeting.', schedule: { frequency: 'weekdays', time: '08:30' }, sources: ['calendar', 'docs'], destination: 'Direct message', model: 'atlas-mini', enabled: false, accent: 4, steps: ['Reading the calendar', 'Opening linked docs', 'Writing the brief', 'Sending it'], history: series('mp', 'ssssssfsssssss', '2026-11-30T08:30:00', DAY), report: 'Brief for Monday 30 November\n- 09:30 Planning: 4 open questions.\n- 14:00 Customer call: renewal due in 12 days.' },
 ]
 
 const timeOf = (sch: RoutineSchedule) => `${Number(sch.time.split(':')[0])}:${sch.time.split(':')[1]}`
 
 function words(sch: RoutineSchedule) {
-  const m = sch.time.split(':')[1]
-  if (sch.frequency === 'hourly') return `Every hour at :${m}`
+  if (sch.frequency === 'hourly') return `Every hour at :${sch.time.split(':')[1]}`
   if (sch.frequency === 'daily') return `Every day at ${timeOf(sch)}`
   if (sch.frequency === 'weekdays') return `Weekdays at ${timeOf(sch)}`
   return `${dayNames[sch.day ?? 1]}s at ${timeOf(sch)}`
 }
-
-const fires = (sch: RoutineSchedule, d: number) => (sch.frequency === 'daily' || sch.frequency === 'hourly' ? true : sch.frequency === 'weekdays' ? d >= 1 && d <= 5 : d === (sch.day ?? 1))
 
 function nextRun(sch: RoutineSchedule, nowMs: number) {
   const [h, m] = sch.time.split(':').map(Number)
@@ -155,11 +147,10 @@ function countdown(ms: number) {
   const d = Math.floor(total / 86400)
   const h = Math.floor((total % 86400) / 3600)
   const min = Math.floor((total % 3600) / 60)
-  const sec = total % 60
-  if (d > 0) return `Next run in ${d}d ${h}h`
-  if (h > 0) return `Next run in ${h}h ${pad(min)}m`
-  if (min > 0) return `Next run in ${min}m ${pad(sec)}s`
-  return `Next run in ${sec}s`
+  if (d > 0) return `in ${d} d ${h} h`
+  if (h > 0) return `in ${h} h ${min} min`
+  if (min > 0) return `in ${min} min ${pad(total % 60)} s`
+  return `in ${total} s`
 }
 
 const statusWord: Record<RunStatus, string> = { success: 'Succeeded', failed: 'Failed', skipped: 'Skipped' }
@@ -175,18 +166,14 @@ function whenLabel(iso: string, nowMs: number) {
   return `${dayShort[d.getDay()]} ${d.getDate()} ${monthShort[d.getMonth()]} ${t}`
 }
 
-function lastLabel(last: RoutineRun | undefined, nowMs: number) {
-  if (!last) return 'Not run yet'
-  return `${statusWord[last.status]}, ${whenLabel(last.at, nowMs)}`
-}
+const runLabel = (r: RoutineRun, now: number) => `${statusWord[r.status]}, ${whenLabel(r.at, now)}, ${Math.round(r.durationMs / 1000)} s. ${r.summary}`
 
 function counts(history: RoutineRun[]) {
-  const last = history.slice(-shownRuns)
-  return (['success', 'failed', 'skipped'] as RunStatus[]).map((k) => ({ k, n: last.filter((r) => r.status === k).length })).filter((x) => x.n).map((x) => `${x.n} ${statusWord[x.k].toLowerCase()}`).join(', ')
+  return (['success', 'failed', 'skipped'] as RunStatus[]).map((k) => ({ k, n: history.filter((r) => r.status === k).length })).filter((x) => x.n).map((x) => `${x.n} ${statusWord[x.k].toLowerCase()}`).join(', ')
 }
 
-function Art({ svg, className }: { svg: string; className?: string }) {
-  return <span className={className} aria-hidden="true" dangerouslySetInnerHTML={{ __html: svg }} />
+function Glyph({ id }: { id: SourceId }) {
+  return <span className={s.glyph} title={sourceLabel[id]} aria-hidden="true" dangerouslySetInnerHTML={{ __html: sourceGlyph(id) }} />
 }
 
 /** The latest note, written out a few characters at a time. */
@@ -195,11 +182,10 @@ function Report({ text }: { text: string }) {
   const [len, setLen] = useState(reduced ? text.length : 0)
   const [source, setSource] = useState(text)
   if (source !== text) { setSource(text); setLen(reduced ? text.length : 0) }
-  useInterval(() => setLen((n) => Math.min(text.length, n + 24)), len < text.length ? 32 : null)
-  const lines = text.slice(0, len).split('\n')
-  const [head, ...rest] = lines
+  useInterval(() => setLen((n) => Math.min(text.length, n + 12)), len < text.length ? 32 : null)
+  const [head, ...rest] = text.slice(0, len).split('\n')
   return (
-    <div className={s.report} aria-label="Latest note">
+    <div className={s.report} aria-label="Latest note" role="group">
       <p className={s.reportTitle}>{head}</p>
       {rest.some((l) => l.startsWith('- ')) && <ul className={s.reportList}>{rest.filter((l) => l.startsWith('- ')).map((l, i) => <li key={i}>{l.slice(2)}</li>)}</ul>}
       {rest.filter((l) => l && !l.startsWith('- ')).map((l, i) => <p key={i} className={s.reportText}>{l}</p>)}
@@ -207,39 +193,32 @@ function Report({ text }: { text: string }) {
   )
 }
 
-/** The latest runs as a ledger, newest first. Each bar is as long as the run took. Arrow keys move through it. */
-function RunLedger({ routine, now }: { routine: Routine; now: number }) {
-  const reduced = useReducedMotion()
-  const items = routine.history.slice(-shownRuns).reverse()
-  const [roving, setRoving] = useState(0)
+/** The last runs as bars, oldest first. Bar height is run time. Hover or arrow keys read one run. */
+function History({ routine, now }: { routine: Routine; now: number }) {
+  const items = routine.history.slice(-maxRuns)
+  const [at, setAt] = useState<number | null>(null)
   const group = useRef<HTMLDivElement>(null)
   const longest = Math.max(1, ...items.map((r) => r.durationMs))
-  const move = (e: KeyboardEvent<HTMLButtonElement>) => {
-    const last = items.length - 1
-    const to = e.key === 'ArrowDown' ? Math.min(last, roving + 1) : e.key === 'ArrowUp' ? Math.max(0, roving - 1) : e.key === 'Home' ? 0 : e.key === 'End' ? last : -1
+  if (!items.length) return <p className={s.quiet}>No runs yet.</p>
+  const shown = Math.min(items.length - 1, at ?? items.length - 1)
+  const move = (e: KeyboardEvent) => {
+    const to = e.key === 'ArrowRight' ? Math.min(items.length - 1, shown + 1) : e.key === 'ArrowLeft' ? Math.max(0, shown - 1) : e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1 : -1
     if (to < 0) return
     e.preventDefault()
-    setRoving(to)
-    group.current?.querySelectorAll<HTMLButtonElement>('button')[to]?.focus()
+    group.current?.querySelectorAll('button')[to]?.focus()
   }
-  if (!items.length) return <p className={s.hint}>No runs yet.</p>
   return (
-    <div ref={group} className={s.ledger} role="group" aria-label={`Last ${items.length} runs: ${counts(routine.history)}`} data-paused={!routine.enabled}>
-      {items.map((r, i) => {
-        const label = `${statusWord[r.status]}, ${whenLabel(r.at, now)}, ${Math.round(r.durationMs / 1000)} seconds. ${r.summary}`
-        const Icon = r.status === 'success' ? Check : r.status === 'failed' ? X : Minus
-        return (
-          // reuse-ok: each run is a full-width ledger row (icon, time, duration bar) and one roving focus stop
-          <button key={r.id} type="button" className={s.entry} data-status={r.status} data-new={(i === 0 && r.id.startsWith('run-')) || undefined} tabIndex={i === Math.min(roving, items.length - 1) ? 0 : -1} aria-label={label} title={label} onFocus={() => setRoving(i)} onKeyDown={move}>
-            <span className={s.entryIcon}><Icon aria-hidden="true" /></span>
-            <span className={s.entryWhen}>{whenLabel(r.at, now)}</span>
-            <span className={s.entryTrack} aria-hidden="true">
-              <motion.span className={s.entryBar} initial={reduced ? false : { scaleX: 0 }} animate={{ scaleX: r.durationMs / longest }} transition={reduced ? transitions.instant : transitions.enter} />
-            </span>
-            <span className={s.entrySecs}>{Math.round(r.durationMs / 1000)} s</span>
+    <div className={s.history}>
+      <div ref={group} className={s.bars} role="group" aria-label={`Last ${items.length} runs: ${counts(items)}`} onPointerLeave={() => setAt(null)}>
+        <GlideHighlight selector="[data-current]" className={s.cursor} />
+        {items.map((r, i) => (
+          // reuse-ok: each run is one narrow bar in a roving-focus chart
+          <button key={r.id} type="button" className={s.barButton} data-status={r.status} data-current={i === shown || undefined} tabIndex={i === shown ? 0 : -1} aria-label={runLabel(r, now)} onPointerEnter={() => setAt(i)} onFocus={() => setAt(i)} onKeyDown={move}>
+            <span className={s.bar} style={{ height: `${Math.round((r.durationMs / longest) * 100)}%` }} />
           </button>
-        )
-      })}
+        ))}
+      </div>
+      <p className={s.quiet}>{runLabel(items[shown], now)}</p>
     </div>
   )
 }
@@ -247,7 +226,7 @@ function RunLedger({ routine, now }: { routine: Routine; now: number }) {
 function parseSentence(text: string): { schedule?: RoutineSchedule; sources: SourceId[]; destination?: string } {
   const t = text.toLowerCase()
   const time = t.match(/\bat (\d{1,2})(?::(\d{2}))?\b/)
-  const hhmm = time ? `${pad(Number(time[1]))}:${time[2] ?? '00'}` : '07:30'
+  const hhmm = time ? `${pad(Number(time[1]))}:${time[2] ?? '00'}` : '09:00'
   let schedule: RoutineSchedule | undefined
   const weekly = t.match(/\bevery (sun|mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat)[a-z]*/)
   if (/every hour|hourly/.test(t)) schedule = { frequency: 'hourly', time: `00:${time?.[2] ?? '00'}` }
@@ -255,42 +234,31 @@ function parseSentence(text: string): { schedule?: RoutineSchedule; sources: Sou
   else if (weekly) schedule = { frequency: 'weekly', time: hhmm, day: dayShort.findIndex((d) => d.toLowerCase().startsWith(weekly[1].slice(0, 3))) }
   else if (/every day|daily/.test(t)) schedule = { frequency: 'daily', time: hhmm }
   const sources: SourceId[] = []
-  if (/entr(?:y|ies)|sign.?up/.test(t)) sources.push('entries')
-  if (/result|score|game/.test(t)) sources.push('results')
-  if (/rating|rank/.test(t)) sources.push('ratings')
-  if (/venue|hall|booking/.test(t)) sources.push('venues')
-  if (/rulebook|regulation|rules/.test(t)) sources.push('rulebook')
+  if (/issue|ticket|bug/.test(t)) sources.push('issues')
+  if (/pull request|\bprs?\b|commit|merge|code/.test(t)) sources.push('code')
+  if (/error|incident|alert|crash/.test(t)) sources.push('errors')
+  if (/calendar|meeting/.test(t)) sources.push('calendar')
+  if (/\bdocs?\b|document|notes?\b/.test(t)) sources.push('docs')
   const channel = text.match(/#[\w-]+/)?.[0]
-  const destination = channel ?? (/\bdm\b|direct message/.test(t) ? 'Direct message' : undefined)
+  const destination = channel ?? (/\bdm\b|direct message|send me/.test(t) ? 'Direct message' : undefined)
   return { schedule, sources, destination }
 }
 
-interface AgendaEntry { key: string; id: string; at: number; label: string }
-interface AgendaDay { key: string; heading: string; entries: AgendaEntry[] }
-
-/** The next seven days of runs for every routine that is switched on. */
-function buildAgenda(list: Routine[], nowMs: number): AgendaDay[] {
-  const base = new Date(nowMs)
-  const days: AgendaDay[] = []
-  for (let i = 0; i < agendaDays; i++) {
-    const date = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i)
-    const entries: AgendaEntry[] = []
-    for (const r of list) {
-      if (!r.enabled || !fires(r.schedule, date.getDay())) continue
-      const [h, m] = r.schedule.time.split(':').map(Number)
-      if (r.schedule.frequency === 'hourly') {
-        if (i === 0) entries.push({ key: `${i}-${r.id}`, id: r.id, at: nextRun(r.schedule, nowMs), label: `Next at ${timeOf({ ...r.schedule, time: localIso(nextRun(r.schedule, nowMs)).slice(11, 16) })}, then hourly at :${pad(m)}` })
-        else entries.push({ key: `${i}-${r.id}`, id: r.id, at: new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, m).getTime(), label: `Hourly at :${pad(m)}` })
-        continue
-      }
-      const at = new Date(date.getFullYear(), date.getMonth(), date.getDate(), h, m).getTime()
-      if (at <= nowMs) continue
-      entries.push({ key: `${i}-${r.id}`, id: r.id, at, label: `${h}:${pad(m)}` })
-    }
-    entries.sort((a, b) => a.at - b.at)
-    days.push({ key: String(i), heading: i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : `${dayNames[date.getDay()]} ${date.getDate()} ${monthShort[date.getMonth()]}`, entries })
-  }
-  return days
+/** Frequency, day and time controls shared by an open routine and the new routine form. */
+function ScheduleFields({ value, onChange }: { value: RoutineSchedule; onChange: (next: RoutineSchedule) => void }) {
+  return (
+    <div className={s.fields}>
+      <SegmentedControl label="Frequency" value={value.frequency} onValueChange={(f) => onChange({ ...value, frequency: f as Frequency, day: f === 'weekly' ? value.day ?? 1 : value.day })} options={[{ value: 'hourly', label: 'Hourly' }, { value: 'daily', label: 'Daily' }, { value: 'weekdays', label: 'Weekdays' }, { value: 'weekly', label: 'Weekly' }]} />
+      <div className={s.fieldRow}>
+        {value.frequency === 'weekly' && <Select label="Day" value={String(value.day ?? 1)} onValueChange={(d) => onChange({ ...value, day: Number(d) })} options={dayNames.map((label, i) => ({ value: String(i), label }))} />}
+        {value.frequency === 'hourly' ? (
+          <Select label="Minute past the hour" value={value.time.slice(3)} onValueChange={(m) => onChange({ ...value, time: `00:${m}` })} options={[...new Set(['00', '15', '30', '45', value.time.slice(3)])].sort().map((m) => ({ value: m, label: `:${m}` }))} />
+        ) : (
+          <Input label="Time" type="time" value={value.time} onChange={(e) => e.target.value && onChange({ ...value, time: e.target.value })} />
+        )}
+      </div>
+    </div>
+  )
 }
 
 export interface ScheduledAgentsProps {
@@ -304,7 +272,7 @@ export interface ScheduledAgentsProps {
   onSave?: (routine: Routine, meta: { created: boolean }) => void
   /** The current time for countdowns, as epoch milliseconds or a Date. Without it a demo clock starts on Wednesday 2 December 2026 at 10:41. */
   now?: number | Date
-  /** The routine whose panel starts open. */
+  /** The routine that starts open. */
   defaultOpenId?: string | null
   /** The block title and the list's accessible name. */
   title?: string
@@ -312,8 +280,8 @@ export interface ScheduledAgentsProps {
   className?: string
 }
 
-/** A rota for scheduled assistants in a chess federation: an index of routines beside a seven day agenda. Pick a routine to read its note, run ledger and schedule. Run now, edit the schedule or add a routine from a sentence. */
-export function ScheduledAgents({ routines: initial = sampleRoutines, onRun, onToggle, onSave, now: nowProp, defaultOpenId = null, title = 'Assistant rota', className }: ScheduledAgentsProps) {
+/** Scheduled agents in one card: each routine reads as its schedule, sources and destination, and opens to run or edit it. Runs are simulated unless onRun resolves them. */
+export function ScheduledAgents({ routines: initial = sampleRoutines, onRun, onToggle, onSave, now: nowProp, defaultOpenId = null, title = 'Routines', className }: ScheduledAgentsProps) {
   const reduced = useReducedMotion()
   const uid = useId()
   const [list, setList] = useState(initial)
@@ -324,15 +292,15 @@ export function ScheduledAgents({ routines: initial = sampleRoutines, onRun, onT
   const [note, setNote] = useState('')
   const [adding, setAdding] = useState(false)
   const [sentence, setSentence] = useState('')
-  const [chips, setChips] = useState<{ schedule?: RoutineSchedule; sources: SourceId[]; destination: string }>({ sources: [], destination: '#arbiters' })
+  const [draft, setDraft] = useState<{ schedule?: RoutineSchedule; sources: SourceId[]; destination: string }>({ sources: [], destination: '' })
   const seq = useRef(1)
   const names = useRef<Record<string, HTMLButtonElement | null>>({})
   const addButton = useRef<HTMLButtonElement>(null)
-  const sentenceInput = useRef<HTMLInputElement>(null)
+  const form = useRef<HTMLFormElement>(null)
   const driven = useRef(new Set<string>())
+  const grow = { ...collapse, transition: reduced ? transitions.instant : collapse.transition }
 
-  const patch = useCallback((id: string, p: Partial<Routine>) => setList((l) => l.map((r) => (r.id === id ? { ...r, ...p } : r))), [])
-
+  const patch = (id: string, p: Partial<Routine>) => setList((l) => l.map((r) => (r.id === id ? { ...r, ...p } : r)))
   const clearRun = useCallback((id: string) => {
     driven.current.delete(id)
     setRunning((m) => { const next = { ...m }; delete next[id]; return next })
@@ -373,26 +341,54 @@ export function ScheduledAgents({ routines: initial = sampleRoutines, onRun, onT
     setRunning(next)
     if (done.length) {
       const at = localIso(now)
-      setList((l) => l.map((r) => (done.includes(r.id) ? { ...r, history: [...r.history, { id: `run-${r.id}-${r.history.length}`, status: 'success' as const, at, durationMs: 29000, summary: 'Posted to the channel' }].slice(-maxRuns) } : r)))
+      setList((l) => l.map((r) => (done.includes(r.id) ? { ...r, history: [...r.history, { id: `run-${r.id}-${r.history.length}`, status: 'success' as const, at, durationMs: 29000, summary: 'Posted the summary' }].slice(-maxRuns) } : r)))
       setNote(`${list.find((r) => r.id === done[0])?.name ?? 'Routine'} finished. The preview simulated the post.`)
     }
-  }, Object.keys(running).length ? 700 : null)
+  }, Object.keys(running).length ? 800 : null)
 
   useInterval(() => {
     if (nowProp !== undefined) return
-    const prev = clock
     const next = clock + 1000
     setClock(next)
     for (const r of list) {
-      if (r.enabled && !(r.id in running) && nextRun(r.schedule, prev) <= next) start(r)
+      if (r.enabled && !(r.id in running) && nextRun(r.schedule, clock) <= next) start(r)
     }
   }, 1000)
 
-  const countOn = list.filter((r) => r.enabled).length
-  const sel = list.find((r) => r.id === open)
-  const agenda = buildAgenda(list, now)
+  const onCount = list.filter((r) => r.enabled).length
+  const destinations = [...new Set([...channels, ...list.map((r) => r.destination), ...(draft.destination ? [draft.destination] : [])])]
+  const complete = Boolean(draft.schedule && draft.sources.length && draft.destination)
+  const missing = [!draft.schedule && 'a time', !draft.sources.length && 'a source', !draft.destination && 'a destination'].filter(Boolean).join(', ')
 
-  const move = (e: KeyboardEvent<HTMLButtonElement>, id: string) => {
+  const onSentence = (text: string) => {
+    setSentence(text)
+    const p = parseSentence(text)
+    setDraft((d) => ({ schedule: p.schedule ?? d.schedule, sources: p.sources.length ? p.sources : d.sources, destination: p.destination ?? d.destination }))
+  }
+  const closeAdd = () => {
+    setAdding(false)
+    setSentence('')
+    setDraft({ sources: [], destination: '' })
+    requestAnimationFrame(() => addButton.current?.focus())
+  }
+  const toggleAdd = () => {
+    if (adding) { closeAdd(); return }
+    setAdding(true)
+    requestAnimationFrame(() => form.current?.querySelector('input')?.focus())
+  }
+  const create = () => {
+    if (!complete || !draft.schedule) return
+    const id = `routine-${seq.current++}-${list.length}`
+    const base = (sentence.split(',').slice(1).join(',').trim() || sentence || 'Untitled routine').replace(/\s*(to|in) #[\w-]+/i, '').trim()
+    const name = base.charAt(0).toUpperCase() + base.slice(1, 36)
+    const routine: Routine = { id, name, instruction: sentence, schedule: draft.schedule, sources: draft.sources, destination: draft.destination, model: 'atlas-medium', enabled: true, history: [], accent: ((list.length % 4) + 1) as 1 | 2 | 3 | 4 }
+    setList((l) => [routine, ...l])
+    onSave?.(routine, { created: true })
+    setNote(`Added ${name}. The preview simulates runs and posts.`)
+    closeAdd()
+  }
+
+  const move = (e: KeyboardEvent, id: string) => {
     const ids = list.map((r) => r.id)
     const at = ids.indexOf(id)
     const to = e.key === 'ArrowDown' ? Math.min(ids.length - 1, at + 1) : e.key === 'ArrowUp' ? Math.max(0, at - 1) : e.key === 'Home' ? 0 : e.key === 'End' ? ids.length - 1 : -1
@@ -401,212 +397,110 @@ export function ScheduledAgents({ routines: initial = sampleRoutines, onRun, onT
     names.current[ids[to]]?.focus()
   }
 
-  const parsed = chips
-  const complete = Boolean(parsed.schedule && parsed.sources.length && parsed.destination)
-  const onSentence = (text: string) => {
-    setSentence(text)
-    const p = parseSentence(text)
-    setChips((c) => ({ schedule: p.schedule ?? c.schedule, sources: p.sources.length ? p.sources : c.sources, destination: p.destination ?? c.destination }))
-  }
-  const closeAdd = () => { setAdding(false); setSentence(''); setChips({ sources: [], destination: '#arbiters' }); requestAnimationFrame(() => addButton.current?.focus()) }
-  const toggleAdd = () => {
-    if (adding) { closeAdd(); return }
-    setAdding(true)
-    requestAnimationFrame(() => sentenceInput.current?.focus())
-  }
-  const create = () => {
-    if (!complete || !parsed.schedule) return
-    const id = `routine-${seq.current++}-${list.length}`
-    const afterComma = sentence.split(',').slice(1).join(',').trim()
-    const base = (afterComma || sentence).replace(/\s*(to|in) #[\w-]+/i, '').trim()
-    const name = base ? base.charAt(0).toUpperCase() + base.slice(1, 32) : 'Untitled routine'
-    const routine: Routine = { id, name, instruction: sentence, schedule: parsed.schedule, sources: parsed.sources, destination: parsed.destination, model: 'castlewright-2', enabled: true, history: [], accent: ((list.length % 4) + 1) as 1 | 2 | 3 | 4 }
-    setList((l) => [routine, ...l])
-    onSave?.(routine, { created: true })
-    setNote(`Added ${name}. The preview simulates runs and posts.`)
-    closeAdd()
-  }
-
-  const panelId = `${uid}-main`
-  const model = sel ? modelInfo[sel.model] ?? { name: sel.model, provider: 'other' as Provider } : null
-  const selStep = sel ? running[sel.id] : undefined
-  const selRunning = selStep !== undefined
-  const selSteps = sel?.steps ?? defaultSteps
-  const selLast = sel ? sel.history[sel.history.length - 1] : undefined
-  const nameOf = (id: string) => list.find((r) => r.id === id)?.name ?? id
-
   return (
     <section className={cx(s.root, className)} data-house aria-label={title}>
       <header className={s.head}>
-        <h3 className={s.heading}>{title}</h3>
-        <p className={s.sub}><Roll value={countOn} /> live, <Roll value={list.length - countOn} /> on hold</p>
+        <div>
+          <h3 className={s.title}>{title}</h3>
+          <p className={s.sub}><InlineCounter value={onCount} label="" /> of {list.length} on schedule</p>
+        </div>
+        <Button ref={addButton} type="button" variant="secondary" aria-expanded={adding} aria-controls={`${uid}-new`} onClick={toggleAdd}>
+          <Plus size={iconSize.md} className={s.plus} data-open={adding || undefined} aria-hidden="true" />New routine
+        </Button>
       </header>
-
-      <div className={s.body}>
-        <div className={s.rail}>
-          <ul className={s.list} aria-label="Routines">
-            <AnimatePresence initial={false}>
-              {list.map((r) => {
-                const isOpen = open === r.id
-                const step = running[r.id]
-                const isRunning = step !== undefined
-                const steps = r.steps ?? defaultSteps
-                const last = r.history[r.history.length - 1]
-                const next = nextRun(r.schedule, now)
-                const lastTone = last?.status === 'failed' ? 'danger' : last?.status === 'skipped' ? 'neutral' : 'success'
-                return (
-                  <motion.li key={r.id} className={s.item} data-open={isOpen} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={reduced ? transitions.instant : transitions.collapse}>
-                    <div className={s.row} data-paused={!r.enabled} style={{ '--accent-line': `var(--series-${r.accent ?? 1})` } as CSSProperties}>
-                      {/* reuse-ok: routine row title that opens its details; a centred fixed-height Button label would break the row alignment */}
-                      <button ref={(el) => { names.current[r.id] = el }} type="button" className={s.name} aria-expanded={isOpen} aria-controls={panelId} onClick={() => setOpen(isOpen ? null : r.id)} onKeyDown={(e) => move(e, r.id)}>
-                        <span className={s.nameText}>{r.name}</span>
-                        <ChevronRight className={s.nameChev} data-open={isOpen} aria-hidden="true" />
-                      </button>
-                      <div className={s.controls}>
-                        <Switch aria-label={`${r.name} schedule`} checked={r.enabled} onCheckedChange={(enabled) => { patch(r.id, { enabled }); onToggle?.(r.id, enabled); setNote(`${r.name} ${enabled ? 'on' : 'on hold'}`) }} />
-                        <Button type="button" variant="ghost" size="sm" iconOnly className={s.runButton} aria-label={isRunning ? `Stop ${r.name}` : `Run ${r.name} now`} title={isRunning ? 'Stop' : 'Run now'} onClick={() => (isRunning ? stop(r) : start(r))}>
-                          {isRunning ? <Square aria-hidden="true" /> : <Play aria-hidden="true" />}
-                        </Button>
-                      </div>
-                      <p className={s.when}>
-                        <AnimatePresence mode="popLayout" initial={false}>
-                          <motion.span key={`${words(r.schedule)}-${isRunning}`} className={s.whenText} initial={reduced ? false : { opacity: 0, y: 2 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : transitions.enter}>
-                            {isRunning ? <Shimmer>{`Running: ${steps[Math.min(step, steps.length - 1)]}`}</Shimmer> : <>{words(r.schedule)}</>}
-                          </motion.span>
-                        </AnimatePresence>
-                      </p>
-                      <p className={s.when}><span className={s.count}>{isRunning ? 'In progress' : r.enabled ? countdown(next - now) : 'On hold'}</span></p>
-                      <span className={s.last} data-tone={lastTone}>{lastTone === 'danger' ? <AlertCircle aria-hidden="true" /> : lastTone === 'neutral' ? <Minus aria-hidden="true" /> : <Check aria-hidden="true" />}<span className={s.lastText}>{lastLabel(last, now)}</span></span>
-                      <span className={s.progress} data-on={isRunning} style={{ transform: `scaleX(${isRunning ? (step + 1) / steps.length : 0})` }} aria-hidden="true" />
-                    </div>
-                  </motion.li>
-                )
-              })}
-            </AnimatePresence>
-          </ul>
-
-          {!list.length && (
-            <div className={s.empty}>
-              <Art svg={weekSheet} className={s.emptyArt} />
-              <p className={s.hint}>No routines yet. Choose New routine to create one.</p>
-            </div>
-          )}
-
-          <div className={s.addBar}>
-            <Button variant="ghost" size="sm" ref={addButton} type="button" className={s.newButton} aria-expanded={adding} aria-controls={`${uid}-new`} onClick={toggleAdd}>
-              {adding ? <X aria-hidden="true" /> : <Plus aria-hidden="true" />}New routine
-            </Button>
-          </div>
-        </div>
-
-        <div id={panelId} className={s.main}>
-          <AnimatePresence mode="wait" initial={false}>
-            {sel && model ? (
-              <motion.section key={sel.id} className={s.panel} aria-label={`${sel.name} details`} initial={reduced ? false : { opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : transitions.enter}>
-                <div className={s.panelHead}>
-                  <h4 className={s.panelTitle}>{sel.name}</h4>
-                  <Button type="button" variant="ghost" size="sm" className={s.back} onClick={() => { setOpen(null); requestAnimationFrame(() => names.current[sel.id]?.focus()) }}><ArrowLeft aria-hidden="true" />Back to week</Button>
-                  <Button type="button" variant="secondary" size="sm" className={s.runWide} onClick={() => (selRunning ? stop(sel) : start(sel))}>
-                    {selRunning ? <Square aria-hidden="true" /> : <Play aria-hidden="true" />}{selRunning ? 'Stop' : 'Run now'}
-                  </Button>
-                </div>
-                <div className={s.panelBody}>
-                  <div className={s.panelMain}>
-                    {selRunning ? (
-                      <ol className={s.stepList} aria-label="Run steps">
-                        {selSteps.map((st, i) => <li key={st} aria-current={i === selStep ? 'step' : undefined} data-done={i < (selStep ?? 0)}>{i === selStep ? <Shimmer>{st}</Shimmer> : st}</li>)}
-                      </ol>
-                    ) : sel.report ? <Report text={sel.report} /> : <p className={s.hint}>No note yet. Run it now to see one.</p>}
-                    <p className={s.instruction}>{sel.instruction}</p>
-                  </div>
-                  <div className={s.panelSide}>
-                    <dl className={s.facts}>
-                      <div><dt>Reads</dt><dd>{sel.sources.map((x) => <span key={x} className={s.fact}><Art svg={sourceGlyph(x)} className={s.glyph} />{sourceInfo[x].label}</span>)}</dd></div>
-                      <div><dt>Posts to</dt><dd><span className={s.fact}><Art svg={noticeBoard} className={s.glyph} />{sel.destination}</span></dd></div>
-                      <div><dt>Runs on</dt><dd><span className={s.fact}><Art svg={pieceFor(sel.model)} className={s.glyph} />{model.name}</span></dd></div>
-                      <div><dt>Latest</dt><dd>{selLast ? selLast.summary : 'Nothing yet'}</dd></div>
-                    </dl>
-                    <h5 className={s.subhead}>Recent runs</h5>
-                    <RunLedger key={sel.id} routine={sel} now={now} />
-                    <div className={s.editor}>
-                      <SegmentedControl label="Frequency" value={sel.schedule.frequency} onValueChange={(next) => { const f = next as Frequency; const schedule = { ...sel.schedule, frequency: f, day: f === 'weekly' ? sel.schedule.day ?? 0 : undefined }; patch(sel.id, { schedule }); onSave?.({ ...sel, schedule }, { created: false }); setNote(`${sel.name} now runs: ${words(schedule)}`) }} options={(Object.keys(freqLabel) as Frequency[]).map((f) => ({ value: f, label: freqLabel[f] }))} />
-                      {sel.schedule.frequency === 'weekly' && (
-                        <Select variant="inline" label="Day" value={String(sel.schedule.day ?? 1)} onValueChange={(next) => { const schedule = { ...sel.schedule, day: Number(next) }; patch(sel.id, { schedule }); onSave?.({ ...sel, schedule }, { created: false }) }} options={dayNames.map((d, i) => ({ value: String(i), label: d }))} />
-                      )}
-                      <div className={s.field}>
-                        <Input label="Time" type="time" value={sel.schedule.time} onChange={(e) => { if (!e.target.value) return; const schedule = { ...sel.schedule, time: e.target.value }; patch(sel.id, { schedule }); onSave?.({ ...sel, schedule }, { created: false }) }} />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </motion.section>
-            ) : (
-              <motion.section key="agenda" className={s.panel} aria-label="Coming week" initial={reduced ? false : { opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : transitions.enter}>
-                <div className={s.panelHead}>
-                  <h4 className={s.panelTitle}>Coming week</h4>
-                  <span className={s.hint}>Routines that are on hold are left out.</span>
-                </div>
-                <ol className={s.agenda}>
-                  {agenda.map((day) => (
-                    <li key={day.key} className={s.day}>
-                      <h5 className={s.dayHead}>{day.heading}</h5>
-                      {day.entries.length ? (
-                        <ul className={s.dayList}>
-                          {day.entries.map((e) => (
-                            <li key={e.key} className={s.slot}>
-                              {/* reuse-ok: each agenda entry is one row-sized hit area that opens the routine */}
-                              <button type="button" className={s.slotButton} data-live={e.id in running || undefined} onClick={() => setOpen(e.id)}>
-                                <span className={s.slotTime}>{e.label}</span>
-                                <span className={s.slotName}>{nameOf(e.id)}</span>
-                                <span className={s.slotTo}>{list.find((r) => r.id === e.id)?.destination}</span>
-                              </button>
-                            </li>
-                          ))}
-                        </ul>
-                      ) : <p className={s.dayEmpty}>Nothing scheduled</p>}
-                    </li>
-                  ))}
-                </ol>
-              </motion.section>
-            )}
-          </AnimatePresence>
-        </div>
-      </div>
 
       <AnimatePresence initial={false}>
         {adding && (
-          <motion.div id={`${uid}-new`} className={s.reveal} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={reduced ? transitions.instant : transitions.collapse}>
-            <form className={s.composer} onSubmit={(e) => { e.preventDefault(); create() }}>
-              <Input label="Describe the routine in a sentence" id={`${uid}-sentence`} ref={sentenceInput} placeholder={exampleSentence} value={sentence} onChange={(e) => onSentence(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); closeAdd() } }} />
-              <div className={s.setup}>
-                <fieldset className={s.group}>
-                  <legend className={s.legend}>When</legend>
-                  <SegmentedControl label="When" value={parsed.schedule?.frequency ?? ''} onValueChange={(next) => { const f = next as Frequency; setChips((c) => ({ ...c, schedule: { frequency: f, time: c.schedule?.time ?? '07:30', day: f === 'weekly' ? c.schedule?.day ?? 0 : undefined } })) }} options={(Object.keys(freqLabel) as Frequency[]).map((f) => ({ value: f, label: freqLabel[f] }))} />
-                  <p className={s.hint}>{parsed.schedule ? words(parsed.schedule) : 'Not set yet'}</p>
-                </fieldset>
-                <fieldset className={s.group}>
-                  <legend className={s.legend}>Reads</legend>
-                  <ChipGroup label="Reads" value={parsed.sources} onValueChange={(next) => setChips((c) => ({ ...c, sources: next as SourceId[] }))} options={(Object.keys(sourceInfo) as SourceId[]).map((id) => ({ value: id, label: sourceInfo[id].label }))} />
-                </fieldset>
-                <div className={s.group}>
-                  <Select id={`${uid}-dest`} label="Posts to" value={parsed.destination} onValueChange={(next) => setChips((c) => ({ ...c, destination: next }))} options={channels.map((c) => ({ value: c, label: c }))} />
-                </div>
-              </div>
-              <div className={s.composerFoot}>
-                <div>
-                  <p className={s.hint}>{complete ? 'Ready to add.' : 'Say when it runs, what it reads and where it posts.'}</p>
-                  <Button type="button" variant="ghost" size="xs" className={s.link} onClick={() => onSentence(exampleSentence)}>Use the example</Button>
-                </div>
-                <div className={s.composerActions}>
-                  <Button type="button" variant="ghost" size="sm" className={s.cancel} onClick={closeAdd}>Cancel</Button>
-                  <Button variant="primary" size="sm" type="submit" className={s.add} disabled={!complete}>Add routine</Button>
-                </div>
+          <motion.div key="new" id={`${uid}-new`} className={s.reveal} {...grow}>
+            <form ref={form} className={s.composer} aria-label="New routine" onSubmit={(e) => { e.preventDefault(); create() }} onKeyDown={(e) => { if (e.key === 'Escape') closeAdd() }}>
+              <Input label="Describe the routine" placeholder={exampleSentence} value={sentence} onChange={(e) => onSentence(e.target.value)} />
+              <ScheduleFields value={draft.schedule ?? { frequency: 'daily', time: '09:00' }} onChange={(schedule) => setDraft((d) => ({ ...d, schedule }))} />
+              <ChipGroup label="Sources" options={offered.map((id) => ({ value: id, label: sourceLabel[id] }))} value={draft.sources} onValueChange={(v) => setDraft((d) => ({ ...d, sources: v as SourceId[] }))} />
+              <ChipGroup label="Post to" multiple={false} options={destinations.map((c) => ({ value: c, label: c }))} value={draft.destination ? [draft.destination] : []} onValueChange={(v) => setDraft((d) => ({ ...d, destination: v[0] ?? '' }))} />
+              <div className={s.actions}>
+                <Button type="submit" variant="primary" disabled={!complete}>Create</Button>
+                <Button type="button" variant="ghost" onClick={() => onSentence(exampleSentence)}>Use example</Button>
+                <p className={s.quiet}>{complete ? words(draft.schedule!) : `Needs ${missing}.`}</p>
               </div>
             </form>
           </motion.div>
         )}
       </AnimatePresence>
-      <span className={s.srOnly} role="status" aria-live="polite">{note}</span>
+
+      <ul className={s.list} aria-label="Routines">
+        <GlideHighlight hover="[data-glide-row]" selector="[data-none]" className={s.glide} />
+        <AnimatePresence initial={false}>
+          {list.map((r) => {
+            const isOpen = open === r.id
+            const step = running[r.id]
+            const isRunning = step !== undefined
+            const steps = r.steps ?? defaultSteps
+            const model = modelInfo[r.model] ?? { name: r.model, mark: 'spark' as PickerMark }
+            const history = r.history.slice(-maxRuns)
+            const longest = Math.max(1, ...history.map((h) => h.durationMs))
+            const last = history[history.length - 1]
+            return (
+              <motion.li key={r.id} className={s.item} data-open={isOpen || undefined} {...grow} style={{ '--series': `var(--series-${r.accent ?? 1})` } as CSSProperties}>
+                <div className={s.row} data-glide-row="" data-paused={!r.enabled || undefined}>
+                  <div className={s.rowTop}>
+                    {/* reuse-ok: the routine name stretches over the whole row and opens it */}
+                    <button ref={(el) => { names.current[r.id] = el }} type="button" className={s.name} aria-expanded={isOpen} aria-controls={`${uid}-${r.id}`} onClick={() => setOpen(isOpen ? null : r.id)} onKeyDown={(e) => move(e, r.id)}>
+                      <span className={s.nameText}>{r.name}</span>
+                      <ChevronDown size={iconSize.md} className={s.chevron} data-open={isOpen || undefined} aria-hidden="true" />
+                    </button>
+                    <div className={s.switch}><Switch aria-label={`${r.name} schedule`} checked={r.enabled} onCheckedChange={(enabled) => { patch(r.id, { enabled }); onToggle?.(r.id, enabled); setNote(`${r.name} ${enabled ? 'on' : 'paused'}`) }} /></div>
+                  </div>
+                  <p className={s.when}>
+                    {isRunning ? <TextShimmer>{`${steps[Math.min(step, steps.length - 1)]}…`}</TextShimmer> : <>{words(r.schedule)}<span className={s.dot} aria-hidden="true">·</span><span className={s.count}>{r.enabled ? countdown(nextRun(r.schedule, now) - now) : 'Paused'}</span></>}
+                  </p>
+                  <div className={s.meta}>
+                    <span className={s.route}>
+                      <span className={s.sr}>Reads {r.sources.map((id) => sourceLabel[id]).join(', ')}, posts to </span>
+                      {r.sources.map((id) => <Glyph key={id} id={id} />)}
+                      <ArrowRight size={iconSize.sm} aria-hidden="true" />
+                      <span>{r.destination}</span>
+                    </span>
+                    <span className={s.model}><ModelMark mark={model.mark} size={iconSize.sm} />{model.name}</span>
+                    <span className={s.spark} role="img" aria-label={last ? `${counts(history)}. Last run ${statusWord[last.status].toLowerCase()} ${whenLabel(last.at, now)}` : 'Not run yet'}>
+                      {history.map((h) => <span key={h.id} className={s.tick} data-status={h.status} data-new={h.id.startsWith('run-') || undefined} style={{ height: `${Math.round((h.durationMs / longest) * 100)}%` }} />)}
+                    </span>
+                  </div>
+                  <span className={s.progress} data-on={isRunning || undefined} style={{ transform: `scaleX(${isRunning ? (step + 1) / steps.length : 0})` }} aria-hidden="true" />
+                </div>
+
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div key="panel" id={`${uid}-${r.id}`} className={s.reveal} {...grow}>
+                      <section className={s.panel} aria-label={`${r.name} details`} onKeyDown={(e) => { if (e.key === 'Escape') { setOpen(null); names.current[r.id]?.focus() } }}>
+                        <p className={s.instruction}>{r.instruction}</p>
+                        {isRunning ? (
+                          <ol className={s.steps} aria-label="Run steps">
+                            {steps.map((st, i) => (
+                              <li key={st} aria-current={i === step ? 'step' : undefined} data-state={i < step ? 'done' : i === step ? 'now' : 'next'}>
+                                {i < step ? <Check size={iconSize.md} aria-hidden="true" /> : i === step ? <LoaderCircle size={iconSize.md} className={s.spin} aria-hidden="true" /> : <span className={s.pending} aria-hidden="true" />}
+                                {st}
+                              </li>
+                            ))}
+                          </ol>
+                        ) : r.report ? <Report text={r.report} /> : null}
+                        <History routine={r} now={now} />
+                        <ScheduleFields value={r.schedule} onChange={(schedule) => { patch(r.id, { schedule }); onSave?.({ ...r, schedule }, { created: false }); setNote(`${r.name}: ${words(schedule)}`) }} />
+                        <div className={s.actions}>
+                          <Button type="button" variant={isRunning ? 'secondary' : 'primary'} onClick={() => (isRunning ? stop(r) : start(r))}>
+                            {isRunning ? <Square size={iconSize.sm} fill="currentColor" aria-hidden="true" /> : <Play size={iconSize.sm} aria-hidden="true" />}{isRunning ? 'Stop' : 'Run now'}
+                          </Button>
+                        </div>
+                      </section>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </motion.li>
+            )
+          })}
+        </AnimatePresence>
+      </ul>
+      {!list.length && <p className={s.empty}>No routines yet. Choose New routine to create one.</p>}
+      <p className={s.sr} role="status" aria-live="polite">{note}</p>
     </section>
   )
 }

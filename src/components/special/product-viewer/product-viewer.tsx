@@ -1,14 +1,16 @@
 'use client'
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { AnimatePresence, motion, useMotionValue, useSpring, useTransform, type PanInfo, type Transition } from 'motion/react'
-import { Bookmark, Check, ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react'
+import { Check, ChevronLeft, ChevronRight, Maximize2, ShoppingBag, X } from 'lucide-react'
 import { createElement, useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { transitions } from '../../../design-system/motion/presets'
 import { iconSize, spring } from '../../../design-system/tokens/tokens'
 import { cx } from '../../../utilities/cx'
-import { InlineCounter } from '../../kit/kit'
-import { FINISH_SWATCHES, WORKSHOP_SCENE } from './product-viewer-art'
+import { ElasticIndicator } from '../../../design-system/motion/indicator'
+import { Button } from '../../actions/button/button'
+import AnimatedCounter from '../../data-display/animated-counter/animated-counter'
+import { FINISH_SWATCHES, LAMP_GLOW, LAMP_SCENE } from './product-viewer-art'
 import styles from './product-viewer.module.css'
 
 export interface ProductViewerColor {
@@ -16,14 +18,14 @@ export interface ProductViewerColor {
   value: string
   /** Finish name shown in the list and beside the heading. */
   label: string
-  /** CSS colour of the chip and of the chair wood in the generated artwork. */
+  /** CSS colour of the chip and of the product in the generated artwork. */
   swatch: string
 }
 
 export interface ProductViewerSize {
   /** Stable id. */
   value: string
-  /** Name of the offer in the list. */
+  /** Name of the size in the list. */
   label: string
   /** Price in whole dollars. */
   price: number
@@ -36,9 +38,9 @@ export interface ProductViewerProps {
   name?: string
   /** Finishes with their chip colour. */
   colors?: ProductViewerColor[]
-  /** Offers with prices and sold out flags. */
+  /** Sizes with prices and sold out flags. */
   sizes?: ProductViewerSize[]
-  /** Offer whose price shows before one is chosen. */
+  /** Size whose price shows before one is chosen. */
   defaultPriceSize?: string
   /** Finish selected at first. */
   defaultColor?: string
@@ -48,7 +50,7 @@ export interface ProductViewerProps {
   magnifier?: boolean
   /** Width over height of the main photo. */
   aspectRatio?: number
-  /** Called when an offer is reserved. */
+  /** Called when an item is added to the bag. */
   onAdd?: (item: { color: string; size: string }) => void
   /** Class on the root. */
   className?: string
@@ -57,21 +59,20 @@ export interface ProductViewerProps {
 const STILL: Transition = { type: false }
 
 const COLORS: ProductViewerColor[] = [
-  { value: 'natural', label: 'Natural oil', swatch: FINISH_SWATCHES.natural },
-  { value: 'walnut', label: 'Dark walnut', swatch: FINISH_SWATCHES.walnut },
-  { value: 'ink', label: 'Ink black', swatch: FINISH_SWATCHES.ink },
+  { value: 'pine', label: 'Pine', swatch: FINISH_SWATCHES.pine },
+  { value: 'clay', label: 'Clay', swatch: FINISH_SWATCHES.clay },
+  { value: 'graphite', label: 'Graphite', swatch: FINISH_SWATCHES.graphite },
 ]
 const SIZES: ProductViewerSize[] = [
-  { value: 'single', label: 'One chair', price: 160, soldOut: ['ink'] },
-  { value: 'pair', label: 'Pair', price: 300 },
-  { value: 'four', label: 'Set of four', price: 580 },
-  { value: 'six', label: 'Set of six', price: 840 },
-  { value: 'eight', label: 'Set of eight', price: 1080, soldOut: true },
+  { value: 'small', label: 'Small', price: 89 },
+  { value: 'medium', label: 'Medium', price: 129 },
+  { value: 'large', label: 'Large', price: 169, soldOut: ['clay'] },
+  { value: 'floor', label: 'Floor', price: 249, soldOut: true },
 ]
 const VIEWS = [
-  { box: '0 0 400 500', label: 'Whole chair' },
-  { box: '110 140 180 225', label: 'Back slats' },
-  { box: '230 290 100 125', label: 'Clamped joint' },
+  { box: '0 0 400 500', label: 'On the sideboard' },
+  { box: '96 108 208 208', label: 'Shade' },
+  { box: '110 270 180 180', label: 'Stem and base' },
 ]
 
 /** Whether an offer is unavailable in a given finish. */
@@ -79,27 +80,40 @@ export function isSoldOut(size: ProductViewerSize, color: string): boolean {
   return size.soldOut === true || (Array.isArray(size.soldOut) && size.soldOut.includes(color))
 }
 
-/** Workshop artwork. The chair wood takes its colour from the selected finish. */
-function Scene({ swatch, box, className }: { swatch: string; box: string; className?: string }) {
+/** Product artwork. The lamp takes its colour from the selected finish; the light and shade ride on top. */
+function Scene({ swatch, box, className, fit = 'slice' }: { swatch: string; box: string; className?: string; fit?: 'slice' | 'meet' }) {
+  const id = useId()
+  const paint: Record<string, string> = { shade: `url(#${id}-shade)`, glow: `url(#${id}-glow)` }
   return (
-    <svg className={cx(styles.scene, className)} viewBox={box} preserveAspectRatio="xMidYMid slice" style={{ ['--wood' as string]: swatch }} aria-hidden="true">
-      {WORKSHOP_SCENE.map((s, i) =>
+    <svg className={cx(styles.scene, className)} viewBox={box} preserveAspectRatio={`xMidYMid ${fit}`} style={{ ['--wood' as string]: swatch }} aria-hidden="true">
+      <defs>
+        <linearGradient id={`${id}-shade`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="white" stopOpacity=".28" />
+          <stop offset=".45" stopColor="white" stopOpacity="0" />
+          <stop offset="1" stopColor="black" stopOpacity=".34" />
+        </linearGradient>
+        <radialGradient id={`${id}-glow`}>
+          <stop offset="0" stopColor={LAMP_GLOW} stopOpacity=".95" />
+          <stop offset="1" stopColor={LAMP_GLOW} stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      {LAMP_SCENE.map((s, i) =>
         createElement(s.tag, {
           key: i,
           ...s.attrs,
-          style: { fill: s.fill, stroke: s.stroke, strokeWidth: s.strokeWidth, opacity: s.opacity, strokeLinecap: 'round' as const },
+          style: { fill: s.fill && (paint[s.fill] ?? s.fill), stroke: s.stroke, strokeWidth: s.strokeWidth, opacity: s.opacity, strokeLinecap: 'round' as const },
         }),
       )}
     </svg>
   )
 }
 
-/** Product media for a restored chair: a hover lens, a captioned photo strip, swipe, a large view with zoom, and finish and set lists beside it. */
+/** A product gallery with a hover magnifier, gliding thumbnails, swipe, a large view with zoom, and finish and size pickers. */
 export function ProductViewer({
-  name = 'Ladder back chair, restored',
+  name = 'Dome table lamp',
   colors = COLORS,
   sizes = SIZES,
-  defaultPriceSize = 'pair',
+  defaultPriceSize = 'medium',
   defaultColor,
   zoom = 2.4,
   magnifier = true,
@@ -114,8 +128,9 @@ export function ProductViewer({
   const [index, setIndex] = useState(0)
   const [open, setOpen] = useState(false)
   const [lens, setLens] = useState(false)
-  const [held, setHeld] = useState(0)
-  const [note, setNote] = useState('')
+  const [bag, setBag] = useState(0)
+  const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle')
+  const timer = useRef(0)
   const [stage, setStage] = useState({ w: 400, h: 400 })
   const stageRef = useRef<HTMLDivElement>(null)
   const dragged = useRef(false)
@@ -143,11 +158,13 @@ export function ProductViewer({
     return () => ro.disconnect()
   }, [])
 
+  useEffect(() => () => window.clearTimeout(timer.current), [])
+
   const step = (dir: number) => setIndex((i) => (i + dir + VIEWS.length) % VIEWS.length)
 
   const chooseColor = (value: string) => {
     setColor(value)
-    setNote('')
+    setStatus('idle')
     const sel = sizes.find((s) => s.value === size)
     if (sel && isSoldOut(sel, value)) setSize(null)
   }
@@ -171,11 +188,20 @@ export function ProductViewer({
     if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1) }
   }
 
-  const reserve = () => {
-    if (!size) { setNote('Choose a set before reserving.'); return }
-    setNote('')
-    setHeld((n) => n + 1)
-    onAdd?.({ color, size })
+  const addToBag = () => {
+    window.clearTimeout(timer.current)
+    if (!size) {
+      setStatus('error')
+    } else {
+      setStatus('success')
+      setBag((n) => n + 1)
+      onAdd?.({ color, size })
+    }
+    timer.current = window.setTimeout(() => setStatus('idle'), 1800)
+  }
+  const pickSize = (value: string) => {
+    setSize(value)
+    setStatus('idle')
   }
 
   /** Roving radiogroup keys: arrows move and select, skipping unavailable options. */
@@ -197,19 +223,10 @@ export function ProductViewer({
     : { initial: { opacity: 0, scale: 0.985 }, animate: { opacity: 1, scale: 1 }, exit: { opacity: 0 }, transition: transitions.enter }
 
   const label = `${name}, ${current.label.toLowerCase()}`
-  const move = reduced ? STILL : transitions.layout
+  const soldOutLine = soldOutNow.length ? `Sold out in ${current.label.toLowerCase()}: ${soldOutNow.map((s) => s.label).join(', ')}` : '\u00a0'
 
   return (
     <div className={cx(styles.root, className)} data-house>
-      <header className={styles.titleRow}>
-        <h3 className={styles.name}>{name}</h3>
-        <span className={styles.held} role="status" aria-label={`Reserved, ${held} ${held === 1 ? 'offer' : 'offers'}`}>
-          <Bookmark size={iconSize.sm} aria-hidden="true" />
-          <span aria-hidden="true">Reserved</span>
-          <InlineCounter value={held} label="Offers reserved" />
-        </span>
-      </header>
-
       <div className={styles.body}>
         <div className={styles.media}>
           <div
@@ -263,35 +280,40 @@ export function ProductViewer({
                 type="button"
                 role="tab"
                 aria-selected={index === i}
+                aria-label={v.label}
                 tabIndex={index === i ? 0 : -1}
-                className={cx(styles.thumb, index === i && styles.thumbOn)}
+                className={styles.thumb}
                 onClick={() => setIndex(i)}
                 onKeyDown={(e) => rove(e, VIEWS, i, () => true, (item) => setIndex(VIEWS.indexOf(item)))}
               >
-                <span className={styles.thumbFrame}>
-                  <Scene swatch={current.swatch} box={v.box} className={styles.thumbArt} />
-                  {index === i && <motion.span layoutId={`${uid}-thumb`} className={styles.thumbRing} transition={move} />}
-                </span>
-                <span className={styles.thumbText}>{v.label}</span>
+                <Scene swatch={current.swatch} box={v.box} />
               </button>
             ))}
+            <ElasticIndicator selector='[aria-selected="true"]' className={styles.ring} />
           </div>
         </div>
 
         <div className={styles.panel}>
+          <div className={styles.titleRow}>
+            <h3 className={styles.name}>{name}</h3>
+            <span className={styles.bag} role="status" aria-label={`In bag, ${bag} ${bag === 1 ? 'item' : 'items'}`}>
+              <ShoppingBag size={iconSize.md} aria-hidden="true" />
+              <span aria-hidden="true"><AnimatedCounter value={bag} /></span>
+            </span>
+          </div>
           <p className={styles.price}>
-            <span className={styles.amount}><InlineCounter value={priceSize.price} prefix="$" /></span>
+            <span className={styles.amount}><AnimatedCounter value={priceSize.price} prefix="$" /></span>
             <span className={styles.set}>{priceSize.label}</span>
           </p>
 
           <div className={styles.field}>
             <div className={styles.fieldHead} id={`${uid}-color`}>
-              <span className={styles.fieldName}>Finish</span>
+              <span className={styles.fieldName}>Color</span>
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.span key={current.value} className={styles.fieldValue} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={reduced ? STILL : transitions.instant}>{current.label}</motion.span>
               </AnimatePresence>
             </div>
-            <div className={styles.choices} role="radiogroup" aria-labelledby={`${uid}-color`}>
+            <div className={styles.swatches} role="radiogroup" aria-labelledby={`${uid}-color`}>
               {colors.map((c, i) => (
                 <button
                   key={c.value}
@@ -299,25 +321,25 @@ export function ProductViewer({
                   role="radio"
                   aria-checked={color === c.value}
                   tabIndex={color === c.value ? 0 : -1}
-                  className={styles.choice}
+                  className={styles.swatch}
+                  title={c.label}
                   onClick={() => chooseColor(c.value)}
                   onKeyDown={(e) => rove(e, colors, i, () => true, (item) => chooseColor(item.value))}
                 >
-                  {color === c.value && <motion.span layoutId={`${uid}-finish`} className={styles.mark} transition={move} />}
-                  <span className={styles.chip} style={{ background: c.swatch }} aria-hidden="true" />
-                  <span className={styles.choiceText}>{c.label}</span>
-                  {color === c.value && <Check size={iconSize.sm} className={styles.tick} aria-hidden="true" />}
+                  <span className={styles.chip} style={{ background: c.swatch }} aria-hidden="true">{color === c.value && <Check size={iconSize.md} />}</span>
+                  <span className={styles.srOnly}>{c.label}</span>
                 </button>
               ))}
+              <ElasticIndicator selector='[aria-checked="true"]' className={styles.swatchRing} />
             </div>
           </div>
 
           <div className={styles.field}>
             <div className={styles.fieldHead} id={`${uid}-size`}>
-              <span className={styles.fieldName}>Set</span>
-              <span className={styles.fieldValue}>{sizes.find((s) => s.value === size)?.label ?? 'None chosen'}</span>
+              <span className={styles.fieldName}>Size</span>
+              <span className={styles.fieldValue}>{sizes.find((s) => s.value === size)?.label ?? 'Select a size'}</span>
             </div>
-            <div className={styles.choices} role="radiogroup" aria-labelledby={`${uid}-size`}>
+            <div className={styles.sizes} role="radiogroup" aria-labelledby={`${uid}-size`}>
               {sizes.map((s, i) => {
                 const out = isSoldOut(s, color)
                 const first = size ? size === s.value : sizes.findIndex((x) => !isSoldOut(x, color)) === i
@@ -328,25 +350,23 @@ export function ProductViewer({
                     role="radio"
                     aria-checked={size === s.value}
                     aria-disabled={out || undefined}
+                    aria-label={out ? `${s.label}, sold out` : `${s.label}, $${s.price}`}
                     tabIndex={first ? 0 : -1}
                     className={cx(styles.choice, out && styles.out)}
-                    onClick={() => { if (!out) { setSize(s.value); setNote('') } }}
-                    onKeyDown={(e) => rove(e, sizes, i, (item) => !isSoldOut(item, color), (item) => setSize(item.value))}
+                    onClick={() => { if (!out) pickSize(s.value) }}
+                    onKeyDown={(e) => rove(e, sizes, i, (item) => !isSoldOut(item, color), (item) => pickSize(item.value))}
                   >
-                    {size === s.value && <motion.span layoutId={`${uid}-set`} className={styles.mark} transition={move} />}
-                    <span className={styles.choiceText}>{s.label}</span>
-                    <span className={styles.cost}>{out ? 'Sold out' : `$${s.price}`}</span>
+                    {s.label}
                   </button>
                 )
               })}
+              <ElasticIndicator selector='[aria-checked="true"]' className={styles.sizeRing} />
             </div>
           </div>
 
           <div className={styles.actions}>
-            <button type="button" className={styles.add} onClick={reserve}>Reserve</button>
-            <p className={cx(styles.foot, note && styles.footNote)} role={note ? 'alert' : undefined}>
-              {note || (soldOutNow.length ? `Unavailable in ${current.label.toLowerCase()}: ${soldOutNow.map((s) => s.label).join(', ')}` : '\u00a0')}
-            </p>
+            <Button size="lg" className={styles.add} status={status} successLabel="Added to bag" errorLabel="Select a size first" onClick={addToBag}>Add to bag</Button>
+            <p className={styles.foot}>{soldOutLine}</p>
           </div>
         </div>
       </div>
@@ -405,7 +425,7 @@ function Viewer({ open, onOpenChange, index, step, setIndex, swatch, label, zoom
           <div className={styles.viewport} onPointerMove={zoomed ? pan : undefined}>
             <button type="button" className={cx(styles.zoomBtn, zoomed && styles.zoomed)} aria-label={zoomed ? 'Zoom out' : 'Zoom in'} aria-pressed={zoomed} onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); setOrigin({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 }); setZoomed(!zoomed) }}>
               <motion.div className={styles.zoomLayer} animate={{ scale: zoomed ? zoom : 1 }} transition={reduced ? STILL : transitions.spring} style={{ transformOrigin: `${origin.x}% ${origin.y}%` }}>
-                <Scene swatch={swatch} box={VIEWS[index].box} />
+                <Scene swatch={swatch} box={VIEWS[index].box} fit="meet" />
               </motion.div>
             </button>
             <button type="button" className={cx(styles.nav, styles.navPrev)} aria-label="Previous photo" onClick={() => step(-1)}><ChevronLeft size={iconSize.lg} aria-hidden="true" /></button>
@@ -418,16 +438,11 @@ function Viewer({ open, onOpenChange, index, step, setIndex, swatch, label, zoom
   )
 }
 
-/** A sample restoration catalogue moment. The large viewer stays closed until someone chooses the photo. */
 export function ProductViewerDemo() {
   return (
     <div data-house className={styles.demo}>
-      <div className={styles.demoContext}>
-        <p className={styles.demoPlace}>Workshop catalogue</p>
-        <p className={styles.demoMetaText}>Restoration batch 12 · sample listing</p>
-      </div>
       <ProductViewer />
-      <p className={styles.demoNote}>Sample listing. Reservations stay in this preview.</p>
+      <p className={styles.demoNote}>Sample product. The bag stays in this preview.</p>
     </div>
   )
 }

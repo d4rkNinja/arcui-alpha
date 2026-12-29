@@ -77,6 +77,12 @@ export interface TreeTableProps<T> {
   emptyState?: ReactNode;
   className?: string;
   ref?: Ref<HTMLDivElement>;
+  /** A heading inside the table's surface. */
+  title?: ReactNode;
+  /** One quiet line under the title. */
+  description?: ReactNode;
+  /** Sits at the end of the heading, such as a running total or the one action for the selection. */
+  action?: ReactNode;
 }
 
 type Line =
@@ -111,14 +117,20 @@ export function collectExpandableIds<T>(rows: TreeTableRow<T>[], loaded?: Record
 export function TreeTable<T>({
   rows, columns, label, expanded: expandedProp, defaultExpanded = [], onExpandedChange, selectable = false,
   selected: selectedProp, defaultSelected = [], onSelectedChange, sort: sortProp, defaultSort = null, onSortChange,
-  loadChildren, rowLabel, onRowActivate, maxHeight, emptyState, className, ref,
+  loadChildren, rowLabel, onRowActivate, maxHeight, emptyState, className, ref, title, description, action,
 }: TreeTableProps<T>) {
   const uid = useId().replace(/[^a-zA-Z0-9-]/g, "");
   const reduced = useReducedFlag();
   const rootRef = useRef<HTMLDivElement | null>(null);
   // Rows grow from zero in pixels, so the density token is measured rather than repeated here.
   const probeRef = useRef<HTMLSpanElement>(null);
-  const [ROW, setRowHeight] = useState(40);
+  const [ROW, setRowHeight] = useState(48);
+  // Rows take the measured height at once on mount; only later changes, such as a density switch, travel.
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setSettled(true));
+    return () => cancelAnimationFrame(frame);
+  }, []);
   useLayoutEffect(() => {
     const node = probeRef.current;
     if (!node) return;
@@ -369,13 +381,15 @@ export function TreeTable<T>({
   const activeBranch = active ? (byId.get(active)?.expanded ? active : byId.get(active)?.parentId) : null;
   const sortKey = sort ? `${sort.columnId}:${sort.direction}` : "none";
   const height: Transition = reduced ? { duration: 0 } : spring.smooth;
+  const still: Transition = { duration: 0 };
   const fade: Transition = reduced ? { duration: 0 } : { ...height, opacity: { duration: duration.standard, ease: [...ease.enter] } };
   const exit = reduced ? { opacity: 0, transition: { duration: duration.instant } } : { height: 0, opacity: 0, transition: { height, opacity: { duration: duration.fast, ease: [...ease.standard] } } };
   // A loading row whose children just arrived leaves at once; its first child already fills the slot.
   const pendingVariants = (parentId: string) => ({
     leave: (taken?: Set<string>) => taken?.has(parentId) ? { height: 0, opacity: 0, transition: { duration: 0 } } : exit,
   });
-  const indent = width !== null && width < 360 ? 12 : 20;
+  // Never below 16: the guide of the level above would run through the chevron.
+  const indent = width !== null && width < 360 ? 16 : 20;
   const style = { "--tt-columns": template, "--tt-row": `${ROW}px`, "--tt-indent": `${indent}px`, "--tt-chevron": `${CHEVRON}px`, "--tt-max": maxHeight === undefined ? "none" : typeof maxHeight === "number" ? `${maxHeight}px` : maxHeight } as CSSProperties;
   const [treeColumn, ...restColumns] = shown;
 
@@ -384,6 +398,13 @@ export function TreeTable<T>({
 
   return <div ref={node => { rootRef.current = node; if (typeof ref === "function") ref(node); else if (ref) ref.current = node; }}
     className={cx(styles.root, className)} style={style}>
+    {(title || description || action) && <div className={styles.top}>
+      <div className={styles.heading}>
+        {title && <strong>{title}</strong>}
+        {description && <span>{description}</span>}
+      </div>
+      {action && <div className={styles.action}>{action}</div>}
+    </div>}
     <div className={styles.scroller}>
       <span ref={probeRef} className={styles.probe} aria-hidden="true" />
     <div role="treegrid" aria-label={label} aria-multiselectable={selectable || undefined} aria-rowcount={rowLines.length + 1} className={styles.grid}>
@@ -441,7 +462,7 @@ export function TreeTable<T>({
               role="row" aria-level={line.depth} aria-posinset={line.position} aria-setsize={line.size} aria-expanded={line.expandable ? line.expanded : undefined}
               aria-selected={selectable ? checked === true : undefined} aria-busy={loading || undefined}
               tabIndex={tabId === line.key ? 0 : -1} className={styles.row} data-selected={checked === true || undefined} data-expandable={line.expandable || undefined}
-              initial={enter} animate={{ height: ROW, opacity: 1 }} exit={exit} transition={fade}
+              initial={enter} animate={{ height: ROW, opacity: 1 }} exit={exit} transition={settled ? fade : still}
               layout="position" layoutDependency={sortKey}
               onFocus={event => { if (event.target === event.currentTarget) setFocusId(line.key); }}
               onPointerEnter={() => setHoverId(line.key)} onPointerLeave={() => setHoverId(id => id === line.key ? null : id)}

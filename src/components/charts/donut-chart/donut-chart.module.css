@@ -20,10 +20,12 @@
 /* The centre reads the active segment, or the total at rest. Old and new readouts share one grid cell, so a swap never moves or resizes anything. */
 .center { position: absolute; top: 50%; left: 50%; display: grid; width: calc(var(--inner) - calc(var(--unit) * 4)); transform: translate(-50%, -50%); pointer-events: none; }
 .readout { grid-area: 1 / 1; display: grid; min-width: 0; justify-items: center; gap: var(--space-0-5); text-align: center; }
-.centerLabel, .centerMeta { display: block; width: 100%; min-height: calc(1em * var(--leading-body)); overflow: hidden; font-size: var(--text-xs); line-height: var(--leading-body); text-overflow: ellipsis; white-space: nowrap; }
+.centerLabel, .centerMeta { display: block; width: 100%; min-height: var(--chip-height); overflow: hidden; font-size: var(--text-sm); line-height: var(--leading-body); text-overflow: ellipsis; white-space: nowrap; }
 .centerLabel { color: var(--text-secondary); }
+.readout[data-empty] { align-content: center; }
+.readout[data-empty] > :not(.centerLabel) { display: none; }
 .centerMeta { color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.centerValue { display: block; max-width: 100%; min-height: calc(1em * var(--leading-display)); overflow: hidden; font-family: var(--font-display); font-size: var(--text-2xl); font-weight: var(--weight-medium); letter-spacing: var(--tracking-display); line-height: var(--leading-display); font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
+.centerValue { display: block; max-width: 100%; min-height: calc(1em * var(--leading-display)); overflow: hidden; font-family: var(--font-display); font-size: var(--text-4xl); font-weight: var(--weight-medium); letter-spacing: var(--tracking-display); line-height: var(--leading-display); font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Legend rows mirror the segments: hovering either lights both. */
 /* Rows carry their own 2px spacing so a row closing its height takes its gap with it; the list's negative margin drops the last one. */
@@ -31,7 +33,7 @@
 .item { overflow: hidden; }
 .item > .row { margin-bottom: var(--space-0-5); }
 .row { display: grid; width: 100%; min-height: var(--row-height); --focus-outline-offset: calc(-1 * var(--border-width-thick)); grid-template-columns: calc(var(--unit) * 2.5) minmax(0, 1fr) auto 3.25em; align-items: center; column-gap: var(--space-3); padding: var(--space-2) var(--space-3); border: 0; border-radius: var(--radius-control); background: transparent; color: var(--foreground); cursor: pointer; font: inherit; font-size: var(--text-sm); line-height: var(--leading-body); text-align: left; -webkit-tap-highlight-color: transparent; transition: background-color var(--duration-fast) var(--ease-standard), transform var(--duration-instant) var(--ease-standard); }
-.row:active { transform: scale(var(--press-scale, .985)); }
+.row:active { transform: scale(var(--press-scale)); }
 .row[data-active] { background: var(--highlight); }
 .row[data-pinned] { background: var(--accent-soft); }
 .row[data-pinned] .rowLabel { color: var(--link-accent); }

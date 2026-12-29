@@ -1,28 +1,31 @@
 'use client'
-import { Panel } from '../../kit/kit'
 import { AvatarGroup } from '../avatar-group/avatar-group'
 import { v2Avatar } from '../../../utilities/arc/v2-avatars'
 import { Kanban, type Card } from './kanban'
+import s from './kanban.module.css'
 
 const team = ['Ava Mitchell', 'Daniel Kim', 'Emma Collins', 'Marcus Johnson']
 const cards: Card[] = [
-  { id: '1', title: 'Define tokens', column: 'Done', tag: 'Design', assignee: 'Ava Mitchell' },
-  { id: '5', title: 'Ship the install command', column: 'Done', tag: 'Code', assignee: 'Marcus Johnson' },
-  { id: '2', title: 'Build chart core', column: 'In progress', tag: 'Code', assignee: 'Daniel Kim' },
-  { id: '6', title: 'Record motion walkthrough', column: 'In progress', tag: 'Docs', assignee: 'Emma Collins' },
+  { id: '1', title: 'Add single sign-on for Okta', column: 'Done', tag: 'Auth', assignee: 'Ava Mitchell' },
+  { id: '5', title: 'Send receipts after each payment', column: 'Done', tag: 'Billing', assignee: 'Marcus Johnson' },
+  { id: '2', title: 'Fix invoice PDF totals', column: 'In progress', tag: 'Billing', assignee: 'Daniel Kim' },
+  { id: '6', title: 'Retry failed webhooks', column: 'In progress', tag: 'API', assignee: 'Emma Collins' },
   { id: '3', title: 'Write docs', column: 'To do', tag: 'Docs', assignee: 'Emma Collins' },
-  { id: '4', title: 'Audit focus order', column: 'To do', tag: 'A11y' },
+  { id: '4', title: 'Rate limit the public API', column: 'To do', tag: 'API' },
 ]
 
 /** A sprint board with the team on it and a two card limit on work in progress. */
 export function KanbanDemo() {
   return (
-    <Panel
-      title="Sprint 38"
-      description="Sample tasks. Drag a card, or move it with its arrows."
-      actions={<AvatarGroup size="sm" members={team.map((name) => ({ name, src: v2Avatar(name) }))} />}
-    >
+    <div className={s.demo}>
+      <header className={s.demoHead}>
+        <div>
+          <h2 className={s.demoTitle}>Sprint 38</h2>
+          <p className={s.demoMeta}>Sample tasks for the platform team</p>
+        </div>
+        <AvatarGroup size="sm" members={team.map((name) => ({ name, src: v2Avatar(name) }))} />
+      </header>
       <Kanban cards={cards} limits={{ 'In progress': 2 }} />
-    </Panel>
+    </div>
   )
 }

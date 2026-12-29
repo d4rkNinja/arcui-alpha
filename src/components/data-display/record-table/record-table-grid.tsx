@@ -44,7 +44,7 @@ export type DataGridProps = {
   label?: string
   /** Column definitions in the order they are given. */
   columns?: GridColumn[]
-  /** Rows the grid starts with. Ten thousand sample tide stations when omitted. */
+  /** Rows the grid starts with. Ten thousand sample accounts when omitted. */
   defaultRows?: GridRow[]
   /** Called with the whole row list after every edit, fill, paste, clear, delete, undo or redo. */
   onRowsChange?: (rows: GridRow[]) => void
@@ -66,17 +66,17 @@ const BUFFER = 6
 const rowHeights: Record<GridDensity, number> = { compact: 32, standard: 40, comfortable: 48 }
 const isNumeric = (t?: GridColumnType) => t === 'number' || t === 'currency' || t === 'percent'
 
-const stewards = ['Brynja Halvorsen', 'Cormac Teague', 'Yusra Qadri', 'Leif Armitage', 'Odalys Ferreira', 'Piet Vandermeer', 'Tamsin Rooke', 'Kwabena Asante']
-const basins = ['Estuary', 'Open coast', 'Deep water', 'Lagoon', 'Tidal river']
-const statuses = ['In service', 'Drifting', 'Offline', 'Calibrating', 'Retired']
-const places = ['Pilchard Steps', 'Anchor Rock', 'Sedge Bank', 'Wrasse Point', 'Tar Quay', 'Samphire Flat', 'Skua Ledge', 'Pebble Gut', 'Beacon Head', 'Limpet Bay', 'Flotsam', 'Puffin Isle', 'Barnacle Shelf', 'Spray Gate', 'Slack Cove', 'Eel Run', 'Thrift', 'Kelpie Line', 'Plumb', 'Capstan', 'Shoal', 'Cobble', 'Lead Line', 'Marsh Mouth']
+const owners = ['Ava Mitchell', 'Daniel Kim', 'Emma Collins', 'Marcus Johnson', 'Priya Raman', 'Leo Martins', 'Hana Sato', 'Sam Okafor']
+const regions = ['North America', 'Europe', 'Asia Pacific', 'Latin America', 'Middle East']
+const statuses = ['Active', 'At risk', 'Trial', 'Paused', 'Churned']
+const companies = ['Northwind', 'Fernhill', 'Cobalt', 'Juniper', 'Marlow', 'Tidal', 'Vale', 'Parcel', 'Lumen', 'Cedar', 'Brightline', 'Harbor', 'Pinecrest', 'Atlas', 'Meridian', 'Summit', 'Quartz', 'Larkspur', 'Ironwood', 'Beacon', 'Orchard', 'Saffron', 'Granite', 'Willow']
 const head: [string, string, string, string][] = [
-  ['Pilchard Steps', 'Brynja Halvorsen', 'Estuary', 'In service'], ['Anchor Rock', 'Cormac Teague', 'Open coast', 'In service'], ['Sedge Bank', 'Cormac Teague', 'Estuary', 'Calibrating'],
-  ['Wrasse Point', 'Leif Armitage', 'Deep water', 'Calibrating'], ['Tar Quay', 'Yusra Qadri', 'Estuary', 'Offline'], ['Samphire Flat', 'Leif Armitage', 'Lagoon', 'In service'],
-  ['Skua Ledge', 'Odalys Ferreira', 'Estuary', 'Drifting'],
+  ['Northwind', 'Ava Mitchell', 'North America', 'Active'], ['Fernhill', 'Daniel Kim', 'Europe', 'Active'], ['Cobalt', 'Daniel Kim', 'Europe', 'At risk'],
+  ['Juniper', 'Marcus Johnson', 'Asia Pacific', 'Trial'], ['Marlow', 'Emma Collins', 'North America', 'Paused'], ['Tidal', 'Marcus Johnson', 'Latin America', 'Active'],
+  ['Vale', 'Priya Raman', 'Middle East', 'At risk'],
 ]
 
-/** Sample tide station readings: deterministic, so the first render never changes. */
+/** Sample customer accounts: deterministic, so the first render never changes. */
 export function sampleRows(count = 10000): GridRow[] {
   const r = seeded(7)
   const pick = <T,>(list: T[]) => list[Math.floor(r() * list.length)]
@@ -85,20 +85,20 @@ export function sampleRows(count = 10000): GridRow[] {
     const day = new Date(Date.UTC(2026, 0, 1) + Math.floor(r() * 540) * 86400000).toISOString().slice(0, 10)
     return {
       id: `r${i + 1}`,
-      station: h ? h[0] : `${places[i % places.length]}${i >= places.length ? ` ${Math.floor(i / places.length) + 1}` : ''}`,
-      steward: h ? h[1] : pick(stewards), basin: h ? h[2] : pick(basins), status: h ? h[3] : pick(statuses),
-      level: Math.round((0.2 + r() * 4.6) * 100) / 100, battery: Math.round(40 + r() * 58), seen: day,
+      account: h ? h[0] : `${companies[i % companies.length]}${i >= companies.length ? ` ${Math.floor(i / companies.length) + 1}` : ''}`,
+      owner: h ? h[1] : pick(owners), region: h ? h[2] : pick(regions), status: h ? h[3] : pick(statuses),
+      revenue: Math.round(40 + r() * 960) * 100, usage: Math.round(40 + r() * 58), renews: day,
     }
   })
 }
 const sampleColumns: GridColumn[] = [
-  { key: 'station', label: 'Station', width: 196, pinned: true },
-  { key: 'steward', label: 'Steward', width: 188, type: 'select', options: stewards, avatar: true },
-  { key: 'basin', label: 'Basin', width: 136, type: 'select', options: basins },
-  { key: 'status', label: 'Status', width: 148, type: 'select', options: statuses },
-  { key: 'level', label: 'Level in m', width: 128, type: 'number', decimals: 2, aggregate: 'average' },
-  { key: 'battery', label: 'Battery', width: 112, type: 'percent' },
-  { key: 'seen', label: 'Last reading', width: 148, type: 'date' },
+  { key: 'account', label: 'Account', width: 168, pinned: true },
+  { key: 'owner', label: 'Owner', width: 188, type: 'select', options: owners, avatar: true },
+  { key: 'region', label: 'Region', width: 148, type: 'select', options: regions },
+  { key: 'status', label: 'Status', width: 112, type: 'select', options: statuses },
+  { key: 'revenue', label: 'Annual revenue', width: 148, type: 'currency' },
+  { key: 'usage', label: 'Seat usage', width: 112, type: 'percent' },
+  { key: 'renews', label: 'Renews', width: 136, type: 'date' },
 ]
 
 /* ---------- pure helpers ---------- */
@@ -327,8 +327,8 @@ const BodyRow = memo(function BodyRow(p: RowProps) {
 const emptyFilters: Record<string, string> = {}
 const initialsOf = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
 
-/** A spreadsheet style grid of tide stations: range selection, inline editing, fill handle, clipboard, undo, sort, filters and a totals row over thousands of rows. Search has its own row under the title, the icon tools sit at the right of the title band, and the cell reference, counts and undo controls live in a status bar at the foot. */
-export function DataGrid({ label = 'Stations', columns = sampleColumns, defaultRows, onRowsChange, maxHeight = 440, defaultDensity, loading = false, emptyMessage = 'No stations listed yet' }: DataGridProps) {
+/** A spreadsheet grid: range selection, inline editing, fill handle, clipboard, undo, animated sorting, filters and a totals row over thousands of rows. */
+export function DataGrid({ label = 'Accounts', columns = sampleColumns, defaultRows, onRowsChange, maxHeight = 440, defaultDensity, loading = false, emptyMessage = 'No rows yet' }: DataGridProps) {
   const gid = useId()
   const reduced = useReducedMotion()
   const later = useTimeout()
@@ -680,7 +680,7 @@ export function DataGrid({ label = 'Stations', columns = sampleColumns, defaultR
   const bulk = checked.length > 0
   const swap = reduced ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } } : enter
   const filtered = order.length !== rows.length
-  const fmtRows = (n: number) => `${Math.round(n).toLocaleString('en-US')} stations`
+  const fmtRows = (n: number) => `${Math.round(n).toLocaleString('en-US')} rows`
 
   const body: ReactNode[] = []
   for (let ri = start; ri < end; ri++) {
@@ -766,7 +766,7 @@ export function DataGrid({ label = 'Stations', columns = sampleColumns, defaultR
         </AnimatePresence>
       </div>
 
-      <div ref={scroller} className={styles.scroller} role={'grid'} tabIndex={0} aria-label={label} aria-multiselectable="true" aria-rowcount={order.length + 2} aria-colcount={cols.length + 1} aria-busy={loading || undefined}
+      <div ref={scroller} className={styles.scroller} role={'grid'} tabIndex={0} aria-label={label} aria-describedby={`${gid}-help`} aria-multiselectable="true" aria-rowcount={order.length + 2} aria-colcount={cols.length + 1} aria-busy={loading || undefined}
         aria-activedescendant={order.length && !edit ? `${gid}-${sel.ar}-${sel.ac}` : undefined}
         style={{ maxHeight, '--row-h': `${h}px`, '--head-h': `${HEAD}px`, '--filter-h': `${FILTER}px`, '--total-h': `${TOTAL}px` } as CSSProperties}
         onScroll={onScroll} onKeyDown={onKeyDown} onCopy={onCopy} onCut={onCut} onPaste={onPaste}
@@ -774,7 +774,7 @@ export function DataGrid({ label = 'Stations', columns = sampleColumns, defaultR
         <div className={styles.sizer} style={{ minWidth: total }}>
           <div role="row" aria-rowindex={1} className={styles.head}>
             <div role="columnheader" className={styles.hcell} data-gutter="" data-pinned="" style={{ width: GUTTER, left: 0 }}>
-              <Box checked={allChecked} mixed={!allChecked && checked.length > 0} label="Check every station" onChange={toggleAll} tab />
+              <Box checked={allChecked} mixed={!allChecked && checked.length > 0} label="Check every row" onChange={toggleAll} tab />
             </div>
             {cols.map((c, ci) => {
               const s = sortOf(c.key)
@@ -814,7 +814,7 @@ export function DataGrid({ label = 'Stations', columns = sampleColumns, defaultR
             {loading ? Array.from({ length: 6 }, (_, i) => <div key={i} className={styles.skeleton} style={{ top: i * h, height: h }}><span /></div>) : body}
             {!loading && !order.length && (
               <p className={styles.empty} role="status">
-                {rows.length ? 'No stations match these filters' : emptyMessage}
+                {rows.length ? 'No rows match these filters' : emptyMessage}
                 {rows.length > 0 && <button type="button" className={styles.link} onClick={clearFilters}>Clear filters</button>}
               </p>
             )}
@@ -850,11 +850,12 @@ export function DataGrid({ label = 'Stations', columns = sampleColumns, defaultR
           <AnimatePresence mode="popLayout" initial={false}>
             {status
               ? <motion.span key={status} className={styles.message} {...swap}>{status}</motion.span>
-              : <motion.span key="hint" className={styles.hint} {...swap}>Press Enter to edit a cell. Alt with the arrow keys resizes a column.</motion.span>}
+              : null}
           </AnimatePresence>
         </span>
       </div>
       <span className={styles.sr} role="status" aria-live="polite">{status || `${order.length} rows`}</span>
+      <span id={`${gid}-help`} className={styles.sr}>Press Enter to edit a cell. Alt with the arrow keys resizes a column.</span>
     </div>
   )
 }

@@ -2,16 +2,18 @@
 import { iconSize } from '../../../design-system/tokens/tokens'
 import * as Menu from '@radix-ui/react-dropdown-menu'
 import { AnimatePresence, motion } from 'motion/react'
-import { AlertCircle, Check, ChevronDown, Coffee, Globe, Link2, Lock, Users, X } from 'lucide-react'
+import { AlertCircle, Check, ChevronDown, FileText, Globe, Link2, Lock, X } from 'lucide-react'
 import { useCallback, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
-import { transitions } from '../../../design-system/motion/presets'
+import { popover, transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
-import { v2Avatar } from '../../../utilities/arc/v2-avatars'
 import { useCopyFeedback } from '../../../utilities/arc/use-copy-feedback'
 import { cx } from '../../../utilities/cx'
 import { ElasticIndicator, GlideHighlight } from '../../../design-system/motion/indicator'
 import { Button } from '../../actions/button/button'
+import { AnimatedCounter } from '../../data-display/animated-counter/animated-counter'
+import { Avatar } from '../../data-display/avatar/avatar'
+import { AvatarGroup } from '../../data-display/avatar-group/avatar-group'
 import s from './access-panel.module.css'
 
 export type ShareRole = 'editor' | 'commenter' | 'viewer'
@@ -20,31 +22,25 @@ export type ShareGeneralAccess = 'restricted' | 'link'
 export type ShareAccessMember = { id: string; email: string; name?: string; src?: string; role: ShareMemberRole; pending?: boolean }
 export type ShareAccessContact = { email: string; name?: string; src?: string }
 
-const roleLabel: Record<ShareMemberRole, string> = { owner: 'Host', editor: 'Can edit notes', commenter: 'Can add comments', viewer: 'Can read only' }
+const roleLabel: Record<ShareMemberRole, string> = { owner: 'Owner', editor: 'Can edit', commenter: 'Can comment', viewer: 'Can view' }
 const roleOrder: ShareRole[] = ['editor', 'commenter', 'viewer']
 const emailPattern = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
 
+const person = (name: string) => ({ email: `${name.toLowerCase().replace(' ', '.')}@northwind.example`, name })
 const sampleMembers: ShareAccessMember[] = [
-  { id: 'wren', email: 'wren.halloran@tablecafe.example', name: 'Wren Halloran', role: 'owner' },
-  { id: 'tobiah', email: 'tobiah.lindqvist@tablecafe.example', name: 'Tobiah Lindqvist', role: 'editor' },
-  { id: 'marguerite', email: 'marguerite.osei@tablecafe.example', name: 'Marguerite Osei', role: 'commenter' },
-  { id: 'piet', email: 'piet.okafor@tablecafe.example', name: 'Piet Okafor', role: 'viewer' },
+  { id: 'priya', ...person('Priya Raman'), role: 'owner' },
+  { id: 'marcus', ...person('Marcus Webb'), role: 'editor' },
+  { id: 'elena', ...person('Elena Sato'), role: 'commenter' },
+  { id: 'jonas', ...person('Jonas Berg'), role: 'viewer' },
 ]
-const sampleDirectory: ShareAccessContact[] = [
-  { email: 'soledad.marchetti@tablecafe.example', name: 'Soledad Marchetti' },
-  { email: 'hiroshi.daventry@tablecafe.example', name: 'Hiroshi Daventry' },
-  { email: 'bao.lindgren@tablecafe.example', name: 'Bao Lindgren' },
-  { email: 'yusra.castellanos@tablecafe.example', name: 'Yusra Castellanos' },
-  { email: 'dov.aldana@tablecafe.example', name: 'Dov Aldana' },
-  { email: 'imke.rosario@tablecafe.example', name: 'Imke Rosario' },
-]
+const sampleDirectory: ShareAccessContact[] = ['Amara Okafor', 'Diego Alvarez', 'Hana Kim', 'Liam Byrne', 'Noor Haddad', 'Sofia Rossi'].map(person)
 
 type Chip = ShareAccessContact & { id: string; valid: boolean }
 
 export interface AccessPanelProps {
-  /** Name of the shared table notes, used in the header and the accessible name. */
+  /** Name of the thing being shared, used in the header and the accessible name. */
   title?: string
-  /** Guests on the list. Pass with onMembersChange to control the list. */
+  /** People with access. Pass with onMembersChange to control the list. */
   members?: readonly ShareAccessMember[]
   /** Starting guests when uncontrolled. */
   defaultMembers?: readonly ShareAccessMember[]
@@ -62,11 +58,11 @@ export interface AccessPanelProps {
   defaultLinkRole?: ShareRole
   /** Called when the link role changes. */
   onLinkRoleChange?: (role: ShareRole) => void
-  /** Guests to suggest while typing. */
+  /** People to suggest while typing. */
   directory?: readonly ShareAccessContact[]
-  /** The link shown in the link field and put on the clipboard by its Copy link button. */
+  /** The link put on the clipboard by the Copy link button. */
   link?: string
-  /** Id of the guest using the app, marked (you). */
+  /** Id of the person using the app, marked (you). */
   selfId?: string
   /** Role preselected for new invites. */
   defaultInviteRole?: ShareRole
@@ -107,18 +103,6 @@ function MorphLabel({ text }: { text: string }) {
         <motion.span key={text} className={s.morphText} initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? { opacity: 0 } : { opacity: 0, y: -8 }} transition={reduced ? transitions.instant : transitions.enter}>{text}</motion.span>
       </AnimatePresence>
     </motion.span>
-  )
-}
-
-/** Digits or words that roll vertically when the value changes. */
-function Roll({ value }: { value: string | number }) {
-  const reduced = useReducedMotion()
-  return (
-    <span className={s.roll}>
-      <AnimatePresence mode="popLayout" initial={false}>
-        <motion.span key={value} className={s.rollText} initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? { opacity: 0 } : { opacity: 0, y: -8 }} transition={reduced ? transitions.instant : transitions.enter}>{value}</motion.span>
-      </AnimatePresence>
-    </span>
   )
 }
 
@@ -184,10 +168,10 @@ function Segmented<T extends string>({ value, options, label, onChange }: { valu
   )
 }
 
-/** A side drawer for a table's shared notes. It lists the guests first with role changes and removal with undo, then takes invites as name or email chips, then sets link access with a segmented control and offers the link in a field with its own Copy link button. */
+/** A share panel: invite people as email chips with suggestions, change roles from a compact menu, remove with undo, set link access and copy the link. */
 export function AccessPanel({
-  title = 'Thursday Spanish table', members: membersProp, defaultMembers = sampleMembers, onMembersChange, access: accessProp, defaultAccess = 'restricted', onAccessChange,
-  linkRole: linkRoleProp, defaultLinkRole = 'viewer', onLinkRoleChange, directory = sampleDirectory, link = 'https://example.com/tables/thursday-spanish', selfId = 'wren',
+  title = 'Atlas roadmap', members: membersProp, defaultMembers = sampleMembers, onMembersChange, access: accessProp, defaultAccess = 'restricted', onAccessChange,
+  linkRole: linkRoleProp, defaultLinkRole = 'viewer', onLinkRoleChange, directory = sampleDirectory, link = 'https://app.northwind.example/p/atlas-roadmap', selfId = 'priya',
   defaultInviteRole = 'editor', onInvite, onCopyLink, onDone, className, style,
 }: AccessPanelProps) {
   const reduced = useReducedMotion()
@@ -221,7 +205,7 @@ export function AccessPanel({
     : []
   const open = focused && suggestions.length > 0
   const hasInvalid = chips.some((c) => !c.valid)
-  const fieldError = hasInvalid ? 'Enter a full email address, like name@host.example.' : notice
+  const fieldError = hasInvalid ? 'Enter a full email address, like name@company.com.' : notice
   const validChips = chips.filter((c) => c.valid)
 
   const addChip = (raw: string, contact?: ShareAccessContact) => {
@@ -231,7 +215,7 @@ export function AccessPanel({
     const email = (person?.email ?? value).toLowerCase()
     const valid = emailPattern.test(email)
     if (valid && (members.some((m) => m.email === email) || chips.some((c) => c.email === email))) {
-      setNotice('That guest is already on the list.')
+      setNotice('That person already has access.')
       setText('')
       return false
     }
@@ -259,7 +243,7 @@ export function AccessPanel({
       setMembers([...members, ...added])
       setFresh(added.map((a) => a.id))
       setChips((list) => list.filter((c) => !c.valid))
-      setLive(`Invited ${added.length} ${added.length === 1 ? 'guest' : 'guests'}: ${roleLabel[inviteRole].toLowerCase()}`)
+      setLive(`Invited ${added.length} ${added.length === 1 ? 'person' : 'people'}: ${roleLabel[inviteRole].toLowerCase()}`)
     } catch {
       setInviteError('The invite did not go out. Check the connection and press Invite again.')
     } finally {
@@ -294,7 +278,7 @@ export function AccessPanel({
     const index = members.findIndex((m) => m.id === member.id)
     setMembers(members.filter((m) => m.id !== member.id))
     setRemoved({ member, index })
-    setLive(`${member.name ?? member.email} is off the list`)
+    setLive(`${member.name ?? member.email} no longer has access`)
     later(() => setRemoved(null), 8000)
   }
   const undo = () => {
@@ -303,7 +287,7 @@ export function AccessPanel({
     next.splice(Math.min(removed.index, next.length), 0, removed.member)
     setMembers(next)
     setFresh([removed.member.id])
-    setLive(`${removed.member.name ?? removed.member.email} is back on the list`)
+    setLive(`${removed.member.name ?? removed.member.email} has access again`)
     setRemoved(null)
   }
   const copy = async () => {
@@ -312,7 +296,7 @@ export function AccessPanel({
   }
   const changeAccess = (v: ShareGeneralAccess) => {
     setAccess(v)
-    setLive(v === 'link' ? 'Anyone with the link can open the notes' : 'Only guests on the list can open the notes')
+    setLive(v === 'link' ? 'Anyone with the link can open it' : 'Only invited people can open it')
   }
   const height = reduced ? { initial: false as const, exit: { opacity: 0 } } : { initial: { height: 0, opacity: 0 }, exit: { height: 0, opacity: 0 } }
   const heightAnimate = { height: 'auto', opacity: 1 }
@@ -321,15 +305,68 @@ export function AccessPanel({
   const errorId = `${uid}-error`
   const roleOptions = roleOrder.map((r) => ({ value: r, label: roleLabel[r] }))
 
+  const hasChips = validChips.length > 0
+
   return (
     <aside data-house="" className={cx(s.panel, className)} style={style} aria-label={`Share “${title}”`}>
-      <header className={s.head}>
-        <h2 className={s.title}>Share “{title}”</h2>
-      </header>
+      <h2 className={s.title}>Share “{title}”</h2>
 
-      <section className={s.block} aria-labelledby={`${uid}-guests`}>
-        <h3 id={`${uid}-guests`} className={s.blockTitle}>On the list <span className={s.count}><Roll value={members.length} /></span></h3>
-        <ul className={s.list} aria-label="Guests on the list">
+      <div>
+        <div className={s.fieldWrap}>
+          <div className={cx(s.field, (hasInvalid || notice) && s.fieldInvalid)} onClick={(e) => (e.currentTarget.querySelector('input') as HTMLInputElement | null)?.focus()}>
+            <AnimatePresence initial={false}>
+              {chips.map((c) => {
+                const invalid = !c.valid
+                const isMarked = marked && c.id === chips[chips.length - 1].id
+                return (
+                  <motion.span key={c.id} layout={!reduced} className={cx(s.chip, invalid && s.chipInvalid, isMarked && s.chipMarked)} initial={reduced ? false : { opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9 }} transition={reduced ? transitions.instant : transitions.press}>
+                    {invalid ? <AlertCircle size={iconSize.sm} aria-hidden="true" /> : <Avatar name={c.name ?? c.email} src={c.src} size="sm" className={s.chipAvatar} aria-hidden="true" />}
+                    <span className={s.chipLabel}>{c.name ?? c.email}</span>
+                    <button type="button" className={s.chipRemove} aria-label={`Remove ${c.name ?? c.email}`} onClick={(e) => { e.stopPropagation(); removeChip(c.id) }}><X size={iconSize.sm} aria-hidden="true" /></button>
+                  </motion.span>
+                )
+              })}
+            </AnimatePresence>
+            <input
+              className={s.input} type="text" autoComplete="off" spellCheck={false} aria-label="Email to invite" placeholder={chips.length ? '' : 'Invite by name or email'}
+              aria-invalid={!!fieldError} aria-describedby={fieldError ? errorId : undefined} aria-autocomplete="list" aria-controls={open ? listId : undefined} aria-activedescendant={open ? `${uid}-opt-${active}` : undefined}
+              value={text} onChange={(e) => { setText(e.target.value); setActive(0); setMarked(false); setNotice('') }} onKeyDown={onKeyDown} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
+            />
+          </div>
+          <AnimatePresence>
+            {open && (
+              <motion.ul id={listId} role="listbox" aria-label="Suggestions" className={s.suggestions} style={{ transformOrigin: 'top' }} {...(reduced ? { initial: false, exit: { opacity: 0 } } : popover('bottom'))}>
+                <GlideHighlight selector={'[role="option"][aria-selected="true"]'} className={s.highlight} />
+                {suggestions.map((p, i) => (
+                  <li key={p.email} id={`${uid}-opt-${i}`} role="option" aria-selected={i === active} className={s.option} onMouseDown={(e) => e.preventDefault()} onMouseEnter={() => setActive(i)} onClick={() => addChip(p.email, p)}>
+                    <Avatar name={p.name ?? p.email} src={p.src} size="sm" aria-hidden="true" />
+                    <span className={s.rowText}><span className={s.name}>{p.name ?? p.email}</span>{p.name && <span className={s.email}>{p.email}</span>}</span>
+                  </li>
+                ))}
+              </motion.ul>
+            )}
+          </AnimatePresence>
+        </div>
+        <AnimatePresence initial={false}>
+          {(fieldError || inviteError) && (
+            <motion.div key="error" className={s.clip} {...height} animate={heightAnimate} transition={heightTransition}>
+              <p id={errorId} role="alert" className={s.error}><AlertCircle size={iconSize.md} aria-hidden="true" />{fieldError || inviteError}</p>
+            </motion.div>
+          )}
+          {hasChips && (
+            <motion.div key="invite" className={s.clip} {...height} animate={heightAnimate} transition={heightTransition}>
+              <div className={s.inviteRow}>
+                <RoleMenu value={inviteRole} label="Role for invited people" options={roleOptions} onChange={(v) => setInviteRole(v as ShareRole)} />
+                <Button size="sm" loading={sending} onClick={() => void send()}>{validChips.length === 1 ? 'Send invite' : `Send ${validChips.length} invites`}</Button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      <section aria-labelledby={`${uid}-people`}>
+        <h3 id={`${uid}-people`} className={s.blockTitle}>People with access <span className={s.count}><AnimatedCounter value={members.length} /></span></h3>
+        <ul className={s.list} aria-label="People with access">
           <AnimatePresence initial={false}>
             {members.map((m) => {
               const isOwner = m.role === 'owner'
@@ -337,17 +374,17 @@ export function AccessPanel({
               return (
                 <motion.li key={m.id} className={s.clip} initial={reduced ? false : { height: 0, opacity: 0 }} animate={heightAnimate} exit={reduced ? { opacity: 0 } : { height: 0, opacity: 0 }} transition={heightTransition}>
                   <div className={cx(s.row, fresh.includes(m.id) && s.fresh)}>
-                    <img className={s.avatar} src={m.src ?? v2Avatar(m.name ?? m.email)} alt="" />
+                    <Avatar name={display} src={m.src} aria-hidden="true" />
                     <span className={s.rowText}>
                       <span className={s.name}>{display}{m.id === selfId && <span className={s.you}> (you)</span>}</span>
-                      <span className={s.email}>{m.email}{m.pending ? ' · Invite sent' : ''}</span>
+                      <span className={s.email}>{m.pending ? 'Invite sent' : m.email}</span>
                     </span>
                     {isOwner ? (
-                      <span className={s.ownerLabel}>Host</span>
+                      <span className={s.ownerLabel}>Owner</span>
                     ) : (
                       <RoleMenu
                         value={m.role} label={`Role for ${display}`} options={roleOptions} onChange={(v) => changeRole(m.id, v as ShareRole)}
-                        extra={<><Menu.Separator className={s.menuSeparator} /><Menu.Item className={cx(s.menuItem, s.menuDanger)} onSelect={() => remove(m)}><span className={s.menuCheck} />Take off the list</Menu.Item></>}
+                        extra={<><Menu.Separator className={s.menuSeparator} /><Menu.Item className={cx(s.menuItem, s.menuDanger)} onSelect={() => remove(m)}><span className={s.menuCheck} />Remove access</Menu.Item></>}
                       />
                     )}
                   </div>
@@ -360,144 +397,68 @@ export function AccessPanel({
           {removed && (
             <motion.div key={removed.member.id} className={s.clip} {...height} animate={heightAnimate} transition={heightTransition}>
               <div className={s.undoBar}>
-                <span className={s.undoText}>Took {removed.member.name ?? removed.member.email} off the list</span>
-                <Button size="xs" variant="secondary" onClick={undo}>Undo</Button>
+                <span className={s.undoText}>Removed {removed.member.name ?? removed.member.email}</span>
+                <Button size="sm" variant="ghost" onClick={undo}>Undo</Button>
               </div>
             </motion.div>
           )}
         </AnimatePresence>
       </section>
 
-      <section className={s.block} aria-labelledby={`${uid}-invite`}>
-        <h3 id={`${uid}-invite`} className={s.blockTitle}>Add guests</h3>
-        <div className={s.fieldWrap}>
-          <div className={cx(s.field, (hasInvalid || notice) && s.fieldInvalid)} onClick={(e) => (e.currentTarget.querySelector('input') as HTMLInputElement | null)?.focus()}>
-            <AnimatePresence initial={false}>
-              {chips.map((c) => {
-                const invalid = !c.valid
-                const isMarked = marked && c.id === chips[chips.length - 1].id
-                return (
-                  <motion.span key={c.id} layout={!reduced} className={cx(s.chip, invalid && s.chipInvalid, isMarked && s.chipMarked)} initial={reduced ? false : { opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9 }} transition={reduced ? transitions.instant : transitions.press}>
-                    {invalid ? <AlertCircle size={iconSize.sm} aria-hidden="true" /> : <img className={s.chipAvatar} src={c.src ?? v2Avatar(c.name ?? c.email)} alt="" />}
-                    <span className={s.chipLabel}>{c.name ?? c.email}</span>
-                    <button type="button" className={s.chipRemove} aria-label={`Remove ${c.name ?? c.email}`} onClick={(e) => { e.stopPropagation(); removeChip(c.id) }}><X size={iconSize.xs} aria-hidden="true" /></button>
-                  </motion.span>
-                )
-              })}
-            </AnimatePresence>
-            <input
-              className={s.input} type="text" autoComplete="off" spellCheck={false} aria-label="Email to invite" placeholder={chips.length ? '' : 'A guest’s name or email'}
-              aria-invalid={!!fieldError} aria-describedby={fieldError ? errorId : undefined} aria-autocomplete="list" aria-controls={open ? listId : undefined} aria-activedescendant={open ? `${uid}-opt-${active}` : undefined}
-              value={text} onChange={(e) => { setText(e.target.value); setActive(0); setMarked(false); setNotice('') }} onKeyDown={onKeyDown} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
-            />
-          </div>
-          <AnimatePresence>
-            {open && (
-              <motion.ul id={listId} role="listbox" aria-label="Suggestions" className={s.suggestions} initial={reduced ? false : { opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : transitions.enter}>
-                <GlideHighlight selector={'[role="option"][aria-selected="true"]'} className={s.highlight} />
-                {suggestions.map((p, i) => (
-                  <li key={p.email} id={`${uid}-opt-${i}`} role="option" aria-selected={i === active} className={s.option} onMouseDown={(e) => e.preventDefault()} onMouseEnter={() => setActive(i)} onClick={() => addChip(p.email, p)}>
-                    <img className={s.avatarSm} src={p.src ?? v2Avatar(p.name ?? p.email)} alt="" />
-                    <span className={s.optionText}><span className={s.name}>{p.name ?? p.email}</span>{p.name && <span className={s.email}>{p.email}</span>}</span>
-                  </li>
-                ))}
-              </motion.ul>
-            )}
-          </AnimatePresence>
-        </div>
-        <AnimatePresence initial={false}>
-          {(fieldError || inviteError) && (
-            <motion.div key="error" className={s.clip} {...height} animate={heightAnimate} transition={heightTransition}>
-              <p id={errorId} role="alert" className={s.error}><AlertCircle size={iconSize.sm} aria-hidden="true" />{fieldError || inviteError}</p>
-            </motion.div>
-          )}
-          {validChips.length > 0 && (
-            <motion.div key="invite" className={s.clip} {...height} animate={heightAnimate} transition={heightTransition}>
-              <div className={s.inviteRow}>
-                <span className={s.inviteLabel}>Invite as</span>
-                <RoleMenu value={inviteRole} label="Role for invited guests" options={roleOptions} onChange={(v) => setInviteRole(v as ShareRole)} />
-                <Button size="sm" loading={sending} onClick={() => void send()}>{sending ? 'Sending' : `Invite ${validChips.length}`}</Button>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </section>
-
-      <section className={s.block} aria-labelledby={`${uid}-link`}>
-        <h3 id={`${uid}-link`} className={s.blockTitle}>Who can open it</h3>
+      <section aria-labelledby={`${uid}-link`}>
+        <h3 id={`${uid}-link`} className={s.blockTitle}>General access</h3>
         <Segmented<ShareGeneralAccess>
           label="Link access"
           value={access}
           onChange={changeAccess}
           options={[
-            { value: 'restricted', label: 'Guests only', icon: <Lock size={iconSize.sm} aria-hidden="true" /> },
-            { value: 'link', label: 'Anyone with the link', icon: <Globe size={iconSize.sm} aria-hidden="true" /> },
+            { value: 'restricted', label: 'Invited only', icon: <Lock size={iconSize.sm} aria-hidden="true" /> },
+            { value: 'link', label: 'Anyone with link', icon: <Globe size={iconSize.sm} aria-hidden="true" /> },
           ]}
         />
         <div className={s.accessLine}>
-          <span className={s.description}><Roll value={access === 'link' ? 'Anyone who has the link can open these notes.' : 'Only guests on the list can open these notes.'} /></span>
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.span key={access} className={s.description} initial={reduced ? false : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : transitions.enter}>
+              {access === 'link' ? 'No sign-in needed to open it.' : 'People sign in to open it.'}
+            </motion.span>
+          </AnimatePresence>
           <AnimatePresence initial={false}>
             {access === 'link' && (
-              <motion.span key="role" className={s.linkRole} initial={reduced ? false : { opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={reduced ? { opacity: 0 } : { opacity: 0, x: 12 }} transition={reduced ? transitions.instant : transitions.spring}>
+              <motion.span key="role" className={s.linkRole} initial={reduced ? false : { opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} exit={reduced ? { opacity: 0 } : { opacity: 0, x: 8 }} transition={reduced ? transitions.instant : transitions.spring}>
                 <RoleMenu value={linkRole} label="Link role" options={roleOptions} onChange={(v) => setLinkRole(v as ShareRole)} />
               </motion.span>
             )}
           </AnimatePresence>
         </div>
-        <div className={s.linkField}>
-          <input className={s.linkInput} type="text" readOnly aria-label="Share link" value={link} onFocus={(e) => e.currentTarget.select()} />
-          <button type="button" className={s.copy} onClick={() => void copy()}>
-            <span className={cx(s.face, copier.state === 'idle' && s.faceOn)} aria-hidden={copier.state !== 'idle'}><Link2 size={iconSize.sm} aria-hidden="true" />Copy link</span>
-            <span className={cx(s.face, copier.state === 'copied' && s.faceOn)} aria-hidden={copier.state !== 'copied'}><Check size={iconSize.sm} aria-hidden="true" />Link copied</span>
-            <span className={cx(s.face, copier.state === 'error' && s.faceOn)} aria-hidden={copier.state !== 'error'}><AlertCircle size={iconSize.sm} aria-hidden="true" />Copy failed</span>
-          </button>
-        </div>
       </section>
 
       <footer className={s.foot}>
-        <Button size="sm" className={s.done} onClick={onDone}>Done</Button>
+        <Button variant="secondary" status={copier.state === 'copied' ? 'success' : copier.state === 'error' ? 'error' : 'idle'} successLabel="Link copied" errorLabel="Copy failed" onClick={() => void copy()}>
+          <Link2 size={iconSize.md} aria-hidden="true" />Copy link
+        </Button>
+        <Button variant={hasChips ? 'secondary' : 'primary'} onClick={onDone}>Done</Button>
       </footer>
       <p className={s.visuallyHidden} role="status" aria-live="polite">{live}</p>
     </aside>
   )
 }
 
-const agenda: [string, string][] = [
-  ['Warm up', 'Five minutes of small talk, no English'],
-  ['Menu words', 'Ordering at a bakery, prices and allergy questions'],
-  ['Pairs', 'Describe your week, then repeat your partner’s back'],
-  ['Homework', 'One voice note to the group before Thursday'],
-]
-
-/** The reference state: the table's notes page with a Share button in its toolbar. The share drawer opens beside the notes, and folds under them when the space is narrow. */
+/** A sample project header with the share panel under it. The Share button hides and shows the panel. */
 export function AccessPanelDemo() {
   const reduced = useReducedMotion()
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(true)
   return (
     <div data-house="" className={s.demo}>
-      <div className={s.stage}>
-        <div className={s.page}>
-          <div className={s.notesCard}>
-            <div className={s.bar}>
-              <span className={s.barIcon}><Coffee size={iconSize.md} aria-hidden="true" /></span>
-              <span className={s.barTitle}>Thursday Spanish table</span>
-              <span className={s.barCount}><Users size={iconSize.sm} aria-hidden="true" />4</span>
-              <Button size="sm" variant={open ? 'soft' : 'secondary'} aria-expanded={open} onClick={() => setOpen((v) => !v)}>Share</Button>
-            </div>
-            <ol className={s.agenda} aria-label="Sample notes">
-              {agenda.map(([step, line]) => (
-                <li key={step} className={s.agendaItem}>
-                  <span className={s.agendaStep}>{step}</span>
-                  <span className={s.agendaLine}>{line}</span>
-                </li>
-              ))}
-            </ol>
-            <p className={s.pageNote}>Sample notes. Sharing goes nowhere.</p>
-          </div>
-        </div>
+      <div className={s.doc}>
+        <FileText size={iconSize.md} aria-hidden="true" className={s.docIcon} />
+        <span className={s.docTitle}>Atlas roadmap</span>
+        <span className={s.docFaces}><AvatarGroup members={sampleMembers.map((m) => ({ name: m.name ?? m.email }))} size="sm" /></span>
+        <Button size="sm" variant={open ? 'soft' : 'secondary'} aria-expanded={open} onClick={() => setOpen((v) => !v)}>Share</Button>
+      </div>
+      <div className={s.slot}>
         <AnimatePresence initial={false}>
           {open && (
-            <motion.div key="drawer" className={s.drawer} initial={reduced ? { opacity: 0 } : { opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={reduced ? { opacity: 0 } : { opacity: 0, x: 24 }} transition={reduced ? transitions.instant : transitions.enter}>
+            <motion.div key="panel" style={{ transformOrigin: 'top right' }} {...(reduced ? { initial: false, exit: { opacity: 0 } } : popover('bottom'))}>
               <AccessPanel onDone={() => setOpen(false)} />
             </motion.div>
           )}

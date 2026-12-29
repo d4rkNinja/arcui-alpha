@@ -47,7 +47,7 @@ export function ProjectTabs() {
 `Tabs` for peer views (`variant="line"` for page sections), `SegmentedControl` for a small mode switch, `Accordion` for optional detail.
 
 Built from: `button`.
-Used by: `agent-approvals`, `billing-overview`, `code-review`, `document-extract`, `env-variables`, `webhook-console`, `webhook-tester`.
+Used by: `agent-session`, `app-shell`, `code-review`, `crm-contacts`, `market-terminal`, `member-profile`, `metrics-dashboard`, `support-conversation`.
 
 ## Tokens
 
@@ -73,6 +73,7 @@ Follows the density mode through `--control-height-sm`, `--radius-control`, `--r
 
 ## Responsive
 
+- Has breakpoints for narrow screens.
 - Grows targets to 44px on touch screens.
 
 ## Anti-patterns

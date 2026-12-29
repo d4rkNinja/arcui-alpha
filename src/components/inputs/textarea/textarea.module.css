@@ -2,23 +2,29 @@
 /* No row gap: grid tracks clamp a negative margin at zero, so a closed message row would still pay the gap. Each row carries its own space instead. */
 .field { display: grid; min-width: 0; }
 .field label { margin-bottom: var(--field-gap); font-size: var(--text-sm); font-weight: var(--weight-medium); }
-.control { width: 100%; min-height: calc(var(--field-height) * 3); resize: vertical; border: var(--border-width) solid var(--field-border); border-radius: var(--radius-control); padding: var(--space-3) var(--field-pad-x); background: var(--focus-edge) / 0% var(--border-width-thick), var(--field-bg); box-shadow: var(--field-shadow); color: var(--foreground); font: var(--weight-regular) var(--text-field) / var(--leading-body) var(--font-body); outline: none; transition: border-color var(--duration-fast) var(--ease-standard), background-size var(--duration-considered) var(--ease-enter), background-color var(--duration-fast) var(--ease-standard); }
+.control { width: 100%; min-height: calc(var(--field-height) * 3); resize: vertical; border: var(--border-width) solid var(--field-border); border-radius: var(--radius-control); padding: var(--space-3) var(--field-pad-x); background: var(--focus-edge) / 0% var(--border-width-thick), var(--field-bg); box-shadow: var(--field-shadow); color: var(--foreground); font: var(--weight-regular) var(--text-field) / var(--leading-body) var(--font-body); outline: none; transition: var(--transition-field); }
 .control::placeholder { color: var(--text-muted); }
 @media (hover: hover) and (pointer: fine) { .control:hover:not(:disabled, :focus, [aria-invalid="true"]) { border-color: var(--field-border-hover); } }
 .control:focus:not(:disabled) { border-color: var(--accent-line); background-size: 100% var(--border-width-thick); }
 .control[aria-invalid="true"] { border-color: var(--danger); background: linear-gradient(var(--danger), var(--danger)) no-repeat center bottom / 100% var(--border-width-thick), var(--field-bg); }
-.control:disabled { cursor: not-allowed; background: var(--surface-muted); opacity: var(--opacity-disabled); box-shadow: none; }
+.control:disabled { cursor: not-allowed; color: var(--text-muted); border-color: var(--border); background: var(--surface-muted); box-shadow: none; }
+.shell { position: relative; display: grid; }
+.shell[data-count] .control { padding-bottom: var(--space-8); }
+.control[data-auto] { field-sizing: content; max-height: calc(var(--text-field) * var(--leading-body) * 12 + var(--space-10)); }
+.count { position: absolute; right: var(--field-pad-x); bottom: var(--space-2); color: var(--text-muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; pointer-events: none; }
+.count .words { display: inline-flex; }
+.count[data-near] { color: var(--foreground); font-weight: var(--weight-medium); }
 /* The row's space is padding inside the clipped slot, so the height animates from a true zero. */
 .messageSlot { display: block; overflow: hidden; }
-.hint, .error { display: block; padding-top: var(--field-gap); font-size: var(--text-xs); line-height: var(--leading-body); }
+.hint, .error { display: block; padding-top: var(--field-gap); font-size: var(--text-sm); line-height: var(--leading-body); }
 .hint { color: var(--text-muted); } .error { color: var(--danger); }
 /* Words are measured against this box when they pop out to leave, so it must be the positioned parent. */
 .words { position: relative; display: block; }
-.word { display: inline-block; white-space: pre; }
+.word { display: inline-block; max-width: 100%; overflow-wrap: anywhere; white-space: pre-wrap; }
 /* One column per character of a count. Tabular digits keep columns equal, so only a gained or lost digit changes the width. */
-.column { mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent); position: relative; display: inline-flex; justify-content: center; font-variant-numeric: tabular-nums; }
+.column { mask-image: linear-gradient(to bottom, transparent, var(--static-black) 12%, var(--static-black) 88%, transparent); position: relative; display: inline-flex; justify-content: center; font-variant-numeric: tabular-nums; }
 .column > span { display: inline-block; }
-.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.srOnly { position: absolute; width: var(--space-px); height: var(--space-px); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* Touch screens get no native resize grip: it is too small to drag and reads as clutter. */
 @media (pointer: coarse) { .control { resize: none; } }
 @media (prefers-reduced-motion: reduce) { .control { transition: none; } }

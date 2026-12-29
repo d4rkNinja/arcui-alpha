@@ -41,19 +41,23 @@ import { ActionMenu } from './components/ui-system/components/actions/action-men
 One primary `Button` per surface. Put the second action beside it as `soft` or `secondary` and dismissals as `ghost`. Report the outcome on the button itself with `status`, and reserve a toast for results that happen elsewhere.
 
 Built from: `action-system`, `button`.
-Used by: `action-toolbar`, `answer-card`, `mail-sidebar`, `roles-permissions`.
+Used by: `action-toolbar`, `answer-card`, `mail-sidebar`, `roles-permissions`, `team-directory`.
 
 ## Tokens
 
-`--border-strong`, `--danger`, `--foreground`, `--menu-item-height`, `--menu-item-pad-x`, `--menu-item-radius`, `--menu-pad`, `--menu-y`, `--radius-panel`, `--ring`, `--shadow-floating`, `--shadow-resting`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`
+`--accent`, `--accent-foreground`, `--accent-hover`, `--accent-soft`, `--accent-strong`, `--control-height-sm`, `--danger`, `--foreground`, `--menu-item-height`, `--menu-item-pad-x`, `--menu-item-radius`, `--menu-pad`, `--menu-y`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--row-height`, `--shadow-floating`, `--shadow-resting`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--menu-item-height`, `--radius-panel`, `--space-3`, `--space-4`, `--space-5`.
+Follows the density mode through `--control-height-sm`, `--menu-item-height`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--row-height`, `--space-3`, `--space-4`, `--space-6`.
 
 ## Motion
 
+- A travelling `ElasticIndicator` marks the selection.
 - A `GlideHighlight` follows the pointer and keyboard between rows.
+- Presets: `transitions`.
+- Entrances and exits are animated and can be interrupted.
+- Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 
@@ -64,7 +68,6 @@ Follows the density mode through `--menu-item-height`, `--radius-panel`, `--spac
 
 ## Responsive
 
-- Has breakpoints for narrow screens.
 - Grows targets to 44px on touch screens.
 
 ## Anti-patterns

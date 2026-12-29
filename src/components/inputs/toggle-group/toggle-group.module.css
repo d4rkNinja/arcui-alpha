@@ -1,7 +1,10 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. One layer: a sunken row whose single pressed fill travels elastically. */
-.group { --tg-h: var(--control-height-md); --tg-gap: calc(var(--unit) * 0.5); --tg-pad: calc(var(--unit) * 0.75); --tg-radius: max(calc(var(--unit) * 2), calc(var(--radius-control) - var(--tg-pad) - var(--border-width))); --tg-fill: var(--surface-selected); position: relative; isolation: isolate; display: inline-flex; max-width: 100%; align-items: center; gap: var(--tg-gap); padding: var(--tg-pad); border: var(--border-width) solid transparent; border-radius: var(--radius-control); background: var(--surface-muted); box-shadow: inset 0 0 0 var(--border-width) var(--ring); }
+.group { --tg-h: var(--control-height-md); --tg-gap: var(--space-0-5); --tg-pad: calc(var(--unit) * 0.75); --tg-radius: max(calc(var(--unit) * 2), calc(var(--radius-control) - var(--tg-pad) - var(--border-width))); --tg-fill: var(--surface-selected); position: relative; isolation: isolate; display: inline-flex; max-width: 100%; align-items: center; gap: var(--tg-gap); padding: var(--tg-pad); border: var(--border-width) solid transparent; border-radius: var(--radius-control); background: var(--surface-muted); box-shadow: inset 0 0 0 var(--border-width) var(--ring); }
 .sm { --tg-h: var(--control-height-sm); }
 .md { --tg-h: var(--control-height-md); }
+.lg { --tg-h: var(--control-height-lg); --tg-pad: var(--space-1); --tg-radius: var(--radius-control); }
+.group.lg { border-radius: var(--radius-panel); }
+.lg .item { min-width: calc(var(--tg-h) + var(--space-1)); }
 .group[aria-disabled="true"] { opacity: var(--opacity-disabled); }
 
 .item { position: relative; display: inline-flex; min-width: var(--tg-h); height: var(--tg-h); flex: 0 0 auto; align-items: center; justify-content: center; border: 0; border-radius: var(--tg-radius); padding: 0 var(--space-3); background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--leading-none); white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
@@ -11,7 +14,8 @@
   .item:hover:not(:disabled) { color: var(--foreground); }
   .item[data-state="off"]:hover:not(:disabled) { background: var(--highlight); }
 }
-.item[data-state="on"] { color: var(--foreground); }
+.item[data-state="on"] { color: var(--link-accent); }
+@media (hover: hover) and (pointer: fine) { .item[data-state="on"]:hover:not(:disabled) { color: var(--link-accent); } }
 .item:focus-visible { color: var(--foreground); background: var(--highlight); }
 .item[data-state="on"]:focus-visible { background: transparent; }
 
@@ -19,7 +23,8 @@
 .content { position: relative; z-index: var(--z-raised); display: inline-flex; align-items: center; gap: var(--space-2); transition: transform var(--duration-spring) var(--ease-spring); }
 .content svg { flex: none; width: calc(var(--unit) * 4); height: calc(var(--unit) * 4); stroke-width: 1.6; }
 .sm .content svg { width: calc(var(--unit) * 3.5); height: calc(var(--unit) * 3.5); }
-.item:active:not(:disabled) .content { transform: scale(var(--press-scale, .96)); transition-duration: var(--duration-fast); transition-timing-function: var(--ease-standard); }
+.lg .content svg { width: calc(var(--unit) * 4.5); height: calc(var(--unit) * 4.5); }
+.item:active:not(:disabled) .content { transform: scale(var(--press-scale)); transition-duration: var(--duration-fast); transition-timing-function: var(--ease-standard); }
 
 /* Single: the shared elastic indicator is the fill. Multiple: every option owns a fill that fades and settles in place. */
 .fill { position: absolute; z-index: 0; border-radius: var(--tg-radius); background: var(--tg-fill); box-shadow: var(--shadow-control); pointer-events: none; }

@@ -70,6 +70,7 @@ Sizes are fixed artwork or inherit from its container.
 - Native button; the visible label is aria-hidden and a visually hidden copy of label names it.
 - Pending sets aria-busy and aria-disabled instead of disabled, so keyboard focus stays through the save.
 - A role="status" region announces the pending and success labels.
+- Announces results to screen readers.
 
 ## Anti-patterns
 

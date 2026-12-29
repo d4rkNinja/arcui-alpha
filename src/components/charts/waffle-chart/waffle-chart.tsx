@@ -237,7 +237,7 @@ export function WaffleChart({ data, label, unit = "", formatValue, rows = 10, co
     setPointer(pointAt(clamp(pointer ? move() : 0, 0, Math.max(0, filled - 1))));
   };
 
-  const format = (value: number, item: WaffleCategory) => `${formatValue ? formatValue(value, item) : grouped.format(value)}${unit ? ` ${unit}` : ""}`;
+  const format = (value: number, item: WaffleCategory) => `${formatValue ? formatValue(value, item) : grouped.format(value)}${unit ? (unit === "%" ? unit : ` ${unit}`) : ""}`;
   const share = (item: WaffleCategory) => total > 0 ? Math.max(0, item.value) / total * 100 : 0;
   const reading = pointer ? data.find(item => item.key === pointer.key) ?? null : null;
   const announce = reading ? `${reading.label}, ${share(reading).toFixed(decimals)}%, ${format(reading.value, reading)}` : "";
@@ -273,7 +273,7 @@ export function WaffleChart({ data, label, unit = "", formatValue, rows = 10, co
           <span className={styles.tipName}>{reading?.label ?? ""}</span>
           <span className={styles.tipValue}>{reading ? `${share(reading).toFixed(decimals)}%` : ""}</span>
         </p>
-        <p className={styles.tipMeta}>{reading ? format(reading.value, reading) : ""}</p>
+        {reading && format(reading.value, reading) !== `${share(reading).toFixed(decimals)}%` && <p className={styles.tipMeta}>{format(reading.value, reading)}</p>}
       </motion.div>}
       {empty && <p className={styles.message}>{emptyLabel}</p>}
     </div>

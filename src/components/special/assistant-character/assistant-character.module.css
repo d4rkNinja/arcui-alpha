@@ -1,112 +1,103 @@
+/* Every SVG part that moves sits at its own origin (a translated parent), so transforms need no origin of their own. */
 .root {
   --mascot-body: var(--accent);
   --mascot-eye: var(--accent-foreground);
-  --mascot-dot: var(--accent);
-  --mascot-shade: color-mix(in oklab, var(--mascot-body) 78%, black);
+  --mascot-shade: color-mix(in oklab, var(--mascot-body) 80%, black);
   --mascot-ground: var(--foreground);
   display: inline-block;
   flex: none;
   line-height: 0;
   vertical-align: middle;
 }
-.root[data-tone='ink'] {
-  --mascot-body: var(--foreground);
-  --mascot-eye: var(--background);
-  --mascot-dot: var(--foreground);
-}
-.root[data-tone='soft'] {
-  --mascot-body: var(--surface-muted);
-  --mascot-eye: var(--foreground);
-  --mascot-dot: var(--text-secondary);
-  --mascot-shade: var(--border-strong);
-}
+.root[data-tone='ink'] { --mascot-body: var(--foreground); --mascot-eye: var(--background); }
+.root[data-tone='soft'] { --mascot-body: var(--surface-muted); --mascot-eye: var(--foreground); --mascot-shade: var(--border-strong); }
 .svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* Preview: a ledger. The bee sits in a margin column, the states are rows. */
-.demo {
-  container-type: inline-size;
-  width: 100%;
-  max-width: calc(var(--unit) * 152);
-  margin-inline: auto;
-  overflow: hidden;
-  background: var(--surface);
-  border: var(--frame-border);
-  border-radius: var(--frame-radius);
-  box-shadow: var(--shadow-resting);
-  color: var(--foreground);
-  font-family: var(--font-body);
-  font-size: var(--text-base);
-}
-.head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4);
-  background: var(--frame-head);
-  border-bottom: var(--border-width) solid var(--border);
-}
-.heading { margin: 0; font-size: var(--text-base); font-weight: var(--weight-medium); }
-.playBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: var(--control-height-xs);
-  padding: 0 var(--space-3);
-  border: var(--border-width) solid var(--border-strong);
-  border-radius: var(--frame-radius);
-  background: var(--surface);
-  color: var(--text-secondary);
-  font: inherit;
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
-  cursor: pointer;
-  transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
-}
-.playBtn:hover { background: var(--surface-muted); color: var(--foreground); }
-.body { display: grid; grid-template-columns: minmax(0, calc(var(--unit) * 48)) minmax(0, 1fr); }
-.stage {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  padding: var(--space-6) var(--space-3);
-  background: var(--surface-sunken);
-  border-right: var(--border-width) solid var(--border);
-}
-.owlFrame { display: grid; place-items: center; padding: var(--space-3); background: var(--surface); border: var(--border-width) solid var(--border); border-radius: var(--radius-surface); box-shadow: var(--shadow-resting); }
-.stageNote { font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--foreground); text-align: center; }
-.stageHint { max-width: calc(var(--unit) * 40); font-size: var(--text-xs); color: var(--text-muted); text-align: center; }
-.list { display: flex; flex-direction: column; min-width: 0; }
-.row {
-  position: relative;
-  display: grid;
-  gap: var(--space-1);
-  padding: var(--space-3) var(--space-4);
-  border: 0;
-  border-bottom: var(--border-width) solid var(--border);
-  background: transparent;
-  color: var(--text-secondary);
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-  transition: background-color var(--duration-fast) var(--ease-standard);
-}
-.row:last-child { border-bottom: 0; }
-.row:hover { background: var(--surface-muted); }
-.row[aria-checked='true'] { color: var(--foreground); background: var(--frame-head); }
-.row:focus-visible { outline: var(--border-width-thick) solid var(--link-accent); outline-offset: calc(-1 * calc(var(--unit) * 0.5)); }
-.mark { position: absolute; inset-block: 0; inset-inline-start: 0; width: var(--space-1); background: var(--accent); }
-.rowName { font-weight: var(--weight-medium); color: var(--foreground); }
-.rowNote { font-size: var(--text-sm); color: var(--text-secondary); min-width: 0; }
+.body { fill: var(--mascot-body); }
+.under { fill: var(--mascot-shade); opacity: var(--opacity-disabled); }
+.shadow { fill: var(--mascot-ground); opacity: var(--opacity-wash); }
+.stem { fill: none; stroke: var(--mascot-shade); stroke-width: 4; stroke-linecap: round; }
+.leaves path { fill: var(--mascot-body); stroke: var(--mascot-shade); stroke-width: 1.5; stroke-linejoin: round; }
+.eye { fill: var(--mascot-eye); }
+.happy, .brows { fill: none; stroke: var(--mascot-eye); stroke-width: 4.5; stroke-linecap: round; opacity: 0; }
+.bloom { fill: var(--mascot-body); opacity: 0; transform: scale(0.4) rotate(-60deg); }
+.heart { fill: var(--warning); }
+.ripples { fill: none; stroke: var(--mascot-body); stroke-width: 3; stroke-linecap: round; opacity: 0; }
+.dots { fill: var(--mascot-body); opacity: 0; }
+.sparks { fill: var(--warning); opacity: 0; }
+.ink { fill: none; stroke: var(--mascot-body); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
 
-@container (max-width: 28rem) {
-  .body { grid-template-columns: minmax(0, 1fr); }
-  .stage { border-right: 0; border-bottom: var(--border-width) solid var(--border); }
-}
+.lean, .shoot, .leafLeft, .leafRight, .leaves, .bloom, .look, .happy, .brows, .eye { transition: transform var(--duration-slow) var(--ease-spring), opacity var(--duration-standard) var(--ease-standard); }
+.gaze { transition: translate var(--duration-standard) var(--ease-standard); }
+.ripples, .dots, .sparks, .ink { transition: opacity var(--duration-standard) var(--ease-standard); }
+
+.breathe { animation: breathe var(--loop-breathe) var(--ease-in-out) infinite alternate; }
+.blink { animation: blink calc(var(--loop-breathe) * 2) linear infinite; }
+.leaves { animation: sway var(--loop-breathe) var(--ease-in-out) infinite alternate; }
+
+.root[data-status='listening'] .lean { transform: rotate(-7deg); }
+.root[data-status='listening'] .leafLeft { transform: rotate(32deg); }
+.root[data-status='listening'] .leafRight { transform: rotate(-32deg); }
+.root[data-status='listening'] .ripples { opacity: 1; }
+.root[data-status='listening'] .ripples path { animation: ripple var(--loop-pulse) var(--ease-in-out) infinite alternate; }
+.root[data-status='listening'] .ripples path:nth-child(even) { animation-delay: calc(var(--loop-pulse) / -2); }
+
+.root[data-status='thinking'] .lean { transform: rotate(5deg); }
+.root[data-status='thinking'] .look { transform: translate(calc(var(--unit) * 1.5), calc(var(--unit) * -2)); }
+.root[data-status='thinking'] .leaves { animation: spin var(--loop-pulse) var(--ease-in-out) infinite; }
+.root[data-status='thinking'] .dots { opacity: 1; }
+.root[data-status='thinking'] .dots circle { animation: dot var(--loop-pulse) var(--ease-in-out) infinite; }
+.root[data-status='thinking'] .dots circle:nth-child(2) { animation-delay: calc(var(--loop-pulse) * -0.66); }
+.root[data-status='thinking'] .dots circle:nth-child(3) { animation-delay: calc(var(--loop-pulse) * -0.33); }
+
+.root[data-status='writing'] .look { transform: translateY(calc(var(--unit) * 2)); animation: scan var(--loop-shimmer) var(--ease-in-out) infinite; }
+.root[data-status='writing'] .eye { transform: scaleY(0.6); }
+.root[data-status='writing'] .ink { opacity: 1; animation: write var(--loop-shimmer) var(--ease-in-out) infinite; }
+
+.root[data-status='done'] .leaves { opacity: 0; transform: scale(0.6); animation: none; }
+.root[data-status='done'] .bloom { opacity: 1; transform: none; }
+.root[data-status='done'] .blink { opacity: 0; }
+.root[data-status='done'] .happy { opacity: 1; }
+.root[data-status='done'] .sparks { opacity: 1; }
+.root[data-status='done'] .sparks path { animation: pop var(--duration-deliberate) var(--ease-spring) backwards; }
+.root[data-status='done'] .sparks g + g path { animation-delay: var(--delay-intent); }
+.root[data-status='done'] .lean { animation: hop var(--duration-deliberate) var(--ease-standard); }
+
+.root[data-status='error'] .lean { animation: shake var(--duration-deliberate) var(--ease-standard); }
+.root[data-status='error'] .leafLeft { transform: rotate(-50deg); }
+.root[data-status='error'] .leafRight { transform: rotate(50deg); }
+.root[data-status='error'] .leaves { animation: none; }
+.root[data-status='error'] .shoot { transform: rotate(18deg); }
+.root[data-status='error'] .eye { transform: scaleY(0.6); }
+.root[data-status='error'] .look { transform: translateY(var(--unit)); }
+.root[data-status='error'] .brows { opacity: 1; }
+.root[data-status='writing'] .shadow { opacity: 0; }
+
+.root[data-paused] * { animation-play-state: paused; }
+
+.sr { position: absolute; width: var(--border-width); height: var(--border-width); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Preview */
+.demo { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); width: min(100%, calc(var(--unit) * 140)); margin-inline: auto; color: var(--foreground); font: var(--weight-regular) var(--text-sm) / var(--leading-body) var(--font-body); }
+.stage { display: flex; flex-direction: column; align-items: center; gap: var(--space-6); width: 100%; padding: var(--space-10) var(--space-4) var(--space-6); border-radius: var(--radius-surface); background: var(--surface); box-shadow: var(--shadow-resting); }
+.note { display: flex; align-items: center; gap: var(--space-2); max-width: 100%; margin: 0; color: var(--text-secondary); }
+.note > span:last-child { min-width: 0; }
+.controls { display: flex; align-items: center; justify-content: center; gap: var(--space-2); width: 100%; min-width: 0; }
+.controls > :first-child { min-width: 0; }
+
+@keyframes breathe { to { transform: scale(1.025, 0.975); } }
+@keyframes blink { 0%, 92%, 96%, 100% { transform: none; } 94% { transform: scaleY(0.12); } }
+@keyframes sway { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+@keyframes spin { 0%, 100% { transform: none; } 50% { transform: scaleX(-1); } }
+@keyframes ripple { from { opacity: var(--opacity-faint); } to { opacity: 1; } }
+@keyframes dot { 0%, 100% { opacity: var(--opacity-soft); } 40% { opacity: 1; } }
+@keyframes scan { 0% { translate: calc(var(--unit) * -1.25) 0; } 75%, 85% { translate: calc(var(--unit) * 1.25) 0; } 100% { translate: calc(var(--unit) * -1.25) 0; } }
+@keyframes write { 0% { stroke-dashoffset: 1; } 75% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes pop { from { opacity: 0; transform: scale(0.4) rotate(-90deg); } }
+@keyframes hop { 35% { transform: translateY(calc(var(--unit) * -2)); } }
+@keyframes shake { 20% { transform: translateX(calc(var(--unit) * -1.5)); } 40% { transform: translateX(calc(var(--unit) * 1.5)); } 60% { transform: translateX(calc(var(--unit) * -0.75)); } 80% { transform: translateX(calc(var(--unit) * 0.5)); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .playBtn, .row { transition: none; }
+  .root, .root * { animation: none !important; transition: none !important; }
+  .root[data-status='writing'] .ink { stroke-dashoffset: 0.35; }
 }

@@ -40,20 +40,22 @@ export function Uptime() {
 | `goodDirection` | `"up" \| "down"` | `"up"` | Which way a change has to go to be good news. Use "down" for costs, errors and response times. |
 | `icon` | `ReactNode` |  | A decorative icon beside the label. |
 | `loading` | `boolean` | `false` | Holds the card's shape while the figure is fetched. |
+| `error` | `string` |  | Why the figure could not be fetched. Replaces the figure and announces the reason. |
+| `onRetry` | `() => void` |  | Adds a retry button to the error state. |
 
 ## Composition
 
 A heading row with filters, then the table or list, then the selection bar. Numbers right aligned with tabular figures. Set `data-density="compact"` on the data region when people scan many rows.
 
-Built from: `animated-counter`.
+Built from: `animated-counter`, `button`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--border-strong`, `--card-pad`, `--chip-height`, `--control-height-sm`, `--foreground`, `--radius-panel`, `--ring`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-soft`, `--border-strong`, `--card-pad`, `--chip-height`, `--control-height-sm`, `--foreground`, `--radius-panel`, `--radius-surface`, `--ring`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--card-pad`, `--chip-height`, `--control-height-sm`, `--radius-panel`.
+Follows the density mode through `--card-pad`, `--chip-height`, `--control-height-sm`, `--radius-panel`, `--radius-surface`, `--space-3`.
 
 ## Motion
 

@@ -41,8 +41,8 @@ export function ActiveUsers({ days }: { days: { date: number; value: number }[] 
 | `defaultRange` | `[number, number]` |  | Initial window when uncontrolled. Defaults to the whole series. |
 | `onRangeChange` | `(range: [number, number]) => void` |  | Called while the window is dragged, resized, stepped, or reset. |
 | `minSpan` | `number` | `7 * DAY` | Smallest window in milliseconds. Defaults to seven days. |
-| `height` | `number` | `240` | Main plot height in pixels. |
-| `overviewHeight` | `number` | `52` | Overview strip height in pixels. |
+| `height` | `number` | `264` | Main plot height in pixels. |
+| `overviewHeight` | `number` | `64` | Overview strip height in pixels. |
 | `emptyLabel` | `string` | `"No data yet"` |  |
 | `ref` | `Ref<HTMLElement>` |  |  |
 | `className` | `string` |  |  |
@@ -54,11 +54,11 @@ A chart card: title, the headline number, the chart, then a legend people can to
 
 ## Tokens
 
-`--accent-soft-hover`, `--border-strong`, `--foreground`, `--series-1`, `--series-2`, `--shadow-resting`, `--surface`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-soft-hover`, `--border-strong`, `--foreground`, `--radius-control`, `--series-1`, `--series-2`, `--shadow-resting`, `--surface`, `--surface-raised`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--space-3`, `--space-4`, `--space-8`.
+Follows the density mode through `--radius-control`, `--space-3`, `--space-4`, `--space-8`.
 
 ## Motion
 

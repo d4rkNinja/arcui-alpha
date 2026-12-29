@@ -7,7 +7,15 @@ import { AnimatePresence, motion } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
 import styles from "./textarea.module.css";
-export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> { label: string; description?: string; error?: string }
+export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
+  label: string;
+  description?: string;
+  error?: string;
+  /** Show a rolling character count inside the field, against `maxLength` when there is one. */
+  showCount?: boolean;
+  /** Grow with the text instead of scrolling, from the resting height up to about twelve lines. */
+  autoResize?: boolean;
+}
 const isNumber = (word: string) => /^\d[\d.,/:]*%?$/.test(word);
 
 /** A count in the copy, such as "12 characters", rolls only the digits that changed; a gained or lost digit opens or closes its width. */
@@ -54,8 +62,16 @@ function MessageRow({ id, text, className, alert }: { id?: string; text: string;
   </motion.span>;
 }
 
-export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea({ label, description, error, id, className, ...props }, ref) {
+export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea({ label, description, error, id, className, showCount = false, autoResize = false, onChange, maxLength, ...props }, ref) {
   const generatedId = useId(); const controlId = id ?? generatedId;
+  const countId = showCount ? `${controlId}-count` : undefined;
+  const [typed, setTyped] = useState(() => String(props.defaultValue ?? "").length);
+  const length = props.value === undefined ? typed : String(props.value).length;
+  const near = maxLength !== undefined && length >= maxLength * .9;
   const hintId = description ? `${controlId}-description` : undefined; const errorId = error ? `${controlId}-error` : undefined;
-  return <div className={styles.field}><label htmlFor={controlId}>{label}</label><textarea {...props} id={controlId} ref={ref} className={[styles.control, className].filter(Boolean).join(" ")} aria-invalid={error ? true : props["aria-invalid"]} aria-describedby={[props["aria-describedby"], hintId, errorId].filter(Boolean).join(" ") || undefined}/><FieldMessage id={hintId} text={description} className={styles.hint} /><FieldMessage id={errorId} text={error} className={styles.error} alert /></div>;
+  return <div className={styles.field}><label htmlFor={controlId}>{label}</label>
+    <span className={styles.shell} data-count={showCount || undefined}>
+      <textarea {...props} maxLength={maxLength} onChange={event => { setTyped(event.target.value.length); onChange?.(event); }} id={controlId} ref={ref} className={[styles.control, className].filter(Boolean).join(" ")} data-auto={autoResize || undefined} aria-invalid={error ? true : props["aria-invalid"]} aria-describedby={[props["aria-describedby"], hintId, errorId, countId].filter(Boolean).join(" ") || undefined}/>
+      {showCount && <span id={countId} className={styles.count} data-near={near || undefined}><span className={styles.words} aria-hidden="true"><RollingNumber word={String(length)} />{maxLength !== undefined && <span>/{maxLength}</span>}</span><span className={styles.srOnly}>{maxLength === undefined ? `${length} characters` : `${length} of ${maxLength} characters`}</span></span>}
+    </span><FieldMessage id={hintId} text={description} className={styles.hint} /><FieldMessage id={errorId} text={error} className={styles.error} alert /></div>;
 });

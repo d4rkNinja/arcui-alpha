@@ -16,7 +16,7 @@
 
 /* Centered: a closing section on one quiet surface. */
 .centeredWrap { max-width: calc(var(--unit) * 280); margin: 0 auto; padding: var(--space-16) var(--space-8); }
-.centered { display: grid; justify-items: center; gap: var(--space-4); border: var(--border-width) solid var(--border); border-radius: var(--radius-surface); padding: var(--space-24) var(--space-8); background: color-mix(in oklab, var(--surface-muted) 45%, var(--surface)); text-align: center; }
+.centered { display: grid; justify-items: center; gap: var(--space-4); border-radius: var(--radius-surface); padding: var(--space-24) var(--space-8); background: var(--surface-muted); text-align: center; }
 .centered .title { max-width: 18ch; }
 .centered .description { max-width: calc(var(--unit) * 136); }
 .centered .actions { justify-content: center; margin-top: var(--space-4); }
@@ -31,7 +31,7 @@
 .points { display: grid; gap: var(--space-2); margin: var(--space-2) 0 0; padding: 0; list-style: none; }
 .points li { display: flex; align-items: center; gap: var(--space-3); color: var(--text-secondary); font-size: var(--text-sm); }
 .points svg { flex: none; color: var(--success); }
-.stage { display: grid; min-height: calc(var(--unit) * 95); place-items: center; border: var(--border-width) solid var(--border); border-radius: var(--radius-surface); padding: var(--space-8); background: color-mix(in oklab, var(--surface-muted) 55%, var(--surface)); }
+.stage { display: grid; min-width: 0; place-items: center; }
 
 .setup { width: min(100%, calc(var(--unit) * 90)); border: var(--border-width) solid var(--border); border-radius: var(--radius-panel); background: var(--surface-raised); box-shadow: var(--shadow-raised); overflow: hidden; }
 .setupHead { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4) var(--space-4) var(--space-4); }
@@ -67,13 +67,11 @@
 
 @container cta (max-width: 860px) {
   .split { grid-template-columns: minmax(0, 1fr); gap: var(--space-10); padding: var(--space-16) var(--space-8); }
-  .stage { min-height: calc(var(--unit) * 80); }
 }
 @container cta (max-width: 560px) {
   .centeredWrap { padding: var(--space-10) var(--space-4); }
   .centered { padding: var(--space-16) var(--space-4); border-radius: calc(var(--radius-4xl) + var(--space-2)); }
   .split { padding: var(--space-10) var(--space-4); }
-  .stage { padding: var(--space-4); border-radius: calc(var(--radius-4xl) + var(--space-2)); }
   .description { font-size: var(--text-base); }
   .actions { width: 100%; flex-direction: column; }
   .actions > * { width: 100%; }
@@ -91,16 +89,17 @@
 }
 
 :root .title { font: var(--weight-medium) var(--v2-text-title)/var(--leading-tight) var(--font-body); letter-spacing: var(--tracking-tight); }
+:root .centered .title { font-size: clamp(var(--text-2xl), var(--space-4) + 4cqi, var(--text-4xl)); }
 :root .description { font-size: var(--v2-text-body); line-height: var(--leading-body); }
 :root .centered .title { max-width: 28ch; }
 :root .centered { padding: clamp(var(--space-10), 7cqi, calc(var(--space-24) + var(--space-2))) var(--space-4); }
-:root .centeredWrap { padding: var(--space-8) 0; }
+:root .centeredWrap { padding: var(--space-3); }
 :root .centered .actions { margin-top: var(--space-1); }
 :root .faces img, :root .stepFaces img { width: calc(var(--unit) * 6); height: calc(var(--unit) * 6); }
 :root .cta .dismiss { width: var(--control-height-sm); padding: 0; }
 :root .workspaceMark { display: inline-flex; color: var(--link-accent); }
 :root .linkAction[data-variant="primary"] { background: var(--accent); color: var(--accent-foreground); }
-:root .setup { box-shadow: none; }
+:root .setup { width: min(100%, calc(var(--unit) * 105)); }
 :root .progress > span { background: var(--accent); }
 :root .step { border-radius: max(var(--radius-md), calc(var(--radius-panel) - var(--space-2))); }
 :root .step[data-active] { background: var(--accent-soft); }

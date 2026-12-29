@@ -1,12 +1,14 @@
 'use client'
-import { iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
-import { Check, WifiOff } from 'lucide-react'
+import { Check, Wifi, WifiOff } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
-import { transitions } from '../../../design-system/motion/presets'
+import { collapse, fade, shake, success, transitions } from '../../../design-system/motion/presets'
+import { duration, iconSize } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval, useTimeout } from '../../../hooks/use-timers'
 import { cx } from '../../../utilities/cx'
+import { Button } from '../../actions/button/button'
+import { AnimatedCounter } from '../../data-display/animated-counter/animated-counter'
 import s from './connection-banner.module.css'
 
 type Phase = 'online' | 'offline' | 'retrying' | 'back'
@@ -20,14 +22,16 @@ export interface ConnectionBannerProps {
   retryEvery?: number
   /** Milliseconds "Back online" stays before the banner collapses. */
   backDuration?: number
+  /** What happens to the person's work while disconnected. Defaults to "Edits stay on this device for now." */
+  offlineNote?: string
   /** Class on the root element. */
   className?: string
   /** Inline styles on the root element. */
   style?: CSSProperties
 }
 
-/** A banner that slides in when the browser goes offline, retries with a countdown, then confirms "Back online" and collapses. */
-export function ConnectionBanner({ online, onRetry, retryEvery = 10, backDuration = 2400, className, style }: ConnectionBannerProps) {
+/** A banner that opens when the connection drops, counts down to the next attempt on a ring, then confirms "Back online" and folds away. */
+export function ConnectionBanner({ online, onRetry, retryEvery = 10, backDuration = 2400, offlineNote = 'Edits stay on this device for now.', className, style }: ConnectionBannerProps) {
   const reduced = useReducedMotion()
   const later = useTimeout()
   const [browser, setBrowser] = useState(true)
@@ -37,6 +41,7 @@ export function ConnectionBanner({ online, onRetry, retryEvery = 10, backDuratio
   const first = useRef(true)
   const alive = useRef(true)
   const trying = useRef(false)
+  const [failed, setFailed] = useState(0)
 
   useEffect(() => {
     alive.current = true
@@ -64,6 +69,7 @@ export function ConnectionBanner({ online, onRetry, retryEvery = 10, backDuratio
     }
     if (!connected) {
       setSeconds(retryEvery)
+      setFailed(0)
       setPhase('offline')
     } else {
       setPhase((p) => {
@@ -83,11 +89,13 @@ export function ConnectionBanner({ online, onRetry, retryEvery = 10, backDuratio
       if (!alive.current) return
       if (result === true) recovered()
       else {
+        setFailed((n) => n + 1)
         setSeconds(retryEvery)
         setPhase('offline')
       }
     } catch {
       if (!alive.current) return
+      setFailed((n) => n + 1)
       setSeconds(retryEvery)
       setPhase('offline')
     } finally {
@@ -104,36 +112,67 @@ export function ConnectionBanner({ online, onRetry, retryEvery = 10, backDuratio
 
   const open = phase !== 'online'
   const good = phase === 'back'
-  const text = phase === 'back' ? 'Back online' : phase === 'retrying' ? 'Reconnecting' : `You're offline. Reconnecting in ${seconds}s`
+  const retrying = phase === 'retrying'
+  const title = good ? 'Back online' : retrying ? 'Reconnecting' : failed > 0 ? 'Still offline' : 'You’re offline'
+  const announce = phase === 'back' ? 'Back online' : retrying ? 'Reconnecting' : phase === 'offline' ? title : ''
 
   return (
     <div className={cx(s.root, className)} style={style}>
-      <div className={s.live} role="status" aria-live="polite">
-        {phase === 'back' ? 'Back online' : phase === 'retrying' ? 'Reconnecting' : phase === 'offline' ? "You're offline" : ''}
-      </div>
+      <div className={s.live} role="status" aria-live="polite">{announce}</div>
       <AnimatePresence initial={false}>
         {open && (
-          <motion.div
-            key="banner"
-            className={s.collapse}
-            initial={reduced ? { opacity: 0 } : { height: 0, opacity: 0 }}
-            animate={reduced ? { opacity: 1 } : { height: 'auto', opacity: 1 }}
-            exit={reduced ? { opacity: 0 } : { height: 0, opacity: 0 }}
-            transition={reduced ? { duration: 0 } : transitions.collapse}
-          >
-            <div className={cx(s.banner, good && s.good)}>
-              <span className={s.icon} aria-hidden>
-                {good ? <Check size={iconSize.md} /> : phase === 'retrying' ? <span className={s.spinner} /> : <WifiOff size={iconSize.md} />}
+          <motion.div key="banner" className={s.collapse} {...(reduced ? fade : collapse)}>
+            <motion.div
+              className={cx(s.banner, good && s.good)}
+              key={`try-${failed}`}
+              initial={false}
+              animate={failed > 0 && !reduced ? shake.animate : { x: 0 }}
+              transition={shake.transition}
+            >
+              <span className={s.icon} aria-hidden="true">
+                <svg className={s.ring} viewBox="0 0 40 40">
+                  <circle className={s.track} cx="20" cy="20" r="18" />
+                  <motion.circle
+                    className={s.meter}
+                    cx="20"
+                    cy="20"
+                    r="18"
+                    initial={false}
+                    animate={{ pathLength: good ? 1 : retrying ? 0.25 : Math.max(0, (seconds - 1) / retryEvery), rotate: retrying && !reduced ? 360 : 0 }}
+                    transition={reduced ? { duration: 0 } : { pathLength: { duration: good || retrying ? duration.considered : 1, ease: 'linear' }, rotate: retrying ? { duration: duration.ambient / 2, ease: 'linear', repeat: Infinity } : { duration: 0 } }}
+                  />
+                </svg>
+                <AnimatePresence mode="popLayout" initial={false}>
+                  <motion.span key={good ? 'good' : retrying ? 'try' : 'off'} className={s.glyph} {...(reduced ? fade : success)} exit={fade.exit}>
+                    {good ? <Check size={iconSize.md} /> : retrying ? <Wifi size={iconSize.md} /> : <WifiOff size={iconSize.md} />}
+                  </motion.span>
+                </AnimatePresence>
               </span>
-              <span className={s.text} aria-hidden>
-                {text}
+              <span className={s.copy}>
+                <AnimatePresence mode="popLayout" initial={false}>
+                  <motion.span key={title} className={s.title} {...fade}>{title}</motion.span>
+                </AnimatePresence>
+                <span className={s.detail}>
+                  {good ? 'Your connection is restored.' : (
+                    <>
+                      {offlineNote}{' '}
+                      {phase === 'offline' && (
+                        <span className={s.next}>
+                          Next try in <AnimatedCounter value={seconds} suffix="s" transition={reduced ? { duration: 0 } : transitions.number} />
+                        </span>
+                      )}
+                    </>
+                  )}
+                </span>
               </span>
-              {!good && (
-                <button type="button" className={s.retry} onClick={() => void attempt()} disabled={phase === 'retrying'}>
-                  Retry
-                </button>
-              )}
-            </div>
+              <AnimatePresence initial={false}>
+                {!good && (
+                  <motion.span key="retry" className={s.action} {...fade}>
+                    <Button variant="secondary" size="sm" status={retrying ? 'loading' : 'idle'} onClick={() => void attempt()}>Retry now</Button>
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -141,14 +180,14 @@ export function ConnectionBanner({ online, onRetry, retryEvery = 10, backDuratio
   )
 }
 
-/** A project board whose connection banner is already resting in its offline state. The first retry fails and the second succeeds. */
+/** The banner starting offline. The first retry fails and the second reconnects, and the button drops or restores the sample connection. */
 export function ConnectionBannerDemo() {
   const [offline, setOffline] = useState(true)
   const attempts = useRef(0)
 
-  const goOffline = () => {
+  const toggle = () => {
     attempts.current = 0
-    setOffline(true)
+    setOffline((value) => !value)
   }
   const retry = () => {
     attempts.current += 1
@@ -158,25 +197,12 @@ export function ConnectionBannerDemo() {
   }
 
   return (
-    <div className={s.demo}>
-      <header className={s.windowBar}>
-        <h3 className={s.pageTitle}>Project board</h3>
-        <span>Sample board</span>
-      </header>
-      <ConnectionBanner online={!offline} onRetry={retry} retryEvery={12} />
-      <div className={s.page}>
-        <div className={s.boardRows} aria-hidden="true">
-          <div className={s.boardRow}><span>Brand audit</span><strong>In review</strong></div>
-          <div className={s.boardRow}><span>Checkout copy</span><strong>Drafting</strong></div>
-          <div className={s.boardRow}><span>Release checklist</span><strong>Ready</strong></div>
-        </div>
-        <div className={s.pageFoot}>
-          <p className={s.pageText}>Retries are simulated. The first one fails and the second reconnects.</p>
-          <button type="button" className={s.simulate} onClick={goOffline} disabled={offline}>
-            {offline ? 'Offline simulation active' : 'Simulate going offline'}
-          </button>
-        </div>
+    <div className={s.demo} data-house="">
+      <div className={s.slot}>
+        <ConnectionBanner online={!offline} onRetry={retry} retryEvery={15} />
       </div>
+      <Button variant="ghost" size="sm" onClick={toggle}>{offline ? 'Restore connection' : 'Drop connection'}</Button>
+      <p className={s.note}>The connection is simulated. The first retry fails.</p>
     </div>
   )
 }

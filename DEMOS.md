@@ -1,18 +1,17 @@
 # Demo composition standard
 
-Every item preview on the docs site is a *designed scene*, not a control floating in a void. This file is the standard. Two reference exemplars already merged:
-
-- `ButtonDemo` in `src/examples/arc-demos.tsx` — an action in context: a `Window` titled "Weekly revenue report" with a meta line, placeholder `Lines`, and a `Foot` row where the primary button (with its loading/success status morph), a soft secondary, a ghost link and an icon button play their natural hierarchy.
-- `DialogDemo` in `src/examples/demo-overlays.tsx` — an overlay on a `MockPage`: the trigger sits where the page action would live; opening it layers the dialog over the app fragment.
+Every item preview on the docs site shows the component itself, large and interactive, with the least context that makes it
+believable. Sample data is plain, realistic product data (projects, invoices, API keys, members), never copied from a
+reference catalogue and never whimsical.
 
 ## The bar
 
-1. **A scene, not a specimen.** The component appears inside a believable fragment of a product: a report card, a settings panel, a toolbar, an inbox row, a checkout summary. Surrounding furniture (titles, meta rows, placeholder lines, realistic sample data) is what makes the component read as designed.
-2. **The component stays the star.** Furniture is quiet. One focal composition per demo. No decorative gradients, glows, or emoji.
-3. **Signature motion is reachable.** If the component morphs, swaps, lifts or springs, the demo makes that happen through real interaction (click, type, toggle) — not through an auto-playing loop. Never auto-open overlays on mount (they portal and would escape the cropped live thumbnails on listing pages).
-4. **Honest sample data.** Labels say "Sample …" when behaviour is simulated. Never invent success claims.
-5. **Controls for variants.** When an item has meaningful modes, a small `SegmentedControl` or control row switches them, like `ConfirmMorphDemo` does.
-6. **Responsive.** Check 320 px and wide. Scenes shrink gracefully; nothing clips or overflows.
+1. **The component is the star.** Show it at a comfortable size with the least context that makes it believable. No mock app pages, no grey placeholder lines as filler, no card nested around a single control.
+2. **Context only when it explains.** An overlay needs a trigger; a chart needs a title and value. Blocks and screens are already complete, so they get no extra furniture.
+3. **Signature motion is reachable** through real interaction (click, type, toggle), not an auto-playing loop. Never auto-open overlays on mount.
+4. **States and variants are one click away.** Use a small `SegmentedControl` or control row for loading, error, empty and other modes.
+5. **Honest sample data.** Say "Sample" when behaviour is simulated. Never invent success claims.
+6. **Responsive.** Check 320 px and wide. Nothing clips or overflows.
 
 ## Helpers available (`src/examples/stage.tsx`)
 

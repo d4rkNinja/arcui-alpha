@@ -4,7 +4,9 @@
 .sm { --kbd-h: calc(var(--unit) * 4.5); --kbd-pad: calc(var(--unit) * 1); --kbd-radius: calc(var(--unit) * 1.25); --kbd-gap: calc(var(--unit) * 0.5); font-size: var(--text-2xs); }
 .md { --kbd-h: calc(var(--unit) * 5.5); }
 .lg { --kbd-h: calc(var(--unit) * 7); --kbd-pad: calc(var(--unit) * 2); --kbd-radius: calc(var(--unit) * 2); --kbd-gap: calc(var(--unit) * 1); --kbd-ledge: calc(var(--unit) * 0.5); font-size: calc(var(--text-sm) - var(--space-px)); }
-.slot { display: inline-flex; }
+.slot { display: inline-flex; align-items: center; gap: var(--kbd-gap); }
+/* The word between the steps of a sequence. */
+.then { margin-inline: var(--space-0-5); color: var(--text-muted); font-weight: var(--weight-regular); }
 
 /* The cap rests on a hairline ledge. Pressing drops it onto the ledge fast; letting go springs it back up. */
 .key {

@@ -1,17 +1,24 @@
-.grid { display: grid; grid-template-columns: auto repeat(var(--columns), minmax(0, 1fr)); gap: var(--space-0-5); min-width: 0; }
+.grid { display: grid; grid-template-columns: auto repeat(var(--columns), minmax(0, 1fr)); gap: var(--space-1); min-width: 0; }
 .contents { display: contents; }
-.head { align-self: center; overflow: hidden; color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-snug); text-align: center; white-space: nowrap; transition: color var(--duration-fast); }
+.head { align-self: center; overflow: hidden; color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-snug); text-align: center; white-space: nowrap; transition: color var(--duration-fast) var(--ease-standard); }
 .row { composes: head; padding-inline-end: var(--space-2); text-align: start; }
 .head[data-on] { color: var(--foreground); font-weight: var(--weight-medium); }
 .cell { display: grid; min-width: 0; }
-.button { width: 100%; min-width: 0; height: var(--control-height-xs); padding: 0; border: 0; border-radius: var(--radius-xs); background: color-mix(in oklab, var(--series-1) var(--level), var(--surface-muted)); cursor: pointer; transition: scale var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard), opacity var(--duration-fast) var(--ease-standard); --focus-outline-offset: var(--border-width); }
+.button { --fill: color-mix(in oklab, var(--series-1) calc(var(--level) * var(--level-factor, 1)), var(--surface-muted)); width: 100%; min-width: 0; height: var(--control-height-lg); padding: 0; border: 0; border-radius: var(--radius-control); color: var(--foreground); font: inherit; font-size: var(--text-sm); font-variant-numeric: tabular-nums; background: var(--fill); cursor: pointer; transition: scale var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard), background-color var(--duration-considered) var(--ease-standard); --focus-outline-offset: var(--border-width); }
 .button[data-on] { box-shadow: 0 0 0 var(--border-width-thick) var(--foreground); scale: var(--scale-drag); }
-.button[aria-pressed="true"] { box-shadow: 0 0 0 var(--border-width-thick) var(--accent); }
-.grid[data-filter] .button[data-out] { opacity: var(--opacity-soft); }
-.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
-.scale { display: flex; align-items: center; gap: var(--space-0-5); color: var(--text-muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
-.step { width: calc(var(--unit) * 5); height: var(--control-height-xs); max-height: calc(var(--unit) * 4); padding: 0; border: 0; border-radius: var(--radius-2xs); background: color-mix(in oklab, var(--series-1) var(--level), var(--surface-muted)); cursor: pointer; }
+.button[aria-pressed="true"] { box-shadow: 0 0 0 var(--border-width-thick) var(--accent), 0 0 0 var(--border-width-heavy) var(--surface) inset; }
+/* Fade the fill alone so values stay legible while a band is filtered. */
+.grid[data-filter] .button[data-out] { --level-factor: var(--opacity-soft); color: var(--text-muted); }
+@supports (color: contrast-color(currentColor)) {
+  .grid .button:not([data-out]) { color: contrast-color(var(--fill)); }
+}
+@supports not (color: contrast-color(currentColor)) {
+  .button > span { padding-inline: var(--space-1); border-radius: var(--radius-xs); background: var(--surface); }
+}
+.scale { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-1); margin-top: var(--space-2); color: var(--text-secondary); font-size: var(--text-sm); }
+.step { width: var(--control-height-sm); height: var(--control-height-xs); padding: 0; border: 0; border-radius: var(--radius-sm); background: color-mix(in oklab, var(--series-1) var(--level), var(--surface-muted)); cursor: pointer; transition: scale var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard); }
 .step[aria-pressed="true"] { box-shadow: 0 0 0 var(--border-width-thick) var(--foreground); }
+@media (hover: hover) and (pointer: fine) { .step:hover { scale: var(--scale-drag); } }
 .scale > span { padding-inline: var(--space-1); }
-@media (max-width: 480px) { .grid { gap: var(--border-width); } .button { border-radius: var(--radius-2xs); } }
-@media (prefers-reduced-motion: reduce) { .button, .head { transition: none; } }
+@container (max-width: 34rem) { .grid { gap: var(--space-0-5); } .button { border-radius: var(--radius-sm); } .step { height: var(--control-height-lg); } }
+@media (prefers-reduced-motion: reduce) { .button, .head, .step { transition: none; } }

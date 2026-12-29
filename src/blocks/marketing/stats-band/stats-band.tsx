@@ -219,15 +219,15 @@ export const StatsBand = forwardRef<HTMLElement, StatsBandProps>(function StatsB
 
 StatsBand.displayName = "StatsBand";
 
-const layoutOptions = [{ value: "divided", label: "Divided" }, { value: "plain", label: "Plain" }];
+const layoutOptions = [{ value: "plain", label: "Plain" }, { value: "divided", label: "Divided" }];
 
 /** Preview: the band in either layout. Switching layouts plays the sequence again. */
 export function StatsBandBlock() {
-  const [layout, setLayout] = useState<StatsBandLayout>("divided");
+  const [layout, setLayout] = useState<StatsBandLayout>("plain");
   return <div className={styles.preview}>
     <SegmentedControl label="Stats layout" options={layoutOptions} value={layout} onValueChange={next => setLayout(next as StatsBandLayout)} />
     <div className={styles.frame}>
-      <StatsBand layout={layout} title="Platform performance" description="All regions · Oct 2025 to Sep 2026" />
+      <StatsBand layout={layout} title="Events platform" description="All regions, Oct 2025 to Sep 2026" />
     </div>
   </div>;
 }

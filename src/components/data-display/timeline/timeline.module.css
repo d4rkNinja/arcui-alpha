@@ -1,10 +1,10 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. */
 /* Geometry: a 28px marker column, the line centred under it, and rows whose first text line centres on the marker. */
-.root { --marker: var(--control-height-sm); --marker-top: var(--space-1-5); --line-gap: calc(var(--unit) * 1); position: relative; display: grid; min-width: 0; color: var(--foreground); }
+.root { container-type: inline-size; --marker: var(--control-height-sm); --marker-top: var(--space-1-5); --line-gap: calc(var(--unit) * 1); position: relative; display: grid; min-width: 0; color: var(--foreground); }
 /* Inserting at the top pushes the rows down instead of the browser holding the scroll position still. */
 .scroller { min-width: 0; overflow-anchor: none; }
 @property --timeline-feather { syntax: "<length>"; inherits: false; initial-value: 0px; }
-.scroller[data-scrolls] { max-height: var(--timeline-height); overflow-y: auto; overscroll-behavior: contain; scrollbar-color: var(--border-strong) transparent; scrollbar-width: thin; mask-image: linear-gradient(to bottom, #000 calc(100% - var(--timeline-feather)), transparent); transition: --timeline-feather var(--duration-standard) var(--ease-standard); }
+.scroller[data-scrolls] { max-height: var(--timeline-height); overflow-y: auto; overscroll-behavior: contain; scrollbar-color: var(--border-strong) transparent; scrollbar-width: thin; mask-image: linear-gradient(to bottom, var(--static-black) calc(100% - var(--timeline-feather)), transparent); transition: --timeline-feather var(--duration-standard) var(--ease-standard); }
 /* While more updates wait below, the last visible row fades into the edge instead of being cut. */
 .scroller[data-more] { --timeline-feather: calc(var(--unit) * 9); }
 .group { position: relative; }
@@ -29,7 +29,7 @@
 .marker[data-tone="danger"] { background: color-mix(in oklab, var(--danger) 12%, var(--surface)); box-shadow: none; color: var(--danger); }
 .marker svg { width: var(--icon-md); height: var(--icon-md); stroke-width: 1.75; }
 /* The line runs from just under this marker to just above the next one and draws downward from its top. */
-.segment { position: absolute; top: calc(var(--marker-top) + var(--marker) + var(--line-gap)); bottom: calc(var(--line-gap) - var(--marker-top)); left: calc(var(--marker) / 2 - .5px); width: 1px; background: var(--border-strong); transform-origin: 50% 0; }
+.segment { position: absolute; top: calc(var(--marker-top) + var(--marker) + var(--line-gap)); bottom: calc(var(--line-gap) - var(--marker-top)); left: calc((var(--marker) - var(--border-width)) / 2); width: var(--border-width); background: var(--border-strong); transform-origin: 50% 0; }
 
 .content { min-width: 0; }
 .trigger { display: grid; width: 100%; grid-template-columns: minmax(0, 1fr) auto; align-items: start; column-gap: var(--space-3); margin: 0; padding: var(--space-2) var(--space-3); border: 0; border-radius: var(--radius-control); background: transparent; color: inherit; font: inherit; text-align: left; -webkit-tap-highlight-color: transparent; transition: background-color var(--duration-fast) var(--ease-standard); }
@@ -39,19 +39,27 @@ button.trigger:active { background: var(--surface-muted); }
 button.trigger:focus-visible { outline: var(--focus-outline-width) solid var(--accent); outline-offset: calc(-1 * var(--focus-outline-width)); }
 .trigger[aria-expanded="true"] .chevron { color: var(--link-accent); }
 .text { display: grid; min-width: 0; gap: var(--space-0-5); }
-.title { color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--line-sm); }
+.title { color: var(--text-secondary); font-size: var(--text-base); line-height: var(--line-sm); }
 .actor { color: var(--foreground); font-weight: var(--weight-medium); }
-.meta { color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-body); }
+.meta { color: var(--text-muted); font-size: var(--text-sm); line-height: var(--leading-body); }
+
+.empty { margin: 0; padding: var(--space-8) 0; color: var(--text-muted); font-size: var(--text-base); text-align: center; }
+.skeleton { display: grid; gap: var(--space-5); padding: var(--space-3) 0; }
+.skeleton > div { display: grid; grid-template-columns: var(--marker) minmax(0, 1fr); gap: var(--space-2) var(--space-3); align-items: center; }
+.skeleton span { display: block; height: var(--space-3); border-radius: var(--radius-pill); background: var(--surface-muted); animation: breathe var(--loop-pulse) var(--ease-standard) infinite alternate; }
+.skeleton span:first-child { grid-row: span 2; width: var(--marker); height: var(--marker); }
+.skeleton span:nth-child(2) { width: 72%; }
+.skeleton span:nth-child(3) { width: 40%; }
+@keyframes breathe { to { opacity: var(--opacity-disabled); } }
 /* Times keep a steady column, so "9m" becoming "10m" never rewraps the title beside it. */
-.time { display: flex; min-width: var(--touch-target); justify-content: flex-end; color: var(--text-muted); font-size: var(--text-xs); line-height: var(--line-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.time { display: flex; min-width: var(--touch-target); justify-content: flex-end; color: var(--text-muted); font-size: var(--text-sm); line-height: var(--line-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .chevron { display: grid; height: calc(var(--unit) * 5); place-items: center; color: var(--text-muted); }
-.detail { overflow: clip; overflow-clip-margin: 4px; }
+.detail { overflow: clip; overflow-clip-margin: var(--space-1); }
 .detailInner { padding: 0 var(--space-3) var(--space-4); color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-body); }
 
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-@media (max-width: 420px) { .trigger { column-gap: var(--space-2); padding-inline: var(--space-2); } .detailInner { padding-inline: var(--space-2); } }
-@media (prefers-reduced-motion: reduce) { .trigger { transition: none; } .scroller[data-scrolls] { transition: --timeline-feather var(--duration-instant) var(--ease-standard); } }
+@media (prefers-reduced-motion: reduce) { .skeleton span { animation: none; } .trigger { transition: none; } .scroller[data-scrolls] { transition: --timeline-feather var(--duration-instant) var(--ease-standard); } }
 
 .title, .meta, .detailInner { overflow-wrap: anywhere; }
-@media (max-width: 420px) { .trigger { padding-inline: var(--space-1); column-gap: var(--space-1); } .time { min-width: calc(var(--unit) * 8); } }
+@container (max-width: 420px) { .detailInner { padding-inline: var(--space-1); } .trigger { padding-inline: var(--space-1); column-gap: var(--space-1); } .time { min-width: calc(var(--unit) * 8); } }

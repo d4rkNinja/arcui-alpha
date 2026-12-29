@@ -19,6 +19,8 @@ export interface CopyButtonProps {
   onCopied?: () => void;
   /** Shows the value in a field beside the button. A sweep marks what was copied; if copying fails the value is selected for a manual copy. */
   preview?: boolean;
+  /** Button height. "md" or "lg" suit a standalone share control; "sm" fits rows and toolbars. */
+  size?: "sm" | "md" | "lg";
 }
 
 const ease = [...motionTokens.ease.standard] as [number, number, number, number];
@@ -76,7 +78,7 @@ export function CopyGlyph({ state, pulse = 0, size = 16, reduced = false }: { st
 }
 
 /** Copies a value and confirms it in place with a drawn tick, without changing width. */
-export function CopyButton({ value, label = "Copy", className, iconOnly = false, variant = "outline", disabled, onCopied, preview = false }: CopyButtonProps) {
+export function CopyButton({ value, label = "Copy", className, iconOnly = false, variant = "outline", disabled, onCopied, preview = false, size = "sm" }: CopyButtonProps) {
   const { state, copy } = useCopyFeedback(1800);
   // The server can't know the motion preference, so the first client render matches it (motion on) and the
   // preference applies right after hydration. Reading it during hydration would make the markup differ.
@@ -97,7 +99,7 @@ export function CopyButton({ value, label = "Copy", className, iconOnly = false,
 
   const control = <><Button
     type="button"
-    size="sm"
+    size={size}
     iconOnly={iconOnly}
     variant={variant === "plain" ? "ghost" : "secondary"}
     className={[styles.button, className].filter(Boolean).join(" ")}

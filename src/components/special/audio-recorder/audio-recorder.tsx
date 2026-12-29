@@ -10,7 +10,7 @@ import { clamp, cx, seeded } from '../../../utilities/cx'
 import { v2Avatar } from '../../../utilities/arc/v2-avatars'
 import styles from './audio-recorder.module.css'
 
-const BARS = 40
+const BARS = 32
 
 /** A voice note in the log. */
 export interface VoiceMessage {
@@ -24,7 +24,7 @@ export interface VoiceMessage {
   from?: string
   /** Avatar image for notes from others. Defaults to a generated avatar for the sender. */
   avatar?: string
-  /** Text in the margin column beside the note, such as a time. */
+  /** Text under the note, such as a time. */
   meta?: string
 }
 
@@ -40,9 +40,9 @@ export function voicePeaks(seed: number, duration: number, bars = BARS): number[
 }
 
 const sample: VoiceMessage[] = [
-  { id: 'm1', seconds: 14, peaks: voicePeaks(1, 14), from: 'Imogen Valdis', meta: '4:12 PM' },
-  { id: 'm2', seconds: 6, peaks: voicePeaks(2, 6), meta: '4:15 PM' },
-  { id: 'm3', seconds: 9, peaks: voicePeaks(3, 9), from: 'Imogen Valdis', meta: '4:16 PM' },
+  { id: 'm1', seconds: 14, peaks: voicePeaks(1, 14), from: 'Priya Nair', meta: '9:38 AM' },
+  { id: 'm2', seconds: 6, peaks: voicePeaks(2, 6), meta: '9:40 AM' },
+  { id: 'm3', seconds: 9, peaks: voicePeaks(3, 9), from: 'Priya Nair', meta: '9:41 AM' },
 ]
 
 export interface AudioRecorderProps {
@@ -54,13 +54,13 @@ export interface AudioRecorderProps {
   onCancel?: () => void
   /** Seconds before recording stops on its own and moves to review. */
   maxDuration?: number
-  /** Margin text beside notes you send. */
+  /** Time or status shown under notes you send. */
   sentMeta?: string
   /** Name of the person you are swapping notes with, shown in the header. */
   title?: string
   /** Second header line, such as the topic. */
   subtitle?: string
-  /** Text in the idle recording strip. */
+  /** Text in the idle composer. */
   placeholder?: string
   /** Optional control at the end of the header, such as a reset button. */
   headerAction?: ReactNode
@@ -71,28 +71,29 @@ export interface AudioRecorderProps {
 }
 
 type Mode = 'idle' | 'recording' | 'review'
-type Tone = 'in' | 'out' | 'review'
+
 
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 const tenthsLabel = (t: number) => `${mmss(t / 10)}.${t % 10}`
 
-function Wave({ peaks, progress, duration, label, onSeek, tone }: { peaks: number[]; progress: number; duration: number; label: string; onSeek: (ratio: number) => void; tone: Tone }) {
+function Wave({ peaks, progress, duration, label, onSeek }: { peaks: number[]; progress: number; duration: number; label: string; onSeek: (ratio: number) => void }) {
   const ref = useRef<HTMLDivElement>(null)
   const seek = (e: ReactPointerEvent) => {
     const rect = ref.current?.getBoundingClientRect()
     if (rect && rect.width > 0) onSeek(clamp((e.clientX - rect.left) / rect.width, 0, 1))
   }
   const onKey = (e: KeyboardEvent) => {
-    const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]
-    if (step === undefined) return
+    const at = progress * duration
+    const next = { ArrowRight: at + 1, ArrowUp: at + 1, ArrowLeft: at - 1, ArrowDown: at - 1, Home: 0, End: duration }[e.key]
+    if (next === undefined) return
     e.preventDefault()
-    onSeek(clamp((progress * duration + step) / duration, 0, 1))
+    onSeek(clamp(next / duration, 0, 1))
   }
   const played = Math.round(progress * peaks.length)
   return (
     <div
       ref={ref}
-      className={cx(styles.wave, styles[tone])}
+      className={styles.wave}
       role="slider"
       tabIndex={0}
       aria-label={label}
@@ -100,22 +101,32 @@ function Wave({ peaks, progress, duration, label, onSeek, tone }: { peaks: numbe
       aria-valuemax={duration}
       aria-valuenow={Math.round(progress * duration)}
       aria-valuetext={`${mmss(progress * duration)} of ${mmss(duration)}`}
-      style={tone === 'review' ? undefined : { width: `${(4 + duration * 0.4).toFixed(2)}rem`, maxWidth: '100%' }}
-      onPointerDown={seek}
+      onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); seek(e) }}
+      onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) seek(e) }}
       onKeyDown={onKey}
     >
       {peaks.map((p, i) => (
-        <span key={i} className={styles.bar} data-played={i < played || undefined} style={{ height: `${Math.round(12 + p * 88)}%`, opacity: p === 0 ? 0.7 : 1 }} data-flat={p === 0 || undefined} />
+        <span key={i} className={styles.bar} data-played={i < played || undefined} style={{ height: `${Math.round(12 + p * 88)}%` }} />
       ))}
     </div>
   )
 }
 
-function PlayButton({ playing, label, onClick, tone }: { playing: boolean; label: string; onClick: () => void; tone: Tone }) {
+/** Play or pause, a scrubbable waveform and the length. Shows the position while playing. */
+function Clip({ message, playing, progress, who, onToggle, onSeek }: { message: VoiceMessage; playing: boolean; progress: number; who: string; onToggle: () => void; onSeek: (ratio: number) => void }) {
+  const name = who === 'your take' ? 'your take' : `voice note from ${who}`
   return (
-    <button type="button" className={cx(styles.play, styles[tone])} aria-label={label} aria-pressed={playing} onClick={onClick}>
-      {playing ? <Pause size={iconSize.sm} fill="currentColor" aria-hidden="true" /> : <Play size={iconSize.sm} fill="currentColor" aria-hidden="true" />}
-    </button>
+    <>
+      <button type="button" className={styles.play} aria-label={`${playing ? 'Pause' : 'Play'} ${name}, ${mmss(message.seconds)}`} onClick={onToggle}>
+        <AnimatePresence initial={false} mode="popLayout">
+          <motion.span key={String(playing)} className={styles.glyph} initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={transitions.press}>
+            {playing ? <Pause size={iconSize.sm} fill="currentColor" aria-hidden="true" /> : <Play size={iconSize.sm} fill="currentColor" aria-hidden="true" />}
+          </motion.span>
+        </AnimatePresence>
+      </button>
+      <Wave peaks={message.peaks} progress={progress} duration={message.seconds} label={`Scrub ${name}`} onSeek={onSeek} />
+      <span className={styles.length} aria-hidden="true">{mmss(progress > 0 ? progress * message.seconds : message.seconds)}</span>
+    </>
   )
 }
 
@@ -126,11 +137,11 @@ export function AudioRecorder({
   onCancel,
   maxDuration = 60,
   sentMeta = 'Just now',
-  title = 'Imogen Valdis',
-  subtitle = 'Celadon glaze tests',
-  placeholder = 'Record a note about the batch',
+  title = 'Priya Nair',
+  subtitle = 'Onboarding redesign',
+  placeholder = 'Record a voice note',
   headerAction,
-  label = 'Studio voice notes',
+  label = 'Voice notes',
   className,
 }: AudioRecorderProps) {
   const reduced = useReducedMotion()
@@ -178,7 +189,7 @@ export function AudioRecorder({
     count.current += 1
     setTake({ id: `take-${count.current}`, seconds, peaks, meta: sentMeta })
     setMode('review')
-    setAnnounce(`Captured ${mmss(seconds)}. Play it back, then send or bin it.`)
+    setAnnounce(`Captured ${mmss(seconds)}. Play it back, then send or delete it.`)
   }, [levels, sentMeta, tenths])
 
   useEffect(() => {
@@ -202,14 +213,14 @@ export function AudioRecorder({
     setLevels([])
     setTake(null)
     setMode('recording')
-    setAnnounce('Recording has started. Press stop when you have said it.')
+    setAnnounce('Recording. Press stop when you are done.')
   }
   const discard = () => {
     setMode('idle')
     setTake(null)
     setPlayingId(null)
     setProgress((p) => ({ ...p, review: 0 }))
-    setAnnounce('Take binned.')
+    setAnnounce('Take deleted.')
     onCancel?.()
   }
   const send = () => {
@@ -220,7 +231,7 @@ export function AudioRecorder({
     setTake(null)
     setPlayingId(null)
     setProgress((p) => ({ ...p, review: 0 }))
-    setAnnounce('Note added to the log.')
+    setAnnounce('Voice note sent.')
     onSend?.(message)
   }
   const toggle = (id: string) => setPlayingId((cur) => (cur === id ? null : id))
@@ -233,13 +244,11 @@ export function AudioRecorder({
     }
   }
 
-  const blur = (reduced ? { opacity: 0 } : { opacity: 0, filter: 'blur(4px)' }) as { opacity: number; filter?: string }
-  const clear = reduced ? { opacity: 1 } : { opacity: 1, filter: 'blur(0px)' }
-  const mainLabel = mode === 'idle' ? 'Record a spoken memo' : mode === 'recording' ? `Stop recording at ${mmss(tenths / 10)}` : 'Send voice note'
-  const mainText = mode === 'idle' ? 'Record' : mode === 'recording' ? 'Stop' : 'Send'
+  const shift = reduced ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0, transition: { duration: 0 } } } : { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -8 } }
+  const mainLabel = mode === 'idle' ? 'Record a voice note' : mode === 'recording' ? `Stop recording at ${mmss(tenths / 10)}` : 'Send voice note'
 
   return (
-    <section className={cx(styles.root, className)} data-house aria-label={label} onKeyDown={onKeyDown}>
+    <section className={cx(styles.root, className)} data-house="" aria-label={label} onKeyDown={onKeyDown}>
       <header className={styles.header}>
         <img className={styles.headAvatar} src={v2Avatar(title)} alt="" />
         <div className={styles.headText}>
@@ -248,81 +257,70 @@ export function AudioRecorder({
         </div>
         {headerAction}
       </header>
-      <div className={styles.composer}>
-        <button ref={primary} type="button" className={styles.main} aria-label={mainLabel} onClick={mode === 'idle' ? start : mode === 'recording' ? stop : send}>
-          <AnimatePresence initial={false} mode="popLayout">
-            <motion.span key={mode} className={styles.mainIcon} initial={reduced ? { opacity: 0 } : { opacity: 0, rotate: -45 }} animate={{ opacity: 1, rotate: 0 }} exit={{ opacity: 0 }} transition={transitions.enter}>
-              {mode === 'idle' ? <Mic size={iconSize.md} aria-hidden="true" /> : mode === 'recording' ? <Square size={iconSize.xs} fill="currentColor" aria-hidden="true" /> : <ArrowUp size={iconSize.md} aria-hidden="true" />}
-              {mainText}
-            </motion.span>
-          </AnimatePresence>
-        </button>
-        <div className={styles.middle}>
-          <AnimatePresence initial={false} mode="popLayout">
-            {mode === 'idle' && (
-              <motion.p key="idle" className={styles.placeholder} initial={blur} animate={clear} exit={blur} transition={transitions.enter}>{placeholder}</motion.p>
-            )}
-            {mode === 'recording' && (
-              <motion.div key="rec" className={styles.live} initial={blur} animate={clear} exit={blur} transition={transitions.enter}>
-                <span className={styles.dot} aria-hidden="true" />
-                <span className={styles.timer} aria-hidden="true">{tenthsLabel(tenths)}</span>
-                <span className={styles.liveWave} aria-hidden="true">
-                  {Array.from({ length: 28 }, (_, i) => {
-                    const v = levels[levels.length - 28 + i] ?? 0
-                    return <span key={i} className={styles.liveBar} data-new={i >= 24 || undefined} style={{ transform: `scaleY(${v === 0 ? 0.08 : v})` }} />
-                  })}
-                </span>
-              </motion.div>
-            )}
-            {mode === 'review' && take && (
-              <motion.div key="review" className={styles.reviewBar} initial={blur} animate={clear} exit={blur} transition={transitions.enter}>
-                <PlayButton tone="review" playing={playingId === 'review'} label={`${playingId === 'review' ? 'Pause' : 'Play'} your take, ${mmss(take.seconds)}`} onClick={() => toggle('review')} />
-                <Wave tone="review" peaks={take.peaks} progress={progress.review ?? 0} duration={take.seconds} label="Scrub your take" onSeek={(r) => seek('review', r)} />
-                <span className={styles.length} aria-hidden="true">{mmss(take.seconds)}</span>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-        <AnimatePresence initial={false}>
-          {mode !== 'idle' && (
-            <motion.button key="discard" type="button" className={styles.trash} aria-label={mode === 'recording' ? 'Discard recording' : 'Discard take'} onClick={discard} initial={reduced ? { opacity: 0 } : { opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} transition={transitions.press}>
-              <Trash2 size={iconSize.md} aria-hidden="true" />
-            </motion.button>
-          )}
-        </AnimatePresence>
-      </div>
-      <div ref={thread} className={styles.thread} role="list" aria-label="Notes so far">
+      <div ref={thread} className={styles.thread} role="list" aria-label="Notes so far" tabIndex={0}>
         <AnimatePresence initial={false}>
           {messages.map((m) => {
-            const theirs = Boolean(m.from)
-            const tone: Tone = theirs ? 'in' : 'out'
-            const p = progress[m.id] ?? 0
             const who = m.from ?? 'you'
             return (
-              <motion.div key={m.id} role="listitem" className={styles.entry} data-tone={tone} initial={reduced ? { opacity: 0 } : { opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={transitions.spring}>
-                <p className={styles.margin}>{m.meta}</p>
-                <div className={styles.note}>
-                  <p className={styles.sender}>
-                    {theirs ? <img className={styles.avatar} src={m.avatar ?? v2Avatar(m.from ?? '')} alt="" /> : null}
-                    {theirs ? m.from : 'You'}
-                  </p>
-                  <div className={styles.clip}>
-                    <PlayButton tone={tone} playing={playingId === m.id} label={`${playingId === m.id ? 'Pause' : 'Play'} voice note from ${who}, ${mmss(m.seconds)}`} onClick={() => toggle(m.id)} />
-                    <Wave tone={tone} peaks={m.peaks} progress={p} duration={m.seconds} label={`Scrub voice note from ${who}`} onSeek={(r) => seek(m.id, r)} />
-                    <span className={styles.length} aria-hidden="true">{mmss(m.seconds)}</span>
+              <motion.div key={m.id} role="listitem" className={styles.entry} data-tone={m.from ? 'in' : 'out'} initial={reduced ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.94 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={transitions.spring}>
+                {m.from ? <img className={styles.avatar} src={m.avatar ?? v2Avatar(m.from)} alt="" /> : null}
+                <div className={styles.column}>
+                  <div className={styles.bubble} style={{ width: `calc(var(--unit) * ${Math.round(46 + Math.min(m.seconds, 30) * 1.4)})` }}>
+                    <Clip message={m} who={who} playing={playingId === m.id} progress={progress[m.id] ?? 0} onToggle={() => toggle(m.id)} onSeek={(r) => seek(m.id, r)} />
                   </div>
+                  <p className={styles.meta}><span className={styles.srOnly}>{m.from ?? 'You'}, </span>{m.meta}</p>
                 </div>
               </motion.div>
             )
           })}
         </AnimatePresence>
       </div>
+      <div className={styles.composer} data-mode={mode}>
+        <AnimatePresence initial={false} mode="popLayout">
+          {mode !== 'idle' && (
+            <motion.button key="discard" type="button" className={styles.trash} aria-label={mode === 'recording' ? 'Discard recording' : 'Discard take'} onClick={discard} initial={reduced ? { opacity: 0 } : { opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} transition={transitions.press}>
+              <Trash2 size={iconSize.md} aria-hidden="true" />
+            </motion.button>
+          )}
+        </AnimatePresence>
+        <div className={styles.middle}>
+          <AnimatePresence initial={false} mode="popLayout">
+            {mode === 'idle' && (
+              <motion.p key="idle" className={styles.placeholder} {...shift} transition={transitions.enter}>{placeholder}</motion.p>
+            )}
+            {mode === 'recording' && (
+              <motion.div key="rec" className={styles.live} {...shift} transition={transitions.enter}>
+                <span className={styles.dot} aria-hidden="true" />
+                <span className={styles.timer} aria-hidden="true">{tenthsLabel(tenths)}</span>
+                <span className={styles.liveWave} aria-hidden="true">
+                  {Array.from({ length: 48 }, (_, i) => {
+                    const v = levels[levels.length - 48 + i] ?? 0
+                    return <span key={i} className={styles.liveBar} style={{ transform: `scaleY(${v === 0 ? 0.08 : v})` }} />
+                  })}
+                </span>
+              </motion.div>
+            )}
+            {mode === 'review' && take && (
+              <motion.div key="review" className={styles.review} {...shift} transition={transitions.enter}>
+                <Clip message={take} who="your take" playing={playingId === 'review'} progress={progress.review ?? 0} onToggle={() => toggle('review')} onSeek={(r) => seek('review', r)} />
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+        <button ref={primary} type="button" className={styles.main} data-mode={mode} aria-label={mainLabel} onClick={mode === 'idle' ? start : mode === 'recording' ? stop : send}>
+          <AnimatePresence initial={false} mode="popLayout">
+            <motion.span key={mode} className={styles.glyph} initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.5, rotate: -45 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} exit={{ opacity: 0 }} transition={transitions.enter}>
+              {mode === 'idle' ? <Mic size={iconSize.lg} aria-hidden="true" /> : mode === 'recording' ? <Square size={iconSize.sm} fill="currentColor" aria-hidden="true" /> : <ArrowUp size={iconSize.lg} aria-hidden="true" />}
+            </motion.span>
+          </AnimatePresence>
+        </button>
+      </div>
       <p className={styles.srOnly} role="status" aria-live="polite">{announce}</p>
     </section>
   )
 }
 
-/** Preview: a studio conversation with a start over control in the header. Recording and playback are simulated only when you press the controls. */
+/** Preview: a short conversation with a start over control in the header. */
 export function AudioRecorderDemo() {
   const [run, setRun] = useState(0)
   return (
@@ -335,7 +333,7 @@ export function AudioRecorderDemo() {
           </button>
         }
       />
-      <p className={styles.sampleNote}>Sample voice notes. Recording and playback are simulated.</p>
+      <p className={styles.sampleNote}>Sample notes. Recording and playback are simulated.</p>
     </div>
   )
 }

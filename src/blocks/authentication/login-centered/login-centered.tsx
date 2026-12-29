@@ -21,6 +21,8 @@ export type LoginMethod = "Passkey" | "Email code" | Provider;
 export interface LoginCenteredProps {
   /** The code the simulated email contains. */
   demoCode?: string;
+  /** Product name shown beside the mark and in the headings. */
+  brand?: string;
   /** Fill the viewport (100dvh, no frame) when the block is the whole page. */
   fullScreen?: boolean;
   /** The account a simulated passkey or single sign-on resolves to. */
@@ -159,7 +161,7 @@ function useDrift(reduce: boolean) {
   return { style: { "--dx": dx, "--dy": dy } as MotionStyle, onPointerMove, onPointerLeave };
 }
 
-export function LoginCentered({ demoCode = "482913", fullScreen = false, demoEmail = "maya@northwind.studio", termsHref = "#terms", privacyHref = "#privacy", onSignIn, className }: LoginCenteredProps) {
+export function LoginCentered({ demoCode = "482913", brand = "Tallyhouse", fullScreen = false, demoEmail = "priya@tallyhouse.example", termsHref = "#terms", privacyHref = "#privacy", onSignIn, className }: LoginCenteredProps) {
   const reduce = !!useReducedMotion();
   const [step, setStep] = useState<Step>("passkey");
   const [mode, setMode] = useState<Mode>("sign-in");
@@ -371,7 +373,7 @@ export function LoginCentered({ demoCode = "482913", fullScreen = false, demoEma
       </motion.div>
 
       <header className={styles.bar}>
-        <span className={styles.mark}><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 15a7 7 0 0 1 14 0" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /><circle cx="10" cy="15" r="1.75" fill="currentColor" /></svg>Arc</span>
+        <span className={styles.mark}><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="3" y="10" width="3.5" height="7" rx="1" fill="currentColor" /><rect x="8.25" y="6.5" width="3.5" height="10.5" rx="1" fill="currentColor" /><rect x="13.5" y="3" width="3.5" height="14" rx="1" fill="currentColor" /></svg>{brand}</span>
         <p className={styles.switch}>
           <span className={styles.switchPrompt}>{(["sign-in", "sign-up"] as const).map(option => <motion.span key={option} aria-hidden={option !== mode || undefined} initial={false} animate={labelState(option === mode, reduce)} transition={labelTransition(reduce)}>{option === "sign-up" ? "Have an account?" : "No account?"}</motion.span>)}</span>
           <Button variant="ghost" size="sm" type="button" aria-label={signingUp ? "Sign in" : "Sign up"} onClick={switchMode}>{signingUp ? "Sign in" : "Sign up"}</Button>
@@ -384,14 +386,14 @@ export function LoginCentered({ demoCode = "482913", fullScreen = false, demoEma
             <div ref={track} className={styles.track}>
               <AnimatePresence mode="popLayout" initial={false} custom={custom}>
                 {step === "passkey" && <motion.div key="passkey" className={styles.step} custom={custom} variants={stepMotion} initial="enter" animate="center" exit="exit">
-                  <div className={styles.heading}><h2>Sign in to Arc</h2><p>Use a passkey or choose another method.</p></div>
+                  <div className={styles.heading}><h2>Sign in to {brand}</h2><p>Use a passkey or choose another method.</p></div>
                   <div className={styles.actions}>
                     <Button ref={passkeyRef} type="button" className={styles.wide} aria-busy={passkey === "waiting" || undefined} aria-disabled={passkey !== "idle" || !!busy || undefined} onClick={startPasskey}>{passkeyLabel}</Button>
                     <Button type="button" variant="secondary" className={styles.wide} aria-disabled={passkey === "verified" || !!busy || undefined} onClick={passkey === "waiting" ? cancelPasskey : switchToEmail}>{passkey === "waiting" ? "Cancel" : <><Glyph icon={Mail} size={iconSize.md} />Use email instead</>}</Button>
                   </div>
                   <div className={styles.divider}>or</div>
                   <div className={styles.sso} role="group" aria-label="Single sign-on">
-                    {providers.map(provider => <Button key={provider} type="button" variant="secondary" className={styles.ssoButton} aria-label={`Continue with ${provider}`} aria-disabled={passkey !== "idle" || (!!busy && busy !== provider) || undefined} loading={busy === provider} onClick={() => signInWith(provider)}>{provider === "Google" ? <GoogleLogo /> : <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={providerMarks[provider]} /></svg>}{provider}</Button>)}
+                    {providers.map(provider => <Button key={provider} type="button" variant="secondary" className={styles.ssoButton} aria-label={`Continue with ${provider}`} aria-disabled={passkey !== "idle" || (!!busy && busy !== provider) || undefined} loading={busy === provider} onClick={() => signInWith(provider)}>{provider === "Google" ? <GoogleLogo /> : <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={providerMarks[provider]} /></svg>}<span className={styles.providerLabel}>{provider}</span></Button>)}
                   </div>
                 </motion.div>}
 
@@ -422,7 +424,7 @@ export function LoginCentered({ demoCode = "482913", fullScreen = false, demoEma
                     <g transform="rotate(-90 24 24)"><motion.circle cx="24" cy="24" r="22.25" fill="none" stroke="currentColor" strokeWidth="1.5" initial={reduce ? false : { pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={{ pathLength: { duration: motionTokens.duration.considered, ease: [...motionTokens.ease.inOut] }, opacity: { duration: motionTokens.duration.instant } }} /></g>
                     <motion.path d="M15.5 24.5l5.5 5.5 11.5-12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" initial={reduce ? false : { pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={{ pathLength: { duration: motionTokens.duration.standard + .08, ease: [...motionTokens.ease.enter] }, opacity: { duration: motionTokens.duration.instant } }} />
                   </svg>
-                  <div className={styles.heading}><h2 ref={doneRef} tabIndex={-1}>{signingUp ? "Welcome to Arc" : "Welcome back"}</h2><p>{signingUp ? "Your account is ready. " : "You are signed in as "}<span className={styles.address}>{account}</span>{signingUp ? "" : "."}</p></div>
+                  <div className={styles.heading}><h2 ref={doneRef} tabIndex={-1}>{signingUp ? `Welcome to ${brand}` : "Welcome back"}</h2><p>{signingUp ? "Your account is ready. " : "You are signed in as "}<span className={styles.address}>{account}</span>{signingUp ? "" : "."}</p></div>
                   <dl className={styles.details}>
                     <div><dt>Method</dt><dd>{method}</dd></div>
                     <div><dt>This device</dt><dd>Remembered for 30 days</dd></div>

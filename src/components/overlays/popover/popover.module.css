@@ -1,4 +1,4 @@
-/* Vendored from Arc (https://uiarc.dev), MIT. Restyled: the floating sheet of the menus, with optional heading and action bar. */
+/* Vendored from Arc (https://uiarc.dev), MIT. Restyled: the floating sheet of the menus, with an optional heading and actions on the same surface. */
 /* Press feedback on the anchor stays in color. Radix measures the trigger when the panel opens, so a scaled trigger would move the panel. */
 .anchor:active:not(:disabled) { transform: none; scale: none; }
 .content { --popover-x: 0px; --popover-y: calc(-1 * var(--distance-sm)); --popover-pad: var(--space-4); z-index: var(--z-tooltip); min-width: calc(var(--unit) * 48); max-width: min(calc(var(--unit) * 88), calc(100vw - var(--space-5))); max-height: var(--radix-popover-content-available-height); overflow-y: auto; padding: var(--popover-pad); border-radius: var(--radius-panel); background: var(--surface-raised); color: var(--foreground); box-shadow: var(--shadow-floating); font-size: var(--text-sm); line-height: var(--leading-body); overflow-wrap: anywhere; transform-origin: var(--radix-popover-content-transform-origin); transition: opacity var(--duration-fast) var(--ease-enter), transform var(--duration-standard) var(--ease-enter); }
@@ -17,13 +17,13 @@
 .header { display: flex; align-items: flex-start; gap: var(--space-3); margin-bottom: var(--space-3); }
 .header:last-child { margin-bottom: 0; }
 .heading { flex: 1; min-width: 0; }
-.title { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--leading-snug); }
+.title { margin: 0; font-size: var(--text-base); font-weight: var(--weight-medium); line-height: var(--leading-snug); }
 .description { margin: var(--space-1) 0 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-body); }
-.icon { display: grid; flex: none; width: var(--control-height-sm); height: var(--control-height-sm); place-items: center; border-radius: max(var(--radius-xs), calc(var(--radius-panel) - var(--space-1))); background: color-mix(in oklab, var(--accent) var(--v2-tint), var(--surface-raised)); box-shadow: inset 0 0 0 var(--border-width) color-mix(in oklab, var(--accent) var(--v2-edge), transparent); color: var(--accent); }
+.icon { display: grid; flex: none; height: calc(var(--text-base) * var(--leading-snug)); place-items: center; color: var(--accent); }
 .icon svg { width: var(--icon-md); height: var(--icon-md); }
-/* An action bar flush with the panel edges, matching the dialog footer. */
-.footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); margin: var(--space-4) calc(-1 * var(--popover-pad)) calc(-1 * var(--popover-pad)); padding: var(--space-2) var(--space-3); border-top: var(--border-width) solid var(--ring); border-radius: 0 0 var(--radius-panel) var(--radius-panel); background: var(--frame-head); }
-.footer > [data-start] { margin-inline-end: auto; padding-inline-start: var(--space-1); color: var(--text-muted); font-size: var(--text-xs); }
+/* Actions close the panel on its own surface, with no band behind them. */
+.footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-4); }
+.footer > [data-start] { margin-inline-end: auto; color: var(--text-muted); font-size: var(--text-xs); }
 
 @keyframes popover-exit { to { --popover-exit: 1; } }
 @media (pointer: coarse), (max-width: 640px) {

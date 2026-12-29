@@ -158,9 +158,12 @@ export function Ridgeline({ series, label, unit = "", formatValue, domain, overl
   const [cursor, setCursor] = useState<{ value: number; pointerY: number | null } | null>(null);
 
   const narrow = width > 0 && width < 420;
-  const gutter = narrow ? 36 : 52;
+  // The label column grows with the longest name, within limits.
+  const longest = series.reduce((most, entry) => Math.max(most, entry.label.length), 0);
+  const gutter = clamp(longest * 7.5 + 20, narrow ? 36 : 52, narrow ? 92 : 120);
   const top = Math.ceil((overlap - 1) * rowHeight) + LIFT + 8;
-  const height = top + series.length * rowHeight + AXIS;
+  // An empty chart keeps the room of a short one, so the surface around it does not collapse.
+  const height = top + (series.length || 8) * rowHeight + AXIS;
   const plotWidth = Math.max(40, width - gutter - 4);
   const baselineOf = (row: number) => top + (row + 1) * rowHeight;
 
@@ -313,8 +316,9 @@ export function Ridgeline({ series, label, unit = "", formatValue, domain, overl
       aria-label={`${label}. Up and down arrows choose a ridge, left and right arrows move along the values.`}
       onPointerMove={onPointerMove} onPointerDown={onPointerMove} onPointerLeave={event => { if (event.pointerType === "mouse") { setCurrent(null); setCursor(null); } }} onKeyDown={onKeyDown} onBlur={() => { setCurrent(null); setCursor(null); }}>
       <div className={styles.ticks} aria-hidden="true" style={{ height: height - AXIS + 22 }}>
-        {ticks.map(value => <div key={value} ref={element => { if (element) tickRefs.current.set(value, element); else tickRefs.current.delete(value); }} className={styles.tick} style={{ top: top - rowHeight * .5 }}>
-          <span className={styles.tickLabel}>{format(value)}</span>
+        {ticks.map((value, at) => <div key={value} ref={element => { if (element) tickRefs.current.set(value, element); else tickRefs.current.delete(value); }} className={styles.tick} style={{ top: top - rowHeight * .5 }}>
+          {/* On a narrow plot every other value is named, and the last one stays inside the chart. */}
+          {(ticks.length * 60 <= plotWidth || at % 2 === 0) && <span className={styles.tickLabel} data-end={value >= model.hi - step / 2 || undefined}>{format(value)}</span>}
         </div>)}
       </div>
       <div ref={cross} className={styles.crosshair} style={{ top: top - rowHeight * .5, height: height - AXIS - top + rowHeight * .5 }} aria-hidden="true" />

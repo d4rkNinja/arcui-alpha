@@ -3,6 +3,7 @@ import { distance, iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { AlertCircle, Archive, Check, Copy, Download, LoaderCircle, RefreshCw, Save, Send, Trash2, Undo2 } from 'lucide-react'
 import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
+import { GlideHighlight } from '../../../design-system/motion/indicator'
 import { transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { cx } from '../../../utilities/cx'
@@ -368,18 +369,24 @@ export function ActionStatusLine({ controller, placeholder = '', className }: Ac
   const state = status ? controller.stateOf(status.id) : 'idle'
   // While a question is open it is already on screen above, so the line announces it and shows only that it is waiting.
   const asking = Boolean(status && controller.confirming === status.id)
-  const mark = status?.tone === 'error' ? <AlertCircle size={iconSize.sm} className={s.errorIcon} />
+  const mark = status?.tone === 'error' ? <AlertCircle size={iconSize.md} className={s.errorIcon} />
     : status?.tone === 'success' ? <svg className={s.drawn} viewBox="0 0 24 24"><path pathLength={1} d="M5 13l4 4L19 7" /></svg>
-    : state === 'pending' ? <LoaderCircle size={iconSize.sm} className={s.spin} />
+    : state === 'pending' ? <LoaderCircle size={iconSize.md} className={s.spin} />
     : null
   return (
-    <div className={cx(s.statusLine, !text && s.statusEmpty, className)}>
+    <div className={cx(s.statusLine, !text && s.statusEmpty, className)} data-tone={status && !asking ? status.tone : undefined}>
       <p role="status" aria-live="polite" className={cx(s.status, status?.tone === 'error' && s.statusError)}>
         {mark && <span key={`${status?.id}-${status?.tone}`} className={s.mark} aria-hidden="true">{mark}</span>}
         <motion.span key={text} className={asking ? s.srOnly : undefined} initial={reduced || !status ? false : { opacity: 0, y: distance.sm }} animate={{ opacity: 1, y: 0 }} transition={transitions.enter}>{text}</motion.span>
         {asking && <span aria-hidden="true">Waiting for your answer</span>}
       </p>
-      {status?.undoable && <Button type="button" size="xs" variant="soft" onClick={undo}><Undo2 size={iconSize.xs} aria-hidden="true" />Undo</Button>}
+      <AnimatePresence initial={false}>
+        {status?.undoable && (
+          <motion.span key="undo" className={s.undo} initial={reduced ? false : { opacity: 0, x: distance.sm }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, transition: { duration: 0 } }} transition={transitions.enter}>
+            <Button type="button" size="sm" variant="soft" onClick={undo}><Undo2 size={iconSize.sm} aria-hidden="true" />Undo</Button>
+          </motion.span>
+        )}
+      </AnimatePresence>
     </div>
   )
 }
@@ -396,29 +403,29 @@ let syncAttempts = 0
 
 /** Sample actions used by every demo. They only wait and report: nothing is saved, exported or deleted. */
 export const sampleActions: Action[] = [
-  { id: 'save', label: 'Save', description: 'Save the current draft', icon: <Save size={iconSize.md} aria-hidden="true" />, shortcut: 'mod+s', group: 'File', run: () => wait(800) },
+  { id: 'save', label: 'Save', description: 'Keep the current draft', icon: <Save size={iconSize.md} aria-hidden="true" />, shortcut: 'mod+s', group: 'File', run: () => wait(800) },
   { id: 'duplicate', label: 'Duplicate', description: 'Make a copy of this document', icon: <Copy size={iconSize.md} aria-hidden="true" />, shortcut: 'd', group: 'File', run: () => wait(600) },
-  { id: 'export', label: 'Export', description: 'Download as a PDF', icon: <Download size={iconSize.md} aria-hidden="true" />, shortcut: 'mod+shift+e', group: 'File', run: () => wait(900) },
-  { id: 'archive', label: 'Archive', description: 'Move to the archive', icon: <Archive size={iconSize.md} aria-hidden="true" />, shortcut: 'e', group: 'Manage', run: () => wait(600), undo: () => {} },
+  { id: 'export', label: 'Export PDF', description: 'Download a copy to share', icon: <Download size={iconSize.md} aria-hidden="true" />, shortcut: 'mod+shift+e', group: 'File', run: () => wait(900) },
+  { id: 'archive', label: 'Archive', description: 'Move out of active work', icon: <Archive size={iconSize.md} aria-hidden="true" />, shortcut: 'e', group: 'Manage', run: () => wait(600), undo: () => {} },
   {
-    id: 'sync', label: 'Sync', description: 'Fails on the first try, then works', icon: <RefreshCw size={iconSize.md} aria-hidden="true" />, shortcut: 'r', group: 'Manage',
+    id: 'sync', label: 'Sync', description: 'Send changes to the shared drive', icon: <RefreshCw size={iconSize.md} aria-hidden="true" />, shortcut: 'r', group: 'Manage',
     run: async () => {
       await wait(700)
       syncAttempts += 1
       if (syncAttempts % 2 === 1) throw new Error('The sample server did not answer.')
     },
   },
-  { id: 'publish', label: 'Publish', description: 'Needs a review first', icon: <Send size={iconSize.md} aria-hidden="true" />, shortcut: 'mod+shift+p', group: 'Manage', disabled: true, run: () => wait(600) },
+  { id: 'publish', label: 'Publish', description: 'Needs an approval first', icon: <Send size={iconSize.md} aria-hidden="true" />, shortcut: 'mod+shift+p', group: 'Manage', disabled: true, run: () => wait(600) },
   {
-    id: 'delete', label: 'Delete', description: 'Remove the document for good', icon: <Trash2 size={iconSize.md} aria-hidden="true" />, shortcut: 'mod+backspace', group: 'Danger zone', tone: 'danger',
-    confirm: 'Delete this document? This is only a sample, nothing is removed.', run: () => wait(700),
+    id: 'delete', label: 'Delete', description: 'Remove the document for everyone', icon: <Trash2 size={iconSize.md} aria-hidden="true" />, shortcut: 'mod+backspace', group: 'Danger zone', tone: 'danger',
+    confirm: 'Delete this document? This is a sample, nothing is removed.', run: () => wait(700),
   },
 ]
 
 export interface ActionSystemProps {
-  /** The actions to show as buttons. */
+  /** The actions to show. The first safe one is the primary button, the rest are rows. */
   actions?: Action[]
-  /** Heading of the demo surface. */
+  /** Heading of the surface. */
   title?: string
   /** One line under the heading. */
   note?: string
@@ -426,67 +433,79 @@ export interface ActionSystemProps {
   className?: string
 }
 
+const BUTTON_STATUS = { idle: 'idle', pending: 'loading', done: 'success', error: 'error' } as const
+
 /** Declare actions once, then run them from buttons or keys with pending, done and error states, inline confirm and undo. */
-export function ActionSystem({ actions = sampleActions, title = 'Document actions', note = 'Sample actions. Click, or press a shortcut. Nothing is saved.', className }: ActionSystemProps) {
+export function ActionSystem({ actions = sampleActions, title = 'Document actions', note = 'Sample actions. Click one or press its shortcut. Nothing is saved.', className }: ActionSystemProps) {
   const uid = useId()
   const ctl = useActions(actions)
-  const asking = ctl.confirming ? actions.find((a) => a.id === ctl.confirming) : undefined
+  /** The keyboard focused row, which holds the highlight over wherever the pointer rests. */
+  const [lit, setLit] = useState<string | null>(null)
+  const primary = actions.find((a) => a.tone !== 'danger' && !a.confirm)
+  const rows = actions.filter((a) => a !== primary)
+  const primaryState = primary ? ctl.stateOf(primary.id) : 'idle'
+  const question = (a: Action) => (
+    <AnimatePresence initial={false}>
+      {ctl.confirming === a.id && (
+        <ActionConfirm key={a.id} message={a.confirm} confirmLabel={a.label} tone={a.tone} onConfirm={() => void ctl.confirm()} onCancel={ctl.cancel} />
+      )}
+    </AnimatePresence>
+  )
   return (
     <section className={cx(s.root, className)} aria-labelledby={`${uid}-title`}>
       <header className={s.head}>
-        <h2 id={`${uid}-title`} className={s.title}>{title}</h2>
-        <p className={s.note}>{note}</p>
+        <div className={s.heading}>
+          <h2 id={`${uid}-title`} className={s.title}>{title}</h2>
+          <p className={s.note}>{note}</p>
+        </div>
+        {primary && (
+          <Button
+            type="button" className={s.primary} status={BUTTON_STATUS[primaryState]} successLabel="Done" disabled={primary.disabled} title={primary.description}
+            aria-keyshortcuts={primary.shortcut} onClick={() => void ctl.run(primary.id)}
+          >
+            {primary.icon}
+            {primary.label}
+            {primary.shortcut && <ShortcutKeys shortcut={primary.shortcut} className={s.onAccent} />}
+          </Button>
+        )}
       </header>
-      <div className={s.body}>
-        {groupActions(actions).map(([name, items], index) => (
-          <div key={name} className={cx(s.row, !name && s.rowPlain)} role={name ? 'group' : undefined} aria-labelledby={name ? `${uid}-g${index}` : undefined}>
-            {name && <span id={`${uid}-g${index}`} className={s.rowName}>{name}</span>}
-            <div className={s.buttons}>
+      {rows.length > 0 && (
+        <div className={s.list}>
+          <GlideHighlight hover="button[data-row]:not(:disabled)" className={s.highlight} />
+          {groupActions(rows).map(([name, items]) => (
+            <div key={name} className={s.group} role={name ? 'group' : undefined} aria-label={name || undefined}>
               {items.map((a) => {
                 const state = ctl.stateOf(a.id)
                 return (
-                  <Button
-                    key={a.id} type="button" variant={a.tone === 'danger' ? 'danger' : 'secondary'} className={s.btn} data-state={state} disabled={a.disabled}
-                    aria-busy={state === 'pending' || undefined} title={a.description} onClick={() => void ctl.run(a.id)}
-                  >
-                    <ActionStateIcon state={state} icon={a.icon} />
-                    <span>{a.label}</span>
-                    {a.shortcut && <ShortcutKeys shortcut={a.shortcut} />}
-                  </Button>
+                  <div key={a.id} className={s.entry}>
+                    <button
+                      type="button" data-row="" className={cx(s.row, a.tone === 'danger' && s.danger)} data-state={state} data-highlighted={lit === a.id || undefined} disabled={a.disabled}
+                      aria-busy={state === 'pending' || undefined} onClick={() => void ctl.run(a.id)}
+                      onFocus={(e) => { let visible = false; try { visible = e.currentTarget.matches(':focus-visible') } catch { visible = false } setLit(visible ? a.id : null) }}
+                      onBlur={() => setLit(null)}
+                    >
+                      <ActionStateIcon state={state} icon={a.icon} className={s.rowIcon} />
+                      <span className={s.text}>
+                        <span className={s.name}>{a.label}</span>
+                        {a.description && <span className={s.description}>{a.description}</span>}
+                      </span>
+                      {a.shortcut && <ShortcutKeys shortcut={a.shortcut} className={s.rowKeys} />}
+                    </button>
+                    {question(a)}
+                  </div>
                 )
               })}
             </div>
-          </div>
-        ))}
-        <AnimatePresence initial={false}>
-          {asking && (
-            <ActionConfirm
-              key={asking.id} message={asking.confirm} confirmLabel={asking.label} tone={asking.tone} onConfirm={() => void ctl.confirm()} onCancel={ctl.cancel}
-            />
-          )}
-        </AnimatePresence>
-      </div>
-      <ActionStatusLine controller={ctl} placeholder="Run an action to see its status here." className={s.foot} />
+          ))}
+        </div>
+      )}
+      {primary && question(primary)}
+      <ActionStatusLine controller={ctl} placeholder="Choose an action, or press its keys." className={s.foot} />
     </section>
   )
 }
 
-/** A document workspace with the action system embedded as its command panel. The actions are the shared samples and change nothing. */
+/** A document's action panel. The actions are the shared samples and change nothing. */
 export function ActionSystemDemo() {
-  return (
-    <div className={s.demo} data-house>
-      <header className={s.demoBar}>
-        <strong>Harbour survey</strong>
-        <span>Sample document</span>
-      </header>
-      <div className={s.demoContext} aria-hidden="true">
-        <div className={s.demoContextText}>
-          <strong>Draft for Friday</strong>
-          <span>Harbour wall measurements and repair notes</span>
-        </div>
-        <span className={s.demoDocLine} />
-      </div>
-      <ActionSystem className={s.demoPanel} />
-    </div>
-  )
+  return <ActionSystem title="Q4 launch plan" note="Sample document. Nothing is saved, and Sync fails on its first try." />
 }

@@ -36,15 +36,15 @@ import { ActionToolbar } from './components/ui-system/components/actions/action-
 
 One primary `Button` per surface. Put the second action beside it as `soft` or `secondary` and dismissals as `ghost`. Report the outcome on the button itself with `status`, and reserve a toast for results that happen elsewhere.
 
-Built from: `action-menu`, `action-system`, `button`, `slider`.
+Built from: `action-menu`, `action-system`, `button`, `segmented-control`.
 
 ## Tokens
 
-`--border-strong`, `--button-gap`, `--control-height-sm`, `--danger`, `--foreground`, `--indicator-radius`, `--radius-control`, `--ring`, `--ring-strong`, `--shadow-floating`, `--shadow-resting`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--button-gap`, `--control-height-md`, `--control-height-sm`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--ring-strong`, `--shadow-floating`, `--shadow-resting`, `--surface`, `--surface-raised`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-sm`, `--radius-control`, `--space-3`, `--space-4`, `--space-5`.
+Follows the density mode through `--control-height-md`, `--control-height-sm`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-3`, `--space-4`.
 
 ## Motion
 
@@ -57,6 +57,10 @@ Follows the density mode through `--control-height-sm`, `--radius-control`, `--s
 
 - Built on Radix primitives for focus and keyboard behaviour.
 - Handles `ArrowRight`, `ArrowLeft`, `Home`, `End`.
+
+## Responsive
+
+- Grows targets to 44px on touch screens.
 
 ## Anti-patterns
 

@@ -48,7 +48,8 @@ export function SignupsChart() {
 | `unit` | `string` | `""` | Unit after each value in the tooltip, such as "ms". |
 | `height` | `number` | `220` | Plot height in pixels. The width follows the container. |
 | `formatValue` | `(value: number, series: LineChartSeries) => string` |  | Formats values in the tooltip and data table. |
-| `formatTick` | `(value: number) => string` | `value => compact.format(value)` | Formats the value axis. Defaults to a compact number, such as 1.2K. |
+| `formatTick` | `(value: number) => string` |  | Formats the value axis. Defaults to a compact number, such as 1.2K. |
+| `domain` | `"zero" \| "data"` | `"zero"` | Where the value axis starts. `zero` (the default) keeps zero in view; `data` fits the axis to the visible series so small movements in large values can be read. |
 | `hiddenSeries` | `string[]` |  | Controlled hidden series keys. |
 | `defaultHiddenSeries` | `string[]` |  |  |
 | `onHiddenSeriesChange` | `(hidden: string[]) => void` |  |  |
@@ -58,6 +59,9 @@ export function SignupsChart() {
 | `legend` | `boolean` |  | Series toggles above the plot. Shown by default when there is more than one series. |
 | `categoryLabel` | `string` | `"Date"` | Header of the first column in the data table read by screen readers. |
 | `curve` | `"smooth" \| "linear"` | `"smooth"` | Smooth monotone curves that never swing past the data, or straight segments. |
+| `headline` | `boolean` | `false` | Lead with a headline above the plot: the first visible series at the point being read (the latest at rest), with the second series beside it. Off by default. |
+| `headlineValue` | `"latest" \| "sum"` | `"latest"` | What the headline reads at rest: the latest point, or the sum of the whole range. |
+| `goodDirection` | `"up" \| "down"` | `"up"` | Which way a change against the second series is good news. |
 | `ref` | `Ref<HTMLElement>` |  |  |
 | `className` | `string` |  |  |
 
@@ -65,13 +69,16 @@ export function SignupsChart() {
 
 A chart card: title, the headline number, the chart, then a legend people can toggle. Keep the period control in the header.
 
+Built from: `animated-counter`, `sparkline`.
+Used by: `metric-explorer`, `status-page`.
+
 ## Tokens
 
 `--accent`, `--border-strong`, `--control-height-xs`, `--foreground`, `--surface`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-xs`, `--space-4`.
+Follows the density mode through `--control-height-xs`, `--space-3`, `--space-4`.
 
 ## Motion
 

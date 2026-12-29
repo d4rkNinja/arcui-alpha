@@ -1,8 +1,9 @@
 'use client'
 import { iconSize } from '../../design-system/tokens/tokens'
 import { AnimatePresence, motion, useInView } from 'motion/react'
-import { CalendarDays, Check, ChevronUp, CircleDashed, Clock, MessageCircle, Plus, type LucideIcon } from 'lucide-react'
+import { CalendarDays, Check, Clock, LoaderCircle, MessageCircle, Plus, type LucideIcon } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
+import { Badge, type BadgeTone } from '../../components/data-display/badge/badge'
 import { transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval, useTimeout } from '../../hooks/use-timers'
@@ -13,7 +14,8 @@ import { Input } from '../../components/inputs/input/input'
 import { Textarea } from '../../components/inputs/textarea/textarea'
 import { ToggleGroup } from '../../components/inputs/toggle-group/toggle-group'
 import { InlineCounter } from '../../components/kit/kit'
-import { ballotBox, tramMarks, type TramMarkKind } from './voting-board-art'
+import { areaMarks, type AreaMarkKind } from './voting-board-art'
+import { VoteBox } from './voting-board-vote'
 import s from './voting-board.module.css'
 
 export type FeatureStatus = 'review' | 'planned' | 'progress' | 'shipped'
@@ -47,33 +49,30 @@ export interface FeatureDraft {
   details: string
 }
 
-const statusMeta: Record<FeatureStatus, { label: string; Icon: LucideIcon }> = {
-  review: { label: 'With the committee', Icon: Clock },
-  planned: { label: 'Booked for winter', Icon: CalendarDays },
-  progress: { label: 'In the workshop', Icon: CircleDashed },
-  shipped: { label: 'Back in service', Icon: Check },
+const statusMeta: Record<FeatureStatus, { label: string; Icon: LucideIcon; tone: BadgeTone }> = {
+  review: { label: 'Under review', Icon: Clock, tone: 'neutral' },
+  planned: { label: 'Planned', Icon: CalendarDays, tone: 'warning' },
+  progress: { label: 'In progress', Icon: LoaderCircle, tone: 'info' },
+  shipped: { label: 'Shipped', Icon: Check, tone: 'success' },
 }
 
-const groupOrder: FeatureStatus[] = ['progress', 'planned', 'review', 'shipped']
-
 const sortLabels: { value: FeatureSort; label: string }[] = [
-  { value: 'top', label: 'Most votes' },
-  { value: 'new', label: 'Newest' },
-  { value: 'trending', label: 'This week' },
+  { value: 'top', label: 'Top' },
+  { value: 'new', label: 'New' },
+  { value: 'trending', label: 'Trending' },
 ]
 
-/** A small drawn mark for an area of the line. */
-const mark = (kind: TramMarkKind) => <img src={tramMarks[kind]} alt="" width="16" height="16" />
+/** A small drawn mark for a product area. */
+const mark = (kind: AreaMarkKind) => <img src={areaMarks[kind]} alt="" width="16" height="16" />
 
 const sampleRequests: FeatureRequest[] = [
-  { id: 'car14-seats', title: 'Re-cover the bench seats in Car 14', status: 'progress', votes: 207, comments: 14, createdAt: '2026-09-02', trend: 31, tag: { label: 'Car 14', mark: mark('seat') }, voters: [{ name: 'Ines Okafor' }, { name: 'Bram Haldane' }, { name: 'Tove Lindqvist' }] },
-  { id: 'lantern-nights', title: 'Run lantern evenings on the December weekends', status: 'planned', votes: 451, comments: 38, createdAt: '2026-08-11', trend: 52, tag: { label: 'Timetable', mark: mark('lantern') }, voters: [{ name: 'Yusuf Marek' }, { name: 'Wren Castellan' }, { name: 'Odile Prakash' }] },
-  { id: 'marlow-loop', title: 'Relay the Marlow Street passing loop', status: 'shipped', votes: 118, comments: 7, createdAt: '2026-10-05', trend: 4, tag: { label: 'Track', mark: mark('loop') }, voters: [{ name: 'Hugo Abara' }, { name: 'Mirela Dvorak' }, { name: 'Kestrel Voss' }] },
-  { id: 'depot-clock', title: 'Repaint and rewind the depot clock', status: 'review', votes: 59, comments: 3, createdAt: '2026-10-14', trend: 9, tag: { label: 'Depot', mark: mark('clock') }, voters: [{ name: 'Anselm Pike' }, { name: 'Lucan Eze' }, { name: 'Petra Skye' }] },
-  { id: 'pit-tours', title: 'Open the inspection pit for guided underfloor tours', status: 'review', votes: 176, comments: 21, createdAt: '2026-10-21', trend: 28, tag: { label: 'Workshop', mark: mark('pit') }, voters: [{ name: 'Selma Voigt' }, { name: 'Corin Adeyemi' }, { name: 'Dagny Rowe' }] },
-  { id: 'car9-bell', title: 'Replace the brass bell on Car 9', status: 'planned', votes: 94, comments: 6, createdAt: '2026-10-24', trend: 11, tag: { label: 'Car 9', mark: mark('bell') }, voters: [{ name: 'Linnea Brandt' }, { name: 'Osric Vane' }, { name: 'Maeve Idowu' }] },
+  { id: 'two-way-sync', title: 'Two way sync with our issue tracker', status: 'planned', votes: 412, comments: 38, createdAt: '2026-08-11', trend: 31, tag: { label: 'Integrations', mark: mark('sync') }, voters: [{ name: 'Priya Raman' }, { name: 'Mateo Alvarez' }, { name: 'Hana Kobayashi' }] },
+  { id: 'saml', title: 'SAML single sign on for every workspace', status: 'progress', votes: 351, comments: 44, createdAt: '2026-09-02', trend: 52, tag: { label: 'Security', mark: mark('security') }, voters: [{ name: 'Daniel Okafor' }, { name: 'Sofia Lindqvist' }, { name: 'Owen Marsh' }] },
+  { id: 'chat-post', title: 'Post to team chat when a request ships', status: 'shipped', votes: 286, comments: 21, createdAt: '2026-07-19', trend: 9, tag: { label: 'Notifications', mark: mark('chat') }, voters: [{ name: 'Amara Diallo' }, { name: 'Jonas Weber' }] },
+  { id: 'embed-roadmap', title: 'Embed the public roadmap in our help centre', status: 'planned', votes: 160, comments: 17, createdAt: '2026-10-14', trend: 24, tag: { label: 'Roadmap', mark: mark('docs') }, voters: [{ name: 'Beatriz Costa' }, { name: 'Arjun Mehta' }] },
+  { id: 'import-discussions', title: 'Import ideas from repository discussions', status: 'review', votes: 97, comments: 12, createdAt: '2026-10-24', trend: 41, tag: { label: 'Developers', mark: mark('code') }, voters: [{ name: 'Kavya Rao' }] },
+  { id: 'mobile-vote', title: 'Vote from the mobile app without signing in again', status: 'review', votes: 64, comments: 8, createdAt: '2026-10-21', trend: 14, tag: { label: 'Mobile', mark: mark('mobile') }, voters: [{ name: 'Linnea Berg' }] },
 ]
-
 /** Proposal ids in most voted, newest or this week order. */
 export function sortRequests(requests: FeatureRequest[], sort: FeatureSort): string[] {
   const by: Record<FeatureSort, (a: FeatureRequest, b: FeatureRequest) => number> = {
@@ -86,8 +85,8 @@ export function sortRequests(requests: FeatureRequest[], sort: FeatureSort): str
 
 const stop = new Set(['the', 'an', 'to', 'for', 'of', 'in', 'on', 'with', 'and', 'or', 'my', 'our', 'we', 'can', 'you', 'add', 'please', 'when', 'from', 'is', 'it', 'run'])
 const synonyms: Record<string, string[]> = {
-  seat: ['bench', 'cover', 'upholstery'], bench: ['seat', 'seats'], lamp: ['lantern', 'evening'], lantern: ['lamp', 'evening', 'night'], night: ['lantern', 'evening'],
-  track: ['loop', 'rail', 'relay'], rail: ['track', 'loop'], loop: ['track', 'rail'], clock: ['depot', 'repaint'], tour: ['pit', 'guided'], pit: ['tour', 'underfloor'],
+  sso: ['saml', 'sign'], login: ['saml', 'sign'], okta: ['saml'], slack: ['chat'], teams: ['chat'], notify: ['post', 'chat'],
+  jira: ['tracker', 'sync'], linear: ['tracker', 'sync'], github: ['repository', 'discussions'], notion: ['embed', 'roadmap'], phone: ['mobile'], ios: ['mobile'], android: ['mobile'],
 }
 const words = (text: string) => text.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 1 && !stop.has(w))
 
@@ -126,7 +125,7 @@ function Fold({ open, id, children }: { open: boolean; id?: string; children: Re
 }
 
 /** The order switch. Focusing an option also chooses it, so arrow keys move and select. */
-function OrderIndex({ value, onValueChange }: { value: FeatureSort; onValueChange: (next: string) => void }) {
+function OrderSwitch({ value, onValueChange }: { value: FeatureSort; onValueChange: (next: string) => void }) {
   return (
     <ToggleGroup label="Order" size="sm" value={value}>
       {sortLabels.map((o) => (
@@ -147,13 +146,13 @@ const sleep = (ms: number, signal: AbortSignal) =>
     })
   })
 
-const IDLE_NOTE = 'Each proposal takes one vote from you. Tap again to withdraw it.'
+const IDLE_NOTE = 'Each request gets one vote per person.'
 
-/** A museum proposal board: proposals sit in side by side columns by stage, votes roll, cards reorder inside their column, and the form under the board suggests similar proposals while you type. */
+/** A public feature request board: votes roll and fill the button, three orders move the rows in one glide, and the composer suggests similar requests while you type. */
 export function VotingBoard({
   requests,
-  title = 'Restoration votes',
-  description = 'Choose what the Hollowbrook workshop restores next.',
+  title = 'Feature requests',
+  description = 'Vote on what we build next.',
   defaultSort = 'top',
   onSortChange,
   onVote,
@@ -166,31 +165,31 @@ export function VotingBoard({
   disabled = false,
   className,
 }: {
-  /** Proposals on the board. A new array replaces the board and re-applies the current order. */
+  /** Requests on the board. A new array replaces the board and re-applies the current order. */
   requests?: FeatureRequest[]
-  /** Heading of the panel. */
+  /** Heading of the board. */
   title?: string
   /** One muted line under the heading. */
   description?: string
   /** Order applied on mount. */
   defaultSort?: FeatureSort
-  /** Called when someone picks most votes, newest or this week. */
+  /** Called when someone picks top, new or trending. */
   onSortChange?: (sort: FeatureSort) => void
   /** Called after the optimistic vote or unvote. Reject to roll it back. Simulated when omitted. */
   onVote?: (id: string, voted: boolean, signal: AbortSignal) => void | Promise<void>
-  /** Posts a new proposal. Resolve with the saved proposal, or nothing to add the draft. Reject to keep the form open. */
+  /** Posts a new request. Resolve with the saved request, or nothing to add the draft. Reject to keep the form open. */
   onSubmit?: (draft: FeatureDraft, signal: AbortSignal) => Promise<FeatureRequest | void>
   /** Duplicate finder used while typing a title. */
   findSimilar?: (query: string, requests: FeatureRequest[]) => FeatureRequest[]
   /** Turns each title into a button, for opening a detail page. */
   onOpenRequest?: (id: string) => void
-  /** The signed in visitor, shown first in the voter line after they vote. */
+  /** The signed in visitor, shown first in the voter faces after they vote. */
   currentUser?: { name: string; src?: string }
   /** Drops in a vote from another visitor every few seconds while visible. On for the sample board. */
   live?: boolean
   /** Shows placeholder rows. */
   loading?: boolean
-  /** Turns voting and proposing off, for signed out visitors. */
+  /** Turns voting and suggesting off, for signed out visitors. */
   disabled?: boolean
   /** Class on the root element. */
   className?: string
@@ -233,7 +232,6 @@ export function VotingBoard({
 
   const byId = useMemo(() => new Map(items.map((r) => [r.id, r])), [items])
   const rows = order.map((id) => byId.get(id)).filter((r): r is FeatureRequest => !!r)
-  const groups = groupOrder.map((status) => ({ status, rows: rows.filter((r) => (r.status ?? 'review') === status) }))
   const total = items.reduce((sum, r) => sum + r.votes, 0)
   const similar = open && draft.trim().length > 2 ? findSimilar(draft, items).slice(0, 3) : []
   const simulated = (text: string, handled: boolean) => (handled ? text : `${text} Simulated, nothing was sent.`)
@@ -260,7 +258,7 @@ export function VotingBoard({
     } catch {
       if (controller.signal.aborted) return
       apply(!next)
-      setNote('Your vote did not reach the ledger. Try again.')
+      setNote('Your vote was not saved. Try again.')
     }
   }
 
@@ -292,7 +290,7 @@ export function VotingBoard({
     const text = draft.trim()
     if (!text || posting || disabled) return
     if (items.some((r) => r.title.toLowerCase() === text.toLowerCase())) {
-      setPostError('The ledger already has this proposal. Vote for it instead.')
+      setPostError('This request is already on the board. Vote for it instead.')
       return
     }
     const controller = new AbortController()
@@ -305,20 +303,21 @@ export function VotingBoard({
       if (onSubmit) saved = await onSubmit({ title: text, details: details.trim() }, controller.signal)
       else await sleep(reduced ? 0 : 700, controller.signal)
       if (controller.signal.aborted) return
-      const request: FeatureRequest = saved ?? { id: `new-${made}`, title: text, status: 'review', votes: 1, comments: 0, createdAt: '2026-10-27', trend: 1, voted: true, voters: [currentUser] }
+      const request: FeatureRequest = saved ?? { id: `new-${made}`, title: text, status: 'review', votes: 1, comments: 0, createdAt: '2026-10-27', trend: 1, voted: true, voters: [] }
       setMade((n) => n + 1)
       const nextItems = [...items, request]
       setItems(nextItems)
-      setOrder(sortRequests(nextItems, sort))
+      // A new request lands on top so its author sees it arrive.
+      setOrder([request.id, ...sortRequests(items, sort)])
       setFresh(request.id)
-      laterFresh(() => setFresh(''), 1600)
-      setNote(simulated(`Entered ${request.title} in the ledger.`, !!onSubmit))
+      laterFresh(() => setFresh(''), 2400)
+      setNote(simulated(`Added ${request.title}.`, !!onSubmit))
       setPosting(false)
       close()
     } catch {
       if (controller.signal.aborted) return
       setPosting(false)
-      setPostError('The proposal was not entered. Try again.')
+      setPostError('The request was not added. Try again.')
     }
   }
 
@@ -331,114 +330,93 @@ export function VotingBoard({
 
   return (
     <section ref={root} data-house="" className={cx(s.root, className)} aria-label={title}>
-      <header className={s.band}>
-        <img className={s.badge} src={ballotBox} alt="" width="28" height="28" />
-        <h3 className={s.title}>{title}</h3>
-        <Button ref={suggest} type="button" size="sm" variant={open ? 'secondary' : 'primary'} className={s.suggest} disabled={disabled} aria-expanded={open} aria-controls={composerId} onClick={toggle}>
-          <Plus size={iconSize.md} aria-hidden="true" />
-          <span className={s.long}>Propose a project</span>
-          <span className={s.short}>Propose</span>
+      <header className={s.head}>
+        <div className={s.heading}>
+          <h3 className={s.title}>{title}</h3>
+          <p className={s.intro}>{description}</p>
+        </div>
+        <Button ref={suggest} type="button" variant={open ? 'secondary' : 'primary'} disabled={disabled} aria-expanded={open} aria-controls={composerId} onClick={toggle}>
+          <Plus size={iconSize.md} aria-hidden="true" /> Suggest a feature
         </Button>
       </header>
-      <p className={s.intro}>{description}</p>
-      <div className={s.noteWrap}>
-        <AnimatePresence mode="popLayout" initial={false}>
-          <motion.p key={note} className={s.note} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : transitions.enter}>{note}</motion.p>
-        </AnimatePresence>
-        <span className={s.srOnly} role="status" aria-live="polite">{note === IDLE_NOTE ? '' : note}</span>
-      </div>
-
-      <div className={s.sortbar}>
-        <span className={s.sortLabel}>Order inside each column</span>
-        <OrderIndex value={sort} onValueChange={pickSort} />
-        <span className={s.total}><InlineCounter value={total} />{' votes in total'}</span>
-      </div>
 
       <Fold open={open} id={composerId}>
-        <form className={s.composer} onSubmit={post} onKeyDown={onFieldKey} aria-label="Propose a project">
-          <Input ref={titleField} label="Proposal title" placeholder="What should the workshop restore?" value={draft} maxLength={120} aria-describedby={similar.length ? `${composerId}-similar` : undefined} onChange={(e) => { setDraft(e.target.value); setPostError('') }} />
+        <form className={s.composer} onSubmit={post} onKeyDown={onFieldKey} aria-label="Suggest a feature">
+          <Input ref={titleField} label="Title" placeholder="What would help you most?" value={draft} maxLength={120} aria-describedby={similar.length ? `${composerId}-similar` : undefined} onChange={(e) => { setDraft(e.target.value); setPostError('') }} />
           <Fold open={similar.length > 0}>
             <div className={s.similar} id={`${composerId}-similar`}>
-              <p className={s.similarHead}>Close matches already in the ledger. Vote for one instead of repeating it.</p>
+              <p className={s.similarHead}>Already on the board. Add your vote instead of posting again.</p>
               <ul className={s.similarList}>
                 {similar.map((r) => (
                   <li key={r.id} className={s.similarRow}>
-                    <span className={cx(s.grow, s.truncate)}>{r.title}</span>
-                    <Button type="button" size="sm" variant={r.voted ? 'soft' : 'secondary'} aria-label={`${r.voted ? 'Remove vote for' : 'Vote for'} ${r.title}`} onClick={() => { void vote(r.id); if (!r.voted) close() }}>{r.voted ? 'Voted' : 'Vote'}</Button>
+                    <span className={s.similarTitle}>{r.title}</span>
+                    <Button type="button" size="sm" variant={r.voted ? 'soft' : 'secondary'} aria-label={`${r.voted ? 'Remove vote for' : 'Vote for'} ${r.title}`} onClick={() => { void vote(r.id); if (!r.voted) close() }}>{r.voted ? 'Voted' : `Vote, ${r.votes}`}</Button>
                   </li>
                 ))}
               </ul>
             </div>
           </Fold>
-          <Textarea label="Details" placeholder="Why it matters (optional)" rows={2} value={details} onChange={(e) => setDetails(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) void post() }} />
+          <Textarea label="Details" placeholder="Why it matters (optional)" rows={3} value={details} onChange={(e) => setDetails(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) void post() }} />
           <div className={s.composerActions}>
             <span className={s.postError} role="alert">{postError}</span>
-            <Button type="button" variant="ghost" size="sm" onClick={() => close()}>Cancel</Button>
-            <Button type="submit" size="sm" loading={posting} disabled={!draft.trim()}>Enter proposal</Button>
+            <Button type="button" variant="ghost" onClick={() => close()}>Cancel</Button>
+            <Button type="submit" loading={posting} disabled={!draft.trim()}>Submit request</Button>
           </div>
         </form>
       </Fold>
 
-      <div className={s.board} aria-busy={loading || undefined}>
-        {loading
-          ? [0, 1].map((g) => (
-              <section key={g} className={s.group} aria-hidden="true">
-                <div className={s.groupHead}><span className={s.ghostLines}><span /></span></div>
-                {[0, 1].map((i) => (
-                  <div key={i} className={cx(s.row, s.skeleton)}>
-                    <span className={s.ghostLines}><span /><span /></span>
-                    <span className={s.ghostVote} />
-                  </div>
-                ))}
-              </section>
-            ))
-          : groups.map((g) => {
-              const meta = statusMeta[g.status]
+      <div className={s.sortbar}>
+        <OrderSwitch value={sort} onValueChange={pickSort} />
+        <span className={s.total}><InlineCounter value={total} />{' votes'}</span>
+      </div>
+
+      <div aria-busy={loading || undefined}>
+        {loading ? (
+          <div className={s.list} aria-hidden="true">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className={cx(s.row, s.skeleton)}>
+                <span className={s.ghostVote} />
+                <span className={s.ghostLines}><span /><span /></span>
+              </div>
+            ))}
+          </div>
+        ) : rows.length === 0 ? (
+          <p className={s.empty}>No requests yet. Suggest the first one.</p>
+        ) : (
+          <ul className={s.list} aria-label={title}>
+            {rows.map((r) => {
+              const meta = statusMeta[r.status ?? 'review']
+              const voters = [...(r.voted ? [currentUser] : []), ...(r.voters ?? [])].slice(0, 3)
               return (
-                <section key={g.status} className={s.group} data-status={g.status} aria-labelledby={`${composerId}-g-${g.status}`}>
-                  <div className={s.groupHead}>
-                    <h4 id={`${composerId}-g-${g.status}`} className={s.groupTitle}>
-                      <span className={s.groupIcon} data-status={g.status}><meta.Icon size={iconSize.sm} aria-hidden="true" /></span>
-                      {meta.label}
-                    </h4>
-                    <span className={s.groupCount}>{g.rows.length}<span className={s.srOnly}> proposals</span></span>
+                <motion.li key={r.id} layout={reduced ? false : 'position'} transition={transitions.layout} className={s.row} data-fresh={fresh === r.id || undefined}>
+                  <VoteBox votes={r.votes} voted={!!r.voted} disabled={disabled} label={`Vote for ${r.title}, ${r.votes} votes`} onVote={() => void vote(r.id)} />
+                  <div className={s.body}>
+                    {/* reuse-ok: a title link that wraps onto several lines; Button keeps its label on one line. */}
+                    {onOpenRequest ? <button type="button" className={cx(s.name, s.link)} onClick={() => onOpenRequest(r.id)}>{r.title}</button> : <p className={s.name}>{r.title}</p>}
+                    <div className={s.meta}>
+                      <Badge tone={meta.tone} icon={<meta.Icon size={iconSize.sm} aria-hidden="true" />}>{meta.label}</Badge>
+                      {r.tag && <span className={s.tag}>{r.tag.mark}{r.tag.label}</span>}
+                      <span className={s.tag}><MessageCircle size={iconSize.sm} aria-hidden="true" /><span className={s.srOnly}>Comments: </span>{r.comments}</span>
+                    </div>
                   </div>
-                  {g.rows.length === 0 ? (
-                    <p className={s.empty}>Nothing in this group yet.</p>
-                  ) : (
-                    <ul className={s.list} aria-label={`${meta.label} proposals`}>
-                      {g.rows.map((r) => {
-                        const voters = [...(r.voted ? [currentUser] : []), ...(r.voters ?? [])].slice(0, 3)
-                        return (
-                          <motion.li key={r.id} layout={reduced ? false : 'position'} transition={transitions.layout} className={s.row} data-fresh={fresh === r.id || undefined}>
-                            <div className={s.body}>
-                              {/* reuse-ok: a title link that wraps onto several lines; Button keeps its label on one line. */}
-                              {onOpenRequest ? <button type="button" className={cx(s.name, s.link)} onClick={() => onOpenRequest(r.id)}>{r.title}</button> : <p className={s.name}>{r.title}</p>}
-                              <div className={s.meta}>
-                                {r.tag && <span className={s.tag}>{r.tag.mark}<span className={s.truncate}>{r.tag.label}</span></span>}
-                                <span className={s.comments}><MessageCircle size={iconSize.sm} aria-hidden="true" /><span className={s.srOnly}>Comments: </span>{r.comments}</span>
-                              </div>
-                              {voters.length > 0 && (
-                                <p className={s.voters}>
-                                  <span className={s.faces} aria-hidden="true">
-                                    {voters.map((v) => <img key={v.name} src={v.src ?? v2Avatar(v.name)} alt="" width="20" height="20" />)}
-                                  </span>
-                                  <span className={s.truncate}>Latest: {voters.map((v, i) => (i === 0 && r.voted ? 'You' : v.name)).join(', ')}</span>
-                                </p>
-                              )}
-                            </div>
-                            <Button type="button" size="sm" variant={r.voted ? 'soft' : 'secondary'} className={s.vote} aria-pressed={!!r.voted} aria-disabled={disabled || undefined} aria-label={`Vote for ${r.title}, ${r.votes} votes`} onClick={() => void vote(r.id)}>
-                              <ChevronUp className={s.chevron} size={iconSize.md} aria-hidden="true" />
-                              <span aria-hidden="true" className={s.count}><InlineCounter value={r.votes} /></span>
-                            </Button>
-                          </motion.li>
-                        )
-                      })}
-                    </ul>
+                  {voters.length > 0 && (
+                    <span className={s.faces}>
+                      {voters.map((v) => <img key={v.name} src={v.src ?? v2Avatar(v.name)} alt="" width="24" height="24" />)}
+                      <span className={s.srOnly}>Latest voters: {voters.map((v, i) => (i === 0 && r.voted ? 'You' : v.name)).join(', ')}</span>
+                    </span>
                   )}
-                </section>
+                </motion.li>
               )
             })}
+          </ul>
+        )}
+      </div>
+
+      <div className={s.note}>
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.p key={note} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : transitions.enter}>{note}</motion.p>
+        </AnimatePresence>
+        <span className={s.srOnly} role="status" aria-live="polite">{note === IDLE_NOTE ? '' : note}</span>
       </div>
     </section>
   )

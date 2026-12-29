@@ -1,7 +1,7 @@
 'use client'
 import { animate, motion, useMotionValue } from 'motion/react'
 import { useEffect, useId, useMemo, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
-import { enter, transitions } from '../../design-system/motion/presets'
+import { transitions } from '../../design-system/motion/presets'
 import { spring } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
@@ -36,20 +36,20 @@ const sampleTicks = [{ index: 0, label: '1 Jun' }, { index: 30, label: '1 Jul' }
 /** Event: start day, end day, direction (-1 below the baseline, 1 above), share of the peak. */
 type Event = [number, number, number, number]
 const spec: [string, number, number, Event[]][] = [
-  ['Pier 3 to Gull Island', 38, 6, [[30, 52, 1, 1], [96, 112, -1, 0.4]]],
-  ['Old Quay shuttle', 35, -9, [[10, 40, -1, 0.6], [64, 90, 1, 1]]],
-  ['Lighthouse cruise', 33, 17, [[44, 118, 1, 1]]],
-  ['Seal watch trip', 31, 3, [[22, 36, 1, 1], [70, 76, 1, 0.9]]],
-  ['Mainland express', 29, -14, [[58, 118, -1, 1]]],
-  ['Evening dinner boat', 27, 5, [[14, 34, -1, 0.8], [88, 118, 1, 0.9]]],
-  ['Island school run', 25, 0, [[40, 62, -1, 1], [100, 118, -1, 0.3]]],
-  ['Estuary taxi', 23, 11, [[6, 30, 1, 0.6], [66, 118, 1, 1]]],
-  ['Cargo and post', 21, -3, [[48, 80, 1, 1]]],
-  ['Bike ferry', 19, 9, [[26, 60, 1, 1]]],
-  ['Fishing charter', 17, -7, [[34, 118, -1, 0.8]]],
-  ['Ghost tour boat', 15, 14, [[84, 118, 1, 1]]],
-  ['Winter reserve', 13, 2, [[0, 40, -1, 1]]],
-  ['Lifeboat open day', 11, -4, [[52, 56, 1, 1], [100, 118, -1, 0.4]]],
+  ['Editor', 38, 6, [[30, 52, 1, 1], [96, 112, -1, 0.4]]],
+  ['Search', 35, -9, [[10, 40, -1, 0.6], [64, 90, 1, 1]]],
+  ['Comments', 33, 17, [[44, 118, 1, 1]]],
+  ['Exports', 31, 3, [[22, 36, 1, 1], [70, 76, 1, 0.9]]],
+  ['Public API', 29, -14, [[58, 118, -1, 1]]],
+  ['Billing', 27, 5, [[14, 34, -1, 0.8], [88, 118, 1, 0.9]]],
+  ['Imports', 25, 0, [[40, 62, -1, 1], [100, 118, -1, 0.3]]],
+  ['Dashboards', 23, 11, [[6, 30, 1, 0.6], [66, 118, 1, 1]]],
+  ['Automations', 21, -3, [[48, 80, 1, 1]]],
+  ['Integrations', 19, 9, [[26, 60, 1, 1]]],
+  ['Mobile app', 17, -7, [[34, 118, -1, 0.8]]],
+  ['Templates', 15, 14, [[84, 118, 1, 1]]],
+  ['Notifications', 13, 2, [[0, 40, -1, 1]]],
+  ['File uploads', 11, -4, [[52, 56, 1, 1], [100, 118, -1, 0.4]]],
 ]
 const ramp = (d: number, a: number, b: number) => Math.min(1, Math.max(0, Math.min((d - a + 2) / 4, (b - d + 2) / 4)))
 const sampleRows: HorizonRow[] = spec.map(([name, peak, latest, events], k) => {
@@ -118,10 +118,10 @@ export interface HorizonOverviewProps {
   className?: string
 }
 
-/** Many daily series folded into compact rows with a synced crosshair. The colour key sits in the header, the values sit in a column to the right of each row, and the order and layer controls are in a bar at the foot. */
+/** Many daily series folded into compact rows against a baseline, with one crosshair across all of them, row sorting and a choice of band count. Sample data. */
 export function HorizonOverview({
-  series = sampleRows, days = sampleDays, ticks = sampleTicks, title = 'Ferry passengers against the season average',
-  description = 'Daily passengers per route compared with the season average, 1 June to 27 September. Sample data.', baselineLabel = 'season average',
+  series = sampleRows, days = sampleDays, ticks = sampleTicks, title = 'Feature usage against baseline',
+  description = 'Daily active users per feature compared with the spring average, 1 June to 27 September. Sample data.', baselineLabel = 'spring average',
   defaultSort = 'latest', defaultBands = 3, extent, formatValue = signed, onSortChange, onBandsChange, onDayChange, className,
 }: HorizonOverviewProps) {
   const reduced = useReducedMotion()
@@ -172,45 +172,45 @@ export function HorizonOverview({
   const sortNames: Record<HorizonSort, string> = { name: 'A to Z', peak: 'biggest swing', latest: 'latest reading' }
 
   return (
-    <motion.section className={cx(s.root, className)} data-house="" aria-labelledby={headId} {...enter}>
-      <header className={s.band}>
-        <div className={s.titles}>
-          <h3 id={headId} className={s.heading}>{title}</h3>
-          {description && <p className={s.desc}>{description}</p>}
-        </div>
-        <div className={s.key}>
-          <div className={s.scale} role="img" aria-label={`Colour key: ${bands} ${bands === 1 ? 'layer' : 'layers'} of ${formatValue(step)} below and above the ${baselineLabel}, up to ${formatValue(max)}`}>
-            <div className={s.swatches}>
-              {Array.from({ length: bands }, (_, i) => bands - 1 - i).map((k) => <i key={`d${k}`} className={s.below} style={swatch(k)} />)}
-              <span className={s.zero} />
-              {Array.from({ length: bands }, (_, k) => k).map((k) => <i key={`u${k}`} className={s.above} style={swatch(k)} />)}
-            </div>
-            <div className={s.scaleLabels} aria-hidden="true">
-              <span>{formatValue(-max)}</span><span>{baselineLabel}</span><span>{formatValue(max)}</span>
-            </div>
-          </div>
-          <p className={s.caption}>{bands} {bands === 1 ? 'layer' : 'layers'} of {formatValue(step).replace('+', '')}. Left of centre is quieter, right is busier.</p>
-        </div>
+    <section className={cx(s.root, className)} data-house="" aria-labelledby={headId}>
+      <header className={s.titles}>
+        <h3 id={headId} className={s.heading}>{title}</h3>
+        {description && <p className={s.desc}>{description}</p>}
       </header>
 
-      <div className={s.day}>
-        <strong>{days[at].long}</strong>
-        <span>{index === null ? 'Latest day' : `Day ${at + 1} of ${days.length}`}</span>
+      <div className={s.controls}>
+        <div className={s.control}>
+          <span className={s.controlLabel} aria-hidden="true">Sort</span>
+          <SegmentedControl label="Sort rows by" value={sort} onValueChange={(v) => { setSort(v as HorizonSort); onSortChange?.(v as HorizonSort); setNote(`Ordered by ${sortNames[v as HorizonSort]}`) }} options={[{ value: 'name', label: 'Name' }, { value: 'peak', label: 'Peak' }, { value: 'latest', label: 'Latest' }]} />
+        </div>
+        <div className={s.control}>
+          <span className={s.controlLabel} aria-hidden="true">Bands</span>
+          <SegmentedControl label="Number of bands" value={String(bands)} onValueChange={(v) => { const n = Number(v) as HorizonBands; setBands(n); onBandsChange?.(n); setNote(`${n} ${n === 1 ? 'band' : 'bands'} of ${formatValue(max / n).replace('+', '')}`) }} options={['1', '2', '3', '4'].map((v) => ({ value: v, label: v }))} />
+        </div>
       </div>
 
-      <div className={s.axis} aria-hidden="true">
-        <span />
-        <div className={s.axisTrack}>
-          {ticks.map((t) => <span key={t.label} style={{ left: `${(t.index / last) * 100}%` }}>{t.label}</span>)}
+      <div className={s.summary}>
+        <div className={s.day}>
+          <strong>{days[at].long}</strong>
+          <span>{index === null ? 'Latest day' : `Day ${at + 1} of ${days.length}`}</span>
         </div>
-        <span />
+        <div className={s.scale} role="img" aria-label={`Colour key: ${bands} ${bands === 1 ? 'band' : 'bands'} of ${formatValue(step)} below and above the ${baselineLabel}, up to ${formatValue(max)}`}>
+          <div className={s.swatches}>
+            {Array.from({ length: bands }, (_, i) => bands - 1 - i).map((k) => <i key={`d${k}`} className={s.below} style={swatch(k)} />)}
+            <span className={s.zero} />
+            {Array.from({ length: bands }, (_, k) => k).map((k) => <i key={`u${k}`} className={s.above} style={swatch(k)} />)}
+          </div>
+          <div className={s.scaleLabels} aria-hidden="true">
+            <span>{formatValue(-max)}</span><span>{baselineLabel}</span><span>{formatValue(max)}</span>
+          </div>
+        </div>
       </div>
 
       <motion.div
         className={s.rows}
         role="group"
         tabIndex={0}
-        aria-label="Passengers by route"
+        aria-label={title}
         aria-describedby={hint}
         style={{ ['--b' as string]: b }}
         onKeyDown={onKeys}
@@ -229,15 +229,13 @@ export function HorizonOverview({
         </div>
       </motion.div>
 
-      <div className={s.foot}>
-        <div className={s.control}>
-          <span className={s.controlLabel}>Order rows by</span>
-          <SegmentedControl label="Order rows by" value={sort} onValueChange={(v) => { setSort(v as HorizonSort); onSortChange?.(v as HorizonSort); setNote(`Ordered by ${sortNames[v as HorizonSort]}`) }} options={[{ value: 'name', label: 'A to Z' }, { value: 'peak', label: 'Biggest swing' }, { value: 'latest', label: 'Latest reading' }]} />
+      <div className={s.axis} aria-hidden="true">
+        <span />
+        <div className={s.axisTrack}>
+          {ticks.map((t) => <span key={t.label} style={{ left: `${(t.index / last) * 100}%`, visibility: index !== null && Math.abs(t.index - at) / last < 0.09 ? 'hidden' : undefined }}>{t.label}</span>)}
+          {index !== null && <strong style={{ left: `${(at / last) * 100}%`, translate: `-${(at / last) * 100}% 0` }}>{days[at].short}</strong>}
         </div>
-        <div className={s.control}>
-          <span className={s.controlLabel}>Layers</span>
-          <SegmentedControl label="Layers" value={String(bands)} onValueChange={(v) => { const n = Number(v) as HorizonBands; setBands(n); onBandsChange?.(n); setNote(`${n} ${n === 1 ? 'layer' : 'layers'} of ${formatValue(max / n).replace('+', '')}`) }} options={['1', '2', '3', '4'].map((v) => ({ value: v, label: v }))} />
-        </div>
+        <span />
       </div>
 
       <p id={hint} className={s.sr}>Use the left and right arrow keys to move the crosshair, Shift with an arrow to move a week, Escape to clear.</p>
@@ -245,7 +243,7 @@ export function HorizonOverview({
         {/* reuse-ok: screen-reader copy of the chart data, visually hidden with nothing to sort. */}
         <table>
           <caption>{days[at].long}, against the {baselineLabel}</caption>
-          <thead><tr><th scope="col">Route</th><th scope="col">Value</th><th scope="col">Busiest</th><th scope="col">Quietest</th></tr></thead>
+          <thead><tr><th scope="col">Series</th><th scope="col">Value</th><th scope="col">Highest</th><th scope="col">Lowest</th></tr></thead>
           <tbody>
             {ordered.map((x) => {
               const hi = x.values.indexOf(Math.max(...x.values))
@@ -256,6 +254,6 @@ export function HorizonOverview({
         </table>
       </div>
       <p className={s.sr} role="status" aria-live="polite">{note}</p>
-    </motion.section>
+    </section>
   )
 }

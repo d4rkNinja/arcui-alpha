@@ -1,16 +1,20 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
-import { Check, CircleAlert, CircleCheck, CircleX, Clock, Copy, FlaskConical, Flag, Info, Pause, Play, RotateCcw, Save, TriangleAlert, X as XIcon } from 'lucide-react'
-import { OrderLedger, PaperReel, PlatenPress } from './job-monitor-art'
-import { transitions } from '../../../design-system/motion/presets'
-import { iconSize, duration, easing } from '../../../design-system/tokens/tokens'
+import { Check, CircleAlert, CircleCheck, Copy, FlaskConical, Flag, Info, Pause, Play, RotateCcw, Save, TriangleAlert, CircleX } from 'lucide-react'
+import { DatasetMark, ModelMark, NetworkMark } from './job-monitor-art'
+import { fade, transitions } from '../../../design-system/motion/presets'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval, useTimeout } from '../../../hooks/use-timers'
-import { cx } from '../../../utilities/cx'
+import { Button } from '../../actions/button/button'
 import SegmentedControl from '../../inputs/segmented-control/segmented-control'
+import { Pill, Swap, type Tone } from '../../kit/kit'
+import { ChartState, chartStyles as cs, DataTable, useWidth } from '../core/chart'
+import { areaPath, linePath, niceTicks } from '../core/scale'
+import { ChartCard, ChartHeadline } from '../radial-chart/radial-chart-card'
+import { percentChange } from '../sparkline/sparkline-delta'
 import s from './job-monitor.module.css'
-import { ChartFrame } from '../core/chart'
 
 export type TrainingStatus = 'queued' | 'running' | 'paused' | 'completed' | 'failed' | 'cancelled'
 export type TrainingEventKind = 'start' | 'checkpoint' | 'eval' | 'epoch' | 'info' | 'warning' | 'error' | 'done'
@@ -21,62 +25,62 @@ export type TrainingMetric = { label: string; value: string; hint?: string }
 export type JobMonitorProps = {
   /** Where the run is. Leave it out to play the built in simulation. */
   status?: TrainingStatus
-  /** The run or order name. */
+  /** The run name. */
   name?: string
-  /** The press doing the work. The mark renders at 24px. */
+  /** The base model being trained. The mark renders at 24px. */
   model?: { name: string; mark?: ReactNode }
-  /** Short facts after the press name, such as the stock and the ink. */
+  /** Short facts after the model name, such as the method. */
   details?: string[]
-  /** The order behind the run, shown in the side column. */
+  /** The training data behind the run. */
   dataset?: { name: string; examples?: number; mark?: ReactNode }
-  /** Sheets done, in the unit of the x axis. */
+  /** Steps done. */
   step?: number
-  /** Sheets in the whole run. Fixes the x axis. */
+  /** Steps in the whole run. Fixes the x axis. */
   totalSteps?: number
-  /** Number of forms. The axis splits into one band and one progress row per form. */
+  /** Number of epochs. The axis and the progress bar split into one band per epoch. */
   epochs?: number
-  /** Samples, oldest first. `train` is the spoilage percent drawn as one bar per sample. `val` is the proof reject percent drawn as a stepped line. */
+  /** Samples, oldest first. `train` is drawn as a line, `val` as a second line with a dot at each evaluation. */
   loss?: LossSample[]
-  /** The current press speed in sheets a minute. */
+  /** The current learning rate. */
   learningRate?: number
-  /** Seconds the press has run. */
+  /** Seconds the run has taken. */
   elapsed?: number
   /** Estimated seconds left. */
   eta?: number
-  /** The run log, oldest first. The newest four show. */
+  /** The run log, oldest first. The newest three show. */
   events?: TrainingEvent[]
   /** Up to four results that replace the live figures when the run finishes. */
   metrics?: TrainingMetric[]
   /** A line over the empty chart while the run waits or warms up. */
   activity?: string
-  /** Why the run halted. */
+  /** Why the run stopped. */
   error?: string
-  /** Shows Pause while printing. */
+  /** Shows Pause while training. */
   onPause?: () => void
   /** Shows Resume while paused. */
   onResume?: () => void
-  /** Shows Cancel while waiting, printing or paused. Needs a second press on Confirm cancel. */
+  /** Shows Cancel while queued, training or paused. Needs a second press on Confirm cancel. */
   onCancel?: () => void
-  /** Shows Restart from last stack when the run halted. */
+  /** Shows Resume from checkpoint when the run failed. */
   onRetry?: () => void
-  /** Shows Run again after a run finishes, halts or is cancelled. */
+  /** Shows Run again after a run finishes, fails or is cancelled. */
   onRestart?: () => void
-  /** Shows Send to bindery when the run finishes. */
+  /** Shows Deploy to staging when the run finishes. */
   onDeploy?: (signal: AbortSignal) => Promise<{ endpoint?: string } | void>
   /** A one-off message for screen readers. */
   notice?: string
-  /** Demo only, when status is left out: oom halts the run once at sheet 690 with a paper jam. */
+  /** Demo only, when status is left out: oom stops the run once at step 690, out of memory. */
   scenario?: 'healthy' | 'oom'
-  /** Extra class on the root. */
+  /** Extra class on the card. */
   className?: string
   /** Show a skeleton in the shape of the chart while data arrives. */
   loading?: boolean
 }
 
 /* Marks: small original drawings kept under the old export names. */
-export const QwenColorMark = PlatenPress
-export const MetaColorMark = PaperReel
-export const HuggingFaceMark = OrderLedger
+export const QwenColorMark = ModelMark
+export const MetaColorMark = NetworkMark
+export const HuggingFaceMark = DatasetMark
 
 /* Formatting. */
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
@@ -86,54 +90,25 @@ const fmtDuration = (sec: number) => {
   if (t < 3600) return `${Math.floor(t / 60)}m ${t % 60}s`
   return `${Math.floor(t / 3600)}h ${String(Math.floor((t % 3600) / 60)).padStart(2, '0')}m`
 }
-const fmtLoss = (v: number | undefined) => (v === undefined ? '–' : `${v.toFixed(1)}%`)
+const fmtLoss = (v: number | undefined) => (v === undefined ? '-' : v.toFixed(2))
 const fmtInt = (n: number) => n.toLocaleString('en-US')
-const fmtSpeed = (v: number | undefined) => (v === undefined ? '–' : `${Math.round(v)} sheets a min`)
-const formName = (i: number) => `Form ${String.fromCharCode(65 + (i % 26))}`
+const fmtRate = (v: number | undefined) => (v === undefined ? '-' : v.toExponential(1))
 
-const statusMeta: Record<TrainingStatus, { label: string; tone: 'accent' | 'neutral' | 'warning' | 'success' | 'danger'; icon: ReactNode }> = {
-  queued: { label: 'Waiting', tone: 'neutral', icon: <Clock size={iconSize.sm} aria-hidden="true" /> },
-  running: { label: 'Printing', tone: 'accent', icon: <span className={s.spinner} aria-hidden="true" /> },
-  paused: { label: 'Paused', tone: 'warning', icon: <Pause size={iconSize.sm} aria-hidden="true" /> },
-  completed: { label: 'Finished', tone: 'success', icon: <CircleCheck size={iconSize.sm} aria-hidden="true" /> },
-  failed: { label: 'Halted', tone: 'danger', icon: <CircleX size={iconSize.sm} aria-hidden="true" /> },
-  cancelled: { label: 'Cancelled', tone: 'neutral', icon: <XIcon size={iconSize.sm} aria-hidden="true" /> },
+const statusMeta: Record<TrainingStatus, { label: string; tone: Tone }> = {
+  queued: { label: 'Queued', tone: 'neutral' },
+  running: { label: 'Training', tone: 'accent' },
+  paused: { label: 'Paused', tone: 'warning' },
+  completed: { label: 'Finished', tone: 'success' },
+  failed: { label: 'Failed', tone: 'danger' },
+  cancelled: { label: 'Cancelled', tone: 'neutral' },
 }
-const eventIcon: Record<TrainingEventKind, ReactNode> = {
-  start: <Play size={iconSize.sm} aria-hidden="true" />,
-  checkpoint: <Save size={iconSize.sm} aria-hidden="true" />,
-  eval: <FlaskConical size={iconSize.sm} aria-hidden="true" />,
-  epoch: <Flag size={iconSize.sm} aria-hidden="true" />,
-  info: <Info size={iconSize.sm} aria-hidden="true" />,
-  warning: <TriangleAlert size={iconSize.sm} aria-hidden="true" />,
-  error: <CircleX size={iconSize.sm} aria-hidden="true" />,
-  done: <CircleCheck size={iconSize.sm} aria-hidden="true" />,
-}
+const eventIcon: Record<TrainingEventKind, typeof Play> = { start: Play, checkpoint: Save, eval: FlaskConical, epoch: Flag, info: Info, warning: TriangleAlert, error: CircleX, done: CircleCheck }
 
-/** Crossfade in a reserved cell: out fast, in with a 2px rise. */
-function Fade({ id, children }: { id: string | number; children: ReactNode }) {
-  const reduced = useReducedMotion()
-  return (
-    <span className={s.cell}>
-      <AnimatePresence mode="popLayout" initial={false}>
-        <motion.span key={id} className={s.cellIn} initial={{ opacity: 0, y: reduced ? 0 : 2 }} animate={{ opacity: 1, y: 0, transition: { duration: reduced ? 0 : duration.standard, ease: [...easing.enter] } }} exit={{ opacity: 0, transition: { duration: reduced ? 0 : duration.exit } }}>
-          {children}
-        </motion.span>
-      </AnimatePresence>
-    </span>
-  )
-}
+const PLOT_H = 188
+const SVG_H = PLOT_H + 28
+const DEFAULT_MODEL = { name: 'Northbeam Small 3B', mark: <ModelMark /> }
 
-/* Chart geometry. */
-const PAD_L = 30
-const PAD_R = 6
-const PAD_T = 8
-const PLOT_H = 150
-const SVG_H = PAD_T + PLOT_H + 24
-
-const DEFAULT_MODEL = { name: 'Platen press 2', mark: <QwenColorMark /> }
-
-/** A press run monitor: spoilage as one bar per bundle with the proof reject rate as a stepped line over a fixed sheet axis, a run log under it, and a side column holding the order, the controls, the figures and one progress row per form. Controls and the hand off to the bindery sit in the side column. */
+/** A training run monitor under the current loss: train and validation lines on a fixed step axis, progress by epoch, live figures, a short run log and the controls that fit the run's state. */
 export function JobMonitor(props: JobMonitorProps) {
   const [visible, setVisible] = useState(true)
   const rootRef = useRef<HTMLDivElement>(null)
@@ -145,7 +120,7 @@ export function JobMonitor(props: JobMonitorProps) {
     return () => io.disconnect()
   }, [])
   const simulated = props.status === undefined
-  const sim = useTrainingRunSimulation({ scenario: props.scenario ?? 'healthy', active: simulated && visible })
+  const sim = useTrainingRunSimulation({ scenario: props.scenario ?? 'healthy', active: simulated && visible && !props.loading })
   const p: JobMonitorProps = simulated ? { ...sim, ...stripUndefined(props) } : props
 
   const reduced = useReducedMotion()
@@ -156,63 +131,29 @@ export function JobMonitor(props: JobMonitorProps) {
   const loss = useMemo(() => p.loss ?? [], [p.loss])
   const events = p.events ?? []
   const model = p.model ?? DEFAULT_MODEL
-  const name = p.name ?? 'Press run'
+  const name = p.name ?? 'Training run'
 
-  /* Series: bars for spoilage, a held line for the proof reject rate. */
-  const series = useMemo(() => {
-    const bars = loss.filter((l) => l.train !== undefined).map((l) => ({ step: l.step, v: l.train as number }))
-    const checks = loss.filter((l) => l.val !== undefined).map((l) => ({ step: l.step, v: l.val as number }))
-    const last = Math.max(bars.at(-1)?.step ?? 0, checks.at(-1)?.step ?? 0)
-    const gaps = bars.slice(1).map((b, i) => b.step - bars[i].step).filter((g) => g > 0).sort((a, b) => a - b)
-    const unit = gaps.length ? gaps[Math.floor(gaps.length / 2)] : total / 40
-    return { bars, checks, last, unit }
-  }, [loss, total])
-  const seedKey = loss.slice(0, 3).map((l) => Math.max(l.train ?? 0, l.val ?? 0)).join(',')
-  const yMax = useMemo(() => {
-    const m = Math.max(0, ...loss.slice(0, 3).map((l) => Math.max(l.train ?? 0, l.val ?? 0)))
-    return m ? Math.max(2, Math.ceil(m * 1.1)) : 8
-    // The axis is fixed from the first samples so nothing rescales mid-run.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [seedKey])
+  const train = useMemo(() => loss.filter((l) => l.train !== undefined).map((l) => ({ step: l.step, v: l.train as number })), [loss])
+  const val = useMemo(() => loss.filter((l) => l.val !== undefined).map((l) => ({ step: l.step, v: l.val as number })), [loss])
+  /* The axis is fixed from the first samples so nothing rescales mid-run. */
+  const ticks = niceTicks(0, Math.max(0, ...loss.slice(0, 3).map((l) => Math.max(l.train ?? 0, l.val ?? 0))) * 1.05 || 3, 3)
+  const yMax = ticks[ticks.length - 1]
 
-  const [w, setW] = useState(420)
-  const chartRef = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const node = chartRef.current
-    if (!node) return
-    const measure = () => setW(Math.max(200, Math.round(node.clientWidth)))
-    measure()
-    if (typeof ResizeObserver === 'undefined') return
-    const ro = new ResizeObserver(measure)
-    ro.observe(node)
-    return () => ro.disconnect()
-  }, [])
-  const plotW = w - PAD_L - PAD_R
-  const X = (v: number) => PAD_L + (v / total) * plotW
-  const Y = (v: number) => PAD_T + (1 - clamp(v, 0, yMax) / yMax) * PLOT_H
-  const barW = Math.max(2, X(series.unit) - X(0) - 2)
+  const [chartRef, w] = useWidth(560)
+  const left = 32
+  const plotW = Math.max(10, w - left - 8)
+  const X = (v: number) => left + (v / total) * plotW
+  const Y = (v: number) => 8 + (1 - clamp(v, 0, yMax) / yMax) * (PLOT_H - 8)
+  const trainPts = train.map((q) => [X(q.step), Y(q.v)] as [number, number])
+  const valPts = val.map((q) => [X(q.step), Y(q.v)] as [number, number])
 
-  const stepped = useMemo(() => {
-    let d = ''
-    let prevY = 0
-    series.checks.forEach((c, i) => {
-      const x = PAD_L + (c.step / total) * plotW
-      const y = PAD_T + (1 - clamp(c.v, 0, yMax) / yMax) * PLOT_H
-      d += i === 0 ? `M${x.toFixed(1)} ${y.toFixed(1)}` : `H${x.toFixed(1)}V${y.toFixed(1)}`
-      prevY = y
-    })
-    if (series.checks.length) d += `H${(PAD_L + (series.last / total) * plotW).toFixed(1)}`
-    return { d, prevY }
-  }, [series, total, plotW, yMax])
-
-  /* Inspect a bar with the arrow keys or by pointer. */
+  /* Inspect a sample with the arrow keys or by pointer. */
   const [inspect, setInspect] = useState<number | null>(null)
-  const count = series.bars.length
-  const sample = inspect !== null && inspect < count ? series.bars[inspect] : null
-  const checkNear = (st: number) => { let v: number | undefined; for (const q of series.checks) { if (q.step <= st) v = q.v; else break } return v }
-  const shownTrain = sample ? sample.v : series.bars.at(-1)?.v
-  const shownVal = sample ? checkNear(sample.step) : series.checks.at(-1)?.v
-  const shownStep = sample ? sample.step : step
+  const count = train.length
+  const sample = inspect !== null && inspect < count ? train[inspect] : null
+  const valNear = (at: number) => { let v: number | undefined; for (const q of val) { if (q.step <= at) v = q.v; else break } return v }
+  const shownTrain = sample ? sample.v : train.at(-1)?.v
+  const shownVal = sample ? valNear(sample.step) : val.at(-1)?.v
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
     if (!count) return
     const cur = inspect ?? count - 1
@@ -228,9 +169,9 @@ export function JobMonitor(props: JobMonitorProps) {
   const onPointer = (e: PointerEvent<HTMLDivElement>) => {
     if (!count) return
     const r = e.currentTarget.getBoundingClientRect()
-    const st = ((e.clientX - r.left - PAD_L) / plotW) * total
+    const at = ((e.clientX - r.left - left) / plotW) * total
     let best = 0
-    series.bars.forEach((q, i) => { if (Math.abs(q.step - st) < Math.abs(series.bars[best].step - st)) best = i })
+    train.forEach((q, i) => { if (Math.abs(q.step - at) < Math.abs(train[best].step - at)) best = i })
     setInspect(best)
   }
 
@@ -238,7 +179,7 @@ export function JobMonitor(props: JobMonitorProps) {
   const [confirming, setConfirming] = useState(false)
   const laterCancel = useTimeout()
   const laterCopy = useTimeout()
-  const cancelPress = () => {
+  const cancelRun = () => {
     if (confirming) { setConfirming(false); p.onCancel?.() } else { setConfirming(true); laterCancel(() => setConfirming(false), 3000) }
   }
   useEffect(() => { setConfirming(false) }, [status])
@@ -248,7 +189,7 @@ export function JobMonitor(props: JobMonitorProps) {
   useEffect(() => { if (status !== 'completed') { deployCtl.current?.abort(); setDeploy({ state: 'idle' }) } }, [status])
   useEffect(() => () => deployCtl.current?.abort(), [])
   const runDeploy = async () => {
-    if (!p.onDeploy) return
+    if (!p.onDeploy || deploy.state === 'loading' || deploy.state === 'done') return
     deployCtl.current?.abort()
     const ctl = new AbortController()
     deployCtl.current = ctl
@@ -257,7 +198,7 @@ export function JobMonitor(props: JobMonitorProps) {
       const res = (await p.onDeploy(ctl.signal)) as { endpoint?: string } | undefined
       if (!ctl.signal.aborted) setDeploy({ state: 'done', endpoint: res?.endpoint })
     } catch (err) {
-      if (!ctl.signal.aborted) setDeploy({ state: 'error', message: err instanceof Error && err.message ? err.message : 'The hand off failed.' })
+      if (!ctl.signal.aborted) setDeploy({ state: 'error', message: err instanceof Error && err.message ? err.message : 'The deploy failed.' })
     }
   }
   const [copied, setCopied] = useState(false)
@@ -275,167 +216,158 @@ export function JobMonitor(props: JobMonitorProps) {
     setLive(`${statusMeta[status].label}${simulated ? '. Simulated run.' : ''}`)
   }, [status, simulated])
   useEffect(() => { if (p.notice) setLive(p.notice) }, [p.notice])
-  useEffect(() => { if (deploy.state === 'done') setLive('Sent to the bindery'); else if (deploy.state === 'error') setLive(deploy.message ?? 'The hand off failed') }, [deploy])
+  useEffect(() => { if (deploy.state === 'done') setLive('Deployed to staging'); else if (deploy.state === 'error') setLive(deploy.message ?? 'The deploy failed') }, [deploy])
 
   const startingUp = status === 'running' && loss.length === 0
-  const badge = startingUp ? { label: 'Warming up', tone: 'accent' as const, icon: statusMeta.running.icon } : statusMeta[status]
+  const badge = startingUp ? { label: 'Starting', tone: 'accent' as Tone } : statusMeta[status]
   const per = total / epochs
-  const formNow = status === 'completed' ? epochs : clamp(Math.floor(step / per) + 1, 1, epochs)
+  const epochNow = status === 'completed' ? epochs : clamp(Math.floor(step / per) + 1, 1, epochs)
+  const parts = Array.from({ length: epochs }, (_, i) => ({ i, pct: Math.round(clamp((step - i * per) / per, 0, 1) * 100) }))
   const stats: TrainingMetric[] = status === 'completed'
     ? (p.metrics ?? [
-        { label: 'Final spoilage', value: fmtLoss(series.bars.at(-1)?.v) },
-        { label: 'Proof reject', value: fmtLoss(series.checks.at(-1)?.v) },
-        { label: 'Sheets', value: fmtInt(total) },
-        { label: 'Run time', value: p.elapsed === undefined ? '–' : fmtDuration(p.elapsed) },
+        { label: 'Final loss', value: fmtLoss(train.at(-1)?.v) },
+        { label: 'Validation loss', value: fmtLoss(val.at(-1)?.v) },
+        { label: 'Steps', value: fmtInt(total) },
+        { label: 'Run time', value: p.elapsed === undefined ? '-' : fmtDuration(p.elapsed) },
       ]).slice(0, 4)
     : [
-        { label: 'Now printing', value: formName(formNow - 1) },
-        { label: 'Press speed', value: fmtSpeed(p.learningRate) },
-        { label: 'Run time', value: p.elapsed === undefined ? '–' : fmtDuration(p.elapsed) },
-        { label: 'Time left', value: p.eta === undefined ? '–' : `${status === 'queued' ? 'About ' : ''}${fmtDuration(p.eta)}` },
+        { label: 'Validation loss', value: fmtLoss(shownVal) },
+        { label: 'Learning rate', value: fmtRate(p.learningRate) },
+        { label: 'Run time', value: p.elapsed === undefined ? '-' : fmtDuration(p.elapsed) },
+        { label: 'Time left', value: p.eta === undefined || status === 'failed' || status === 'cancelled' ? '-' : `${status === 'queued' ? 'About ' : ''}${fmtDuration(p.eta)}` },
       ]
-  const shownEvents = events.slice(-4).reverse()
-  const yTicks = [0, yMax / 2, yMax]
-  const forms = Array.from({ length: epochs }, (_, i) => ({ i, pct: Math.round(clamp((step - i * per) / per, 0, 1) * 100) }))
+  const shownEvents = events.slice(-3).reverse()
   const cancellable = status === 'queued' || status === 'running' || status === 'paused'
+  const ended = status === 'completed' || status === 'failed' || status === 'cancelled'
   const inspectX = sample ? X(sample.step) : null
-  const chartLabel = `Spoilage chart, ${sample ? `sheet ${fmtInt(sample.step)}` : 'latest bundle'}: spoilage ${fmtLoss(shownTrain)}, proof reject ${fmtLoss(shownVal)}. Use the arrow keys to inspect bundles.`
-  const ctxKey = status === 'failed' ? 'error' : deploy.state === 'done' ? 'deployed' : deploy.state === 'error' ? 'derr' : 'dataset'
-  const hasActions = (cancellable && p.onCancel) || (status === 'running' && p.onPause) || (status === 'paused' && p.onResume) || (status === 'failed' && p.onRetry) || ((status === 'completed' || status === 'failed' || status === 'cancelled') && p.onRestart) || (status === 'completed' && p.onDeploy && deploy.state !== 'done')
+  const relative = train.length > 1 && shownTrain !== undefined ? percentChange(shownTrain, train[0].v) : null
+  // Whole percents, so the chip does not rewrite itself on every sample.
+  const change = relative && { change: relative.change, text: `${Math.round(relative.change * 100)}%` }
+  const chartLabel = `Loss chart, ${sample ? `step ${fmtInt(sample.step)}` : 'latest sample'}: training ${fmtLoss(shownTrain)}, validation ${fmtLoss(shownVal)}. Use the arrow keys to inspect samples.`
 
   return (
-    <ChartFrame loading={props.loading} shape="bars"><div ref={rootRef} data-house="" className={cx(s.shell, p.className)}>
-     <div className={s.root}>
-      <header className={s.head}>
-        <span className={s.mark}>{model.mark}</span>
-        <div className={s.who}>
-          <h3 className={s.name}>{name}</h3>
-          <p className={s.sub}>{[model.name, ...(p.details ?? [])].join(' · ')}</p>
-        </div>
-        <span className={s.badge} data-tone={badge.tone}>
-          <Fade id={badge.label}><span className={s.badgeIn}>{badge.icon}{badge.label}</span></Fade>
-        </span>
-      </header>
-
-      <div className={s.body}>
-        <div className={s.main}>
-          <div className={s.band}>
-            <span className={s.key}><i className={s.swatch} />Spoilage per bundle <b>{fmtLoss(shownTrain)}</b></span>
-            <span className={s.key}><i className={s.swatch} data-s="val" />Proof reject <b>{fmtLoss(shownVal)}</b></span>
-            <span className={s.stepText}>Sheet {fmtInt(Math.round(shownStep))} of {fmtInt(total)}</span>
-          </div>
-          <div className={s.plot}>
-            <div
-              ref={chartRef}
-              className={s.chart}
-              role="group"
-              tabIndex={0}
-              aria-label={chartLabel}
-              onKeyDown={onKey}
-              onPointerMove={onPointer}
-              onPointerDown={onPointer}
-              onPointerLeave={() => setInspect(null)}
-              onBlur={() => setInspect(null)}
-            >
-              <svg viewBox={`0 0 ${w} ${SVG_H}`} width={w} height={SVG_H} aria-hidden="true" style={{ height: SVG_H }}>
-                {yTicks.map((t) => (
-                  <g key={t}>
-                    <line className={s.grid} x1={PAD_L} x2={w - PAD_R} y1={Y(t)} y2={Y(t)} />
-                    <text className={s.axis} x={PAD_L - 6} y={Y(t) + 4} textAnchor="end">{Math.round(t)}%</text>
-                  </g>
-                ))}
-                {forms.slice(1).map((f) => <line key={f.i} className={s.divider} x1={X(f.i * per)} x2={X(f.i * per)} y1={PAD_T} y2={PAD_T + PLOT_H} />)}
-                {series.bars.map((b, i) => (
-                  <motion.rect
-                    key={b.step}
-                    className={s.bar}
-                    x={X(b.step) - barW / 2}
-                    y={Y(b.v)}
-                    width={barW}
-                    height={Math.max(1, Y(0) - Y(b.v))}
-                    data-dim={inspect !== null && inspect !== i}
-                    initial={reduced ? false : { scaleY: 0 }}
-                    animate={{ scaleY: 1 }}
-                    transition={transitions.chart}
-                  />
-                ))}
-                {stepped.d && <path className={s.hold} d={stepped.d} />}
-                <line className={s.headLine} x1={0} x2={0} y1={PAD_T} y2={PAD_T + PLOT_H} style={{ transform: `translateX(${X(step).toFixed(1)}px)`, opacity: loss.length ? 1 : 0 }} />
-                {inspectX !== null && <line className={s.inspect} x1={inspectX} x2={inspectX} y1={PAD_T} y2={PAD_T + PLOT_H} />}
-                {forms.map((f) => (
-                  <text key={f.i} className={s.axis} x={(X(f.i * per) + X((f.i + 1) * per)) / 2} y={PAD_T + PLOT_H + 18} textAnchor="middle">{formName(f.i)}</text>
-                ))}
-              </svg>
-              {(status === 'queued' || startingUp) && <div className={s.activity}>{p.activity ?? (startingUp ? 'Warming up the press' : 'Waiting for the press')}</div>}
-            </div>
-          </div>
-
-          <h4 className={s.logHead}>Run log</h4>
-          <ul className={s.events} aria-label="Recent log entries">
-            <AnimatePresence initial={false} mode="popLayout">
-              {shownEvents.map((e) => (
-                <motion.li key={e.id} layout="position" className={s.event} data-kind={e.kind} initial={{ opacity: 0, y: reduced ? 0 : -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={reduced ? { duration: 0 } : transitions.layout}>
-                  <span className={s.eventIcon}>{eventIcon[e.kind]}</span>
-                  <span className={s.eventText}>{e.label}</span>
-                  <span className={s.eventStep}>{e.step !== undefined ? `Sheet ${fmtInt(e.step)}` : ''}</span>
-                </motion.li>
-              ))}
-            </AnimatePresence>
-          </ul>
-        </div>
-
-        <aside className={s.side} aria-label="Run controls and figures">
-          {hasActions && (
-            <div className={s.actions} role="group" aria-label="Run controls">
-              {cancellable && p.onCancel && (
-                <button type="button" className={s.btn} data-v={confirming ? 'danger' : undefined} onClick={cancelPress}><XIcon size={iconSize.md} aria-hidden="true" />{confirming ? 'Confirm cancel' : 'Cancel'}</button>
-              )}
-              {status === 'running' && p.onPause && <button type="button" className={s.btn} onClick={p.onPause}><Pause size={iconSize.md} aria-hidden="true" />Pause</button>}
-              {status === 'paused' && p.onResume && <button type="button" className={s.btn} data-v="primary" onClick={p.onResume}><Play size={iconSize.md} aria-hidden="true" />Resume</button>}
-              {status === 'failed' && p.onRetry && <button type="button" className={s.btn} data-v="primary" onClick={p.onRetry}><RotateCcw size={iconSize.md} aria-hidden="true" />Restart from last stack</button>}
-              {(status === 'completed' || status === 'failed' || status === 'cancelled') && p.onRestart && <button type="button" className={s.btn} onClick={p.onRestart}><RotateCcw size={iconSize.md} aria-hidden="true" />Run again</button>}
-              {status === 'completed' && p.onDeploy && deploy.state !== 'done' && (
-                <button type="button" className={s.btn} data-v="primary" aria-busy={deploy.state === 'loading'} onClick={() => { if (deploy.state !== 'loading') void runDeploy() }}>
-                  {deploy.state === 'loading' ? <span className={s.spinner} aria-hidden="true" /> : null}{deploy.state === 'error' ? 'Retry hand off' : deploy.state === 'loading' ? 'Sending' : 'Send to bindery'}
-                </button>
-              )}
-            </div>
-          )}
-          <div className={s.ctx} data-tone={status === 'failed' ? 'danger' : deploy.state === 'done' ? 'success' : undefined}>
-            <Fade id={ctxKey}>
-              {status === 'failed' && p.error ? (
-                <span className={s.ctxRow}><CircleAlert size={iconSize.sm} aria-hidden="true" /><span>{p.error}</span></span>
-              ) : deploy.state === 'done' ? (
-                <span className={s.ctxRow}><CircleCheck size={iconSize.sm} aria-hidden="true" /><span>Sent to the bindery{deploy.endpoint ? ` at ${deploy.endpoint}` : ''}</span>{deploy.endpoint && <button type="button" className={s.copy} aria-label="Copy bindery address" onClick={() => void copy()}>{copied ? <Check size={iconSize.sm} aria-hidden="true" /> : <Copy size={iconSize.sm} aria-hidden="true" />}</button>}</span>
-              ) : deploy.state === 'error' ? (
-                <span className={s.ctxRow} data-tone="danger"><CircleAlert size={iconSize.sm} aria-hidden="true" /><span>{deploy.message}</span></span>
-              ) : p.dataset ? (
-                <span className={s.ctxRow}>{p.dataset.mark}<span>{p.dataset.name}</span>{p.dataset.examples !== undefined && <em>{fmtInt(p.dataset.examples)} copies</em>}</span>
-              ) : <span />}
-            </Fade>
-          </div>
-          <dl className={s.stats}>
-            {stats.map((m) => (
-              <div key={m.label} className={s.stat}>
-                <dt><Fade id={m.label}>{m.label}</Fade></dt>
-                <dd><Fade id={`${m.label}${m.value}`}>{m.value}{m.hint && <span className={s.hint}>{m.hint}</span>}</Fade></dd>
+    <div ref={rootRef} className={s.shell}>
+      <ChartCard
+        className={p.className}
+        title={name}
+        detail={[model.name, ...(p.details ?? [])].join(', ')}
+        actions={<span className={s.badge}><Pill tone={badge.tone}>{status === 'running' && <span className={s.spinner} aria-hidden="true" />}<Swap id={badge.label}>{badge.label}</Swap></Pill></span>}
+      >
+        <ChartHeadline
+          loading={props.loading}
+          text={shownTrain === undefined ? '-' : undefined}
+          value={shownTrain}
+          decimals={2}
+          unit="training loss"
+          change={change}
+          goodDirection="down"
+          caption={sample ? `Step ${fmtInt(sample.step)} of ${fmtInt(total)}` : `Step ${fmtInt(Math.round(step))} of ${fmtInt(total)}, epoch ${epochNow} of ${epochs}`}
+        />
+        {props.loading ? <ChartState state="loading" height={SVG_H} /> : (
+          <>
+            <div className={s.chartBlock}>
+              <ul className={s.key} aria-hidden="true">
+                <li><i className={s.swatch} />Training</li>
+                <li><i className={s.swatch} data-s="val" />Validation</li>
+              </ul>
+              <div ref={chartRef} className={s.chart} role="group" tabIndex={0} aria-label={chartLabel} onKeyDown={onKey} onPointerMove={onPointer} onPointerDown={onPointer} onPointerLeave={(e) => { if (e.pointerType !== 'touch') setInspect(null) }} onBlur={() => setInspect(null)}>
+                <svg viewBox={`0 0 ${w} ${SVG_H}`} height={SVG_H} aria-hidden="true">
+                  {ticks.map((t) => (
+                    <g key={t}>
+                      <line className={t === 0 ? cs.baseline : cs.grid} x1={left} x2={w - 8} y1={Y(t)} y2={Y(t)} />
+                      <text className={cs.axis} x={left - 8} y={Y(t)} dy="0.32em" textAnchor="end">{t}</text>
+                    </g>
+                  ))}
+                  {parts.slice(1).map((e) => <line key={e.i} className={s.divider} x1={X(e.i * per)} x2={X(e.i * per)} y1={8} y2={PLOT_H} />)}
+                  {trainPts.length > 1 && <path className={s.area} d={areaPath(trainPts, trainPts.map(([x]) => [x, PLOT_H] as [number, number]))} />}
+                  {trainPts.length > 0 && <path className={s.line} d={linePath(trainPts)} />}
+                  {valPts.length > 0 && <path className={s.valLine} d={linePath(valPts)} />}
+                  {valPts.map(([x, y], i) => <motion.circle key={val[i].step} className={s.valDot} cx={x} cy={y} r="3.5" {...fade} />)}
+                  {trainPts.length > 0 && inspectX === null && <circle className={s.headDot} cx={trainPts.at(-1)![0]} cy={trainPts.at(-1)![1]} r="5" />}
+                  {sample && inspectX !== null && (
+                    <>
+                      <line className={cs.cross} x1={inspectX} x2={inspectX} y1={8} y2={PLOT_H} />
+                      <circle className={s.headDot} cx={inspectX} cy={Y(sample.v)} r="5" />
+                    </>
+                  )}
+                  {parts.map((e) => (
+                    <text key={e.i} className={cs.axis} x={X((e.i + 0.5) * per)} y={SVG_H - 6} textAnchor="middle">{plotW / epochs > 64 ? `Epoch ${e.i + 1}` : e.i + 1}</text>
+                  ))}
+                </svg>
+                {(status === 'queued' || startingUp) && <div className={s.activity}>{p.activity ?? (startingUp ? 'Loading the model' : 'Waiting for a machine')}</div>}
               </div>
-            ))}
-          </dl>
-          <ol className={s.forms} aria-label="Progress by form">
-            {forms.map((f) => (
-              <li key={f.i} className={s.form} data-now={status !== 'completed' && f.i === formNow - 1}>
-                <span className={s.formName}>{formName(f.i)}</span>
-                <span className={s.formTrack} aria-hidden="true"><span className={s.formFill} style={{ transform: `scaleX(${f.pct / 100})` }} /></span>
-                <span className={s.formPct}>{f.pct}%</span>
-              </li>
-            ))}
-          </ol>
-        </aside>
-      </div>
-      <div className={s.sr} role="status" aria-live="polite">{live}</div>
-     </div>
-    </div></ChartFrame>
+            </div>
+
+            <ol className={s.epochs} aria-label="Progress by epoch">
+              {parts.map((e) => (
+                <li key={e.i} data-tone={status === 'failed' && e.i === epochNow - 1 ? 'danger' : undefined}>
+                  <span className={s.track} aria-hidden="true"><span className={s.fill} style={{ transform: `scaleX(${e.pct / 100})` }} /></span>
+                  <span className={s.sr}>Epoch {e.i + 1}, {e.pct} percent</span>
+                </li>
+              ))}
+            </ol>
+
+            <dl className={s.stats}>
+              {stats.map((m) => (
+                <div key={m.label}>
+                  <dt>{m.label}</dt>
+                  <dd>{m.value}{m.hint && <span className={s.hint}>{m.hint}</span>}</dd>
+                </div>
+              ))}
+            </dl>
+
+            <AnimatePresence initial={false}>
+              {status === 'failed' && p.error && (
+                <motion.p key="error" className={s.alert} {...fade}><CircleAlert size={iconSize.md} aria-hidden="true" /><span>{p.error}</span></motion.p>
+              )}
+              {deploy.state === 'error' && (
+                <motion.p key="deploy-error" className={s.alert} {...fade}><CircleAlert size={iconSize.md} aria-hidden="true" /><span>{deploy.message}</span></motion.p>
+              )}
+              {deploy.state === 'done' && (
+                <motion.p key="deployed" className={s.alert} data-tone="success" {...fade}>
+                  <CircleCheck size={iconSize.md} aria-hidden="true" />
+                  <span>Deployed to staging{deploy.endpoint ? ` at ${deploy.endpoint}` : ''}</span>
+                  {deploy.endpoint && <Button size="sm" variant="ghost" iconOnly aria-label="Copy endpoint" onClick={() => void copy()}>{copied ? <Check size={iconSize.sm} aria-hidden="true" /> : <Copy size={iconSize.sm} aria-hidden="true" />}</Button>}
+                </motion.p>
+              )}
+            </AnimatePresence>
+
+            <ul className={s.events} aria-label="Recent log entries">
+              <AnimatePresence initial={false} mode="popLayout">
+                {shownEvents.map((e) => {
+                  const Icon = eventIcon[e.kind]
+                  return (
+                    <motion.li key={e.id} layout={reduced ? false : 'position'} className={s.event} data-kind={e.kind} initial={{ opacity: 0, y: reduced ? 0 : -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={reduced ? { duration: 0 } : transitions.layout}>
+                      <Icon className={s.eventIcon} size={iconSize.md} aria-hidden="true" />
+                      <span className={s.eventText}>{e.label}</span>
+                      <span className={s.eventStep}>{e.step !== undefined ? `Step ${fmtInt(e.step)}` : ''}</span>
+                    </motion.li>
+                  )
+                })}
+              </AnimatePresence>
+            </ul>
+
+            <div className={s.foot}>
+              {p.dataset && (
+                <span className={s.dataset}>{p.dataset.mark}<span>{p.dataset.name}{p.dataset.examples !== undefined && <span className={s.hint}>{fmtInt(p.dataset.examples)} examples</span>}</span></span>
+              )}
+              <div className={s.actions} role="group" aria-label="Run controls">
+                {cancellable && p.onCancel && <Button variant={confirming ? 'danger' : 'ghost'} onClick={cancelRun}>{confirming ? 'Confirm cancel' : 'Cancel'}</Button>}
+                {status === 'running' && p.onPause && <Button variant="secondary" onClick={p.onPause}><Pause size={iconSize.md} aria-hidden="true" />Pause</Button>}
+                {status === 'paused' && p.onResume && <Button variant="primary" onClick={p.onResume}><Play size={iconSize.md} aria-hidden="true" />Resume</Button>}
+                {ended && p.onRestart && <Button variant={status === 'cancelled' ? 'secondary' : 'ghost'} onClick={p.onRestart}><RotateCcw size={iconSize.md} aria-hidden="true" />Run again</Button>}
+                {status === 'failed' && p.onRetry && <Button variant="primary" onClick={p.onRetry}>Resume from checkpoint</Button>}
+                {status === 'completed' && p.onDeploy && (
+                  <Button variant="primary" status={deploy.state === 'loading' ? 'loading' : deploy.state === 'done' ? 'success' : deploy.state === 'error' ? 'error' : 'idle'} successLabel="Deployed" errorLabel="Retry deploy" onClick={() => void runDeploy()}>Deploy to staging</Button>
+                )}
+              </div>
+            </div>
+            <DataTable caption={`${name}: loss by step`} head={['Step', 'Training loss', 'Validation loss']} rows={loss.map((l) => [l.step, fmtLoss(l.train), fmtLoss(l.val)])} />
+          </>
+        )}
+        <div className={s.sr} role="status" aria-live="polite">{live}</div>
+      </ChartCard>
+    </div>
   )
 }
 
@@ -447,51 +379,51 @@ function stripUndefined<T extends object>(o: T): Partial<T> {
 const TOTAL = 1200
 const EPOCHS = 4
 const SECONDS_PER_STEP = 0.46
-const BUNDLE = 30
+const BATCH = 30
 const noise = (n: number) => { const h = Math.sin(n * 12.9898) * 43758.5453; return h - Math.floor(h) - 0.5 }
-const spoilAt = (st: number) => Math.max(0.4, 1.1 + 5.6 * Math.exp(-st / 380) + noise(st) * 0.7)
-const rejectAt = (st: number) => Math.max(0.3, 0.8 + 4.4 * Math.exp(-st / 380) + noise(st + 5000) * 0.3)
-const speedAt = (st: number) => 90 + 70 * (1 - Math.exp(-st / 300))
-const cleanRate = ['93% clean', '95% clean', '97% clean', '98% clean']
+const trainAt = (st: number) => Math.max(0.2, 0.62 + 1.9 * Math.exp(-st / 360) + noise(st) * 0.16)
+const valAt = (st: number) => Math.max(0.25, 0.81 + 1.75 * Math.exp(-st / 390) + noise(st + 5000) * 0.07)
+const rateAt = (st: number) => 2e-5 * Math.min(1, 0.2 + st / 200) * (1 - 0.8 * (st / TOTAL))
+const accuracy = ['71% accepted', '78% accepted', '82% accepted', '84% accepted']
 
 type SimState = { status: TrainingStatus; step: number; loss: LossSample[]; events: TrainingEvent[]; error?: string; oomHit: boolean; queueLeft: number; seq: number }
 const evt = (seq: number, kind: TrainingEventKind, label: string, step?: number): TrainingEvent => ({ id: `e${seq}`, kind, label, step })
 const initialSim = (): SimState => {
   const loss: LossSample[] = []
-  for (let st = 0; st <= 330; st += BUNDLE) loss.push({ step: st, train: spoilAt(st), val: st % 90 === 0 ? rejectAt(st) : undefined })
-  return { status: 'running', step: 330, loss, events: [evt(0, 'start', 'Run started on platen press 2', 0), evt(1, 'eval', `Proof check: ${cleanRate[0]}`, 300)], oomHit: false, queueLeft: 0, seq: 2 }
+  for (let st = 0; st <= 450; st += BATCH) loss.push({ step: st, train: trainAt(st), val: st % 90 === 0 ? valAt(st) : undefined })
+  return { status: 'running', step: 450, loss, events: [evt(0, 'start', 'Run started', 0), evt(1, 'eval', `Evaluation: ${accuracy[0]}`, 300), evt(2, 'checkpoint', 'Checkpoint saved', 300)], oomHit: false, queueLeft: 0, seq: 3 }
 }
 
 function advance(state: SimState, scenario: 'healthy' | 'oom'): SimState {
   if (state.status === 'queued') {
     const left = state.queueLeft - 1
     if (left > 0) return { ...state, queueLeft: left }
-    return { ...state, status: 'running', queueLeft: 0, events: [evt(state.seq, 'start', 'Run started on platen press 2', 0)], seq: state.seq + 1 }
+    return { ...state, status: 'running', queueLeft: 0, events: [evt(state.seq, 'start', 'Run started', 0)], seq: state.seq + 1 }
   }
   if (state.status !== 'running') return state
   const from = state.step
-  let step = Math.min(TOTAL, from + BUNDLE)
+  let step = Math.min(TOTAL, from + BATCH)
   const events = [...state.events]
   let seq = state.seq
   const push = (kind: TrainingEventKind, label: string, at: number) => { events.push(evt(seq, kind, label, at)); seq += 1 }
   if (scenario === 'oom' && !state.oomHit && step >= 690) {
     step = 690
-    push('error', 'Paper jam at the folder', 690)
-    return { ...state, status: 'failed', step, loss: [...state.loss, { step, train: spoilAt(step) }], events, error: 'Paper jam at the folder. Restart from the last counted stack at sheet 600.', oomHit: true, seq }
+    push('error', 'GPU ran out of memory', 690)
+    return { ...state, status: 'failed', step, loss: [...state.loss, { step, train: trainAt(step) }], events, error: 'The GPU ran out of memory at step 690. Resume from the checkpoint at step 600.', oomHit: true, seq }
   }
   for (let b = 300; b <= TOTAL; b += 300) {
     if (from < b && step >= b) {
-      push('eval', `Proof check: ${cleanRate[b / 300 - 1]}`, b)
-      if (b % 600 === 0) push('checkpoint', 'Stack counted and tied', b)
-      if (b < TOTAL) push('epoch', `${formName(b / 300 - 1)} printed`, b)
+      if (b < TOTAL) push('epoch', `Epoch ${b / 300} finished`, b)
+      push('eval', `Evaluation: ${accuracy[b / 300 - 1]}`, b)
+      push('checkpoint', 'Checkpoint saved', b)
     }
   }
-  const loss = [...state.loss, { step, train: spoilAt(step), val: step % 90 === 0 || step >= TOTAL ? rejectAt(step) : undefined }]
+  const loss = [...state.loss, { step, train: trainAt(step), val: step % 90 === 0 || step >= TOTAL ? valAt(step) : undefined }]
   if (step >= TOTAL) { push('done', 'Run finished', TOTAL); return { ...state, status: 'completed', step, loss, events, seq } }
   return { ...state, step, loss, events, seq }
 }
 
-/** The hook behind the demo: returns every JobMonitor prop for a simulated press run. */
+/** The hook behind the demo: returns every JobMonitor prop for a simulated training run. */
 export function useTrainingRunSimulation({ scenario = 'healthy', active = true }: { scenario?: 'healthy' | 'oom'; active?: boolean } = {}): JobMonitorProps {
   const [state, setState] = useState<SimState>(initialSim)
   useInterval(() => setState((cur) => advance(cur, scenario)), active && (state.status === 'running' || state.status === 'queued') ? 600 : null)
@@ -500,29 +432,29 @@ export function useTrainingRunSimulation({ scenario = 'healthy', active = true }
   const retry = () => setState((cur) => ({
     ...cur, status: 'running', step: 600, error: undefined,
     loss: cur.loss.filter((l) => l.step <= 600),
-    events: [...cur.events, evt(cur.seq, 'info', 'Restarted from the last counted stack', 600)], seq: cur.seq + 1,
+    events: [...cur.events, evt(cur.seq, 'info', 'Resumed from checkpoint', 600)], seq: cur.seq + 1,
   }))
   const deploy = useCallback((signal: AbortSignal) => new Promise<{ endpoint?: string }>((resolve, reject) => {
-    const id = window.setTimeout(() => resolve({ endpoint: 'bindery.fenwick-mill.example/jobs/harvest-almanac' }), 1200)
+    const id = window.setTimeout(() => resolve({ endpoint: 'staging.example.com/models/support-replies' }), 1200)
     signal.addEventListener('abort', () => { window.clearTimeout(id); reject(new DOMException('Aborted', 'AbortError')) }, { once: true })
   }), [])
   const queued = state.status === 'queued'
   return {
     status: state.status,
-    name: 'Harvest almanac, plate section',
-    model: { name: 'Platen press 2', mark: <PlatenPress /> },
-    details: ['Ivory 120 gsm', 'Green and umber ink'],
-    dataset: { name: 'Order 5208, Fenwick Mill', examples: 12600, mark: <OrderLedger /> },
+    name: 'Support reply drafts',
+    model: { name: 'Northbeam Small 3B', mark: <ModelMark /> },
+    details: ['LoRA fine-tune'],
+    dataset: { name: 'resolved-tickets-2025', examples: 48200, mark: <DatasetMark /> },
     step: state.step,
     totalSteps: TOTAL,
     epochs: EPOCHS,
     loss: state.loss,
-    learningRate: queued ? undefined : speedAt(state.step),
+    learningRate: queued ? undefined : rateAt(state.step),
     elapsed: Math.round(state.step * SECONDS_PER_STEP),
     eta: queued ? 640 : Math.round((TOTAL - state.step) * SECONDS_PER_STEP),
     events: state.events,
     error: state.error,
-    activity: queued ? 'Waiting for platen press 2. Third in line' : undefined,
+    activity: queued ? 'Waiting for a GPU. Third in line' : undefined,
     onPause: () => set('paused'),
     onResume: () => set('running'),
     onCancel: () => set('cancelled'),
@@ -532,13 +464,17 @@ export function useTrainingRunSimulation({ scenario = 'healthy', active = true }
   }
 }
 
-/** The preview: a small switch above the monitor that picks a smooth shift or a jam at the folder. */
+/** The preview: the monitor on a simulated run, with one row to choose how the run goes. */
 export function JobMonitorDemo(props: JobMonitorProps) {
-  const [scenario, setScenario] = useState<'healthy' | 'oom'>('healthy')
+  const [view, setView] = useState('healthy')
+  const scenario = view === 'oom' ? 'oom' : 'healthy'
   return (
-    <div className={s.demo}>
-      <SegmentedControl label="Simulate" value={scenario} onValueChange={(v) => setScenario(v === 'oom' ? 'oom' : 'healthy')} options={[{ value: 'healthy', label: 'Smooth shift' }, { value: 'oom', label: 'Jam at the folder' }]} />
-      <JobMonitor key={scenario} {...props} scenario={scenario} />
+    <div className={s.demo} data-house="">
+      <JobMonitor key={scenario} {...props} scenario={scenario} loading={view === 'loading' || props.loading} />
+      <div className={s.states}>
+        <span>Simulated run</span>
+        <SegmentedControl label="Simulate" value={view} onValueChange={setView} options={[{ value: 'healthy', label: 'Healthy' }, { value: 'oom', label: 'Out of memory' }, { value: 'loading', label: 'Loading' }]} />
+      </div>
     </div>
   )
 }

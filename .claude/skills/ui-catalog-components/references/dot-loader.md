@@ -48,15 +48,15 @@ import { DotLoader } from './components/ui-system/components/motion/dot-loader/d
 
 Loaders sit where the result will appear and resolve into it.
 
-Built from: `segmented-control`.
+Built from: `button`, `segmented-control`.
 
 ## Tokens
 
-`--danger`, `--foreground`, `--radius-control`, `--success`, `--surface`, `--surface-muted`, `--text-secondary`
+`--danger`, `--foreground`, `--success`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--radius-control`, `--space-3`, `--space-4`, `--space-8`.
+Follows the density mode through `--space-3`, `--space-4`, `--space-6`, `--space-8`.
 
 ## Motion
 
@@ -66,6 +66,10 @@ Follows the density mode through `--radius-control`, `--space-3`, `--space-4`, `
 ## Accessibility
 
 - Announces results to screen readers.
+
+## Responsive
+
+- Adapts to its container width.
 
 ## Anti-patterns
 

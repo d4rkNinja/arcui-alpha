@@ -1,4 +1,4 @@
-/** Settings schema for the tasting room settings block: sections, settings and the saved values. Replace with your own. The search, the section rail and the setting rows all read from here. */
+/** Settings schema for the workspace settings block: sections, settings and the saved values. Replace with your own. The search, the section rail and the setting rows all read from here. */
 export type SettingKind = 'text' | 'switch' | 'segmented' | 'select' | 'slider' | 'radio'
 export type SettingIcon = 'sliders' | 'palette' | 'bell' | 'shield' | 'users' | 'card' | 'building' | 'link' | 'globe' | 'clock' | 'calendar' | 'mail' | 'key' | 'type' | 'layout' | 'zap'
 export type SettingValue = string | boolean
@@ -46,52 +46,55 @@ export interface SettingDefinition {
 }
 
 export const settingsSections: SettingsSection[] = [
-  { id: 'service', label: 'Seatings', description: 'How long guests stay and how the tables are released.', icon: 'calendar' },
-  { id: 'screen', label: 'Counter screen', description: 'How the menu board looks from across the room.', icon: 'palette' },
-  { id: 'notices', label: 'Notices', description: 'Which stock news reaches the counter, and how often.', icon: 'bell' },
-  { id: 'till', label: 'Till lock', description: 'Who can open the till and when it locks itself.', icon: 'shield' },
-  { id: 'crew', label: 'Crew', description: 'What a new colleague can do on the first shift.', icon: 'users' },
-  { id: 'shop', label: 'Shop details', description: 'Name, web address, language and where invoices go.', icon: 'building' },
+  { id: 'general', label: 'General', description: 'Name, address and regional formats.', icon: 'sliders' },
+  { id: 'appearance', label: 'Appearance', description: 'How the workspace looks for you.', icon: 'palette' },
+  { id: 'notifications', label: 'Notifications', description: 'What reaches your inbox and how often.', icon: 'bell' },
+  { id: 'security', label: 'Security', description: 'Sign-in rules for everyone in the workspace.', icon: 'shield' },
+  { id: 'members', label: 'Members', description: 'Who can join and what they can do.', icon: 'users' },
+  { id: 'billing', label: 'Billing', description: 'Invoices and usage.', icon: 'card' },
 ]
 
+const emailError = (v: string) => (/^\S+@\S+\.\S+$/.test(v) ? '' : 'Enter an address like name@example.com.')
+
 export const settingDefinitions: SettingDefinition[] = [
-  { id: 'slot', section: 'service', label: 'Seating length', description: 'A booking holds its table for this long.', kind: 'slider', icon: 'clock', min: 30, max: 120, step: 15, unit: ' min', keywords: ['duration', 'table', 'booking', 'minutes'] },
-  { id: 'walkins', section: 'service', label: 'Tables held for walk-ins', description: 'The share of tables that never go online.', kind: 'slider', icon: 'sliders', min: 0, max: 60, step: 10, unit: '%', keywords: ['reserve', 'door', 'percent'] },
-  { id: 'window', section: 'service', label: 'Bookings open', description: 'How far ahead a guest may reserve.', kind: 'segmented', icon: 'calendar', keywords: ['advance', 'calendar', 'ahead'], options: [{ value: 'day', label: 'Same day' }, { value: 'week', label: '7 days' }, { value: 'month', label: '30 days' }] },
-  { id: 'pour', section: 'service', label: 'Flight on the menu by default', description: 'Pre-selected when a guest picks a table.', kind: 'radio', icon: 'layout', keywords: ['sample', 'pot', 'tasting', 'pour'], options: [{ value: 'taster', label: 'Taster', hint: 'Three 30 ml pours' }, { value: 'flight', label: 'Flight', hint: 'Five 50 ml pours' }, { value: 'pot', label: 'Pot', hint: 'One 400 ml pot' }] },
+  { id: 'name', section: 'general', label: 'Workspace name', description: 'Appears in invites and emails.', kind: 'text', icon: 'building', keywords: ['rename', 'title', 'organisation'], validate: (v) => (v.trim() ? '' : 'Give the workspace a name.') },
+  { id: 'url', section: 'general', label: 'Workspace URL', description: 'Old links stop working after 30 days.', kind: 'text', icon: 'link', prefix: 'northline.app/', keywords: ['slug', 'address', 'link', 'domain'], validate: (v) => (/^[a-z0-9-]{3,}$/.test(v) ? '' : 'Use 3 or more lowercase letters, numbers or dashes.') },
+  { id: 'language', section: 'general', label: 'Language', description: 'Used for dates, numbers and labels.', kind: 'select', icon: 'globe', keywords: ['locale', 'translation'], options: [{ value: 'en-gb', label: 'English (UK)' }, { value: 'pt', label: 'Portuguese' }, { value: 'de', label: 'German' }, { value: 'ja', label: 'Japanese' }] },
+  { id: 'timezone', section: 'general', label: 'Time zone', description: 'Due dates and digests follow it.', kind: 'select', icon: 'clock', keywords: ['utc', 'gmt', 'zone'], options: [{ value: 'lisbon', label: 'Lisbon (GMT+1)' }, { value: 'berlin', label: 'Berlin (GMT+2)' }, { value: 'tokyo', label: 'Tokyo (GMT+9)' }, { value: 'denver', label: 'Denver (GMT-6)' }] },
+  { id: 'week', section: 'general', label: 'First day of the week', description: 'Sets calendars and weekly reports.', kind: 'segmented', icon: 'calendar', keywords: ['calendar', 'monday', 'sunday'], options: [{ value: 'mon', label: 'Monday' }, { value: 'sun', label: 'Sunday' }] },
 
-  { id: 'theme', section: 'screen', label: 'Board colours', description: 'Light reads best by the window, dark in the back room.', kind: 'radio', icon: 'palette', keywords: ['theme', 'dark mode', 'light', 'appearance'], options: [{ value: 'light', label: 'Light', hint: 'Cream board' }, { value: 'dark', label: 'Dark', hint: 'Slate board' }, { value: 'system', label: 'Match tablet', hint: 'Follows the device' }] },
-  { id: 'textsize', section: 'screen', label: 'Menu text scale', description: 'Bigger print for the board by the door.', kind: 'slider', icon: 'type', min: 90, max: 130, step: 10, unit: '%', keywords: ['font', 'zoom', 'large print', 'size'] },
-  { id: 'counts', section: 'screen', label: 'Lots left on each shelf', description: 'Print a small number beside every shelf name.', kind: 'switch', icon: 'layout', keywords: ['badges', 'shelf', 'numbers'] },
-  { id: 'motion', section: 'screen', label: 'Moving board', description: 'Turn off to swap sliding panels for plain fades.', kind: 'switch', icon: 'zap', keywords: ['interface motion', 'animation', 'reduce motion'] },
+  { id: 'theme', section: 'appearance', label: 'Theme', description: 'Follow your device or choose one.', kind: 'segmented', icon: 'palette', keywords: ['dark mode', 'light', 'colour'], options: [{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }, { value: 'system', label: 'System' }] },
+  { id: 'density', section: 'appearance', label: 'Density', description: 'Compact shows more rows in tables.', kind: 'segmented', icon: 'layout', keywords: ['compact', 'spacing', 'rows'], options: [{ value: 'comfortable', label: 'Comfortable' }, { value: 'compact', label: 'Compact' }] },
+  { id: 'textsize', section: 'appearance', label: 'Text size', description: 'Scales text across the app.', kind: 'select', icon: 'type', keywords: ['font', 'zoom', 'large'], options: [{ value: 'small', label: 'Small' }, { value: 'default', label: 'Default' }, { value: 'large', label: 'Large' }] },
+  { id: 'motion', section: 'appearance', label: 'Reduce movement', description: 'Swap sliding panels for short fades.', kind: 'switch', icon: 'zap', keywords: ['animation', 'motion', 'accessibility'] },
 
-  { id: 'lowshelf', section: 'notices', label: 'Low shelf warning', description: 'Flag a shelf once fewer lots than this remain.', kind: 'slider', icon: 'bell', min: 1, max: 20, step: 1, unit: ' lots', keywords: ['threshold', 'stock', 'reorder', 'empty'] },
-  { id: 'digest', section: 'notices', label: 'Stock round-up', description: 'Arrivals and thin shelves in one message.', kind: 'select', icon: 'mail', keywords: ['summary', 'email', 'arrivals'], options: [{ value: 'daily', label: 'Every morning' }, { value: 'weekly', label: 'Every Monday' }, { value: 'never', label: 'Not at all' }] },
-  { id: 'mentions', section: 'notices', label: 'Mentions in tasting notes', description: 'Ping me when a colleague writes my name in a note.', kind: 'switch', icon: 'bell', keywords: ['@', 'notes', 'mention'] },
-  { id: 'desktop', section: 'notices', label: 'Pop-ups on the counter screen', description: 'Show them even while another page is in front.', kind: 'switch', icon: 'bell', keywords: ['push', 'till', 'screen'] },
+  { id: 'mentions', section: 'notifications', label: 'Mentions', description: 'When someone writes your name.', kind: 'switch', icon: 'bell', keywords: ['@', 'comment', 'email'] },
+  { id: 'deploys', section: 'notifications', label: 'Failed deploys', description: 'Builds that fail on a branch you own.', kind: 'switch', icon: 'zap', keywords: ['build', 'alert', 'ci'] },
+  { id: 'digest', section: 'notifications', label: 'Weekly summary', description: 'What shipped, sent on Monday morning.', kind: 'switch', icon: 'mail', keywords: ['digest', 'report', 'email'] },
+  { id: 'delivery', section: 'notifications', label: 'Email delivery', description: 'Group emails to get fewer of them.', kind: 'select', icon: 'mail', keywords: ['batch', 'frequency', 'noise'], options: [{ value: 'instant', label: 'As it happens' }, { value: 'hourly', label: 'Every hour' }, { value: 'daily', label: 'Once a day' }] },
 
-  { id: 'twofactor', section: 'till', label: 'Code at sign in', description: 'After the passphrase, ask for a six digit code.', kind: 'switch', icon: 'shield', keywords: ['2fa', 'mfa', 'code', 'authenticator'] },
-  { id: 'timeout', section: 'till', label: 'Lock after idle', description: 'The till locks itself when nobody touches it.', kind: 'segmented', icon: 'clock', keywords: ['logout', 'idle', 'lock', 'timeout'], options: [{ value: '5m', label: '5 min' }, { value: '15m', label: '15 min' }, { value: '1h', label: '1 hour' }] },
-  { id: 'sso', section: 'till', label: 'Staff directory only', description: 'Nobody signs in with a separate passphrase.', kind: 'switch', icon: 'key', keywords: ['sso', 'saml', 'directory'] },
+  { id: 'twofactor', section: 'security', label: 'Require two-factor', description: 'Everyone confirms sign-in with a second step.', kind: 'switch', icon: 'shield', keywords: ['2fa', 'mfa', 'authenticator'] },
+  { id: 'sso', section: 'security', label: 'Single sign-on only', description: 'Turns off password sign-in.', kind: 'switch', icon: 'key', keywords: ['sso', 'saml', 'directory'] },
+  { id: 'session', section: 'security', label: 'Session length', description: 'Idle people are signed out after this.', kind: 'select', icon: 'clock', keywords: ['timeout', 'logout', 'idle'], options: [{ value: '1h', label: '1 hour' }, { value: '24h', label: '24 hours' }, { value: '7d', label: '7 days' }, { value: '30d', label: '30 days' }] },
+  { id: 'audit', section: 'security', label: 'Audit log history', description: 'How long changes are kept.', kind: 'select', icon: 'shield', keywords: ['retention', 'log', 'history'], options: [{ value: '90d', label: '90 days' }, { value: '1y', label: '1 year' }, { value: '3y', label: '3 years' }] },
 
-  { id: 'role', section: 'crew', label: 'Role on the first shift', description: 'Applied to everyone who accepts an invitation.', kind: 'radio', icon: 'users', keywords: ['permissions', 'access', 'steward'], options: [{ value: 'steward', label: 'Steward', hint: 'Can edit menus and stock' }, { value: 'guest', label: 'Guest taster', hint: 'Can read notes only' }] },
-  { id: 'invites', section: 'crew', label: 'Any steward may invite', description: 'Otherwise only the owner can add people.', kind: 'switch', icon: 'users', keywords: ['invite', 'add people', 'colleague'] },
+  { id: 'role', section: 'members', label: 'Default role', description: 'Given to people who join by invite link.', kind: 'select', icon: 'users', keywords: ['permissions', 'access'], options: [{ value: 'viewer', label: 'Viewer' }, { value: 'editor', label: 'Editor' }, { value: 'admin', label: 'Admin' }] },
+  { id: 'invites', section: 'members', label: 'Who can invite', description: 'Others send a request to an admin.', kind: 'segmented', icon: 'users', keywords: ['add people', 'invite'], options: [{ value: 'admins', label: 'Admins' }, { value: 'everyone', label: 'Everyone' }] },
+  { id: 'guests', section: 'members', label: 'Guest access', description: 'Guests see only what is shared with them.', kind: 'switch', icon: 'users', keywords: ['external', 'share'] },
+  { id: 'domains', section: 'members', label: 'Allowed email domain', description: 'These addresses can join without an invite.', kind: 'text', icon: 'globe', keywords: ['domain', 'join'], placeholder: 'yourcompany.com', validate: (v) => (!v || /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(v) ? '' : 'Enter a domain like yourcompany.com.') },
 
-  { id: 'name', section: 'shop', label: 'Room name', description: 'Shown at the top of every menu and booking email.', kind: 'text', icon: 'building', keywords: ['rename', 'title', 'shop'], validate: (v) => (v.trim() ? '' : 'Give the room a name.') },
-  { id: 'url', section: 'shop', label: 'Booking address', description: 'Printed QR codes stop working for 30 days if this changes.', kind: 'text', icon: 'link', prefix: 'lanternleaf.example/', keywords: ['slug', 'address', 'qr', 'link'], validate: (v) => (/^[a-z0-9-]{3,}$/.test(v) ? '' : 'Use 3 or more lowercase letters, numbers or dashes.') },
-  { id: 'language', section: 'shop', label: 'Menu language', description: 'Applies to tea names, dates and prices.', kind: 'select', icon: 'globe', keywords: ['locale', 'translate', 'menu'], options: [{ value: 'en-gb', label: 'British English' }, { value: 'ja', label: 'Japanese' }, { value: 'zh', label: 'Mandarin' }, { value: 'de', label: 'German' }] },
-  { id: 'timezone', section: 'shop', label: 'Clock the shop runs on', description: 'Opening hours and booking slots follow it.', kind: 'select', icon: 'clock', keywords: ['utc', 'gmt', 'hours', 'zone'], options: [{ value: 'bristol', label: 'Bristol (GMT)' }, { value: 'colombo', label: 'Colombo (GMT+5:30)' }, { value: 'tokyo', label: 'Tokyo (GMT+9)' }, { value: 'portland', label: 'Portland (GMT-8)' }] },
-  { id: 'billingemail', section: 'shop', label: 'Where invoices land', description: 'Supplier invoices are forwarded to this inbox.', kind: 'text', icon: 'mail', keywords: ['invoice', 'receipt', 'accounts', 'supplier'], placeholder: 'accounts@example.com', validate: (v) => (/^\S+@\S+\.\S+$/.test(v) ? '' : 'Enter an address like name@example.com.') },
-  { id: 'receipts', section: 'shop', label: 'Receipt after each booking', description: 'Guests get an email once their table is confirmed.', kind: 'switch', icon: 'card', keywords: ['invoice', 'payment', 'booking'] },
+  { id: 'billingemail', section: 'billing', label: 'Billing email', description: 'Invoices and payment notices go here.', kind: 'text', icon: 'mail', keywords: ['invoice', 'receipt', 'accounts'], placeholder: 'billing@example.com', validate: emailError },
+  { id: 'usage', section: 'billing', label: 'Usage warning', description: 'Email admins before the plan limit.', kind: 'select', icon: 'card', keywords: ['limit', 'quota', 'spend'], options: [{ value: '50', label: 'At 50%' }, { value: '80', label: 'At 80%' }, { value: '95', label: 'At 95%' }] },
+  { id: 'receipts', section: 'billing', label: 'Attach invoice PDFs', description: 'Adds the file to each billing email.', kind: 'switch', icon: 'card', keywords: ['pdf', 'invoice'] },
 ]
 
 export const savedSettings: Record<string, SettingValue> = {
-  slot: '75', walkins: '20', window: 'week', pour: 'flight',
-  theme: 'dark', textsize: '110', counts: false, motion: true,
-  lowshelf: '6', digest: 'daily', mentions: true, desktop: true,
-  twofactor: false, timeout: '15m', sso: false,
-  role: 'guest', invites: false,
-  name: 'Lantern Leaf Tasting Room', url: 'lantern-leaf', language: 'en-gb', timezone: 'colombo', billingemail: 'invoices@lanternleaf.example', receipts: true,
+  name: 'Northline', url: 'northline', language: 'en-gb', timezone: 'lisbon', week: 'mon',
+  theme: 'system', density: 'comfortable', textsize: 'default', motion: false,
+  mentions: true, deploys: true, digest: false, delivery: 'hourly',
+  twofactor: true, sso: false, session: '24h', audit: '1y',
+  role: 'editor', invites: 'admins', guests: true, domains: 'northline.example',
+  billingemail: 'billing@northline.example', usage: '80', receipts: true,
 }
 
-export const suggestedSettingIds = ['slot', 'theme', 'twofactor', 'billingemail']
+export const suggestedSettingIds = ['twofactor', 'theme', 'billingemail', 'session', 'delivery']

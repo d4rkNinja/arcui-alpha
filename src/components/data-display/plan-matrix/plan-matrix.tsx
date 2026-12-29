@@ -52,6 +52,10 @@ export interface PlanMatrixProps {
   /** Width in px below which the matrix shows one plan at a time. */
   narrowBelow?: number;
   className?: string;
+  /** A heading beside the switch. */
+  title?: ReactNode;
+  /** One quiet line under the title. */
+  description?: ReactNode;
 }
 
 const { spring, duration, ease } = motionTokens;
@@ -102,7 +106,7 @@ function Cell({ value, reduced }: { value: PlanMatrixValue | undefined; reduced:
  * pointer lights up, categories collapse, and "Only differences" folds away the rows every plan
  * shares. On narrow widths it shows one plan at a time and its checks morph as you switch.
  */
-export function PlanMatrix({ plans, groups, label = "Compare plans", stickyTop = 0, differencesToggle = true, defaultPlan, narrowBelow = 560, className }: PlanMatrixProps) {
+export function PlanMatrix({ plans, groups, label = "Compare plans", stickyTop = 0, differencesToggle = true, defaultPlan, narrowBelow = 560, className, title, description }: PlanMatrixProps) {
   const reduced = !!useReducedMotion();
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
@@ -137,8 +141,14 @@ export function PlanMatrix({ plans, groups, label = "Compare plans", stickyTop =
 
   return (
     <div ref={root} className={[styles.root, className].filter(Boolean).join(" ")} style={style} data-narrow={narrow || undefined} onPointerLeave={() => setHovered(null)}>
+      {title || description ? (
+        <div className={styles.heading}>
+          {title ? <strong>{title}</strong> : null}
+          {description ? <span>{description}</span> : null}
+        </div>
+      ) : null}
       {(differencesToggle || narrow) ? (
-        <div className={styles.toolbar}>
+        <div className={styles.toolbar} data-beside={(title || description) && !narrow ? "" : undefined}>
           {narrow ? (
             <LayoutGroup id={`${id}-tabs`}>
               <div className={styles.tabs} role="tablist" aria-label="Plan to show">

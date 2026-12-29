@@ -1,19 +1,11 @@
-/** Line drawings of one pot per mood, on a 24 by 24 grid. Drawn with currentColor, so the host sets the colour. */
-export interface PotDrawing {
-  /** Matches the mood value. */
-  value: string
-  /** SVG path data. */
-  d: string
+/** One face per rating on a 24 by 24 grid: brows where they help, two eyes and a mouth. Drawn with currentColor. */
+const head = 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z'
+const eyes = 'M9 10h.01M15 10h.01'
+
+export const facePaths: Record<'awful' | 'poor' | 'okay' | 'good' | 'great', string> = {
+  awful: `${head}M7.5 8l3 1.5M16.5 8l-3 1.5M9 11.5h.01M15 11.5h.01M8.5 17c1.8-2.4 5.200-2.4 7 0`,
+  poor: `${head}${eyes}M8.5 16.5c1.8-1.8 5.200-1.8 7 0`,
+  okay: `${head}${eyes}M8.5 15.5h7`,
+  good: `${head}${eyes}M8.5 14.5c1.8 1.8 5.200 1.8 7 0`,
+  great: `${head}${eyes}M8 13.5h8c-.5 2.5-2 4-4 4s-3.500-1.5-4-4Z`,
 }
-
-const body = 'M8 5h8M8 5C5 8 5 15 9 19h6c4-4 4-11 1-14'
-
-export const potDrawings: PotDrawing[] = [
-  { value: 'cracked', d: `${body}M12 5l-1.5 4 2 2.5-1.5 4` },
-  { value: 'lopsided', d: 'M9 5h6M9 5C6 7 8 9 6.5 12 5.5 15 8 18 9.5 19.5h5c2-1.5 4-4.5 3-7.5-1-3 .5-5-2.5-7' },
-  { value: 'plain', d: `${body}M9 19h6` },
-  { value: 'glazed', d: `${body}M6.6 10h10.8M6.3 14h11.4` },
-  { value: 'gleaming', d: `${body}M6.6 10h10.8M6.3 14h11.4M20 2v4M18 4h4` },
-]
-
-export const potPath = (value: string) => potDrawings.find((p) => p.value === value)?.d ?? body

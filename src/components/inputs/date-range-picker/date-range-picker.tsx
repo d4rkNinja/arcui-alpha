@@ -143,7 +143,7 @@ function Bar({ row, segment, reduced }: { row: number; segment: Segment; reduced
     wasEmpty.current = false;
     animate(opacity, 1, { duration: reduced ? 0 : motionTokens.duration.fast });
   }, [left, opacity, reduced, segment, width]);
-  return <motion.span className={styles.bar} style={{ left: leftPct, width: widthPct, opacity, top: `calc(${row} * var(--cell) + 3px)` }} />;
+  return <motion.span className={styles.bar} style={{ left: leftPct, width: widthPct, opacity, top: `calc(${row} * var(--cell) + var(--day-inset))` }} />;
 }
 
 /** A solid end of the range. It glides from day to day and only fades when the end leaves this month. */
@@ -178,10 +178,12 @@ interface MonthProps {
   onHover: (date: Date) => void;
   onKey: (event: ReactKeyboardEvent<HTMLButtonElement>, date: Date) => void;
   onFocusDay: (date: Date) => void;
+  /** A mouse or pen press on a day, which may become a drag across the range. */
+  onPress: (date: Date) => void;
   idBase: string;
 }
 
-function Month({ month, range, tabbable, today, minDate, maxDate, weekStartsOn, reduced, instant = false, formatters, onPick, onHover, onKey, onFocusDay, idBase }: MonthProps) {
+function Month({ month, range, tabbable, today, minDate, maxDate, weekStartsOn, reduced, instant = false, formatters, onPick, onHover, onKey, onFocusDay, onPress, idBase }: MonthProps) {
   const first = useMemo(() => addDays(month, -((month.getDay() - weekStartsOn + 7) % 7)), [month, weekStartsOn]);
   const rows = useMemo(() => Array.from({ length: 6 }, (_, row) => Array.from({ length: 7 }, (_, col) => addDays(first, row * 7 + col))), [first]);
   const titleId = `${idBase}-${keyOf(month)}`;
@@ -234,6 +236,7 @@ function Month({ month, range, tabbable, today, minDate, maxDate, weekStartsOn, 
                 tabIndex={key === tabbable ? 0 : -1} disabled={disabled} aria-current={isToday ? "date" : undefined}
                 aria-label={formatters.day.format(date)}
                 onClick={() => onPick(date)} onPointerEnter={() => { if (!disabled) onHover(date); }}
+                onPointerDown={event => { if (event.button === 0 && event.pointerType !== "touch" && !disabled) onPress(date); }}
                 onFocus={() => onFocusDay(date)} onKeyDown={event => onKey(event, date)}>
                 <span>{date.getDate()}</span>
               </button>
@@ -480,6 +483,36 @@ export function DateRangePicker({ value, defaultValue = null, onChange, label = 
     setHover(null);
   };
 
+  /* Press and drag: the pressed day becomes the start, the day under the pointer the end, and releasing sets the range. */
+  const dragRange = useRef<{ from: Date; to: Date } | null>(null);
+  const hoverDay = (date: Date) => {
+    setKeyed(false);
+    const dragging = dragRange.current;
+    if (dragging && !sameDay(date, dragging.to)) {
+      dragging.to = date;
+      setAnchor(dragging.from);
+      setHover(date);
+      return;
+    }
+    if (anchor) setHover(date);
+  };
+  useEffect(() => {
+    if (!open) return;
+    const release = () => {
+      const dragging = dragRange.current;
+      dragRange.current = null;
+      // A press released on its own day is an ordinary click, which `pick` handles.
+      if (!dragging || sameDay(dragging.from, dragging.to)) return;
+      setDraft(ordered(dragging.from, dragging.to));
+      setFocusKey(keyOf(dragging.to));
+      setAnchor(null);
+      setHover(null);
+    };
+    window.addEventListener("pointerup", release);
+    window.addEventListener("pointercancel", release);
+    return () => { window.removeEventListener("pointerup", release); window.removeEventListener("pointercancel", release); };
+  }, [open]);
+
   const choosePreset = (preset: DateRangePreset) => {
     if (!today) return;
     const range = preset.range(today);
@@ -575,7 +608,7 @@ export function DateRangePicker({ value, defaultValue = null, onChange, label = 
                 onClick={() => choosePreset(preset)}>{preset.label}</button>)}
             </div>
 
-            <div className={styles.calendars} onPointerLeave={() => { if (anchor) setHover(null); }}>
+            <div className={styles.calendars} onPointerLeave={() => { if (anchor && !dragRange.current) setHover(null); }}>
               <Button iconOnly size="sm" variant="ghost" type="button" className={styles.navButton} data-side="prev" aria-label="Previous month" onClick={() => goTo(addMonths(view, -1))}
                 disabled={Boolean(minDate && monthDiff(view, minDate) <= 0)}><Icon icon={ArrowLeft01Icon} size={iconSize.md} /></Button>
               <Button iconOnly size="sm" variant="ghost" type="button" className={styles.navButton} data-side="next" aria-label="Next month" onClick={() => goTo(addMonths(view, 1))}
@@ -586,7 +619,7 @@ export function DateRangePicker({ value, defaultValue = null, onChange, label = 
                   <Months key={`${keyOf(view)}-${count}`} reduced={reduced}>
                     {visible.map(month => <Month key={keyOf(month)} month={month} range={shown} tabbable={tabbable} today={today} minDate={minDate} maxDate={maxDate}
                       weekStartsOn={weekStartsOn} reduced={reduced} formatters={formatters} idBase={uid}
-                      onPick={pick} instant={keyed} onHover={date => { setKeyed(false); if (anchor) setHover(date); }} onKey={onDayKey} onFocusDay={date => setFocusKey(keyOf(date))} />)}
+                      onPick={pick} instant={keyed} onHover={hoverDay} onPress={date => { dragRange.current = { from: date, to: date }; }} onKey={onDayKey} onFocusDay={date => setFocusKey(keyOf(date))} />)}
                   </Months>
                 </AnimatePresence>
               </div>

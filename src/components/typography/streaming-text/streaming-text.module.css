@@ -1,158 +1,21 @@
-/* Streaming text: the streaming prose, its caret, and the demo scene. Tokens only. */
-.text {
-  margin: 0;
-  max-width: var(--width-prose);
-  color: var(--foreground);
-  font-size: var(--text-base);
-  line-height: var(--leading-relaxed);
-  min-width: 0;
-}
+/* Streaming text: the prose, its caret, the actions and the demo scene. */
+.root { display: grid; gap: var(--space-3); min-width: 0; }
+.stack { display: grid; }
+.stack > * { grid-area: 1 / 1; }
+.ghost { visibility: hidden; }
+.text { min-width: 0; max-width: var(--width-prose); margin: 0; color: var(--foreground); font-size: var(--text-lg); line-height: var(--leading-relaxed); overflow-wrap: anywhere; }
+.word { animation: word-in var(--duration-considered) var(--ease-enter) both; }
+.caret { display: inline-block; width: var(--border-width-thick); height: 1em; margin-inline-start: var(--space-0-5); border-radius: var(--radius-2xs); background: var(--accent); vertical-align: text-bottom; animation: blink calc(var(--duration-ambient) / 2) steps(1, end) infinite; }
+.caret[data-paused] { animation: none; }
+.actions { display: flex; align-items: center; gap: var(--space-2); min-height: var(--control-height-md); }
+.srOnly { position: absolute; width: var(--space-px); height: var(--space-px); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@keyframes word-in { from { opacity: 0; } }
+@keyframes blink { 50% { opacity: 0; } }
 
-.caret {
-  display: inline-block;
-  width: var(--border-width-thick);
-  height: 1em;
-  margin-inline-start: var(--space-0-5);
-  border-radius: var(--radius-2xs);
-  background: var(--accent);
-  vertical-align: text-bottom;
-}
+/* Demo scene. */
+.demo { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--space-4); width: min(100%, calc(var(--unit) * 144)); margin-inline: auto; }
+.card { display: grid; gap: var(--space-4); width: 100%; padding: var(--card-pad); border-radius: var(--radius-surface); background: var(--surface); box-shadow: 0 0 0 var(--border-width) var(--ring), var(--shadow-resting); }
+.question { justify-self: end; max-width: 100%; margin: 0; padding: var(--space-2) var(--space-4); border-radius: var(--radius-panel); background: var(--surface-muted); color: var(--foreground); font-size: var(--text-base); font-weight: var(--weight-medium); }
+.note { margin: 0; color: var(--text-muted); font-size: var(--text-xs); text-align: center; }
 
-.replay {
-  align-self: flex-start;
-}
-
-/* Demo scene: the ferry desk window the answer streams into. */
-.demo {
-  display: grid;
-  gap: var(--space-3);
-  width: min(100%, calc(var(--unit) * 138));
-  margin-inline: auto;
-  font-family: var(--font-body);
-}
-
-.frame {
-  overflow: hidden;
-  border: var(--frame-border);
-  border-radius: var(--frame-radius);
-  background: var(--surface);
-  color: var(--foreground);
-  box-shadow: var(--shadow-resting);
-}
-
-.frameHead {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: var(--space-12);
-  padding: var(--space-2) var(--space-4);
-  border-bottom: var(--border-width) solid var(--border);
-  background: var(--frame-head);
-}
-
-.mark {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: var(--space-6);
-  height: var(--space-6);
-  border-radius: var(--radius-control);
-  background: var(--accent-soft);
-  color: var(--link-accent);
-  box-shadow: inset 0 0 0 var(--border-width) color-mix(in oklab, var(--accent) 16%, transparent);
-}
-
-.frameTitle {
-  font-size: var(--text-base);
-  font-weight: var(--weight-medium);
-}
-
-.frameMeta {
-  margin-inline-start: auto;
-  color: var(--text-muted);
-  font-size: var(--text-xs);
-  white-space: nowrap;
-}
-
-.body {
-  display: grid;
-  gap: var(--space-3);
-  padding: var(--space-4);
-}
-
-.question {
-  margin: 0;
-  color: var(--foreground);
-  font-size: var(--text-lg);
-  font-weight: var(--weight-medium);
-  letter-spacing: var(--tracking-snug);
-  text-wrap: balance;
-}
-
-.foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-4) var(--space-3);
-  border-top: var(--border-width) solid var(--border);
-}
-
-.footLabel {
-  padding-inline-end: var(--space-1);
-  color: var(--text-muted);
-  font-size: var(--text-xs);
-}
-
-.chip {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--chip-height);
-  padding: 0 var(--chip-pad-x);
-  border: var(--border-width) solid var(--border-strong);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-  color: var(--text-secondary);
-  font: inherit;
-  font-size: var(--text-xs);
-  font-weight: var(--weight-medium);
-  cursor: pointer;
-  transition: var(--transition-control);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .chip:hover {
-    border-color: var(--field-border-hover);
-    color: var(--foreground);
-    background: var(--surface-muted);
-  }
-}
-
-.chip:active {
-  scale: var(--press-scale);
-}
-
-.chip:focus-visible {
-  outline: var(--focus-outline-width) solid var(--accent);
-  outline-offset: var(--focus-outline-offset);
-}
-
-.chip[aria-pressed='true'] {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--link-accent);
-  box-shadow: inset 0 0 0 var(--border-width) var(--accent);
-}
-
-.note {
-  margin: 0;
-  padding-inline: var(--space-2);
-  color: var(--text-muted);
-  font-size: var(--text-xs);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .chip {
-    transition: none;
-  }
-}
+@media (prefers-reduced-motion: reduce) { .word, .caret { animation: none; } }

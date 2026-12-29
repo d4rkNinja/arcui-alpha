@@ -1,14 +1,13 @@
 'use client'
 import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent } from 'motion/react'
-import { Check, Maximize2, Minus, Plus, X } from 'lucide-react'
+import { Maximize2, Minus, Plus, X } from 'lucide-react'
 import { memo, useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
-import { iconSize, duration, easing } from '../../design-system/tokens/tokens'
+import { iconSize } from '../../design-system/tokens/tokens'
 import { transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval, useTimeout } from '../../hooks/use-timers'
-import { cx, money } from '../../utilities/cx'
-import { InlineCounter } from '../../components/kit/kit'
-import { supperMark } from './seat-map-art'
+import { cx } from '../../utilities/cx'
+import { AnimatedCounter } from '../../components/data-display/animated-counter/animated-counter'
 import { seatDefaultSelection, seatEvent, seatTiers, seatVenue, type Seat, type SeatEvent, type SeatTier, type SeatVenue } from './seat-map-venue'
 import s from './seat-map.module.css'
 import { Button } from '../../components/actions/button/button'
@@ -25,10 +24,12 @@ interface SeatViewProps {
   color: string
   label: string
   onPick: (id: string) => void
-  onHot: (id: string | null) => void
+  onHot: (id: string | null, node?: Element) => void
 }
 
-/** One place on a bench. Memoized, so choosing a place repaints that place and not the barn. */
+const WHEEL = 'M-.6 -2.6 v3 h2.4 l1 2.2 M-1.4 -.4 a2.5 2.5 0 1 0 3 3'
+
+/** One seat. Memoized, so choosing a seat repaints that seat and not the hall. */
 const SeatView = memo(function SeatView({ seat, mark, dim, tab, color, label, onPick, onHot }: SeatViewProps) {
   const wheel = seat.access === 'wheelchair'
   return (
@@ -44,46 +45,45 @@ const SeatView = memo(function SeatView({ seat, mark, dim, tab, color, label, on
       aria-label={label}
       tabIndex={tab ? 0 : -1}
       onClick={() => onPick(seat.id)}
-      onPointerEnter={() => onHot(seat.id)}
+      onPointerEnter={(e) => onHot(seat.id, e.currentTarget)}
       onPointerLeave={() => onHot(null)}
-      onFocus={() => onHot(seat.id)}
+      onFocus={(e) => onHot(seat.id, e.currentTarget)}
       onBlur={() => onHot(null)}
     >
-      <circle className={s.halo} r="8" />
+      <rect className={s.halo} x="-6.5" y="-6.5" width="13" height="13" rx="4" />
       <g className={s.shape}>
-        {mark === 'sold' ? (
-          <circle r="2.4" className={s.sold} />
-        ) : mark === 'held' ? (
-          <>
-            <circle r="4.2" className={s.held} />
-            <path className={s.hatch} d="M-2 -2 L2 2 M-2 2 L2 -2" />
-          </>
-        ) : (
-          <>
-            <circle r="4.5" fill={mark === 'selected' ? 'var(--foreground)' : wheel ? 'var(--text-secondary)' : color} />
-            {mark === 'selected' && <path className={s.check} d="M-2.2 .2 L-.6 1.8 L2.4 -1.8" />}
-            {mark !== 'selected' && wheel && (
-              <path className={s.glyph} d="M-2.6 2.2 H2.6 V-2.2 Z" />
-            )}
-          </>
-        )}
+        <rect
+          x="-4.6"
+          y="-4.6"
+          width="9.2"
+          height="9.2"
+          rx="2.6"
+          className={mark === 'sold' ? s.sold : mark === 'held' ? s.held : undefined}
+          style={mark === 'free' ? { fill: wheel ? 'var(--text-secondary)' : color } : mark === 'selected' ? { fill: 'var(--foreground)' } : undefined}
+        />
+        {mark === 'held' && <circle r="1.4" className={s.dot} />}
+        {mark === 'selected' && <path className={s.check} d="M-2.4 .2 L-.7 1.9 L2.6 -1.8" />}
+        {mark === 'free' && wheel && <path className={s.glyph} d={WHEEL} />}
       </g>
     </g>
   )
 })
 
+/** Whole amounts read without decimals, part amounts with cents. */
+const money = (n: number, currency: string) => new Intl.NumberFormat('en-US', { style: 'currency', currency, minimumFractionDigits: Number.isInteger(n) ? 0 : 2 }).format(n)
+
 const clock = (sec: number) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`
 
 export interface SeatMapProps {
-  /** The supper. */
+  /** Name, venue and date of the event. */
   event?: SeatEvent
-  /** The barn in its own map units. */
+  /** The hall in its own map units. */
   venue?: SeatVenue
-  /** Price bands in filter order. */
+  /** Price tiers in filter order. */
   tiers?: SeatTier[]
-  /** Most places one guest can pick. */
+  /** Most seats one person can pick. */
   maxSeats?: number
-  /** Fee added per place. */
+  /** Fee added per seat. */
   serviceFee?: number
   /** ISO currency code. */
   currency?: string
@@ -91,7 +91,7 @@ export interface SeatMapProps {
   holdMinutes?: number
   /** Seat ids selected on first render. */
   defaultSelected?: string[]
-  /** Heading of the places panel. */
+  /** Heading of the selection panel. */
   title?: string
   /** Called after every change to the selection, with the seats in pick order. */
   onSelectionChange?: (seats: Seat[]) => void
@@ -101,13 +101,8 @@ export interface SeatMapProps {
   className?: string
 }
 
-/** A plan of a packing barn laid out for a harvest supper, with price bands, zoom and pan, taken, held and wheelchair places, a running total and a hold countdown. */
-/** Its own element so the button keeps one label while the seconds tick, instead of crossfading every second. */
-function HoldClock({ left }: { left: number }) {
-  return <>{clock(left)}</>
-}
-
-export function SeatMap({ event = seatEvent, venue = seatVenue, tiers = seatTiers, maxSeats = 6, serviceFee = 1.5, currency = 'GBP', holdMinutes = 10, defaultSelected = seatDefaultSelection, title = 'Your places', onSelectionChange, onHold, className }: SeatMapProps) {
+/** A reserved seating picker: price tiers that filter the map, a curved hall with zoom, pan and pinch, sold, held and wheelchair seats, and a summary with fees and a hold countdown. */
+export function SeatMap({ event = seatEvent, venue = seatVenue, tiers = seatTiers, maxSeats = 6, serviceFee = 4.5, currency = 'USD', holdMinutes = 10, defaultSelected = seatDefaultSelection, title = 'Your seats', onSelectionChange, onHold, className }: SeatMapProps) {
   const reduce = useReducedMotion()
   const uid = useId()
   const later = useTimeout()
@@ -115,6 +110,9 @@ export function SeatMap({ event = seatEvent, venue = seatVenue, tiers = seatTier
   const cam = useRef<SVGGElement>(null)
   const frame = useRef<HTMLDivElement>(null)
   const drag = useRef<{ x: number; y: number; tx: number; ty: number; moved: boolean } | null>(null)
+  const pointers = useRef(new Map<number, { x: number; y: number }>())
+  const pinch = useRef<{ gap: number; k: number } | null>(null)
+  const touch = useRef(false)
   const [vx, vy, vw, vh] = venue.box
   const cx0 = vx + vw / 2
   const cy0 = vy + vh / 2
@@ -126,8 +124,8 @@ export function SeatMap({ event = seatEvent, venue = seatVenue, tiers = seatTier
   const symbol = useMemo(() => new Intl.NumberFormat('en-US', { style: 'currency', currency }).formatToParts(0).find((p) => p.type === 'currency')?.value ?? '', [currency])
   const [picked, setPicked] = useState<string[]>(() => defaultSelected.filter((id) => byId.get(id)?.status === 'available').slice(0, maxSeats))
   const [filter, setFilter] = useState<string | null>(null)
-  const [tab, setTab] = useState(() => defaultSelected[0] ?? venue.seats.find((x) => x.status === 'available')?.id ?? venue.seats[0].id)
-  const [hot, setHot] = useState<string | null>(null)
+  const [tab, setTab] = useState(() => (byId.has(defaultSelected[0]) ? defaultSelected[0] : venue.seats.find((x) => x.status === 'available')?.id ?? venue.seats[0].id))
+  const [hot, setHot] = useState<{ id: string; x: number; y: number; edge: number } | null>(null)
   const [notice, setNotice] = useState('')
   const [live, setLive] = useState('')
   const [hold, setHold] = useState<{ phase: 'idle' | 'pending' | 'held' | 'error'; left: number }>({ phase: 'idle', left: 0 })
@@ -142,13 +140,20 @@ export function SeatMap({ event = seatEvent, venue = seatVenue, tiers = seatTier
 
   const flyTo = useCallback(
     (k: number, x: number, y: number) => {
-      const opts = reduce ? { duration: duration.instant * 0 } : transitions.spring
-      animate(sc, k, opts)
-      animate(tx, x, opts)
-      animate(ty, y, opts)
+      setHot(null)
+      if (reduce) {
+        sc.jump(k)
+        tx.jump(x)
+        ty.jump(y)
+        write()
+      } else {
+        animate(sc, k, transitions.spring)
+        animate(tx, x, transitions.spring)
+        animate(ty, y, transitions.spring)
+      }
       setZoomed(k > 1.01)
     },
-    [reduce, sc, tx, ty],
+    [reduce, sc, tx, ty, write],
   )
   const zoomBy = useCallback(
     (factor: number) => {
@@ -178,20 +183,24 @@ export function SeatMap({ event = seatEvent, venue = seatVenue, tiers = seatTier
 
   const seats = useMemo(() => picked.map((id) => byId.get(id)).filter((x): x is Seat => !!x), [picked, byId])
   const price = (seat: Seat) => tierOf.get(seat.tier)?.price ?? 0
-  /** What one place costs the guest: the band price plus the supper levy. */
-  const each = (seat: Seat) => price(seat) + serviceFee
-  const total = seats.reduce((a, x) => a + each(x), 0)
-  const name = (x: Seat) => `Bench ${x.row}, place ${x.number}`
+  const tickets = seats.reduce((a, x) => a + price(x), 0)
+  const fees = seats.length * serviceFee
+  const total = tickets + fees
+  const cash = (n: number) => money(n, currency)
   const sectionName = (x: Seat) => venue.sections.find((c) => c.id === x.section)?.name ?? x.section
-  const labelOf = useCallback(
-    (x: Seat) => {
-      const t = tierOf.get(x.tier)
-      const state = x.status === 'sold' ? 'Taken' : x.status === 'held' ? 'Held for another guest' : `${t?.name}, ${money(t?.price ?? 0, currency)}`
-      return `Bench ${x.row}, place ${x.number}, ${venue.sections.find((c) => c.id === x.section)?.name ?? x.section}. ${state}${x.note ? `. ${x.note}` : ''}`
-    },
-    [tierOf, venue, currency],
+  const name = (x: Seat) => `Row ${x.row}, seat ${x.number}`
+  const labels = useMemo(
+    () =>
+      new Map(
+        venue.seats.map((x) => {
+          const t = tierOf.get(x.tier)
+          const state = x.status === 'sold' ? 'Sold' : x.status === 'held' ? 'On hold' : `${t?.name}, ${money(t?.price ?? 0, currency)}`
+          const where = venue.sections.find((c) => c.id === x.section)?.name ?? x.section
+          return [x.id, `Row ${x.row}, seat ${x.number}, ${where}. ${state}${x.note ? `. ${x.note}` : ''}`]
+        }),
+      ),
+    [venue, tierOf, currency],
   )
-  const labels = useMemo(() => new Map(venue.seats.map((x) => [x.id, labelOf(x)])), [venue, labelOf])
 
   const commit = (next: string[], message: string) => {
     setPicked(next)
@@ -199,28 +208,25 @@ export function SeatMap({ event = seatEvent, venue = seatVenue, tiers = seatTier
     onSelectionChange?.(next.map((id) => byId.get(id)).filter((x): x is Seat => !!x))
     if (hold.phase === 'error') setHold({ phase: 'idle', left: 0 })
   }
+  const say = (message: string) => {
+    setNotice(message)
+    setLive(message)
+  }
   const pick = useCallback(
     (id: string) => {
       const seat = byId.get(id)
       if (!seat) return
       setTab(id)
-      if (hold.phase === 'held') return
-      if (seat.status !== 'available') {
-        const msg = `${name(seat)} is ${seat.status === 'sold' ? 'taken' : 'held for another guest'}.`
-        setNotice(msg)
-        setLive(msg)
-        return
-      }
+      if (hold.phase === 'held' || hold.phase === 'pending') return say('Release the hold to change seats.')
+      if (seat.status !== 'available') return say(`${name(seat)} is ${seat.status === 'sold' ? 'sold' : 'on hold'}.`)
       if (picked.includes(id)) {
         setNotice('')
         commit(picked.filter((x) => x !== id), `Removed ${name(seat)}`)
       } else if (picked.length >= maxSeats) {
-        const msg = `You can choose up to ${maxSeats} places.`
-        setNotice(msg)
-        setLive(msg)
+        say(`You can choose up to ${maxSeats} seats.`)
       } else {
         setNotice('')
-        commit([...picked, id], `Chose ${name(seat)}, ${money(price(seat), currency)}`)
+        commit([...picked, id], `Chose ${name(seat)}, ${cash(price(seat))}`)
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -229,11 +235,26 @@ export function SeatMap({ event = seatEvent, venue = seatVenue, tiers = seatTier
   const pickFromMap = useCallback(
     (id: string) => {
       if (drag.current?.moved) return
+      const seat = byId.get(id)
+      const el = svg.current
+      // A finger cannot hit a seat on the whole hall, so the first tap moves closer.
+      if (seat && el && touch.current && sc.get() < 2 && (el.clientWidth / vw) * 9 * sc.get() < 20) {
+        centerOn(seat.x, seat.y, 3)
+        say('Zoomed in. Tap a seat to choose it.')
+        return
+      }
       pick(id)
     },
-    [pick],
+    [pick, byId, sc, vw, centerOn],
   )
-  const onHot = useCallback((id: string | null) => setHot(id), [])
+  const onHot = useCallback((id: string | null, node?: Element) => {
+    const host = frame.current
+    if (!id || !node || !host) return setHot(null)
+    const a = node.getBoundingClientRect()
+    const b = host.getBoundingClientRect()
+    const x = a.left + a.width / 2 - b.left
+    setHot({ id, x, y: a.top - b.top, edge: b.width ? x / b.width : 0.5 })
+  }, [])
 
   const chooseTier = (id: string) => {
     if (filter === id) {
@@ -249,18 +270,43 @@ export function SeatMap({ event = seatEvent, venue = seatVenue, tiers = seatTier
     const bw = Math.max(...xs) - Math.min(...xs) + 40
     const bh = Math.max(...ys) - Math.min(...ys) + 40
     const k = Math.min(3, Math.max(1, Math.min(vw / bw, vh / bh)))
-    centerOn((Math.max(...xs) + Math.min(...xs)) / 2, (Math.max(...ys) + Math.min(...ys)) / 2, k)
+    if (k < 1.1) flyTo(1, 0, 0)
+    else centerOn((Math.max(...xs) + Math.min(...xs)) / 2, (Math.max(...ys) + Math.min(...ys)) / 2, k)
   }
 
-  // Pan with a pointer. Writes straight to the motion values, no React state per frame.
+  // Pan with one pointer, pinch with two. Writes straight to the motion values, no React state per frame.
+  const unit = () => {
+    const el = svg.current
+    return el ? Math.max(vw / el.clientWidth, vh / el.clientHeight) : 1
+  }
+  const gap = () => {
+    const [a, b] = [...pointers.current.values()]
+    return Math.hypot(a.x - b.x, a.y - b.y)
+  }
   const down = (e: PointerEvent<SVGSVGElement>) => {
-    if (sc.get() <= 1.001) return
-    drag.current = { x: e.clientX, y: e.clientY, tx: tx.get(), ty: ty.get(), moved: false }
+    touch.current = e.pointerType === 'touch'
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    if (pointers.current.size === 2) {
+      pinch.current = { gap: gap(), k: sc.get() }
+      drag.current = { x: 0, y: 0, tx: 0, ty: 0, moved: true }
+      return
+    }
+    drag.current = sc.get() <= 1.001 ? null : { x: e.clientX, y: e.clientY, tx: tx.get(), ty: ty.get(), moved: false }
   }
   const move = (e: PointerEvent<SVGSVGElement>) => {
+    if (pointers.current.has(e.pointerId)) pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    if (pinch.current && pointers.current.size === 2) {
+      const k = Math.min(4, Math.max(1, pinch.current.k * (gap() / Math.max(1, pinch.current.gap))))
+      const r = k / sc.get()
+      tx.set(k <= 1 ? 0 : cx0 - (cx0 - tx.get()) * r)
+      ty.set(k <= 1 ? 0 : cy0 - (cy0 - ty.get()) * r)
+      sc.set(k)
+      setZoomed(k > 1.01)
+      return
+    }
     const d = drag.current
     const el = svg.current
-    if (!d || !el) return
+    if (!d || !el || !pointers.current.has(e.pointerId)) return
     const dx = e.clientX - d.x
     const dy = e.clientY - d.y
     if (!d.moved && Math.hypot(dx, dy) < 5) return
@@ -269,37 +315,36 @@ export function SeatMap({ event = seatEvent, venue = seatVenue, tiers = seatTier
       el.setPointerCapture(e.pointerId)
       tx.stop()
       ty.stop()
+      setHot(null)
     }
-    const u = Math.max(vw / el.clientWidth, vh / el.clientHeight)
-    tx.set(d.tx + dx * u)
-    ty.set(d.ty + dy * u)
+    tx.set(d.tx + dx * unit())
+    ty.set(d.ty + dy * unit())
   }
-  const up = () => {
-    window.setTimeout(() => { drag.current = null }, 0)
+  const up = (e: PointerEvent<SVGSVGElement>) => {
+    pointers.current.delete(e.pointerId)
+    if (pointers.current.size < 2) pinch.current = null
+    later(() => { if (!pointers.current.size) drag.current = null }, 0)
   }
 
-  // Keyboard on the plan: arrows move to the nearest place that way, Home and End jump along the bench.
+  // Keyboard on the map: arrows move to the nearest seat that way, Home and End jump along the row.
   const onKey = (e: KeyboardEvent<SVGSVGElement>) => {
     const from = byId.get(tab)
     if (e.key === '+' || e.key === '=') {
       e.preventDefault()
-      zoomBy(1.25)
-      return
+      return zoomBy(1.25)
     }
     if (e.key === '-') {
       e.preventDefault()
-      zoomBy(1 / 1.25)
-      return
+      return zoomBy(1 / 1.25)
     }
     if (e.key === '0') {
       e.preventDefault()
-      flyTo(1, 0, 0)
-      return
+      return flyTo(1, 0, 0)
     }
     if (!from) return
     let target: Seat | undefined
     if (e.key === 'Home' || e.key === 'End') {
-      const row = venue.seats.filter((x) => x.section === from.section && x.row === from.row).sort((a, b) => a.x - b.x)
+      const row = venue.seats.filter((x) => x.section === from.section && x.row === from.row).sort((a, b) => a.number - b.number)
       target = e.key === 'Home' ? row[0] : row[row.length - 1]
     } else if (e.key.startsWith('Arrow')) {
       const dirs: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
@@ -312,7 +357,7 @@ export function SeatMap({ event = seatEvent, venue = seatVenue, tiers = seatTier
         const dy = c.y - from.y
         const along = dx * dir[0] + dy * dir[1]
         const across = Math.abs(dx * dir[1] - dy * dir[0])
-        if (along <= 1 || across > along * 1.1) continue
+        if (along <= 1 || across > along * 1.4) continue
         const dist = along + across * 2
         if (dist < best) { best = dist; target = c }
       }
@@ -323,22 +368,23 @@ export function SeatMap({ event = seatEvent, venue = seatVenue, tiers = seatTier
     if (!target) return
     e.preventDefault()
     setTab(target.id)
-    svg.current?.querySelector<SVGGElement>(`[data-seat="${target.id}"]`)?.focus()
     const k = sc.get()
     const px = tx.get() + k * target.x
     const py = ty.get() + k * target.y
     if (px < vx + 24 || px > vx + vw - 24 || py < vy + 24 || py > vy + vh - 24) centerOn(target.x, target.y)
+    svg.current?.querySelector<SVGGElement>(`[data-seat="${target.id}"]`)?.focus()
   }
 
   // Hold
   const doHold = async () => {
+    setNotice('')
     setHold({ phase: 'pending', left: 0 })
-    setLive('Holding your places')
+    setLive('Holding your seats')
     try {
       if (onHold) await onHold(seats)
       else await new Promise<void>((resolve) => later(resolve, 900))
       setHold({ phase: 'held', left: holdMinutes * 60 })
-      setLive(`${seats.length} places held for ${holdMinutes} minutes`)
+      setLive(`${seats.length} seats held for ${holdMinutes} minutes`)
     } catch {
       setHold({ phase: 'error', left: 0 })
       setLive('The hold failed. Try again.')
@@ -346,11 +392,12 @@ export function SeatMap({ event = seatEvent, venue = seatVenue, tiers = seatTier
   }
   const release = (expired: boolean) => {
     setHold({ phase: 'idle', left: 0 })
+    setNotice('')
     if (expired) {
       setPicked([])
       onSelectionChange?.([])
-      setLive('Your hold ran out and the places were let go.')
-    } else setLive('Places released')
+      setLive('Your hold ran out and the seats were released.')
+    } else setLive('Seats released')
   }
   useInterval(() => {
     if (hold.left <= 1) release(true)
@@ -358,40 +405,32 @@ export function SeatMap({ event = seatEvent, venue = seatVenue, tiers = seatTier
   }, hold.phase === 'held' ? 1000 : null)
 
   const left = (tier: string) => venue.seats.filter((x) => x.tier === tier && x.status === 'available').length
-  const hotSeat = hot ? byId.get(hot) : null
+  const hotSeat = hot ? byId.get(hot.id) : null
   const markOf = (x: Seat): Mark => (picked.includes(x.id) ? 'selected' : x.status === 'sold' ? 'sold' : x.status === 'held' ? 'held' : 'free')
-  const wide = hold.phase === 'held'
+  const held = hold.phase === 'held'
   const count = seats.length
+  const swift = reduce ? transitions.instant : transitions.enter
+  const fold = reduce ? transitions.instant : transitions.collapse
 
   return (
     <section data-house className={cx(s.root, className)} aria-label={event.name}>
       <header className={s.head}>
-        <img className={s.thumb} src={supperMark} alt="" width={40} height={40} />
-        <div className={s.headText}>
-          <h3 className={s.event}>{event.name}</h3>
-          <p className={s.when}>{event.date} · {event.venue}</p>
-        </div>
+        <h2 className={s.event}>{event.name}</h2>
+        <p className={s.when}>{event.date} at {event.venue}</p>
       </header>
 
       <div className={s.body}>
         <div className={s.plan}>
-          <div className={s.bar}>
-            <div className={s.caption} aria-hidden>
-              <AnimatePresence initial={false} mode="wait">
-                {(hotSeat || notice) ? (
-                  <motion.span key={hotSeat?.id ?? notice} initial={reduce ? false : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: reduce ? duration.instant * 0 : duration.fast, ease: easing.enter }}>
-                    {hotSeat ? `${name(hotSeat)} · ${sectionName(hotSeat)} · ${hotSeat.status === 'available' ? `${tierOf.get(hotSeat.tier)?.name} ${money(price(hotSeat), currency)}` : hotSeat.status === 'sold' ? 'Taken' : 'Held'}` : notice}
-                  </motion.span>
-                ) : (
-                  <motion.span key="hint" className={s.hint} initial={false} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>Point at a place for its band and price</motion.span>
-                )}
-              </AnimatePresence>
-            </div>
-            <div className={s.zoom} role="group" aria-label="Plan size">
-              <Button type="button" variant="secondary" size="sm" iconOnly aria-label="Enlarge plan" onClick={() => zoomBy(1.4)}><Plus size={iconSize.md} aria-hidden /></Button>
-              <Button type="button" variant="secondary" size="sm" iconOnly aria-label="Shrink plan" disabled={!zoomed} onClick={() => zoomBy(1 / 1.4)}><Minus size={iconSize.md} aria-hidden /></Button>
-              <Button type="button" variant="secondary" size="sm" iconOnly aria-label="Show the whole barn" disabled={!zoomed} onClick={() => { setFilter(null); flyTo(1, 0, 0) }}><Maximize2 size={iconSize.sm} aria-hidden /></Button>
-            </div>
+          <div className={s.tiers} role="group" aria-label="Price tiers">
+            {tiers.map((t) => (
+              // reuse-ok: a two line toggle card with a swatch and availability; Button centres a single label
+              <button key={t.id} type="button" className={s.tier} aria-pressed={filter === t.id} onClick={() => chooseTier(t.id)}>
+                <span className={s.swatch} style={{ background: t.color }} aria-hidden="true" />
+                <span className={s.tierName}>{t.name}</span>
+                <span className={s.tierPrice}>{cash(t.price)}</span>
+                <span className={s.tierLeft}>{left(t.id)} left</span>
+              </button>
+            ))}
           </div>
 
           <div ref={frame} className={s.map}>
@@ -400,7 +439,7 @@ export function SeatMap({ event = seatEvent, venue = seatVenue, tiers = seatTier
               className={s.svg}
               viewBox={`${vx} ${vy} ${vw} ${vh}`}
               role="group"
-              aria-label="Barn plan"
+              aria-label="Seating plan"
               aria-describedby={`${uid}-help`}
               data-zoomed={zoomed || undefined}
               onKeyDown={onKey}
@@ -411,9 +450,9 @@ export function SeatMap({ event = seatEvent, venue = seatVenue, tiers = seatTier
             >
               <g ref={cam}>
                 <path d={venue.stage} className={s.stage} />
-                <text x={venue.stageLabel[0]} y={venue.stageLabel[1]} className={s.stageText} textAnchor="middle">Cider press</text>
+                <text x={venue.stageLabel[0]} y={venue.stageLabel[1]} className={s.stageText} textAnchor="middle" dominantBaseline="middle">Stage</text>
                 {venue.tables?.map((t, i) => <rect key={i} x={t.x} y={t.y} width={t.width} height={t.height} rx={2} className={s.table} />)}
-                {venue.rowLabels.map((l, i) => <text key={i} x={l.x} y={l.y} className={s.rowText} textAnchor="middle" dominantBaseline="middle" aria-hidden>{l.text}</text>)}
+                {venue.rowLabels.map((l, i) => <text key={i} x={l.x} y={l.y} className={s.stageText} textAnchor="middle" dominantBaseline="middle" aria-hidden="true">{l.text}</text>)}
                 {venue.seats.map((x) => (
                   <SeatView
                     key={x.id}
@@ -427,63 +466,86 @@ export function SeatMap({ event = seatEvent, venue = seatVenue, tiers = seatTier
                     onHot={onHot}
                   />
                 ))}
-                {venue.sections.map((c) => <text key={c.id} x={c.label[0]} y={c.label[1]} className={s.sectionText} textAnchor="middle" aria-hidden>{c.name}</text>)}
               </g>
             </svg>
-            <p id={`${uid}-help`} className={s.sr}>Use the arrow keys to move between places, Enter or Space to choose a place, plus and minus to zoom, and 0 to show the whole barn.</p>
-            <div className={s.key} role="group" aria-label="Price bands">
-              {tiers.map((t) => (
-                <Button key={t.id} type="button" variant="secondary" size="sm" aria-pressed={filter === t.id} aria-label={`${t.name} ${money(t.price, currency)}, ${left(t.id)} left`} title={`${left(t.id)} left`} onClick={() => chooseTier(t.id)}>
-                  <span className={s.swatch} style={{ background: t.color }} aria-hidden />
-                  <span>{t.name}</span>
-                  <span className={s.keyPrice}>{money(t.price, currency)}</span>
-                </Button>
-              ))}
+            <p id={`${uid}-help`} className={s.sr}>Use the arrow keys to move between seats, Enter or Space to choose one, plus and minus to zoom, and 0 to show the whole hall.</p>
+
+            <AnimatePresence>
+              {hot && hotSeat && (
+                <motion.div key="tip" className={s.tipAnchor} style={{ left: hot.x, top: hot.y }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: transitions.exit }} transition={swift} aria-hidden="true">
+                  <div className={s.tip} style={{ translate: `${-hot.edge * 100}% -100%` }}>
+                    <span className={s.tipName}>{name(hotSeat)}</span>
+                    <span>{sectionName(hotSeat)}</span>
+                    <span>{hotSeat.status === 'sold' ? 'Sold' : hotSeat.status === 'held' ? 'On hold' : `${tierOf.get(hotSeat.tier)?.name}, ${cash(price(hotSeat))}`}</span>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            <div className={s.zoom} role="group" aria-label="Zoom">
+              <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Zoom in" onClick={() => zoomBy(1.5)}><Plus size={iconSize.md} aria-hidden="true" /></Button>
+              <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Zoom out" disabled={!zoomed} onClick={() => zoomBy(1 / 1.5)}><Minus size={iconSize.md} aria-hidden="true" /></Button>
+              <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Show the whole hall" disabled={!zoomed} onClick={() => { setFilter(null); flyTo(1, 0, 0) }}><Maximize2 size={iconSize.sm} aria-hidden="true" /></Button>
             </div>
           </div>
 
-          <ul className={s.legend} aria-label="Key to marks">
-            <li><svg width="16" height="16" viewBox="-8 -8 16 16" aria-hidden><circle r="6" fill="var(--foreground)" /><path d="M-3 .3 L-1 2.3 L3.4 -2.4" fill="none" stroke="var(--background)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>Yours</li>
-            <li><svg width="16" height="16" viewBox="-8 -8 16 16" aria-hidden><circle r="6" fill="var(--surface)" stroke="var(--border-strong)" /><path d="M-2.4 -2.4 L2.4 2.4 M-2.4 2.4 L2.4 -2.4" stroke="var(--foreground)" strokeWidth="1.2" fill="none" /></svg>Kept by someone else</li>
-            <li><svg width="16" height="16" viewBox="-8 -8 16 16" aria-hidden><circle r="3" fill="var(--border-strong)" /></svg>Gone</li>
-            <li><svg width="16" height="16" viewBox="-8 -8 16 16" aria-hidden><circle r="6" fill="var(--text-secondary)" /><path d="M-3 2.6 H3 V-2.6 Z" fill="var(--background)" /></svg>Level access, ramp</li>
+          <ul className={s.legend} aria-label="Key">
+            <li><span className={s.mark} data-mark="selected" aria-hidden="true" />Selected</li>
+            <li><span className={s.mark} data-mark="held" aria-hidden="true" />On hold</li>
+            <li><span className={s.mark} data-mark="sold" aria-hidden="true" />Sold</li>
+            <li><span className={s.mark} data-mark="wheel" aria-hidden="true"><svg viewBox="-5 -5 10 10"><path className={s.glyph} d={WHEEL} /></svg></span>Wheelchair space</li>
           </ul>
         </div>
 
         <aside className={s.side} aria-label={title}>
           <div className={s.sumHead}>
-            <h4 className={s.subhead}>{title}</h4>
-            <span className={s.pips} role="img" aria-label={`${count} chosen, room for ${Math.max(0, maxSeats - count)} more`}>
-              {Array.from({ length: maxSeats }, (_, i) => <span key={i} className={s.pip} data-on={i < count || undefined} />)}
-            </span>
+            <h3 className={s.subhead}>{title}</h3>
+            <span className={s.count}>{count} of {maxSeats}</span>
           </div>
+
+          <p className={s.notice}>
+            <AnimatePresence mode="popLayout" initial={false}>
+              {notice && <motion.span key={notice} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: transitions.exit }} transition={swift}>{notice}</motion.span>}
+            </AnimatePresence>
+          </p>
+
           <ul className={s.list}>
             <AnimatePresence initial={false}>
               {seats.map((x) => (
-                <motion.li key={x.id} className={s.item} initial={reduce ? false : { height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }} transition={reduce ? { duration: duration.instant * 0 } : transitions.collapse}>
+                <motion.li key={x.id} className={s.item} initial={reduce ? false : { height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }} transition={fold}>
                   <div className={s.itemInner}>
-                    <span className={s.swatch} style={{ background: tierOf.get(x.tier)?.color }} aria-hidden />
+                    <span className={s.swatch} style={{ background: tierOf.get(x.tier)?.color }} aria-hidden="true" />
                     <span className={s.itemText}>
-                      <span>{name(x)}</span>
+                      <span className={s.itemName}>{name(x)}</span>
                       <span className={s.muted}>{sectionName(x)}</span>
                     </span>
-                    <span className={s.itemPrice}>{money(each(x), currency)}</span>
-                    <Button type="button" variant="ghost" size="sm" iconOnly aria-label={`Remove ${name(x).toLowerCase()}`} disabled={hold.phase === 'held'} onClick={() => pick(x.id)}><X size={iconSize.md} aria-hidden /></Button>
+                    <span className={s.itemPrice}>{cash(price(x))}</span>
+                    <Button type="button" variant="ghost" size="sm" iconOnly aria-label={`Remove ${name(x).toLowerCase()}`} disabled={held} onClick={() => pick(x.id)}><X size={iconSize.md} aria-hidden="true" /></Button>
                   </div>
                 </motion.li>
               ))}
             </AnimatePresence>
           </ul>
-          {!count && <p className={s.empty}>Pick places on the plan, up to {maxSeats}.</p>}
-          <p className={s.pay}>
-            <span>To pay</span>
-            <span className={s.payFigure}><InlineCounter value={total} prefix={symbol} decimals={2} /></span>
-          </p>
-          <Button type="button" size="lg" className={s.hold} disabled={!count} loading={hold.phase === 'pending'} onClick={() => (wide ? release(false) : void doHold())}>
-            {hold.phase === 'pending' ? 'Reserving' : wide ? <><Check size={iconSize.md} aria-hidden />Kept for <HoldClock left={hold.left} />. Let go</> : hold.phase === 'error' ? 'Try again' : `Keep for ${holdMinutes} minutes`}
+          {!count && <p className={s.empty}>Choose up to {maxSeats} seats on the plan.</p>}
+
+          <dl className={s.totals}>
+            <div><dt>Tickets</dt><dd>{cash(tickets)}</dd></div>
+            <div><dt>Service fee</dt><dd>{cash(fees)}</dd></div>
+            <div className={s.grand}><dt>Total</dt><dd><AnimatedCounter size="sm" value={total} prefix={symbol} decimals={2} /></dd></div>
+          </dl>
+
+          <AnimatePresence initial={false}>
+            {held && (
+              <motion.div key="held" className={s.clip} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={fold}>
+                <p className={s.heldNote}><span>Seats held for you</span><span className={s.timer} role="timer">{clock(hold.left)}</span></p>
+              </motion.div>
+            )}
+          </AnimatePresence>
+          <Button type="button" size="lg" variant={held ? 'secondary' : 'primary'} className={s.hold} disabled={!count} loading={hold.phase === 'pending'} onClick={() => (held ? release(false) : void doHold())}>
+            {held ? 'Release seats' : hold.phase === 'error' ? 'Try again' : count ? `Hold ${count} ${count === 1 ? 'seat' : 'seats'}` : 'Hold seats'}
           </Button>
-          {hold.phase === 'error' && <p className={s.error} role="alert">The reservation did not go through. Your places are still chosen.</p>}
-          <p className={s.fine}>Prices include the supper levy{wide ? '. This reservation is simulated' : ''}.</p>
+          {hold.phase === 'error' && <p className={s.error} role="alert">The hold did not go through. Your seats are still selected.</p>}
+          <p className={s.fine}>{cash(serviceFee)} service fee per seat. Holds last {holdMinutes} minutes{onHold ? '' : ' and are simulated here'}.</p>
         </aside>
       </div>
       <p className={s.sr} role="status" aria-live="polite">{live}</p>

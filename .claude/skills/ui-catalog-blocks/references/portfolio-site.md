@@ -24,7 +24,7 @@ import { PortfolioSite } from './components/ui-system/templates/portfolio-site'
 
 Start here for a new app. Pass `brand`, replace pages with your blocks, keep the shell.
 
-Built from: `contact-section`, `depth-gallery`, `story-expander`, `text-reveal`.
+Built from: `contact-section`, `copy-button`, `depth-gallery`, `gallery-layouts`, `story-expander`, `text-reveal`.
 
 ## Density
 

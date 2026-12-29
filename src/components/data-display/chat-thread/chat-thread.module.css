@@ -96,9 +96,8 @@
   -webkit-tap-highlight-color: transparent;
   transition: opacity var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
 }
-.row:hover .reactButton,
-.row:focus-within .reactButton,
-.pickerWrap[data-open] .reactButton { opacity: 1; }
+.row:focus-within .reactButton, .pickerWrap[data-open] .reactButton { opacity: 1; }
+@media (hover: hover) and (pointer: fine) { .row:hover .reactButton { opacity: 1; } }
 .pickerWrap[data-open] .reactButton { background: var(--surface-muted); color: var(--foreground); }
 @media (hover: hover) and (pointer: fine) { .reactButton:hover { background: var(--surface-muted); color: var(--foreground); } }
 @media (hover: none) { .reactButton { opacity: var(--opacity-muted); } }
@@ -119,7 +118,7 @@
   transition: background-color var(--duration-fast) var(--ease-standard), transform var(--duration-instant) var(--ease-standard);
 }
 .emoji:focus-visible { background: var(--surface-muted); }
-.emoji:active { transform: scale(var(--press-scale, .96)); }
+.emoji:active { transform: scale(var(--press-scale)); }
 @media (hover: hover) and (pointer: fine) { .emoji:hover { background: var(--surface-muted); transform: scale(1.12); } }
 
 .reactionClip { overflow: hidden; margin: calc(-1 * var(--space-0-5)) calc(-1 * var(--space-1)); padding: var(--space-0-5) var(--space-1) var(--space-0-5) var(--space-2); }
@@ -136,7 +135,7 @@
 .reaction > span:first-child { font-size: var(--text-sm); }
 .reaction[aria-pressed="true"] { border-color: color-mix(in oklab, var(--accent) 28%, transparent); background: color-mix(in oklab, var(--accent) 8%, var(--surface)); color: var(--foreground); }
 @media (hover: hover) and (pointer: fine) { .reaction:hover { border-color: var(--border-strong); } }
-.reaction:active { transform: scale(var(--press-scale-icon, .95)); }
+.reaction:active { transform: scale(var(--press-scale-icon)); }
 .countRoll { display: inline-grid; overflow: hidden; font-variant-numeric: tabular-nums; }
 .countRoll > span { grid-area: 1 / 1; }
 
@@ -195,7 +194,7 @@
   -webkit-tap-highlight-color: transparent;
   transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), transform var(--duration-instant) var(--ease-standard);
 }
-.attach:active { transform: scale(var(--press-scale-icon, .94)); }
+.attach:active { transform: scale(var(--press-scale-icon)); }
 @media (hover: hover) and (pointer: fine) { .attach:hover { background: var(--surface-muted); color: var(--foreground); } }
 
 /* The field and the send button share one rounded box; the button rides the bottom edge as the text grows. */
@@ -204,7 +203,7 @@
   border: var(--border-width) solid var(--border); border-radius: calc(var(--radius-4xl) + var(--space-px)); background: var(--surface);
   transition: border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
 }
-.box:focus-within { border-color: var(--border-strong); }
+.box:focus-within { border-color: var(--accent-line); }
 .composer[data-dragging] .box { border-color: var(--accent); border-style: dashed; }
 .field { position: relative; min-width: 0; flex: 1; overflow: hidden; border-radius: var(--radius-4xl); }
 .mirror,
@@ -224,7 +223,7 @@
   transition: background-color var(--duration-standard) var(--ease-standard), color var(--duration-standard) var(--ease-standard), transform var(--duration-instant) var(--ease-standard);
 }
 .send[data-ready] { background: var(--accent); color: var(--accent-foreground); cursor: pointer; }
-.send[data-ready]:active { transform: scale(var(--press-scale, .96)); }
+.send[data-ready]:active { transform: scale(var(--press-scale)); }
 .sendIcon { display: grid; grid-area: 1 / 1; place-items: center; }
 
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -343,7 +342,7 @@
   background: var(--surface);
   transition: border-color var(--duration-fast) var(--ease-standard);
 }
-:root .inputRow:focus-within { border-color: var(--border-strong); }
+:root .inputRow:focus-within { border-color: var(--accent-line); }
 :root .composer[data-dragging] .inputRow { border-color: var(--accent); border-style: dashed; }
 :root .inputRow .box, :root .composer[data-dragging] .box { border: 0; border-radius: calc(var(--row-radius) - var(--row-inset)); background: transparent; }
 :root .inputRow .field { border-radius: calc(var(--row-radius) - var(--row-inset)); }
@@ -353,3 +352,20 @@
 :root .inputRow .mirror, :root .inputRow .textarea { padding-block: var(--space-2); }
 :root .composer .inputRow .send { margin: 0; }
 :root .composer .send:not([data-ready]) { opacity: 1; background: var(--surface-muted); color: var(--text-muted); border-color: transparent; }
+
+/* Ready replies sit on one scrolling line, directly above the field they would fill. */
+.suggestions { display: flex; flex: none; gap: var(--space-2); overflow-x: auto; padding: var(--space-2) var(--space-3) 0; border-top: var(--border-width) solid var(--border-subtle); scrollbar-width: none; }
+.suggestions > span { flex: none; }
+.suggestion { border-radius: var(--radius-pill); }
+.suggestions + .composer { border-top: 0; padding-top: var(--space-2); }
+
+/* Internal notes are tinted and labelled, so they never read as sent to the customer. Weighted to beat the sent and received fills in both themes. */
+:root .row[data-note] .line .parts .bubble { background: color-mix(in oklab, var(--warning) var(--v2-edge), var(--surface)); color: var(--foreground); }
+.row[data-note] .meta { flex-wrap: wrap; row-gap: 0; }
+.row[data-note] .meta > * { white-space: nowrap; }
+.noteMark { color: var(--text-secondary); font-weight: var(--weight-medium); }
+
+/* System events: one centred line between bubbles. */
+.event { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; column-gap: var(--space-2); margin-top: var(--space-4); padding-inline: var(--space-4); color: var(--text-secondary); font-size: var(--text-sm); text-align: center; }
+.day + .event { margin-top: var(--space-3); }
+.event time { color: var(--text-muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }

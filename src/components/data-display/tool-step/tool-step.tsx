@@ -3,6 +3,9 @@ import { AnimatePresence, motion } from 'motion/react'
 import { Ban, Check, ChevronDown, CircleAlert, Copy, Loader, RotateCcw, ShieldAlert } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { collapse, item, list } from '../../../design-system/motion/presets'
+import { GlideHighlight } from '../../../design-system/motion/indicator'
+import { Button } from '../../actions/button/button'
+import { TextMorph } from '../../typography/text-morph/text-morph'
 import { iconSize, duration } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
@@ -17,14 +20,14 @@ export type ToolCallOutput =
   | { type: 'table'; columns: string[]; rows: ToolCallValue[][] }
   | { type: 'json'; value: unknown }
   | { type: 'text'; text: string }
-/** The six built in tools. The ids are kept for compatibility; each one is drawn and named for the farm. */
+/** The six built in tool kinds. Each has a plain name and a line mark; pass your own name and mark for anything else. */
 export type ToolName = 'github' | 'linear' | 'postgres' | 'slack' | 'gmail' | 'web'
 export type ToolCallData = {
   /** Stable id for the call. */
   id: string
   /** Which tool ran, or a custom name and 16px mark. */
   tool: ToolName | { name: string; mark: ReactNode }
-  /** The settled verb phrase, such as "Searched shelf notes". */
+  /** The settled verb phrase, such as "Searched open issues". */
   title: string
   /** Phrasing per status. Falls back to title. */
   titles?: Partial<Record<ToolCallStatus, string>>
@@ -48,17 +51,17 @@ function markFor(tool: ToolCallData['tool']): { name: string; mark: ReactNode } 
   return {
     name: art.name,
     mark: (
-      <svg width="16" height="16" viewBox={toolMarkViewBox} aria-hidden="true" fill="none" stroke={`var(--${art.tone})`} strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
+      <svg width="16" height="16" viewBox={toolMarkViewBox} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
         {art.paths.map((d) => <path key={d} d={d} />)}
       </svg>
     ),
   }
 }
 
-const fmtMs = (ms: number) => (ms < 1000 ? `${ms}ms` : `${+(ms / 1000).toFixed(1)}s`)
+const fmtMs = (ms: number) => (ms < 1000 ? `${ms} ms` : `${+(ms / 1000).toFixed(1)} s`)
 function derivedSummary(o?: ToolCallOutput) {
   if (!o) return ''
-  if (o.type === 'list') return `${o.items.length} results`
+  if (o.type === 'list') return `${o.items.length} ${o.items.length === 1 ? 'result' : 'results'}`
   if (o.type === 'table') return `${o.rows.length} rows`
   if (o.type === 'json' && o.value && typeof o.value === 'object') return `${Object.keys(o.value).length} fields`
   return ''
@@ -163,19 +166,21 @@ export type ToolCallProps = Partial<Omit<ToolCallData, 'id'>> & {
 }
 
 const sampleCall: ToolCallData = {
-  id: 'shelf',
+  id: 'issues',
   tool: 'github',
-  title: 'Read the shelf log for shelf 3',
-  titles: { running: 'Reading the shelf log for shelf 3' },
+  title: 'Searched open issues',
+  titles: { running: 'Searching open issues' },
   status: 'success',
-  input: { shelf: 'shelf-3', since: 'monday', flag: 'pins-stalled' },
-  output: { type: 'list', items: [{ lead: 'S3-12', title: 'Pins stalled on tray 12 after the cold snap', tag: 'pins' }, { lead: 'S3-15', title: 'Tray 15 is drying at the rim', tag: 'humidity' }, { lead: 'S3-19', title: 'Fan on the left bay is running loud', tag: 'airflow' }] },
-  durationMs: 940,
+  input: { query: 'invoice charged twice', state: 'open', since: '2026-12-01' },
+  output: { type: 'list', items: [{ lead: 'API-412', title: 'Retried webhook creates a second charge', tag: 'bug' }, { lead: 'API-398', title: 'Receipt email sent twice after a timeout', tag: 'email' }, { lead: 'API-377', title: 'Add an idempotency key to checkout', tag: 'billing' }] },
+  durationMs: 1180,
 }
 
-/** One step on a ladder: a status node on a rail, the tool and a verb phrase beside it, then the time, any approval or retry action and the chevron on the right. Input beside output opens beneath. Sample data. */
+/** One tool call row: the tool’s mark and the call in plain words, a live state while it runs, approval and retry when needed, and input and output a click away. Sample data. */
 export function ToolCall(props: ToolCallProps) {
-  const call: ToolCallData = { ...sampleCall, ...stripUndefined(props), id: props.id ?? sampleCall.id }
+  // Sample data fills in only when no call is described, so a real call never inherits sample input or timing.
+  const base: ToolCallData = props.title === undefined && props.tool === undefined ? sampleCall : { id: 'call', tool: 'web', title: 'Tool call', status: 'success' }
+  const call: ToolCallData = { ...base, ...stripUndefined(props), id: props.id ?? base.id }
   const reduced = useReducedMotion()
   const uid = useId()
   const later = useTimeout()
@@ -200,34 +205,33 @@ export function ToolCall(props: ToolCallProps) {
   const full = `${name}: ${title}. ${statusWord[status]}${meta ? `, ${meta}` : ''}`
 
   return (
-    <div data-house="" className={cx(s.call, props.className)} data-status={status}>
-      <div className={s.row}>
-        <button type="button" className={s.toggle} aria-expanded={open} aria-controls={`${uid}-panel`} aria-label={full} onClick={toggle} />
+    <div className={cx(s.call, props.className)} data-status={status}>
+      <div className={s.row} data-row="">
+        <button type="button" className={s.toggle} aria-expanded={hasPanel ? open : undefined} aria-controls={hasPanel && open ? `${uid}-panel` : undefined} aria-label={full} onClick={toggle} />
         <div className={s.content}>
-          <span className={s.node} aria-hidden="true"><StatusIcon status={status} reduced={reduced} /></span>
-          <span className={s.text}>
-            <span className={s.tool} aria-hidden="true"><span className={s.mark}>{mark}</span><span className={s.toolName}>{name}</span></span>
-            <span className={cx(s.title, status === 'running' && s.shimmer)} aria-hidden="true">{title}</span>
-            {message && <span className={s.message} aria-hidden="true">{message}</span>}
+          <span className={s.mark} title={name} aria-hidden="true">{mark}</span>
+          <span className={s.text} aria-hidden="true">
+            <span className={cx(s.title, status === 'running' && s.shimmer)}>{title}</span>
+            {message && <span className={s.message}>{message}</span>}
           </span>
-          <span className={s.aside}>
-            {status === 'approval' && (
-              <span className={s.actions}>
-                <button type="button" className={s.btn} onClick={deny} aria-label={`Deny: ${title}`}>Deny</button>
-                <button type="button" className={cx(s.btn, s.allow)} onClick={approve} aria-label={`Allow: ${title}`}>Allow</button>
-              </span>
-            )}
-            {status === 'error' && (
-              <button type="button" className={cx(s.btn, s.allow)} onClick={retry} aria-label={`Retry: ${title}`}><RotateCcw size={iconSize.sm} aria-hidden="true" />Retry</button>
-            )}
-            {status !== 'approval' && status !== 'error' && (
-              <span className={s.state} aria-hidden="true">
-                <span className={s.word}>{statusWord[status]}</span>
-                {meta && <span className={s.meta}>{meta}</span>}
-              </span>
-            )}
-          </span>
-          <ChevronDown className={s.chevron} data-open={open || undefined} size={iconSize.md} aria-hidden="true" />
+          {(status === 'approval' || status === 'error' || meta || status === 'running' || status === 'denied') && (
+            <span className={s.aside}>
+              {status === 'approval' && (
+                <span className={s.actions}>
+                  <Button size="sm" variant="ghost" onClick={deny} aria-label={`Deny: ${title}`}>Deny</Button>
+                  <Button size="sm" onClick={approve} aria-label={`Allow: ${title}`}>Allow</Button>
+                </span>
+              )}
+              {status === 'error' && (
+                <span className={s.actions}>
+                  <Button size="sm" variant="secondary" onClick={retry} aria-label={`Retry: ${title}`}><RotateCcw size={iconSize.sm} aria-hidden="true" />Retry</Button>
+                </span>
+              )}
+              {status !== 'approval' && status !== 'error' && <span className={s.meta} aria-hidden="true">{status === 'success' ? meta : statusWord[status]}</span>}
+            </span>
+          )}
+          <StatusIcon status={status} reduced={reduced} />
+          <ChevronDown className={s.chevron} data-open={open || undefined} data-none={!hasPanel || undefined} size={iconSize.md} aria-hidden="true" />
         </div>
       </div>
       <AnimatePresence initial={false}>
@@ -236,7 +240,7 @@ export function ToolCall(props: ToolCallProps) {
             <div className={s.panel}>
               {call.input && (
                 <section className={s.section}>
-                  <header className={s.sectionHead}><h4>Input</h4><CopyButton label="Input" text={JSON.stringify(call.input, null, 2)} /></header>
+                  <header className={s.sectionHead}><h4>Input to {name}</h4><CopyButton label="Input" text={JSON.stringify(call.input, null, 2)} /></header>
                   <dl className={s.dl}>{Object.entries(call.input).map(([k, v]) => <div key={k} className={s.kv}><dt>{k}</dt><dd>{String(v)}</dd></div>)}</dl>
                 </section>
               )}
@@ -294,11 +298,12 @@ export type ToolCallGroupProps = {
 
 const sampleCalls: ToolCallData[] = [
   { ...sampleCall },
-  { id: 'rota', tool: 'linear', title: 'Checked the pick rota', titles: { running: 'Checking the pick rota' }, status: 'success', summary: '3 overdue', durationMs: 610, input: { rota: 'week 51', state: 'overdue' }, output: { type: 'table', columns: ['Tray', 'Due', 'Picker'], rows: [['S3-07', 'Tue', 'Wren'], ['S3-12', 'Tue', 'Tobias'], ['S3-15', 'Wed', 'Wren']] } },
-  { id: 'climate', tool: 'postgres', title: 'Humidity average not loaded', titles: { running: 'Averaging the humidity by hour', success: 'Averaged the humidity by hour' }, status: 'error', message: 'The climate store closed the link after 3 attempts', durationMs: 8000, input: { metric: 'humidity', tent: 'tent-2', window: '48h' }, output: { type: 'json', value: { low_hours: 5, lowest: '03:00' } } },
+  { id: 'project', tool: 'linear', title: 'Read the billing project', titles: { running: 'Reading the billing project' }, status: 'success', summary: '2 blocked', durationMs: 640, input: { project: 'Billing', filter: 'blocked' }, output: { type: 'table', columns: ['Task', 'Owner', 'Waiting on'], rows: [['Refund tool', 'Priya', 'Finance review'], ['Invoice export', 'Jon', 'Schema change']] } },
+  { id: 'query', tool: 'postgres', title: 'Query for duplicate charges failed', titles: { running: 'Querying for duplicate charges', success: 'Queried duplicate charges' }, status: 'error', message: 'The read replica did not answer within 5 s', durationMs: 5000, input: { table: 'charges', group_by: 'invoice_id', having: 'count > 1' }, output: { type: 'json', value: { invoices: 14, amount_usd: 1862.5 } } },
+  { id: 'post', tool: 'slack', title: 'Post a summary to #support', titles: { running: 'Posting to #support', success: 'Posted a summary to #support', denied: 'Did not post to #support' }, status: 'approval', message: 'Sends a message that 24 people can read', input: { channel: '#support', text: '14 invoices were charged twice. A fix is in review.' }, output: { type: 'text', text: 'Message posted.' } },
 ]
 
-/** Several calls from one assistant turn as a ladder: a header band with one dot per step, then steps joined by a progress rail. Sample data. */
+/** Several calls from one assistant turn: a header with the tools used and what still needs attention, then one row per call. Sample data. */
 export function ToolCallGroup({ calls = sampleCalls, active, defaultOpen, open, onOpenChange, autoCollapse = true, onApprove, onDeny, onRetry, renderOutput, className }: ToolCallGroupProps) {
   const reduced = useReducedMotion()
   const uid = useId()
@@ -311,7 +316,6 @@ export function ToolCallGroup({ calls = sampleCalls, active, defaultOpen, open, 
   const touched = useRef(false)
   const isOpen = open ?? inner
   const failed = statuses.filter((x) => x === 'error').length
-  const finishedCount = statuses.filter((x) => x === 'success').length
   const working = active ?? anyRunning
   const set = (v: boolean, user: boolean) => { if (user) touched.current = true; setInner(v); onOpenChange?.(v) }
 
@@ -324,33 +328,41 @@ export function ToolCallGroup({ calls = sampleCalls, active, defaultOpen, open, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [finished])
 
-  const label = failed > 0 ? `${finishedCount} of ${calls.length} steps done, ${failed} stuck` : `${finishedCount} of ${calls.length} steps done`
+  const asking = statuses.filter((x) => x === 'approval').length
+  const noun = calls.length === 1 ? 'tool' : 'tools'
+  const label = `${working ? 'Using' : 'Used'} ${calls.length} ${noun}`
+  const attention = [failed ? `${failed} failed` : '', asking ? `${asking} to approve` : ''].filter(Boolean).join(', ')
   return (
-    <section data-house="" className={cx(s.group, className)} aria-label="Assistant tool calls">
-      <button type="button" className={s.head} aria-expanded={isOpen} aria-controls={`${uid}-list`} onClick={() => set(!isOpen, true)}>
-        <span className={s.dots} aria-hidden="true">{statuses.map((st, i) => <span key={calls[i].id} className={s.dot} data-status={st} />)}</span>
+    <section className={cx(s.group, className)} aria-label="Assistant tool calls">
+      <button type="button" className={s.head} aria-expanded={isOpen} aria-controls={isOpen ? `${uid}-list` : undefined} onClick={() => set(!isOpen, true)}>
+        <span className={s.stack} aria-hidden="true">{calls.slice(0, 4).map((c, i) => <span key={c.id} className={s.coin} data-status={statuses[i]}>{markFor(c.tool).mark}</span>)}</span>
         <span className={cx(s.headLabel, working && s.shimmer)}>{label}</span>
-        <span className={s.grow} />
+        <span className={s.attention} data-tone={failed ? 'danger' : asking ? 'ask' : undefined}>
+          <TextMorph>{attention || (working ? 'Running' : 'All done')}</TextMorph>
+        </span>
         <ChevronDown className={s.chevron} data-open={isOpen || undefined} size={iconSize.md} aria-hidden="true" />
       </button>
       <AnimatePresence initial={false}>
         {isOpen && (
           <motion.div id={`${uid}-list`} className={s.panelClip} {...(reduced ? { initial: false, animate: { height: 'auto', opacity: 1 }, exit: { height: 0, opacity: 0, transition: { duration: 0 } }, transition: { duration: 0 } } : collapse)}>
-            <motion.ol className={s.calls} variants={reduced ? undefined : list} initial={reduced ? false : 'hidden'} animate="shown">
-              {calls.map((c, i) => (
-                <motion.li key={c.id} className={s.callItem} data-status={statuses[i]} variants={reduced ? undefined : item}>
-                  <ToolCall
-                    {...c}
-                    onOpenChange={() => { touched.current = true }}
-                    onStatusChange={(v) => setOverrides((p) => ({ ...p, [c.id]: v }))}
-                    onApprove={onApprove ? () => onApprove(c) : undefined}
-                    onDeny={onDeny ? () => onDeny(c) : undefined}
-                    onRetry={onRetry ? () => onRetry(c) : undefined}
-                    renderOutput={renderOutput}
-                  />
-                </motion.li>
-              ))}
-            </motion.ol>
+            <div className={s.listBox}>
+              <GlideHighlight hover="[data-row]" className={s.highlight} />
+              <motion.ol className={s.calls} variants={reduced ? undefined : list} initial={reduced ? false : 'hidden'} animate="shown">
+                {calls.map((c, i) => (
+                  <motion.li key={c.id} className={s.callItem} data-status={statuses[i]} variants={reduced ? undefined : item}>
+                    <ToolCall
+                      {...c}
+                      onOpenChange={() => { touched.current = true }}
+                      onStatusChange={(v) => { touched.current = true; setOverrides((p) => ({ ...p, [c.id]: v })) }}
+                      onApprove={onApprove ? () => onApprove(c) : undefined}
+                      onDeny={onDeny ? () => onDeny(c) : undefined}
+                      onRetry={onRetry ? () => onRetry(c) : undefined}
+                      renderOutput={renderOutput}
+                    />
+                  </motion.li>
+                ))}
+              </motion.ol>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -358,12 +370,12 @@ export function ToolCallGroup({ calls = sampleCalls, active, defaultOpen, open, 
   )
 }
 
-/** A short log around a group of tool calls: each speaker in a margin column. */
+/** A tool call group inside a short support conversation. */
 export function ToolStepDemo() {
   return (
-    <div data-house="" className={s.demo}>
-      <p className={s.line}><span className={s.who}>You</span><span>Why did the pins on shelf 3 stall?</span></p>
-      <p className={s.line}><span className={s.who}>Assistant</span><span>Looking at the shelf log, the pick rota and the humidity history.</span></p>
+    <div className={s.demo}>
+      <p className={s.ask}>Why were some customers charged twice?</p>
+      <p className={s.reply}>Checking the issue tracker, the billing project and the charges table.</p>
       <ToolCallGroup />
     </div>
   )

@@ -35,9 +35,9 @@ export function portrait(seed: string | number): string {
   const look = looks[index % looks.length]
   const [h1, h2] = look.bg
   const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" width="192" height="240" viewBox="0 0 192 240" preserveAspectRatio="xMidYMid slice">` +
+    `<svg xmlns="http://www.w3.org/2000/svg" width="384" height="240" viewBox="-96 0 384 240" preserveAspectRatio="xMidYMax slice">` +
     `<defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${h1} 62% 66%)"/><stop offset="1" stop-color="hsl(${h2} 58% 42%)"/></linearGradient></defs>` +
-    `<rect width="192" height="240" fill="url(#b)"/><path d="M0 0h70L20 240H0z" fill="#fff" opacity=".14"/>` +
+    `<rect x="-96" width="384" height="240" fill="url(#b)"/><path d="M-96 0h166L20 240H-96z" fill="#fff" opacity=".14"/>` +
     hairShape(look.style, look.hair) +
     `<path d="M20 240c0-44 30-62 76-62s76 18 76 62z" fill="${look.top}"/>` +
     `<rect x="82" y="140" width="28" height="44" rx="12" fill="${look.skin}"/>` +

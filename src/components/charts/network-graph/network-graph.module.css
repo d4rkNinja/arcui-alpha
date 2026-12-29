@@ -1,15 +1,21 @@
-.board { border-radius: var(--radius-panel); box-shadow: inset 0 0 0 var(--border-width) var(--ring); background: radial-gradient(var(--border) var(--border-width), transparent var(--border-width-medium)) 0 0 / var(--space-6) var(--space-6), var(--surface); }
-.svg { display: block; width: 100%; height: auto; touch-action: none; }
-.link { stroke: var(--border-strong); stroke-width: 1.5; transition: stroke var(--duration-fast) var(--ease-standard), opacity var(--duration-fast) var(--ease-standard); }
-.link[data-on] { stroke: var(--accent); stroke-width: 2; }
-.node { cursor: grab; outline: none; }
+.figure { gap: var(--space-4); }
+.svg { display: block; width: 100%; overflow: visible; touch-action: none; user-select: none; }
+.link { stroke: var(--border-strong); stroke-width: var(--border-width-medium); transition: stroke var(--duration-fast) var(--ease-standard); }
+.link[data-on] { stroke: var(--accent); stroke-width: var(--border-width-thick); }
+.node { cursor: grab; --focus-outline-width: 0; }
 .node:active { cursor: grabbing; }
+.node[aria-disabled] { cursor: default; pointer-events: none; }
 .hit { fill: transparent; }
-.halo { fill: var(--surface); stroke: var(--ring); stroke-width: 1; transition: stroke var(--duration-fast) var(--ease-standard); }
-.node:focus-visible .halo { stroke: var(--accent); stroke-width: 2; }
-.node[data-on] .halo { stroke: var(--foreground); }
-.label { paint-order: stroke; stroke: var(--surface); stroke-width: 3; stroke-linejoin: round; }
-.info { display: flex; min-height: var(--control-height-sm); flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
-.chips { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
-.chip { display: inline-flex; min-height: var(--chip-height); align-items: center; padding-inline: var(--chip-pad-x); border-radius: var(--radius-pill); background: var(--surface-muted); color: var(--text-secondary); font-size: var(--text-xs); }
-@media (prefers-reduced-motion: reduce) { .link, .halo { transition: none; } }
+.pill { fill: var(--surface); stroke: var(--border-strong); stroke-width: var(--border-width); filter: drop-shadow(var(--shadow-control)); transition: stroke var(--duration-fast) var(--ease-standard), fill var(--duration-fast) var(--ease-standard); }
+.label { fill: var(--foreground); font-size: var(--text-sm); }
+@media (hover: hover) and (pointer: fine) { .node:hover .pill { stroke: var(--foreground); } }
+.node[data-near] .pill { stroke: var(--accent); }
+.node[data-on] .pill { fill: var(--accent-soft); stroke: var(--accent); stroke-width: var(--border-width-thick); }
+.node:focus-visible .pill { stroke: var(--accent-line); stroke-width: var(--border-width-heavy); }
+.info { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); min-height: var(--control-height-md); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.chip { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--control-height-md); padding-inline: var(--space-3); border: var(--border-width) solid var(--border); border-radius: var(--radius-pill); background: var(--surface); color: var(--foreground); font: inherit; font-size: var(--text-sm); cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard); }
+.chip::before { width: var(--space-2); height: var(--space-2); border-radius: var(--radius-pill); background: var(--series); content: ''; }
+@media (hover: hover) and (pointer: fine) { .chip:hover { background: var(--surface-muted); } }
+@media (pointer: coarse) { .chip { min-height: var(--touch-target); } }
+@media (prefers-reduced-motion: reduce) { .link, .pill, .chip { transition: none; } }

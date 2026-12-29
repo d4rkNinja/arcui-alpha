@@ -39,11 +39,11 @@ import { Spoiler } from './components/ui-system/components/special/spoiler/spoil
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `children` | `ReactNode` |  | Your own content with Spoiler elements anywhere inside it. Leave it out to render the sample pool log. |
+| `children` | `ReactNode` |  | Your own content with Spoiler elements anywhere inside it. Leave it out to render the sample chat. |
 | `density` | `number` | `1` | Multiplies how many dust grains cover each spoiler, from about 0.4 to 1.6. |
 | `speed` | `number` | `1` | Multiplies how fast the dust drifts and twinkles. |
 | `paused` | `boolean` | `false` | Freezes the drift and twinkle. Reveals, hides and the pointer still move the dust. |
-| `accent` | `string` |  | Color of the marker beside uncovered cells in the sample pool log. Defaults to the accent. |
+| `accent` | `string` |  | Accent color of your own bubbles in the sample chat. Defaults to the accent. |
 | `className` | `string` |  | Extra class on the root element. |
 | `style` | `CSSProperties` |  | Inline styles on the root element. |
 
@@ -51,13 +51,15 @@ import { Spoiler } from './components/ui-system/components/special/spoiler/spoil
 
 One signature piece per page, with a plain alternative path to the same result.
 
+Built from: `animated-counter`, `button`.
+
 ## Tokens
 
-`--accent`, `--accent-subtle`, `--control-height-sm`, `--foreground`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--accent-soft`, `--control-height-lg`, `--foreground`, `--radius-surface`, `--shadow-raised`, `--surface`, `--surface-muted`, `--text-muted`
 
 ## Density
 
-Follows the density mode through `--control-height-sm`, `--space-3`, `--space-4`.
+Follows the density mode through `--control-height-lg`, `--radius-surface`, `--space-3`, `--space-4`, `--space-5`.
 
 ## Motion
 
@@ -72,7 +74,7 @@ Follows the density mode through `--control-height-sm`, `--space-3`, `--space-4`
 
 ## Responsive
 
-- Adapts to its container width.
+- Grows targets to 44px on touch screens.
 
 ## Anti-patterns
 

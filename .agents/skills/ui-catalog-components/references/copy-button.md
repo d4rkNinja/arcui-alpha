@@ -29,6 +29,7 @@ export function ApiKeyRow({ apiKey }: { apiKey: string }) {
 ## Variants
 
 - `variant`: `"outline" | "plain"`
+- `size`: `"sm" | "md" | "lg"`
 - `size`: `number`
 
 ## Props
@@ -45,6 +46,7 @@ export function ApiKeyRow({ apiKey }: { apiKey: string }) {
 | `disabled` | `boolean` |  |  |
 | `onCopied` | `() => void` |  |  |
 | `preview` | `boolean` | `false` | Shows the value in a field beside the button. A sweep marks what was copied; if copying fails the value is selected for a manual copy. |
+| `size` | `"sm" \| "md" \| "lg"` | `"sm"` | Button height. "md" or "lg" suit a standalone share control; "sm" fits rows and toolbars. |
 
 ### CopyGlyph
 
@@ -60,7 +62,7 @@ export function ApiKeyRow({ apiKey }: { apiKey: string }) {
 One primary `Button` per surface. Put the second action beside it as `soft` or `secondary` and dismissals as `ghost`. Report the outcome on the button itself with `status`, and reserve a toast for results that happen elsewhere.
 
 Built from: `button`.
-Used by: `api-keys`, `code-block`, `code-editor`, `contact-section`, `docs-sidebar`, `domain-verify`, `env-variables`, `file-explorer`, `team-grid`, `two-factor-setup`, `webhook-console`, `webhook-tester`.
+Used by: `api-keys`, `app-shell`, `code-block`, `code-editor`, `contact-section`, `docs-sidebar`, `docs-site`, `domain-verify`, `env-variables`, `filter-builder`, `help-center`, `invoice-studio` and 17 more.
 
 ## Tokens
 

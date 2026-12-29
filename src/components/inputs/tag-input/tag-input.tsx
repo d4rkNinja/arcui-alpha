@@ -7,7 +7,7 @@ import type { KeyboardEvent, MouseEvent } from "react";
 import { AnimatePresence, motion, useAnimate } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { Icon } from "../../../utilities/arc/icons";
-import { Cancel01Icon } from "@hugeicons/core-free-icons";
+import { Add01Icon, Cancel01Icon } from "@hugeicons/core-free-icons";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
 import styles from "./tag-input.module.css";
 
@@ -19,6 +19,10 @@ export interface TagInputProps {
   placeholder?: string;
   description?: string;
   id?: string;
+  /** Returns why a value cannot be added, or null when it can. The text stays in the field so it can be fixed. */
+  validate?: (tag: string) => string | null;
+  /** Common values offered under the field; choosing one adds it. */
+  suggestions?: string[];
 }
 
 /** Changed words rise in and unblur while unchanged words hold still. Assistive tech reads the plain copy. */
@@ -59,7 +63,7 @@ function MessageRow({ id, text, className }: { id?: string; text: string; classN
  * leaves its slot and the rest glide in, and the shell follows wrapped rows on a spring. Backspace or the arrow keys
  * pick a tag first, a ring glides to it, and the next Backspace removes it.
  */
-export function TagInput({ label, value, defaultValue = [], onValueChange, placeholder = "Add a tag", description, id }: TagInputProps) {
+export function TagInput({ label, value, defaultValue = [], onValueChange, placeholder = "Add a tag", description, id, validate, suggestions = [] }: TagInputProps) {
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const hintId = description ? `${inputId}-description` : undefined;
@@ -67,6 +71,8 @@ export function TagInput({ label, value, defaultValue = [], onValueChange, place
   const [draft, setDraft] = useState("");
   const [picked, setPicked] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
+  const [problem, setProblem] = useState<string | null>(null);
+  const errorId = problem ? `${inputId}-error` : undefined;
   const reduced = useReducedMotion();
   const [duplicate, setDuplicate] = useState<string | null>(null);
   const [scope, animate] = useAnimate<HTMLDivElement>();
@@ -111,8 +117,16 @@ export function TagInput({ label, value, defaultValue = [], onValueChange, place
       say(`${existing} is already added`);
       return;
     }
-    update([...tags, tag]); setDraft(""); setPicked(null); say(`Added ${tag}`);
+    const reason = validate?.(tag) ?? null;
+    if (reason) {
+      setProblem(reason);
+      if (!reduced) void animate(scope.current, { x: [0, -6, 6, -3, 3, 0] }, { duration: motionTokens.duration.considered });
+      return;
+    }
+    update([...tags, tag]); setDraft(""); setPicked(null); setProblem(null); say(`Added ${tag}`);
   }
+  function suggest(tag: string) { update([...tags, tag]); setPicked(null); setProblem(null); say(`Added ${tag}`); inputRef.current?.focus(); }
+  const offered = suggestions.filter(item => !tags.some(tag => tag.toLowerCase() === item.toLowerCase()));
   function remove(tag: string) { update(tags.filter(item => item !== tag)); setPicked(null); say(`Removed ${tag}`); inputRef.current?.focus(); }
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     const { key, currentTarget: input } = event;
@@ -149,10 +163,18 @@ export function TagInput({ label, value, defaultValue = [], onValueChange, place
           initial={reduced ? { opacity: 0 } : { opacity: 0, scale: .9, filter: `blur(${motionTokens.blur.soft}px)` }} animate={{ opacity: 1, scale: 1, filter: "blur(0px)", transitionEnd: { filter: "none" } }}
           exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: .9, filter: `blur(${motionTokens.blur.subtle}px)`, transition: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] } }}
           transition={reduced ? { duration: 0 } : { ...motionTokens.spring.morph, layout: move, opacity: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] }, filter: { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] } }}><span className={styles.tagLabel}>{tag}</span><button type="button" onClick={() => remove(tag)} aria-label={`Remove ${tag}`}><Icon icon={Cancel01Icon} size={iconSize.sm} /></button></motion.span>)}</AnimatePresence>
-        <motion.input layout={reduced ? false : "position"} transition={{ layout: move }} ref={inputRef} id={inputId} value={draft} onChange={event => { setDuplicate(null); setDraft(event.currentTarget.value); setPicked(null); }} onKeyDown={onKeyDown} onBlur={() => { add(); setPicked(null); setDuplicate(null); }} placeholder={tags.length ? "" : placeholder} aria-describedby={hintId} />
+        <motion.input layout={reduced ? false : "position"} transition={{ layout: move }} ref={inputRef} id={inputId} value={draft} onChange={event => { setDuplicate(null); setProblem(null); setDraft(event.currentTarget.value); setPicked(null); }} onKeyDown={onKeyDown} onBlur={() => { add(); setPicked(null); setDuplicate(null); }} placeholder={tags.length ? "" : placeholder} aria-describedby={[hintId, errorId].filter(Boolean).join(" ") || undefined} aria-invalid={problem ? true : undefined} />
       </div>
     </motion.div>
     <span className={styles.srOnly} aria-live="polite">{notice}</span>
+    <FieldMessage id={errorId} text={problem ?? undefined} className={styles.error} />
+    <span className={styles.srOnly} role="alert">{problem}</span>
     <FieldMessage id={hintId} text={description} className={styles.hint} />
+    {offered.length > 0 && <div className={styles.suggestions} role="group" aria-label={`Suggested ${label.toLowerCase()}`}>
+      <AnimatePresence initial={false} mode="popLayout">{offered.map(item => <motion.button layout={reduced ? false : "position"} type="button" key={item} className={styles.suggestion} onClick={() => suggest(item)}
+        initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: reduced ? 0 : motionTokens.duration.instant } }} transition={reduced ? { duration: 0 } : { layout: motionTokens.spring.morph }}>
+        <Icon icon={Add01Icon} size={iconSize.sm} />{item}
+      </motion.button>)}</AnimatePresence>
+    </div>}
   </div>;
 }

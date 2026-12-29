@@ -1,0 +1,258 @@
+{
+ "batch": "W2-data-ai-b",
+ "requests": [
+  {
+   "file": "tests/interaction.test.tsx",
+   "line": 119,
+   "from": "await user.click(screen.getByRole('button', { name: 'Remove Rinse the hulls with fresh water' }))",
+   "to": "await user.click(screen.getByRole('button', { name: 'Remove Review the release notes' }))",
+   "why": "The old TaskPlan defaults were boatshed data, which the brief rejects as whimsical sample data, and they also show in templates/productivity-workspace. Only this line changes: there are still 3 default steps, and the \"New step\", \"Run plan\" and \"Step 1 of 3\" names are unchanged. A scratch copy of the test with this line passes. The real test fails until the line is applied."
+  },
+  {
+   "file": "src/registry/use-cases.json",
+   "change": "Add the \"agent-handoffs\" entry below.",
+   "entry": {
+    "agent-handoffs": {
+     "use": "Show how one job moved between a few agents or tools, in order, after the run or while explaining it.",
+     "avoid": "Past about six agents the names get too close; for work running at the same time use `run-timeline`."
+    }
+   },
+   "why": "New item. tests/system.test.ts \"says when to use every item\" fails with [ \"agent-handoffs\" ] until this is added."
+  },
+  {
+   "file": "generated registry and skills",
+   "change": "Run npm run registry and npm run skills after all batches finish.",
+   "why": "agent-handoffs is new, and several items in this batch now import library Button, Input, TextMorph or AnimatedCounter."
+  }
+ ],
+ "items": [
+  {
+   "name": "request-path",
+   "catalog": [
+    "dns-resolution"
+   ],
+   "status": "verified",
+   "gaps": "Narrow ledger with hairline rows and a grey footer band, small text, bakery-themed sample data, no spatial sense of who asks whom.",
+   "changes": "Rebuilt as a spatial map (fan-out wide, left rail narrow) with a message travelling along measured links, cache ring, morphing station status, six-step transport with fill, node click/hover detail, plain product sample data. Same props and exports.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "secret-manager",
+   "catalog": [
+    "provider-keys"
+   ],
+   "status": "verified",
+   "gaps": "Invented wildlife-centre services, small card, tall rows, custom form controls.",
+   "changes": "Plain service sample data with line marks, compact one-line rows that reflow, library Button and Input (format check, loading and success morph on save), reveal and undo drain bars, new providerDetails prop for custom services. ProviderId is now open-ended; the five built-in ids changed. Sample ids changed (ProviderId is now open ended).",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "service-status",
+   "catalog": [
+    "provider-status"
+   ],
+   "status": "verified",
+   "gaps": "Invented paper-mill sections and data, small text, readout line that shifted layout.",
+   "changes": "Plain service sample data and line marks, headline count with health icon, countdown ring on refresh, rolling latency, gliding day tooltip, bar height plus colour for health, incident timeline on a soft panel, narrow reflow. Default title and sample ids changed.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "stream-metrics",
+   "catalog": [
+    "generation-stats"
+   ],
+   "status": "verified",
+   "gaps": "Small faint figures, discharge-summary sample data, trace squeezed beside one figure, breakdown table with rule lines.",
+   "changes": "Four large figures, one response timeline (wait then speed area with crosshair and keyboard slider) that grows live, cost split bar and table, library buttons for retry and copy, streaming/waiting/error states.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "task-plan",
+   "catalog": [
+    "agent-plan"
+   ],
+   "status": "verified",
+   "gaps": "Sample plan repeated the reference's wording; bordered card without step order in the draft; footer buttons wrapped to two lines at 320px; the plain TaskPlan export had haul-out data and banded chrome.",
+   "changes": "Own sample plan (usage billing), numbered markers on a spine that turns accent as steps finish, number swaps to drag handle on hover or focus, soft surface, larger rows, footer fixed at 320px; TaskPlan restyled with release data and a title prop.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "token-budget",
+   "catalog": [
+    "context-window"
+   ],
+   "status": "verified",
+   "gaps": "Thin single bar, mushroom-farm sample data, grey meter label row, footer band, legend rows of uneven height.",
+   "changes": "Own tick meter (80 ticks) with compaction line, hover or focus on a ledger row lights its ticks behind a gliding highlight, rolling total, library buttons with Compact set apart, support-assistant sample data, simulated note; fixed row heights.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "tool-step",
+   "catalog": [
+    "tool-call"
+   ],
+   "status": "verified",
+   "gaps": "Ladder layout with a header band, two-line rows with a Done word, mushroom-farm data; sample input and timing leaked into calls that did not set them.",
+   "changes": "Compact agent-transcript group: stacked tool marks, attention count that morphs, one-line rows with glide highlight, approval and retry inline with library buttons, soft input and output blocks, support sample data; sample defaults no longer leak into described calls. Sample call titles and ids changed.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "triage-lanes",
+   "catalog": [
+    "ticket-router"
+   ],
+   "status": "verified",
+   "gaps": "Night-train sample data, small text, two-by-two grid of boxes inside a box, review control with no visible action.",
+   "changes": "Queue-stacked incoming card with intent, mood and confidence chips, destination label, subject travels into its lane by shared layout, team rows with rolling totals, explicit Route button on review tickets, support sample data. Default lane ids are now billing, engineering, success, review.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "usage-estimator",
+   "catalog": [
+    "llm-cost-calculator"
+   ],
+   "status": "verified",
+   "gaps": "Invented wildlife-centre data, radio chips as loose pills, figures without link to bar colours, emoji-like coloured marks.",
+   "changes": "Total leads with a colour-keyed breakdown panel, elastic-indicator workload picker, library sliders and switch, ranked rows with split bars, glide highlight and reorder, library retry, loading/error/empty states, plain product sample models. Sample model, preset and mark ids changed.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "virtual-list",
+   "catalog": [
+    "virtual-list"
+   ],
+   "status": "verified",
+   "gaps": "Small muted rows, no way to travel but the scrollbar, silent jump errors, parcel sample data.",
+   "changes": "Own surface, rolling row count, jump field with Go button and announced range error, highlighted landing row, draggable and keyboard position slider, loading prop with skeleton, invoice sample rows. No catalogue reference exists for this item.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "workflow-steps",
+   "catalog": [
+    "ai-workflow"
+   ],
+   "status": "verified",
+   "gaps": "Bike-depot sample data, every output expanded at once, remove buttons always shown, run state crowding the header.",
+   "changes": "Support triage sample, one open result that follows the run, gliding row highlight, elastic path switch, run state in the footer, chevrons, hover-revealed remove, add menu with rotating plus, line marks.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "agent-handoffs",
+   "catalog": [
+    "agent-handoffs"
+   ],
+   "status": "verified",
+   "gaps": "Component did not exist.",
+   "changes": "New, original: agents as circular marks with true arcs (passes over the row, returns under it, width by tokens), packet and work ring during playback, segmented scrubber, previous/play/next, caption card, screen reader list, vertical column below 440px, reduced motion steps one handoff at a time. Props are documented and have sample defaults.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  }
+ ]
+}

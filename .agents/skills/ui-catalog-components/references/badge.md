@@ -55,6 +55,7 @@ export function DeployStatus({ live }: { live: boolean }) {
 A heading row with filters, then the table or list, then the selection bar. Numbers right aligned with tabular figures. Set `data-density="compact"` on the data region when people scan many rows.
 
 Built from: `button`.
+Used by: `account-health`, `activity-feed`, `agent-approvals`, `agent-session`, `api-keys`, `billing-overview`, `cancel-flow`, `crm-contacts`, `docs-site`, `gantt-timeline`, `goal-tracker`, `help-center` and 23 more.
 
 ## Tokens
 

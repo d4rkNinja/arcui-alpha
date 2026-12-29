@@ -31,14 +31,14 @@ const SCENES: { id: SceneId; tab: string }[] = [
 
 const COPY: Record<SceneId, { idle: Copy; done: Copy; loading: string; wait: number }> = {
   search: {
-    idle: { title: "No results for “Q3 roadmap”", line: "Filtered to Emma Collins’s archived projects.", action: "Clear filters" },
-    done: { title: "12 results for “Q3 roadmap”", line: "Filters cleared. Showing matches from every owner and status.", action: "Restore filters" },
+    idle: { title: "No results for “usage export”", line: "Filtered to Priya Nair’s archived projects.", action: "Clear filters" },
+    done: { title: "12 results for “usage export”", line: "Filters cleared. Showing matches from every owner and status.", action: "Restore filters" },
     loading: "", wait: 0,
   },
   offline: {
     idle: { title: "You are offline", line: "Your edits will sync when you reconnect.", action: "Try again" },
-    done: { title: "Back online", line: "Three edits synced to the Northwind workspace just now.", action: "Go offline" },
-    loading: "Reaching sync.northwind.example…", wait: 600,
+    done: { title: "Back online", line: "Three edits synced to the Tallyhouse workspace just now.", action: "Go offline" },
+    loading: "Reaching sync.tallyhouse.example…", wait: 600,
   },
   inbox: {
     idle: { title: "All caught up", line: "Your inbox has no unread messages.", action: "Check for mail" },
@@ -46,9 +46,9 @@ const COPY: Record<SceneId, { idle: Copy; done: Copy; loading: string; wait: num
     loading: "Checking for new mail…", wait: 600,
   },
   map: {
-    idle: { title: "Page not found", line: "Atlas 2023 may have moved.", action: "Find the page" },
-    done: { title: "Found it in Archive", line: "Atlas 2023 roadmap moved to /archive/atlas-2023 in March.", action: "Show broken link" },
-    loading: "Searching the workspace for Atlas…", wait: 600,
+    idle: { title: "Page not found", line: "Pricing 2025 may have moved.", action: "Find the page" },
+    done: { title: "Found it in Archive", line: "Pricing 2025 moved to /archive/pricing-2025 in March.", action: "Show broken link" },
+    loading: "Searching the workspace for Pricing 2025…", wait: 600,
   },
 };
 
@@ -262,7 +262,7 @@ export function EmptyStates() {
                 </p>
               </div>
             </motion.div>
-            <Button size="sm" onClick={act} loading={view.phase === "loading"}>{copy.action}</Button>
+            <Button variant={view.phase === "done" ? "secondary" : "primary"} onClick={act} loading={view.phase === "loading"}>{copy.action}</Button>
           </div>
           <p className={styles.srOnly} aria-live="polite">{announcement}</p>
         </div>

@@ -8,22 +8,12 @@ import { Button } from '../../components/actions/button/button'
 import { Tooltip } from '../../components/overlays/tooltip/tooltip'
 import s from './chat-workspace.module.css'
 
-/** Brew cards: the label before each colon is a key and amounts with units are values. */
-const brewWords = /^([a-z][a-z ]*)(?=:)|\b(\d+(?:\.\d+)?\s?(?:g|ml|C|minutes|seconds))\b/gm
+/** SQL keywords get the accent colour; other languages stay plain. */
+const sqlWords = /\b(ALTER|TABLE|ADD|COLUMN|SET|NOT|NULL|UPDATE|SELECT|FROM|WHERE|AND|DROP|CREATE|INDEX)\b/g
 
 function highlight(code: string, lang: string): ReactNode {
-  if (lang !== 'brew') return code
-  const out: ReactNode[] = []
-  let last = 0
-  let n = 0
-  for (const m of code.matchAll(brewWords)) {
-    const at = m.index ?? 0
-    out.push(code.slice(last, at))
-    out.push(<span key={n++} className={m[2] ? s.tType : s.tKeyword}>{m[0]}</span>)
-    last = at + m[0].length
-  }
-  out.push(code.slice(last))
-  return out
+  if (lang !== 'sql') return code
+  return code.split(sqlWords).map((part, i) => (i % 2 ? <span key={i} className={s.tKeyword}>{part}</span> : part))
 }
 
 /** Bold, inline code and [n] citations. An unclosed marker styles the rest, so streamed text never shows stray symbols. */
@@ -134,9 +124,9 @@ export function Markdown({ text, sources, onCopied }: { text: string; sources: C
           // Columns whose every cell leads with a figure align to the end.
           const end = head.map((_, j) => (j > 0 && body.length > 0 && body.every((row) => /^\d/.test(row[j] ?? '')) ? true : undefined))
           return (
-            <div key={i} className={s.tableWrap} tabIndex={0} role="region" aria-label="Recipe table">
+            <div key={i} className={s.tableWrap} tabIndex={0} role="region" aria-label="Table">
               {/* reuse-ok: a static table rendered from markdown, with no sorting or row actions */}
-              <table className={s.recipe}>
+              <table className={s.table}>
                 <thead><tr>{head.map((c, j) => <th key={j} scope="col" data-end={end[j]}><Inline text={c} sources={sources} /></th>)}</tr></thead>
                 <tbody>{body.map((row, r) => <tr key={r}>{row.map((c, j) => (j === 0 ? <th key={j} scope="row"><Inline text={c} sources={sources} /></th> : <td key={j} data-end={end[j]}><Inline text={c} sources={sources} /></td>))}</tr>)}</tbody>
               </table>

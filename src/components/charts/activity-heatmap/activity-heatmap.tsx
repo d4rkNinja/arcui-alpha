@@ -10,6 +10,7 @@ import type { Variants } from "motion/react";
 import { motionTokens, motionTokensV2 } from "../../../design-system/motion/motion-tokens";
 import styles from "./activity-heatmap.module.css";
 import "../core/chart.module.css";
+import { SparklineDelta, percentChange } from "../sparkline/sparkline-delta";
 import { ChartFrame } from '../core/chart'
 
 export interface ActivityDay {
@@ -47,6 +48,8 @@ export interface ActivityHeatmapProps {
   loading?: boolean
   /** Message when there is nothing to draw. */
   emptyLabel?: string
+  /** The total of the range before this one. Shows the change beside the total. */
+  previousTotal?: number
 }
 
 type Model = {
@@ -150,7 +153,7 @@ function RiseText({ text, reduced, children }: { text: string; reduced: boolean;
   </span>;
 }
 
-export function ActivityHeatmap({ days, label, period, unit: unitProp = CONTRIBUTIONS, thresholds, weekStartsOn = 0, selectedDate = null, onSelectDate, actions, locale = "en-US", className, loading = false, emptyLabel = 'No activity recorded' }: ActivityHeatmapProps) {
+export function ActivityHeatmap({ days, label, period, unit: unitProp = CONTRIBUTIONS, thresholds, weekStartsOn = 0, selectedDate = null, onSelectDate, actions, previousTotal, locale = "en-US", className, loading = false, emptyLabel = 'No activity recorded' }: ActivityHeatmapProps) {
   const reduced = useReducedMotionSafe();
   const id = useId();
   // Keyed by its words, so an inline unit object does not rebuild every cell on each render.
@@ -361,14 +364,18 @@ export function ActivityHeatmap({ days, label, period, unit: unitProp = CONTRIBU
   const selectedCol = hasSelection ? Math.floor((selectedIndex + model.lead) / 7) : 0;
   const selectedRow = hasSelection ? (selectedIndex + model.lead) % 7 : 0;
   const summary = `${formats.number.format(model.total)} ${noun(model.total, unit)} in ${period}`;
+  const delta = percentChange(model.total, previousTotal);
 
   return <ChartFrame loading={loading} shape="cells" empty={days.length === 0} message={emptyLabel}><div ref={rootRef} className={[styles.root, className].filter(Boolean).join(" ")}>
     <div className={styles.header}>
-      <p className={styles.summary}>
-        <span className={styles.total}><RollingNumber value={model.total} locale={locale} reduced={reduced} /> {noun(model.total, unit)}</span>{" "}
-        <span className={styles.period}>in <RiseText text={period} reduced={reduced} /></span>
+      <div className={styles.summary}>
+        <p className={styles.headline}>
+          <span className={styles.total}><RollingNumber value={model.total} locale={locale} reduced={reduced} /></span>
+          {delta && days.length > 0 && <SparklineDelta change={delta.change} text={delta.text} />}
+        </p>
+        <p className={styles.period}>{noun(model.total, unit)} in <RiseText text={period} reduced={reduced} /></p>
         <span className={styles.srOnly} role="status">{summary}</span>
-      </p>
+      </div>
       {actions && <div className={styles.actions}>{actions}</div>}
     </div>
 

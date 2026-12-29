@@ -51,15 +51,15 @@ export function FormatBar() {
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
-Used by: `contact-section`, `gallery-layouts`, `goal-tracker`, `lead-scoring`, `request-board`, `voting-board`.
+Used by: `contact-section`, `gallery-layouts`, `goal-tracker`, `layered-showcase`, `lead-scoring`, `offices-map`, `product-turntable`, `request-board`, `voting-board`.
 
 ## Tokens
 
-`--control-height-md`, `--control-height-sm`, `--foreground`, `--radius-control`, `--ring`, `--shadow-control`, `--surface-muted`, `--surface-selected`, `--text-secondary`
+`--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--foreground`, `--radius-control`, `--radius-panel`, `--ring`, `--shadow-control`, `--surface-muted`, `--surface-selected`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--control-height-sm`, `--radius-control`, `--space-3`.
+Follows the density mode through `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--radius-control`, `--radius-panel`, `--space-3`.
 
 ## Motion
 

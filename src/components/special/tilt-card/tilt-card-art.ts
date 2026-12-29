@@ -1,27 +1,16 @@
 const uri = (svg: string) => `data:image/svg+xml,${encodeURIComponent(svg)}`
 
-function beds(): string {
-  const out: string[] = []
-  const blocks: Array<[number, number, number, number]> = [[12, 8, 56, 34], [76, 8, 44, 34], [128, 8, 60, 34], [12, 68, 40, 34], [60, 68, 60, 34]]
-  blocks.forEach(([x, y, w, h], b) => {
-    out.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="#8a6a46"/>`)
-    for (let r = 0; r < 4; r += 1) {
-      const ry = y + 6 + r * 8
-      const tone = (b + r) % 3 === 0 ? '#5f8f45' : (b + r) % 3 === 1 ? '#7aa653' : '#c5503a'
-      for (let c = 0; c < Math.floor(w / 8); c += 1) out.push(`<circle cx="${x + 6 + c * 8}" cy="${ry}" r="2.4" fill="${tone}"/>`)
-    }
-  })
-  return out.join('')
-}
-
-/** A top-down drawing of five vegetable beds, a shed and a water butt on one plot. */
-export const plotMap = uri(
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 110" preserveAspectRatio="xMidYMid slice">` +
-    `<rect width="200" height="110" fill="#dbe6c6"/>` +
-    `<rect x="0" y="48" width="200" height="14" fill="#cdbb95"/>` +
-    `<rect x="124" y="64" width="24" height="18" fill="#a5523a"/><rect x="124" y="64" width="24" height="5" fill="#7d3b29"/>` +
-    `<circle cx="162" cy="88" r="9" fill="#5f8fa8"/><circle cx="162" cy="88" r="5" fill="#8db3c6"/>` +
-    beds() +
+/** An engraved seal: thin ellipses turned around one centre, inked with a shifting gradient. Colours are literals because they are artwork. */
+export const sealArt = uri(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">` +
+    `<defs><linearGradient id="g" x1="0" y1="0" x2="200" y2="200" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#7ef0d4"/><stop offset=".35" stop-color="#6cc4ff"/><stop offset=".65" stop-color="#c3a1ff"/><stop offset="1" stop-color="#ffb58a"/></linearGradient>` +
+    `<radialGradient id="h"><stop offset="0" stop-color="#8be8d6" stop-opacity=".55"/><stop offset="1" stop-color="#8be8d6" stop-opacity="0"/></radialGradient></defs>` +
+    `<circle cx="100" cy="100" r="62" fill="url(#h)"/>` +
+    `<g fill="none" stroke="url(#g)" stroke-width=".8">` +
+    Array.from({ length: 18 }, (_, i) => `<ellipse cx="100" cy="100" rx="92" ry="34" transform="rotate(${i * 10} 100 100)"/>`).join('') +
+    `<circle cx="100" cy="100" r="95"/></g>` +
+    `<circle cx="100" cy="100" r="26" fill="#10151a" stroke="url(#g)" stroke-width="1.5"/>` +
+    `<path d="M100 86l13 23H87z" fill="none" stroke="url(#g)" stroke-width="3" stroke-linejoin="round"/>` +
     `</svg>`,
 )
 

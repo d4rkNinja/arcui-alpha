@@ -1,0 +1,24 @@
+{
+  "batch": "W5-component-requests",
+  "requests": [
+    "Run `npm run skills` so the per-item references under .agents/skills and .claude/skills list the new props (not run here).",
+    "src/blocks/screens/metrics-dashboard.tsx: pass goodDirection={lowerIsBetter ? 'down' : 'up'} for the selected metric to CartesianChart. Its bounce rate tooltip still shows an increase in green. It is not a latency chart, so it was left alone.",
+    "The chat-thread demo does not show kind 'note' or 'event'. Its owner could add one of each.",
+    "npm run check:tokens reports one reference violation outside this batch: src/templates/template-shell.module.css:15 uses undefined --text-md."
+  ],
+  "items": [
+    { "name": "gauge", "status": "verified", "changes": "Added `unit` (default \"%\", \"\" hides it). With \"%\" the number is the share of the range as before; with any other unit it is the value itself. aria-valuetext uses the same unit.", "checked": ["desktop", "tablet", "mobile", "dark", "compact", "reduced-motion"] },
+    { "name": "sparkline", "status": "verified", "changes": "Added `caption` (default true). caption={false} drops the figcaption; the figure and slider keep their accessible names.", "checked": ["desktop", "tablet", "mobile", "dark", "compact", "reduced-motion"] },
+    { "name": "account-health", "status": "verified", "changes": "Uses Gauge unit=\"\" and Sparkline caption={false}. Removed both CSS hide rules.", "checked": ["desktop", "tablet", "mobile", "dark", "compact", "reduced-motion"] },
+    { "name": "stepper", "status": "verified", "changes": "Added `caption` (default true) for the caption under compact or narrow horizontal markers. The live region still announces the step.", "checked": ["desktop", "tablet", "mobile", "dark", "compact", "reduced-motion"] },
+    { "name": "import-wizard", "status": "verified", "changes": "Passes caption={false}; the step heading below already titles the step.", "checked": ["desktop", "tablet", "mobile", "dark", "compact", "reduced-motion"] },
+    { "name": "usage-meter", "status": "verified", "changes": "Legend buttons are now named \"Production, 286 GB\" with no space before the comma, from one hidden string; the visible head is aria-hidden.", "checked": ["desktop", "tablet", "mobile", "dark", "compact", "reduced-motion"] },
+    { "name": "line-chart", "status": "verified", "changes": "Added `domain` (\"zero\" default, \"data\" fits the axis to the visible series). Default tick labels switch to full numbers when compact ones would repeat, and the value gutter widens for labels longer than five characters.", "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"] },
+    { "name": "metric-explorer", "status": "verified", "changes": "Replaced the subtract-a-floor workaround with domain=\"data\" and raw values. The slider's aria-valuetext now reads real values.", "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"] },
+    { "name": "waterfall-chart", "status": "verified", "changes": "Added `selected`, `defaultSelected`, `onSelectedChange` and `onPeriodChange`.", "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"] },
+    { "name": "mrr-waterfall", "status": "verified", "changes": "Uses defaultSelected. Removed the simulated click, its effect and refs.", "checked": ["desktop", "tablet", "mobile", "dark", "compact", "reduced-motion"] },
+    { "name": "cartesian", "status": "verified", "changes": "Added `goodDirection` (default \"up\") to CartesianChart; it colours tooltip deltas.", "checked": ["keyboard", "interaction"] },
+    { "name": "scatter-chart", "status": "verified", "changes": "scatter-chart-card now passes goodDirection to CartesianChart, so the latency sample shows increases in red and decreases in green.", "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"] },
+    { "name": "chat-thread", "status": "verified", "changes": "Added ChatMessage.kind (\"message\" default, \"note\", \"event\") and labels.note. Notes are tinted and labelled, group only with notes and have no delivery status. Events are a centred line, do not count as unread, and a read position on one moves to the message above. check-item still reports one squeezed bubble at 320 dark in the demo, which uses neither new kind; the screenshot shows that bubble cut off at the bottom of the scroll area.", "checked": ["desktop", "tablet", "mobile", "dark", "compact", "reduced-motion"] }
+  ]
+}

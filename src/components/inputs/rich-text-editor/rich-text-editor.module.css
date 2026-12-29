@@ -39,8 +39,8 @@
 .editor > :is(h1, h2, h3) + * { margin-top: .45em; }
 
 .editor strong { font-weight: var(--weight-medium); }
-.editor s { color: var(--text-secondary); text-decoration-thickness: 1px; }
-.editor a { color: var(--accent-strong); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--accent) 45%, transparent); text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: text; }
+.editor s { color: var(--text-secondary); text-decoration-thickness: var(--border-width); }
+.editor a { color: var(--accent-strong); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--accent) 45%, transparent); text-decoration-thickness: var(--border-width); text-underline-offset: calc(var(--space-0-5) + var(--space-px)); cursor: text; }
 .editor code {
   padding: .12em .38em;
   border-radius: var(--radius-sm);
@@ -76,7 +76,7 @@
   white-space: pre;
 }
 
-.editor hr { height: 1px; margin-block: 1.1em; border: 0; background: var(--border); }
+.editor hr { height: var(--space-px); margin-block: 1.1em; border: 0; background: var(--border); }
 
 /* Placeholders: the whole document when empty, and a quiet hint on the empty line holding the caret. */
 .editor[data-empty] > :first-child::before,
@@ -109,7 +109,7 @@
 .blockTools { display: flex; align-items: center; gap: var(--space-0-5); }
 /* Narrow editors keep the inline marks; block types stay one slash away. */
 @container (max-width: 330px) { .blockTools { display: none; } }
-.divider { width: 1px; height: calc(var(--unit) * 4.5); margin: 0 var(--space-1); background: var(--border); }
+.divider { width: var(--space-px); height: calc(var(--unit) * 4.5); margin: 0 var(--space-1); background: var(--border); }
 
 .tool, .apply { flex: none; width: var(--control-height-sm); }
 .toolbar .tool, .toolbar .apply { padding: 0; border-radius: calc(var(--radius-3xl) - var(--radius-xs)); }
@@ -166,11 +166,12 @@
 .slashLabel { min-width: 0; flex: 1; overflow: hidden; font-weight: var(--weight-medium); text-overflow: ellipsis; white-space: nowrap; }
 .slashHint { flex: none; color: var(--text-muted); font-family: var(--font-mono); font-size: var(--text-xs); }
 
-.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.srOnly { position: absolute; width: var(--space-px); height: var(--space-px); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-:root .editor { font-size: var(--text-field); line-height: var(--leading-body); }
-:root .editor h1 { font-size: var(--v2-text-title); }
-:root .editor h2 { font-size: var(--v2-text-heading); }
+/* A writing surface reads at document size, one step up from field text. */
+:root .editor { font-size: var(--text-base); line-height: var(--leading-relaxed); }
+:root .editor h1 { font-size: var(--text-2xl); }
+:root .editor h2 { font-size: var(--text-xl); }
 :root .toolbar .tool[aria-pressed="true"] { background: var(--accent-soft); color: var(--link-accent); }
 :root .linkInput { width: min(calc(var(--unit) * 60), 100cqi - calc(var(--unit) * 40)); font-size: var(--text-field); }
 :root .slashOption[aria-selected="true"] { color: var(--link-accent); }

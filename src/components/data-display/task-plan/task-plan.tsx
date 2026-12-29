@@ -19,8 +19,16 @@ export function TaskPlanDemo() {
   return <AgentPlan />
 }
 
-/** An evening haul-out checklist. Add steps from the top, reorder them, then run the list from the footer and watch the spine fill as each step is ticked off. */
-export function TaskPlan({ initial = ['Rinse the hulls with fresh water', 'Coil and stow the sheets', 'Lock the boatshed and log the keys'] }: { initial?: string[] }) {
+/** A short release checklist. Add steps from the top, reorder them, then run the list from the footer and watch the spine fill as each step is ticked off. */
+export function TaskPlan({
+  initial = ['Review the release notes', 'Run the smoke tests', 'Tag version 4.12'],
+  title = 'Release checklist',
+}: {
+  /** The steps the list starts with. */
+  initial?: string[]
+  /** Heading above the list. */
+  title?: string
+}) {
   const reduced = useReducedMotion()
   const [steps, setSteps] = useState(initial)
   const [draft, setDraft] = useState('')
@@ -30,17 +38,17 @@ export function TaskPlan({ initial = ['Rinse the hulls with fresh water', 'Coil 
   useInterval(() => setAt(at + 1), running && at < steps.length ? 900 : null)
   const move = (i: number, d: number) => { const next = [...steps]; const [item] = next.splice(i, 1); next.splice(i + d, 0, item); setSteps(next) }
   const add = (e: FormEvent) => { e.preventDefault(); const v = draft.trim(); if (v && !steps.includes(v)) { setSteps([...steps, v]); setDraft('') } }
-  const status = running ? (at >= steps.length ? 'All steps complete' : `Step ${at + 1} of ${steps.length}`) : 'Draft. Edit before running.'
+  const status = running ? (at >= steps.length ? 'All steps complete' : `Step ${at + 1} of ${steps.length}`) : 'Draft, edit before running'
   const finished = Math.min(at, steps.length)
   return (
-    <section data-house="" className={s.plan} aria-label="Haul-out plan">
+    <section className={s.plan} aria-label={title}>
       <header className={s.head}>
-        <h3 className={s.title}>Evening haul-out</h3>
+        <h3 className={s.title}>{title}</h3>
         <span className={s.count}>{steps.length} {steps.length === 1 ? 'step' : 'steps'}</span>
       </header>
       {!running && (
         <form className={s.add} onSubmit={add}>
-          <input className={s.input} aria-label="New step" placeholder="Add a step, such as Empty the bilge" value={draft} onChange={(e) => setDraft(e.target.value)} />
+          <input className={s.input} aria-label="New step" placeholder="Add a step" value={draft} onChange={(e) => setDraft(e.target.value)} />
           <Button type="submit" variant="secondary" size="sm"><Plus size={iconSize.sm} aria-hidden="true" />Add</Button>
         </form>
       )}

@@ -1,0 +1,261 @@
+{
+    "batch":  "W4-templates",
+    "requests":  [
+                     "src/components/data-display/record-table: sort header buttons are 19px high on touch (admin-dashboard, crm-app); give them min-height var(--touch-target) under pointer: coarse.",
+                     "src/blocks/security/roles-permissions: add a members/counts prop. Its built-in 28 members across 5 roles cannot match an app that passes its own people.",
+                     "src/components/inputs/select: variant=inline is 28px high on touch (chat-workspace Conversation and Model in ai-app); add min-height var(--touch-target) under pointer: coarse.",
+                     "src/components/data-display/kanban card tag renders values as category dots; an amount or meta field would suit CRM boards (optional).",
+                     "src/blocks/navigation/app-shell: the focus ring of the top bar tabs is clipped to two vertical bars (developer-platform Webhooks, keyboard). Also consider titleAs=h1 so apps do not need a hidden heading.",
+                     "src/blocks/marketing/customer-logos: the description says choose a logo to read a story even when no onOpenCaseStudy is passed, and the heading count reads 000 until scrolled into view.",
+                     "src/blocks/marketing/contact-section: the form variant hardcodes hello@tallyhouse.example and the response-time facts; add email and facts props. depth-gallery dot stops are 24px wide on touch.",
+                     "blocks/billing/billing-overview: takes no props; it says 8 of 10 seats while TeamMembers counts 7. Add seats/usage props.",
+                     "src/blocks/ai/chat-workspace: at 320px the \"Searched the runbooks 4 pages\" pill wraps into a clipped two-line shape.",
+                     "src/components/data-display/task-plan: \"Run plan\" wraps to two lines at 320px; keep the button on one line.",
+                     "src/components/charts/core: the chart frame caps at 720px, so TraceWaterfall cannot fill a page column; security-dashboard matches that width with a .charts wrapper.",
+                     "Templates now import invite-people-data, story-expander-art and gallery-layouts-art, and use layout=\"site\" for docs, marketing and portfolio: run npm run registry, npm run inventory and npm run skills."
+                 ],
+    "items":  [
+                  {
+                      "name":  "template-shell",
+                      "catalog":  [
+
+                                  ],
+                      "status":  "redesigned",
+                      "gaps":  "Page state select was 28px high on touch; no h1; public sites and docs used an app sidebar (double sidebar on docs); header wrapped to two rows on phones",
+                      "changes":  "Select is 44px on coarse pointers; one screen reader h1 per page; new layout=site with a top bar and elastic current-page marker; content may be a function receiving go(); tabs pass through; demo pill hidden on phones; narrow page class",
+                      "checked":  [
+                                      "desktop",
+                                      "tablet",
+                                      "mobile",
+                                      "dark",
+                                      "compact",
+                                      "reduced-motion",
+                                      "interaction",
+                                      "keyboard"
+                                  ]
+                  },
+                  {
+                      "name":  "admin-dashboard",
+                      "catalog":  [
+
+                                  ],
+                      "status":  "redesigned",
+                      "gaps":  "Revenue and churn stats on a users page; table listed four strangers while the invite card counted six other members; Users title twice",
+                      "changes":  "Member stats and directory now use the same six people as the invite card; pages renamed Members and Access",
+                      "checked":  [
+                                      "desktop",
+                                      "tablet",
+                                      "mobile",
+                                      "dark",
+                                      "compact",
+                                      "reduced-motion",
+                                      "interaction"
+                                  ]
+                  },
+                  {
+                      "name":  "ai-app",
+                      "catalog":  [
+
+                                  ],
+                      "status":  "redesigned",
+                      "gaps":  "Prompt lab page stacked two tools with two primary actions (Run test, Stop)",
+                      "changes":  "Prompt lab split into Draft and Compare models tabs; one primary per view",
+                      "checked":  [
+                                      "desktop",
+                                      "tablet",
+                                      "mobile",
+                                      "dark",
+                                      "compact",
+                                      "reduced-motion",
+                                      "interaction",
+                                      "keyboard"
+                                  ]
+                  },
+                  {
+                      "name":  "analytics-platform",
+                      "catalog":  [
+
+                                  ],
+                      "status":  "reviewed-unchanged",
+                      "gaps":  "No composition fault of its own: coherent data, one primary per page, clean at every width",
+                      "changes":  "File unchanged; gets the shell fixes (44px state select, one h1, one-row phone header)",
+                      "checked":  [
+                                      "desktop",
+                                      "tablet",
+                                      "mobile",
+                                      "dark",
+                                      "compact",
+                                      "reduced-motion",
+                                      "interaction"
+                                  ]
+                  },
+                  {
+                      "name":  "commerce-platform",
+                      "catalog":  [
+
+                                  ],
+                      "status":  "redesigned",
+                      "gaps":  "Lamp viewer inside a second card beside an Add to cart for a chair; checkout sold a software plan; a concert seat map sat under orders; brand did not match the tracker",
+                      "changes":  "Viewer alone with its own Add to bag; checkout is the lamp with delivery and tax; orders are tracker plus order history; seat map removed; brand Northwind Supply",
+                      "checked":  [
+                                      "desktop",
+                                      "tablet",
+                                      "mobile",
+                                      "dark",
+                                      "compact",
+                                      "reduced-motion",
+                                      "interaction"
+                                  ]
+                  },
+                  {
+                      "name":  "crm-app",
+                      "catalog":  [
+
+                                  ],
+                      "status":  "redesigned",
+                      "gaps":  "Board had two bare company names and an empty Won lane; contacts used unrelated companies; Contacts title twice; board and lead list stacked",
+                      "changes":  "Linked sample contacts and deals with values and owners; Deals split into Board and Inbound leads tabs; pipeline figures recompute as cards move",
+                      "checked":  [
+                                      "desktop",
+                                      "tablet",
+                                      "mobile",
+                                      "dark",
+                                      "compact",
+                                      "reduced-motion",
+                                      "interaction",
+                                      "keyboard"
+                                  ]
+                  },
+                  {
+                      "name":  "developer-platform",
+                      "catalog":  [
+
+                                  ],
+                      "status":  "redesigned",
+                      "gaps":  "Brand Relay API set up a package called Beacon; Webhooks title twice; console and tester stacked with two primary actions and unrelated endpoint",
+                      "changes":  "Brand Beacon drives the quickstart title and tester; Webhooks split into Deliveries and Send a test tabs; tester targets the console endpoint",
+                      "checked":  [
+                                      "desktop",
+                                      "tablet",
+                                      "mobile",
+                                      "dark",
+                                      "compact",
+                                      "reduced-motion",
+                                      "interaction",
+                                      "keyboard"
+                                  ]
+                  },
+                  {
+                      "name":  "docs-starter",
+                      "catalog":  [
+
+                                  ],
+                      "status":  "redesigned",
+                      "gaps":  "Docs sidebar nested inside an app sidebar (two navigations); Reference page was a second quickstart for another product; changelog was an autoplaying code diff unrelated to releases",
+                      "changes":  "Public docs layout with top bar: Docs and Changelog; changelog is a versioned timeline with its own h1",
+                      "checked":  [
+                                      "desktop",
+                                      "tablet",
+                                      "mobile",
+                                      "dark",
+                                      "compact",
+                                      "reduced-motion",
+                                      "interaction"
+                                  ]
+                  },
+                  {
+                      "name":  "marketing-site",
+                      "catalog":  [
+
+                                  ],
+                      "status":  "redesigned",
+                      "gaps":  "A public website inside an app sidebar; demo segmented toggles from Block wrappers above hero, stats, footer and FAQ; 2,400 teams against 640 workspaces; project planning copy on a billing product; three brand names",
+                      "changes":  "Top bar site layout with real sections: hero, stats, logos, sample stories, footer; Pricing with billing FAQ; Contact page; one brand; buttons move between pages",
+                      "checked":  [
+                                      "desktop",
+                                      "tablet",
+                                      "mobile",
+                                      "dark",
+                                      "compact",
+                                      "reduced-motion",
+                                      "interaction",
+                                      "keyboard"
+                                  ]
+                  },
+                  {
+                      "name":  "portfolio-site",
+                      "catalog":  [
+
+                                  ],
+                      "status":  "redesigned",
+                      "gaps":  "Public portfolio inside an app sidebar; Work showed hiking trails; journal was a product team blog; contact was a billing company sales form with its email",
+                      "changes":  "Top bar site; Work leads with an h1 intro and software project covers; designer notes; contact channels with the studio email",
+                      "checked":  [
+                                      "desktop",
+                                      "tablet",
+                                      "mobile",
+                                      "dark",
+                                      "compact",
+                                      "reduced-motion",
+                                      "interaction",
+                                      "keyboard"
+                                  ]
+                  },
+                  {
+                      "name":  "productivity-workspace",
+                      "catalog":  [
+
+                                  ],
+                      "status":  "redesigned",
+                      "gaps":  "GoalRings card nested inside a Today panel; Schedule stacked two tools with two primaries; Files title twice",
+                      "changes":  "GoalRings stands alone labelled Today; Schedule split into Book a meeting and Office hours tabs; page renamed Library",
+                      "checked":  [
+                                      "desktop",
+                                      "tablet",
+                                      "mobile",
+                                      "dark",
+                                      "compact",
+                                      "reduced-motion",
+                                      "interaction"
+                                  ]
+                  },
+                  {
+                      "name":  "saas-app",
+                      "catalog":  [
+
+                                  ],
+                      "status":  "redesigned",
+                      "gaps":  "Home showed $48,200 revenue beside $2.40M MRR and 2% beside 1.23% churn; brand differed from block data; Billing title twice; settings opened mid two-factor setup",
+                      "changes":  "Home figures now match Team and Plan; brand Northline; 10 seats; page renamed Plan; two-factor starts closed",
+                      "checked":  [
+                                      "desktop",
+                                      "tablet",
+                                      "mobile",
+                                      "dark",
+                                      "compact",
+                                      "reduced-motion",
+                                      "interaction",
+                                      "keyboard"
+                                  ]
+                  },
+                  {
+                      "name":  "security-dashboard",
+                      "catalog":  [
+
+                                  ],
+                      "status":  "redesigned",
+                      "gaps":  "Posture stacked stats, account security and a role matrix; two-factor setup open by default; product feature chart on Infrastructure; graph in a panel beside an unaligned trace; audit log was an AI agent run about checkout conversion",
+                      "changes":  "Posture, Access, Infrastructure (Health and Dependencies tabs) and a real security event timeline; lower-is-better stats coloured correctly; panel and trace share a width",
+                      "checked":  [
+                                      "desktop",
+                                      "tablet",
+                                      "mobile",
+                                      "dark",
+                                      "compact",
+                                      "reduced-motion",
+                                      "interaction",
+                                      "keyboard"
+                                  ]
+                  }
+              ]
+}

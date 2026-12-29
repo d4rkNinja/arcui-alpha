@@ -8,6 +8,7 @@ import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { draw, fade, transitions } from "../../../design-system/motion/presets";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
 import { iconSize } from "../../../design-system/tokens/tokens";
+import { Button } from "../../actions/button/button";
 import { AnimatedCounter } from "../animated-counter/animated-counter";
 import styles from "./metric-card.module.css";
 
@@ -33,6 +34,10 @@ export interface MetricCardProps {
   icon?: ReactNode;
   /** Holds the card's shape while the figure is fetched. */
   loading?: boolean;
+  /** Why the figure could not be fetched. Replaces the figure and announces the reason. */
+  error?: string;
+  /** Adds a retry button to the error state. */
+  onRetry?: () => void;
 }
 
 const WIDTH = 100;
@@ -124,7 +129,7 @@ function Sparkline({ label, points, names, format, active, onScrub }: { label: s
   </div>;
 }
 
-export function MetricCard({ label, value, suffix, context, change, prefix, decimals = 0, trend, trendLabels, goal, goodDirection = "up", icon, loading = false }: MetricCardProps) {
+export function MetricCard({ label, value, suffix, context, change, prefix, decimals = 0, trend, trendLabels, goal, goodDirection = "up", icon, loading = false, error, onRetry }: MetricCardProps) {
   const reduceMotion = !!useReducedMotion();
   const [scrub, setScrub] = useState<number | null>(null);
   const points = trend && trend.length > 1 ? trend : undefined;
@@ -136,22 +141,27 @@ export function MetricCard({ label, value, suffix, context, change, prefix, deci
   const tone = !up && !down ? "neutral" : up === (goodDirection === "up") ? "green" : "red";
   const Arrow = up ? ArrowUpRight : down ? ArrowDownRight : Minus;
   const ratio = goal ? Math.max(0, value / goal) : 0;
+  const failed = !loading && !!error;
+  const ready = !loading && !failed;
   const caption = index === null ? context : trendLabels?.[index] ?? `Point ${index + 1} of ${points!.length}`;
 
   return <article className={styles.card} aria-busy={loading || undefined}>
     <div className={styles.top}>
       {icon && <span className={styles.icon} aria-hidden="true">{icon}</span>}
       <span className={styles.label}><Swap text={label} block /></span>
-      <AnimatePresence initial={false}>{change && !loading && <motion.small key="change" className="v2-badge" data-tone={tone} initial={{ opacity: 0, scale: reduceMotion ? 1 : motionTokens.scale.enter }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: reduceMotion ? 1 : motionTokens.scale.enter, transition: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] } }} transition={reduceMotion ? { duration: 0 } : motionTokens.spring.snappy}>
+      <AnimatePresence initial={false}>{change && ready && <motion.small key="change" className="v2-badge" data-tone={tone} initial={{ opacity: 0, scale: reduceMotion ? 1 : motionTokens.scale.enter }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: reduceMotion ? 1 : motionTokens.scale.enter, transition: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] } }} transition={reduceMotion ? { duration: 0 } : motionTokens.spring.snappy}>
         <Arrow size={iconSize.xs} aria-hidden="true" /><Swap text={change} morph />
       </motion.small>}</AnimatePresence>
     </div>
-    {loading ? <div className={styles.skeleton} role="status" aria-label={`Loading ${label}`}><span /><span /></div> : <>
+    {loading ? <div className={styles.skeleton} role="status" aria-label={`Loading ${label}`}><span /><span />{points && <span data-spark="" />}{goal !== undefined && <span data-goal="" />}</div> : failed ? <motion.div className={styles.error} data-tall={points ? "" : undefined} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: reduceMotion ? 0 : motionTokens.duration.standard }}>
+      <p role="alert">{error}</p>
+      {onRetry && <Button size="sm" variant="secondary" onClick={onRetry}>Retry</Button>}
+    </motion.div> : <>
       <div className={styles.value}><AnimatedCounter value={shown} prefix={prefix} suffix={suffix} decimals={decimals} animateOnView /></div>
       <p className={styles.context}><Swap text={caption} block /></p>
     </>}
-    {points && !loading && <Sparkline label={label} points={points} names={trendLabels} format={format} active={index} onScrub={setScrub} />}
-    {goal !== undefined && goal > 0 && !loading && <div className={styles.goal}>
+    {points && ready && <Sparkline label={label} points={points} names={trendLabels} format={format} active={index} onScrub={setScrub} />}
+    {goal !== undefined && goal > 0 && ready && <div className={styles.goal}>
       <div className={styles.goalTrack} role="progressbar" aria-label={`${label} goal`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(Math.min(1, ratio) * 100)}>
         <motion.span className={styles.goalFill} data-met={ratio >= 1 || undefined} initial={reduceMotion ? false : { scaleX: 0 }} animate={{ scaleX: Math.min(1, ratio) }} transition={reduceMotion ? { duration: 0 } : transitions.chart} />
       </div>

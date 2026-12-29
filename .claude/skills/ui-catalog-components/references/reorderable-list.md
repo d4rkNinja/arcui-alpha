@@ -42,14 +42,15 @@ export function Priorities() {
 A heading row with filters, then the table or list, then the selection bar. Numbers right aligned with tabular figures. Set `data-density="compact"` on the data region when people scan many rows.
 
 Built from: `animated-counter`, `button`.
+Used by: `help-center`, `market-terminal`, `product-listing`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-line`, `--accent-soft`, `--chip-height`, `--control-height-md`, `--foreground`, `--radius-panel`, `--ring`, `--row-height`, `--shadow-accent`, `--shadow-floating`, `--shadow-resting`, `--surface`, `--surface-muted`, `--text-muted`
+`--accent`, `--accent-foreground`, `--accent-line`, `--border-strong`, `--chip-height`, `--control-height-md`, `--foreground`, `--radius-panel`, `--ring`, `--row-height`, `--shadow-accent`, `--shadow-floating`, `--shadow-resting`, `--surface`, `--surface-muted`, `--text-muted`
 
 ## Density
 
-Follows the density mode through `--chip-height`, `--control-height-md`, `--radius-panel`, `--row-height`, `--space-3`, `--space-4`.
+Follows the density mode through `--chip-height`, `--control-height-md`, `--radius-panel`, `--row-height`, `--space-3`, `--space-4`, `--space-6`.
 
 ## Motion
 
@@ -66,6 +67,7 @@ Follows the density mode through `--chip-height`, `--control-height-md`, `--radi
 
 ## Responsive
 
+- Has breakpoints for narrow screens.
 - Grows targets to 44px on touch screens.
 
 ## Anti-patterns

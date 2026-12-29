@@ -32,12 +32,13 @@ export function NotificationsToggle() {
 | `description` | `string` |  | One quiet line under the label. |
 | `labelPosition` | `"start" \| "end"` | `"end"` | Put the words first and the control at the far edge, as in a settings row. Defaults to "end" (label after the control). |
 | `loading` | `boolean` | `false` | A change is being saved: the thumb shows a spinner and further changes are ignored while focus stays put. |
+| `error` | `string` |  | Why the last change did not stick. Shown under the copy, announced, and the track shakes once. |
 
 ## Composition
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
-Used by: `answer-rating`, `ask-palette`, `comparison-table`, `cookie-consent`, `feature-launch`, `funnel-chart`, `generation-canvas`, `inline-translate`, `knowledge-base`, `mcp-servers`, `model-compare`, `nested-sheets` and 15 more.
+Used by: `alert-rules`, `answer-rating`, `ask-palette`, `avatar-uploader`, `comparison-table`, `content-loader`, `cookie-consent`, `env-variables`, `feature-launch`, `funnel-chart`, `generation-canvas`, `inbox-triage` and 28 more.
 
 ## Tokens
 
@@ -57,6 +58,7 @@ Follows the density mode through `--control-height-md`, `--space-3`, `--switch-h
 - Radix renders a button with role="switch" and aria-checked.
 - The label prop becomes aria-label unless one is passed; icon-only usage needs an aria-label.
 - Built on Radix primitives for focus and keyboard behaviour.
+- Announces results to screen readers.
 
 ## Responsive
 

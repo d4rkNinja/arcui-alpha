@@ -50,14 +50,15 @@ export function SavedToast() {
 Each data region has `skeleton` while loading, `empty-state` when there is nothing, `alert` with a retry when it fails. `toast` confirms results that leave no other trace.
 
 Built from: `button`.
+Used by: `crm-contacts`, `gantt-timeline`, `help-center`, `inbox-triage`, `invoice-studio`, `kanban-board`, `market-terminal`, `metrics-dashboard`, `product-listing`, `project-board`, `support-conversation`, `team-directory` and 1 more.
 
 ## Tokens
 
-`--accent`, `--control-height-md`, `--danger`, `--foreground`, `--radius-panel`, `--shadow-floating`, `--success`, `--surface-raised`, `--text-muted`, `--warning`
+`--accent`, `--danger`, `--foreground`, `--radius-panel`, `--shadow-floating`, `--success`, `--surface-raised`, `--text-muted`, `--warning`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--radius-panel`, `--space-3`.
+Follows the density mode through `--radius-panel`, `--space-3`, `--space-4`.
 
 ## Motion
 

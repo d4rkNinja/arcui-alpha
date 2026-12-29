@@ -34,7 +34,7 @@
 .hatch { fill: var(--surface); }
 .overTint { fill: var(--danger); opacity: 0; transition: opacity var(--duration-fast) var(--ease-standard); }
 .overflow[data-highlight="on"] .overTint { opacity: 1; }
-.limit { position: absolute; top: 0; bottom: 0; left: -1px; width: calc(var(--unit) * 0.5); border-radius: 1px; background: var(--foreground); pointer-events: none; }
+.limit { position: absolute; top: 0; bottom: 0; left: calc(-1 * var(--space-px)); width: calc(var(--unit) * 0.5); border-radius: var(--space-px); background: var(--foreground); pointer-events: none; }
 
 /* The legend doubles as the keyboard path: arrow keys move between categories, focus previews one, a press pins it. */
 .legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--unit) * 27), 1fr)); gap: var(--space-0-5); margin: 0 calc(var(--space-2) * -1); }
@@ -46,16 +46,16 @@
 .itemLabel { min-width: 0; flex: 1; }
 .key { display: grid; width: calc(var(--unit) * 3); height: calc(var(--unit) * 3); flex: none; place-items: center; }
 .swatch { grid-area: 1 / 1; width: calc(var(--unit) * 2.5); height: calc(var(--unit) * 2.5); border-radius: calc(var(--radius-2xs) + var(--space-px)); }
-.swatch[data-index="free"] { background: color-mix(in oklab, var(--foreground) 7%, var(--surface)); box-shadow: inset 0 0 0 1px var(--border-strong); }
+.swatch[data-index="free"] { background: color-mix(in oklab, var(--foreground) 7%, var(--surface)); box-shadow: inset 0 0 0 var(--border-width) var(--border-strong); }
 .keyIcon { grid-area: 1 / 1; display: grid; place-items: center; color: var(--danger); }
 .itemValue { display: flex; align-items: baseline; gap: var(--space-1); padding-left: var(--space-8); color: var(--foreground); font-size: var(--text-base); font-weight: var(--weight-medium); line-height: var(--leading-body); }
 .itemUnit { color: var(--text-secondary); font-size: var(--text-sm); font-weight: var(--weight-regular); }
 
 /* A rolling number: each digit is a clipped wheel that feathers at its edges, and new columns open from zero width. */
 .ticker { position: relative; display: inline-flex; align-items: flex-start; white-space: nowrap; font-variant-numeric: tabular-nums; user-select: none; }
-.column { --feather: .16em; position: relative; display: inline-block; overflow: hidden; margin-block: calc(var(--feather) * -1); padding-block: var(--feather); mask-image: linear-gradient(to bottom, transparent, #000 calc(var(--feather) * 1.5), #000 calc(100% - var(--feather) * 1.5), transparent); }
+.column { --feather: .16em; position: relative; display: inline-block; overflow: hidden; margin-block: calc(var(--feather) * -1); padding-block: var(--feather); mask-image: linear-gradient(to bottom, transparent, var(--static-black) calc(var(--feather) * 1.5), var(--static-black) calc(100% - var(--feather) * 1.5), transparent); }
 .symbol { display: inline-block; overflow-x: clip; }
 
-.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.srOnly { position: absolute; width: var(--space-px); height: var(--space-px); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .badge, .segment, .item, .overTint { transition: none; } }
 @media (pointer: coarse) { .item { min-height: var(--touch-target); } }

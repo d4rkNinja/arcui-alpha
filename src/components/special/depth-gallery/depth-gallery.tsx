@@ -1,13 +1,15 @@
 'use client'
 import { animate, AnimatePresence, motion, useMotionValue, useMotionValueEvent, useTransform, type AnimationPlaybackControls, type MotionValue } from 'motion/react'
-import { Flag } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
+import { Bookmark } from 'lucide-react'
+import { ElasticIndicator } from '../../../design-system/motion/indicator'
 import { transitions } from '../../../design-system/motion/presets'
 import { iconSize, spring } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { clamp, cx } from '../../../utilities/cx'
-import { stationArt } from './depth-gallery-art'
+import { Button } from '../../actions/button/button'
+import { sceneArt } from './depth-gallery-art'
 import css from './depth-gallery.module.css'
 
 export type DepthGalleryItem = {
@@ -22,19 +24,15 @@ export type DepthGalleryItem = {
   alt?: string
 }
 
-type Station = DepthGalleryItem & { altitude: string; wind: string; headway: string }
-
-const stations: Station[] = [
-  { id: 'dellmatt', title: 'Dellmatt depot', subtitle: 'Lower terminus, valley floor', meta: 'First cabin at 07:40', image: stationArt[0], alt: 'A red cabin leaving the valley depot on a rising cable', altitude: '1,240 m', wind: '70 km/h', headway: '8 min' },
-  { id: 'larch', title: 'Larch meadow pylon', subtitle: 'Tower 4, above the cattle track', meta: 'Inspected every Monday', image: stationArt[1], alt: 'A yellow cabin passing a steel lattice tower', altitude: '1,610 m', wind: '65 km/h', headway: '8 min' },
-  { id: 'cloudline', title: 'Cloudline transfer', subtitle: 'Mid station, cabins change cable', meta: 'Often inside low cloud', image: stationArt[2], alt: 'Two white cabins on a cable running through banks of cloud', altitude: '1,980 m', wind: '60 km/h', headway: '10 min' },
-  { id: 'marrow', title: 'Marrow glacier span', subtitle: 'The longest unsupported stretch', meta: 'Rime checks before opening', image: stationArt[3], alt: 'A blue cabin crossing a glacier on a long cable', altitude: '2,340 m', wind: '55 km/h', headway: '12 min' },
-  { id: 'kestrel', title: 'Kestrel saddle', subtitle: 'Two towers on an exposed ridge', meta: 'Closes first in a crosswind', image: stationArt[4], alt: 'A red cabin hanging between two towers on a bare ridge', altitude: '2,570 m', wind: '50 km/h', headway: '12 min' },
-  { id: 'ridgeback', title: 'Ridgeback summit station', subtitle: 'Upper terminus with a staffed lookout', meta: 'Last cabin down at 17:20', image: stationArt[5], alt: 'The summit station at dusk with a flag and an orange cabin arriving', altitude: '2,860 m', wind: '50 km/h', headway: '12 min' },
-  { id: 'night', title: 'Night inspection run', subtitle: 'Crew only, lights on in each cabin', meta: 'Starts after the last guest', image: stationArt[6], alt: 'Two lit cabins on the cable under a night sky', altitude: '2,100 m', wind: '45 km/h', headway: '20 min' },
-  { id: 'shed', title: 'Cabin shed', subtitle: 'Parking and repair bay at the depot', meta: 'Twelve cabins fit inside', image: stationArt[7], alt: 'A grey cabin parked in the maintenance shed at sunset', altitude: '1,240 m', wind: 'Not rated', headway: 'Not in service' },
+const sample: DepthGalleryItem[] = [
+  { id: 'aldra', title: 'Aldra Lake', subtitle: 'Northern range', meta: '6.4 km loop', image: sceneArt[0]!, alt: 'Snow peaks at dusk reflected in a still lake' },
+  { id: 'tarn', title: 'Pine Tarn', subtitle: 'Upper valley', meta: '4.1 km return', image: sceneArt[1]!, alt: 'Forested slopes under a bright blue sky' },
+  { id: 'mesa', title: 'Copper Basin', subtitle: 'Southern plateau', meta: '9.8 km loop', image: sceneArt[2]!, alt: 'Red ridges at sunset above calm water' },
+  { id: 'night', title: 'Moonwater', subtitle: 'Eastern pass', meta: '3.2 km return', image: sceneArt[3]!, alt: 'Blue mountains under a full moon' },
+  { id: 'fern', title: 'Fern Hollow', subtitle: 'Coastal hills', meta: '5.5 km loop', image: sceneArt[4]!, alt: 'Green hills in morning haze' },
+  { id: 'heather', title: 'Heather Sound', subtitle: 'Western isles', meta: '7.3 km return', image: sceneArt[5]!, alt: 'Violet mountains and a pink evening sky' },
+  { id: 'slate', title: 'Slate Fjord', subtitle: 'Far north', meta: '8.0 km loop', image: sceneArt[6]!, alt: 'Grey peaks in pale winter light' },
 ]
-const sample: DepthGalleryItem[] = stations
 
 const ASPECT = 1.25
 
@@ -63,21 +61,26 @@ function Slide({ item, i, n, pos, card, active, reduced, onPick }: {
       aria-roledescription="slide"
       aria-label={`${i + 1} of ${n}: ${item.title}`}
       aria-hidden={!front}
+      data-front={front || undefined}
       onClick={() => onPick(i)}
       style={{ x, rotateY, scale, opacity, width: card, height: card * ASPECT, zIndex: Math.max(0, 9 - Math.abs(i - active)) }}
     >
+      <span className={css.shadow} aria-hidden="true" />
       <span className={css.frame}>
         <motion.img className={css.image} src={item.image} alt={front ? (item.alt ?? item.title) : ''} draggable={false} style={{ x: drift, objectPosition: item.imagePosition }} />
         <motion.span className={css.haze} aria-hidden="true" style={{ opacity: haze }} />
+      </span>
+      <span className={css.reflection} aria-hidden="true">
+        <motion.img className={css.image} src={item.image} alt="" draggable={false} style={{ x: drift, objectPosition: item.imagePosition }} />
       </span>
     </motion.div>
   )
 }
 
-/** A depth rail of pictures: drag, throw, scroll sideways or use the arrow keys. The front picture stands forward while the others turn and recede. A cable track below marks the position. */
+/** A depth rail of pictures: drag, throw, scroll sideways or use the arrow keys. The front picture stands forward while the others turn and recede, each with a soft grounded shadow and a quiet reflection. */
 export function DepthGallery({
   items = sample,
-  label = 'Stations on the Korvane line',
+  label = 'Places',
   index,
   defaultIndex = 2,
   onIndexChange,
@@ -94,7 +97,7 @@ export function DepthGallery({
   defaultIndex?: number
   /** Called when a different picture settles in front, and while a drag passes over one. */
   onIndexChange?: (index: number) => void
-  /** Replaces the caption beside the rail track. It changes with the front picture. */
+  /** Replaces the caption under the rail. It changes with the front picture. */
   renderCaption?: (item: DepthGalleryItem, index: number) => ReactNode
   /** Extra class on the root. */
   className?: string
@@ -105,7 +108,7 @@ export function DepthGallery({
   const pos = useMotionValue(start)
   const [active, setActive] = useState(start)
   const [dir, setDir] = useState(1)
-  const [width, setWidth] = useState(544)
+  const [width, setWidth] = useState(640)
   const root = useRef<HTMLDivElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const run = useRef<AnimationPlaybackControls | undefined>(undefined)
@@ -113,7 +116,7 @@ export function DepthGallery({
   const later = useTimeout()
   const press = useRef<{ x: number; pos: number; last: number; time: number; v: number; moved: boolean } | null>(null)
   const moved = useRef(false)
-  const card = Math.round(clamp(width * 0.345, 168, 272))
+  const card = Math.round(clamp(width * 0.46, 168, 272))
   const step = card * 0.62
 
   useLayoutEffect(() => {
@@ -189,7 +192,7 @@ export function DepthGallery({
     const p = press.current
     press.current = null
     if (!p?.moved) return
-    const projected = pos.get() + p.v * 0.18
+    const projected = pos.get() + clamp(p.v * 0.18, -3, 3)
     let target = Math.round(projected)
     if (target === Math.round(p.pos) && Math.abs(p.v) > 1) target += p.v > 0 ? 1 : -1
     settle(target, p.v)
@@ -199,13 +202,12 @@ export function DepthGallery({
   if (n === 0) return null
   const current = items[active]
   const shift = reduced ? transitions.instant : transitions.enter
-  const fill = n > 1 ? active / (n - 1) : 0
   return (
     <div ref={root} data-house className={cx(css.root, className)} role="group" aria-roledescription="carousel" aria-label={label} tabIndex={0} onKeyDown={onKey}>
       <div
         ref={stage}
         className={css.stage}
-        style={{ height: card * ASPECT, perspective: card * 3 }}
+        style={{ height: card * ASPECT + card * 0.24, perspective: card * 3 }}
         onPointerDown={onDown}
         onPointerMove={onMove}
         onPointerUp={onUp}
@@ -214,62 +216,45 @@ export function DepthGallery({
         {items.map((it, i) => <Slide key={it.id} item={it} i={i} n={n} pos={pos} card={card} active={active} reduced={reduced} onPick={pick} />)}
       </div>
       <div className={css.track}>
-        <span className={css.cable} aria-hidden="true" />
-        <motion.span className={css.cableFill} aria-hidden="true" initial={false} animate={{ scaleX: fill }} transition={reduced ? transitions.instant : transitions.press} />
+        <ElasticIndicator selector='[aria-current="true"] > span' className={css.indicator} />
         {items.map((it, i) => (
           <button key={it.id} type="button" tabIndex={-1} className={css.stop} aria-label={`Show ${it.title}`} aria-current={i === active ? 'true' : undefined} onClick={() => go(i)}>
-            <motion.span className={css.tick} initial={false} animate={{ scaleY: i === active ? 1.8 : 1, opacity: i === active ? 1 : 0.6 }} transition={reduced ? transitions.instant : transitions.press} data-active={i === active || undefined} />
+            <span className={css.tick} />
           </button>
         ))}
       </div>
       <div className={css.caption}>
-        <span className={css.index} aria-hidden="true">{String(active + 1).padStart(2, '0')}<span className={css.of}> / {String(n).padStart(2, '0')}</span></span>
-        <div className={css.text}>
-          <AnimatePresence mode="wait" initial={false} custom={dir}>
-            <motion.div key={current.id} custom={dir} variants={{ in: (d: number) => ({ opacity: 0, y: reduced ? 0 : d * 10 }), at: { opacity: 1, y: 0 }, out: { opacity: 0 } }} initial="in" animate="at" exit="out" transition={shift}>
-              {renderCaption ? renderCaption(current, active) : (
-                <>
-                  <div className={css.title}>{current.title}</div>
-                  {current.subtitle && <div className={css.subtitle}>{current.subtitle}</div>}
-                  {current.meta && <div className={css.meta}>{current.meta}</div>}
-                </>
-              )}
-            </motion.div>
-          </AnimatePresence>
-        </div>
+        <AnimatePresence mode="wait" initial={false} custom={dir}>
+          <motion.div key={current.id} custom={dir} className={css.captionInner} variants={{ in: (d: number) => ({ opacity: 0, y: reduced ? 0 : d * 10 }), at: { opacity: 1, y: 0 }, out: { opacity: 0 } }} initial="in" animate="at" exit="out" transition={shift}>
+            {renderCaption ? renderCaption(current, active) : (
+              <>
+                <div className={css.title}>{current.title}</div>
+                {current.subtitle && <div className={css.subtitle}>{current.subtitle}</div>}
+                {current.meta && <div className={css.meta}>{current.meta}</div>}
+              </>
+            )}
+          </motion.div>
+        </AnimatePresence>
       </div>
       <span className={css.sr} role="status" aria-live="polite">{`${current.title}, ${active + 1} of ${n}`}</span>
     </div>
   )
 }
 
-/** The rail in a framed panel, with a ledger of station figures in a side column and a flag button in the header. */
+/** The rail with a save action for the picture in front. */
 export function DepthGalleryDemo() {
-  const [index, setIndex] = useState(2)
-  const [flagged, setFlagged] = useState<Record<string, boolean>>({})
-  const station = stations[index]
-  const isFlagged = !!flagged[station.id]
+  const [front, setFront] = useState(2)
+  const [saved, setSaved] = useState<string[]>([])
+  const item = sample[front]!
+  const kept = saved.includes(item.id)
   return (
-    <section data-house className={css.demo} aria-label="Korvane line station browser">
-      <header className={css.head}>
-        <h2 className={css.heading}>Korvane aerial tramway</h2>
-        <button type="button" className={css.flag} aria-pressed={isFlagged} onClick={() => setFlagged((s) => ({ ...s, [station.id]: !s[station.id] }))}>
-          <Flag size={iconSize.md} aria-hidden="true" />
-          {isFlagged ? 'Flagged for crew' : 'Flag for crew'}
-        </button>
-      </header>
-      <div className={css.body}>
-        <DepthGallery items={stations} index={index} onIndexChange={setIndex} />
-        <aside className={css.ledgerCard} aria-label="Selected station facts">
-          <h3 className={css.ledgerTitle}>Station facts</h3>
-          <dl className={css.ledger}>
-            <div><dt>Altitude</dt><dd>{station.altitude}</dd></div>
-            <div><dt>Wind limit</dt><dd>{station.wind}</dd></div>
-            <div><dt>Cabin interval</dt><dd>{station.headway}</dd></div>
-          </dl>
-        </aside>
-      </div>
-      <p className={css.sampleNote}>Sample station data. Flagging is local to this preview.</p>
-    </section>
+    <div className={css.demo} data-house="">
+      <DepthGallery onIndexChange={setFront} />
+      <Button variant={kept ? 'soft' : 'primary'} className={css.save} aria-pressed={kept} onClick={() => setSaved((all) => (kept ? all.filter((id) => id !== item.id) : [...all, item.id]))}>
+        <Bookmark size={iconSize.sm} fill={kept ? 'currentColor' : 'none'} aria-hidden="true" />
+        {kept ? 'Saved' : 'Save place'}
+      </Button>
+      <p className={css.sampleNote}>Sample places. Saving stays on this page.</p>
+    </div>
   )
 }

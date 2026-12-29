@@ -55,6 +55,8 @@ export function ServiceRow({ name, state }: { name: string; state: "online" | "d
 
 A heading row with filters, then the table or list, then the selection bar. Numbers right aligned with tabular figures. Set `data-density="compact"` on the data region when people scan many rows.
 
+Used by: `status-page`.
+
 ## Tokens
 
 `--accent`, `--danger`, `--success`, `--surface`, `--text-muted`, `--text-secondary`, `--warning`

@@ -2,9 +2,10 @@
 import { animate, motion, useMotionValue, useSpring, useTransform, type MotionStyle } from 'motion/react'
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
-import { duration, easing, spring } from '../../../design-system/tokens/tokens'
+import { duration, easing, iconSize, spring } from '../../../design-system/tokens/tokens'
+import { Aperture } from 'lucide-react'
 import { cx } from '../../../utilities/cx'
-import { GLITTER_MASK, plotMap } from './tilt-card-art'
+import { GLITTER_MASK, sealArt } from './tilt-card-art'
 import styles from './tilt-card.module.css'
 
 export interface HoloCardProps {
@@ -158,74 +159,71 @@ function Shine() {
   )
 }
 
-/** Small sprouting seedling used as the society mark. */
-function Mark({ size }: { size: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M12 21v-9" />
-      <path d="M12 12c0-4 2.5-6.5 7-6.5 0 4-2.5 6.5-7 6.5Z" />
-      <path d="M12 15c0-3-2-5-6-5 0 3 2 5 6 5Z" />
-    </svg>
-  )
-}
-
-/** A plot holder card for an allotment society. It leans toward the pointer with a foil sheen and turns over to show the plot rules. */
+/** A team member card. It leans toward the pointer with a foil sheen and turns over to show the plan details. */
 export function TiltCard({
-  name = 'Halvard Peeters',
-  tier = 'Bed steward, north terrace',
-  code = 'greenacre-row.example/plots/n14',
-  badge = 'Plot N14',
-  since = '2019',
-  shipped = '63',
+  name = 'Amara Okafor',
+  tier = 'Product engineer',
+  code = 'ACME-0142-7781',
+  badge = 'Team plan',
+  since = '2024',
+  shipped = '212',
   ...rest
 }: Omit<HoloCardProps, 'front' | 'back'> & {
-  /** Plot holder name. */
+  /** Member name. */
   name?: string
   /** Role line under the name. */
   tier?: string
-  /** Address printed at the foot of the back. */
+  /** Member number printed at the foot of the back. */
   code?: string
-  /** Plot number shown in the chip. */
+  /** Plan shown in the chip. */
   badge?: string
-  /** Year the holder took the plot. */
+  /** Year the member joined. */
   since?: string
-  /** Number of harvest logs filed. */
+  /** Number of deploys by the member. */
   shipped?: string
 }) {
   return (
     <HoloCard
       {...rest}
       front={
-        <div className={styles.front}>
+        <div className={styles.front} data-theme="dark">
           <div className={styles.band}>
-            <span className={styles.society}><Mark size={18} />Greenacre Row</span>
+            <Aperture size={iconSize.xl} aria-hidden="true" />
             <span className={styles.badge}>{badge}</span>
           </div>
+          <div className={styles.art}>
+            <img className={styles.seal} src={sealArt} alt="" width={200} height={200} draggable={false} />
+          </div>
           <div className={styles.body}>
-            <img className={styles.map} src={plotMap} alt="" width={200} height={110} />
-            <div className={styles.identity}><span className={styles.name}>{name}</span><span className={styles.tier}>{tier}</span></div>
+            <div className={styles.identity}>
+              <span className={styles.name}>{name}</span>
+              <span className={styles.tier}>{tier}</span>
+            </div>
             <dl className={styles.ledger}>
-              <div><dt>Holder since</dt><dd>{since}</dd></div>
-              <div><dt>Harvest logs</dt><dd>{shipped}</dd></div>
+              <div><dt>Member since</dt><dd>{since}</dd></div>
+              <div><dt>Deploys</dt><dd>{shipped}</dd></div>
             </dl>
           </div>
         </div>
       }
       back={
-        <div className={styles.front}>
-          <div className={styles.band}><span className={styles.society}>Plot rules</span></div>
+        <div className={styles.front} data-theme="dark">
+          <div className={styles.band}>
+            <span className={styles.heading}>Membership</span>
+            <span className={styles.badge}>{badge}</span>
+          </div>
           <div className={styles.body}>
-            <ol className={styles.rules}>
-              <li>Water butts are shared. Refill what you use.</li>
-              <li>Fires only on the first Saturday of the month.</li>
-              <li>Keep the paths wide enough for a barrow.</li>
-              <li>Label every compost bay you fill.</li>
-            </ol>
-            <span className={styles.url}>{code}</span>
+            <dl className={styles.rows}>
+              <div><dt>Workspace</dt><dd>Acme</dd></div>
+              <div><dt>Seat</dt><dd>14 of 25</dd></div>
+              <div><dt>Renews</dt><dd>Mar 4, 2027</dd></div>
+              <div><dt>Support</dt><dd>Priority</dd></div>
+              <div><dt>Access</dt><dd>Deploy, billing</dd></div>
+            </dl>
+            <span className={styles.code}>{code}</span>
           </div>
         </div>
       }
     />
   )
 }
-

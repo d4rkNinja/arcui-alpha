@@ -1,56 +1,38 @@
 'use client'
-import type { CSSProperties } from 'react'
-import { Waypoints } from 'lucide-react'
-import { iconSize } from '../../../design-system/tokens/tokens'
+import { useState } from 'react'
+import SegmentedControl from '../../inputs/segmented-control/segmented-control'
+import { ChartCard, ChartDemo } from '../radial-chart/radial-chart-card'
 import { NetworkGraph, type GraphNode } from './network-graph'
-import d from './network-graph-demo.module.css'
 
-/* The night-operations service map. Colour is the layer: edge teal, core violet, data amber, workers blue. */
-const nodes: GraphNode[] = [
-  { id: 'Gateway', group: 0, x: 200, y: 116 },
-  { id: 'Auth', group: 0, x: 92, y: 46 },
-  { id: 'Orders', group: 1, x: 306, y: 46 },
-  { id: 'Search', group: 1, x: 88, y: 138 },
-  { id: 'Billing', group: 1, x: 318, y: 132 },
-  { id: 'Database', group: 2, x: 196, y: 212 },
-  { id: 'Queue', group: 3, x: 322, y: 208 },
-  { id: 'Notify', group: 3, x: 74, y: 210 },
+/* Each window scales the same topology by its own traffic: node name, x, y, group, then requests per second per window. */
+const rows: [string, number, number, number, number, number, number][] = [
+  ['Gateway', 200, 98, 0, 1240, 1180, 960],
+  ['Auth', 92, 34, 0, 610, 590, 470],
+  ['Orders', 306, 34, 1, 420, 405, 330],
+  ['Search', 86, 154, 1, 380, 350, 290],
+  ['Billing', 318, 154, 1, 160, 150, 120],
+  ['Database', 200, 224, 2, 1480, 1390, 1130],
+  ['Queue', 330, 224, 3, 220, 240, 180],
+  ['Mailer', 70, 224, 3, 90, 84, 66],
 ]
-const links: [string, string][] = [
-  ['Gateway', 'Auth'], ['Gateway', 'Orders'], ['Gateway', 'Search'],
-  ['Orders', 'Billing'], ['Orders', 'Database'], ['Search', 'Database'], ['Auth', 'Database'],
-  ['Billing', 'Queue'], ['Queue', 'Notify'],
-]
-const layers = [
-  { name: 'Edge', color: 'var(--series-1)' },
-  { name: 'Core', color: 'var(--series-2)' },
-  { name: 'Data', color: 'var(--series-3)' },
-  { name: 'Workers', color: 'var(--series-4)' },
+const windows = [
+  { id: '5m', label: '5 min', span: 'the last 5 minutes', previous: 1150 },
+  { id: '1h', label: '1 hour', span: 'the last hour', previous: 1204 },
+  { id: '24h', label: '24 hours', span: 'the last 24 hours', previous: 902 },
 ]
 
-/** The reference state: a service map in an operations panel. Nodes drag, neighbours trace, and arrow keys nudge the focused node. */
+/** A service map in a chart card: the window switch updates the traffic, the legend hides a layer and nodes drag. */
 export function NetworkGraphDemo() {
+  const [range, setRange] = useState('5m')
+  const index = Math.max(0, windows.findIndex((w) => w.id === range))
+  const nodes: GraphNode[] = rows.map(([id, x, y, group, ...values]) => ({ id, x, y, group, value: values[index] }))
   return (
-    <div className={d.demo} data-house="">
-      <section className={d.panel} aria-label="Service map">
-        <header className={d.head}>
-          <div className={d.titles}>
-            <span className={d.title}>Service map</span>
-            <span className={d.sub}>Production estate, night operations</span>
-          </div>
-          <span className={d.headMeta}><Waypoints size={iconSize.sm} aria-hidden="true" />8 services, 9 links</span>
-        </header>
-        <div className={d.body}>
-          <NetworkGraph nodes={nodes} links={links} title="Service dependencies" />
-        </div>
-        <footer className={d.foot}>
-          <span className={d.keys}>
-            {layers.map((l) => <span key={l.name} className={d.key} style={{ '--series': l.color } as CSSProperties}><span className={d.swatch} aria-hidden="true" />{l.name}</span>)}
-          </span>
-          <span data-push="">Drag a node to rearrange the map</span>
-        </footer>
-      </section>
-      <p className={d.muted}>Sample topology. Dragging, tracing and keyboard nudging are real.</p>
-    </div>
+    <ChartDemo label="Network graph" note="Sample topology">
+      {({ loading, empty }) => (
+        <ChartCard title="Service map" detail={`Production requests, ${windows[index].span}`} actions={<SegmentedControl label="Window" value={range} onValueChange={setRange} options={windows.map((w) => ({ value: w.id, label: w.label }))} />}>
+          <NetworkGraph loading={loading} nodes={empty ? [] : nodes} groups={['Edge', 'Core', 'Data', 'Workers']} previous={windows[index].previous} />
+        </ChartCard>
+      )}
+    </ChartDemo>
   )
 }

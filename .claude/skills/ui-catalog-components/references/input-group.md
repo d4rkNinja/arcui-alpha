@@ -72,15 +72,15 @@ export function PayoutAmount() {
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
-Used by: `answer-card`, `domain-verify`, `env-variables`, `invite-people`, `magic-link`, `mcp-servers`, `request-board`, `settings-search`, `site-footer`, `split-signup`, `support-widget`, `team-members` and 1 more.
+Used by: `answer-card`, `mcp-servers`, `request-board`, `site-footer`, `support-widget`, `team-members`, `webhook-tester`.
 
 ## Tokens
 
-`--accent-line`, `--control-height-sm`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-height`, `--field-shadow`, `--foreground`, `--menu-item-height`, `--menu-item-radius`, `--menu-pad`, `--radius-control`, `--radius-panel`, `--shadow-floating`, `--success`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent-line`, `--control-height-md`, `--control-height-sm`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-height`, `--field-shadow`, `--foreground`, `--menu-item-height`, `--menu-item-radius`, `--menu-pad`, `--radius-control`, `--radius-panel`, `--shadow-floating`, `--success`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-sm`, `--field-height`, `--menu-item-height`, `--radius-control`, `--radius-panel`, `--space-10`, `--space-3`.
+Follows the density mode through `--control-height-md`, `--control-height-sm`, `--field-height`, `--menu-item-height`, `--radius-control`, `--radius-panel`, `--space-10`, `--space-3`.
 
 ## Motion
 
@@ -99,6 +99,10 @@ Follows the density mode through `--control-height-sm`, `--field-height`, `--men
 - Pointer focus draws no ring; keyboard focus shows Arc's shared focus ring. The shell's border turns to the foreground color while anything inside has focus or the picker menu is open.
 - Built on Radix primitives for focus and keyboard behaviour.
 - Announces results to screen readers.
+
+## Responsive
+
+- Grows targets to 44px on touch screens.
 
 ## Anti-patterns
 

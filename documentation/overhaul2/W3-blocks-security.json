@@ -1,0 +1,212 @@
+{
+  "batch": "W3-blocks-security",
+  "requests": [
+    "Run `npm run skills` (and the registry build): new props on these blocks leave the generated catalogue references out of date (tests/system.test.ts skill-file assertions).",
+    "src/registry/use-cases.json: login-split \"use\" should say \"beside a brand image\" instead of the schedule board.",
+    "src/registry/use-cases.json: split-signup \"use\" should say \"Returning users sign in ... beside artwork and a quote\" (no guests).",
+    "src/registry/use-cases.json: api-keys \"avoid\" should drop \"Takes no props\"; creation is simulated unless onCreate is passed.",
+    "src/registry/use-cases.json: security-settings \"avoid\" should drop \"the pairing pattern cannot be scanned\"; the QR code is now real, checks stay simulated.",
+    "src/registry/use-cases.json: notification-preferences \"use\" should say \"per-project overrides\" instead of \"per-unit\".",
+    "Not from this batch: tests/system.test.ts also fails on impure CSS selectors in data-display/feedback modules and a missing use case for alert-rules."
+  ],
+  "items": [
+    {
+      "name": "login-split",
+      "catalog": [
+        "login-split"
+      ],
+      "status": "verified",
+      "gaps": "Novelty rink content, invented provider names with letter glyphs, grey schedule table and bordered provider stack in place of a brand image, no account recognition, forgot password or wrong-password state.",
+      "changes": "Rebuilt: email-first form that looks up the account then morphs to a password step with avatar and change-email control, loading/error/success button states, forgot password, real provider marks, original brand artwork (imageSrc replaceable), full screen option. New props: onLookup, demoPassword, providers, onProvider, onForgotPassword, imageSrc, imageAlt, fullScreen.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction"
+      ]
+    },
+    {
+      "name": "magic-link",
+      "catalog": [
+        "magic-link"
+      ],
+      "status": "verified",
+      "gaps": "Volunteer-warehouse theme, two-column card with a crate drawing and numbered progress margin (wrong form factor), invented providers, ledger table on the sent step.",
+      "changes": "Compact sign in card: Google and GitHub, work email with typo fix, send button, then a same-size check your inbox step with an envelope that seals once per send, mail shortcuts, resend countdown and change email. Public props kept.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction"
+      ]
+    },
+    {
+      "name": "split-signup",
+      "catalog": [
+        "glass-split-signin"
+      ],
+      "status": "verified",
+      "gaps": "Lodge and bathhouse theme with a floor plan, icon-only invented providers, footer bars under the form, quote card over a diagram.",
+      "changes": "Inset rounded artwork panel (imageSrc replaceable) with a frosted labelled sample quote; Google and GitHub, email and password built from Input and PasswordField, forgot password note, rejected and success states with account row. New prop: imageSrc.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction"
+      ]
+    },
+    {
+      "name": "two-factor-setup",
+      "catalog": [
+        "two-factor-setup"
+      ],
+      "status": "verified",
+      "gaps": "Greenhouse controller theme, wide two-column layout with a numbered rail and app list (wrong form factor), actions in the header, card height changed between steps.",
+      "changes": "One fixed-size 440px card: progress segments, scan step with real QR and copyable key, code step with OTP success/error and a sample authenticator row with countdown ring, backup codes with copy and download, done state with drawn tick. All public props kept.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "api-keys",
+      "catalog": [
+        "api-keys"
+      ],
+      "status": "verified",
+      "gaps": "Nursery theme, keys as cells split into two environment panels, create button and warning in a footer bar, no scope descriptions or key metadata.",
+      "changes": "Single list with env badge, masked prefix, scope chips, last used; rows expand to creator, requests and hold to revoke; Create key unfolds into a named form with environment and described scopes, then shows the secret once (masked as soon as the panel closes); empty state and validation. New props: keys, scopes, onCreate, onRevoke, currentUser.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction"
+      ]
+    },
+    {
+      "name": "domain-verify",
+      "catalog": [
+        "domain-verify"
+      ],
+      "status": "verified",
+      "gaps": "Farm dashboard theme, numbered setup rail and empty artwork, header action, records as stacked blocks with grey type labels, no column structure.",
+      "changes": "Domain box with host line (becomes certificate line when verified), Type/Name/Value/Status record list with copy, fix note that expands under a misconfigured record, status line plus one morphing primary action (Add domain, Verify DNS, Check again, Add another). New prop: defaultAdded; the demo starts with records listed.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction"
+      ]
+    },
+    {
+      "name": "env-variables",
+      "catalog": [
+        "env-variables"
+      ],
+      "status": "verified",
+      "gaps": "Callout dispatch board theme, Change text button broke onto two lines, underline tabs and permanent footer bar, no updated-by context, terse import summary with no per-line result.",
+      "changes": "Header with Import .env and Add variable, search and Variables/Compare switch, rows with key, author, masked value and scope boxes (pills on narrow), pencil editor, collapsing redeploy banner with loading and success, per-line import preview, compare view with counts and Show matching. New prop: currentUser. Exports kept.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "interaction"
+      ]
+    },
+    {
+      "name": "roles-permissions",
+      "catalog": [
+        "roles-permissions"
+      ],
+      "status": "verified",
+      "gaps": "Creamery theme, list-detail with switches instead of a matrix (wrong form factor), header action strip, tinted footer.",
+      "changes": "Permission matrix with role column menus (duplicate, reset, remove), collapsible group rows with tri-state boxes that ripple, hover column band, change dots, arrow-key grid, UnsavedBar review bar with affected count; one-role view with role picker below 680px.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction"
+      ]
+    },
+    {
+      "name": "security-settings",
+      "catalog": [
+        "security-settings"
+      ],
+      "status": "verified",
+      "gaps": "Rink desk theme, jump strip plus device inspector, vertical numbered setup, fake non-scanning pattern, boxes inside boxes.",
+      "changes": "One card with three hairline-separated sections: two-factor with a gliding Scan/Verify/Save codes rail, real QR and OTP code entry; password change with PasswordStrength and loading/success; session list with per-row revoke and morphing confirm for signing out the others. Public props kept.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "interaction"
+      ]
+    },
+    {
+      "name": "notification-preferences",
+      "catalog": [
+        "notification-preferences"
+      ],
+      "status": "verified",
+      "gaps": "Rescue-team theme, expandable alert cards instead of a matrix (wrong form factor), channel switches in a separate band, inline unit panel, footer bar.",
+      "changes": "Event by channel matrix with tri-state column boxes that ripple, per-row mute, saved ticks, gliding selected row, save status, floating undo (also Ctrl/Cmd+Z), project overrides drawer with difference list and reset, live preview of each enabled channel; product sample data; under 600px rows stack with labelled boxes.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction"
+      ]
+    },
+    {
+      "name": "settings-search",
+      "catalog": [
+        "settings-command"
+      ],
+      "status": "verified",
+      "gaps": "Tasting room theme, one pane per section, search in a centred dialog, save controls in the header, oversized sliders and radio cards.",
+      "changes": "Workspace settings on one scrolling page with scroll-following section list; search field grows into an anchored palette with match highlight and key hints, picking scrolls to the row, washes it and focuses the control; UnsavedBar for save/discard with validation failure; horizontal section list on narrow screens. Public props kept.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    }
+  ]
+}

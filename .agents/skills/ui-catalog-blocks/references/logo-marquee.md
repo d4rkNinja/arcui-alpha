@@ -31,7 +31,7 @@ import { LogoMarquee } from './components/ui-system/blocks/marketing/logo-marque
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
 | `title` | `string` | `"Connected tools"` |  |
-| `description` | `string` | `"Design` |  |
+| `description` | `string` | `"Send usage events from the tools you already run."` |  |
 | `brands` | `LogoMarqueeBrand[]` | `exampleBrands` |  |
 | `tone` | `"color" \| "mono"` | `"color"` | `color` shows each mark in its official colors; `mono` draws every mark in the text color. |
 
@@ -43,11 +43,11 @@ Built from: `button`.
 
 ## Tokens
 
-`--foreground`, `--radius-surface`, `--surface`, `--text-secondary`
+`--accent`, `--danger`, `--foreground`, `--radius-surface`, `--success`, `--surface`, `--text-secondary`, `--warning`
 
 ## Density
 
-Follows the density mode through `--radius-surface`, `--space-10`, `--space-16`, `--space-24`, `--space-3`, `--space-4`, `--space-8`.
+Follows the density mode through `--radius-surface`, `--space-10`, `--space-24`, `--space-3`, `--space-4`, `--space-6`, `--space-8`.
 
 ## Motion
 

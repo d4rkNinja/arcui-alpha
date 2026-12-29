@@ -67,7 +67,7 @@ Stack fields with `--space-4`. Every field has a visible label. Put help in `des
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--slider-thumb`, `--slider-track`, `--space-3`, `--space-4`.
+Follows the density mode through `--control-height-md`, `--slider-thumb`, `--slider-track`, `--space-12`, `--space-3`, `--space-4`.
 
 ## Motion
 

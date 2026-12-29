@@ -58,14 +58,14 @@ const standard = [...motionTokens.ease.standard] as Bezier;
 const { duration } = motionTokens;
 
 export const faqExampleItems: FaqItem[] = [
-  { question: "What is Arc?", answer: "Arc gives you editable React components built with Motion and Radix.", category: "General" },
-  { question: "Does it work with my design system?", answer: "Yes. Components read semantic tokens such as surface, border, and accent, so mapping them to your palette takes one stylesheet.", category: "General" },
-  { question: "Is reduced motion supported?", answer: "Every animation has a reduced motion branch. It keeps the final state, focus, and feedback while removing travel and looping.", category: "General" },
-  { question: "Which frameworks are supported?", answer: "Arc targets React 19 and Next.js 16. The components are client components and also run in Vite and React Router apps.", category: "Technical" },
-  { question: "How do I install a component?", answer: "Run the shadcn CLI with the component name, or copy the files by hand. Each page lists the packages it needs.", category: "Technical" },
-  { question: "How do updates work?", answer: "New components and fixes ship in small releases. Run the CLI again to pull the latest version of anything you installed.", category: "Technical" },
-  { question: "Can I use Arc in client projects?", answer: "Yes. Free components are MIT licensed, and a Pro license covers commercial work for you or your team.", category: "Licensing" },
-  { question: "What happens when my plan ends?", answer: "You keep every component you installed. Renewing only matters for new releases and updates.", category: "Licensing" },
+  { question: "What counts as a usage event?", answer: "Any record you send to the events API, such as an API call or a gigabyte stored. Each meter adds up the events that match its name.", category: "General" },
+  { question: "Can I try it before connecting real data?", answer: "Yes. Every new workspace starts with sample meters and customers, so you can preview an invoice before you send a single event.", category: "General" },
+  { question: "Who on my team can change prices?", answer: "Owners and billing admins. Every price change is recorded in the audit log with the person and the time.", category: "General" },
+  { question: "What happens if I send the same event twice?", answer: "Events carry an idempotency key, so a retried request is counted once.", category: "Technical" },
+  { question: "How do I install the client library?", answer: "Run npm install with the package name from your workspace settings, or call the HTTP API directly from any language.", category: "Technical" },
+  { question: "Do you send webhooks?", answer: "Yes. You can subscribe to invoice, payment and spend alert events, and replay a delivery that failed.", category: "Technical" },
+  { question: "Can I change plans in the middle of a cycle?", answer: "Yes. The next invoice splits the charge between the old plan and the new one by day.", category: "Billing" },
+  { question: "What happens when my trial ends?", answer: "Your workspace becomes read only. Your meters and history stay, and billing resumes when you pick a plan.", category: "Billing" },
 ];
 
 const keyOf = (item: FaqItem) => item.id ?? item.question;
@@ -131,7 +131,7 @@ function Question({ item, open, onToggle, query = "", reduced, baseId, layout }:
     <h3 className={styles.heading}>
       {/* reuse-ok: the whole question row is one hit area; Accordion takes plain string titles and owns its open state, so it cannot highlight matches or be controlled. */}
       <button type="button" id={`${safe}-q`} className={styles.trigger} data-faq-trigger="" aria-expanded={open} aria-controls={`${safe}-a`} onClick={onToggle}>
-        <Icon icon={item.category === "Technical" ? Settings01Icon : item.category === "Licensing" ? CreditCardIcon : BookOpenIcon} className={styles.topic} />
+        <Icon icon={item.category === "Technical" ? Settings01Icon : item.category === "Billing" ? CreditCardIcon : BookOpenIcon} className={styles.topic} />
         <span className={styles.question}><Highlight text={item.question} query={query} /></span>
         <Icon icon={Add01Icon} size={iconSize.lg} className={styles.icon} />
       </button>
@@ -168,7 +168,7 @@ function Contact({ contact }: { contact: NonNullable<FaqSectionProps["contact"]>
 export const FaqSection = forwardRef<HTMLElement, FaqSectionProps>(function FaqSection({
   variant = "accordion",
   title = "Frequently asked questions",
-  description = "Installation, customization and licensing.",
+  description = "Metering, setup and billing.",
   items = faqExampleItems,
   multiple = false,
   value,
@@ -252,7 +252,7 @@ export const FaqSection = forwardRef<HTMLElement, FaqSectionProps>(function FaqS
     {variant === "search" && <div className={styles.stack}>
       {heading}
       <div className={styles.searchRow}>
-        <SearchField label="Search questions" placeholder="Try install, license, or motion" value={query} onValueChange={setQuery} />
+        <SearchField label="Search questions" placeholder="Try invoice, webhook or trial" value={query} onValueChange={setQuery} />
         <p className={styles.resultCount} aria-live="polite">{needle ? `${results.length} ${results.length === 1 ? "answer" : "answers"}` : `${items.length} questions`}</p>
       </div>
       {list(results, true)}

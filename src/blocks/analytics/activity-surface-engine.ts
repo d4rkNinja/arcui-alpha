@@ -96,7 +96,7 @@ export class TerrainEngine {
     this.canvas.width = Math.round(w * this.dpr)
     this.canvas.height = Math.round(h * this.dpr)
     // Fit the default view: the grid spans about 24 hours across and 14 units of depth and height.
-    this.baseZoom = Math.min((w * 0.8) / 23.8, (h * 0.66) / 12.2)
+    this.baseZoom = Math.min((w * 0.82) / 23.8, (h * 0.8) / 12.2)
     this.schedule()
   }
 
@@ -155,6 +155,12 @@ export class TerrainEngine {
       this.pitch.v = 0
     }
     this.schedule()
+  }
+
+  /** Springs the camera back to the resting angle and zoom of a view. */
+  resetOrbit(mode: keyof typeof VIEW) {
+    this.zoom.t = 1
+    this.setView(mode)
   }
 
   beginDrag() { this.dragging = true }
@@ -297,14 +303,16 @@ export class TerrainEngine {
     ctx.textBaseline = 'middle'
     ctx.textAlign = 'center'
     const frontW = -3.6 * DEPTH - 0.5
-    for (let hr = 0; hr < HOURS; hr += 3) {
+    const every = this.baseZoom * 3 < 36 ? 6 : 3
+    for (let hr = 0; hr < HOURS; hr += every) {
       const [x, y] = this.project(hr - HOURS / 2 + 0.5, frontW, 0)
       ctx.fillText(hourLabel(hr), x + (this.isTop ? 0 : 14), y + (this.isTop ? 4 : 8))
     }
     ctx.textAlign = 'right'
-    for (const d of [0, 3, 6]) {
+    const allDays = this.isTop && this.baseZoom * this.zoom.x * DEPTH >= pal.fontSize
+    for (const d of allDays ? [0, 1, 2, 3, 4, 5, 6] : [0, 3, 6]) {
       const [x, y] = this.project(-HOURS / 2 - 0.5, (3 - d) * DEPTH, 0)
-      ctx.fillText(DAYS[d], x - 4, y + 2)
+      ctx.fillText(DAYS[d], Math.max(ctx.measureText(DAYS[d]).width + 4, x - 4), y + 2)
     }
 
     const tip = this.hover ?? this.selected

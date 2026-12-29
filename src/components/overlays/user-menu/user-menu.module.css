@@ -1,4 +1,4 @@
-/* Vendored from Arc (https://uiarc.dev), MIT. Restyled to the menu language: an identity frame head, one gliding highlight and elastic switches. */
+/* Vendored from Arc (https://uiarc.dev), MIT. Restyled to the menu language: identity, one gliding highlight and elastic switches on a single surface. */
 .root { position: relative; display: inline-flex; flex: none; vertical-align: middle; }
 
 /* The trigger anchors the menu, so it answers hover and press with color, never with scale. */
@@ -14,8 +14,8 @@
 .face { position: relative; display: inline-grid; width: var(--face-size); height: var(--face-size); flex: none; }
 .face[data-size="sm"] { --face-size: calc(var(--control-height-md) - var(--space-1)); --dot-size: calc(var(--unit) * 2.5); }
 .face[data-size="md"] { --face-size: var(--control-height-md); --dot-size: calc(var(--unit) * 2.5); }
-.portrait { display: block; width: 100%; height: 100%; border-radius: var(--radius-pill); background: var(--surface-muted); object-fit: cover; object-position: 50% 15%; outline: var(--border-width) solid var(--ring); outline-offset: -1px; user-select: none; }
-.face .dot { position: absolute; right: -1px; bottom: -1px; box-shadow: 0 0 0 var(--border-width-thick) var(--presence-surface, var(--surface)); }
+.portrait { display: block; width: 100%; height: 100%; border-radius: var(--radius-pill); background: var(--surface-muted); object-fit: cover; object-position: 50% 15%; outline: var(--border-width) solid var(--ring); outline-offset: calc(-1 * var(--space-px)); user-select: none; }
+.face .dot { position: absolute; right: calc(-1 * var(--space-px)); bottom: calc(-1 * var(--space-px)); box-shadow: 0 0 0 var(--border-width-thick) var(--presence-surface, var(--surface)); }
 
 /* One mark, three shapes: solid for available, a bar for busy, a ring for away. Color and shape change together, so status never rests on color alone. */
 .dot { --dot-color: var(--success); position: relative; display: inline-block; width: var(--dot-size, calc(var(--unit) * 2.5)); height: var(--dot-size, calc(var(--unit) * 2.5)); flex: none; border-radius: var(--radius-pill); background: var(--dot-color); transition: background-color var(--duration-standard) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard); }
@@ -29,20 +29,20 @@
 .dot[data-status="offline"] { --dot-color: var(--text-muted); }
 
 /* The panel scales out of the avatar it belongs to; the component sets the origin once it is placed. */
-.panel { --presence-surface: var(--surface-raised); --panel-width: calc(var(--unit) * 64); position: fixed; top: 0; left: 0; z-index: var(--z-modal); box-sizing: border-box; width: var(--panel-width); max-width: calc(100vw - var(--space-6)); padding: var(--menu-pad); border-radius: var(--radius-panel); background: var(--surface-raised); box-shadow: var(--shadow-floating); color: var(--foreground); font-family: var(--font-body); letter-spacing: var(--tracking-snug); line-height: var(--leading-snug); text-align: left; outline: none; transform-origin: var(--origin-x, 100%) var(--origin-y, 0px); }
+.panel { --presence-surface: var(--surface-raised); --panel-width: calc(var(--unit) * 68); position: fixed; top: 0; left: 0; z-index: var(--z-modal); box-sizing: border-box; width: var(--panel-width); max-width: calc(100vw - var(--space-6)); padding: var(--menu-pad); border-radius: var(--radius-panel); background: var(--surface-raised); box-shadow: var(--shadow-floating); color: var(--foreground); font-family: var(--font-body); letter-spacing: var(--tracking-snug); line-height: var(--leading-snug); text-align: left; outline: none; transform-origin: var(--origin-x, 100%) var(--origin-y, 0px); }
 .panel[data-inline] { position: absolute; top: calc(100% + var(--space-2)); left: auto; }
 .panel[data-inline][data-align="end"] { right: 0; }
 .panel[data-inline][data-align="start"] { left: 0; }
 .panel[data-inline][data-align="center"] { left: 50%; margin-left: calc(-0.5 * var(--panel-width)); }
 
-/* Identity is the frame head of the sheet. */
-.header { display: flex; align-items: center; gap: var(--space-3); margin: calc(-1 * var(--menu-pad)) calc(-1 * var(--menu-pad)) 0; padding: var(--space-3) calc(var(--menu-pad) + var(--menu-item-pad-x)); border-bottom: var(--border-width) solid var(--ring); border-radius: var(--radius-panel) var(--radius-panel) 0 0; background: var(--frame-head); --presence-surface: var(--frame-head); }
+/* Identity sits on the same surface as the rows, parted from them by one hairline. */
+.header { display: flex; align-items: center; gap: var(--space-3); margin: calc(-1 * var(--menu-pad)) calc(-1 * var(--menu-pad)) 0; padding: var(--space-4) calc(var(--menu-pad) + var(--menu-item-pad-x)) var(--space-3); border-bottom: var(--border-width) solid var(--ring); --presence-surface: var(--surface-raised); }
 .identity { display: grid; min-width: 0; flex: 1; gap: var(--space-0-5); }
 /* The name keeps its room; a long plan or role shrinks and truncates first. */
 .nameRow { display: flex; min-width: 0; align-items: center; gap: var(--space-2); }
-.name { min-width: 0; flex: 0 1 auto; overflow: hidden; color: var(--foreground); font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--leading-snug); text-overflow: ellipsis; white-space: nowrap; }
+.name { min-width: 0; flex: 0 1 auto; overflow: hidden; color: var(--foreground); font-size: var(--text-base); font-weight: var(--weight-medium); line-height: var(--leading-snug); text-overflow: ellipsis; white-space: nowrap; }
 .plan { display: inline-block; min-width: 0; max-width: 55%; flex: 0 100 auto; overflow: hidden; margin-inline-start: auto; padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--accent-soft); box-shadow: inset 0 0 0 var(--border-width) var(--accent-line); color: var(--accent-strong); font-size: var(--text-2xs); font-weight: var(--weight-medium); line-height: var(--line-sm); text-overflow: ellipsis; white-space: nowrap; }
-.email { overflow: hidden; color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-snug); text-overflow: ellipsis; white-space: nowrap; }
+.email { overflow: hidden; color: var(--text-muted); font-size: var(--text-sm); line-height: var(--leading-snug); text-overflow: ellipsis; white-space: nowrap; }
 
 .list { position: relative; isolation: isolate; }
 .separator { height: var(--border-width); margin: var(--menu-pad) var(--space-1); background: var(--ring); }
@@ -51,8 +51,8 @@
 /* One highlight follows the pointer and the keyboard. It is the only hover treatment in the menu. */
 .highlight { z-index: -1; border-radius: var(--menu-item-radius); background: var(--highlight); }
 
-.item, .row { position: relative; display: flex; min-height: var(--menu-item-height); box-sizing: border-box; align-items: center; gap: var(--space-2); margin: 0; border-radius: var(--menu-item-radius); }
-.item.item { width: 100%; padding: 0 var(--menu-item-pad-x); border: 0; background: transparent; color: var(--foreground); font: inherit; font-size: var(--text-sm); text-align: left; cursor: pointer; outline: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.item, .row { --menu-item-height: var(--control-height-md); position: relative; display: flex; min-height: var(--menu-item-height); box-sizing: border-box; align-items: center; gap: var(--space-2); margin: 0; border-radius: var(--menu-item-radius); }
+.item.item { width: 100%; padding: 0 var(--menu-item-pad-x); border: 0; background: transparent; color: var(--foreground); font: inherit; font-size: var(--text-base); text-align: left; cursor: pointer; outline: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 .icon { display: inline-grid; width: var(--icon-md); flex: none; place-items: center; color: var(--text-muted); transition: color var(--duration-fast) var(--ease-standard), scale var(--duration-standard) var(--ease-bounce); }
 .icon svg { width: var(--icon-md); height: var(--icon-md); }
 .item[data-highlighted] .icon { color: var(--foreground); scale: var(--scale-drag); }
@@ -64,7 +64,7 @@
 .key { display: inline-block; min-width: 1em; font: inherit; text-align: center; }
 
 .row { padding: var(--space-0-5) var(--space-0-5) var(--space-0-5) var(--menu-item-pad-x); }
-.rowLabel { flex: 1; color: var(--foreground); font-size: var(--text-sm); }
+.rowLabel { flex: 1; color: var(--foreground); font-size: var(--text-base); }
 .row .icon .dot { --dot-size: calc(var(--unit) * 2.5); }
 /* A sunken track; the elastic pill slides under the icons. */
 .segments { --segment: calc(var(--unit) * 7); position: relative; isolation: isolate; display: inline-grid; height: calc(var(--menu-item-height) - var(--space-1)); flex: none; grid-auto-columns: var(--segment); grid-auto-flow: column; padding: var(--space-0-5); border-radius: var(--menu-item-radius); background: var(--surface-muted); box-shadow: inset 0 0 0 var(--border-width) var(--ring); }
@@ -78,15 +78,14 @@
 .spinner { animation: user-menu-spin var(--loop-spin) linear infinite; }
 @keyframes user-menu-spin { to { rotate: 360deg; } }
 
-/* Phones in the first visual version rise as a bottom sheet with larger rows. */
+/* Phones rise a bottom sheet with larger rows. */
 .scrim { position: fixed; inset: 0; z-index: var(--z-toast); background: var(--scrim); -webkit-tap-highlight-color: transparent; }
 .sheet.sheet { --menu-pad: var(--space-2); --menu-item-height: var(--touch-target); position: fixed; top: auto; right: 0; bottom: 0; left: 0; z-index: calc(var(--z-toast) + 1); width: auto; max-width: none; max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain; padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom)); border-radius: var(--radius-surface) var(--radius-surface) 0 0; }
 .handle { display: block; width: calc(var(--unit) * 9); height: var(--space-1); margin: 0 auto var(--space-2); border-radius: var(--radius-pill); background: var(--border-strong); cursor: grab; }
-.sheet .header { background: transparent; }
-.sheet .item, .sheet .rowLabel { font-size: var(--text-base); }
+.sheet .item, .sheet .rowLabel { font-size: var(--text-lg); }
 .sheet .keys { display: none; }
 
-/* Touch keeps the same compact dropdown, a touch taller per row and no wider than the phone allows. */
+/* A wider touch screen keeps the dropdown, a touch taller per row. */
 @media (pointer: coarse) {
   .trigger.trigger { min-height: var(--touch-target); min-width: var(--touch-target); justify-content: center; }
   .panel { --menu-item-height: var(--touch-target); }

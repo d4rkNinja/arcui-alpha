@@ -3,6 +3,8 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { duration, easing } from '../../../design-system/tokens/tokens'
 import { transitions } from '../../../design-system/motion/presets'
+import { ElasticIndicator, GlideHighlight } from '../../../design-system/motion/indicator'
+import { Button } from '../../actions/button/button'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { cx } from '../../../utilities/cx'
@@ -13,7 +15,7 @@ import { InlineCounter } from '../../kit/kit'
 import { ProviderMark, type ProviderMarkId } from './model-marks'
 import styles from './usage-estimator.module.css'
 
-/** A language model the centre could run its assistant on, with prices in US dollars per 1M tokens. */
+/** A language model to compare, with prices in US dollars per 1M tokens. */
 export interface LlmModelPrice {
   id: string
   name: string
@@ -37,25 +39,25 @@ export interface LlmUsagePreset {
   usage: LlmUsage
 }
 
-/** Four jobs the centre's assistant does: hotline intake, care plan lookup, ward rounds and a records backfill. */
+/** Four common workloads. */
 export const llmCostPresets: LlmUsagePreset[] = [
-  { id: 'hotline', label: 'Hotline intake', usage: { inputTokens: 1200, outputTokens: 350, requestsPerDay: 800, cached: false } },
-  { id: 'lookup', label: 'Care plan lookup', usage: { inputTokens: 12000, outputTokens: 450, requestsPerDay: 3000, cached: true } },
-  { id: 'rounds', label: 'Ward rounds', usage: { inputTokens: 24000, outputTokens: 2500, requestsPerDay: 300, cached: true } },
-  { id: 'records', label: 'Records backfill', usage: { inputTokens: 3000, outputTokens: 700, requestsPerDay: 40000, cached: false } },
+  { id: 'chat', label: 'Support chat', usage: { inputTokens: 1200, outputTokens: 350, requestsPerDay: 800, cached: false } },
+  { id: 'search', label: 'Docs search', usage: { inputTokens: 12000, outputTokens: 450, requestsPerDay: 3000, cached: true } },
+  { id: 'agent', label: 'Coding agent', usage: { inputTokens: 24000, outputTokens: 2500, requestsPerDay: 300, cached: true } },
+  { id: 'batch', label: 'Nightly batch', usage: { inputTokens: 3000, outputTokens: 700, requestsPerDay: 40000, cached: false } },
 ]
 
 const mark = (id: ProviderMarkId) => <ProviderMark id={id} />
 /** Sample rates for illustration. The makers and models are invented. */
 export const llmCostSampleModels: LlmModelPrice[] = [
-  { id: 'heron-3-large', name: 'Heron 3 Large', provider: 'Fenwick Labs', mark: mark('fenwick'), input: 5.5, cachedInput: 0.55, output: 27 },
-  { id: 'heron-3-medium', name: 'Heron 3 Medium', provider: 'Fenwick Labs', mark: mark('fenwick'), input: 2.8, cachedInput: 0.28, output: 13 },
-  { id: 'heron-3-small', name: 'Heron 3 Small', provider: 'Fenwick Labs', mark: mark('fenwick'), input: 0.7, cachedInput: 0.07, output: 3.6 },
-  { id: 'curlew-2', name: 'Curlew 2', provider: 'Tidemark AI', mark: mark('tidemark'), input: 2, cachedInput: 0.2, output: 8.4 },
-  { id: 'curlew-2-mini', name: 'Curlew 2 Mini', provider: 'Tidemark AI', mark: mark('tidemark'), input: 0.18, cachedInput: 0.018, output: 1.4 },
-  { id: 'wren-flash', name: 'Wren Flash', provider: 'Reedbed Systems', mark: mark('reedbed'), input: 0.3, cachedInput: 0.04, output: 2.2 },
-  { id: 'wren-nano', name: 'Wren Nano', provider: 'Reedbed Systems', mark: mark('reedbed'), input: 0.08, cachedInput: 0.008, output: 0.5 },
-  { id: 'kestrel-pro', name: 'Kestrel Pro', provider: 'Larkspur Compute', mark: mark('larkspur'), input: 3.6, cachedInput: 0.36, output: 16 },
+  { id: 'atlas-large', name: 'Atlas Large', provider: 'Northwind AI', mark: mark('northwind'), input: 5.5, cachedInput: 0.55, output: 27 },
+  { id: 'atlas-medium', name: 'Atlas Medium', provider: 'Northwind AI', mark: mark('northwind'), input: 2.8, cachedInput: 0.28, output: 13 },
+  { id: 'atlas-mini', name: 'Atlas Mini', provider: 'Northwind AI', mark: mark('northwind'), input: 0.7, cachedInput: 0.07, output: 3.6 },
+  { id: 'corvus-2', name: 'Corvus 2', provider: 'Corvus Labs', mark: mark('corvus'), input: 2, cachedInput: 0.2, output: 8.4 },
+  { id: 'corvus-2-mini', name: 'Corvus 2 Mini', provider: 'Corvus Labs', mark: mark('corvus'), input: 0.18, cachedInput: 0.018, output: 1.4 },
+  { id: 'pico-flash', name: 'Pico Flash', provider: 'Pico Systems', mark: mark('pico'), input: 0.3, cachedInput: 0.04, output: 2.2 },
+  { id: 'pico-nano', name: 'Pico Nano', provider: 'Pico Systems', mark: mark('pico'), input: 0.08, cachedInput: 0.008, output: 0.5 },
+  { id: 'summit-pro', name: 'Summit Pro', provider: 'Summit Compute', mark: mark('summit'), input: 3.6, cachedInput: 0.36, output: 16 },
 ]
 
 /** Monthly cost of a workload, in dollars. `perRequest` is the cost of one call. */
@@ -117,9 +119,8 @@ export interface UsageEstimatorProps {
 }
 
 /**
- * A cost planner for the assistant a wildlife centre runs on its intake line. The model comparison leads: each row is a cost split bar
- * for fresh prompt, reused prompt and replies, ranked cheapest first, and rows move to their new rank as the workload changes. A compact
- * input panel sits beside it. A statement strip under both gives the selected model's bill and its breakdown. Rates are samples.
+ * A monthly cost estimate for a language model workload. The selected model's total leads with its split into input, cached input and
+ * output. Set the workload beside the ranked list: bars glide, prices roll and rows move to their new rank. Rates are samples.
  */
 export function UsageEstimator({
   models = llmCostSampleModels,
@@ -135,8 +136,8 @@ export function UsageEstimator({
   loading = false,
   error,
   onRetry,
-  title = 'Assistant running costs',
-  description = 'Sample rates from the Marsh Lane centre office',
+  title = 'Model cost estimate',
+  description = 'Sample rates, worked out in your browser',
   note,
   className,
 }: UsageEstimatorProps) {
@@ -193,133 +194,60 @@ export function UsageEstimator({
 
   const figures = active
     ? ([
-        ['Fresh prompt', active.cost.input, 0],
-        ['Reused prompt', active.cost.cachedInput, 0],
-        ['Replies', active.cost.output, 0],
-        ['One call', active.cost.perRequest, 3],
+        ['Input', active.cost.input, 0, 'fresh'],
+        ['Cached input', active.cost.cachedInput, 0, 'reused'],
+        ['Output', active.cost.output, 0, 'reply'],
+        ['Per request', active.cost.perRequest, 3, ''],
       ] as const)
     : []
 
+  const chosen = matched?.id ?? 'custom'
+
   return (
-    <section className={cx(styles.card, className)} aria-label={title} aria-busy={loading || undefined} data-house="">
+    <section className={cx(styles.card, className)} aria-label={title} aria-busy={loading || undefined}>
       <header className={styles.head}>
-        <h3 className={styles.title}>{title}</h3>
-        <p className={styles.muted}>{description}</p>
+        <div className={styles.titles}>
+          <h3 className={styles.title}>{title}</h3>
+          <p className={styles.muted}>{description}</p>
+        </div>
+        <div className={styles.total}>
+          <span className={styles.big}>{active && hasList ? <InlineCounter value={active.cost.total} prefix="$" label={`${price(active.cost.total)} per month`} /> : <span className={styles.dash}>$0</span>}</span>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.p key={active?.model.id ?? 'none'} className={styles.muted} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={swap}>
+              {active && hasList ? `per month on ${active.model.name}` : 'per month'}
+            </motion.p>
+          </AnimatePresence>
+        </div>
       </header>
 
+      {active && hasList && (
+        <dl className={styles.figures}>
+          {figures.map(([label, value, decimals, part]) => (
+            <div key={label} className={styles.figure}>
+              <dt>{part && <i data-part={part} aria-hidden="true" />}{label}</dt>
+              <dd>
+                <InlineCounter value={value} prefix="$" decimals={decimals} label={`${label} ${price(value)}`} />
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
+
       <div className={styles.body}>
-        <div className={styles.compare}>
-          <div className={styles.listHead} aria-hidden="true">
-            <span className={styles.colModel}>Model, cheapest first</span>
-            <span className={styles.colSplit}>
-              <span className={styles.key} data-part="fresh">Fresh prompt</span>
-              <span className={styles.key} data-part="reused">Reused</span>
-              <span className={styles.key} data-part="reply">Replies</span>
-            </span>
-            <span className={styles.colCall}>Per call</span>
-            <span className={styles.colMonth}>Monthly</span>
-          </div>
-
-          {loading && (
-            <div className={styles.list} role="status" aria-label="Loading rates">
-              {Array.from({ length: Math.max(1, Math.min(models.length || 8, 8)) }, (_, i) => (
-                <div key={i} className={styles.row} data-skeleton="">
-                  <span className={styles.name}>
-                    <span className={styles.bone} />
-                    <span className={cx(styles.bone, styles.boneWide)} />
-                  </span>
-                  <span className={cx(styles.bone, styles.boneEnd)} />
-                  <span className={styles.track} />
-                </div>
-              ))}
-            </div>
-          )}
-          {!loading && error && (
-            <div className={styles.state} role="alert">
-              <p className={styles.stateTitle}>Prices did not load</p>
-              <p className={styles.muted}>{error}</p>
-              {onRetry && (
-                <button type="button" className={styles.retry} onClick={onRetry}>
-                  Try again
-                </button>
-              )}
-            </div>
-          )}
-          {!loading && !error && ranked.length === 0 && (
-            <div className={styles.state}>
-              <p className={styles.stateTitle}>No models to compare</p>
-              <p className={styles.muted}>Add a model with its rate per 1M tokens and the comparison fills in.</p>
-            </div>
-          )}
-          {hasList && (
-            <div ref={list} className={styles.list} role="radiogroup" aria-label="Models by monthly cost, cheapest first" onKeyDown={onKeyDown}>
-              {ranked.map(({ model, cost }, index) => {
-                const on = model.id === active?.model.id
-                return (
-                  <motion.button
-                    key={model.id}
-                    layout={reduced ? false : 'position'}
-                    transition={transitions.layout}
-                    type="button"
-                    role="radio"
-                    aria-checked={on}
-                    aria-label={`${model.name}, ${price(cost.total)} per month`}
-                    data-id={model.id}
-                    tabIndex={on ? 0 : -1}
-                    className={styles.row}
-                    onClick={() => pick(model.id)}
-                  >
-                    <span className={styles.name}>
-                      <span className={styles.rank} aria-hidden="true">{index + 1}</span>
-                      {model.mark ?? <ProviderMark id="fenwick" />}
-                      <span className={styles.modelName}>{model.name}</span>
-                    </span>
-                    <span className={styles.track} aria-hidden="true">
-                      <motion.span className={styles.split} initial={false} animate={{ scaleX: cost.total / max }} transition={reduced ? transitions.instant : transitions.chart}>
-                        <span className={styles.part} data-part="fresh" style={{ flexGrow: cost.input }} />
-                        <span className={styles.part} data-part="reused" style={{ flexGrow: cost.cachedInput }} />
-                        <span className={styles.part} data-part="reply" style={{ flexGrow: cost.output }} />
-                      </motion.span>
-                    </span>
-                    <span className={styles.call} aria-hidden="true">{price(cost.perRequest)}</span>
-                    <span className={styles.cost} aria-hidden="true">
-                      <InlineCounter value={cost.total} prefix="$" label={`${price(cost.total)} per month`} />
-                    </span>
-                  </motion.button>
-                )
-              })}
-            </div>
-          )}
-        </div>
-
         <div className={styles.inputs} inert={loading || undefined}>
-          <h4 className={styles.inputsTitle}>Workload</h4>
-          <div className={styles.sliders}>
-            <Slider label="Calls each day" min={0} max={requestStops.length - 1} step={1} bubble={false} value={nearest(requestStops, current.requestsPerDay)} format={(i) => count(requestStops[i] ?? 0)} onValueChange={(i) => update({ ...current, requestsPerDay: requestStops[i] ?? current.requestsPerDay })} disabled={loading} />
-            <Slider label="Prompt tokens" min={0} max={inputStops.length - 1} step={1} bubble={false} value={nearest(inputStops, current.inputTokens)} format={(i) => count(inputStops[i] ?? 0)} onValueChange={(i) => update({ ...current, inputTokens: inputStops[i] ?? current.inputTokens })} disabled={loading} />
-            <Slider label="Reply tokens" min={0} max={outputStops.length - 1} step={1} bubble={false} value={nearest(outputStops, current.outputTokens)} format={(i) => count(outputStops[i] ?? 0)} onValueChange={(i) => update({ ...current, outputTokens: outputStops[i] ?? current.outputTokens })} disabled={loading} />
-          </div>
-          <div className={styles.cache}>
-            <Switch label="Reuse stored prompt" checked={current.cached} onCheckedChange={(cached) => update({ ...current, cached })} disabled={loading} />
-            <AnimatePresence initial={false}>
-              {current.cached && (
-                <motion.span key="rate" className={styles.muted} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={fade}>
-                  {Math.round(cacheHitRate * 100)}% of input reused
-                </motion.span>
-              )}
-            </AnimatePresence>
-          </div>
+          <h4 className={styles.srOnly}>Workload</h4>
           {presets !== false && (
             <fieldset className={styles.profiles}>
-              <legend className={styles.legend}>Start from a profile</legend>
+              <legend className={styles.srOnly}>Start from a workload</legend>
               <div className={styles.chips}>
-                {[...presets.map((p) => ({ id: p.id, label: p.label, usage: p.usage as LlmUsage | undefined })), { id: 'custom', label: 'Custom mix', usage: undefined }].map((p) => (
-                  <label key={p.id} className={styles.chip}>
+                <ElasticIndicator selector="[data-checked]" className={styles.pill} />
+                {[...presets.map((p) => ({ id: p.id, label: p.label, usage: p.usage as LlmUsage | undefined })), { id: 'custom', label: 'Custom', usage: undefined }].map((p) => (
+                  <label key={p.id} className={styles.chip} data-checked={chosen === p.id || undefined}>
                     <input
                       type="radio"
                       name={groupName}
                       className={styles.radio}
-                      checked={(matched?.id ?? 'custom') === p.id}
+                      checked={chosen === p.id}
                       disabled={loading}
                       onChange={() => {
                         if (p.usage) update(p.usage)
@@ -331,39 +259,104 @@ export function UsageEstimator({
               </div>
             </fieldset>
           )}
-        </div>
-
-        <div className={styles.statement}>
-          <div className={styles.total}>
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.p key={active?.model.id ?? 'none'} className={styles.muted} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={swap}>
-                {active && hasList ? `${active.model.name}, monthly bill` : 'Monthly bill'}
-              </motion.p>
+          <Slider label="Requests per day" min={0} max={requestStops.length - 1} step={1} bubble={false} value={nearest(requestStops, current.requestsPerDay)} format={(i) => count(requestStops[i] ?? 0)} onValueChange={(i) => update({ ...current, requestsPerDay: requestStops[i] ?? current.requestsPerDay })} disabled={loading} />
+          <Slider label="Input tokens" min={0} max={inputStops.length - 1} step={1} bubble={false} value={nearest(inputStops, current.inputTokens)} format={(i) => count(inputStops[i] ?? 0)} onValueChange={(i) => update({ ...current, inputTokens: inputStops[i] ?? current.inputTokens })} disabled={loading} />
+          <Slider label="Output tokens" min={0} max={outputStops.length - 1} step={1} bubble={false} value={nearest(outputStops, current.outputTokens)} format={(i) => count(outputStops[i] ?? 0)} onValueChange={(i) => update({ ...current, outputTokens: outputStops[i] ?? current.outputTokens })} disabled={loading} />
+          <div className={styles.cache}>
+            <Switch label="Prompt caching" checked={current.cached} onCheckedChange={(cached) => update({ ...current, cached })} disabled={loading} />
+            <AnimatePresence initial={false}>
+              {current.cached && (
+                <motion.span key="rate" className={styles.muted} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={fade}>
+                  {Math.round(cacheHitRate * 100)}% of input cached
+                </motion.span>
+              )}
             </AnimatePresence>
-            <span className={styles.big}>{active && hasList ? <InlineCounter value={active.cost.total} prefix="$" label={`${price(active.cost.total)} per month`} /> : <span className={styles.dash}>$0</span>}</span>
           </div>
           {active && hasList && (
-            <div className={styles.figuresWrap}>
-              <dl className={styles.figures}>
-                {figures.map(([label, value, decimals]) => (
-                  <div key={label} className={styles.figure}>
-                    <dt>{label}</dt>
-                    <dd>
-                      <InlineCounter value={value} prefix="$" decimals={decimals} label={`${label} ${price(value)}`} />
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.p key={active.model.id} className={styles.muted} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={swap}>
-                  {active.model.provider} charges {price(active.model.input)} in, {price(active.model.cachedInput ?? active.model.input)} reused and {price(active.model.output)} out per 1M tokens.
-                </motion.p>
-              </AnimatePresence>
+            <p className={styles.rates}>
+              {active.model.provider} charges {price(active.model.input)} input, {price(active.model.cachedInput ?? active.model.input)} cached and {price(active.model.output)} output per 1M tokens.
+            </p>
+          )}
+        </div>
+
+        <div className={styles.compare}>
+          <div className={styles.listHead} aria-hidden="true">
+            <span>Model, cheapest first</span>
+            <span>Per month</span>
+          </div>
+
+          {loading && (
+            <div className={styles.list} role="status" aria-label="Loading rates">
+              {Array.from({ length: Math.max(1, Math.min(models.length || 8, 8)) }, (_, i) => (
+                <div key={i} className={styles.row} data-skeleton="">
+                  <span className={cx(styles.bone, styles.boneWide)} />
+                  <span className={cx(styles.bone, styles.boneEnd)} />
+                  <span className={styles.track} />
+                </div>
+              ))}
+            </div>
+          )}
+          {!loading && error && (
+            <div className={styles.state} role="alert">
+              <p className={styles.stateTitle}>Prices did not load</p>
+              <p className={styles.muted}>{error}</p>
+              {onRetry && (
+                <Button type="button" variant="secondary" size="sm" onClick={onRetry}>
+                  Try again
+                </Button>
+              )}
+            </div>
+          )}
+          {!loading && !error && ranked.length === 0 && (
+            <div className={styles.state}>
+              <p className={styles.stateTitle}>No models to compare</p>
+              <p className={styles.muted}>Add a model with its rate per 1M tokens and the comparison fills in.</p>
+            </div>
+          )}
+          {hasList && (
+            <div className={styles.listBox}>
+              <GlideHighlight hover="[role=radio]" className={styles.highlight} />
+              <div ref={list} className={styles.list} role="radiogroup" aria-label="Models by monthly cost, cheapest first" onKeyDown={onKeyDown}>
+                {ranked.map(({ model, cost }, index) => {
+                  const on = model.id === active?.model.id
+                  return (
+                    <motion.button
+                      key={model.id}
+                      layout={reduced ? false : 'position'}
+                      transition={transitions.layout}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      aria-label={`${model.name}, ${price(cost.total)} per month`}
+                      data-id={model.id}
+                      tabIndex={on ? 0 : -1}
+                      className={styles.row}
+                      onClick={() => pick(model.id)}
+                    >
+                      <span className={styles.name}>
+                        <span className={styles.rank} aria-hidden="true">{index + 1}</span>
+                        {model.mark ?? <ProviderMark id="northwind" />}
+                        <span className={styles.modelName}>{model.name}</span>
+                      </span>
+                      <span className={styles.cost} aria-hidden="true">
+                        <InlineCounter value={cost.total} prefix="$" label={`${price(cost.total)} per month`} />
+                      </span>
+                      <span className={styles.track} aria-hidden="true">
+                        <motion.span className={styles.split} initial={false} animate={{ scaleX: cost.total / max }} transition={reduced ? transitions.instant : transitions.chart}>
+                          <span className={styles.part} data-part="fresh" style={{ flexGrow: cost.input }} />
+                          <span className={styles.part} data-part="reused" style={{ flexGrow: cost.cachedInput }} />
+                          <span className={styles.part} data-part="reply" style={{ flexGrow: cost.output }} />
+                        </motion.span>
+                      </span>
+                    </motion.button>
+                  )
+                })}
+              </div>
             </div>
           )}
         </div>
       </div>
-      <p className={styles.live} role="status" aria-live="polite">
+      <p className={styles.srOnly} role="status" aria-live="polite">
         {status}
       </p>
       {note && <p className={cx(styles.muted, styles.note)}>{note}</p>}
@@ -376,7 +369,7 @@ export function UsageEstimatorDemo(props: UsageEstimatorProps) {
   const [state, setState] = useState('ready')
   const later = useTimeout()
   return (
-    <div className={styles.demo} data-house="">
+    <div className={styles.demo}>
       <UsageEstimator
         {...props}
         loading={state === 'loading'}
@@ -392,10 +385,10 @@ export function UsageEstimatorDemo(props: UsageEstimatorProps) {
         value={state}
         onValueChange={setState}
         options={[
-          { value: 'ready', label: 'Live rates' },
+          { value: 'ready', label: 'Ready' },
           { value: 'loading', label: 'Loading' },
           { value: 'error', label: 'Error' },
-          { value: 'empty', label: 'No models' },
+          { value: 'empty', label: 'Empty' },
         ]}
       />
     </div>

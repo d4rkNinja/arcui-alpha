@@ -1,11 +1,17 @@
-.controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--unit) * 36)), 1fr)); gap: var(--space-2); }
-.panel { display: grid; min-width: 0; gap: var(--space-1); padding: var(--space-3) var(--space-3); border-radius: var(--radius-control); box-shadow: inset 0 0 0 var(--border-width) var(--ring); background: var(--surface); }
-.head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); font-size: var(--text-xs); }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6) var(--space-5); border-radius: var(--radius-control); outline-offset: var(--space-2); }
+.grid:focus-visible { outline: var(--focus-outline-width) solid var(--accent); }
+.panel { display: grid; min-width: 0; align-content: end; gap: var(--space-0-5); }
 .name { overflow: hidden; color: var(--text-secondary); text-overflow: ellipsis; white-space: nowrap; }
-.value { color: var(--foreground); font-size: var(--text-base); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
-.plot { display: block; width: 100%; height: calc(var(--unit) * 14); overflow: visible; touch-action: pan-y; }
-.line { fill: none; stroke: var(--series-1); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.area { fill: color-mix(in oklab, var(--series-1) 10%, transparent); }
-.cursor { stroke: var(--border-strong); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.dot { stroke: var(--series-1); stroke-width: calc(var(--unit) * 1.75); stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.figure { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-0-5) var(--space-2); }
+.value { color: var(--foreground); font-family: var(--font-display); font-size: var(--text-xl); font-weight: var(--weight-medium); line-height: var(--leading-tight); font-variant-numeric: tabular-nums; }
+.change { display: inline-flex; align-self: center; align-items: center; gap: var(--space-0-5); color: var(--text-secondary); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.change[data-tone="up"] { color: var(--success); }
+.change[data-tone="down"] { color: var(--danger); }
+.plot { display: block; width: 100%; height: calc(var(--unit) * 18); margin-top: var(--space-2); overflow: visible; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+.base { stroke: var(--border-subtle); stroke-width: var(--border-width); vector-effect: non-scaling-stroke; }
+.line { fill: none; stroke: var(--series-1); stroke-width: var(--border-width-thick); stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.area { fill: color-mix(in oklab, var(--series-1) 9%, transparent); }
+.cursor { stroke: var(--border-strong); stroke-width: var(--border-width); vector-effect: non-scaling-stroke; }
+.dot { stroke: var(--series-1); stroke-width: calc(var(--unit) * 2); stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+@container (min-width: 36rem) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-8) var(--space-6); } }

@@ -53,15 +53,14 @@ export interface PrecisionRangeProps {
   className?: string
 }
 
-const ageingPresets: PrecisionPreset[] = [
-  { value: 60, label: 'Young' },
-  { value: 150, label: 'Table' },
-  { value: 270, label: 'Reserve' },
+const budgetPresets: PrecisionPreset[] = [
+  { value: 12000, label: 'Small' },
+  { value: 32000, label: 'Median' },
+  { value: 60000, label: 'Large' },
 ]
-const dayFormat = (v: number) => `${v} days`
-const weekFormat = (v: number) => `${Math.round(v / 7)} wk`
+const money = (v: number) => `$${Number((v / 1000).toFixed(1))}k`
 const SIGMA = 28
-const HALF_BUBBLE = 30
+const HALF_BUBBLE = 34
 const TICK = 22
 
 function Tick({ x0, p1, p2, lens }: { x0: number; p1: MotionValue<number>; p2: MotionValue<number>; lens: MotionValue<number> }) {
@@ -79,21 +78,21 @@ function Tick({ x0, p1, p2, lens }: { x0: number; p1: MotionValue<number>; p2: M
   return <motion.span className={s.tick} style={{ x, scaleY, background }} />
 }
 
-/** A two thumb range along a fine ruler that swells under each thumb. Named marks sit above the ruler and pull gently, and the readouts below it merge when the thumbs meet. */
+/** A two thumb range along a fine ruler that swells under each thumb. Value bubbles ride above the thumbs and fuse when they meet, and named marks below the track pull gently. */
 export function PrecisionRange({
-  label = 'Ageing window',
+  label = 'Budget',
   value,
-  defaultValue = [90, 210],
+  defaultValue = [24000, 48000],
   onValueChange,
   onValueCommit,
-  min = 30,
-  max = 360,
-  step = 5,
+  min = 5000,
+  max = 80000,
+  step = 500,
   largeStep,
   minStepsBetweenThumbs = 0,
-  presets = ageingPresets,
+  presets = budgetPresets,
   magnet = 16,
-  format = dayFormat,
+  format = money,
   thumbLabels,
   name,
   disabled = false,
@@ -288,7 +287,7 @@ export function PrecisionRange({
 
   // Preset labels sit under their stops and are nudged apart when they would overlap.
   const lefts = (() => {
-    const items = [...presets].sort((a, b) => a.value - b.value).map((p) => ({ p, width: p.label.length * 6.6 + 4, x: pxOf(p.value) }))
+    const items = [...presets].sort((a, b) => a.value - b.value).map((p) => ({ p, width: p.label.length * 7 + 8, x: pxOf(p.value) }))
     const out = new Map<string, number>()
     let edge = -Infinity
     for (const it of items) {
@@ -363,7 +362,7 @@ export function PrecisionRange({
 
         <div className={s.labels}>
           {presets.map((pr) => (
-            <button key={pr.label} type="button" className={s.preset} style={{ left: lefts.get(pr.label) }} disabled={disabled} aria-label={`${pr.label}, ${format(pr.value)}`} onClick={() => pickPreset(pr)} onPointerDown={(e) => e.stopPropagation()}>
+            <button key={pr.label} type="button" data-on={current.includes(pr.value) || undefined} className={s.preset} style={{ left: lefts.get(pr.label) }} disabled={disabled} aria-label={`${pr.label}, ${format(pr.value)}`} onClick={() => pickPreset(pr)} onPointerDown={(e) => e.stopPropagation()}>
               {pr.label}
             </button>
           ))}
@@ -374,33 +373,28 @@ export function PrecisionRange({
   )
 }
 
-/** Share of sample wheels that reach a given age inside a window, from a bell curve centred on 180 days. A stand in for real cave records. */
+/** Share of sample proposals priced inside a range, from a bell curve centred on $32k. */
 const bell = (z: number) => 0.5 * (1 + Math.tanh(0.7978845608 * (z + 0.044715 * z ** 3)))
-const share = (a: number, b: number) => Math.round((bell((b - 180) / 70) - bell((a - 180) / 70)) * 100)
+const share = (a: number, b: number) => Math.round((bell((b - 32000) / 15000) - bell((a - 32000) / 15000)) * 100)
+const perMonth = (v: number) => `$${Number((v / 6000).toFixed(1))}k`
 
-/** The ageing window ledger: facts about the wheel on the left, the ruler and the share of cave 3 wheels it covers on the right. */
+/** A budget for a quote request: the range, a total or monthly reading, and the share of sample proposals it covers. */
 export function PrecisionRangeDemo() {
-  const [unit, setUnit] = useState('days')
-  const [band, setBand] = useState<Range>([90, 210])
-  const weeks = unit === 'weeks'
+  const [unit, setUnit] = useState('total')
+  const [band, setBand] = useState<Range>([24000, 48000])
+  const monthly = unit === 'monthly'
   return (
-    <section className={s.card} data-house aria-label="Ageing window for a tomme">
+    <section className={s.card} data-house aria-label="Budget for a website redesign">
       <header className={s.cardHead}>
-        <h3 className={s.title}>Ageing window</h3>
-        <SegmentedControl label="Unit" value={unit} onValueChange={setUnit} options={[{ value: 'days', label: 'Days' }, { value: 'weeks', label: 'Weeks' }]} />
-      </header>
-      <div className={s.body}>
-        <dl className={s.ledger}>
-          <div className={s.entry}><dt>Cheese</dt><dd>Hillside tomme, 6 kg</dd></div>
-          <div className={s.entry}><dt>Cave</dt><dd>Cave 3, north gallery</dd></div>
-          <div className={s.entry}><dt>Turning</dt><dd>Twice a week</dd></div>
-        </dl>
-        <div className={s.control}>
-          <PrecisionRange label="Time in the cave" value={band} onValueChange={setBand} format={weeks ? weekFormat : dayFormat} thumbLabels={['Shortest ageing', 'Longest ageing']} />
+        <div className={s.heading}>
+          <h3 className={s.title}>Website redesign</h3>
+          <p className={s.subtitle}>Six month project</p>
         </div>
-      </div>
+        <SegmentedControl label="Show budget as" value={unit} onValueChange={setUnit} options={[{ value: 'total', label: 'Total' }, { value: 'monthly', label: 'Monthly' }]} />
+      </header>
+      <PrecisionRange label="Budget range" value={band} onValueChange={setBand} format={monthly ? perMonth : money} thumbLabels={['Lowest budget', 'Highest budget']} />
       <p className={s.includes}>
-        Covers <span className={s.pct}><InlineCounter value={share(band[0], band[1])} suffix="%" label="Share of wheels" /></span> of the wheels in cave 3
+        <span className={s.pct}><InlineCounter value={share(band[0], band[1])} suffix="%" label="Share of proposals" /></span> of sample proposals fall in this range
       </p>
     </section>
   )

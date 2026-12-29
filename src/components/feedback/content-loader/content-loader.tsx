@@ -1,11 +1,13 @@
 'use client'
 import { animate, motion, useMotionValue } from 'motion/react'
-import { Check, RotateCw } from 'lucide-react'
+import { AlertCircle, RotateCw } from 'lucide-react'
 import { createContext, useContext, useLayoutEffect, useRef, useState, type CSSProperties, type ElementType, type ReactNode } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
 import { iconSize, duration, easing, stagger as staggers } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
+import { AnimatedCounter } from '../../data-display/animated-counter/animated-counter'
+import { Switch } from '../../inputs/switch/switch'
 import { cx } from '../../../utilities/cx'
 import { v2Avatar } from '../../../utilities/arc/v2-avatars'
 import { Button } from '../../actions/button/button'
@@ -164,10 +166,15 @@ export function MorphBlock({ children, width = '100%', height, radius = 'var(--f
             <motion.span
               className={cx(styles.overlay, !isLines && styles.fill)}
               aria-hidden="true"
-              initial={{ width: start.current.w, height: start.current.h, opacity: 1 }}
-              animate={end ? { width: reduced || isLines ? start.current.w : end.w, height: reduced || isLines ? start.current.h : end.h, opacity: 0 } : { opacity: 1 }}
-              transition={reduced ? { duration: duration.fast, delay } : { ...rest, duration: duration.considered }}
-              style={{ borderRadius: isLines ? undefined : borderRadius }}
+              initial={{ scaleX: 1, scaleY: 1, opacity: 1 }}
+              animate={end ? {
+                // The placeholder stretches to the content's box by transform, so nothing reflows while it fades.
+                scaleX: reduced || isLines || !start.current.w ? 1 : end.w / start.current.w,
+                scaleY: reduced || isLines || !start.current.h ? 1 : end.h / start.current.h,
+                opacity: 0,
+              } : { opacity: 1 }}
+              transition={reduced ? { duration: duration.fast, delay } : rest}
+              style={{ width: start.current.w, height: start.current.h, borderRadius: isLines ? undefined : borderRadius }}
               onAnimationComplete={() => { if (end) setPhase('done') }}
             >
               {isLines && <Bars lines={lines} lineHeight={lineHeight} />}
@@ -180,73 +187,103 @@ export function MorphBlock({ children, width = '100%', height, radius = 'var(--f
 }
 
 export interface ContentLoaderProps {
-  /** While true, the session ledger shows its skeleton blocks. */
+  /** While true, the profile card shows its skeleton blocks. */
   loading?: boolean
+  /** The profile could not be loaded. The card explains and offers Try again. Defaults to false. */
+  error?: boolean
+  /** Called by Try again. */
+  onRetry?: () => void
   /** How long the preview keeps loading after Reload, in ms. */
   delay?: number
 }
 
-const sessionRows: Array<{ key: string; value: string; width: number }> = [
-  { key: 'Target', value: 'Comet Ashby-Lind', width: 132 },
-  { key: 'Seeing', value: 'Steady, 1.4 arcseconds', width: 156 },
-  { key: 'Starts', value: '9:30 pm local time', width: 128 },
+const profileStats = [
+  { key: 'tasks', label: 'Open tasks', value: 12 },
+  { key: 'reviews', label: 'Reviews', value: 3 },
+  { key: 'projects', label: 'Projects', value: 6 },
 ]
 
-/** A ledger for tonight's observing session. Header, operator, rows and the join button start as skeletons and grow into the real content, block by block. */
-export function ContentLoader({ loading = false }: ContentLoaderProps) {
-  const [joined, setJoined] = useState(false)
+/** A member card that arrives as placeholders and grows into the real content, block by block, with loading, loaded and error states. */
+export function ContentLoader({ loading = false, error = false, onRetry }: ContentLoaderProps) {
+  const [assign, setAssign] = useState<'idle' | 'loading' | 'success'>('idle')
+  const later = useTimeout()
+  const run = () => {
+    if (assign !== 'idle') return
+    setAssign('loading')
+    later(() => {
+      setAssign('success')
+      later(() => setAssign('idle'), 1800)
+    }, 700)
+  }
+
+  if (error && !loading) {
+    return (
+      <div className={cx(styles.shell, styles.card, styles.failed)} data-house="" role="alert">
+        <AlertCircle className={styles.failedIcon} size={iconSize.lg} aria-hidden="true" />
+        <p className={styles.name}>This profile did not load</p>
+        <p className={styles.role}>Check your connection, then try again.</p>
+        <Button variant="secondary" onClick={onRetry}>Try again</Button>
+      </div>
+    )
+  }
+
   return (
-    <SkeletonMorph loading={loading} className={styles.card} loadingLabel="Loading session">
-      <div className={styles.band}>
-        <MorphBlock width={120} lines={1} lineHeight={20}><span className={styles.bandTitle}>Session 214</span></MorphBlock>
-        <MorphBlock width={64} height={22} radius="var(--radius-pill)"><span className={styles.chip}>Open</span></MorphBlock>
-      </div>
-      <div className={styles.body}>
-        <div className={styles.operator}>
-          <MorphBlock radius="circle" width={40} height={40}>
-            <img className={styles.avatar} src={v2Avatar('Wanjiru Kamau', 192)} alt="" width={40} height={40} />
-          </MorphBlock>
-          <MorphBlock width={92} lines={1} lineHeight={20}><span className={styles.name}>Wanjiru Kamau</span></MorphBlock>
-          <MorphBlock width={80} lines={1} lineHeight={20}><span className={styles.role}>Operator</span></MorphBlock>
+    <SkeletonMorph loading={loading} className={styles.card} loadingLabel="Loading profile">
+      <div className={styles.who}>
+        <MorphBlock className={styles.fixed} radius="circle" width={56} height={56}>
+          <img className={styles.avatar} src={v2Avatar(2, 192)} alt="" width={56} height={56} />
+        </MorphBlock>
+        <div className={styles.identity}>
+          <MorphBlock width={148} lines={1} lineHeight={24}><span className={styles.name}>Amara Okafor</span></MorphBlock>
+          <MorphBlock width={212} lines={1} lineHeight={20}><span className={styles.role}>Product engineer, Payments</span></MorphBlock>
         </div>
-        <dl className={styles.ledger}>
-          {sessionRows.map((row) => (
-            <div key={row.key} className={styles.entry}>
-              <dt className={styles.key}>{row.key}</dt>
-              <dd className={styles.value}>
-                <MorphBlock width={row.width} lines={1} lineHeight={20}><span className={styles.text}>{row.value}</span></MorphBlock>
-              </dd>
-            </div>
-          ))}
-        </dl>
       </div>
+      <dl className={styles.stats}>
+        {profileStats.map((stat) => (
+          <div key={stat.key} className={styles.stat}>
+            <dt className={styles.key}>
+              <MorphBlock width="80%" lines={1} lineHeight={20}><span className={styles.role}>{stat.label}</span></MorphBlock>
+            </dt>
+            <dd className={styles.value}>
+              <MorphBlock width={36} height={32}><span className={styles.number}><AnimatedCounter value={stat.value} animateOnView size="md" /></span></MorphBlock>
+            </dd>
+          </div>
+        ))}
+      </dl>
       <div className={styles.foot}>
-        <MorphBlock width={128} lines={1} lineHeight={20}><span className={styles.stat}><span className={styles.count}>3 of 6</span> seats taken</span></MorphBlock>
-        <MorphBlock width={96} height={32} radius="var(--frame-radius)">
-          <Button size="sm" variant={joined ? 'secondary' : 'primary'} aria-pressed={joined} onClick={() => setJoined((f) => !f)} style={{ borderRadius: 'var(--frame-radius)', minWidth: 96, height: 32 }}>
-            {joined ? 'Joined' : 'Join'}
-            {joined && <Check size={iconSize.sm} aria-hidden="true" />}
-          </Button>
+        <MorphBlock width={112} lines={1} lineHeight={20}><span className={styles.role}>Active 2 h ago</span></MorphBlock>
+        <MorphBlock className={styles.fixed} width="calc(var(--unit) * 32)" height="var(--control-height-md)" radius="var(--radius-control)">
+          <Button className={styles.assign} status={assign} successLabel="Assigned" onClick={run}>Assign task</Button>
         </MorphBlock>
       </div>
     </SkeletonMorph>
   )
 }
 
-/** Preview that adds a Reload control above the ledger. It shows sample data and finishes loading after a short wait. */
+/** The member card with Reload to replay the skeleton and a switch that makes the next load fail. */
 export function ContentLoaderDemo({ loading = false, delay = 1400 }: ContentLoaderProps) {
   const [busy, setBusy] = useState(loading)
+  const [fail, setFail] = useState(false)
+  const [error, setError] = useState(false)
   const later = useTimeout()
-  const reload = () => { setBusy(true); later(() => setBusy(false), delay) }
+  const reload = (failing: boolean) => {
+    setError(false)
+    setBusy(true)
+    later(() => {
+      setBusy(false)
+      setError(failing)
+    }, delay)
+  }
   return (
     <div className={styles.demo} data-house="">
+      <ContentLoader loading={busy} error={error} onRetry={() => { setFail(false); reload(false) }} />
       <div className={styles.toolbar}>
-        <Button size="sm" variant="secondary" onClick={reload} disabled={busy}>
+        <Button size="sm" variant="secondary" onClick={() => reload(fail)} disabled={busy}>
           <RotateCw size={iconSize.sm} aria-hidden="true" /> Reload
         </Button>
-        <span className={styles.note}>Sample session data</span>
+        <Switch label="Fail the next load" checked={fail} onCheckedChange={setFail} />
       </div>
-      <ContentLoader loading={busy} />
+      <p className={styles.note}>Sample profile. Loading is simulated.</p>
     </div>
   )
 }

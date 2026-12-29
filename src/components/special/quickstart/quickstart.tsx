@@ -1,9 +1,10 @@
 'use client'
 import { iconSize } from "../../../design-system/tokens/tokens";
 import { AnimatePresence, motion } from 'motion/react'
-import { AlertCircle, Check, Copy, KeyRound, Loader2, Package, Rocket } from 'lucide-react'
-import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
+import { AlertCircle, Check, Copy, Loader2 } from 'lucide-react'
+import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
+import { ElasticIndicator } from '../../../design-system/motion/indicator'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { cx, seeded } from '../../../utilities/cx'
@@ -31,7 +32,7 @@ export interface QuickstartProps {
   description?: ReactNode
   /** Muted label at the top right, such as the SDK version. */
   version?: ReactNode
-  /** One entry per side index row. */
+  /** One tab per framework. */
   frameworks?: QuickstartFramework[]
   /** Controls the selected framework id. */
   framework?: string
@@ -61,39 +62,39 @@ export interface QuickstartProps {
 
 export const sampleFrameworks: QuickstartFramework[] = [
   {
-    id: 'board', label: 'Wall board',
-    install: { packages: '@routelog/board' },
-    key: { file: '.env.board', code: 'ROUTELOG_KEY={{key}}' },
+    id: 'next', label: 'Next.js',
+    install: { packages: '@beacon/next' },
+    key: { file: '.env.local', code: 'NEXT_PUBLIC_BEACON_KEY={{key}}' },
     code: {
-      file: 'src/wall-board.tsx',
-      code: 'import { RouteLog } from "@routelog/board";\n\nexport function WallBoard() {\n  return <RouteLog wall="slab-2" apiKey={process.env.ROUTELOG_KEY} />;\n}',
+      file: 'app/layout.tsx',
+      code: 'import { Beacon } from "@beacon/next";\n\nexport default function Layout({ children }) {\n  return (\n    <body>{children}<Beacon /></body>\n  );\n}',
     },
   },
   {
-    id: 'kiosk', label: 'Front desk',
-    install: { packages: '@routelog/kiosk' },
-    key: { file: '.env', code: 'KIOSK_ROUTELOG_KEY={{key}}' },
+    id: 'react', label: 'React',
+    install: { packages: '@beacon/react' },
+    key: { file: '.env', code: 'VITE_BEACON_KEY={{key}}' },
     code: {
-      file: 'src/desk.ts',
-      code: 'import { openKiosk } from "@routelog/kiosk";\n\nopenKiosk({\n  apiKey: process.env.KIOSK_ROUTELOG_KEY,\n  desk: "front",\n});',
+      file: 'src/main.tsx',
+      code: 'import { BeaconProvider } from "@beacon/react";\n\nroot.render(\n  <BeaconProvider>\n    <App />\n  </BeaconProvider>\n);',
     },
   },
   {
-    id: 'app', label: 'Setter app',
-    install: { packages: '@routelog/setter' },
-    key: { file: '.env', code: 'SETTER_KEY={{key}}' },
+    id: 'node', label: 'Node',
+    install: { packages: '@beacon/node' },
+    key: { file: '.env', code: 'BEACON_KEY={{key}}' },
     code: {
-      file: 'app/setter.tsx',
-      code: 'import { SetterProvider } from "@routelog/setter";\n\nexport function App({ children }) {\n  return (\n    <SetterProvider apiKey={process.env.SETTER_KEY}>\n      {children}\n    </SetterProvider>\n  );\n}',
+      file: 'src/server.ts',
+      code: 'import { Beacon } from "@beacon/node";\n\nconst beacon = new Beacon(process.env.BEACON_KEY);\n\nawait beacon.track("signup", {\n  plan: "team",\n});',
     },
   },
   {
-    id: 'html', label: 'Script tag',
-    install: { file: 'index.html', code: '<script src="https://cdn.routelog.example/routelog.js"></script>' },
-    key: { file: 'index.html', code: '<script>RouteLog.init("{{key}}");</script>' },
+    id: 'html', label: 'HTML',
+    install: { file: 'index.html', code: '<script src="https://cdn.beacon.example/v1.js"></script>' },
+    key: { file: 'index.html', code: '<script>beacon.init("{{key}}");</script>' },
     code: {
       file: 'index.html',
-      code: '<body>\n  <button id="send">Log a send</button>\n  <script>\n    RouteLog.track("route_sent");\n  </script>\n</body>',
+      code: '<button id="upgrade">Upgrade</button>\n<script>\n  upgrade.onclick = () => {\n    beacon.track("upgrade_clicked");\n  };\n</script>',
     },
   },
 ]
@@ -166,9 +167,9 @@ function CodeBody({ code, file, keyValue, fresh, reduced, numbered }: { code: st
   )
 }
 
-function Tabs<T extends string>({ items, value, onChange, label, className, tabClass, thumbClass, vertical, iconOnlyNarrow }: { items: Array<{ id: T; label: string; icon?: ReactNode }>; value: T; onChange: (id: T) => void; label: string; className?: string; tabClass?: string; thumbClass?: string; vertical?: boolean; iconOnlyNarrow?: boolean }) {
+function Tabs<T extends string>({ items, value, onChange, label, className, tabClass, thumbClass, iconOnlyNarrow }: { items: Array<{ id: T; label: string; icon?: ReactNode }>; value: T; onChange: (id: T) => void; label: string; className?: string; tabClass?: string; thumbClass?: string; iconOnlyNarrow?: boolean }) {
   const uid = useId()
-  const reduced = useReducedMotion()
+  const [keyboard, setKeyboard] = useState(false)
   const refs = useRef<Array<HTMLButtonElement | null>>([])
   const move = (e: KeyboardEvent, index: number) => {
     const forward = e.key === 'ArrowRight' || e.key === 'ArrowDown'
@@ -176,11 +177,12 @@ function Tabs<T extends string>({ items, value, onChange, label, className, tabC
     const next = forward ? (index + 1) % items.length : back ? (index - 1 + items.length) % items.length : e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1 : -1
     if (next < 0) return
     e.preventDefault()
+    setKeyboard(true)
     onChange(items[next].id)
     refs.current[next]?.focus()
   }
   return (
-    <div role="tablist" aria-label={label} aria-orientation={vertical ? 'vertical' : 'horizontal'} className={className}>
+    <div role="tablist" aria-label={label} className={className}>
       {items.map((it, i) => {
         const selected = it.id === value
         return (
@@ -194,15 +196,34 @@ function Tabs<T extends string>({ items, value, onChange, label, className, tabC
             aria-label={iconOnlyNarrow ? it.label : undefined}
             tabIndex={selected ? 0 : -1}
             className={cx(tabClass, selected && styles.tabOn)}
-            onClick={() => onChange(it.id)}
+            onClick={() => { setKeyboard(false); onChange(it.id) }}
             onKeyDown={(e) => move(e, i)}
           >
-            {selected ? <motion.span layoutId={`${uid}-thumb`} className={cx(styles.thumb, thumbClass)} transition={reduced ? transitions.instant : transitions.layout} /> : null}
-            <span className={styles.tabInner}>{it.icon}<span className={iconOnlyNarrow ? styles.tabLabel : undefined}>{it.label}</span></span>
+            {it.icon}<span className={iconOnlyNarrow ? styles.tabLabel : undefined}>{it.label}</span>
           </button>
         )
       })}
+      <ElasticIndicator selector='[aria-selected="true"]' instant={keyboard} className={cx(styles.thumb, thumbClass)} />
     </div>
+  )
+}
+
+/** A code area that eases to the height of what it holds, so switching framework never jumps. */
+function Grow({ children }: { children: ReactNode }) {
+  const reduced = useReducedMotion()
+  const inner = useRef<HTMLDivElement>(null)
+  const [height, setHeight] = useState<number | 'auto'>('auto')
+  useEffect(() => {
+    const node = inner.current
+    if (!node || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => setHeight(node.offsetHeight || 'auto'))
+    ro.observe(node)
+    return () => ro.disconnect()
+  }, [])
+  return (
+    <motion.div className={styles.blockBody} initial={false} animate={{ height }} transition={reduced ? transitions.instant : transitions.collapse}>
+      <div ref={inner}>{children}</div>
+    </motion.div>
   )
 }
 
@@ -232,10 +253,10 @@ function CopyIcon({ value, label, onCopied }: { value: string; label: string; on
   )
 }
 
-/** A get started card for route logging onboarding. A side index picks the app, three framed steps (add the package, paste the key, log a send) hold highlighted code with copy buttons, and Create key wipes a new key into place. */
+/** A get started card: framework tabs, three numbered steps with highlighted snippets, and Create key, which wipes a fresh key into the placeholder. */
 export function Quickstart({
-  title = 'Set up Routelog',
-  description = 'Log every set, strip and send from your own wall display.',
+  title = 'Set up Beacon',
+  description = 'Install the SDK and send your first event.',
   version = null,
   frameworks = sampleFrameworks,
   framework,
@@ -302,7 +323,7 @@ export function Quickstart({
         await new Promise<void>((resolve) => wait(resolve, reduced ? 0 : 800))
         counter.current += 1
         const rnd = seeded(97 + counter.current * 31)
-        key = `rlg_${Array.from({ length: 12 }, () => 'abcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(rnd() * 36)]).join('')}`
+        key = `bcn_${Array.from({ length: 12 }, () => 'abcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(rnd() * 36)]).join('')}`
       }
       if (ctl.signal.aborted || !alive.current) return
       setGenerated(key)
@@ -319,7 +340,6 @@ export function Quickstart({
 
   if (!fw) return null
 
-  const longest = (pick: (f: QuickstartFramework) => string) => Math.max(1, ...frameworks.map((f) => pick(f).split('\n').length))
   const cmd = 'packages' in fw.install ? `${managers.find((m) => m.id === pm)?.verb ?? 'npm install'} ${fw.install.packages}` : fw.install.code
   const resolved = (code: string) => code.replace('{{key}}', keyValue)
   const markDone = (step: QuickstartStep, value: string) => {
@@ -330,7 +350,7 @@ export function Quickstart({
   const stepIcon = (step: QuickstartStep, icon: ReactNode) => (
     <AnimatePresence mode="wait" initial={false}>
       <motion.span key={done[step] ? 'done' : 'todo'} className={styles.stepIconInner} initial={reduced ? false : { opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={transitions.instant}>
-        {done[step] ? <Check size={iconSize.sm} aria-hidden="true" /> : icon}
+        {done[step] ? <Check size={iconSize.md} aria-hidden="true" /> : icon}
       </motion.span>
     </AnimatePresence>
   )
@@ -350,26 +370,26 @@ export function Quickstart({
           items={frameworks.map((f) => ({ id: f.id, label: f.label, icon: <Mark id={f.id} /> }))}
           value={fw.id}
           onChange={pickFramework}
-          label="App type"
+          label="Framework"
           className={styles.fwTabs}
           tabClass={styles.fwTab}
           thumbClass={styles.fwThumb}
-          vertical
         />
 
         <div role="tabpanel" aria-label={`${fw.label} setup`} className={styles.content}>
           <ol className={styles.steps}>
             <li className={styles.step}>
               <div className={styles.stepBand}>
-                <span className={styles.stepIcon} aria-hidden="true">{stepIcon('install', <Package size={iconSize.sm} />)}</span>
+                <span className={styles.stepIcon} aria-hidden="true">{stepIcon('install', 1)}</span>
                 <div className={styles.stepText}>
-                  <h4 className={styles.stepTitle}>Add the package{done.install ? <span className={styles.srOnly}>, done</span> : null}</h4>
-                  <motion.p key={`d1-${fw.id}`} className={styles.stepDesc} {...fade}>{'packages' in fw.install ? 'Pull it into your project' : 'One script tag, no build step'}</motion.p>
+                  <h4 className={styles.stepTitle}>Install{done.install ? <span className={styles.srOnly}>, done</span> : null}</h4>
+                  <motion.p key={`d1-${fw.id}`} className={styles.stepDesc} {...fade}>{'packages' in fw.install ? 'Add the SDK to your project' : 'One script tag, no build step'}</motion.p>
                 </div>
                 <div className={styles.stepTools}>
                   <CopyIcon value={cmd} label="Copy the install line" onCopied={() => markDone('install', cmd)} />
                 </div>
               </div>
+              <div className={styles.block}>
               <div className={styles.subRow}>
                 {'packages' in fw.install ? (
                   <Tabs items={managers.map((m) => ({ id: m.id, label: m.id, icon: <Mark id={m.id} /> }))} value={pm} onChange={pickManager} label="Install with" className={styles.pmTabs} tabClass={styles.pmTab} thumbClass={styles.pmThumb} iconOnlyNarrow />
@@ -377,7 +397,7 @@ export function Quickstart({
                   <span className={styles.file}>{fw.install.file}</span>
                 )}
               </div>
-              <div className={styles.blockBody}>
+              <Grow>
                 <motion.div key={`${fw.id}-${pm}`} {...fade}>
                   {'packages' in fw.install ? (
                     <pre className={styles.pre} tabIndex={0} aria-label="Install line">
@@ -387,14 +407,15 @@ export function Quickstart({
                     <CodeBody code={fw.install.code} file={fw.install.file} keyValue={keyValue} fresh={fresh} reduced={reduced} numbered={false} />
                   )}
                 </motion.div>
+              </Grow>
               </div>
             </li>
 
             <li className={styles.step}>
               <div className={styles.stepBand}>
-                <span className={styles.stepIcon} aria-hidden="true">{stepIcon('key', <KeyRound size={iconSize.sm} />)}</span>
+                <span className={styles.stepIcon} aria-hidden="true">{stepIcon('key', 2)}</span>
                 <div className={styles.stepText}>
-                  <h4 className={styles.stepTitle}>Paste your key{done.key ? <span className={styles.srOnly}>, done</span> : null}</h4>
+                  <h4 className={styles.stepTitle}>Add your key{done.key ? <span className={styles.srOnly}>, done</span> : null}</h4>
                   <p className={cx(styles.stepDesc, phase === 'error' && styles.descError)}>
                     <motion.span key={phase === 'error' ? 'err' : hasKey ? 'key' : 'demo'} className={styles.descInner} {...fade}>
                       {phase === 'error' ? <><AlertCircle size={iconSize.sm} aria-hidden="true" />The key was not created</> : apiKey !== undefined ? 'Your key' : generated ? (generateKey ? 'Your new key' : 'New sample key') : 'Sample key'}
@@ -413,34 +434,38 @@ export function Quickstart({
                   <CopyIcon value={resolved(fw.key.code)} label="Copy the key lines" onCopied={() => markDone('key', resolved(fw.key.code))} />
                 </div>
               </div>
+              <div className={styles.block}>
               <div className={styles.subRow}>
                 <motion.span key={`f2-${fw.id}`} className={styles.file} {...fade}>{fw.key.file}</motion.span>
               </div>
-              <div className={styles.blockBody}>
+              <Grow>
                 <motion.div key={fw.id} {...fade}>
                   <CodeBody code={fw.key.code} file={fw.key.file} keyValue={keyValue} fresh={fresh} reduced={reduced} numbered={false} />
                 </motion.div>
+              </Grow>
               </div>
             </li>
 
             <li className={styles.step}>
               <div className={styles.stepBand}>
-                <span className={styles.stepIcon} aria-hidden="true">{stepIcon('code', <Rocket size={iconSize.sm} />)}</span>
+                <span className={styles.stepIcon} aria-hidden="true">{stepIcon('code', 3)}</span>
                 <div className={styles.stepText}>
-                  <h4 className={styles.stepTitle}>Log a send{done.code ? <span className={styles.srOnly}>, done</span> : null}</h4>
-                  <p className={styles.stepDesc}>Record the first climb</p>
+                  <h4 className={styles.stepTitle}>Send an event{done.code ? <span className={styles.srOnly}>, done</span> : null}</h4>
+                  <p className={styles.stepDesc}>Ship it and watch it arrive</p>
                 </div>
                 <div className={styles.stepTools}>
                   <CopyIcon value={resolved(fw.code.code)} label="Copy the example" onCopied={() => markDone('code', resolved(fw.code.code))} />
                 </div>
               </div>
+              <div className={styles.block}>
               <div className={styles.subRow}>
                 <motion.span key={`f3-${fw.id}`} className={styles.file} {...fade}>{fw.code.file}</motion.span>
               </div>
-              <div className={styles.blockBody} style={{ '--lines': longest((f) => f.code.code) } as CSSProperties}>
+              <Grow>
                 <motion.div key={fw.id} {...fade}>
                   <CodeBody code={fw.code.code} file={fw.code.file} keyValue={keyValue} fresh={fresh} reduced={reduced} numbered={fw.code.code.includes('\n')} />
                 </motion.div>
+              </Grow>
               </div>
             </li>
           </ol>
@@ -451,11 +476,10 @@ export function Quickstart({
   )
 }
 
-/** Routelog onboarding in its docs-home context. Create key is explicit and locally simulated. */
 export function QuickstartDemo() {
   return (
     <div data-house className={styles.demo}>
-      <Quickstart version="SDK 2.4" />
+      <Quickstart />
       <p className={styles.demoNote}>Sample onboarding. Keys and copies stay in this preview.</p>
     </div>
   )

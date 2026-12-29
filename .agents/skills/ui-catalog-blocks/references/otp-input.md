@@ -32,6 +32,7 @@ import { OtpInput } from './components/ui-system/blocks/authentication/otp-input
 | `label` (required) | `string` |  |  |
 | `description` | `string` |  |  |
 | `error` | `string` |  |  |
+| `success` | `boolean` | `false` | The code was accepted: the slots turn green and hop once, left to right. |
 | `autoFocus` | `boolean` | `false` |  |
 | `disabled` | `boolean` | `false` |  |
 | `inputMode` | `"numeric" \| "text"` | `"numeric"` |  |
@@ -41,11 +42,11 @@ import { OtpInput } from './components/ui-system/blocks/authentication/otp-input
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Used by: `login-centered`, `two-factor-setup`.
+Used by: `login-centered`, `security-settings`, `two-factor-setup`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--accent-strong`, `--accent-subtle`, `--border-strong`, `--danger`, `--foreground`, `--radius-control`, `--surface`, `--surface-muted`, `--text-muted`
+`--accent`, `--accent-soft`, `--accent-strong`, `--accent-subtle`, `--border-strong`, `--danger`, `--foreground`, `--radius-control`, `--success`, `--surface`, `--surface-muted`, `--text-muted`
 
 ## Density
 
@@ -53,6 +54,7 @@ Follows the density mode through `--radius-control`.
 
 ## Motion
 
+- Presets: `shake`.
 - Entrances and exits are animated and can be interrupted.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.

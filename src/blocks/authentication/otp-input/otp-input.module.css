@@ -3,7 +3,7 @@
 .field { display: grid; min-width: 0; }
 .label { margin-bottom: var(--space-2); color: var(--foreground); font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--leading-body); }
 .inputs { position: relative; display: flex; width: fit-content; max-width: 100%; gap: var(--space-2); }
-.slot { position: relative; display: grid; width: calc(var(--unit) * 10.5); height: calc(var(--unit) * 12); min-width: 0; flex: 0 1 calc(var(--unit) * 10.5); }
+.slot { position: relative; display: grid; width: calc(var(--unit) * 12); height: calc(var(--unit) * 14); min-width: 0; flex: 0 1 calc(var(--unit) * 12); }
 /* The native text is transparent (caret stays visible); .glyph draws the digit so it can rise in. */
 .input { width: 100%; height: 100%; min-width: 0; border: var(--border-width) solid var(--border); border-radius: var(--radius-control); background: var(--surface); color: transparent; caret-color: var(--accent); font: inherit; font-size: var(--text-lg); font-variant-numeric: tabular-nums; text-align: center; outline: none; transition: border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
 @media (hover: hover) and (pointer: fine) { .input:hover:not(:disabled, [data-filled="true"], [aria-invalid="true"]) { border-color: var(--border-strong); background: var(--surface-muted); } }
@@ -34,3 +34,7 @@
 :root .glyph { font-size: var(--v2-text-numeric); font-weight: var(--weight-medium); }
 :root .inputs { max-width: 100%; }
 :root .word { max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* The cells shrink together when the parent is narrower than six of them. */
+.field { grid-template-columns: minmax(0, 1fr); }
+.inputs[data-success="true"] .input, .inputs[data-success="true"] .input:disabled { border-color: var(--success); background: color-mix(in oklab, var(--success) var(--v2-tint), var(--surface)); opacity: 1; }
+.inputs[data-success="true"] .input ~ .glyph { color: var(--success); opacity: 1; }

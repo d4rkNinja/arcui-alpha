@@ -46,12 +46,14 @@ export function NewPasswordField() {
 | `messages` | `PasswordStrengthMessagesInput` |  | Translated or reworded copy. Every string has an English default; see PasswordStrengthMessages. |
 | `shortLength` | `number` |  | Below this many characters the meter holds at its first step and reads "Too short". Defaults to 8. |
 | `countCharacters` | `(password: string) => number` |  | How characters are counted for shortLength. Defaults to code points, so an emoji counts once; pass `password => password.length` to count UTF-16 units like a server might. |
+| `suggest` | `() => string` |  | Returns a new password. Adds a quiet action beside the label that fills the field with it and reveals it, so it can be copied. |
 
 ## Composition
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
 Built from: `animated-counter`, `button`.
+Used by: `security-settings`.
 
 ## Tokens
 

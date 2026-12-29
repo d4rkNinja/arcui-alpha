@@ -250,6 +250,8 @@ export interface SignaturePadProps {
   fileName?: string;
   /** Accessible name of the drawing surface. */
   label?: string;
+  /** Set once the document is signed, such as "Signed 2 August". The ink locks and a stamp with a drawn tick appears. */
+  signedLabel?: string;
   className?: string;
 }
 
@@ -264,7 +266,8 @@ function useReducedFlag() {
   return !!useReducedMotion() && hydrated;
 }
 
-export function SignaturePad({ signer, hint = "Sign here", defaultColor = "black", defaultWidth = "medium", onChange, fileName = "signature", label = "Signature pad", className }: SignaturePadProps) {
+export function SignaturePad({ signer, hint = "Sign here", defaultColor = "black", defaultWidth = "medium", onChange, fileName = "signature", label = "Signature pad", signedLabel, className }: SignaturePadProps) {
+  const locked = !!signedLabel;
   const uid = useId().replace(/[^a-zA-Z0-9-]/g, "");
   const reduced = useReducedFlag();
   const [history, setHistory] = useState<History>({ past: [], present: [], future: [], fresh: null });
@@ -308,10 +311,11 @@ export function SignaturePad({ signer, hint = "Sign here", defaultColor = "black
   }
 
   function onPointerDown(event: ReactPointerEvent<HTMLDivElement>) {
-    if (live.current || (event.pointerType === "mouse" && event.button !== 0)) return;
+    if (locked || live.current || (event.pointerType === "mouse" && event.button !== 0)) return;
     event.preventDefault();
     settleWipe();
     if (replaying) stopReplay();
+    if (padRef.current && document.activeElement !== padRef.current) padRef.current.dataset.quiet = "";
     padRef.current?.focus({ preventScroll: true });
     event.currentTarget.setPointerCapture(event.pointerId);
     const { x, y } = toPad(event);
@@ -426,6 +430,7 @@ export function SignaturePad({ signer, hint = "Sign here", defaultColor = "black
   }
 
   function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
+    if (locked) return;
     const mod = event.metaKey || event.ctrlKey;
     const key = event.key.toLowerCase();
     if (mod && key === "z") { event.preventDefault(); if (event.shiftKey) redo(); else undo(); }
@@ -456,7 +461,13 @@ export function SignaturePad({ signer, hint = "Sign here", defaultColor = "black
     <div ref={padRef} className={styles.pad} tabIndex={0} role="img" aria-roledescription="signature pad"
       aria-label={`${label}. ${empty ? "Empty." : `${strokes.length} ${strokes.length === 1 ? "stroke" : "strokes"}.`} Draw with a pointer, pen, or finger.`}
       aria-describedby={`${uid}-keys`} data-drawing={drawing ? "" : undefined}
-      onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp} onKeyDown={onKeyDown}>
+      onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp} onKeyDown={event => { delete event.currentTarget.dataset.quiet; onKeyDown(event); }} onBlur={event => { delete event.currentTarget.dataset.quiet; }} data-locked={locked || undefined}>
+      <AnimatePresence>
+        {signedLabel && <motion.span className={styles.stamp} initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 1.15 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={t}>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><motion.path d="M3.5 8.5 6.5 11.5 12.5 4.5" initial={reduced ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: reduced ? 0 : duration.considered, ease: [...ease.enter] }} /></svg>
+          {signedLabel}
+        </motion.span>}
+      </AnimatePresence>
       <div className={styles.guide} aria-hidden="true">
         <Icon icon={Cancel01Icon} className={styles.mark} size={iconSize.sm} />
         <span className={styles.baseline} />
@@ -492,8 +503,8 @@ export function SignaturePad({ signer, hint = "Sign here", defaultColor = "black
           render={option => <span className={styles.weight} style={{ width: WIDTHS[option].size + 2, height: WIDTHS[option].size + 2 }} />} name={option => WIDTHS[option].label} />
       </div>
       <div className={styles.group}>
-        <IconButton label="Undo" onClick={undo} disabled={!history.past.length || wiping}><Icon icon={Undo02Icon} size={iconSize.lg} /></IconButton>
-        <IconButton label="Redo" onClick={redo} disabled={!history.future.length || wiping}><Icon icon={Redo02Icon} size={iconSize.lg} /></IconButton>
+        <IconButton label="Undo" onClick={undo} disabled={locked || !history.past.length || wiping}><Icon icon={Undo02Icon} size={iconSize.lg} /></IconButton>
+        <IconButton label="Redo" onClick={redo} disabled={locked || !history.future.length || wiping}><Icon icon={Redo02Icon} size={iconSize.lg} /></IconButton>
         <IconButton label={replaying ? "Stop replay" : "Replay signature"} onClick={toggleReplay} disabled={empty || wiping} pressed={replaying}>
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.span key={replaying ? "stop" : "play"} className={styles.swap} initial={{ opacity: 0, scale: .9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: .9 }} transition={t}>
@@ -501,7 +512,7 @@ export function SignaturePad({ signer, hint = "Sign here", defaultColor = "black
             </motion.span>
           </AnimatePresence>
         </IconButton>
-        <IconButton label="Clear signature" onClick={clear} disabled={empty || wiping}><Icon icon={Eraser01Icon} size={iconSize.lg} /></IconButton>
+        <IconButton label="Clear signature" onClick={clear} disabled={locked || empty || wiping}><Icon icon={Eraser01Icon} size={iconSize.lg} /></IconButton>
       </div>
     </div>
 

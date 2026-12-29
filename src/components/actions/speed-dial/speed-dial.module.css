@@ -1,53 +1,58 @@
-.root { --dial-size: var(--control-height-lg); --dial-gap: var(--space-2); position: relative; z-index: var(--z-sticky); display: inline-grid; flex: none; width: var(--dial-size); height: var(--dial-size); }
-/* The trigger is the primary Button, round. */
-.root .trigger { --button-size: var(--dial-size); border-radius: var(--radius-pill); }
+.root { --dial-size: calc(var(--control-height-lg) + var(--space-2)); --dial-gap: var(--space-3); --dial-action: var(--control-height-lg); position: relative; z-index: var(--z-sticky); display: inline-grid; flex: none; width: var(--dial-size); height: var(--dial-size); }
+/* The trigger is the primary Button, round and above everything it releases. */
+.root .trigger { --button-size: var(--dial-size); position: relative; z-index: var(--z-raised); border-radius: var(--radius-pill); box-shadow: var(--shadow-floating); }
 .turn { display: grid; place-items: center; }
+/* One step between neighbouring centres. Read from the layout so tokens and props both count. */
+.ruler { position: absolute; width: calc(var(--dial-action) + var(--dial-gap)); height: 0; visibility: hidden; pointer-events: none; }
+.defs { position: absolute; width: 0; height: 0; }
 
-/* What unfolds is one floating surface, so the highlight has somewhere to glide. */
-.menu { position: absolute; display: flex; isolation: isolate; gap: var(--space-0-5); box-sizing: border-box; width: max-content; padding: var(--menu-pad); border-radius: var(--radius-panel); background: var(--surface-raised); box-shadow: var(--shadow-floating); color: var(--foreground); }
-.root[data-direction='down'] .menu { top: calc(100% + var(--dial-gap)); flex-direction: column; transform-origin: top right; }
-.root[data-direction='up'] .menu { bottom: calc(100% + var(--dial-gap)); flex-direction: column-reverse; transform-origin: bottom right; }
-.root:is([data-direction='up'], [data-direction='down']) .menu { right: 0; min-width: calc(var(--unit) * 48); }
-.root:is([data-direction='up'], [data-direction='down'])[data-align='end'] .menu { right: auto; left: 0; transform-origin: top left; }
-.root[data-direction='up'][data-align='end'] .menu { transform-origin: bottom left; }
-.root[data-direction='right'] .menu { left: calc(100% + var(--dial-gap)); top: 50%; translate: 0 -50%; transform-origin: left center; }
-.root[data-direction='left'] .menu { right: calc(100% + var(--dial-gap)); top: 50%; translate: 0 -50%; flex-direction: row-reverse; transform-origin: right center; }
+/* The filtered layer is as large as the furthest action, so the filter never clips a drop. */
+.goo { --reach: calc((var(--dial-action) + var(--dial-gap)) * var(--dial-count) + var(--dial-size)); position: absolute; inset: calc(-1 * var(--reach)); pointer-events: none; }
+.drop { position: absolute; top: 50%; left: 50%; width: var(--dial-action); height: var(--dial-action); margin: calc(var(--dial-action) / -2) 0 0 calc(var(--dial-action) / -2); border-radius: var(--radius-pill); background: var(--accent); }
 
-.highlight { z-index: 0; border-radius: var(--menu-item-radius); background: var(--highlight); }
-.item { position: relative; z-index: var(--z-raised); display: flex; min-height: var(--menu-item-height); align-items: center; gap: var(--space-3); padding: var(--space-1) var(--menu-item-pad-x); border: 0; border-radius: var(--menu-item-radius); background: transparent; color: inherit; font: inherit; font-size: var(--text-sm); line-height: var(--leading-snug); text-align: start; white-space: nowrap; cursor: pointer; }
-.item:disabled { cursor: not-allowed; }
-.icon { display: inline-grid; flex: none; place-items: center; color: var(--text-muted); }
-.item:is(:hover, [data-highlighted]):not(:disabled) .icon { color: var(--link-accent); }
-.label { flex: 1; }
-.kbd { min-width: var(--icon-md); margin-inline-start: var(--space-3); padding-inline: var(--space-1); border-radius: var(--radius-xs); background: color-mix(in oklab, currentColor 9%, transparent); color: var(--text-muted); font: var(--weight-regular) var(--text-2xs) / var(--line-xs) var(--font-body); text-align: center; }
+.menu { position: absolute; inset: 0; z-index: auto; pointer-events: none; }
+.item { position: absolute; top: calc((var(--dial-size) - var(--dial-action)) / 2); left: calc((var(--dial-size) - var(--dial-action)) / 2); display: grid; place-items: center; width: var(--dial-action); height: var(--dial-action); padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--accent); color: var(--accent-foreground); box-shadow: var(--shadow-accent); font: inherit; cursor: pointer; pointer-events: auto; }
+@media (hover: hover) and (pointer: fine) { .item:hover:not(:disabled) { background: var(--accent-hover); } }
+.item:active:not(:disabled) { background: var(--accent-strong); }
+/* Menu rows lose the global outline, so a round button draws its own ring. */
+.item:focus-visible { box-shadow: 0 0 0 var(--focus-outline-offset) var(--surface), 0 0 0 calc(var(--focus-outline-offset) + var(--focus-outline-width)) var(--accent); }
+.item:disabled { cursor: not-allowed; background: var(--surface-muted); color: var(--text-muted); box-shadow: inset 0 0 0 var(--border-width) var(--ring); }
+.icon { display: grid; place-items: center; }
 
-/* On a sideways rail the keys are square and the name appears above the one in focus. */
-.root:is([data-direction='left'], [data-direction='right']) .item { width: var(--control-height-md); height: var(--control-height-md); justify-content: center; padding: 0; }
-.root:is([data-direction='left'], [data-direction='right']) .label { position: absolute; bottom: calc(100% + var(--space-2)); left: 50%; translate: -50% 0; padding: var(--space-1) var(--space-2); border-radius: var(--radius-control); background: var(--surface-inverse); color: var(--foreground-inverse); font-size: var(--text-xs); white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity var(--duration-fast) var(--ease-standard); }
-.root:is([data-direction='left'], [data-direction='right']) .item:is(:hover, [data-highlighted]) .label { opacity: 1; }
+/* Names ride beside their button on their own small surface. */
+.label { position: absolute; display: inline-flex; align-items: center; gap: var(--space-2); box-sizing: border-box; min-height: var(--control-height-sm); padding: var(--space-1) var(--space-3); border-radius: var(--radius-control); background: var(--surface-raised); color: var(--foreground); box-shadow: var(--shadow-raised); font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--leading-snug); white-space: nowrap; }
+.item:disabled .label { color: var(--text-muted); }
+.root:is([data-direction='up'], [data-direction='down']) .label { right: calc(100% + var(--space-3)); }
+.root:is([data-direction='up'], [data-direction='down'])[data-align='end'] .label { right: auto; left: calc(100% + var(--space-3)); }
+.kbd { min-width: var(--icon-md); padding-inline: var(--space-1); border-radius: var(--radius-xs); background: var(--highlight); color: var(--text-muted); font: var(--weight-regular) var(--text-2xs) / var(--line-xs) var(--font-body); text-align: center; }
 
-.dial { box-sizing: border-box; width: 100%; max-width: calc(var(--unit) * 96); background: var(--surface); color: var(--foreground); border: var(--frame-border); border-radius: var(--frame-radius); }
-.dialHead { padding: var(--space-3) var(--space-4); font-size: var(--text-sm); font-weight: var(--weight-medium); background: var(--frame-head); border-bottom: var(--border-width) solid var(--border); border-radius: var(--frame-radius) var(--frame-radius) 0 0; }
-.dialBody { display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: var(--space-2); min-height: calc(var(--unit) * 32); padding: var(--space-4); }
-.status { min-height: var(--line-sm); color: var(--text-muted); font-size: var(--text-xs); }
+/* Going sideways there is no room beside a button, so the name appears above the one in focus. */
+.root:is([data-direction='left'], [data-direction='right']) .label { visibility: hidden; bottom: calc(100% + var(--space-2)); left: 50%; margin-inline-start: calc(var(--space-24) / -1); width: calc(var(--space-24) * 2); justify-content: center; min-height: 0; padding: 0; background: transparent; box-shadow: none; pointer-events: none; }
+.root:is([data-direction='left'], [data-direction='right']) .label > span { padding: var(--space-1) var(--space-2); border-radius: var(--radius-control); background: var(--surface-inverse); color: var(--foreground-inverse); font-size: var(--text-xs); box-shadow: var(--shadow-raised); }
+.root:is([data-direction='left'], [data-direction='right']) .item:focus-visible .label { visibility: visible; }
+@media (hover: hover) and (pointer: fine) { .root:is([data-direction='left'], [data-direction='right']) .item:hover .label { visibility: visible; } }
 
-.card { position: relative; display: flex; flex-direction: column; box-sizing: border-box; width: min(calc(var(--unit) * 112), 100%); min-height: calc(var(--unit) * 64); margin-inline: auto; background: var(--surface); color: var(--foreground); border: var(--frame-border); border-radius: var(--frame-radius); box-shadow: var(--shadow-resting); }
-.cardHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); background: var(--frame-head); border-bottom: var(--border-width) solid var(--border); border-radius: var(--frame-radius) var(--frame-radius) 0 0; }
-.heading { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-medium); }
+.dial { display: grid; justify-items: start; gap: var(--space-1); box-sizing: border-box; width: 100%; max-width: calc(var(--unit) * 104); padding: var(--space-5); background: var(--surface); color: var(--foreground); border: var(--frame-border); border-radius: var(--radius-surface); box-shadow: var(--shadow-resting); }
+.dial > .status { margin-bottom: var(--space-6); }
+.heading { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-medium); line-height: var(--leading-snug); letter-spacing: var(--tracking-snug); }
+.status { margin: var(--space-0-5) 0 0; color: var(--text-secondary); font-size: var(--text-sm); }
+
+.card { position: relative; display: flex; flex-direction: column; gap: var(--space-3); box-sizing: border-box; width: min(calc(var(--unit) * 112), 100%); min-height: calc(var(--unit) * 108); margin-inline: auto; padding: var(--space-5) var(--space-4) var(--space-4); background: var(--surface); color: var(--foreground); border: var(--frame-border); border-radius: var(--radius-surface); box-shadow: var(--shadow-resting); }
+.cardHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding-inline: var(--space-1); }
+.cardHead > button { flex: none; white-space: nowrap; }
 .rows { flex: 1; margin: 0; padding: 0; list-style: none; transition: opacity var(--duration-standard) var(--ease-standard); }
-.dim { opacity: var(--opacity-soft); }
-.row { display: grid; grid-template-columns: calc(var(--unit) * 12) minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); min-height: var(--table-row-height); padding: 0 var(--space-4); border-bottom: var(--border-width) solid var(--border-subtle); font-size: var(--text-sm); }
-.rowTime { color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.rowName { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rowIcon { display: grid; place-items: center; color: var(--text-muted); }
-.foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--toolbar-height); padding: 0 var(--space-3) 0 var(--space-4); border-top: var(--border-width) solid var(--border-subtle); }
-.sample { margin: 0; font-size: var(--text-xs); color: var(--text-muted); }
+/* While the actions are out, the thread steps back so their names read. */
+.dim { opacity: var(--opacity-faint); }
+.row { display: flex; align-items: center; gap: var(--space-3); min-height: calc(var(--table-row-height) + var(--space-2)); padding-inline: var(--space-1); font-size: var(--text-sm); }
+.row + .row { border-top: var(--border-width) solid var(--border-subtle); }
+.rowTime { flex: none; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.rowName { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rowIcon { display: grid; flex: none; place-items: center; color: var(--text-muted); }
+.corner { display: flex; justify-content: flex-end; }
 
 @media (pointer: coarse) {
-  .root { --dial-size: var(--touch-target); }
-  .item { min-height: var(--touch-target); }
-  .root:is([data-direction='left'], [data-direction='right']) .item { width: var(--touch-target); height: var(--touch-target); }
+  .root { --dial-size: max(var(--touch-target), calc(var(--control-height-lg) + var(--space-2))); --dial-action: var(--touch-target); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .rows, .label { transition: none; }
+  .rows { transition: none; }
 }

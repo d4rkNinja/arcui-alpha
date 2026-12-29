@@ -1,54 +1,53 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
-import { CircleAlert, LoaderCircle } from 'lucide-react'
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { iconSize, duration, easing } from '../../../design-system/tokens/tokens'
-import { transitions } from '../../../design-system/motion/presets'
+import { CircleAlert, Languages, LoaderCircle, Sparkles } from 'lucide-react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { swap, transitions } from '../../../design-system/motion/presets'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval, useTimeout } from '../../../hooks/use-timers'
-import { Switch } from '../../inputs/switch/switch'
-import { cx } from '../../../utilities/cx'
 import { v2Avatar } from '../../../utilities/arc/v2-avatars'
-import { FEATHER_ART } from './inline-translate-art'
+import { cx } from '../../../utilities/cx'
+import { Button } from '../../actions/button/button'
+import { Select } from '../../inputs/select/select'
+import { Switch } from '../../inputs/switch/switch'
 import styles from './inline-translate.module.css'
 
 export type TranslateLanguage = 'en' | 'de' | 'fr' | 'es' | 'ja' | 'pt'
 
-const names: Record<TranslateLanguage, string> = { en: 'English (UK)', de: 'German (Germany)', fr: 'French', es: 'Spanish', ja: 'Japanese', pt: 'Portuguese' }
-const labels: Record<TranslateLanguage, string> = { en: 'English (UK)', de: 'Deutsch (DE)', fr: 'Français', es: 'Español', ja: '日本語', pt: 'Português' }
+const names: Record<TranslateLanguage, string> = { en: 'English', de: 'German', fr: 'French', es: 'Spanish', ja: 'Japanese', pt: 'Portuguese' }
+const ALL: TranslateLanguage[] = ['en', 'de', 'fr', 'es', 'ja', 'pt']
 
-/** A shift note about a barn owl getting ready for release, in six languages. */
+/** A sample message about a billing export, written in Spanish. */
 const sample: Partial<Record<TranslateLanguage, string>> = {
-  es: '¡La lechuza pasó anoche su prueba de vuelo! La soltaremos el jueves al anochecer. ¿Puedes traer los guantes gruesos y revisar el cierre dos veces?',
-  en: 'The barn owl passed its flight test last night! We will release it on Thursday at dusk. Can you bring the thick gloves and check the latch twice?',
-  de: 'Die Schleiereule hat gestern Nacht ihren Flugtest bestanden! Wir lassen sie am Donnerstag in der Dämmerung frei. Kannst du die dicken Handschuhe mitbringen und den Riegel zweimal prüfen?',
-  fr: 'La chouette effraie a réussi son test de vol cette nuit ! Nous la relâcherons jeudi au crépuscule. Peux-tu apporter les gants épais et vérifier deux fois le loquet ?',
-  ja: 'メンフクロウが昨夜の飛行テストに合格しました！木曜日の夕暮れに放鳥します。厚手の手袋を持ってきて、掛け金を二回確認してもらえますか？',
-  pt: 'A coruja-das-torres passou no teste de voo ontem à noite! Vamos soltá-la na quinta ao entardecer. Você pode trazer as luvas grossas e conferir o trinco duas vezes?',
+  es: '¡La nueva exportación de facturación está lista para revisar! Ahora incluye reembolsos y notas de crédito. ¿Puedes comprobar los totales antes del viernes?',
+  en: 'The new billing export is ready for review! It now includes refunds and credit notes. Can you check the totals before Friday?',
+  de: 'Der neue Rechnungsexport ist bereit zur Prüfung! Er enthält jetzt Erstattungen und Gutschriften. Kannst du die Summen vor Freitag kontrollieren?',
+  fr: 'Le nouvel export de facturation est prêt à être relu ! Il inclut désormais les remboursements et les avoirs. Peux-tu vérifier les totaux avant vendredi ?',
+  ja: '新しい請求データのエクスポートを確認できます。返金とクレジットノートも含まれるようになりました。金曜日までに合計を確認してもらえますか？',
+  pt: 'A nova exportação de faturamento está pronta para revisão! Agora ela inclui reembolsos e notas de crédito. Você pode conferir os totais antes de sexta?',
 }
 
 const sentences = (text: string) => text.match(/[^.!?。！？]+[.!?。！？]+\s*|[^.!?。！？]+$/g) ?? [text]
-const TOUR: TranslateLanguage[] = ['fr', 'ja', 'de', 'pt', 'en']
-const ALL: TranslateLanguage[] = ['en', 'de', 'fr', 'es', 'ja', 'pt']
 
 export type InlineTranslateProps = {
   /** The message in each language. The source language holds the original. */
   translations?: Partial<Record<TranslateLanguage, string>>
   /** Language the message was written in. */
   sourceLanguage?: TranslateLanguage
-  /** Language on screen at first. Another language than the source translates on mount. */
+  /** Language on screen at first. */
   defaultValue?: TranslateLanguage
-  /** Language the first translation goes to when auto play starts. */
+  /** Language auto play translates into first. */
   defaultTarget?: TranslateLanguage
   /** Who wrote the message. Pass null to hide the byline. */
   author?: { name: string; role?: string } | null
   /** Shown after the role in the byline. */
   timestamp?: string
-  /** The translator credited in the status band. */
-  model?: { name: string; mark?: ReactNode }
-  /** Tours a few languages and stops on the first pointer or key press. Reduced motion translates once. */
+  /** The translator credited in the status line. */
+  model?: { name: string; mark?: ReactNode } | null
+  /** Translates into defaultTarget once on mount. */
   autoPlay?: boolean
-  /** Makes every translation fail, to show the error state. */
+  /** Makes every new translation fail, to show the error state. */
   simulateFailure?: boolean
   /** Called when the reader picks a language or the original. */
   onValueChange?: (language: TranslateLanguage) => void
@@ -63,7 +62,7 @@ function AutoHeight({ children }: { children: ReactNode }) {
   const [h, setH] = useState<number | null>(null)
   useEffect(() => {
     const el = inner.current
-    if (!el) return
+    if (!el || typeof ResizeObserver === 'undefined') return
     const ro = new ResizeObserver(() => setH(el.offsetHeight))
     ro.observe(el)
     return () => ro.disconnect()
@@ -75,151 +74,104 @@ function AutoHeight({ children }: { children: ReactNode }) {
   )
 }
 
-/** The owl feather used as the default translator mark. */
-function Feather() {
-  return (
-    <svg className={styles.mark} width={16} height={16} viewBox="0 0 24 24" aria-hidden="true" focusable={false} fill="none" stroke={FEATHER_ART.tone} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <path d={FEATHER_ART.vane} fill={FEATHER_ART.tone} fillOpacity="0.2" />
-      {FEATHER_ART.lines.map((d) => (
-        <path key={d} d={d} />
-      ))}
-    </svg>
-  )
-}
-
-/**
- * A shift note with a language index beside it. Picking a language streams the translation into the note in place, sentence by
- * sentence over the dimmed original. The index lists the original first. A status band under the note says what is happening and offers
- * Retry when a translation fails. Simulated, nothing is sent.
- */
+/** A message with translation in place: pick a language and it streams in sentence by sentence over the dimmed original, which stays one press away. Translations are supplied by the caller. */
 export function InlineTranslate({
   translations = sample,
   sourceLanguage = 'es',
   defaultValue = 'en',
   defaultTarget = 'de',
-  author = { name: 'Inés Valdarra', role: 'Night shift lead' },
-  timestamp = 'Tue 21:40',
-  model = { name: 'Curlew 2 Mini' },
-  autoPlay = true,
+  author = { name: 'Lucía Ortega', role: 'Billing lead' },
+  timestamp = 'Oct 27, 09:14',
+  model = null,
+  autoPlay = false,
   simulateFailure = false,
   onValueChange,
   className,
 }: InlineTranslateProps) {
   const reduced = useReducedMotion()
   const later = useTimeout()
-  const root = useRef<HTMLElement>(null)
-  const groupName = useId()
   const [shown, setShown] = useState<TranslateLanguage>(defaultValue)
-  const [target, setTarget] = useState<TranslateLanguage | null>(autoPlay && defaultTarget !== defaultValue ? defaultTarget : null)
-  const [pick, setPick] = useState<TranslateLanguage>(autoPlay ? defaultTarget : defaultValue)
-  const [progress, setProgress] = useState(-6)
+  const [target, setTarget] = useState<TranslateLanguage | null>(null)
+  const [last, setLast] = useState<TranslateLanguage>(defaultValue === sourceLanguage ? defaultTarget : defaultValue)
+  const [progress, setProgress] = useState(-3)
   const [failed, setFailed] = useState(false)
-  const [swap, setSwap] = useState(0)
-  const [auto, setAuto] = useState(autoPlay)
-  const [visible, setVisible] = useState(true)
-  const [tour, setTour] = useState(1)
+  const [revision, setRevision] = useState(0)
   const cache = useRef(new Set<TranslateLanguage>([sourceLanguage, defaultValue]))
 
   const get = (l: TranslateLanguage) => translations[l] ?? ''
 
   const go = (lang: TranslateLanguage) => {
-    setPick(lang)
+    if (lang !== sourceLanguage) setLast(lang)
     setFailed(false)
-    if (cache.current.has(lang) || lang === sourceLanguage) {
+    if (cache.current.has(lang)) {
       setTarget(null)
       setShown(lang)
-      setSwap((n) => n + 1)
+      setRevision((n) => n + 1)
     } else {
-      setProgress(-6)
+      setProgress(-3)
       setTarget(lang)
     }
     onValueChange?.(lang)
   }
 
   useEffect(() => {
-    const el = root.current
-    if (!el || typeof IntersectionObserver === 'undefined') return
-    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting))
-    io.observe(el)
-    return () => io.disconnect()
-  }, [])
+    if (autoPlay) later(() => go(defaultTarget), 800)
+    // Runs once per mount.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoPlay])
 
   const text = target ? get(target) : ''
-  const chunk = target === 'ja' ? 9 : 14
+  const finish = (lang: TranslateLanguage) => {
+    cache.current.add(lang)
+    setShown(lang)
+    setTarget(null)
+    setProgress(-3)
+  }
   useInterval(() => {
     if (!target) return
-    if (reduced) {
-      cache.current.add(target)
-      setShown(target)
-      setTarget(null)
-      return
-    }
-    if (progress >= -3 && simulateFailure) {
+    if (progress >= 0 && simulateFailure) {
       setTarget(null)
       setFailed(true)
       return
     }
-    const next = progress + (progress < 0 ? 1 : chunk)
-    if (next >= text.length) {
-      cache.current.add(target)
-      setShown(target)
-      setTarget(null)
-      setProgress(-6)
-    } else setProgress(next)
-  }, target && visible ? 90 : null)
+    if (reduced && !simulateFailure) return finish(target)
+    const next = progress + (progress < 0 ? 1 : target === 'ja' ? 5 : 9)
+    if (next >= text.length) finish(target)
+    else setProgress(next)
+  }, target ? 90 : null)
 
-  const idle = !target && !failed
-  useEffect(() => {
-    if (!auto || !idle || !visible || (reduced && tour > 0)) {
-      later(() => undefined, 0)
-      return
-    }
-    later(() => {
-      const next = TOUR[tour % TOUR.length]
-      setTour((n) => n + 1)
-      go(next)
-    }, 2200)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [auto, idle, visible, tour, reduced])
-
-  const stopAuto = () => setAuto(false)
-  const showingOriginal = shown === sourceLanguage && !target
-
-  const old = sentences(get(shown))
-  let body: ReactNode
+  const original = shown === sourceLanguage && !target
+  let body: ReactNode = get(shown)
   if (target) {
-    const next = sentences(text)
     let at = 0
-    let startedCount = 0
-    for (const s of next) {
-      if (at < progress) startedCount++
-      at += s.length
+    let started = 0
+    for (const sentence of sentences(text)) {
+      if (at < progress) started++
+      at += sentence.length
     }
     body = (
       <>
-        <span>{progress > 0 ? text.slice(0, progress) : ''}</span>
-        <span className={styles.dim}>{old.slice(startedCount).join('')}</span>
+        <span>{progress > 0 ? `${text.slice(0, progress).trimEnd()} ` : ''}</span>
+        <span className={styles.dim}>{sentences(get(shown)).slice(started).join('')}</span>
       </>
     )
-  } else body = get(shown)
+  }
 
-  const live = target ?? shown
-  const checked = target ?? (failed ? pick : shown)
-  let statusText = model.name
-  let statusIcon: ReactNode = model.mark ?? <Feather />
-  if (target) statusText = `Rendering into ${names[target]}`
-  else if (failed) statusText = "Couldn't translate"
-  else if (showingOriginal) statusText = 'Showing the text as written'
-  else if (shown !== sourceLanguage) statusText = `Translated from ${names[sourceLanguage]} by ${model.name}`
-  if (failed) statusIcon = <CircleAlert size={iconSize.md} className={styles.err} aria-hidden="true" />
-  const order = [sourceLanguage, ...ALL.filter((l) => l !== sourceLanguage)]
+  const status = target
+    ? `Translating into ${names[target]}`
+    : failed
+      ? 'Translation failed'
+      : original
+        ? 'Showing the original'
+        : `Translated from ${names[sourceLanguage]}${model ? ` by ${model.name}` : ''}`
+  const value = target ?? (failed ? last : original ? '' : shown)
 
   return (
-    <section ref={root} className={cx(styles.root, className)} aria-label={author ? `Message from ${author.name}` : 'Message'} onPointerDownCapture={stopAuto} onKeyDownCapture={stopAuto} data-house="">
+    <section className={cx(styles.root, className)} aria-label={author ? `Message from ${author.name}` : 'Message'}>
       <header className={styles.head}>
         {author && (
           <>
-            <img className={styles.avatar} src={v2Avatar(author.name)} alt="" width={36} height={36} />
+            <img className={styles.avatar} src={v2Avatar(author.name)} alt="" width={40} height={40} />
             <div className={styles.who}>
               <span className={styles.name}>{author.name}</span>
               <span className={styles.role}>{[author.role, timestamp].filter(Boolean).join(' · ')}</span>
@@ -228,51 +180,54 @@ export function InlineTranslate({
         )}
         <span className={styles.detected}>Written in <b>{names[sourceLanguage]}</b></span>
       </header>
-      <div className={styles.layout}>
-        <fieldset className={styles.index}>
-          <legend className={styles.legend}>Read it in</legend>
-          {order.map((l) => (
-            <label key={l} className={styles.choice}>
-              <input type="radio" name={groupName} className={styles.radio} checked={checked === l} onChange={() => go(l)} />
-              <span className={styles.choiceName}>{l === sourceLanguage ? 'As written' : labels[l]}</span>
-              {l === sourceLanguage && <span className={styles.choiceNote}>{labels[l]}</span>}
-            </label>
-          ))}
-        </fieldset>
-        <AutoHeight>
-          <motion.p key={swap} className={styles.text} lang={live} aria-busy={Boolean(target)} initial={swap && !reduced ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={{ duration: duration.standard, ease: easing.standard }}>
-            {body}
-          </motion.p>
-        </AutoHeight>
+
+      <AutoHeight>
+        <motion.p key={revision} className={styles.text} lang={target ?? shown} aria-busy={Boolean(target)} initial={revision && !reduced ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={transitions.enter}>
+          {body}
+        </motion.p>
+      </AutoHeight>
+
+      <div className={styles.tools}>
+        <div className={styles.language}>
+          <Languages size={iconSize.md} aria-hidden="true" />
+          <Select
+            variant="inline"
+            label="Translate into"
+            placeholder="Translate"
+            value={value}
+            onValueChange={(next) => go(next as TranslateLanguage)}
+            options={ALL.filter((l) => l !== sourceLanguage).map((l) => ({ value: l, label: names[l] }))}
+            className={styles.trigger}
+          />
+        </div>
+        <Button size="sm" variant={original ? 'soft' : 'ghost'} aria-pressed={original} onClick={() => go(original ? last : sourceLanguage)}>
+          Original
+        </Button>
       </div>
-      <div className={styles.status} role="status">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.span key={statusText} className={styles.statusInner} initial={reduced ? false : { opacity: 0, y: 2 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: duration.fast, ease: easing.standard }}>
-            {statusIcon}
-            <span>{statusText}</span>
-          </motion.span>
-        </AnimatePresence>
-        {failed && (
-          <button type="button" className={styles.retry} onClick={() => go(pick)}>
-            <LoaderCircle size={iconSize.sm} aria-hidden="true" className={styles.dots} />
-            Retry
-          </button>
-        )}
+
+      <div className={styles.status}>
+        <span className={styles.statusSlot} role="status">
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.span key={status} className={cx(styles.statusInner, failed && styles.failed)} {...swap(1)}>
+              {target ? <LoaderCircle size={iconSize.md} className={styles.spin} aria-hidden="true" /> : failed ? <CircleAlert size={iconSize.md} aria-hidden="true" /> : (model?.mark ?? <Sparkles size={iconSize.md} aria-hidden="true" />)}
+              <span>{status}</span>
+            </motion.span>
+          </AnimatePresence>
+        </span>
+        {failed && <Button size="sm" variant="secondary" onClick={() => go(last)}>Retry</Button>}
       </div>
     </section>
   )
 }
 
-/** The reference state: the shift note as it arrives, already translated. Picking a language in the index streams it into the note; the switch makes every translation fail. */
+/** The message as it arrives, already translated. Picking another language streams it in; the switch makes new translations fail. */
 export function InlineTranslateDemo() {
   const [fail, setFail] = useState(false)
   return (
-    <div className={styles.demo} data-house="">
-      <InlineTranslate autoPlay={false} simulateFailure={fail} />
-      <div className={styles.demoFoot}>
-        <span className={styles.demoNote}>Sample note. Translations are simulated, nothing is sent.</span>
-        <label className={styles.demoSwitch}><Switch checked={fail} onCheckedChange={setFail} aria-label="Force an error" />Force an error</label>
-      </div>
+    <div className={styles.demo}>
+      <InlineTranslate simulateFailure={fail} />
+      <label className={styles.demoSwitch}><Switch checked={fail} onCheckedChange={setFail} aria-label="Simulate failure" />Simulate failure</label>
+      <p className={styles.demoNote}>Sample message. Translation is simulated and nothing is sent.</p>
     </div>
   )
 }

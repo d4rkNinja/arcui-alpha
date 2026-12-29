@@ -8,14 +8,17 @@ import { SmartScheduler } from '../blocks/ai/smart-scheduler'
 import { TimezonePlanner } from '../components/special/timezone-planner/timezone-planner'
 import { GoalTracker } from '../blocks/projects/goal-tracker'
 import { GoalRings } from '../components/charts/goal-rings/goal-rings'
-import { Panel } from '../components/kit/kit'
 import { FileManager } from '../blocks/files/file-manager'
+import styles from './template-shell.module.css'
 
 export function ProductivityWorkspace({ brand }: TemplateProps) {
   return <TemplateShell brand={{ name: 'Daybook', accent: 'violet', theme: 'soft', ...brand }} pages={[
-    { id: 'tasks', label: 'Tasks', description: 'Plan the run and move cards as work gets done.', icon: <ListTodo size={iconSize.md} />, content: <><TaskPlan /><Kanban /></> },
-    { id: 'plan', label: 'Schedule', description: 'Find a time that works across time zones.', icon: <CalendarDays size={iconSize.md} />, content: <><SmartScheduler /><TimezonePlanner /></> },
-    { id: 'files', label: 'Files', description: 'Documents for the current work.', icon: <Folder size={iconSize.md} />, content: <FileManager /> },
-    { id: 'goals', label: 'Goals', description: 'Progress towards today and this term.', icon: <Target size={iconSize.md} />, content: <><Panel title="Today"><GoalRings /></Panel><GoalTracker /></> },
+    { id: 'tasks', label: 'Tasks', description: 'Plan the release and move cards as work gets done.', icon: <ListTodo size={iconSize.md} />, content: <><TaskPlan /><Kanban /></> },
+    { id: 'plan', label: 'Schedule', description: 'Find a time that works across time zones.', icon: <CalendarDays size={iconSize.md} />, content: null, tabs: [
+      { id: 'meeting', label: 'Book a meeting', content: <SmartScheduler /> },
+      { id: 'hours', label: 'Office hours', content: <div className={styles.narrow}><TimezonePlanner /></div> },
+    ] },
+    { id: 'files', label: 'Library', description: 'Documents for the current work.', icon: <Folder size={iconSize.md} />, content: <FileManager /> },
+    { id: 'goals', label: 'Goals', description: 'Progress towards today and this quarter.', icon: <Target size={iconSize.md} />, content: <><GoalRings label="Today" /><GoalTracker /></> },
   ]} />
 }

@@ -1,25 +1,66 @@
-.zone { container-type: inline-size; position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
-.bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.count { margin-inline-start: var(--space-2); color: var(--text-muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+.root {
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+  max-width: calc(var(--unit) * 184);
+  margin-inline: auto;
+  background: var(--surface);
+  color: var(--foreground);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-surface);
+  box-shadow: var(--shadow-resting);
+  font-size: var(--text-sm);
+  padding: var(--card-pad);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+.headText { flex: 1 1 calc(var(--unit) * 48); min-width: 0; }
+.title { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-medium); line-height: var(--leading-snug); }
+.sub { margin: var(--space-1) 0 0; color: var(--text-muted); }
+
+.folders { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--unit) * 40)), 1fr)); gap: var(--space-2); }
+.picked { z-index: -1; border-radius: var(--radius-panel); background: var(--accent-soft); box-shadow: inset 0 0 0 var(--border-width) var(--accent-line); }
+.folder { display: flex; align-items: center; gap: var(--space-3); min-width: 0; min-height: var(--touch-target); padding: var(--space-3); border: 0; border-radius: var(--radius-panel); background: none; color: var(--text-secondary); font: inherit; text-align: start; cursor: pointer; box-shadow: inset 0 0 0 var(--border-width) var(--ring); transition: var(--transition-colors); }
+.folder[aria-pressed='true'] { color: var(--accent-strong); box-shadow: none; }
+@media (hover: hover) and (pointer: fine) { .folder[aria-pressed='false']:hover { background: var(--highlight); } }
+.folder > svg { flex: none; }
+.folderText { display: grid; min-width: 0; }
+.folderName { color: var(--foreground); font-weight: var(--weight-medium); overflow-wrap: anywhere; }
+.meta { color: var(--text-muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+.folder[aria-pressed='true'] .meta { color: var(--text-secondary); }
+
 .tools { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-2); }
 .search { flex: 1 1 calc(var(--unit) * 48); min-width: 0; }
+.clip { overflow: hidden; }
+.error { margin: 0; padding: var(--space-3); border-radius: var(--radius-control); background: color-mix(in oklab, var(--danger) var(--v2-tint), var(--surface)); color: var(--danger); }
 
-.files { position: relative; min-width: 0; }
-.glide { background: var(--highlight); border-radius: var(--radius-control); }
-.list { position: relative; }
-.file { position: relative; display: flex; align-items: center; gap: var(--space-3); min-width: 0; min-height: var(--table-row-height); padding: var(--space-2); border-radius: var(--radius-control); }
-.tile { display: grid; flex: none; place-items: center; width: var(--control-height-md); height: var(--control-height-md); border-radius: var(--radius-sm); background: var(--surface-muted); box-shadow: inset 0 0 0 var(--border-width) var(--ring); color: var(--text-secondary); }
-.name { display: grid; flex: 1 1 auto; gap: var(--space-1); min-width: 0; }
-.size { display: flex; align-items: center; gap: var(--space-3); color: var(--text-muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.share { flex: 0 1 calc(var(--unit) * 40); height: var(--space-1); overflow: hidden; border-radius: var(--radius-pill); background: var(--surface-muted); }
-.share span { display: block; height: 100%; transform-origin: left; background: var(--accent-line); }
+.files { min-width: 0; }
+.list { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr); margin: 0 calc(var(--space-2) * -1); padding: 0; list-style: none; }
+.glide { z-index: -1; background: var(--highlight); border-radius: var(--radius-control); }
+.file { position: relative; display: flex; align-items: center; gap: var(--space-3); min-width: 0; padding: var(--space-2); border-radius: var(--radius-control); }
+.tile { display: grid; flex: none; place-items: center; width: var(--control-height-lg); height: var(--control-height-lg); border-radius: var(--radius-control); background: var(--surface-muted); color: var(--text-secondary); }
+.name { display: grid; flex: 1 1 auto; justify-items: start; gap: var(--space-0-5); min-width: 0; font-weight: var(--weight-medium); overflow-wrap: anywhere; }
+.name > * { max-width: 100%; min-width: 0; }
+/* The field reserves room for its save and cancel pair; at rest a row only needs room for the pencil. */
+.name > .rename { width: 100%; --ink: var(--foreground); --weight: var(--weight-medium); }
+.name > .rename:not([data-editing]) > :first-child { padding-inline-end: var(--space-10); }
+.name > [role='progressbar'] { width: 100%; }
 .remove { flex: none; }
+@container (max-width: 360px) {
+  .files[data-view='list'] .tile { display: none; }
+}
 
-/* The list wrapper owns the layout of its rows, so the grid view is set on it. */
-.files[data-view='grid'] .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--unit) * 40), 1fr)); gap: var(--space-2); }
-.files[data-view='grid'] .file { flex-direction: column; align-items: stretch; height: 100%; padding: var(--space-3); box-shadow: inset 0 0 0 var(--border-width) var(--ring); }
-.files[data-view='grid'] .tile { width: 100%; height: calc(var(--unit) * 20); }
+.files[data-view='grid'] .list { grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--unit) * 48)), 1fr)); gap: var(--space-2); margin-inline: 0; }
+.files[data-view='grid'] .file { flex-direction: column; align-items: stretch; padding: var(--space-3); box-shadow: inset 0 0 0 var(--border-width) var(--ring); border-radius: var(--radius-panel); }
+.files[data-view='grid'] .tile { width: 100%; height: calc(var(--unit) * 24); }
 .files[data-view='grid'] .remove { position: absolute; top: var(--space-4); inset-inline-end: var(--space-4); }
 
-.drop { position: absolute; inset: 0; z-index: var(--z-raised); display: flex; align-items: center; justify-content: center; gap: var(--space-2); border: var(--border-width-thick) dashed var(--accent); border-radius: var(--radius-panel); background: var(--accent-soft); color: var(--accent-strong); font-size: var(--text-sm); font-weight: var(--weight-medium); pointer-events: none; }
-.undo { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--control-height-lg); padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3); border-radius: var(--radius-control); background: var(--surface-muted); font-size: var(--text-sm); overflow-wrap: anywhere; }
+.undo { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3); border-radius: var(--radius-control); background: var(--surface-muted); overflow-wrap: anywhere; }
+.storage { padding-top: var(--space-4); border-top: var(--border-width) solid var(--border-subtle); min-width: 0; }
+/* The meter sits directly on the card here, so it drops its own surface. */
+.storage > * { padding: 0; border: 0; box-shadow: none; background: transparent; max-width: none; }
+.drop { position: absolute; inset: var(--space-2); z-index: var(--z-raised); display: flex; align-items: center; justify-content: center; gap: var(--space-2); border: var(--border-width-thick) dashed var(--accent); border-radius: var(--radius-panel); background: var(--accent-soft); color: var(--accent-strong); font-size: var(--text-base); font-weight: var(--weight-medium); pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .folder { transition: none; } }

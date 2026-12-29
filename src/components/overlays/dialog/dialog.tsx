@@ -4,11 +4,11 @@
 import { iconSize } from "../../../design-system/tokens/tokens";
 import { Button } from "../../actions/button/button";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { createContext, useCallback, useContext, useLayoutEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, animate, motion, useMotionValue } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
-import type { Transition } from "motion/react";
+import type { AnimationPlaybackControls, Transition } from "motion/react";
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "../../../utilities/arc/icons";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
@@ -51,6 +51,41 @@ function SwapText({ text }: { text: string }) {
   </AnimatePresence>;
 }
 
+/** Springs to the new content height when the dialog moves to another step (its title or description changes). Every other
+ *  resize, such as typing or a font swap, follows at once, and it only clips while it moves so focus rings stay whole. */
+function StepFrame({ step, children }: { step: string; children: ReactNode }) {
+  const reduced = useReducedMotion();
+  const frame = useRef<HTMLDivElement>(null);
+  const content = useRef<HTMLDivElement>(null);
+  const height = useMotionValue<number | "auto">("auto");
+  const changedAt = useRef(0);
+  const shown = useRef(step);
+  useLayoutEffect(() => {
+    if (shown.current === step) return;
+    shown.current = step;
+    changedAt.current = performance.now();
+  }, [step]);
+  useEffect(() => {
+    const node = content.current;
+    if (!node || typeof ResizeObserver === "undefined") return;
+    let last: number | undefined;
+    let controls: AnimationPlaybackControls | undefined;
+    const settle = () => { height.jump("auto"); if (frame.current) Object.assign(frame.current.style, { overflow: "", height: "auto" }); };
+    const observer = new ResizeObserver(() => {
+      const next = node.offsetHeight;
+      const from = last;
+      last = next;
+      controls?.stop();
+      if (reduced || from === undefined || from === next || performance.now() - changedAt.current > 160) return settle();
+      if (frame.current) Object.assign(frame.current.style, { overflow: "hidden", height: `${from}px` });
+      controls = animate(height, [from, next], { ...motionTokens.spring.smooth, onComplete: settle });
+    });
+    observer.observe(node);
+    return () => { observer.disconnect(); controls?.stop(); };
+  }, [height, reduced]);
+  return <motion.div ref={frame} style={{ height }}><div ref={content} className={styles.frame}>{children}</div></motion.div>;
+}
+
 export function DialogContent({ title, description, children, className, onPointerDownOutside, icon, tone = "accent", footer, size = "md", ...props }: DialogContentProps) {
   const open = useContext(OpenContext);
   const reduced = useReducedMotion();
@@ -72,7 +107,7 @@ export function DialogContent({ title, description, children, className, onPoint
       </div>
       <DialogPrimitive.Close asChild><Button iconOnly type="button" variant="ghost" size="sm" className={styles.close} aria-label="Close dialog"><Icon icon={Cancel01Icon} size={iconSize.md} /></Button></DialogPrimitive.Close>
     </div>
-    <div className={styles.body}>{children}</div>
+    {children ? <div className={styles.body}><StepFrame step={`${title}\n${description ?? ""}`}>{children}</StepFrame></div> : null}
     {footer ? <div className={styles.footer}>{footer}</div> : null}
   </>;
   // Under a bare Radix root the open state is unknown here, so CSS keyframes keyed off data-state animate the layers instead.

@@ -48,9 +48,11 @@ export function Faq() {
 
 `Tabs` for peer views (`variant="line"` for page sections), `SegmentedControl` for a small mode switch, `Accordion` for optional detail.
 
+Used by: `status-page`, `support-conversation`.
+
 ## Tokens
 
-`--accent`, `--foreground`, `--menu-item-radius`, `--menu-pad`, `--radius-panel`, `--radius-surface`, `--ring`, `--row-height`, `--shadow-resting`, `--surface`, `--text-muted`, `--text-secondary`
+`--foreground`, `--menu-item-radius`, `--menu-pad`, `--radius-panel`, `--radius-surface`, `--ring`, `--row-height`, `--shadow-resting`, `--surface`, `--text-muted`, `--text-secondary`
 
 ## Density
 

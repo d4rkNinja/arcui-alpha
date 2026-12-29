@@ -24,41 +24,40 @@ export type ComparisonRow = {
 export type ComparisonSection = { id: string; title: string; rows: ComparisonRow[] };
 
 export const comparisonColumns: ComparisonColumn[] = [
-  { id: "relay", name: "Relay", caption: "$10 per seat", highlight: true },
-  { id: "suite", name: "Legacy suite", caption: "$24 per seat" },
+  { id: "tallyhouse", name: "Tallyhouse", caption: "$49 a month", highlight: true },
+  { id: "suite", name: "Billing suite", caption: "$199 a month" },
+  { id: "scripts", name: "In-house scripts", caption: "Your time" },
   { id: "sheets", name: "Spreadsheets", caption: "Free" },
-  { id: "point", name: "Point tools", caption: "$16 per seat" },
 ];
 
 export const comparisonSections: ComparisonSection[] = [
   {
-    id: "planning", title: "Planning", rows: [
-      { id: "projects", feature: "Projects", values: { relay: "Unlimited", suite: "Up to 50", sheets: "Unlimited", point: "Up to 10" } },
-      { id: "roadmaps", feature: "Timelines and roadmaps", values: { relay: true, suite: true, sheets: false, point: { value: "partial", note: "Timeline only" } } },
-      { id: "dependencies", feature: "Dependencies", hint: "Blocked work moves when its blocker does", values: { relay: true, suite: true, sheets: false, point: false } },
-      { id: "templates", feature: "Templates", values: { relay: true, suite: true, sheets: { value: "partial", note: "Manual copies" }, point: true } },
+    id: "metering", title: "Metering", rows: [
+      { id: "events", feature: "Events a month", values: { tallyhouse: "10 million", suite: "1 million", scripts: "As built", sheets: "Manual" } },
+      { id: "live", feature: "Live usage totals", values: { tallyhouse: true, suite: { value: "partial", note: "Hourly" }, scripts: { value: "partial", note: "Nightly" }, sheets: false } },
+      { id: "dedupe", feature: "Duplicate handling", hint: "Retries are counted once", values: { tallyhouse: true, suite: true, scripts: { value: "partial", note: "If you build it" }, sheets: false } },
+      { id: "backfill", feature: "Backfill past usage", values: { tallyhouse: true, suite: false, scripts: { value: "partial", note: "One-off jobs" }, sheets: true } },
     ],
   },
   {
-    id: "collaboration", title: "Collaboration", rows: [
-      { id: "realtime", feature: "Real time editing", values: { relay: true, suite: false, sheets: true, point: true } },
-      { id: "guests", feature: "Free guest access", values: { relay: true, suite: false, sheets: true, point: { value: "partial", note: "Five guests" } } },
-      { id: "comments", feature: "Comments and mentions", values: { relay: true, suite: true, sheets: true, point: true } },
-      { id: "offline", feature: "Offline mode", hint: "Edits sync when you reconnect", values: { relay: true, suite: false, sheets: { value: "partial", note: "Desktop app only" }, point: false } },
+    id: "invoicing", title: "Invoicing", rows: [
+      { id: "overage", feature: "Overage charges", values: { tallyhouse: true, suite: true, scripts: true, sheets: { value: "partial", note: "By hand" } } },
+      { id: "proration", feature: "Proration", hint: "Split when a plan changes", values: { tallyhouse: true, suite: true, scripts: false, sheets: false } },
+      { id: "preview", feature: "Invoice previews", values: { tallyhouse: true, suite: true, scripts: false, sheets: false } },
+      { id: "export", feature: "CSV export", values: { tallyhouse: true, suite: true, scripts: true, sheets: true } },
     ],
   },
   {
-    id: "automation", title: "Automation", rows: [
-      { id: "rules", feature: "Rules and triggers", values: { relay: true, suite: true, sheets: false, point: { value: "partial", note: "Paid add on" } } },
-      { id: "ai", feature: "AI summaries", values: { relay: true, suite: false, sheets: false, point: false } },
-      { id: "api", feature: "Public API", values: { relay: true, suite: true, sheets: true, point: true } },
+    id: "controls", title: "Controls", rows: [
+      { id: "alerts", feature: "Spend alerts", values: { tallyhouse: true, suite: { value: "partial", note: "Paid add-on" }, scripts: false, sheets: false } },
+      { id: "limits", feature: "Hard usage limits", values: { tallyhouse: true, suite: false, scripts: { value: "partial", note: "Per service" }, sheets: false } },
+      { id: "api", feature: "Public API", values: { tallyhouse: true, suite: true, scripts: false, sheets: true } },
     ],
   },
   {
     id: "security", title: "Security", rows: [
-      { id: "sso", feature: "SAML single sign on", values: { relay: true, suite: true, sheets: { value: "partial", note: "Enterprise plan" }, point: false } },
-      { id: "audit", feature: "Audit log", values: { relay: true, suite: true, sheets: false, point: false } },
-      { id: "residency", feature: "EU data residency", values: { relay: true, suite: { value: "partial", note: "Enterprise plan" }, sheets: true, point: false } },
+      { id: "sso", feature: "SAML single sign-on", values: { tallyhouse: true, suite: { value: "partial", note: "Enterprise plan" }, scripts: false, sheets: false } },
+      { id: "audit", feature: "Audit log", values: { tallyhouse: true, suite: true, scripts: false, sheets: false } },
     ],
   },
 ];

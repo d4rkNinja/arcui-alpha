@@ -9,28 +9,42 @@ import { Switch } from '../../components/inputs/switch/switch'
 import { enter, fade, transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { clamp } from '../../utilities/cx'
-import { added, churn, COUNT, domain, expansion, kpis, LAST, monthLong, monthName, monthOf, net, presets, smooth, stack, total, yearOf, type Win } from './revenue-explorer-data'
+import { makeRevenue, sampleRevenue, smooth, total, type RevenueData, type Win } from './revenue-explorer-data'
+import { Skeleton } from '../../components/feedback/skeleton/skeleton'
 import s from './revenue-explorer.module.css'
 
-const H = 236
-const PAD = { l: 56, r: 14, t: 12, b: 30 }
+const H = 260
+const PAD = { l: 52, r: 14, t: 12, b: 30 }
 const PLOT_H = H - PAD.t - PAD.b
-const TICKS = [-400, -200, 0, 200, 400, 600, 800, 1000, 1200]
-const FADE_BAND = 60
 const series = [
-  { key: 'added', label: 'New patrons', swatch: 'var(--series-1)' },
-  { key: 'expansion', label: 'Raised pledges', swatch: 'color-mix(in oklab, var(--series-1) 45%, transparent)' },
-  { key: 'churn', label: 'Lapsed pledges', swatch: 'var(--danger)' },
+  { key: 'added', label: 'New', swatch: 'var(--series-1)' },
+  { key: 'expansion', label: 'Expansion', swatch: 'color-mix(in oklab, var(--series-1) 45%, var(--surface))' },
+  { key: 'churn', label: 'Churn', swatch: 'var(--danger)' },
 ] as const
 type Key = (typeof series)[number]['key']
-const lists: Record<Key, number[]> = { added, expansion, churn }
+type Model = ReturnType<typeof makeRevenue>
 
-const k = (v: number) => (v === 0 ? '$0' : `${v < 0 ? '\u2212' : ''}$${Math.abs(Math.round(v)).toLocaleString('en-US')}`)
+const money = (v: number) => {
+  const n = Math.abs(v)
+  const text = n >= 999_500 ? `${Number((n / 1_000_000).toFixed(2))}M` : n >= 1000 ? `${Number((n / 1000).toFixed(1))}k` : `${Math.round(n)}`
+  return `${v < 0 ? '\u2212' : ''}$${text}`
+}
 const signed = (v: number, digits: number) => `${v < 0 ? '\u2212' : '+'}${Math.abs(v).toFixed(digits)}`
+
+/** Round gridline values that cover a domain in about four steps. */
+function ticksFor(bottom: number, top: number) {
+  const raw = (top - bottom) / 4
+  const power = 10 ** Math.floor(Math.log10(raw))
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * power).find((v) => v >= raw) ?? raw
+  const out: number[] = []
+  for (let v = Math.ceil(bottom / step) * step; v <= top; v += step) out.push(Math.round(v))
+  return out
+}
 
 interface Frame { newArea: string; newLine: string; expArea: string; expLine: string; churnArea: string; churnLine: string; prevNew: string; prevExp: string; prevChurn: string }
 
-function build(A: number, B: number, top: number, bottom: number, W: number, shift: number): Frame {
+function build(model: Model, A: number, B: number, top: number, bottom: number, W: number, shift: number): Frame {
+  const { added, stack, churn, last: LAST } = model
   const plotW = Math.max(1, W - PAD.l - PAD.r)
   const span = Math.max(0.0001, B - A)
   const range = Math.max(0.0001, top - bottom)
@@ -57,29 +71,27 @@ function build(A: number, B: number, top: number, bottom: number, W: number, shi
   }
 }
 
-const sparkY = (v: number) => 3 + ((1100 - v) / 1500) * 34
-
 function useFrameKey(frame: MotionValue<Frame>, key: keyof Frame) {
   return useTransform(frame, (f) => f[key])
 }
 
 function YTick({ v, top, bottom, width }: { v: number; top: MotionValue<number>; bottom: MotionValue<number>; width: number }) {
   const y = useTransform([top, bottom], ([t, b]: number[]) => PAD.t + ((t - v) / Math.max(0.0001, t - b)) * PLOT_H)
-  const opacity = useTransform([top, bottom], ([t, b]: number[]) => clamp(Math.min(t - v, v - b) / FADE_BAND, 0, 1))
+  const opacity = useTransform([top, bottom], ([t, b]: number[]) => clamp(Math.min(t - v, v - b) / Math.max(0.0001, (t - b) * 0.04) + (v === 0 ? 1 : 0), 0, 1))
   return (
     <motion.g style={{ y, opacity }}>
       <line className={v === 0 ? s.zero : s.grid} x1={PAD.l} x2={width - PAD.r} y1={0} y2={0} />
-      <text className={s.tickText} x={PAD.l - 10} y={4} textAnchor="end">{k(v)}</text>
+      <text className={s.tickText} x={PAD.l - 10} y={4} textAnchor="end">{money(v)}</text>
     </motion.g>
   )
 }
 
-function XLabel({ i, a, b, w, show }: { i: number; a: MotionValue<number>; b: MotionValue<number>; w: MotionValue<number>; show: boolean }) {
+function XLabel({ i, a, b, w, show, text }: { text: string; i: number; a: MotionValue<number>; b: MotionValue<number>; w: MotionValue<number>; show: boolean }) {
   const x = useTransform([a, b, w], ([A, B, W]: number[]) => PAD.l + ((i - A) / Math.max(0.0001, B - A)) * (W - PAD.l - PAD.r))
   const opacity = useTransform([a, b], ([A, B]: number[]) => clamp((Math.min(i - A, B - i) + 0.5) * 2, 0, 1))
   return (
     <motion.g style={{ x, opacity }}>
-      <text className={s.xText} data-hide={!show || undefined} x={0} y={H - 8}>{monthOf(i) === 0 ? yearOf(i) : monthName(i)}</text>
+      <text className={s.xText} data-hide={!show || undefined} x={0} y={H - 8}>{text}</text>
     </motion.g>
   )
 }
@@ -99,7 +111,8 @@ function Delta({ good, text, note, inline }: { good: boolean; text: string; note
 }
 
 /** Overview strip: drag the window or either handle, or use the arrow keys, to zoom the chart. */
-function Brush({ win, onChange, a, b }: { win: Win; onChange: (next: Win) => void; a: MotionValue<number>; b: MotionValue<number> }) {
+function Brush({ model, win, onChange, a, b }: { model: Model; win: Win; onChange: (next: Win) => void; a: MotionValue<number>; b: MotionValue<number> }) {
+  const { stack, churn, last: LAST, count: COUNT, monthLong, monthOf, yearOf } = model
   const track = useRef<HTMLDivElement>(null)
   const drag = useRef<{ mode: 'move' | 'a' | 'b'; x: number; a: number; b: number } | null>(null)
   const span = win.b - win.a
@@ -109,9 +122,12 @@ function Brush({ win, onChange, a, b }: { win: Win; onChange: (next: Win) => voi
   const handleA = useTransform(a, (v) => `${(v / LAST) * 100}%`)
   const handleB = useTransform(b, (v) => `${(v / LAST) * 100}%`)
   const set = (next: Win) => { if (next.a !== win.a || next.b !== win.b) onChange(next) }
-  const sparkTop = useMemo(() => smooth(stack.map((v, i) => [i * 10, sparkY(v)] as [number, number])), [])
-  const sparkLow = useMemo(() => smooth(churn.map((v, i) => [i * 10, sparkY(v)] as [number, number])), [])
-  const sparkFill = `${sparkTop}L230 ${sparkY(0)}L0 ${sparkY(0)}Z`
+  const hi = Math.max(...stack)
+  const lo = Math.min(0, ...churn)
+  const sparkY = (v: number) => 3 + ((hi - v) / (hi - lo || 1)) * 34
+  const sparkTop = smooth(stack.map((v, i) => [i * 10, sparkY(v)] as [number, number]))
+  const sparkLow = smooth(churn.map((v, i) => [i * 10, sparkY(v)] as [number, number]))
+  const sparkFill = `${sparkTop}L${LAST * 10} ${sparkY(0)}L0 ${sparkY(0)}Z`
 
   const begin = (mode: 'move' | 'a' | 'b') => (e: PointerEvent<HTMLElement>) => {
     e.stopPropagation()
@@ -150,7 +166,7 @@ function Brush({ win, onChange, a, b }: { win: Win; onChange: (next: Win) => voi
   return (
     <div className={s.brush}>
       <div ref={track} className={s.brushTrack} onPointerDown={jump}>
-        <svg className={s.spark} viewBox="0 0 230 40" preserveAspectRatio="none" aria-hidden="true">
+        <svg className={s.spark} viewBox={`0 0 ${LAST * 10} 40`} preserveAspectRatio="none" aria-hidden="true">
           <path className={s.sparkFill} d={sparkFill} />
           <path className={s.sparkLine} d={sparkTop} vectorEffect="non-scaling-stroke" />
           <path className={s.sparkLine} d={sparkLow} vectorEffect="non-scaling-stroke" />
@@ -183,12 +199,26 @@ function Brush({ win, onChange, a, b }: { win: Win; onChange: (next: Win) => voi
   )
 }
 
-/** Monthly patron pledges for a choir friends scheme, with series toggles in a side ledger, an earlier period overlay, a hover scrubber and an overview strip that zooms the range. Figures are sample data. */
-export function RevenueExplorer() {
+export interface RevenueExplorerProps {
+  /** Heading of the block. */
+  title?: string
+  /** Months of revenue. The default is labelled sample data. */
+  data?: RevenueData
+  /** Range shown first. */
+  defaultRange?: '3' | '6' | '12' | 'all'
+  /** Hold the shape of the block while figures are fetched. */
+  loading?: boolean
+}
+
+/** Monthly recurring revenue split into new, expansion and churn. Paths, axis and figures glide to the range picked by a preset or the overview brush, and an earlier period can be drawn behind. */
+export function RevenueExplorer({ title = 'Recurring revenue', data = sampleRevenue, defaultRange = '12', loading = false }: RevenueExplorerProps) {
   const reduced = useReducedMotion()
+  const model = useMemo(() => makeRevenue(data), [data])
+  const { added, expansion, churn, net, stack, count: COUNT, presets, domain, kpis, monthLong, monthName, monthOf, yearOf } = model
+  const lists: Record<Key, number[]> = { added, expansion, churn }
   const uid = useId()
   const clip = `${uid.replace(/:/g, '')}-clip`
-  const [win, setWin] = useState<Win>(presets[2].win)
+  const [win, setWin] = useState<Win>(() => (presets.find((p) => p.value === defaultRange) ?? presets[2]).win)
   const [on, setOn] = useState<Record<Key, boolean>>({ added: true, expansion: true, churn: true })
   const [compare, setCompare] = useState(false)
   const [hover, setHover] = useState<number | null>(null)
@@ -197,15 +227,16 @@ export function RevenueExplorer() {
 
   const a = useMotionValue(win.a)
   const b = useMotionValue(win.b)
-  const top = useMotionValue(1000)
-  const bottom = useMotionValue(-360)
+  const [initial] = useState(() => domain(win, { added: true, expansion: true, churn: true }, false))
+  const top = useMotionValue(initial.top)
+  const bottom = useMotionValue(initial.bottom)
   const wmv = useMotionValue(560)
   const shift = useMotionValue(12)
   const cmp = useMotionValue(0)
   const visAdded = useMotionValue(1)
   const visExp = useMotionValue(1)
   const visChurn = useMotionValue(1)
-  const frame = useTransform([a, b, top, bottom, wmv, shift], (v: number[]) => build(v[0], v[1], v[2], v[3], v[4], v[5]))
+  const frame = useTransform([a, b, top, bottom, wmv, shift], (v: number[]) => build(model, v[0], v[1], v[2], v[3], v[4], v[5]))
   const dNewArea = useFrameKey(frame, 'newArea')
   const dNewLine = useFrameKey(frame, 'newLine')
   const dExpArea = useFrameKey(frame, 'expArea')
@@ -216,8 +247,9 @@ export function RevenueExplorer() {
   const dPrevExp = useFrameKey(frame, 'prevExp')
   const dPrevChurn = useFrameKey(frame, 'prevChurn')
 
-  const dom = useMemo(() => domain(win, on, compare), [win, on, compare])
-  const figures = useMemo(() => kpis(win), [win])
+  const dom = useMemo(() => domain(win, on, compare), [domain, win, on, compare])
+  const ticks = ticksFor(dom.bottom, dom.top)
+  const figures = useMemo(() => kpis(win), [kpis, win])
   const months = win.b - win.a + 1
 
   useEffect(() => {
@@ -242,7 +274,7 @@ export function RevenueExplorer() {
     })
     watch.observe(node)
     return () => watch.disconnect()
-  }, [wmv])
+  }, [wmv, loading])
 
   const plotW = Math.max(1, width - PAD.l - PAD.r)
   const sx = (i: number) => PAD.l + ((i - win.a) / Math.max(0.0001, win.b - win.a)) * plotW
@@ -263,56 +295,56 @@ export function RevenueExplorer() {
     else if (e.key === 'End') { e.preventDefault(); setHover(win.b) }
   }
   const summary = hover === null
-    ? `Patron pledges from ${monthLong(win.a)} to ${monthLong(win.b)}. Focus the chart and use the arrow keys to read a month.`
-    : `${monthLong(hover)}: new patrons ${k(added[hover])}, raised pledges ${k(expansion[hover])}, lapsed pledges ${k(churn[hover])}, net ${k(net[hover])}.`
+    ? `Recurring revenue from ${monthLong(win.a)} to ${monthLong(win.b)}. Focus the chart and use the arrow keys to read a month.`
+    : `${monthLong(hover)}: new ${money(added[hover])}, expansion ${money(expansion[hover])}, churn ${money(churn[hover])}, net ${money(net[hover])}.`
   const rangeText = `${monthLong(win.a)} \u2013 ${monthLong(win.b)}`
   const tipX = hover === null ? 0 : sx(hover)
   const flip = tipX > width * 0.55 ? 'left' : 'right'
-  const prevLabel = figures.netDelta === null ? `average over ${figures.months} months` : `against the ${figures.months} months before`
+  const prevLabel = figures.netDelta === null ? `average over ${figures.months} months` : `vs previous ${figures.months} months`
+
+  const mrrShort = figures.mrr >= 999_500
 
   return (
-    <section className={s.root} aria-labelledby={`${uid}-t`} data-house>
+    <section className={s.root} aria-labelledby={`${uid}-t`}>
       <header className={s.head}>
         <div>
-          <h3 id={`${uid}-t`} className={s.title}>Friends scheme pledges</h3>
-          <p className={s.range}><AnimatePresence mode="popLayout" initial={false}><motion.span key={rangeText} className={s.swap} {...(reduced ? fade : enter)}>{rangeText}</motion.span></AnimatePresence></p>
+          <h3 id={`${uid}-t`} className={s.title}>{title}</h3>
+          <p className={s.range}><AnimatePresence mode="popLayout" initial={false}><motion.span key={rangeText} className={s.swap} {...(reduced ? fade : enter)}>{rangeText}</motion.span></AnimatePresence>{data === sampleRevenue ? '. Sample data.' : ''}</p>
         </div>
         <SegmentedControl label="Period" value={preset} onValueChange={(v) => { const p = presets.find((x) => x.value === v); if (p) setWin(p.win) }} options={presets.map((p) => ({ value: p.value, label: p.label }))} />
       </header>
 
-      <div className={s.body}>
-        <aside className={s.margin} aria-label="Pledge figures">
-          <div className={s.kpis}>
+      {loading ? <Skeleton lines={8} label="Loading revenue" /> : (
+      <>
+          <div className={s.kpis} role="group" aria-label="Revenue figures">
             <div className={s.kpi}>
-              <div className={s.kpiLabel}>Standing pledges per month</div>
-              <div className={s.kpiValue}><InlineCounter value={figures.mrr} prefix="$" /></div>
-              <Delta inline good={figures.mrrDelta >= 0} text={`${signed(figures.mrrDelta, 1)}%`} note={`from ${figures.since}`} />
+              <div className={s.kpiLabel}>MRR</div>
+              <div className={s.kpiValue}><InlineCounter value={Number((figures.mrr / (mrrShort ? 1_000_000 : 1000)).toFixed(mrrShort ? 2 : 1))} decimals={mrrShort ? 2 : 1} prefix="$" suffix={mrrShort ? 'M' : 'k'} /></div>
+              <Delta inline good={figures.mrrDelta >= 0} text={`${signed(figures.mrrDelta, 1)}%`} note={`since ${figures.since}`} />
             </div>
             <div className={s.kpi}>
-              <div className={s.kpiLabel}>Net change per month</div>
-              <div className={s.kpiValue}><InlineCounter value={figures.netAvg} prefix="$" /></div>
-              {figures.netDelta === null ? <div className={s.deltaNote}>{prevLabel}</div> : <Delta good={figures.netDelta >= 0} text={`${signed(figures.netDelta, 1)}%`} note={prevLabel} />}
+              <div className={s.kpiLabel}>Net new per month</div>
+              <div className={s.kpiValue}><InlineCounter value={Number((figures.netAvg / 1000).toFixed(1))} decimals={1} prefix="$" suffix="k" /></div>
+              {figures.netDelta === null ? <div className={s.deltaNote}>{prevLabel}</div> : <Delta inline good={figures.netDelta >= 0} text={`${signed(figures.netDelta, 1)}%`} note={prevLabel} />}
             </div>
             <div className={s.kpi}>
-              <div className={s.kpiLabel}>Lapse rate</div>
-              <div className={s.kpiValue}><InlineCounter value={figures.churnRate} decimals={2} suffix="%" /></div>
-              {figures.churnDelta === null ? <div className={s.deltaNote}>average over {figures.months} months</div> : <Delta good={figures.churnDelta <= 0} text={`${signed(figures.churnDelta, 2)} pts`} note={prevLabel} />}
+              <div className={s.kpiLabel}>Churn rate</div>
+              <div className={s.kpiValue}><InlineCounter value={Number(figures.churnRate.toFixed(2))} decimals={2} suffix="%" /></div>
+              {figures.churnDelta === null ? <div className={s.deltaNote}>{prevLabel}</div> : <Delta inline good={figures.churnDelta <= 0} text={`${signed(figures.churnDelta, 2)} pts`} note={prevLabel} />}
             </div>
           </div>
 
           <div className={s.tools}>
-            <p className={s.toolsHead}>Shown in the chart, total for the range</p>
-            <div className={s.legend} role="group" aria-label="Lines shown">
+            <div className={s.legend} role="group" aria-label="Series shown, with the total for the range">
               {series.map((x) => (
-                // reuse-ok: full-width legend row with swatch and total, one hit area.
+                // reuse-ok: legend toggle carrying a swatch and the range total.
                 <button key={x.key} type="button" className={s.chip} aria-pressed={on[x.key]} style={{ '--swatch': x.swatch } as CSSProperties} onClick={() => setOn((cur) => ({ ...cur, [x.key]: !cur[x.key] }))}>
-                  <span className={s.swatch} aria-hidden="true" /><span>{x.label}</span><span className={s.chipSum}>{k(total(lists[x.key], win))}</span>
+                  <span className={s.swatch} aria-hidden="true" /><span>{x.label}</span><span className={s.chipSum}>{money(total(lists[x.key], win))}</span>
                 </button>
               ))}
             </div>
-            <span className={s.compare}><Switch label="Compare with earlier months" checked={compare} onCheckedChange={setCompare} /></span>
+            <span className={s.compare}><Switch label="Compare periods" checked={compare} onCheckedChange={setCompare} /></span>
           </div>
-        </aside>
 
         <div className={s.main}>
           <div
@@ -320,7 +352,7 @@ export function RevenueExplorer() {
             className={s.plot}
             role="img"
             tabIndex={0}
-            aria-label="Patron pledges by month"
+            aria-label="Recurring revenue by month"
             aria-describedby={`${uid}-sum`}
             onPointerMove={pointer}
             onPointerLeave={() => setHover(null)}
@@ -329,7 +361,7 @@ export function RevenueExplorer() {
           >
             <svg className={s.svg} viewBox={`0 0 ${width} ${H}`} width={width} height={H} aria-hidden="true">
               <defs><clipPath id={clip}><rect x={PAD.l - 2} y={0} width={plotW + 4} height={H} /></clipPath></defs>
-              {TICKS.map((v) => <YTick key={v} v={v} top={top} bottom={bottom} width={width} />)}
+              {ticks.map((v) => <YTick key={v} v={v} top={top} bottom={bottom} width={width} />)}
               <g clipPath={`url(#${clip})`}>
                 <motion.g style={{ opacity: cmp }}>
                   <motion.g style={{ opacity: visExp }}><motion.path className={`${s.prev} ${s.prevExp}`} d={dPrevExp} /></motion.g>
@@ -340,7 +372,7 @@ export function RevenueExplorer() {
                 <motion.g style={{ opacity: visAdded }}><motion.path className={s.fillNew} d={dNewArea} /><motion.path className={`${s.line} ${s.strokeNew}`} d={dNewLine} /></motion.g>
                 <motion.g style={{ opacity: visChurn }}><motion.path className={s.fillChurn} d={dChurnArea} /><motion.path className={`${s.line} ${s.strokeChurn}`} d={dChurnLine} /></motion.g>
               </g>
-              {Array.from({ length: COUNT }, (_, i) => <XLabel key={i} i={i} a={a} b={b} w={wmv} show={(win.b - i) % step === 0 && i >= win.a && i <= win.b} />)}
+              {Array.from({ length: COUNT }, (_, i) => <XLabel key={i} i={i} text={monthOf(i) === 0 ? String(yearOf(i)) : monthName(i)} a={a} b={b} w={wmv} show={(win.b - i) % step === 0 && i >= win.a && i <= win.b} />)}
               {hover !== null && (
                 <g>
                   <line className={s.scrub} x1={tipX} x2={tipX} y1={PAD.t} y2={H - PAD.b} />
@@ -354,19 +386,20 @@ export function RevenueExplorer() {
               {hover !== null && (
                 <motion.div className={s.tip} data-flip={flip} style={{ left: tipX }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.instant}>
                   <div className={s.tipHead}>{monthLong(hover)}</div>
-                  {on.added && <div className={s.tipRow}><span><i className={s.swatch} style={{ '--swatch': series[0].swatch } as CSSProperties} />New patrons</span><b>{k(added[hover])}</b></div>}
-                  {on.expansion && <div className={s.tipRow}><span><i className={s.swatch} style={{ '--swatch': series[1].swatch } as CSSProperties} />Raised pledges</span><b>{k(expansion[hover])}</b></div>}
-                  {on.churn && <div className={s.tipRow}><span><i className={s.swatch} style={{ '--swatch': series[2].swatch } as CSSProperties} />Lapsed pledges</span><b>{k(churn[hover])}</b></div>}
-                  <div className={`${s.tipRow} ${s.tipNet}`}><span>Net change</span><b>{k(net[hover])}</b></div>
+                  {on.added && <div className={s.tipRow}><span><i className={s.swatch} style={{ '--swatch': series[0].swatch } as CSSProperties} />New</span><b>{money(added[hover])}</b></div>}
+                  {on.expansion && <div className={s.tipRow}><span><i className={s.swatch} style={{ '--swatch': series[1].swatch } as CSSProperties} />Expansion</span><b>{money(expansion[hover])}</b></div>}
+                  {on.churn && <div className={s.tipRow}><span><i className={s.swatch} style={{ '--swatch': series[2].swatch } as CSSProperties} />Churn</span><b>{money(churn[hover])}</b></div>}
+                  <div className={`${s.tipRow} ${s.tipNet}`}><span>Net change</span><b>{money(net[hover])}</b></div>
                 </motion.div>
               )}
             </AnimatePresence>
           </div>
           <p id={`${uid}-sum`} className={s.sr} role="status" aria-live="polite">{summary}</p>
 
-          <Brush win={win} onChange={setWin} a={a} b={b} />
+          <Brush model={model} win={win} onChange={setWin} a={a} b={b} />
         </div>
-      </div>
+      </>
+      )}
     </section>
   )
 }

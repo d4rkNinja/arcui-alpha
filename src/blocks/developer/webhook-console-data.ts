@@ -1,4 +1,4 @@
-/** Sample data for the webhook console. Every name, id and payload belongs to an invented creamery. */
+/** Sample data for the webhook console. Every endpoint, id and payload is made up. */
 
 export interface Delivery {
   id: string
@@ -72,135 +72,105 @@ const delivery = (id: string, type: string, code: number, ms: number, time: stri
 
 export const ENDPOINTS: Endpoint[] = [
   {
-    id: 'freezers',
-    name: 'Cabinet probes',
-    url: 'probe.tallowfield.example/v2/readings',
+    id: 'billing',
+    name: 'Accounting sync',
+    url: 'books.northwind.example/hooks/billing',
     events: 461,
-    addedBy: 'Ysolde Brennan',
+    addedBy: 'Amara Okafor',
     addedOn: 'Mar 3, 2026',
-    secret: 'whk_••••4d2e',
+    secret: 'whsec_••••4d2e',
     api: '2026-09-15',
     bars: buildBars(461, [41, 33, 10]),
     deliveries: [
-      delivery(fakeId(101), 'cabinet.reading', 200, 118, '17:41:26', 47),
-      delivery(fakeId(102), 'cabinet.warm_alarm', 429, 74, '17:18:09', 46),
-      delivery(fakeId(103), 'batch.hardened', 200, 163, '16:02:51', 44),
-      delivery(fakeId(104), 'cabinet.door_ajar', 408, 20000, '14:35:40', 41),
-      delivery(fakeId(105), 'cabinet.reading', 200, 109, '12:20:07', 36),
-      delivery(fakeId(106), 'cabinet.warm_alarm', 502, 912, '10:48:33', 33),
-      delivery(fakeId(107), 'batch.hardened', 200, 95, '09:15:18', 30),
-      delivery(fakeId(108), 'cabinet.reading', 200, 127, '07:52:44', 27),
+      delivery(fakeId(101), 'invoice.paid', 200, 118, '17:41:26', 47),
+      delivery(fakeId(102), 'invoice.payment_failed', 429, 74, '17:18:09', 46),
+      delivery(fakeId(103), 'subscription.updated', 200, 163, '16:02:51', 44),
+      delivery(fakeId(104), 'invoice.finalized', 408, 20000, '14:35:40', 41),
+      delivery(fakeId(105), 'invoice.paid', 200, 109, '12:20:07', 36),
+      delivery(fakeId(106), 'refund.created', 502, 912, '10:48:33', 33),
+      delivery(fakeId(107), 'subscription.created', 200, 95, '09:15:18', 30),
     ],
   },
   {
-    id: 'preorders',
-    name: 'Pre-order desk',
-    url: 'desk.tallowfield.example/inbound/tallow',
+    id: 'crm',
+    name: 'CRM updates',
+    url: 'crm.northwind.example/inbound/accounts',
     events: 1096,
-    addedBy: 'Casimir Oyelaran',
+    addedBy: 'Daniel Ferreira',
     addedOn: 'Nov 28, 2025',
-    secret: 'whk_••••a07b',
+    secret: 'whsec_••••a07b',
     api: '2026-09-15',
     bars: buildBars(1096, [43, 36, 14]),
     deliveries: [
-      delivery(fakeId(111), 'preorder.placed', 200, 58, '17:36:12', 47),
-      delivery(fakeId(112), 'preorder.paid', 200, 87, '17:02:45', 46),
-      delivery(fakeId(113), 'flavour.sold_out', 200, 131, '16:19:30', 44),
-      delivery(fakeId(114), 'preorder.placed', 200, 69, '15:48:21', 43),
-      delivery(fakeId(115), 'preorder.collected', 200, 102, '14:10:59', 40),
-      delivery(fakeId(116), 'preorder.refunded', 200, 144, '12:55:03', 37),
+      delivery(fakeId(111), 'member.invited', 200, 58, '17:36:12', 47),
+      delivery(fakeId(112), 'subscription.created', 200, 87, '17:02:45', 46),
+      delivery(fakeId(113), 'project.created', 200, 131, '16:19:30', 44),
+      delivery(fakeId(114), 'member.removed', 200, 69, '15:48:21', 43),
+      delivery(fakeId(115), 'member.invited', 200, 102, '14:10:59', 40),
     ],
   },
   {
-    id: 'vans',
-    name: 'Van tracker',
-    url: 'fleet.tallowfield.example/hooks/vans',
+    id: 'deploys',
+    name: 'Deploy notifier',
+    url: 'ops.northwind.example/hooks/deploys',
     events: 173,
-    addedBy: 'Perpetua Lindqvist',
+    addedBy: 'Lena Hoffmann',
     addedOn: 'Aug 9, 2025',
-    secret: 'whk_••••91cc',
+    secret: 'whsec_••••91cc',
     api: '2026-04-02',
     bars: buildBars(173, [34, 44]),
     deliveries: [
-      delivery(fakeId(121), 'van.loaded', 200, 52, '17:05:37', 46),
-      delivery(fakeId(122), 'van.arrived', 200, 66, '15:33:08', 43),
-      delivery(fakeId(123), 'van.departed', 200, 49, '11:28:51', 34),
+      delivery(fakeId(121), 'deployment.succeeded', 200, 52, '17:05:37', 46),
+      delivery(fakeId(122), 'deployment.started', 200, 66, '15:33:08', 43),
+      delivery(fakeId(123), 'deployment.succeeded', 200, 49, '11:28:51', 34),
     ],
   },
 ]
 
-export const STATUS_TEXT: Record<number, string> = { 200: 'Accepted', 408: 'Timed out', 429: 'Slow down', 502: 'Bad gateway' }
+export const STATUS_TEXT: Record<number, string> = { 200: 'OK', 408: 'Request timeout', 429: 'Too many requests', 502: 'Bad gateway' }
 
 export function responseBody(code: number): string {
   if (code === 429) return '{"error":"rate_limited","retry_after":30}'
-  if (code === 502) return '{"error":"upstream_down","message":"probe gateway did not answer"}'
-  if (code === 408) return '{"error":"no_reply","message":"nothing came back within 20s"}'
+  if (code === 502) return '{"error":"upstream_down","message":"Ledger service did not answer"}'
+  if (code === 408) return '{"error":"no_reply","message":"No response within 20s"}'
   return '{"received":true}'
 }
 
-const FLAVOURS = ['Burnt honey and fig', 'Salted rhubarb ripple', 'Chestnut and rum', 'Blackcurrant leaf']
-const CABINETS = ['Cabinet A', 'Cabinet B', 'Cabinet C']
-const ROUTES = ['Canal towpath', 'Chapel hill', 'Dock market']
-
-const OBJECTS: Record<string, { object: string; prefix: string }> = {
-  cabinet: { object: 'cabinet', prefix: 'cab_' },
-  batch: { object: 'batch', prefix: 'bch_' },
-  preorder: { object: 'preorder', prefix: 'ord_' },
-  flavour: { object: 'flavour', prefix: 'fla_' },
-  van: { object: 'van', prefix: 'vn_' },
-}
+const PLANS = ['Team', 'Business', 'Starter']
+const PEOPLE = ['priya@northwind.example', 'jonas@northwind.example', 'mei@northwind.example']
 
 export function payloadFor(d: Delivery, index: number): Record<string, unknown> {
   const kind = d.type.split('.')[0]
-  const meta = OBJECTS[kind] ?? { object: kind, prefix: 'obj_' }
-  const ok = d.code < 300
-  const object: Record<string, unknown> = {
-    id: fakeId(index + 140, meta.prefix),
-    object: meta.object,
-  }
-  if (kind === 'cabinet') {
-    object.unit = CABINETS[index % CABINETS.length]
-    object.temp_c = ok ? -19.1 + (index % 3) * 0.3 : -7.4 + (index % 2)
-    object.state = ok ? 'holding' : 'drifting'
-  } else if (kind === 'batch') {
-    object.flavour = FLAVOURS[index % FLAVOURS.length]
-    object.litres = 32 + (index % 4) * 6
-    object.state = ok ? 'set' : 'churning'
-  } else if (kind === 'preorder') {
-    object.number = `TF-26-${2204 + index}`
-    object.flavour = FLAVOURS[index % FLAVOURS.length]
-    object.tubs = 1 + (index % 4)
-    object.total_pence = 1180 * (1 + (index % 4))
-    object.state = ok ? 'booked' : 'waiting'
-  } else if (kind === 'flavour') {
-    object.name = FLAVOURS[index % FLAVOURS.length]
-    object.tubs_left = 0
-  } else if (kind === 'van') {
-    object.route = ROUTES[index % ROUTES.length]
-    object.stops = 4 + (index % 5)
-    object.state = ok ? 'on_time' : 'late'
+  const object: Record<string, unknown> = { id: fakeId(index + 140, `${kind.slice(0, 3)}_`), object: kind }
+  if (kind === 'invoice' || kind === 'refund') {
+    object.number = `INV-26-${2204 + index}`
+    object.amount_cents = 4800 * (1 + (index % 4))
+    object.currency = 'usd'
+    object.status = d.code < 300 ? 'settled' : 'open'
+  } else if (kind === 'subscription') {
+    object.plan = PLANS[index % PLANS.length]
+    object.seats = 5 + (index % 4) * 3
+    object.status = 'active'
+  } else if (kind === 'member') {
+    object.email = PEOPLE[index % PEOPLE.length]
+    object.role = 'editor'
+  } else if (kind === 'deployment') {
+    object.service = 'billing-api'
+    object.commit = 'a41f9c2'
+    object.environment = 'production'
   } else {
-    object.note = 'Sample event from the console'
+    object.name = 'Sample record'
   }
-  return {
-    id: d.id,
-    event: d.type,
-    sent_at: 1792412000 - index * 5400,
-    api_version: '2026-09-15',
-    live: true,
-    payload: { object },
-    meta: { request: fakeId(index + 180, 'req_'), replay_of: null },
-  }
+  return { id: d.id, type: d.type, created: 1792412000 - index * 5400, api_version: '2026-09-15', livemode: false, data: { object } }
 }
 
 export function headersFor(d: Delivery): Array<[string, string]> {
   return [
     ['Content-Type', 'application/json'],
-    ['User-Agent', 'Tallow-Hooks/2026-09'],
-    ['X-Tallow-Event', d.id],
-    ['X-Tallow-Try', String(d.attempt)],
-    ['X-Tallow-Signature', 't=1792412000,v1=••••••••'],
-    ['Content-Length', '534'],
+    ['User-Agent', 'Northwind-Webhooks/1.0'],
+    ['Webhook-Id', d.id],
+    ['Webhook-Attempt', String(d.attempt)],
+    ['Webhook-Signature', 't=1792412000,v1=5f2b…c91a'],
   ]
 }
 

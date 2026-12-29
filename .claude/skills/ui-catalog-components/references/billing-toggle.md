@@ -69,14 +69,15 @@ export function ProPrice() {
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
 Built from: `animated-counter`.
+Used by: `billing-overview`, `pricing-calculator`, `subscription-checkout`.
 
 ## Tokens
 
-`--foreground`, `--success`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--control-height-md`, `--control-height-sm`, `--foreground`, `--success`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--space-3`, `--space-4`.
+Follows the density mode through `--control-height-md`, `--control-height-sm`, `--space-3`, `--space-4`.
 
 ## Motion
 

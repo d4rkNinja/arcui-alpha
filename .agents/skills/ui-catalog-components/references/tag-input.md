@@ -42,6 +42,8 @@ export function TopicsField() {
 | `placeholder` | `string` | `"Add a tag"` |  |
 | `description` | `string` |  |  |
 | `id` | `string` |  |  |
+| `validate` | `(tag: string) => string \| null` |  | Returns why a value cannot be added, or null when it can. The text stays in the field so it can be fixed. |
+| `suggestions` | `string[]` | `[]` | Common values offered under the field; choosing one adds it. |
 
 ## Composition
 
@@ -49,11 +51,11 @@ Stack fields with `--space-4`. Every field has a visible label. Put help in `des
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--accent-soft`, `--accent-subtle`, `--control-height-md`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-shadow`, `--foreground`, `--radius-control`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-line`, `--accent-soft`, `--accent-subtle`, `--border-strong`, `--chip-height`, `--control-height-sm`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-gap`, `--field-height`, `--field-shadow`, `--foreground`, `--radius-control`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--radius-control`, `--space-3`.
+Follows the density mode through `--chip-height`, `--control-height-sm`, `--field-height`, `--radius-control`, `--space-3`.
 
 ## Motion
 

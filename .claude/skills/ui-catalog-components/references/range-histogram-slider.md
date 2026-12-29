@@ -54,6 +54,7 @@ export function PriceFilter({ prices }: { prices: number[] }) {
 | `snapToBins` | `boolean` | `true` | A released thumb that lands near the edge of a bar settles on that edge, so a range never cuts a bar in half. |
 | `minStepsBetweenThumbs` | `number` | `1` | The closest the two thumbs may sit, in steps. |
 | `format` | `(value: number) => string` |  | Formats the readout and the spoken values. |
+| `countLabel` | `string` |  | What the data counts, such as "stays". Shows a rolling "348 of 480 stays" under the track and announces it. |
 | `thumbLabels` | `[string, string]` |  |  |
 | `name` | `string` |  | Submits the range with a form, one hidden input per thumb. |
 | `disabled` | `boolean` |  |  |
@@ -63,13 +64,15 @@ export function PriceFilter({ prices }: { prices: number[] }) {
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
+Built from: `animated-counter`.
+
 ## Tokens
 
-`--accent`, `--accent-soft`, `--control-height-sm`, `--foreground`, `--slider-thumb`, `--slider-track`, `--text-muted`
+`--accent`, `--accent-soft`, `--control-height-sm`, `--foreground`, `--radius-control`, `--ring-strong`, `--slider-thumb`, `--slider-track`, `--text-muted`
 
 ## Density
 
-Follows the density mode through `--control-height-sm`, `--slider-thumb`, `--slider-track`, `--space-3`, `--space-4`.
+Follows the density mode through `--control-height-sm`, `--radius-control`, `--slider-thumb`, `--slider-track`, `--space-3`, `--space-4`.
 
 ## Motion
 
@@ -82,6 +85,7 @@ Follows the density mode through `--control-height-sm`, `--slider-thumb`, `--sli
 - The histogram and the readout are aria-hidden; the thumbs carry the values.
 - Pass thumbLabels in the product's language when the defaults do not fit.
 - Handles `Home`, `End`.
+- Announces results to screen readers.
 
 ## Anti-patterns
 

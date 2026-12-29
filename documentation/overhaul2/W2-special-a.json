@@ -1,0 +1,242 @@
+{
+ "batch": "W2-special-a",
+ "requests": [
+  {
+   "file": "src/registry/use-cases.json",
+   "item": "agent-pill",
+   "reason": "The entry describes the old design or old sample content. Run `npm run skills` afterwards.",
+   "use": "A header or composer needs to show what a running agent is doing and for how long, with approval inline and steps on demand.",
+   "avoid": "Use `agent-log` to inspect each call's input and output; without a `status` prop it only plays a scripted run."
+  },
+  {
+   "file": "src/registry/use-cases.json",
+   "item": "assistant-character",
+   "reason": "The entry describes the old design or old sample content. Run `npm run skills` afterwards.",
+   "use": "A helper needs a friendly face that shows whether it is idle, listening, thinking, writing, done or failed.",
+   "avoid": "Use `dot-loader` or `shape-loader` for a plain wait indicator; it loops through states if `status` is unset."
+  },
+  {
+   "file": "src/registry/use-cases.json",
+   "item": "booking-flow",
+   "reason": "The entry describes the old design or old sample content. Run `npm run skills` afterwards.",
+   "use": "A venue page needs one button that walks through party size, day, time and confirmation.",
+   "avoid": "Use `date-picker` and `time-picker` for other bookings; confirming is simulated unless `onConfirm` is set."
+  },
+  {
+   "file": "src/registry/use-cases.json",
+   "item": "generation-canvas",
+   "reason": "The entry describes the old design or old sample content. Run `npm run skills` afterwards.",
+   "use": "Users need to prompt for images, watch four variations form, then pick, vary, upscale or download one.",
+   "avoid": "Use `prompt-composer` for text replies; results are drawn samples unless `onGenerate` is set."
+  },
+  {
+   "file": "src/registry/use-cases.json",
+   "item": "integration-connect",
+   "reason": "The entry describes the old design or old sample content. Run `npm run skills` afterwards.",
+   "use": "An assistant setup screen needs a list of tools to connect in place, review granted permissions and disconnect.",
+   "avoid": "Use `integration-ring` to wire real auth with `onConnect`; here connecting is simulated and `autoPlay` is on by default."
+  }
+ ],
+ "items": [
+  {
+   "name": "agent-pill",
+   "catalog": [
+    "agent-status"
+   ],
+   "status": "verified",
+   "gaps": "Wrong form factor: a two-row card with a select, toolbar and start button instead of a compact live pill.",
+   "changes": "Rebuilt as a content-width pill (agent mark in a live progress ring, rolling activity, timer) that springs between widths, answers approval and retry inline, and opens steps and controls in a popover. Plain coding and research sample runs; demo is pill plus one control row.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "assistant-character",
+   "catalog": [
+    "ai-mascot"
+   ],
+   "status": "verified",
+   "gaps": "Crude owl whose face read badly, wrapped in a table of state rows with a grey head band.",
+   "changes": "Original sprout character (leaf shoot, dumpling body, pill eyes) with six states including a bloom on done and wilted leaves on error; CSS driven, pauses offscreen, static under reduced motion, readable at 28px. Demo: large character, header size example, one segmented control with pause.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "interaction",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "audio-recorder",
+   "catalog": [
+    "voice-recorder"
+   ],
+   "status": "verified",
+   "gaps": "Admin-table look: grey head band, hairline rows, margin timestamps, recorder above the thread; craft sample copy.",
+   "changes": "Chat thread of playable, drag-scrubbable voice bubbles with one composer that morphs through record, live waveform, review and send; position readout while playing; plain sample data.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "booking-flow",
+   "catalog": [
+    "booking-pill"
+   ],
+   "status": "verified",
+   "gaps": "Heavy class listing card with head and footer bands around the pill; open steps were a two column sheet with a side index and footer bar; broken character in sample copy.",
+   "changes": "One pill that springs into a compact sheet (guests, draggable day strip, time grid with ElasticIndicator, review with Button status, tear-off ticket). Earlier choices become chips that jump back. Demo is just the pill. New prop: unit.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "code-diff-stepper",
+   "catalog": [
+    "code-magic-move"
+   ],
+   "status": "verified",
+   "gaps": "Admin-table chrome: grey head band, full-width numbered index list and hairlines pushed the code to the bottom; theatre-cue sample code.",
+   "changes": "One soft card: file name with rolling add and remove counts, code with fixed height, caption, step dots with ElasticIndicator and autoplay fill, arrows. Token morph engine and drag kept. Line numbers hide on narrow containers; plain invoice sample.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "collab-cursors",
+   "catalog": [
+    "agent-cursor"
+   ],
+   "status": "verified",
+   "gaps": "Grey head and footer bands plus an editor margin column; name tags detached in the right gutter; ferry notice sample.",
+   "changes": "One sheet: avatar stack, rolling status and one action in the header, name tags that follow their pointers and stay inside the card, floating review bar (inline on narrow) with library buttons. Demo autoplays once; plain launch doc sample.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "depth-gallery",
+   "catalog": [
+    "cover-flow"
+   ],
+   "status": "verified",
+   "gaps": "Boxed card with clipped slides, square tick marks, left aligned caption under a rule, no reflection, flat tramway artwork and toy sample data.",
+   "changes": "Rail on the page with soft shadows and reflections, ElasticIndicator dots, centred caption, throw capped to three cards, new drawn landscape art and place data (portfolio-site uses the default items). Demo adds one save action. check-item small-targets=6 at 375 and 320: dots are 32x44 (above the 24px AA minimum), skipped by tab order, and duplicated by swipe, arrow keys and tapping a side picture; 44px wide would wrap seven dots at 320.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "generation-canvas",
+   "catalog": [
+    "image-generation"
+   ],
+   "status": "verified",
+   "gaps": "Three panel admin studio with head bands and a proofs table, map plate sample art and invented engine names, broken characters.",
+   "changes": "One card: large dot-matrix canvas, four thumbnails with an ElasticIndicator ring, upscale, vary and download icons, and a prompt bar with model and shape chips and Generate. New drawn sample pictures, plain model names (Standard, Fast, Sketch), demo with only the fail switch.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "dot-field",
+   "catalog": [],
+   "status": "verified",
+   "gaps": "Loading wave was very faint. It is a part of generation-canvas with no preview of its own.",
+   "changes": "Raised wave dot size and contrast; checked neutral, coloured halftone, resolve, upscale band and failed grid inside generation-canvas. API unchanged.",
+   "checked": [
+    "desktop",
+    "interaction"
+   ]
+  },
+  {
+   "name": "file-folder",
+   "catalog": [
+    "folder-stack"
+   ],
+   "status": "verified",
+   "gaps": "Records panel with head and footer bands around a small pale folder, instructional caption, allotment sample art.",
+   "changes": "Solid pine folder with tab, tipping flap and name underneath; larger photo cards with a hover name chip; clean fly-out preview; demo is the folder alone with new moodboard art.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "integration-connect",
+   "catalog": [
+    "connector-setup"
+   ],
+   "status": "verified",
+   "gaps": "Admin grid of tiles split into two banded groups inside a second card, invented night train tools, broken characters.",
+   "changes": "One card with a connected count, library SearchField and one row per tool that changes in place: redirect, approval and sync hairline, error with Retry, permissions that expand under the row with Disconnect confirm, GlideHighlight. Plain tool names with original line marks (old mark ids kept). Demo is the list alone.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction",
+    "reduced-motion"
+   ]
+  }
+ ]
+}

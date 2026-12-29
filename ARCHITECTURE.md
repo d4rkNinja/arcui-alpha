@@ -19,7 +19,7 @@ Dependencies only point left. `scripts/build-registry.mjs` fails on a circular r
 | `src/components/<category>/<name>` | atomic and composed components |
 | `src/components/kit` | layout and status primitives shared by original items |
 | `src/components/charts/core` | scales, legend, tooltip, sync, the cartesian engine |
-| `src/blocks/<domain>` | working feature sections |
+| `src/blocks/<domain>` | working feature sections; `src/blocks/screens` holds complete application views built on `AppShell` |
 | `src/templates` | application starters |
 | `src/hooks`, `src/utilities` | shared hooks and helpers |
 | `src/examples` | demos and the discovered catalogue |

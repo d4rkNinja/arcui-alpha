@@ -1,6 +1,5 @@
-.trigger { width: fit-content; align-self: center; justify-self: center; }
-.hint, .foot { font-family: var(--font-body); }
-.hint { min-width: var(--icon-md); padding-inline: var(--space-1); border-radius: var(--radius-xs); background: color-mix(in oklab, currentColor 9%, transparent); color: var(--text-muted); font-size: var(--text-2xs); font-weight: var(--weight-regular); line-height: var(--line-xs); text-align: center; }
+.trigger { width: fit-content; align-self: center; justify-self: center; flex: none; }
+.hint { min-width: var(--icon-md); padding-inline: var(--space-1); border-radius: var(--radius-xs); background: color-mix(in oklab, currentColor 9%, transparent); color: var(--text-muted); font: var(--weight-regular) var(--text-2xs) / var(--line-xs) var(--font-body); text-align: center; }
 
 /* Both layers fade and rise with transitions, so closing mid-open reverses from where they are. The no-op keyframe tells Radix to wait for the exit. */
 .overlay { position: fixed; inset: 0; z-index: var(--z-overlay); background: var(--scrim); -webkit-backdrop-filter: blur(var(--blur-backdrop)); backdrop-filter: blur(var(--blur-backdrop)); transition: opacity var(--duration-standard) var(--ease-enter); }
@@ -9,66 +8,64 @@
 }
 .overlay[data-state='closed'] { opacity: 0; transition: opacity var(--duration-exit) var(--ease-exit); animation: sheet-exit var(--duration-exit) linear both; }
 
-.content { position: fixed; top: 50%; left: 50%; z-index: var(--z-modal); display: flex; flex-direction: column; box-sizing: border-box; width: min(calc(var(--unit) * 128), calc(100vw - var(--space-8))); max-height: min(calc(var(--unit) * 144), calc(100dvh - var(--space-8))); overflow: hidden; border-radius: var(--radius-surface); background: var(--surface-raised); color: var(--foreground); box-shadow: var(--shadow-modal); font-size: var(--text-sm); translate: -50% -50%; transition: opacity var(--duration-standard) var(--ease-enter), transform var(--duration-considered) var(--ease-enter); }
+.content { position: fixed; top: 50%; left: 50%; z-index: var(--z-modal); display: flex; flex-direction: column; box-sizing: border-box; width: min(calc(var(--unit) * 160), calc(100vw - var(--space-8))); max-height: min(calc(var(--unit) * 160), calc(100dvh - var(--space-8))); overflow: hidden; border-radius: var(--radius-surface); background: var(--surface-raised); color: var(--foreground); box-shadow: var(--shadow-modal); font-size: var(--text-sm); translate: -50% -50%; transition: opacity var(--duration-standard) var(--ease-enter), transform var(--duration-considered) var(--ease-enter); }
 .content:focus { outline: none; }
 @starting-style {
   .content[data-state='open'] { opacity: 0; transform: translateY(var(--distance-md)) scale(var(--scale-enter)); }
 }
 .content[data-state='closed'] { opacity: 0; transform: translateY(var(--distance-sm)) scale(var(--scale-press-wide)); transition: opacity var(--duration-exit) var(--ease-exit), transform var(--duration-exit) var(--ease-exit); animation: sheet-exit var(--duration-exit) linear both; }
 @keyframes sheet-exit { to { --sheet-exit: 1; } }
+/* Opened by a key: no travel. */
+.content[data-instant][data-state='open'], .overlay[data-instant][data-state='open'] { transition: none; }
 
-.header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); padding: var(--dialog-pad) var(--space-3) 0 var(--dialog-pad); }
+.header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); padding: var(--dialog-pad) var(--space-4) 0 var(--dialog-pad); }
 .heading { min-width: 0; }
 .title { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-medium); line-height: var(--leading-snug); letter-spacing: var(--tracking-snug); }
-.description { margin: var(--space-1) 0 0; color: var(--text-secondary); font-size: var(--text-sm); }
-.header > button { flex: none; margin-top: calc(-1 * var(--space-2)); }
+.description { margin: var(--space-0-5) 0 0; color: var(--text-secondary); font-size: var(--text-sm); }
+.header > button { flex: none; margin-top: calc(-1 * var(--space-1)); }
 
 .search { padding: var(--space-4) var(--dialog-pad) var(--space-2); }
 /* The dialog title already says what is being searched, so the field's label is for assistive tech only. */
-.search label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.search label { position: absolute; width: var(--space-px); height: var(--space-px); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .search input::-webkit-search-cancel-button { display: none; }
 
-/* A two column ledger on wide sheets; one highlight follows the pointer between rows. */
-.list { position: relative; isolation: isolate; display: grid; align-content: start; gap: var(--space-3); min-height: 0; padding: var(--space-2) calc(var(--dialog-pad) - var(--menu-item-pad-x)) var(--space-4); overflow-y: auto; overscroll-behavior: contain; }
+/* Groups sit side by side; one highlight follows the pointer, or jumps to the shortcut just pressed. */
+.list { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--unit) * 60)), 1fr)); align-content: start; align-items: start; gap: var(--space-4) var(--space-5); min-height: 0; padding: var(--space-2) calc(var(--dialog-pad) - var(--space-2)) var(--space-2); overflow-y: auto; overscroll-behavior: contain; }
+.list:focus-visible { outline: var(--focus-outline-width) solid var(--accent); outline-offset: calc(-1 * var(--focus-outline-width)); }
 .highlight { z-index: 0; border-radius: var(--radius-control); background: var(--highlight); }
-.group { display: grid; gap: var(--space-1); }
-.groupName { margin: 0; padding: 0 var(--menu-item-pad-x); color: var(--text-muted); font-size: var(--text-xs); font-weight: var(--weight-regular); }
+.list:has(li[data-hit]) .highlight { background: var(--accent-soft); }
+.group { display: grid; gap: var(--space-1); min-width: 0; }
+.groupName { margin: 0; padding: 0 var(--space-2); color: var(--text-muted); font-size: var(--text-xs); font-weight: var(--weight-regular); }
 .rows { display: grid; margin: 0; padding: 0; list-style: none; }
-.row { position: relative; z-index: var(--z-raised); display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--row-height); padding: var(--space-1) var(--menu-item-pad-x); }
-.text { display: grid; min-width: 0; line-height: var(--leading-snug); }
-.name { font-weight: var(--weight-medium); }
-.detail { color: var(--text-muted); font-size: var(--text-xs); overflow-wrap: anywhere; }
-.row > :last-child { flex: none; }
-.empty { margin: 0; padding: var(--space-8) 0; color: var(--text-secondary); text-align: center; }
-.foot { flex: none; margin: 0; padding: var(--space-2) var(--dialog-pad); border-top: var(--border-width) solid var(--ring); background: var(--frame-head); color: var(--text-muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+.row { position: relative; z-index: var(--z-raised); display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--control-height-md); padding: var(--space-1) var(--space-2); }
+.name { min-width: 0; overflow-wrap: anywhere; }
+.keys { flex: none; gap: var(--space-1); }
+/* Keys you can see go down. */
+.keys kbd { min-width: var(--space-6); min-height: var(--space-6); border-radius: var(--radius-sm); background: var(--surface); box-shadow: inset 0 0 0 var(--border-width) var(--ring), 0 var(--border-width-thick) 0 var(--ring); color: var(--text-secondary); font-size: var(--text-xs); }
+.row[data-hit] .name { font-weight: var(--weight-medium); }
+.row[data-hit] .keys kbd { background: var(--accent); box-shadow: none; color: var(--accent-foreground); animation: key-down var(--duration-considered) var(--ease-standard); }
+@keyframes key-down { 35% { translate: 0 var(--border-width-thick); } }
+.empty { grid-column: 1 / -1; margin: 0; padding: var(--space-8) 0; color: var(--text-secondary); text-align: center; }
+.status { flex: none; box-sizing: content-box; min-height: var(--line-sm); margin: 0; padding: var(--space-2) var(--dialog-pad) var(--space-3); color: var(--text-muted); font-size: var(--text-xs); text-align: center; }
 
-/* Demo scene: a quiet editor fragment with the trigger in the place a help action would live. */
-.demo { width: 100%; max-width: calc(var(--unit) * 152); margin-inline: auto; overflow: hidden; border: var(--frame-border); border-radius: var(--frame-radius); background: var(--surface); box-shadow: var(--shadow-resting); color: var(--foreground); }
-.demoHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4); border-bottom: var(--border-width) solid var(--border); background: var(--frame-head); }
-.demoTitle { display: grid; gap: var(--space-0-5); min-width: 0; }
-.demoTitle h3 { margin: 0; overflow: hidden; font-size: var(--text-base); font-weight: var(--weight-medium); line-height: var(--leading-snug); text-overflow: ellipsis; white-space: nowrap; }
-.demoTitle p { margin: 0; color: var(--text-muted); font-size: var(--text-xs); }
-.demoBody { display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--unit) * 36); min-height: calc(var(--unit) * 36); }
-.demoDoc { display: grid; align-content: start; gap: var(--space-3); padding: var(--space-5) var(--space-4); }
-.demoDocTitle { width: 44%; height: var(--space-3); border-radius: var(--radius-pill); background: var(--border-strong); }
-.demoLine { display: block; width: 100%; height: var(--space-2); border-radius: var(--radius-pill); background: var(--border); }
-.demoLine:nth-of-type(3) { width: 82%; }
-.demoLine:nth-of-type(4) { width: 63%; }
-.demoLine:nth-of-type(5) { width: 74%; }
-.demoLine:nth-of-type(6) { width: 52%; }
-.demoSide { display: grid; align-content: start; gap: var(--space-2); padding: var(--space-4) var(--space-3); border-left: var(--border-width) solid var(--border-subtle); background: var(--surface-sunken); color: var(--text-muted); font-size: var(--text-xs); }
-.demoSide strong { color: var(--text-secondary); font-size: var(--text-sm); font-weight: var(--weight-medium); }
-.demoSide span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.demoFoot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2) var(--space-4); padding: var(--space-2) var(--space-4); border-top: var(--border-width) solid var(--border-subtle); color: var(--text-muted); font-size: var(--text-xs); }
-
-@media (max-width: 560px) {
-  .demoBody { grid-template-columns: minmax(0, 1fr); }
-  .demoSide { display: none; }
-}
+/* Demo: a short ticket list with the button where a help action lives. */
+.demo { display: grid; gap: var(--space-3); box-sizing: border-box; width: 100%; max-width: calc(var(--unit) * 128); margin-inline: auto; padding: var(--space-5) var(--space-4) var(--space-3); border: var(--frame-border); border-radius: var(--radius-surface); background: var(--surface); box-shadow: var(--shadow-resting); color: var(--foreground); }
+.demoHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding-inline: var(--space-1); }
+.demoHead h3 { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-medium); line-height: var(--leading-snug); letter-spacing: var(--tracking-snug); }
+.demoHead p { margin: var(--space-0-5) 0 0; color: var(--text-secondary); font-size: var(--text-sm); }
+.demoList { margin: 0; padding: 0 var(--space-1); list-style: none; font-size: var(--text-sm); }
+.demoList li { display: grid; gap: var(--space-0-5); padding: var(--space-3) 0; line-height: var(--leading-snug); }
+.demoList li + li { border-top: var(--border-width) solid var(--border-subtle); }
+.demoTicket { overflow: hidden; font-weight: var(--weight-medium); text-overflow: ellipsis; white-space: nowrap; }
+.demoMeta { color: var(--text-muted); font-size: var(--text-xs); }
 
 @media (max-width: 480px) {
   .content { top: auto; bottom: 0; left: 0; width: 100%; max-height: 92dvh; translate: none; border-radius: var(--radius-surface) var(--radius-surface) 0 0; }
 }
+@media (pointer: coarse) {
+  .hint, .description { display: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   .overlay, .content, .overlay[data-state='closed'], .content[data-state='closed'] { transition: none; animation: none; transform: none; }
+  .row[data-hit] .keys kbd { animation: none; }
 }

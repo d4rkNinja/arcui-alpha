@@ -3,7 +3,9 @@
 .switch[data-copy] { align-items: flex-start; }
 /* The settings-row layout: words first, control at the far edge, the whole row clickable. */
 .switch[data-label="start"] { width: 100%; flex-direction: row-reverse; justify-content: space-between; }
-.switch:disabled { cursor: not-allowed; opacity: var(--opacity-disabled); }
+.switch:disabled { cursor: not-allowed; }
+.switch:disabled .track { opacity: var(--opacity-disabled); }
+.switch:disabled .label { color: var(--text-muted); }
 .switch[aria-busy="true"] { cursor: progress; opacity: 1; }
 /* A fixed box: the thumb moves inside it with transforms, so nothing around the switch shifts. */
 .track { position: relative; box-sizing: border-box; display: flex; flex: 0 0 auto; width: var(--switch-width); height: var(--switch-height); align-items: center; padding: var(--space-0-5); border-radius: var(--radius-pill); background: var(--control-track); box-shadow: var(--field-shadow), 0 0 0 0 var(--highlight); isolation: isolate; transition: background-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-standard) var(--ease-standard); }
@@ -24,7 +26,14 @@
 .thumb[data-loading]::after { content: ""; position: absolute; inset: var(--space-0-5); border: var(--border-width-medium) solid var(--accent); border-inline-start-color: transparent; border-radius: inherit; animation: turn var(--duration-ambient) linear infinite; }
 .copy { display: grid; gap: var(--space-0-5); min-width: 0; padding-block: calc((var(--control-height-md) - var(--text-sm) * 1.4) / 2); }
 .label { line-height: var(--leading-body); font-weight: var(--weight-medium); }
-.description { color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-body); }
+.description { color: var(--text-muted); font-size: var(--text-sm); line-height: var(--leading-body); }
+.error { color: var(--danger); font-size: var(--text-sm); line-height: var(--leading-body); }
+.switch[data-error] .track { animation: shake var(--duration-considered) var(--ease-standard); }
+@keyframes shake { 20% { translate: calc(-1 * var(--space-1)) 0; } 45% { translate: var(--space-1) 0; } 70% { translate: calc(-1 * var(--space-0-5)) 0; } }
+.tick { position: absolute; inset: 0; margin: auto; width: 70%; height: 70%; fill: none; stroke: var(--control-on); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tick path { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset var(--duration-standard) var(--ease-enter), opacity var(--duration-instant) var(--ease-standard); }
+.switch[data-state="checked"] .tick path { stroke-dashoffset: 0; opacity: 1; }
+.thumb[data-loading] .tick { display: none; }
 @keyframes turn { to { rotate: 1turn; } }
 @media (pointer: coarse) {
   .switch { min-height: var(--touch-target); min-width: var(--touch-target); }
@@ -32,4 +41,4 @@
   .switch[data-copy] .track { margin-top: calc((var(--touch-target) - var(--switch-height)) / 2); }
   .copy { padding-block: calc((var(--touch-target) - var(--text-sm) * 1.4) / 2); }
 }
-@media (prefers-reduced-motion: reduce) { .track, .track::before, .thumb { transition: none; } .switch:active .thumb { scale: none; } .thumb[data-loading]::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .track, .track::before, .thumb { transition: none; } .switch:active .thumb { scale: none; } .thumb[data-loading]::after, .switch[data-error] .track { animation: none; } .tick path { transition: none; } }

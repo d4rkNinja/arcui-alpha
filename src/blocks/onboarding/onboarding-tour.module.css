@@ -1,196 +1,118 @@
 .frame {
-  --dock: calc(var(--space-16) * 4);
-  container-type: inline-size;
-  container-name: tour;
+  container: tour / inline-size;
   position: relative;
-  overflow: hidden;
+  isolation: isolate;
+  width: 100%;
+  max-width: calc(var(--unit) * 188);
   min-height: calc(var(--unit) * 150);
+  margin-inline: auto;
+  overflow: clip;
   background: var(--surface);
   color: var(--foreground);
-  border: var(--frame-border);
-  border-radius: var(--frame-radius);
+  border-radius: var(--radius-surface);
+  box-shadow: 0 0 0 var(--border-width) var(--ring), var(--shadow-resting);
   font-size: var(--text-sm);
-  max-width: 100%;
 }
-.sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
+.sr { position: absolute; width: var(--space-px); height: var(--space-px); overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }
 .muted { color: var(--text-muted); font-weight: var(--weight-regular); }
-.face { width: var(--space-6); height: var(--space-6); border-radius: 50%; object-fit: cover; display: block; flex: none; }
-.faces { display: inline-flex; }
-.faces .face + .face { margin-inline-start: calc(var(--space-2) * -1); }
 
-/* The app leaves a margin column on the right for the docked setup list. */
-.app { min-width: 0; transition: margin-inline-end var(--duration-fast) var(--ease-standard); }
-.app[data-dock] { margin-inline-end: var(--dock); }
+/* The sample app */
+.app { display: grid; grid-template-columns: minmax(0, 1fr); }
+.top { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-bottom: var(--border-width) solid var(--border-subtle); }
+.logo { display: grid; flex: none; width: var(--control-height-md); height: var(--control-height-md); border-radius: var(--radius-control); background: var(--accent); color: var(--accent-foreground); }
+.search { flex: 1; min-width: 0; max-width: calc(var(--unit) * 64); }
+/* The placeholder names the field on screen; the label stays for assistive tech. */
+.search label { position: absolute; width: var(--space-px); height: var(--space-px); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.tools { display: flex; align-items: center; gap: var(--space-2); margin-left: auto; }
+.team { display: flex; align-items: center; gap: var(--space-1); padding-left: var(--space-1); border-radius: var(--radius-control); box-shadow: 0 0 0 var(--border-width) var(--ring); }
+.faces { display: inline-flex; padding-left: var(--space-1-5); }
+.face { width: var(--space-6); height: var(--space-6); margin-left: calc(var(--space-1-5) * -1); border-radius: var(--radius-pill); box-shadow: 0 0 0 var(--border-width-thick) var(--surface); }
 
-/* App chrome */
-.top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  background: var(--frame-head);
-  border-bottom: var(--frame-border);
-}
-.brand { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: var(--weight-medium); white-space: nowrap; }
-.logo { display: inline-block; width: var(--space-5); height: var(--space-5); color: var(--accent-strong); }
+.body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); padding: var(--space-5) var(--space-4); align-content: start; }
+.heading { display: flex; align-items: baseline; gap: var(--space-3); margin: 0; font-size: var(--text-lg); font-weight: var(--weight-medium); }
+.heading .muted { display: inline-flex; gap: var(--space-1); font-size: var(--text-sm); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--unit) * 70)), 1fr)); gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.project { display: grid; gap: var(--space-3); min-width: 0; padding: var(--space-4); border-radius: var(--radius-panel); box-shadow: 0 0 0 var(--border-width) var(--ring); }
+.projectName { margin: 0; font-size: var(--text-base); font-weight: var(--weight-medium); overflow-wrap: anywhere; }
+.projectMeta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); margin: 0; color: var(--text-muted); }
+.status { display: inline-flex; align-items: center; gap: var(--space-2); }
+.status::before { content: ''; width: var(--space-1-5); height: var(--space-1-5); border-radius: var(--radius-pill); background: var(--border-strong); }
+.status[data-status='On track']::before { background: var(--success); }
+.status[data-status='At risk']::before { background: var(--warning); }
+.empty { margin: 0; color: var(--text-muted); }
+.repo { display: flex; align-items: center; gap: var(--space-3); max-width: calc(var(--unit) * 92); padding: var(--space-3) var(--space-4); border: var(--border-width) dashed var(--border-strong); border-radius: var(--radius-panel); }
+.repoText { display: grid; flex: 1; min-width: 0; }
+.repoName { font-weight: var(--weight-medium); overflow-wrap: anywhere; }
 
-/* Content: a ruled weekly grid, saws down the side and days across. */
-.body { padding: var(--space-4); padding-bottom: var(--space-16); }
-.headRow { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); }
-.heading { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-medium); display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.rotaWrap { overflow-x: auto; border: var(--frame-border); border-radius: var(--frame-radius); }
-.rotaWrap:focus-visible { outline: var(--border-width) solid var(--accent); outline-offset: var(--border-width); }
-.rota { width: 100%; min-width: calc(var(--space-24) * 5); border-collapse: collapse; table-layout: fixed; }
-.rota th, .rota td { border-bottom: var(--border-width) solid var(--border-subtle); border-inline-start: var(--border-width) solid var(--border-subtle); padding: var(--space-2); text-align: start; vertical-align: top; }
-.rota thead th { background: var(--frame-head); font-size: var(--text-xs); font-weight: var(--weight-medium); color: var(--text-secondary); }
-.rota tbody th { font-size: var(--text-xs); font-weight: var(--weight-medium); width: var(--space-20); border-inline-start: 0; }
-.rota thead th:first-child { border-inline-start: 0; }
-.rota tbody tr:last-child th, .rota tbody tr:last-child td { border-bottom: 0; }
-.rota td { height: var(--space-12); }
-.slot { display: grid; gap: var(--space-1); padding: var(--space-1) var(--space-2); border-inline-start: var(--space-1) solid var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--surface)); font-size: var(--text-xs); }
-.slotName { font-weight: var(--weight-medium); overflow-wrap: anywhere; }
-.slotTime { color: var(--text-secondary); }
-
-.lower { display: grid; gap: var(--space-4); margin-top: var(--space-4); }
-.masons { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
-.reader {
-  appearance: none;
-  font: inherit;
-  text-align: start;
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  width: 100%;
-  padding: var(--space-3) var(--space-2);
-  border: 0;
-  border-block: var(--border-width) solid var(--border-strong);
-  border-radius: 0;
-  background: transparent;
-  color: var(--foreground);
-  cursor: pointer;
-  transition: background-color var(--duration-fast) var(--ease-standard);
-}
-.reader:hover { background: var(--surface-muted); }
-.readMark { display: inline-block; width: var(--space-6); height: var(--space-6); flex: none; color: var(--text-secondary); }
-.readText { display: grid; gap: var(--space-1); font-size: var(--text-xs); }
-.readTitle { font-size: var(--text-sm); }
-.readerOn { border-block-color: var(--success); }
-.readerOn .readMark { color: var(--success); }
-
-/* Spotlight */
+/* Spotlight: a ring around the target and a soft veil everywhere else. It never takes clicks. */
 .spot {
   position: absolute;
-  left: 0;
   top: 0;
-  z-index: calc(var(--z-raised) + 1);
+  left: 0;
+  z-index: var(--z-raised);
+  border-radius: var(--radius-panel);
+  box-shadow: 0 0 0 var(--border-width-thick) var(--accent), 0 0 0 calc(var(--unit) * 400) color-mix(in oklab, var(--scrim) 55%, transparent);
   pointer-events: none;
-  border-radius: var(--radius-control);
-  box-shadow: 0 0 0 calc(var(--border-width) * 2) var(--accent), 0 0 0 100vmax var(--scrim);
 }
 
-/* Shell: docked setup list, pill and tooltip are one element */
-.shell {
-  position: absolute;
-  z-index: calc(var(--z-raised) + 2);
-  background: var(--surface);
-  overflow: hidden;
-}
-.cardMode {
-  inset-block: 0;
-  inset-inline-end: 0;
-  width: var(--dock);
-  border-inline-start: var(--frame-border);
-  padding: var(--space-4);
-  overflow-y: auto;
-}
-.pillMode {
-  inset-inline-end: var(--space-3);
-  bottom: var(--space-3);
-  max-width: calc(100% - var(--space-6));
-  border: var(--frame-border);
-  border-radius: var(--radius-pill);
-  padding: var(--space-1) var(--space-4) var(--space-1) var(--space-3);
-  box-shadow: var(--shadow-floating);
-}
-.tipMode { border: var(--frame-border); border-radius: var(--frame-radius); padding: var(--space-4); box-shadow: var(--shadow-floating); }
+/* The one surface that is checklist, pill and tooltip */
+.shell { position: absolute; z-index: var(--z-sticky); background: var(--surface-raised); box-shadow: 0 0 0 var(--border-width) var(--ring), var(--shadow-floating); }
+.cardMode { right: var(--space-4); bottom: var(--space-4); width: calc(var(--unit) * 80); border-radius: var(--radius-surface); }
+.pillMode { right: var(--space-4); bottom: var(--space-4); border-radius: var(--radius-pill); }
+.tipMode { border-radius: var(--radius-panel); }
+.hold { display: none; }
 
-.card { display: grid; gap: var(--space-3); }
-.cardHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
-.cardTitle { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-medium); }
-.next { margin: 0; font-size: var(--text-xs); color: var(--text-secondary); }
-.segments { display: flex; gap: var(--space-1); flex: 1; min-width: var(--space-12); }
-.segment { display: block; flex: 1; height: var(--space-2); background: var(--surface-muted); overflow: hidden; }
-.segmentFill { display: block; height: 100%; background: var(--accent); transform-origin: left center; }
+.card { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding: var(--space-4); }
+.cardHead { display: flex; align-items: center; gap: var(--space-3); padding-bottom: var(--space-1); }
+.cardTitles { display: grid; flex: 1; min-width: 0; }
+.cardTitle { margin: 0; font-size: var(--text-base); font-weight: var(--weight-medium); }
+.cardTitles p { display: flex; gap: var(--space-1); margin: 0; }
 
-/* A ruled checklist with square tick boxes, no rail. */
-.list { list-style: none; margin: 0; padding: 0; border-top: var(--border-width) solid var(--border); }
-.item { display: flex; gap: var(--space-3); padding: var(--space-3) 0; border-bottom: var(--border-width) solid var(--border-subtle); }
-.box {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: var(--space-5);
-  height: var(--space-5);
-  border-radius: var(--radius-control);
-  border: var(--border-width) solid var(--border-strong);
-  background: var(--surface);
-  color: var(--accent-foreground);
-  transition: background-color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard);
-}
-.box svg { width: var(--space-4); height: var(--space-4); }
-.boxDone { background: var(--accent); border-color: var(--accent); }
-.itemText { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); min-width: 0; flex: 1; }
-.itemTitle { overflow-wrap: anywhere; }
-.itemDone { color: var(--text-muted); text-decoration: line-through; }
-.cta { width: 100%; }
-.show { margin-inline-start: calc(var(--space-2) * -1); }
-.pillButton {
-  appearance: none;
-  border: 0;
-  background: transparent;
-  font: inherit;
-  color: var(--foreground);
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  cursor: pointer;
-  border-radius: var(--radius-pill);
-  min-height: var(--space-8);
-  max-width: 100%;
-}
-.pillButton .segments { width: var(--space-12); flex: none; }
-.pillText { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ring { display: grid; flex: none; width: var(--space-8); height: var(--space-8); }
+.ring > svg { width: 100%; height: 100%; fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.ringTrack { stroke: var(--surface-muted); }
+.ringFill { stroke: var(--accent); transform: rotate(-90deg); transform-origin: center; }
+.ringDone .ringFill { stroke: var(--success); }
+.ringTick { stroke: var(--success); }
 
-.tip { display: grid; gap: var(--space-2); }
-.tipCount { margin: 0; margin-inline-end: auto; font-size: var(--text-xs); color: var(--text-muted); }
-.tipTitle { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-medium); }
-.tipBody { margin: 0; color: var(--text-secondary); }
-.tipActions { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-2); }
+.list { position: relative; isolation: isolate; margin: 0; padding: 0; list-style: none; }
+.glide { z-index: -1; border-radius: var(--menu-item-radius); background: var(--highlight); }
+.item { display: flex; align-items: center; gap: var(--space-3); min-height: var(--row-height); }
+.item + .item { border-top: var(--border-width) solid var(--border-subtle); }
+.dot { display: grid; place-items: center; flex: none; width: var(--check-size); height: var(--check-size); border-radius: var(--radius-pill); box-shadow: inset 0 0 0 var(--border-width) var(--field-border-hover); }
+.dotDone { background: var(--accent); box-shadow: none; }
+.dot > svg { width: var(--icon-xs); height: var(--icon-xs); fill: none; stroke: var(--accent-foreground); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.itemTitle { flex: 1; min-width: 0; line-height: var(--leading-snug); }
+.itemDone { color: var(--text-muted); }
+.show { flex: none; }
+.cta { width: 100%; margin-top: var(--space-2); }
 
-/* Narrow: the dock becomes a sheet along the bottom and the app leaves room for it. */
-@container tour (max-width: 700px) {
-  .app[data-dock] { margin-inline-end: 0; padding-bottom: calc(var(--space-24) * 4); }
-  .cardMode {
-    inset-block: auto 0;
-    inset-inline: 0;
-    width: auto;
-    max-height: 70%;
-    border-inline-start: 0;
-    border-top: var(--frame-border);
-  }
+.pill { display: flex; align-items: center; gap: var(--space-2); min-height: var(--control-height-lg); padding: var(--space-1) var(--space-4) var(--space-1) var(--space-1-5); border: 0; border-radius: var(--radius-pill); background: transparent; color: inherit; font: inherit; font-weight: var(--weight-medium); cursor: pointer; }
+.pill:focus-visible { outline: var(--border-width-thick) solid var(--accent); outline-offset: var(--border-width-thick); }
+
+.tip { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding: var(--space-4); }
+.tipHead { display: flex; align-items: center; gap: var(--space-2); }
+.tipTitle { margin: 0; font-size: var(--text-base); font-weight: var(--weight-medium); }
+.tipBody { margin: 0; color: var(--text-muted); line-height: var(--leading-body); }
+.tipActions { display: flex; align-items: center; gap: var(--space-1); margin-top: var(--space-2); }
+.tipCount { display: inline-flex; gap: var(--space-1); margin-right: auto; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.arrow { position: absolute; width: var(--space-2-5); height: var(--space-2-5); background: var(--surface-raised); transform: translateX(-50%) rotate(45deg); }
+.arrow[data-side='top'] { top: calc(var(--space-2-5) / -2); box-shadow: calc(var(--border-width) * -1) calc(var(--border-width) * -1) 0 var(--ring); }
+.arrow[data-side='bottom'] { bottom: calc(var(--space-2-5) / -2); box-shadow: var(--border-width) var(--border-width) 0 var(--ring); }
+
+/* On narrow screens the checklist sits under the app instead of covering it. */
+@container tour (max-width: 36rem) {
+  .top { flex-wrap: wrap; }
+  .search { order: 1; flex-basis: 100%; max-width: none; }
+  .newLabel { position: absolute; width: var(--space-px); height: var(--space-px); overflow: hidden; clip-path: inset(50%); }
+  .cardMode { position: relative; right: auto; bottom: auto; width: auto; margin: 0 var(--space-3) var(--space-3); }
+  .pillMode { position: relative; right: auto; bottom: auto; width: fit-content; margin: 0 var(--space-3) var(--space-3) auto; }
+  .hold { display: block; margin-bottom: var(--space-3); }
 }
-@container tour (max-width: 520px) {
-  .createLabel { display: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .reader, .box, .app { transition: none; }
+
+@container tour (max-width: 20rem) {
+  .top, .body { padding-inline: var(--space-3); }
+  .logo { display: none; }
+  .tools { width: 100%; justify-content: space-between; margin-left: 0; }
+  .repo { flex-wrap: wrap; }
 }

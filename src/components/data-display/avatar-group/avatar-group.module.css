@@ -2,23 +2,27 @@
 .group { --group-size: var(--control-height-md); position: relative; display: inline-flex; height: var(--group-size); align-items: center; padding-left: var(--space-2); }
 .group.sm { --group-size: var(--control-height-xs); }
 .group.lg { --group-size: calc(var(--control-height-md) + var(--unit) * 3); }
+.group.lg .lift { margin-left: calc(-1 * var(--space-2-5)); }
+.group.lg { padding-left: var(--space-2-5); }
 /* Each slot is the avatar's visible width, so a slot that opens or closes moves the rest of the stack smoothly. */
 .slot { position: relative; display: inline-flex; flex: 0 0 auto; height: var(--group-size); align-items: center; }
 /* One wrapper per person holds the overlap. Avatars never move on hover or focus; only the ring and name answer the pointer. */
-.lift { position: relative; display: inline-flex; margin-left: calc(-1 * var(--space-2)); border-radius: var(--radius-pill); }
+.lift { position: relative; display: inline-flex; margin-left: calc(-1 * var(--space-2)); border-radius: var(--radius-pill); transition: translate var(--duration-standard) var(--ease-enter); }
 .group .avatar, .group .overflow { box-sizing: border-box; border: 0; box-shadow: 0 0 0 var(--border-width-thick) var(--surface); transition: box-shadow var(--duration-fast) var(--ease-standard); }
 .group .overflow { position: relative; display: inline-grid; place-items: center; overflow: hidden; width: var(--group-size); min-width: var(--group-size); height: var(--group-size); min-height: 0; padding: 0; border-radius: var(--radius-pill); background: var(--surface-muted); color: var(--text-secondary); font-size: var(--text-xs); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
 .group .overflow.sm { font-size: var(--text-3xs); }
 .group .overflow.lg { font-size: var(--text-sm); }
 .count { display: inline-block; }
 .group .more { cursor: pointer; }
-.group .more:hover, .group .more[data-state="open"] { background: var(--accent-soft); color: var(--foreground); }
+.group .more[data-state="open"] { background: var(--accent-soft); color: var(--foreground); }
+@media (hover: hover) and (pointer: fine) { .group .more:hover { background: var(--accent-soft); color: var(--foreground); } }
 .group .more:focus-visible { outline: var(--focus-outline-width) solid var(--accent); outline-offset: var(--focus-outline-offset); }
 @media (pointer: coarse) { .group .more::after { content: ""; position: absolute; inset: calc(-1 * var(--space-2)); } .group .more { overflow: visible; } }
 
-/* The person under the pointer comes to the front with a crisp ring; nothing in the stack moves. */
+/* The person under the pointer comes to the front and rises a step, so the name bubble has an obvious owner. */
 @media (hover: hover) and (pointer: fine) {
   .slot:hover { z-index: var(--z-raised); }
+  .slot:hover .lift { translate: 0 calc(-1 * var(--space-1)); }
   .group .slot:hover .avatar { box-shadow: 0 0 0 var(--border-width-thick) var(--surface), 0 0 0 calc(var(--border-width-thick) + var(--border-width)) var(--border-strong); }
 }
 
@@ -30,5 +34,8 @@
 
 .group + .popover, .popover { min-width: calc(var(--unit) * 48); padding: var(--menu-pad); }
 .people { display: flex; flex-direction: column; margin: 0; padding: 0; max-height: calc(var(--unit) * 60); overflow: auto; list-style: none; }
-.people li { display: flex; align-items: center; gap: var(--space-2); min-height: var(--row-height); padding: 0 var(--space-2); font-size: var(--text-sm); white-space: nowrap; }
-@media (prefers-reduced-motion: reduce) { .group .avatar { transition: none; } }
+.people li { display: flex; align-items: center; gap: var(--space-3); min-height: var(--row-height); padding: var(--space-1-5) var(--space-2); font-size: var(--text-sm); white-space: nowrap; }
+.person { display: grid; line-height: var(--leading-snug); }
+.detail { color: var(--text-muted); }
+.glideDetail { margin-inline-start: var(--space-2); font-weight: var(--weight-regular); opacity: var(--opacity-muted); }
+@media (prefers-reduced-motion: reduce) { .group .avatar, .lift { transition: none; } .slot:hover .lift { translate: none; } }

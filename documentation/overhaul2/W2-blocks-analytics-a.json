@@ -1,0 +1,163 @@
+{
+  "batch": "W2-blocks-analytics-a",
+  "requests": [
+    "src/registry/use-cases.json, account-clusters: use \"Teams need to see where revenue and risk sit across thousands of accounts, grouped by plan, region, health or industry, and open any one of them.\" avoid \"It draws built-in sample accounts and takes only a count; for your own hierarchy use `treemap`.\"",
+    "src/registry/use-cases.json, kpi-drilldown: use \"Managers need headline metric cards where any one opens into its trend, the period before and a breakdown.\" (current text says a list of rows).",
+    "src/registry/use-cases.json, journey-flow: use \"Product teams need to see where visitors drop out on the way to a paid plan, compared by acquisition channel.\" (current text says organisers, enquiry and route).",
+    "After those edits run npm run skills, npm run registry and npm run build from the owner side (not run by this batch)."
+  ],
+  "items": [
+    {
+      "name": "account-clusters",
+      "catalog": [
+        "customer-galaxy"
+      ],
+      "status": "verified",
+      "gaps": "Wrong form factor (a treemap of invented trail assets instead of a map of accounts), grey head and table band, no pan or zoom, no account drill in.",
+      "changes": "Rebuilt as a canvas map of 1,860 sample accounts sized by MRR: packed clusters that morph between groupings, health legend filter, camera fly to a cluster, pan and pinch or ctrl scroll zoom, hover tooltip, account detail, breakdown list with gliding highlight and MRR or Accounts switch, keyboard stepping and live announcements.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "interaction",
+        "keyboard",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "activity-surface",
+      "catalog": [
+        "activity-terrain"
+      ],
+      "status": "verified",
+      "gaps": "Wrong form factor (seven flat ridge lines instead of a 3D terrain), invented creamery data, grey head band, long ledger of hairline rows.",
+      "changes": "Rebuilt around the existing canvas terrain engine: orbit by drag with flick, zoom, fly to a column or peak hour, top view that flattens to a heatmap, columns that wave in on measure change, sessions, deploys and errors, summary rail with rolling total, keyboard movement and orbit, reset.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "ai-insight-card",
+      "catalog": [
+        "ai-insight-card"
+      ],
+      "status": "verified",
+      "gaps": "Cut into cells by hairlines with grey head and foot bands, skein dyeing sample data, column chart that read as two series of blocks, small type, full width question chips as hand rolled buttons.",
+      "changes": "Single column card with a large figure, smooth this-week against last-week lines that draw in, numbered day markers, scrub and arrow key tooltip, streamed answer with TextShimmer thinking state, driver rows that mark their day, library Buttons for Explain, follow-ups and Retry, billing sample data labelled as simulated. Chart moved to ai-insight-card-chart.tsx.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "cohort-retention",
+      "catalog": [
+        "cohort-retention"
+      ],
+      "status": "verified",
+      "gaps": "Skate rink sample data, grey head band and legend band, cut into cells by hairlines, sideways scroll on phones, curves swapped by fade with no morph.",
+      "changes": "One soft surface with three large headline figures, segment and view switches, an SVG triangle whose cells travel into retention curves, crosshair labels and tooltip on hover, arrow key cursor, hidden data table, fits 12 months at 320px without scrolling, workspace sample data.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "connected-scatter",
+      "catalog": [
+        "connected-scatter"
+      ],
+      "status": "verified",
+      "gaps": "Pottery studio sample data, grey head and inspector bands, inspector stacked above the plot, hatched strip and a second reference line, faint small path and labels.",
+      "changes": "Acquisition spend against net new ARR for three channels, four large counting figures, one target line with shaded zone, heavier path and head, press or drag on the plot to scrub, hover tooltip, replay and slider in one row, channel morph kept, 320px axis thinning.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "horizon-overview",
+      "catalog": [
+        "horizon-chart"
+      ],
+      "status": "verified",
+      "gaps": "Ferry route sample data, grey head and foot bands, tiny title and labels, controls hidden in the foot, names wrapping in a crushed column on phones.",
+      "changes": "One surface with a large title, sort and band controls up top, large selected date beside the colour key, taller rounded rows, dated pill on the axis following the crosshair, name and value above a full width plot on narrow containers, product feature sample data.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "journey-flow",
+      "catalog": [
+        "journey-flow"
+      ],
+      "status": "verified",
+      "gaps": "Choir sample data, grey head band, route rail and stage strip cutting the card into cells, small labels, a sentence-only detail area.",
+      "changes": "One surface with a channel switch, larger Sankey with draw-in and morph, side breakdown panel with a rolling headline, largest drop offs or came-from and went-on-to bar rows that trace steps, link tooltip, table toggle, 32px touch targets, product funnel sample data. New optional props title and defaultChannel.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "kpi-drilldown",
+      "catalog": [
+        "kpi-drilldown"
+      ],
+      "status": "verified",
+      "gaps": "Lending library sample data, grey head band, small figures, expansion inside a grid cell without growing out of the card, a readout line instead of a tooltip, hand rolled split-by list.",
+      "changes": "Larger metric cards with draw-in sparklines, detail that grows from the card and folds back into it with animated height, large figure, gliding cursor tooltip, SegmentedControl split, focus returns to the card, three, two and one column layouts, SaaS sample data.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction",
+        "reduced-motion"
+      ]
+    }
+  ]
+}

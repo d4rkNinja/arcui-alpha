@@ -7,6 +7,7 @@ import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
 import styles from "./donut-chart.module.css";
 import { ChartFrame } from '../core/chart'
+import { SparklineDelta } from '../sparkline/sparkline-delta'
 
 export interface DonutChartDatum {
   /** Stable identity. A segment whose key survives a data change keeps its place and color, so switching datasets morphs the arcs. */
@@ -49,6 +50,10 @@ export interface DonutChartProps {
   /** The synced legend beside or below the ring. */
   legend?: boolean;
   emptyLabel?: string;
+  /** The change of the whole against the period before, shown under the total at rest. */
+  change?: { value: number; text: string };
+  /** Which way a change is good news. Use "down" for spend and errors. */
+  goodDirection?: "up" | "down";
   ref?: Ref<HTMLElement>;
   className?: string;
   /** Show a skeleton in the shape of the chart while data arrives. */
@@ -177,7 +182,7 @@ function useReducedMotionSafe() {
   return !!useReducedMotion() && hydrated;
 }
 
-export function DonutChart({ data, label, unit = "", formatValue = value => grouped.format(value), totalLabel = "Total", size = 208, thickness = 24, groupBelow = .04, maxSegments = 6, otherLabel = "Other", activeKey, defaultActiveKey = null, onActiveChange, hiddenKeys, defaultHiddenKeys, onHiddenKeysChange, legendAction = "toggle", legend = true, emptyLabel = "No data yet", ref, className, loading = false }: DonutChartProps) {
+export function DonutChart({ data, label, unit = "", formatValue = value => grouped.format(value), totalLabel = "Total", size = 240, thickness = 28, groupBelow = .04, maxSegments = 6, otherLabel = "Other", activeKey, defaultActiveKey = null, onActiveChange, hiddenKeys, defaultHiddenKeys, onHiddenKeysChange, legendAction = "toggle", legend = true, emptyLabel = "No data yet", change, goodDirection = "up", ref, className, loading = false }: DonutChartProps) {
   const reduced = useReducedMotionSafe();
   const figure = useRef<HTMLElement>(null);
   useImperativeHandle(ref, () => figure.current as HTMLElement);
@@ -393,10 +398,10 @@ export function DonutChart({ data, label, unit = "", formatValue = value => grou
         {drawn.map(item => <path key={item.key} ref={registerPath} data-key={item.key} className={styles.segment} data-active={item.key === current || undefined} data-dim={(current !== null && item.key !== current) || undefined} style={{ "--slice": colorFor(item) } as CSSProperties} />)}
       </svg>
       <div className={styles.center} aria-hidden="true">
-        {readouts.map((item, index) => <motion.span key={item.key} className={styles.readout} initial={false} {...readoutFade(index - activeIndex, reduced)}>
+        {readouts.map((item, index) => <motion.span key={item.key} className={styles.readout} data-empty={(!item.meta && !item.value) || undefined} initial={false} {...readoutFade(index - activeIndex, reduced)}>
           <span className={styles.centerLabel}>{item.label}</span>
           <span className={styles.centerValue}>{item.value || item.meta ? <Count value={item.value} format={formatValue} reduced={reduced} /> : " "}</span>
-          <span className={styles.centerMeta}>{item.meta ? <><Count value={total && !hidden.has(item.key) ? item.value / total : 0} format={shareText} reduced={reduced} /> of {totalLabel.toLowerCase()}</> : unit || " "}</span>
+          <span className={styles.centerMeta}>{item.meta ? <><Count value={total && !hidden.has(item.key) ? item.value / total : 0} format={shareText} reduced={reduced} /> of {totalLabel.toLowerCase()}</> : change && total ? <SparklineDelta change={change.value} text={change.text} goodDirection={goodDirection} /> : unit || " "}</span>
         </motion.span>)}
       </div>
     </div>
@@ -405,7 +410,7 @@ export function DonutChart({ data, label, unit = "", formatValue = value => grou
         const off = hidden.has(item.key);
         // A row that joins or leaves (a part folding into Other, say) opens or closes its height, so the rows below and the card around them glide instead of jumping.
         return <motion.li key={item.key} className={styles.item} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={reduced ? { duration: 0 } : spring.smooth}>
-          <button ref={node => { if (node) rows.current[index] = node; }} type="button" className={styles.row} aria-pressed={legendAction === "toggle" ? !off : selected === item.key} aria-label={off ? `${item.label}, hidden` : describe(item)} data-active={item.key === current || undefined} data-pinned={selected === item.key || undefined} data-hidden={off || undefined} style={{ "--slice": colorFor(item) } as CSSProperties}
+          <button ref={node => { if (node) rows.current[index] = node; }} type="button" className={styles.row} aria-pressed={legendAction === "toggle" ? !off : selected === item.key} data-active={item.key === current || undefined} data-pinned={selected === item.key || undefined} data-hidden={off || undefined} style={{ "--slice": colorFor(item) } as CSSProperties}
             onClick={() => legendAction === "toggle" ? setHidden(item.key) : select(selected === item.key ? null : item.key)}
             onPointerEnter={event => { if (event.pointerType === "mouse") setPreview(off ? null : item.key); }}
             onFocus={event => { if (event.currentTarget.matches(":focus-visible")) setPreview(off ? null : item.key); }} onBlur={onLegendBlur} onKeyDown={event => onLegendKey(event, index)}>
@@ -414,8 +419,8 @@ export function DonutChart({ data, label, unit = "", formatValue = value => grou
               <span className={styles.rowLabel}>{item.label}</span>
               {item.members && <span className={styles.rowMembers}>{members(item)}</span>}
             </span>
-            <span className={styles.rowValue} aria-hidden="true"><Count value={item.value} format={formatValue} reduced={reduced} /></span>
-            <span className={styles.rowShare} aria-hidden="true"><Count value={off || !total ? 0 : item.value / total} format={shareText} reduced={reduced} /></span>
+            <span className={styles.rowValue}><Count value={item.value} format={formatValue} reduced={reduced} /></span>
+            <span className={styles.rowShare}><Count value={off || !total ? 0 : item.value / total} format={shareText} reduced={reduced} /></span>
           </button>
         </motion.li>;
       })}</AnimatePresence>

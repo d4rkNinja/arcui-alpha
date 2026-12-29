@@ -1,0 +1,71 @@
+{
+  "batch": "W4-screens-c",
+  "requests": [
+    "src/components/inputs/calendar: add a weekStartsOn prop. The mini month is Sunday first only, while both calendar screens use Monday first grids.",
+    "src/registry/use-cases.json: add week-calendar ('A complete week planning app: drag to create, move and resize events, answer invites, overlay teammates, share booking links. Use month-calendar for a month overview.'), then run npm run skills.",
+    "src/registry/alternatives.json: map the catalogue name week-calendar to the local week-calendar.",
+    "src/registry/use-cases.json and alternatives.json: add month-calendar ('A complete month view app: event chips, a day panel with free time, filters, drag to reschedule or plan across days, upcoming and invitations. Use week-calendar for hour by hour scheduling.'), then npm run skills.",
+    "src/registry/use-cases.json and alternatives.json: add gantt-timeline ('A roadmap screen: drag and resize task bars, follow dependencies, group by phase, team or owner, and edit tasks. Use kanban-board for status columns without dates.'), then npm run skills.",
+    "npm run skills and the registry build are needed for the three new items; tests/system.test.ts fails on use-cases and stale skill references until then.",
+    "src/blocks/navigation/app-shell.tsx (optional): a scrolling sidebarContent slot would let the calendars put the mini month and calendar toggles in the sidebar."
+  ],
+  "items": [
+    {
+      "name": "week-calendar",
+      "catalog": [
+        "week-calendar"
+      ],
+      "status": "verified",
+      "gaps": "Did not exist.",
+      "changes": "New screen on AppShell (height full): week, three day (narrow) and day grid with drag to create, move and resize, Alt+arrow keyboard equivalents, all day row, now line, on-grid replies, event panel with live editing and draft/save, undo toast, docked side panel or drawer with next meeting, mini month and calendar toggles with teammate overlays, Invitations page with empty state, Booking links page with new link dialog and validation. Shared pieces in week-calendar-part.tsx, grid in week-calendar-grid-part.tsx.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "month-calendar",
+      "catalog": [
+        "month-calendar"
+      ],
+      "status": "verified",
+      "gaps": "Did not exist.",
+      "changes": "New screen on AppShell: month grid with multi day bars, lanes and \"N more\", drag a chip to reschedule, drag or Shift+arrows across days to plan, Alt+arrows to move events, day panel with agenda, replies, free time and Block focus, filter popover with search and calendar toggles, Upcoming and Invitations pages, event panel and undo toast. Dots layout under 560px. Grid in month-calendar-part.tsx; reuses week-calendar-part.tsx.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "gantt-timeline",
+      "catalog": [
+        "gantt-timeline"
+      ],
+      "status": "verified",
+      "gaps": "Did not exist.",
+      "changes": "New screen on AppShell: day, week and month chart with sticky task column, today line, dependency lines with conflict styling, milestones, drag to move and resize with Alt+arrow and Alt+Shift+arrow equivalents, group by phase, team or owner, filter, undo, new task, detail panel (owner, dates, progress, dependencies), sortable list and updates feed. Chart in gantt-timeline-part.tsx; reuses date helpers from week-calendar-part.tsx.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    }
+  ]
+}

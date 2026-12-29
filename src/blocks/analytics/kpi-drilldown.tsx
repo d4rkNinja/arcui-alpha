@@ -1,14 +1,13 @@
 'use client'
-import { useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowDownRight, ArrowRight, ArrowUpRight, ChevronDown, GitCompare, X } from 'lucide-react'
+import { ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, GitCompare, Maximize2 } from 'lucide-react'
 import { InlineCounter } from '../../components/kit/kit'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 import { transitions } from '../../design-system/motion/presets'
 import { iconSize, stagger } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { cx, seeded } from '../../utilities/cx'
-import { ElasticIndicator, GlideHighlight } from '../../design-system/motion/indicator'
 import { Button } from '../../components/actions/button/button'
 import s from './kpi-drilldown.module.css'
 
@@ -31,7 +30,7 @@ export interface Kpi {
   format: KpiFormat
   /** Totals change in percent, rates change in points. */
   kind: 'total' | 'rate'
-  /** Falling is good news, as with overdue items. */
+  /** Falling is good news, as with churn. */
   lowerIsBetter?: boolean
   /** Daily values, oldest first, ending on `end`. At least twice the longest range. */
   series: number[]
@@ -41,7 +40,7 @@ export interface Kpi {
 }
 
 export interface KpiDrilldownProps {
-  /** Figures for the lending library: label, format, kind, daily series, breakdowns and a description. */
+  /** Figures to show: label, format, kind, daily series, breakdowns and a description. */
   kpis?: Kpi[]
   /** Ways to split a figure. Values match keys in each figure's breakdowns. */
   dimensions?: { value: string; label: string }[]
@@ -49,9 +48,9 @@ export interface KpiDrilldownProps {
   end?: string
   /** Range shown first, in days. */
   defaultRange?: KpiRange
-  /** Controlled id of the open row, or null when every row is folded. */
+  /** Controlled id of the open card, or null when the grid is showing. */
   selected?: string | null
-  /** Called when a row opens or folds. */
+  /** Called when a card opens or folds. */
   onSelectedChange?: (id: string | null) => void
   /** Heading. */
   title?: string
@@ -74,9 +73,9 @@ function build(seed: number, end: number, prevEnd: number, amp: number, floor = 
 }
 
 const baseRows: Record<string, { names: string[]; shares: number[]; changes: number[] }> = {
-  category: { names: ['Power tools', 'Garden', 'Hand tools', 'Ladders and lifts'], shares: [41, 27, 22, 10], changes: [6.2, 8.4, 2.1, -1.4] },
-  branch: { names: ['Canal Row', 'Kiln Hill', 'Saltmarket', 'Harbour Steps'], shares: [36, 29, 22, 13], changes: [3.8, 5.1, 2.4, -0.9] },
-  pickup: { names: ['Front desk', 'Locker wall', 'Delivery van', 'Courier'], shares: [47, 28, 17, 8], changes: [1.6, 7.3, 4.2, -2.2] },
+  plan: { names: ['Enterprise', 'Scale', 'Team', 'Starter'], shares: [41, 27, 22, 10], changes: [6.2, 8.4, 2.1, -1.4] },
+  region: { names: ['North America', 'Europe', 'Asia Pacific', 'Latin America'], shares: [46, 31, 15, 8], changes: [3.8, 5.1, 2.4, -0.9] },
+  channel: { names: ['Organic', 'Referral', 'Partners', 'Paid ads'], shares: [47, 25, 17, 11], changes: [1.6, 7.3, 4.2, -2.2] },
 }
 function breakdowns(scale: number, bias: number, factors?: number[]): Record<string, BreakdownRow[]> {
   const out: Record<string, BreakdownRow[]> = {}
@@ -86,17 +85,17 @@ function breakdowns(scale: number, bias: number, factors?: number[]): Record<str
 }
 
 export const kpis: Kpi[] = [
-  { id: 'loans', label: 'Loans this month', format: 'count', kind: 'total', series: build(11, 2184, 2090, 38), breakdowns: breakdowns(1, 0), description: 'Tools checked out across every branch, counted once per loan.' },
-  { id: 'members', label: 'Active members', format: 'count', kind: 'total', series: build(23, 1426, 1401, 9), breakdowns: breakdowns(0.5, 0.3), description: 'Members who borrowed or reserved at least one tool in the period.' },
-  { id: 'ontime', label: 'Returned on time', format: 'percent', kind: 'rate', series: build(37, 93.4, 92.1, 0.7), breakdowns: breakdowns(0.2, 0.2, [1.04, 1, 0.97, 0.9]), description: 'Loans brought back by the agreed date, as a share of loans due.' },
-  { id: 'overdue', label: 'Items overdue', format: 'percent', kind: 'rate', lowerIsBetter: true, series: build(41, 4.8, 5.3, 0.3, 0.5), breakdowns: breakdowns(-0.08, -0.1, [0.7, 0.9, 1.2, 1.9]), description: 'Share of tools out on loan that are past their return date.' },
-  { id: 'deposits', label: 'Deposits held', format: 'currency', kind: 'total', series: build(53, 61400, 59800, 520), breakdowns: breakdowns(0.6, 0.2), description: 'Refundable deposits currently held for members, before any damage charges.' },
-  { id: 'holds', label: 'Reservations filled in 3 days', format: 'percent', kind: 'rate', series: build(67, 81.2, 79.7, 1.4), breakdowns: breakdowns(0.1, -0.2, [1.1, 1, 0.92, 0.8]), description: 'Reservations where the member collected the tool within three days of asking.' },
+  { id: 'revenue', label: 'Recurring revenue', format: 'currency', kind: 'total', series: build(11, 218400, 209100, 2100), breakdowns: breakdowns(1, 0), description: 'Monthly recurring revenue across all paid workspaces.' },
+  { id: 'workspaces', label: 'Active workspaces', format: 'count', kind: 'total', series: build(23, 3186, 3094, 26), breakdowns: breakdowns(0.5, 0.3), description: 'Workspaces with at least one member active in the period.' },
+  { id: 'activation', label: 'Activation rate', format: 'percent', kind: 'rate', series: build(37, 43.4, 41.9, 0.9), breakdowns: breakdowns(0.2, 0.2, [1.14, 1.05, 0.97, 0.82]), description: 'New workspaces that shipped a first project within a week.' },
+  { id: 'churn', label: 'Churn rate', format: 'percent', kind: 'rate', lowerIsBetter: true, series: build(41, 2.1, 2.5, 0.15, 0.2), breakdowns: breakdowns(-0.08, -0.1, [0.5, 0.8, 1.1, 1.8]), description: 'Paid workspaces that cancelled, as a share of those at the start.' },
+  { id: 'collected', label: 'Invoices collected', format: 'currency', kind: 'total', series: build(53, 196200, 191800, 2600), breakdowns: breakdowns(0.6, 0.2), description: 'Invoice value paid in the trailing thirty days.' },
+  { id: 'support', label: 'Tickets solved in a day', format: 'percent', kind: 'rate', series: build(67, 81.2, 79.7, 1.4), breakdowns: breakdowns(0.1, -0.2, [1.1, 1, 0.92, 0.88]), description: 'Support tickets closed within one day of the first message.' },
 ]
 export const breakdownDimensions = [
-  { value: 'category', label: 'Tool type' },
-  { value: 'branch', label: 'Branch' },
-  { value: 'pickup', label: 'Pickup point' },
+  { value: 'plan', label: 'Plan' },
+  { value: 'region', label: 'Region' },
+  { value: 'channel', label: 'Channel' },
 ]
 
 interface Shown {
@@ -109,8 +108,8 @@ interface Shown {
 function show(v: number, format: KpiFormat): Shown {
   if (format === 'percent') return { value: v, prefix: '', suffix: '%', decimals: 1, text: `${v.toFixed(1)}%` }
   if (format === 'count') return { value: Math.round(v), prefix: '', suffix: '', decimals: 0, text: Math.round(v).toLocaleString('en-US') }
-  if (Math.abs(v) >= 1000) return { value: v / 1000, prefix: '£', suffix: 'k', decimals: 1, text: `£${(v / 1000).toFixed(1)}k` }
-  return { value: v, prefix: '£', suffix: '', decimals: 1, text: `£${v.toFixed(1)}` }
+  if (Math.abs(v) >= 1000) return { value: v / 1000, prefix: '$', suffix: 'k', decimals: 1, text: `$${(v / 1000).toFixed(1)}k` }
+  return { value: v, prefix: '$', suffix: '', decimals: 1, text: `$${v.toFixed(1)}` }
 }
 
 interface Delta {
@@ -201,115 +200,110 @@ function Detail({
   const [dim, setDim] = useState(dimensions[0]?.value ?? '')
   const [cursor, setCursor] = useState<number | null>(null)
   const plot = useRef<HTMLDivElement>(null)
+  const back = useRef<HTMLDivElement>(null)
   const { kpi, cur, prev } = view
   const all = compare ? [...cur, ...prev] : cur
   const min = Math.min(...all)
   const max = Math.max(...all)
   const span = max - min || 1
   const y = (v: number) => 6 + (1 - (v - min) / span) * 88
+  const x = (i: number) => (i / Math.max(1, n - 1)) * 100
   const d = line(cur, y)
-  const dp = line(prev, y)
-  const t = reduced ? transitions.instant : transitions.spring
+  const t = reduced ? transitions.instant : transitions.layout
   const labelAt = (i: number) => dateFormat.format(new Date(endTime - (n - 1 - i) * 86400000))
   const ticks = [max, (max + min) / 2, min]
   const fmt = (v: number) => show(v, kpi.format).text
-  const vs = show(view.prevValue, kpi.format)
   const rows = kpi.breakdowns[dim] ?? []
-  const dimLabel = dimensions.find((x) => x.value === dim)?.label ?? ''
-  const base = view.value
+  const dimLabel = dimensions.find((o) => o.value === dim)?.label ?? ''
+  const at = cursor === null ? null : Math.min(cursor, n - 1)
+
+  useEffect(() => { back.current?.querySelector('button')?.focus({ preventScroll: true }) }, [])
+
   const move = (e: PointerEvent) => {
     const r = plot.current?.getBoundingClientRect()
     if (!r || !r.width) return
     setCursor(Math.max(0, Math.min(n - 1, Math.round(((e.clientX - r.left) / r.width) * (n - 1)))))
   }
   const keys = (e: KeyboardEvent) => {
-    const at = cursor ?? n - 1
-    if (e.key === 'ArrowLeft') setCursor(Math.max(0, at - 1))
-    else if (e.key === 'ArrowRight') setCursor(Math.min(n - 1, at + 1))
+    const from = at ?? n - 1
+    if (e.key === 'ArrowLeft') setCursor(Math.max(0, from - 1))
+    else if (e.key === 'ArrowRight') setCursor(Math.min(n - 1, from + 1))
     else if (e.key === 'Home') setCursor(0)
     else if (e.key === 'End') setCursor(n - 1)
     else return
     e.preventDefault()
   }
-  const reveal = (delay: number) =>
-    ({ initial: reduced ? false : { opacity: 0 }, animate: { opacity: 1 }, transition: reduced ? transitions.instant : { ...transitions.enter, delay }, exit: { opacity: 0, transition: transitions.instant } }) as const
   const summary = `${kpi.label}, last ${n} days: from ${fmt(cur[0])} to ${fmt(cur[n - 1])}, low ${fmt(Math.min(...cur))}, high ${fmt(Math.max(...cur))}. Use the arrow keys to move along the line.`
+
   return (
-    <div className={s.detailGrid}>
-      <div className={s.detailMain}>
-        <div className={s.detailTop}>
-          <motion.p {...reveal(0.04)} className={s.desc}>
-            {kpi.description} Compared with {vs.text} in the {n} days before.
-          </motion.p>
-          <Button type="button" variant="ghost" size="sm" iconOnly className={s.close} aria-label={`Fold ${kpi.label}`} onClick={onClose}>
-            <X size={iconSize.md} aria-hidden />
-          </Button>
+    <div className={s.detailInner}>
+      <div ref={back} className={s.detailTop}>
+        <Button type="button" variant="secondary" size="sm" aria-label={`Back to all metrics from ${kpi.label}`} onClick={onClose}>
+          <ArrowLeft size={iconSize.sm} aria-hidden />
+          All metrics
+        </Button>
+      </div>
+      <div>
+        <h3 className={s.detailTitle}>{kpi.label}</h3>
+        <div className={s.figure}>
+          <span className={s.big}><Value v={show(view.value, kpi.format)} /></span>
+          <Badge d={view.d} />
+          <span className={s.muted}>from {fmt(view.prevValue)} in the {n} days before</span>
         </div>
-        <motion.div {...reveal(0.08)}>
-          <div className={s.chart}>
-            <div className={s.axis} aria-hidden>
-              {ticks.map((v, i) => <span key={i} className={s.tick} style={{ top: `${y(v)}%` }}>{fmt(v)}</span>)}
-            </div>
-            <div
-              ref={plot}
-              className={s.plot}
-              tabIndex={0}
-              role="group"
-              aria-label={summary}
-              onPointerMove={move}
-              onPointerLeave={() => setCursor(null)}
-              onKeyDown={keys}
-              onBlur={() => setCursor(null)}
-            >
-              {[0, 1, 2].map((i) => <span key={i} className={s.grid} style={{ top: `${y(ticks[i])}%` }} aria-hidden />)}
-              <svg className={s.plotSvg} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-                <motion.path className={s.prev} initial={false} animate={{ d: dp, opacity: compare ? 1 : 0 }} transition={t} />
-                <motion.path className={s.now} initial={false} animate={{ d }} transition={t} />
-              </svg>
-              {cursor !== null && (
-                <>
-                  <span className={s.cursorLine} style={{ left: `${(cursor / Math.max(1, n - 1)) * 100}%` }} aria-hidden />
-                  <span className={s.cursorDot} style={{ left: `${(cursor / Math.max(1, n - 1)) * 100}%`, top: `${y(cur[cursor])}%` }} aria-hidden />
-                </>
-              )}
-            </div>
-            <div className={s.xs} aria-hidden>
-              <span>{labelAt(0)}</span>
-              <span>{labelAt(Math.floor((n - 1) / 2))}</span>
-              <span>{labelAt(n - 1)}</span>
-            </div>
-          </div>
-          <p className={s.readout} role="status" aria-live="polite">
-            {cursor !== null ? `${labelAt(cursor)}: ${fmt(cur[cursor])}${compare ? `, period before ${fmt(prev[cursor])}` : ''}` : ''}
-          </p>
-          <div className={s.legend}>
-            <span className={s.key}><i className={s.keyNow} aria-hidden />Latest {n} days</span>
-            <AnimatePresence initial={false}>
-              {compare && (
-                <motion.span key="prev" className={s.key} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : transitions.enter}>
-                  <i className={s.keyPrev} aria-hidden />The {n} days before
-                </motion.span>
-              )}
-            </AnimatePresence>
-          </div>
-        </motion.div>
+        <p className={s.desc}>{kpi.description}</p>
       </div>
 
-      <motion.div {...reveal(0.12)} className={s.breakdown}>
-        <h3 className={s.bTitle}>Split by</h3>
-        <div className={s.dims} role="group" aria-label="Split by">
-          <ElasticIndicator selector='[aria-pressed="true"]' className={s.dimBar} />
-          {dimensions.map((x) => {
-            const on = x.value === dim
-            return (
-              // reuse-ok: vertical split-by rows with a travelling bar; SegmentedControl is a horizontal track.
-              <button key={x.value} type="button" className={cx(s.dim, on && s.dimOn)} aria-pressed={on} onClick={() => setDim(x.value)}>
-                {x.label}
-              </button>
-            )
-          })}
+      <div>
+        <div className={s.chart}>
+          <div className={s.axis} aria-hidden>
+            {ticks.map((v, i) => <span key={i} className={s.tick} style={{ top: `${y(v)}%` }}>{fmt(v)}</span>)}
+          </div>
+          <div ref={plot} className={s.plot} tabIndex={0} role="group" aria-label={summary} onPointerMove={move} onPointerDown={move} onPointerLeave={() => setCursor(null)} onKeyDown={keys} onBlur={() => setCursor(null)}>
+            {ticks.map((v, i) => <span key={i} className={s.grid} style={{ top: `${y(v)}%` }} aria-hidden />)}
+            <svg className={s.plotSvg} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+              <motion.path className={s.nowArea} initial={false} animate={{ d: area(d, 100) }} transition={t} />
+              <motion.path className={s.prev} initial={false} animate={{ d: line(prev, y), opacity: compare ? 1 : 0 }} transition={t} />
+              <motion.path className={s.now} initial={false} animate={{ d }} transition={t} />
+            </svg>
+            {at !== null && (
+              <>
+                <span className={s.cursorLine} style={{ left: `${x(at)}%` }} aria-hidden />
+                <span className={s.cursorDot} style={{ left: `${x(at)}%`, top: `${y(cur[at])}%` }} aria-hidden />
+                <span className={s.tip} data-flip={x(at) > 50 || undefined} style={{ left: `${x(at)}%` }} aria-hidden>
+                  <span>{labelAt(at)}</span>
+                  <strong>{fmt(cur[at])}</strong>
+                  {compare && <span>{fmt(prev[at])} before</span>}
+                </span>
+              </>
+            )}
+          </div>
+          <div className={s.xs} aria-hidden>
+            <span>{labelAt(0)}</span>
+            <span>{labelAt(Math.floor((n - 1) / 2))}</span>
+            <span>{labelAt(n - 1)}</span>
+          </div>
         </div>
-        {/* reuse-ok: compact breakdown inside an open row: drops the share column when narrow and crossfades on split change; SortableDataTable draws its own card and cannot hide columns. */}
+        <span className={s.srOnly} role="status">
+          {at !== null ? `${labelAt(at)}: ${fmt(cur[at])}${compare ? `, period before ${fmt(prev[at])}` : ''}` : ''}
+        </span>
+        <div className={s.legend}>
+          <span className={s.key}><i className={s.keyNow} aria-hidden />Latest {n} days</span>
+          <AnimatePresence initial={false}>
+            {compare && (
+              <motion.span key="prev" className={s.key} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : transitions.enter}>
+                <i className={s.keyPrev} aria-hidden />The {n} days before
+              </motion.span>
+            )}
+          </AnimatePresence>
+        </div>
+      </div>
+
+      <div className={s.breakdown}>
+        <div className={s.bHead}>
+          <h4 className={s.bTitle}>Breakdown</h4>
+          <SegmentedControl label="Split by" value={dim} onValueChange={setDim} options={dimensions} />
+        </div>
+        {/* reuse-ok: compact breakdown inside the open card: drops the share column when narrow and crossfades on split change; SortableDataTable draws its own card and cannot hide columns. */}
         <table className={s.table}>
           <thead>
             <tr>
@@ -323,7 +317,7 @@ function Detail({
             <motion.tbody key={dim} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: transitions.instant }} transition={reduced ? transitions.instant : transitions.enter}>
               {rows.map((r, i) => {
                 const dd = delta(r.change, kpi.kind, kpi.lowerIsBetter)
-                const v = show(r.factor ? base * r.factor : (base * r.share) / 100, kpi.format)
+                const v = show(r.factor ? view.value * r.factor : (view.value * r.share) / 100, kpi.format)
                 return (
                   <tr key={r.name}>
                     <th scope="row">{r.name}</th>
@@ -343,12 +337,28 @@ function Detail({
             </motion.tbody>
           </AnimatePresence>
         </table>
-      </motion.div>
+      </div>
     </div>
   )
 }
 
-/** A ledger of library figures. Each row unfolds in place into a line chart with a period comparison and a breakdown, then folds back. */
+/**
+ * Where a card sits inside the stage, as clip insets, so the detail grows out of it and folds back into it. The corner
+ * radius is read in pixels because a custom property cannot be interpolated.
+ */
+function clips(stage: HTMLElement | null, card: HTMLElement | undefined): { from: string; full: string } {
+  if (!stage || !card) return REST
+  const a = stage.getBoundingClientRect()
+  const b = card.getBoundingClientRect()
+  const r = getComputedStyle(card).borderTopLeftRadius
+  return {
+    from: `inset(${b.top - a.top}px ${a.right - b.right}px ${Math.max(0, a.bottom - b.bottom)}px ${b.left - a.left}px round ${r})`,
+    full: `inset(0px 0px 0px 0px round ${r})`,
+  }
+}
+const REST = { from: 'inset(0px 0px 0px 0px round 0px)', full: 'inset(0px 0px 0px 0px round 0px)' }
+
+/** Metric cards that grow into a full detail chart with a period comparison and a breakdown table, then fold back into the same card. Sample data. */
 export function KpiDrilldown({
   kpis: items = kpis,
   dimensions = breakdownDimensions,
@@ -356,7 +366,7 @@ export function KpiDrilldown({
   defaultRange = '30',
   selected,
   onSelectedChange,
-  title = 'Library health',
+  title = 'Business overview',
   className,
 }: KpiDrilldownProps) {
   const uid = useId()
@@ -364,19 +374,42 @@ export function KpiDrilldown({
   const [range, setRange] = useState<string>(defaultRange)
   const [compare, setCompare] = useState(true)
   const [inner, setInner] = useState<string | null>(null)
+  const [clip, setClip] = useState(REST)
+  const [height, setHeight] = useState<number | 'auto'>('auto')
   const open = selected !== undefined ? selected : inner
+  const stage = useRef<HTMLDivElement>(null)
+  const grid = useRef<HTMLUListElement>(null)
+  const panel = useRef<HTMLDivElement>(null)
+  const cards = useRef(new Map<string, HTMLButtonElement>())
+  const last = useRef<string | null>(null)
   const setOpen = (id: string | null) => {
+    if (id) setClip(clips(stage.current, cards.current.get(id)))
     if (selected === undefined) setInner(id)
     onSelectedChange?.(id)
   }
+  const fold = () => {
+    if (open) setClip(clips(stage.current, cards.current.get(open)))
+    setOpen(null)
+  }
+  // Focus returns to the card the detail came from, once the grid is usable again.
+  useEffect(() => {
+    if (!open && last.current) cards.current.get(last.current)?.focus({ preventScroll: true })
+    last.current = open
+  }, [open])
+
+  // The stage takes the height of whichever face is showing.
+  useLayoutEffect(() => {
+    const node = open ? panel.current : grid.current
+    if (!node || typeof ResizeObserver === 'undefined') return
+    const measure = () => setHeight(node.offsetHeight)
+    measure()
+    const watch = new ResizeObserver(measure)
+    watch.observe(node)
+    return () => watch.disconnect()
+  }, [open])
+
   const n = Number(range)
   const endTime = useMemo(() => Date.parse(`${end}T00:00:00Z`), [end])
-  const heads = useRef(new Map<string, HTMLButtonElement>())
-  const fold = (id: string) => {
-    setOpen(null)
-    requestAnimationFrame(() => heads.current.get(id)?.focus())
-  }
-
   const views = useMemo<View[]>(
     () =>
       items.map((kpi) => {
@@ -389,78 +422,73 @@ export function KpiDrilldown({
       }),
     [items, n],
   )
+  const view = views.find((v) => v.kpi.id === open)
 
   return (
-    <section data-house="" className={cx(s.root, className)} aria-label={title}>
+    <section data-house="" className={cx(s.root, className)} aria-labelledby={`${uid}-t`}>
       <header className={s.head}>
-        <h2 className={s.title}>{title}</h2>
+        <div className={s.intro}>
+          <h2 id={`${uid}-t`} className={s.title}>{title}</h2>
+          <p className={s.muted}>Sample data through {dateFormat.format(new Date(endTime))}</p>
+        </div>
         <div className={s.controls}>
-          <Button type="button" variant="secondary" size="sm" className={cx(s.compare, compare && s.compareOn)} aria-pressed={compare} aria-label="Versus prior period" onClick={() => setCompare(!compare)}>
+          <Button type="button" variant={compare ? 'soft' : 'secondary'} size="sm" aria-pressed={compare} aria-label="Compare with the period before" onClick={() => setCompare(!compare)}>
             <GitCompare size={iconSize.md} aria-hidden />
-            <span className={s.compareLabel}>Versus prior</span>
+            <span className={s.compareLabel}>Compare</span>
           </Button>
-          <SegmentedControl label="Range" value={range} onValueChange={setRange} options={[{ value: '7', label: 'Past week' }, { value: '30', label: 'Past month' }, { value: '90', label: 'Past quarter' }]} />
+          <SegmentedControl label="Range" value={range} onValueChange={setRange} options={[{ value: '7', label: '7 days' }, { value: '30', label: '30 days' }, { value: '90', label: '90 days' }]} />
         </div>
       </header>
 
-      <ul className={s.list}>
-        <GlideHighlight hover="[data-glide-row]" className={s.glide} />
-        {views.map((v) => {
-          const id = v.kpi.id
-          const isOpen = open === id
-          const text = show(v.value, v.kpi.format)
-          return (
-            <li key={id} className={cx(s.row, isOpen && s.rowOpen)}>
-              {/* reuse-ok: the whole KPI row is one disclosure hit area. */}
+      <motion.div ref={stage} className={s.stage} initial={false} animate={{ height }} transition={reduced ? transitions.instant : transitions.layout}>
+        <ul ref={grid} className={s.list} data-away={view ? true : undefined} inert={view ? true : undefined}>
+          {views.map((v) => (
+            <li key={v.kpi.id}>
+              {/* reuse-ok: the whole metric card is one button that grows into the detail. */}
               <button
                 ref={(node) => {
-                  if (node) heads.current.set(id, node)
-                  else heads.current.delete(id)
+                  if (node) cards.current.set(v.kpi.id, node)
+                  else cards.current.delete(v.kpi.id)
                 }}
                 type="button"
-                data-glide-row="" className={s.rowHead}
-                aria-expanded={isOpen}
-                aria-controls={`${uid}-${id}`}
-                onClick={() => (isOpen ? fold(id) : setOpen(id))}
+                className={s.card}
+                onClick={() => setOpen(v.kpi.id)}
               >
                 <span className={s.label}>{v.kpi.label}</span>
+                <Maximize2 className={s.expand} size={iconSize.sm} aria-hidden />
+                <span className={s.figure}>
+                  <span className={s.value}><Value v={show(v.value, v.kpi.format)} /></span>
+                  <Badge d={v.d} />
+                </span>
                 <Spark view={v} />
-                <span className={s.value}><Value v={text} /></span>
-                <Badge d={v.d} />
-                <motion.span className={s.chev} initial={false} animate={{ rotate: isOpen ? 180 : 0 }} transition={reduced ? transitions.instant : transitions.spring} aria-hidden>
-                  <ChevronDown size={iconSize.md} />
-                </motion.span>
-                <span className={s.srOnly}> against the {n} days before. {isOpen ? 'Fold' : 'Unfold'} details</span>
+                <span className={s.srOnly}> against the {n} days before. Open details</span>
               </button>
-              <AnimatePresence initial={false}>
-                {isOpen && (
-                  <motion.div
-                    key="detail"
-                    id={`${uid}-${id}`}
-                    className={s.detail}
-                    role="region"
-                    aria-label={`${v.kpi.label} detail`}
-                    initial={reduced ? false : { height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={reduced ? transitions.instant : transitions.collapse}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Escape') {
-                        e.stopPropagation()
-                        fold(id)
-                      }
-                    }}
-                  >
-                    <div className={s.detailInner}>
-                      <Detail view={v} n={n} compare={compare} dimensions={dimensions} endTime={endTime} onClose={() => fold(id)} />
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
             </li>
-          )
-        })}
-      </ul>
+          ))}
+        </ul>
+        <AnimatePresence initial={false}>
+          {view && (
+            <motion.div
+              key={view.kpi.id}
+              ref={panel}
+              className={s.detail}
+              role="region"
+              aria-label={`${view.kpi.label} detail`}
+              initial={reduced ? { opacity: 0 } : { clipPath: clip.from, opacity: 0.4 }}
+              animate={{ clipPath: clip.full, opacity: 1 }}
+              exit={reduced ? { opacity: 0, transition: transitions.instant } : { clipPath: clip.from, opacity: 0, transition: transitions.collapse }}
+              transition={reduced ? transitions.instant : transitions.layout}
+              onKeyDown={(e) => {
+                if (e.key !== 'Escape') return
+                e.stopPropagation()
+                fold()
+              }}
+            >
+              <Detail view={view} n={n} compare={compare} dimensions={dimensions} endTime={endTime} onClose={fold} />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.div>
     </section>
   )
 }

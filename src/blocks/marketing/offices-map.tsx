@@ -1,15 +1,19 @@
 'use client'
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { ChevronDown, Clock, Moon, Sun } from 'lucide-react'
+import { Moon, Sun } from 'lucide-react'
 import { worldLand, WORLD } from '../marketing/stats-band/stats-band-world'
-import { transitions } from '../../design-system/motion/presets'
+import { CopyButton } from '../../components/actions/copy-button/copy-button'
+import { AvatarGroup } from '../../components/data-display/avatar-group/avatar-group'
+import { Badge } from '../../components/data-display/badge/badge'
+import { ToggleGroup } from '../../components/inputs/toggle-group/toggle-group'
+import { swap, transitions } from '../../design-system/motion/presets'
 import { iconSize, duration, easing } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval } from '../../hooks/use-timers'
 import { clamp, cx } from '../../utilities/cx'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
-import { branchArt } from './offices-map-art'
+import { cityArt } from './offices-map-art'
 import s from './offices-map.module.css'
 
 export interface Office {
@@ -22,43 +26,42 @@ export interface Office {
   timeZone: string
   address: string
   headcount: number
-  /** Names shown as faces in the branch details. */
+  /** Names shown as faces on the office card. */
   team: string[]
   photo: { src: string; alt: string }
-  /** Where the label sits on wide maps, so close branches do not overlap. */
+  /** Where the city name sits beside its pin. */
   labelSide?: 'left' | 'right' | 'top' | 'bottom'
 }
 
 export interface OfficesMapProps {
-  /** Branches with city, country, position, time zone, address, headcount, team faces and picture. */
+  /** Offices with city, country, position, time zone, address, headcount, team faces and picture. */
   offices?: Office[]
   /** Heading. */
   title?: string
   /** Line under the heading. */
   description?: string
-  /** Controlled id of the branch whose details are open. Leave out for uncontrolled use. */
+  /** Controlled id of the office on the card. Leave out for uncontrolled use. */
   activeOfficeId?: string | null
-  /** Called when a branch is hovered, focused, tapped or closed. */
+  /** Called when an office is chosen or the card is dismissed. */
   onActiveOfficeChange?: (id: string | null) => void
-  /** Local desk hours, start inclusive and end exclusive. Weekends count as closed. */
+  /** Local office hours, start inclusive and end exclusive. Weekends count as closed. */
   workingHours?: [number, number]
-  /** Sends arcs between open branches on a loop while the map is in view. */
+  /** Sends arcs between open offices on a loop while the map is in view. */
   autoplay?: boolean
   /** Extra class on the section. */
   className?: string
 }
 
 export const sampleOffices: Office[] = [
-  { id: 'portland', city: 'Portland', country: 'USA', lat: 45.52, lon: -122.68, timeZone: 'America/Los_Angeles', address: '14 Cedar Wharf, unit 3', headcount: 9, team: ['Ingrid Valtonen', 'Rafael Odhiambo', 'Mirela Szabo'], photo: { src: branchArt('hammer'), alt: 'Drawing of a hammer on a pegboard' }, labelSide: 'top' },
-  { id: 'montreal', city: 'Montréal', country: 'Canada', lat: 45.5, lon: -73.57, timeZone: 'America/Toronto', address: '220 Rue des Ateliers', headcount: 12, team: ['Théo Marchetti', 'Amara Lindgren', 'Guillermo Faye'], photo: { src: branchArt('saw'), alt: 'Drawing of a handsaw on a pegboard' }, labelSide: 'bottom' },
-  { id: 'porto', city: 'Porto', country: 'Portugal', lat: 41.15, lon: -8.61, timeZone: 'Europe/Lisbon', address: 'Rua da Forja 41', headcount: 7, team: ['Beatriz Anand', 'Casimir Dlamini', 'Odette Varga'], photo: { src: branchArt('spade'), alt: 'Drawing of a spade on a pegboard' }, labelSide: 'bottom' },
-  { id: 'leeds', city: 'Leeds', country: 'United Kingdom', lat: 53.8, lon: -1.55, timeZone: 'Europe/London', address: '6 Millrace Yard', headcount: 11, team: ['Fenella Osei', 'Hugo Brennan', 'Sanaa Petrov'], photo: { src: branchArt('wrench'), alt: 'Drawing of a spanner on a pegboard' }, labelSide: 'left' },
-  { id: 'gothenburg', city: 'Gothenburg', country: 'Sweden', lat: 57.71, lon: 11.97, timeZone: 'Europe/Stockholm', address: 'Verktygsgatan 8', headcount: 8, team: ['Linnea Achterberg', 'Mohan Dupree', 'Tove Karanja'], photo: { src: branchArt('ladder'), alt: 'Drawing of a stepladder on a pegboard' }, labelSide: 'right' },
-  { id: 'nairobi', city: 'Nairobi', country: 'Kenya', lat: -1.29, lon: 36.82, timeZone: 'Africa/Nairobi', address: '31 Jua Kali Lane', headcount: 14, team: ['Wanjiru Eriksen', 'Dario Mbatha', 'Hester Quill'], photo: { src: branchArt('drill'), alt: 'Drawing of a power drill on a pegboard' }, labelSide: 'left' },
-  { id: 'chennai', city: 'Chennai', country: 'India', lat: 13.08, lon: 80.27, timeZone: 'Asia/Kolkata', address: '9 Anna Workshop Street', headcount: 10, team: ['Kavya Rosenthal', 'Lorcan Adeyemi', 'Pia Nakamura-Wells'], photo: { src: branchArt('wheel'), alt: 'Drawing of a bicycle wheel on a pegboard' }, labelSide: 'bottom' },
-  { id: 'melbourne', city: 'Melbourne', country: 'Australia', lat: -37.81, lon: 144.96, timeZone: 'Australia/Melbourne', address: '77 Brunswick Foundry Road', headcount: 6, team: ['Aroha Whitlock', 'Isidore Bangura', 'Dagny Pereira'], photo: { src: branchArt('roller'), alt: 'Drawing of a paint roller on a pegboard' }, labelSide: 'bottom' },
+  { id: 'san-francisco', city: 'San Francisco', country: 'United States', lat: 37.77, lon: -122.42, timeZone: 'America/Los_Angeles', address: '500 Example Street, Floor 4', headcount: 38, team: ['Priya Raman', 'Mateo Alvarez', 'Owen Marsh'], photo: { src: cityArt('bridge'), alt: 'Illustration of a red suspension bridge' }, labelSide: 'bottom' },
+  { id: 'toronto', city: 'Toronto', country: 'Canada', lat: 43.65, lon: -79.38, timeZone: 'America/Toronto', address: '80 Sample Avenue', headcount: 17, team: ['Hana Kobayashi', 'Daniel Okafor', 'Sofia Lindqvist'], photo: { src: cityArt('needle'), alt: 'Illustration of a skyline with a tall needle tower' }, labelSide: 'top' },
+  { id: 'lisbon', city: 'Lisbon', country: 'Portugal', lat: 38.72, lon: -9.14, timeZone: 'Europe/Lisbon', address: 'Rua do Exemplo 41', headcount: 22, team: ['Beatriz Costa', 'Jonas Weber', 'Amara Diallo'], photo: { src: cityArt('tram'), alt: 'Illustration of a yellow tram on a hill' }, labelSide: 'bottom' },
+  { id: 'london', city: 'London', country: 'United Kingdom', lat: 51.51, lon: -0.13, timeZone: 'Europe/London', address: '6 Placeholder Yard', headcount: 31, team: ['Fenella Osei', 'Hugo Brennan', 'Sanaa Petrov'], photo: { src: cityArt('clock'), alt: 'Illustration of a clock tower' }, labelSide: 'left' },
+  { id: 'stockholm', city: 'Stockholm', country: 'Sweden', lat: 59.33, lon: 18.07, timeZone: 'Europe/Stockholm', address: 'Exempelgatan 8', headcount: 12, team: ['Linnea Berg', 'Mohan Iyer', 'Tove Karlsson'], photo: { src: cityArt('gables'), alt: 'Illustration of gabled houses by the water' }, labelSide: 'right' },
+  { id: 'nairobi', city: 'Nairobi', country: 'Kenya', lat: -1.29, lon: 36.82, timeZone: 'Africa/Nairobi', address: '31 Sample Lane', headcount: 14, team: ['Wanjiru Kamau', 'Dario Mbatha', 'Hester Quill'], photo: { src: cityArt('acacia'), alt: 'Illustration of acacia trees below a skyline' }, labelSide: 'bottom' },
+  { id: 'bengaluru', city: 'Bengaluru', country: 'India', lat: 12.97, lon: 77.59, timeZone: 'Asia/Kolkata', address: '9 Example Road, Indiranagar', headcount: 26, team: ['Kavya Rao', 'Arjun Mehta', 'Pia Nair'], photo: { src: cityArt('towers'), alt: 'Illustration of office towers and a palm' }, labelSide: 'bottom' },
+  { id: 'melbourne', city: 'Melbourne', country: 'Australia', lat: -37.81, lon: 144.96, timeZone: 'Australia/Melbourne', address: '77 Placeholder Road', headcount: 9, team: ['Aroha Walker', 'Isidore Bangura', 'Dagny Pereira'], photo: { src: cityArt('dome'), alt: 'Illustration of a domed station building' }, labelSide: 'left' },
 ]
-
 const defaultHours: [number, number] = [9, 18]
 
 /* The map shows every continent: longitude -170 to 180, latitude 76 to -56. */
@@ -124,19 +127,16 @@ interface Status {
   night: boolean
   label: string
   gap: string
-  /** How far through the local day it is, 0 to 1. */
-  day: number
 }
 function statusOf(o: Office, now: Date, hours: [number, number]): Status {
   const z = zone(now, o.timeZone)
   const open = !z.weekend && z.hour >= hours[0] && z.hour < hours[1]
-  const label = open ? `Desk open until ${pad(hours[1])}:00` : z.weekend ? 'Desk closed for the weekend' : z.hour < hours[0] ? `Desk opens at ${pad(hours[0])}:00` : 'Desk closed for the day'
+  const label = open ? `Open until ${pad(hours[1])}:00` : z.weekend ? 'Closed for the weekend' : z.hour < hours[0] ? `Opens at ${pad(hours[0])}:00` : 'Closed for the day'
   const diff = z.offset - -now.getTimezoneOffset()
   const abs = Math.abs(diff)
   const span = `${Math.floor(abs / 60)}h${abs % 60 ? ` ${abs % 60}m` : ''}`
-  return { time: `${pad(z.hour)}:${pad(z.minute)}`, open, night: z.hour < 6 || z.hour >= 18, label, gap: diff === 0 ? 'On your clock' : `${span} ${diff < 0 ? 'earlier' : 'later'} than your clock`, day: (z.hour + z.minute / 60) / 24 }
+  return { time: `${pad(z.hour)}:${pad(z.minute)}`, open, night: z.hour < 6 || z.hour >= 18, label, gap: diff === 0 ? 'Same time as you' : `${span} ${diff < 0 ? 'behind' : 'ahead of'} you` }
 }
-
 /** Sun height at a place, for shading the night side. */
 function sunHeight(lat: number, lon: number, now: Date): number {
   const start = Date.UTC(now.getUTCFullYear(), 0, 0)
@@ -169,7 +169,7 @@ function Land({ now }: { now: Date | null }) {
   }, [now])
   return (
     <svg className={s.land} viewBox={`0 0 100 ${(100 / ASPECT).toFixed(2)}`} aria-hidden focusable="false">
-      {paths.map((d, k) => (d ? <path key={k} d={d} fillOpacity={0.22 + (0.62 * k) / (LEVELS - 1)} /> : null))}
+      {paths.map((d, k) => (d ? <path key={k} d={d} fillOpacity={0.24 + (0.5 * k) / (LEVELS - 1)} /> : null))}
     </svg>
   )
 }
@@ -180,28 +180,28 @@ interface Arc {
   to: number
 }
 
-/** A dotted world shaded by daylight with pulsing branch markers and arcs between open branches, above an index of branches that each unfold in place into local time, a day track, the team and the address. */
+/** A dotted world map shaded by daylight, with pulsing offices, arcs between them and a card that glides from city to city with local time and team. */
 export function OfficesMap({
   offices = sampleOffices,
-  title = 'Branches',
-  description = 'Pick a branch to see its desk hours and who runs it.',
+  title = 'Our offices',
+  description = 'Choose a city to meet the local team.',
   activeOfficeId,
   onActiveOfficeChange,
   workingHours = defaultHours,
   autoplay = true,
   className,
 }: OfficesMapProps) {
-  const uid = useId()
   const reduced = useReducedMotion()
   const root = useRef<HTMLElement>(null)
   const markers = useRef(new Map<string, HTMLButtonElement>())
   const [inner, setInner] = useState<string | null>(offices[0]?.id ?? null)
   const active = activeOfficeId !== undefined ? activeOfficeId : inner
   const [now, setNow] = useState<Date | null>(null)
-  const [wide, setWide] = useState(false)
   const [visible, setVisible] = useState(false)
   const [arcs, setArcs] = useState<Arc[]>([])
-  const [fan, setFan] = useState<string | null>(null)
+  const [hover, setHover] = useState<string | null>(null)
+  /** Which way the card travels: east is 1, west is -1. */
+  const [heading, setHeading] = useState<1 | -1>(1)
   const seq = useRef(0)
   const cursor = useRef(0)
 
@@ -209,211 +209,178 @@ export function OfficesMap({
   useInterval(() => setNow(new Date()), 30000)
   useEffect(() => {
     const node = root.current
-    if (!node || typeof ResizeObserver === 'undefined') return
-    const ro = new ResizeObserver(([e]) => {
-      setWide(e.contentRect.width >= 720)
-    })
-    ro.observe(node)
-    const io = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(([e]) => setVisible(e.isIntersecting))
-    io?.observe(node)
-    return () => {
-      ro.disconnect()
-      io?.disconnect()
-    }
+    if (!node || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting))
+    io.observe(node)
+    return () => io.disconnect()
   }, [])
 
+  const office = offices.find((o) => o.id === active)
   const choose = (id: string | null) => {
+    if (id === active) return
+    const next = offices.find((o) => o.id === id)
+    if (next && office) setHeading(next.lon >= office.lon ? 1 : -1)
     if (activeOfficeId === undefined) setInner(id)
     onActiveOfficeChange?.(id)
   }
   const statuses = useMemo(() => (now ? offices.map((o) => statusOf(o, now, workingHours)) : null), [offices, now, workingHours])
   const openCount = statuses ? statuses.filter((x) => x.open).length : 0
   const sorted = useMemo(() => [...offices].sort((a, b) => a.lon - b.lon), [offices])
-  const idx = (id: string) => offices.findIndex((o) => o.id === id)
-  const office = offices.find((o) => o.id === active)
+  const status = office && statuses ? statuses[offices.indexOf(office)] : null
 
-  const addArc = (from: number, to: number) => {
-    const key = ++seq.current
-    setArcs((a) => [...a.slice(-8), { key, from, to }])
-  }
   useInterval(() => {
     const open = offices.map((_, i) => i).filter((i) => statuses?.[i]?.open)
     if (open.length < 2) return
     const from = open[cursor.current % open.length]
     const to = open[(cursor.current + 1 + Math.floor(cursor.current / open.length)) % open.length]
     cursor.current++
-    if (from !== to) addArc(from, to)
+    if (from !== to) setArcs((a) => [...a.slice(-8), { key: ++seq.current, from, to }])
   }, autoplay && visible && !reduced ? 2400 : null)
 
   const point = (o: Office) => project(o.lon, o.lat)
   const arcPath = (a: Office, b: Office) => {
     const p = point(a)
     const q = point(b)
-    const k = ASPECT
     const dx = q.x - p.x
-    const dy = (q.y - p.y) / k
-    const lift = Math.hypot(dx, dy) * 0.35
-    return `M${p.x.toFixed(2)} ${(p.y / k).toFixed(2)} Q${((p.x + q.x) / 2).toFixed(2)} ${(((p.y + q.y) / 2 - lift * k) / k).toFixed(2)} ${q.x.toFixed(2)} ${(q.y / k).toFixed(2)}`
+    const dy = (q.y - p.y) / ASPECT
+    const lift = Math.hypot(dx, dy) * 0.3
+    return `M${p.x.toFixed(2)} ${(p.y / ASPECT).toFixed(2)} Q${((p.x + q.x) / 2).toFixed(2)} ${((p.y + q.y) / 2 / ASPECT - lift).toFixed(2)} ${q.x.toFixed(2)} ${(q.y / ASPECT).toFixed(2)}`
   }
 
   const move = (e: KeyboardEvent, id: string) => {
-    const i = sorted.findIndex((o) => o.id === id)
-    const next = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? sorted.length - 1 : null
     if (e.key === 'Escape') {
       e.stopPropagation()
       choose(null)
       return
     }
+    const i = sorted.findIndex((o) => o.id === id)
+    const next = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? sorted.length - 1 : null
     if (next === null || next < 0 || next >= sorted.length) return
     e.preventDefault()
     choose(sorted[next].id)
     markers.current.get(sorted[next].id)?.focus()
   }
 
+  const from = hover && hover !== active ? offices.find((o) => o.id === hover) : null
+
   return (
-    <section data-house="" ref={root} className={cx(s.root, wide && s.wide, className)} aria-label={title}>
+    <section data-house="" ref={root} className={cx(s.root, className)} aria-label={title}>
       <header className={s.head}>
-        <div>
+        <div className={s.heading}>
           <h2 className={s.title}>{title}</h2>
           <p className={s.desc}>{description}</p>
         </div>
-        <span className={s.count} role="status" aria-live="polite">
-          <Clock size={iconSize.sm} aria-hidden />
-          {statuses ? `${openCount} of ${offices.length} desks open now` : `${offices.length} branches`}
+        <span role="status" aria-live="polite">
+          <Badge tone={openCount ? 'success' : 'neutral'} size="lg" dot>{statuses ? `${openCount} of ${offices.length} open now` : `${offices.length} offices`}</Badge>
         </span>
       </header>
 
-      <div className={s.layout}>
-        <div className={s.mapWrap}>
-          <div className={s.map} style={{ aspectRatio: ASPECT }}>
-            <Land now={now} />
-            <svg className={s.arcs} viewBox={`0 0 100 ${(100 / ASPECT).toFixed(2)}`} aria-hidden>
-              <AnimatePresence>
-                {arcs.map((a) => (
-                  <motion.g key={a.key}>
-                    <motion.path
-                      d={arcPath(offices[a.from], offices[a.to])}
-                      className={s.arc}
-                      initial={{ pathLength: 0, pathOffset: 0, opacity: 1 }}
-                      animate={{ pathLength: [0, 1, 1], pathOffset: [0, 0, 1], opacity: [1, 1, 0.4] }}
-                      transition={{ duration: duration.considered * 8, times: [0, 0.5, 1], ease: easing.enter }}
-                      onAnimationComplete={() => setArcs((all) => all.filter((x) => x.key !== a.key))}
-                    />
-                    <motion.circle
-                      cx={point(offices[a.to]).x}
-                      cy={point(offices[a.to]).y / ASPECT}
-                      className={s.ping}
-                      initial={{ r: 0.4, opacity: 0 }}
-                      animate={{ r: [0.4, 0.4, 2.4], opacity: [0, 0.7, 0] }}
-                      transition={{ duration: duration.considered * 8, times: [0.45, 0.5, 1], ease: easing.enter }}
-                    />
-                  </motion.g>
-                ))}
-                {!reduced && fan && office
-                  ? offices.filter((o) => o.id !== fan).map((o) => (
-                      <motion.path key={`fan-${o.id}`} d={arcPath(offices[idx(fan)], o)} className={s.arc} initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 0.6 }} exit={{ opacity: 0 }} transition={transitions.enter} />
-                    ))
-                  : null}
-              </AnimatePresence>
-            </svg>
-            {offices.map((o, i) => {
-              const p = point(o)
-              const on = o.id === active
-              const open = statuses?.[i]?.open
-              return (
-                // reuse-ok: a map pin placed over the artwork by coordinates, with its own ring and roving focus.
-                <button
-                  key={o.id}
-                  ref={(n) => {
-                    if (n) markers.current.set(o.id, n)
-                    else markers.current.delete(o.id)
-                  }}
-                  type="button"
-                  className={cx(s.marker, on && s.markerOn, open && s.markerOpen)}
-                  style={{ left: `${p.x}%`, top: `${p.y}%` }}
-                  aria-label={`${o.city}, ${o.country}${statuses ? `, ${statuses[i].time} local time, ${statuses[i].open ? 'desk open' : 'desk closed'}` : ''}, ${o.headcount} people`}
-                  aria-expanded={on}
-                  aria-controls={`${uid}-${o.id}`}
-                  tabIndex={on || (!active && o.id === sorted[0].id) ? 0 : -1}
-                  onClick={() => choose(o.id)}
-                  onFocus={() => choose(o.id)}
-                  onPointerEnter={() => setFan(o.id)}
-                  onPointerLeave={() => setFan(null)}
-                  onKeyDown={(e) => move(e, o.id)}
-                >
-                  <span className={s.ring} aria-hidden />
-                  {wide ? <span className={cx(s.label, s[`side-${o.labelSide ?? 'right'}`])} aria-hidden>{o.city}</span> : null}
-                </button>
-              )
-            })}
-          </div>
-        </div>
+      <div className={s.map} style={{ aspectRatio: ASPECT }}>
+        <Land now={now} />
+        <svg className={s.arcs} viewBox={`0 0 100 ${(100 / ASPECT).toFixed(2)}`} aria-hidden>
+          <AnimatePresence>
+            {arcs.map((a) => (
+              <motion.path
+                key={a.key}
+                d={arcPath(offices[a.from], offices[a.to])}
+                className={s.arc}
+                initial={{ pathLength: 0, pathOffset: 0, opacity: 1 }}
+                animate={{ pathLength: [0, 1, 0], pathOffset: [0, 0, 1], opacity: 0.7 }}
+                transition={{ duration: duration.considered * 8, times: [0, 0.5, 1], ease: easing.enter }}
+                onAnimationComplete={() => setArcs((all) => all.filter((x) => x.key !== a.key))}
+              />
+            ))}
+            {!reduced && from && office && (
+              <motion.path key={`${from.id}-${office.id}`} d={arcPath(office, from)} className={s.arc} initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.enter} />
+            )}
+          </AnimatePresence>
+        </svg>
+        {offices.map((o, i) => {
+          const p = point(o)
+          const on = o.id === active
+          const open = statuses?.[i]?.open
+          return (
+            // reuse-ok: a map pin placed over the artwork by coordinates, with its own ring and roving focus.
+            <button
+              key={o.id}
+              ref={(n) => {
+                if (n) markers.current.set(o.id, n)
+                else markers.current.delete(o.id)
+              }}
+              type="button"
+              className={s.marker}
+              data-on={on || undefined}
+              data-open={open || undefined}
+              style={{ left: `${p.x}%`, top: `${p.y}%` }}
+              aria-label={`${o.city}, ${o.country}${statuses ? `, ${statuses[i].time} local time, ${open ? 'open' : 'closed'}` : ''}`}
+              aria-pressed={on}
+              tabIndex={on || (!office && o.id === sorted[0].id) ? 0 : -1}
+              onClick={() => choose(o.id)}
+              onFocus={() => choose(o.id)}
+              onPointerEnter={() => setHover(o.id)}
+              onPointerLeave={() => setHover(null)}
+              onKeyDown={(e) => move(e, o.id)}
+            >
+              <span className={s.dot} aria-hidden />
+              <span className={cx(s.label, s[`side-${o.labelSide ?? 'right'}`])} aria-hidden>{o.city}</span>
+            </button>
+          )
+        })}
+      </div>
 
-        <ul className={s.branches}>
-          {offices.map((o, i) => {
-            const on = o.id === active
-            const st = statuses?.[i] ?? null
-            return (
-              <li key={o.id} className={cx(s.branch, on && s.branchOn)} onPointerEnter={() => setFan(o.id)} onPointerLeave={() => setFan(null)}>
-                {/* reuse-ok: the whole branch row (city, time, status and chevron) is one disclosure hit area. */}
-                <button type="button" className={s.branchHead} aria-expanded={on} aria-controls={`${uid}-${o.id}`} onClick={() => choose(on ? null : o.id)}>
-                  <span className={s.city}>
-                    {o.city}
-                    <span className={s.country}>{o.country}</span>
-                  </span>
-                  {st && (
-                    <span className={s.time}>
-                      {st.night ? <Moon size={iconSize.sm} aria-hidden /> : <Sun size={iconSize.sm} aria-hidden />}
-                      {st.time}
-                    </span>
+      <ToggleGroup label="Office" value={active} onValueChange={choose} className={s.cities}>
+        {offices.map((o) => (
+          <ToggleGroup.Item key={o.id} value={o.id} onPointerEnter={() => setHover(o.id)} onPointerLeave={() => setHover(null)}>{o.city}</ToggleGroup.Item>
+        ))}
+      </ToggleGroup>
+
+      <div className={s.card} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); choose(null) } }}>
+        <AnimatePresence mode="popLayout" initial={false} custom={heading}>
+          {office ? (
+            <motion.article
+              key={office.id}
+              className={s.office}
+              aria-label={`${office.city} office`}
+              {...(reduced ? {} : swap(heading))}
+              initial={reduced ? false : { opacity: 0, x: `calc(var(--distance-lg) * ${heading})` }}
+              animate={{ opacity: 1, x: 0, y: 0, filter: 'blur(0px)' }}
+              exit={{ opacity: 0, transition: transitions.instant }}
+              transition={reduced ? transitions.instant : transitions.enter}
+            >
+              <img className={s.photo} src={office.photo.src} alt={office.photo.alt} />
+              <div className={s.info}>
+                <div className={s.place}>
+                  <div>
+                    <h3 className={s.city}>{office.city}</h3>
+                    <p className={s.muted}>{office.country}</p>
+                  </div>
+                  {status && (
+                    <p className={s.time}>
+                      {status.night ? <Moon size={iconSize.md} aria-hidden /> : <Sun size={iconSize.md} aria-hidden />}
+                      <time>{status.time}</time>
+                    </p>
                   )}
-                  {st && <span className={cx(s.chip, st.open && s.chipOpen)}>{st.open ? 'Open' : 'Closed'}</span>}
-                  <motion.span className={s.chev} initial={false} animate={{ rotate: on ? 180 : 0 }} transition={reduced ? transitions.instant : transitions.spring} aria-hidden>
-                    <ChevronDown size={iconSize.md} />
-                  </motion.span>
-                </button>
-                <AnimatePresence initial={false}>
-                  {on && (
-                    <motion.div
-                      key="details"
-                      id={`${uid}-${o.id}`}
-                      role="group"
-                      aria-label={`${o.city} branch`}
-                      className={s.details}
-                      initial={reduced ? false : { height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={reduced ? transitions.instant : transitions.collapse}
-                    >
-                      <div className={s.detailsInner}>
-                        <img className={s.photo} src={o.photo.src} alt={o.photo.alt} width={240} height={120} />
-                        {st && (
-                          <div className={s.hours}>
-                            <p className={s.hoursLabel}>{st.label}. {st.gap}.</p>
-                            <span className={s.track} aria-hidden>
-                              <span className={s.window} style={{ left: `${(workingHours[0] / 24) * 100}%`, width: `${((workingHours[1] - workingHours[0]) / 24) * 100}%` }} />
-                              <motion.span className={s.elapsed} initial={false} animate={{ scaleX: st.day }} transition={reduced ? transitions.instant : transitions.spring} />
-                            </span>
-                            <span className={s.ticks} aria-hidden>
-                              <span>00:00</span>
-                              <span>12:00</span>
-                              <span>24:00</span>
-                            </span>
-                          </div>
-                        )}
-                        <p className={s.people}>
-                          <span className={s.faces}>{o.team.slice(0, 3).map((n) => <img key={n} className={s.face} src={v2Avatar(n)} alt="" width={24} height={24} />)}</span>
-                          <span>{o.headcount} people</span>
-                        </p>
-                        <p className={s.address}>{o.address}</p>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </li>
-            )
-          })}
-        </ul>
+                </div>
+                {status && (
+                  <p className={s.hours}>
+                    <Badge tone={status.open ? 'success' : 'neutral'} dot>{status.label}</Badge>
+                    <span className={s.muted}>{status.gap}</span>
+                  </p>
+                )}
+                <div className={s.people}>
+                  <AvatarGroup size="sm" max={3} label={`${office.city} team`} members={office.team.map((name) => ({ name, src: v2Avatar(name) }))} />
+                  <span>{office.headcount} people</span>
+                </div>
+                <div className={s.address}>
+                  <span className={s.muted}>{office.address}</span>
+                  <CopyButton value={`${office.address}, ${office.city}, ${office.country}`} label="Copy address" iconOnly variant="plain" />
+                </div>
+              </div>
+            </motion.article>
+          ) : (
+            <motion.p key="none" className={s.none} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : transitions.enter}>Choose a city to see its office.</motion.p>
+          )}
+        </AnimatePresence>
       </div>
     </section>
   )

@@ -1,9 +1,10 @@
 'use client'
 import { iconSize } from '../../../design-system/tokens/tokens'
-import { BookOpen, MessageSquare, Package, ScanLine, ShieldAlert, Truck } from 'lucide-react'
+import { AppWindow, Bell, ChartColumn, CreditCard, Database, LifeBuoy, Pause, Play } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { clamp } from '../../../utilities/cx'
+import { Button } from '../../actions/button/button'
 import s from './pipeline-diagram.module.css'
 
 export interface FlowNode {
@@ -24,7 +25,7 @@ export interface FlowNode {
 }
 
 export interface FlowCore {
-  /** Name of the processing step, shown in the header band. */
+  /** Name of the processing step, shown on the central card. */
   label?: string
   /** Hover tag. */
   detail?: string
@@ -49,7 +50,7 @@ export interface PipelineDiagramProps {
   accent?: string
   /** Accessible description. Built from the labels when left out. */
   label?: string
-  /** Visible note in the footer band. Pass null to hide it. */
+  /** Visible note under the diagram. Pass null to hide it. */
   caption?: ReactNode
   /** Extra class on the root figure. */
   className?: string
@@ -58,14 +59,14 @@ export interface PipelineDiagramProps {
 }
 
 const defaultSources: FlowNode[] = [
-  { label: 'Dock scans', meta: 'Handheld readers', detail: 'Parcels scanned as they come off the boats', icon: <ScanLine size={iconSize.lg} /> },
-  { label: 'Courier drop-offs', meta: 'Counter intake', detail: 'Parcels handed in at the depot counter', icon: <Package size={iconSize.lg} />, color: 'var(--tone-sky)' },
+  { label: 'Product app', meta: 'Usage events', detail: 'Clicks and sessions from the web app', icon: <AppWindow size={iconSize.lg} />, color: 'var(--tone-violet)' },
+  { label: 'Billing', meta: 'Invoices', detail: 'Payments, refunds and plan changes', icon: <CreditCard size={iconSize.lg} />, color: 'var(--tone-sky)' },
+  { label: 'Support desk', meta: 'Tickets', detail: 'New and resolved support tickets', icon: <LifeBuoy size={iconSize.lg} />, color: 'var(--tone-amber)' },
 ]
 const defaultDestinations: FlowNode[] = [
-  { label: 'Van loading', meta: 'Morning round', detail: 'Parcels added to the next delivery van', icon: <Truck size={iconSize.lg} /> },
-  { label: 'Customer texts', meta: 'Arrival notes', detail: 'Each parcel triggers a text to its recipient', icon: <MessageSquare size={iconSize.lg} />, color: 'var(--tone-teal)' },
-  { label: 'Customs hold', meta: 'Needs paperwork', detail: 'About one parcel in four waits for forms', icon: <ShieldAlert size={iconSize.lg} />, color: 'var(--tone-rose)', share: 0.25 },
-  { label: 'Weekly ledger', meta: 'Totals only', detail: 'Counts kept for the weekly depot report', icon: <BookOpen size={iconSize.lg} />, share: 0.5 },
+  { label: 'Warehouse', meta: 'Every record', detail: 'Every record is stored for later queries', icon: <Database size={iconSize.lg} />, color: 'var(--tone-teal)' },
+  { label: 'Dashboards', meta: 'Live metrics', detail: 'Metrics update as records arrive', icon: <ChartColumn size={iconSize.lg} />, color: 'var(--tone-sky)' },
+  { label: 'Alerts', meta: 'About 1 in 3', detail: 'About every third record matches an alert rule', icon: <Bell size={iconSize.lg} />, color: 'var(--tone-rose)', share: 0.34 },
 ]
 
 interface Pt {
@@ -112,9 +113,9 @@ interface RecordEls {
   out: Array<{ square: SVGRectElement | null; trail: SVGPolylineElement | null }>
 }
 
-const BAR_H = 22
-const ROW_H = 44
-const ROW_GAP = 52
+const HUB_H = 104
+const TILE_H = 88
+const GAP_Y = 96
 const SLOTS = 6
 const SLOT = 1.1
 const CYCLE = 6.6
@@ -122,20 +123,24 @@ const LIFE = 4
 const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2)
 const mix = (a: Pt, b: Pt, u: number): Pt => ({ x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u })
 
-/** A schematic route: straight runs joined at right angles, like a harbour line map. */
-function route(points: Pt[]): Curve {
-  const pts = points.filter((p, i) => i === 0 || p.x !== points[i - 1].x || p.y !== points[i - 1].y)
+/** A smooth S curve sampled into points, so records can be placed anywhere along it. */
+function route(a: Pt, b: Pt): Curve {
   const xs: number[] = []
   const ys: number[] = []
   const ls: number[] = []
+  const bend = (b.y - a.y) * 0.55
   let total = 0
-  pts.forEach((p, i) => {
-    if (i > 0) total += Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y)
-    xs.push(p.x)
-    ys.push(p.y)
+  for (let i = 0; i <= 32; i += 1) {
+    const u = i / 32
+    const v = 1 - u
+    const x = v * v * v * a.x + 3 * v * v * u * a.x + 3 * v * u * u * b.x + u * u * u * b.x
+    const y = v * v * v * a.y + 3 * v * v * u * (a.y + bend) + 3 * v * u * u * (b.y - bend) + u * u * u * b.y
+    if (i > 0) total += Math.hypot(x - xs[i - 1], y - ys[i - 1])
+    xs.push(x)
+    ys.push(y)
     ls.push(total)
-  })
-  const path = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ')
+  }
+  const path = xs.map((x, i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)} ${ys[i].toFixed(1)}`).join(' ')
   return { path, total, xs, ys, ls }
 }
 
@@ -162,26 +167,23 @@ function build(width: number, sources: FlowNode[], destinations: FlowNode[]): Ge
   const nS = Math.max(sources.length, 1)
   const nD = Math.max(destinations.length, 1)
   const key = (n: FlowNode) => n.id ?? n.label
-  const pad = compact ? 12 : clamp(width * 0.04, 16, 32)
-  const slotW = (width - pad * 2) / nS
-  const sw = clamp(slotW - (compact ? 8 : 16), 56, 200)
-  const srcTop = 8
-  const barTop = srcTop + ROW_H + 40
-  const barMid = barTop + BAR_H / 2
-  const barBottom = barTop + BAR_H
-  const spineX = pad + 12
-  const nodeX = pad + 36
-  const dw = clamp(width - nodeX - pad, 120, 280)
-  const rowYc = (j: number) => barBottom + 30 + j * ROW_GAP
-  const height = rowYc(nD - 1) + ROW_H / 2 + 12
-  const src: Placed[] = sources.map((node, i) => ({ node, key: key(node), x: pad + (i + 0.5) * slotW - sw / 2, y: srcTop, w: sw, h: ROW_H }))
-  const dst: Placed[] = destinations.map((node, j) => ({ node, key: key(node), x: nodeX, y: rowYc(j) - ROW_H / 2, w: dw, h: ROW_H }))
-  const ins = src.map((p) => {
-    const xc = p.x + p.w / 2
-    return route([{ x: xc, y: p.y + p.h + 6 }, { x: xc, y: barTop }])
-  })
-  const outs = dst.map((p, j) => route([{ x: spineX, y: barMid }, { x: spineX, y: rowYc(j) }, { x: p.x - 6, y: rowYc(j) }]))
-  return { width, height, compact, core: { x: width / 2, y: barMid }, barX: pad, barW: width - pad * 2, barTop, exit: { x: spineX, y: barMid }, sources: src, destinations: dst, ins, outs }
+  const pad = compact ? 8 : 20
+  const gap = compact ? 6 : 12
+  const row = (nodes: FlowNode[], n: number, y: number): Placed[] => {
+    const slot = (width - pad * 2) / n
+    const w = Math.min(slot - gap, 168)
+    return nodes.map((node, i) => ({ node, key: key(node), x: pad + (i + 0.5) * slot - w / 2, y, w, h: TILE_H }))
+  }
+  const barTop = 16 + TILE_H + GAP_Y
+  const barW = Math.min(width - pad * 2, 240)
+  const barX = (width - barW) / 2
+  const dstTop = barTop + HUB_H + GAP_Y
+  const src = row(sources, nS, 16)
+  const dst = row(destinations, nD, dstTop)
+  const fan = (i: number, n: number) => width / 2 + (i - (n - 1) / 2) * Math.min(24, barW / (n + 1))
+  const ins = src.map((p, i) => route({ x: p.x + p.w / 2, y: p.y + p.h }, { x: fan(i, nS), y: barTop }))
+  const outs = dst.map((p, j) => route({ x: fan(j, nD), y: barTop + HUB_H }, { x: p.x + p.w / 2, y: p.y }))
+  return { width, height: dstTop + TILE_H + 16, compact, core: { x: width / 2, y: barTop + HUB_H / 2 }, barX, barW, barTop, exit: { x: width / 2, y: barTop + HUB_H }, sources: src, destinations: dst, ins, outs }
 }
 
 function Icon({ icon, color }: { icon: FlowNode['icon']; color?: string }) {
@@ -193,7 +195,7 @@ function Icon({ icon, color }: { icon: FlowNode['icon']; color?: string }) {
   return <span className={s.icon} style={color ? { color } : undefined}>{icon}</span>
 }
 
-/** Records travel down from sources along the top into a sorting bar, then branch off a side spine to destinations listed below it. The live count sits in the footer. */
+/** Records travel down curved routes from the sources into a central step, then fan out to the destinations. The central step carries the live count. */
 export function PipelineDiagram({
   sources = defaultSources,
   destinations = defaultDestinations,
@@ -202,14 +204,17 @@ export function PipelineDiagram({
   paused = false,
   accent,
   label,
-  caption = 'Sample depot. The parcels and the count are simulated.',
+  caption = 'Sample data. The records and the count are simulated.',
   className,
   style,
 }: PipelineDiagramProps) {
   const reduced = useReducedMotion()
-  const coreLabel = core.label ?? 'Sorting check'
-  const countLabel = core.countLabel ?? 'parcels sorted'
-  const countStart = core.countStart ?? 3210
+  const coreLabel = core.label ?? 'Transform'
+  const countLabel = core.countLabel ?? 'records processed'
+  const countStart = core.countStart ?? 12480
+  // Moving records can be stopped from the diagram itself.
+  const [held, setHeld] = useState(false)
+  const still = paused || held
   const rootRef = useRef<HTMLElement>(null)
   const [width, setWidth] = useState(760)
   const [hover, setHover] = useState<{ side: 'src' | 'dst' | 'core'; i: number } | null>(null)
@@ -220,7 +225,6 @@ export function PipelineDiagram({
   const srcNodes = useRef<Array<HTMLDivElement | null>>([])
   const dstNodes = useRef<Array<HTMLDivElement | null>>([])
   const ringRef = useRef<SVGRectElement>(null)
-  const dashRef = useRef<SVGLineElement>(null)
   const countRef = useRef<HTMLSpanElement>(null)
   const cache = useRef(new WeakMap<Element, Record<string, string>>())
   const sim = useRef({ t: 2.4, spd: 1, sv: 0, angle: 0, raf: 0, last: 0, visible: true })
@@ -349,13 +353,11 @@ export function PipelineDiagram({
       })
       put(ringRef.current, 'opacity', (0.3 + 0.6 * bump).toFixed(2))
       put(ringRef.current, 'stroke-width', (1 + 2 * bump).toFixed(2))
-      // The dashes inside the gate run along it while the flow runs.
-      put(dashRef.current, 'stroke-dashoffset', (-(sim.current.angle % 8)).toFixed(1))
       const text = (st.countStart + (still ? 5 : processed)).toLocaleString('en-US')
       const cEl = countRef.current
-      if (cEl && cEl.textContent !== `${text} ${countLabel}`) cEl.textContent = `${text} ${countLabel}`
+      if (cEl && cEl.textContent !== text) cEl.textContent = text
     },
-    [countLabel, put],
+    [put],
   )
 
   const frame = useCallback(
@@ -397,13 +399,13 @@ export function PipelineDiagram({
   }, [draw, frame])
 
   useEffect(() => {
-    state.current = { geo, sources, destinations, countStart, speed, paused, hover: hover !== null, reduced }
+    state.current = { geo, sources, destinations, countStart, speed, paused: still, hover: hover !== null, reduced }
   })
 
   useEffect(() => {
     wake()
     if (!reduced) draw(false)
-  }, [geo, speed, paused, hover, reduced, wake, draw])
+  }, [geo, speed, still, hover, reduced, wake, draw])
 
   useLayoutEffect(() => {
     const node = rootRef.current
@@ -448,7 +450,7 @@ export function PipelineDiagram({
       : hover.side === 'dst'
         ? { p: geo.destinations[hover.i], text: destinations[hover.i].detail ?? destinations[hover.i].label }
         : core.detail
-          ? { p: { x: geo.core.x, y: geo.barTop + BAR_H, w: 0, h: 0 }, text: core.detail }
+          ? { p: { x: geo.core.x, y: geo.barTop + HUB_H, w: 0, h: 0 }, text: core.detail }
           : null
     : null
   const enter = (side: 'src' | 'dst' | 'core', i: number) => (e: { pointerType: string }) => {
@@ -466,7 +468,7 @@ export function PipelineDiagram({
       onPointerEnter={enter(side, i)}
       onPointerLeave={() => setHover(null)}
     >
-      {(!geo.compact || p.w >= 110) && <Icon icon={p.node.icon} color={p.node.color} />}
+      {<Icon icon={p.node.icon} color={p.node.color} />}
       <span className={s.text}>
         <span className={s.name}>{p.node.label}</span>
         {!geo.compact && p.node.meta && <span className={s.meta}>{p.node.meta}</span>}
@@ -479,9 +481,6 @@ export function PipelineDiagram({
 
   return (
     <figure ref={rootRef} className={[s.root, className].filter(Boolean).join(' ')} data-house="" style={{ ...accentStyle, ...style }}>
-      <figcaption className={s.head}>
-        <span className={s.title}>{coreLabel}</span>
-      </figcaption>
       <div className={s.canvas} role="img" aria-label={ariaLabel} style={{ height: geo.height }}>
         <svg className={s.svg} viewBox={`0 0 ${geo.width} ${geo.height}`} aria-hidden="true">
           {geo.ins.map((c, i) => <path key={`in${i}`} className={s.path} d={c.path} data-state={hotIn(i)} />)}
@@ -494,10 +493,7 @@ export function PipelineDiagram({
             const c = geo.outs[j]
             return <circle key={`dp${p.key}`} ref={(el) => { dstPorts.current[j] = el }} className={s.port} cx={lastX(c)} cy={lastY(c)} r={3.5} />
           })}
-          <rect className={s.coreBody} x={geo.barX} y={geo.barTop} width={geo.barW} height={BAR_H} rx={6} onPointerEnter={enter('core', 0)} onPointerLeave={() => setHover(null)} />
-          <rect className={s.coreEdge} x={geo.barX + 4} y={geo.barTop + 4} width={geo.barW - 8} height={BAR_H - 8} rx={3} />
-          <rect ref={ringRef} className={s.coreRing} x={geo.barX - 3} y={geo.barTop - 3} width={geo.barW + 6} height={BAR_H + 6} rx={9} opacity={0.3} strokeWidth={1} />
-          <line ref={dashRef} className={s.coreDash} x1={geo.barX + 12} x2={geo.barX + geo.barW - 12} y1={geo.core.y} y2={geo.core.y} />
+          <rect ref={ringRef} className={s.coreRing} x={geo.barX - 4} y={geo.barTop - 4} width={geo.barW + 8} height={HUB_H + 8} rx={24} opacity={0.3} strokeWidth={1} />
           {Array.from({ length: SLOTS }, (_, k) => (
             <g key={`rec${k}`}>
               <polyline ref={(el) => { recs.current[k].dotTrail = el }} className={s.rawTrail} points="" opacity={0} />
@@ -513,13 +509,23 @@ export function PipelineDiagram({
           ))}
         </svg>
         {geo.sources.map((p, i) => renderNode(p, 'src', i))}
+        <div className={s.hub} style={{ left: geo.barX, top: geo.barTop, width: geo.barW, height: HUB_H }} onPointerEnter={enter('core', 0)} onPointerLeave={() => setHover(null)}>
+          <span className={s.title}>{coreLabel}</span>
+          <span ref={countRef} className={s.count}>{countStart.toLocaleString('en-US')}</span>
+          <span className={s.countLabel}>{countLabel}</span>
+        </div>
         {geo.destinations.map((p, j) => renderNode(p, 'dst', j))}
         {tag && tag.p && <div className={s.tag} style={{ left: clamp(tag.p.x + tag.p.w / 2, 80, geo.width - 80), top: tag.p.y + tag.p.h + 8 }}>{tag.text}</div>}
       </div>
-      <div className={s.foot}>
-        <span ref={countRef} className={s.count}>{countStart.toLocaleString('en-US')} {countLabel}</span>
-        {caption && <span className={s.note}>{caption}</span>}
-      </div>
+      <figcaption className={s.foot}>
+        {caption && <span>{caption}</span>}
+        {!reduced && !paused && (
+          <Button variant="ghost" size="sm" onClick={() => setHeld(!held)}>
+            {held ? <Play size={iconSize.sm} aria-hidden="true" /> : <Pause size={iconSize.sm} aria-hidden="true" />}
+            {held ? 'Play flow' : 'Pause flow'}
+          </Button>
+        )}
+      </figcaption>
     </figure>
   )
 }

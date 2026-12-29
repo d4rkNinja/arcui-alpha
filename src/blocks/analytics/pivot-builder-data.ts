@@ -21,15 +21,15 @@ export type PivotWell = keyof PivotLayout
 
 export const aggLabels: Record<Agg, string> = { sum: 'Sum', average: 'Average', count: 'Count', distinct: 'Distinct', percent: '% of total' }
 
-const regions: [string, [string, number][]][] = [
-  ['Halden annex', [['Cleaning bay', 0.2], ['Splice bench', 0.12], ['Scanner hall', 0.24]]],
-  ['Marlow cold store', [['Humidity cell', 0.14], ['Inspection desk', 0.1], ['Cold shelf', 0.08]]],
-  ['Quillon sound room', [['Optical sound bench', 0.07], ['Tape transfer', 0.05]]],
+const markets: [string, [string, number][]][] = [
+  ['Americas', [['United States', 0.3], ['Canada', 0.09], ['Brazil', 0.07], ['Mexico', 0.05]]],
+  ['Europe', [['United Kingdom', 0.12], ['Germany', 0.11], ['France', 0.08]]],
+  ['Asia Pacific', [['Japan', 0.08], ['Australia', 0.06], ['Singapore', 0.04]]],
 ]
-const quarters = ['Winter 2025', 'Spring 2025', 'Summer 2025', 'Autumn 2025']
-const channels = ['8 mm', 'Super 8', '16 mm', '35 mm']
-const categories = ['Acetate', 'Nitrate', 'Polyester', 'Magnetic sound']
-const segments = ['Sound', 'Shrunken', 'Vinegar']
+const quarters = ['Q1 2025', 'Q2 2025', 'Q3 2025', 'Q4 2025']
+const channels = ['Self-serve', 'Sales', 'Partner']
+const products = ['Core', 'Analytics', 'Automation', 'Support plan']
+const segments = ['Startup', 'Mid-market', 'Enterprise']
 const pick = (r: number, weights: number[]) => {
   let acc = 0
   for (let i = 0; i < weights.length; i++) { acc += weights[i]; if (r < acc) return i }
@@ -38,39 +38,41 @@ const pick = (r: number, weights: number[]) => {
 
 /** Fixed field list of the sample data. */
 export const pivotFields: PivotField[] = [
-  { id: 'site', label: 'Site', kind: 'dimension', values: regions.map((r) => r[0]) },
-  { id: 'bench', label: 'Bench', kind: 'dimension', values: regions.flatMap((r) => r[1].map((c) => c[0])) },
-  { id: 'format', label: 'Gauge', kind: 'dimension', values: channels },
-  { id: 'stock', label: 'Film stock', kind: 'dimension', values: categories },
-  { id: 'condition', label: 'Condition', kind: 'dimension', values: segments },
-  { id: 'quarter', label: 'Season', kind: 'dimension', values: quarters },
-  { id: 'hours', label: 'Bench hours', kind: 'measure', format: 'number', aggs: ['sum', 'average', 'percent'] },
-  { id: 'frames', label: 'Frames repaired', kind: 'measure', format: 'number', aggs: ['sum', 'average', 'percent'] },
-  { id: 'shrinkage', label: 'Shrinkage', kind: 'measure', format: 'percent', aggs: ['average'] },
-  { id: 'reels', label: 'Reels', kind: 'measure', format: 'text', aggs: ['distinct', 'count'] },
+  { id: 'region', label: 'Region', kind: 'dimension', values: markets.map((r) => r[0]) },
+  { id: 'country', label: 'Country', kind: 'dimension', values: markets.flatMap((r) => r[1].map((c) => c[0])) },
+  { id: 'channel', label: 'Channel', kind: 'dimension', values: channels },
+  { id: 'product', label: 'Product', kind: 'dimension', values: products },
+  { id: 'segment', label: 'Segment', kind: 'dimension', values: segments },
+  { id: 'quarter', label: 'Quarter', kind: 'dimension', values: quarters },
+  { id: 'revenue', label: 'Revenue', kind: 'measure', format: 'currency', aggs: ['sum', 'average', 'percent'] },
+  { id: 'seats', label: 'Seats', kind: 'measure', format: 'number', aggs: ['sum', 'average', 'percent'] },
+  { id: 'discount', label: 'Discount', kind: 'measure', format: 'percent', aggs: ['average'] },
+  { id: 'customers', label: 'Customers', kind: 'measure', format: 'text', aggs: ['distinct', 'count'] },
 ]
 
-/** 1,184 sample bench jobs generated from a fixed seed. */
+/** 1,184 sample orders generated from a fixed seed. */
 export const pivotOrders: PivotRecord[] = (() => {
   const r = seeded(2025)
   const total = 1184
-  const plan = regions.flatMap(([site, list]) => list.map(([bench, w]) => ({ site, bench, n: Math.round(total * w) })))
+  const plan = markets.flatMap(([region, list]) => list.map(([country, w]) => ({ region, country, n: Math.round(total * w) })))
   plan[0].n += total - plan.reduce((a, p) => a + p.n, 0)
   const out: PivotRecord[] = []
   for (const p of plan) {
     for (let i = 0; i < p.n; i++) {
-      const hours = Math.max(1, Math.round(48 * (0.15 + 1.3 * r() ** 1.5)))
+      const segment = pick(r(), [0.5, 0.32, 0.18])
+      const seats = Math.max(3, Math.round([12, 45, 160][segment] * (0.4 + 1.2 * r())))
+      const discount = Math.round(([0, 6, 12][segment] + r() * 8) * 10) / 10
       out.push({
-        site: p.site,
-        bench: p.bench,
-        quarter: quarters[pick(r(), [0.19, 0.244, 0.26, 0.306])],
-        format: channels[pick(r(), [0.35, 0.3, 0.2, 0.15])],
-        stock: categories[pick(r(), [0.5, 0.2, 0.15, 0.15])],
-        condition: segments[pick(r(), [0.5, 0.3, 0.2])],
-        hours,
-        frames: Math.round(hours * (900 + r() * 600)),
-        shrinkage: Math.round(r() * 60) / 10,
-        reels: `Reel ${Math.floor(r() * 600) + 1}`,
+        region: p.region,
+        country: p.country,
+        quarter: quarters[pick(r(), [0.19, 0.24, 0.26, 0.31])],
+        channel: channels[pick(r(), [0.48, 0.34, 0.18])],
+        product: products[pick(r(), [0.45, 0.25, 0.18, 0.12])],
+        segment: segments[segment],
+        seats,
+        revenue: Math.round(seats * 24 * (1 - discount / 100)),
+        discount,
+        customers: `C-${Math.floor(r() * 600) + 1}`,
       })
     }
   }
@@ -78,10 +80,10 @@ export const pivotOrders: PivotRecord[] = (() => {
 })()
 
 export const starterLayout: PivotLayout = {
-  filters: [{ id: 'f-format', field: 'format' }],
+  filters: [{ id: 'f-channel', field: 'channel' }],
   columns: [{ id: 'c-quarter', field: 'quarter' }],
-  rows: [{ id: 'r-site', field: 'site' }, { id: 'r-bench', field: 'bench' }],
-  values: [{ id: 'v-hours', field: 'hours', agg: 'sum', heat: true }],
+  rows: [{ id: 'r-region', field: 'region' }, { id: 'r-country', field: 'country' }],
+  values: [{ id: 'v-revenue', field: 'revenue', agg: 'sum', heat: true }],
 }
 
 export function defaultAgg(field: PivotField): Agg {
@@ -168,7 +170,7 @@ export function computePivot(records: PivotRecord[], fields: PivotField[], layou
     }
   }
   if (rowNodes.length) walk(rowNodes)
-  else rows.push({ key: '/all', label: 'All jobs', depth: 0, group: false, cells: cellsFor(kept), total: totalFor(kept) })
+  else rows.push({ key: '/all', label: 'All orders', depth: 0, group: false, cells: cellsFor(kept), total: totalFor(kept) })
   const ranges = measures.map((_, mi) => {
     const nums = rows.filter((r) => !r.group).flatMap((r) => r.cells.map((c) => c[mi])).filter((v) => !Number.isNaN(v))
     return { min: nums.length ? Math.min(...nums) : 0, max: nums.length ? Math.max(...nums) : 0 }
@@ -201,6 +203,6 @@ export function toCsv(result: PivotResult, layout: PivotLayout, fields: PivotFie
   const esc = (s: string) => (/[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s)
   const head = [rowHeader, ...cols.flatMap((c) => labels.map((l) => `${c} ${l}`)), ...labels.map((l) => `Total ${l}`)]
   const body = result.rows.map((r) => [`${'  '.repeat(r.depth)}${r.label}`, ...r.cells.flatMap((c) => c.map(cell)), ...r.total.map(cell)])
-  const grand = ['Whole log', ...result.grand.cells.flatMap((c) => c.map(cell)), ...result.grand.total.map(cell)]
+  const grand = ['Grand total', ...result.grand.cells.flatMap((c) => c.map(cell)), ...result.grand.total.map(cell)]
   return [head, ...body, grand].map((line) => line.map(esc).join(',')).join('\n')
 }

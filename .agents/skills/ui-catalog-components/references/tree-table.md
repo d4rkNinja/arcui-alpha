@@ -67,6 +67,9 @@ export function Files({ rows }: { rows: TreeTableRow<Item>[] }) {
 | `emptyState` | `ReactNode` |  |  |
 | `className` | `string` |  |  |
 | `ref` | `Ref<HTMLDivElement>` |  |  |
+| `title` | `ReactNode` |  | A heading inside the table's surface. |
+| `description` | `ReactNode` |  | One quiet line under the title. |
+| `action` | `ReactNode` |  | Sits at the end of the heading, such as a running total or the one action for the selection. |
 
 ## Composition
 
@@ -76,11 +79,11 @@ Built from: `button`, `checkbox`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--accent-soft-hover`, `--border-strong`, `--danger`, `--foreground`, `--radius-panel`, `--shadow-resting`, `--surface`, `--surface-muted`, `--table-head-height`, `--table-row-height`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-soft`, `--accent-soft-hover`, `--border-strong`, `--control-height-xs`, `--danger`, `--foreground`, `--radius-surface`, `--shadow-resting`, `--surface`, `--surface-muted`, `--table-head-height`, `--table-row-height`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--radius-panel`, `--space-10`, `--space-3`, `--space-4`, `--table-head-height`, `--table-row-height`.
+Follows the density mode through `--control-height-xs`, `--radius-surface`, `--space-10`, `--space-3`, `--space-4`, `--space-5`, `--table-head-height`, `--table-row-height`.
 
 ## Motion
 

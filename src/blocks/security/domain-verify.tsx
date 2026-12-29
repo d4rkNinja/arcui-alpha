@@ -1,16 +1,16 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { Check, CircleAlert, Clock, Globe, Loader, TriangleAlert, X } from 'lucide-react'
+import { Check, CircleDashed, Clock, Globe, LoaderCircle, ShieldCheck, TriangleAlert, X } from 'lucide-react'
 import { Button } from '../../components/actions/button/button'
 import { CopyButton } from '../../components/actions/copy-button/copy-button'
-import { InputGroup, InputGroupAddon, InputGroupInput } from '../../components/inputs/input-group/input-group'
-import { collapse, fade, transitions } from '../../design-system/motion/presets'
-import { iconSize, duration, easing, stagger } from '../../design-system/tokens/tokens'
+import { Input } from '../../components/inputs/input/input'
+import { cascade, collapse, fade, transitions } from '../../design-system/motion/presets'
+import { iconSize } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
 import { cx } from '../../utilities/cx'
-import { domainEmptyArtSvg, domainHostGlyphSvg } from './domain-verify-art'
+import { DNS_HOST_MARK } from './domain-verify-art'
 import s from './domain-verify.module.css'
 
 export type DomainPhase = 'enter' | 'adding' | 'records' | 'checking' | 'invalid' | 'verified'
@@ -74,10 +74,10 @@ function defaultRecords(domain: string): DnsRecord[] {
   const host = apex ? '@' : labels[0]
   return [
     apex
-      ? { id: 'a', type: 'A', name: '@', value: '203.0.113.21', purpose: 'Sends visitors to your sensor dashboard' }
-      : { id: 'cname', type: 'CNAME', name: host, value: 'edge.rillwater.app', purpose: 'Sends visitors to your sensor dashboard' },
-    { id: 'txt', type: 'TXT', name: `_rillwater.${apex ? labels[0] : host}`, value: `rillwater-verify=${hash(domain)}${hash(domain.split('').reverse().join(''))}`, purpose: 'Shows the domain is yours' },
-    { id: 'caa', type: 'CAA', name: host, value: '0 issue "certs.rillwater.app"', purpose: 'Allows Rillwater to issue the certificate' },
+      ? { id: 'a', type: 'A', name: '@', value: '203.0.113.21', purpose: 'Points visitors at your workspace' }
+      : { id: 'cname', type: 'CNAME', name: host, value: 'edge.northline.example', purpose: 'Points visitors at your workspace' },
+    { id: 'txt', type: 'TXT', name: `_northline.${apex ? labels[0] : host}`, value: `northline-verify=${hash(domain)}${hash(domain.split('').reverse().join(''))}`, purpose: 'Shows the domain is yours' },
+    { id: 'caa', type: 'CAA', name: host, value: '0 issue "certs.northline.example"', purpose: 'Allows the certificate to be issued' },
   ]
 }
 
@@ -99,7 +99,7 @@ async function simulatedVerify(records: DnsRecord[], { signal, attempt, run }: V
     if (run > 1) return { id, status: 'valid' }
     if (id === 'txt') return { id, status: 'valid' }
     if (attempt === 1) return { id, status: 'missing' }
-    if (main) return { id, status: 'invalid', found: 'Relayed by your DNS host, resolves to 198.51.100.7', fix: `Turn off the relay for ${record?.name ?? 'this record'}, then check again.` }
+    if (main) return { id, status: 'invalid', found: '198.51.100.7', fix: `Turn off the proxy for ${record?.name ?? 'this record'} at your DNS host, then check again.` }
     return { id, status: 'valid' }
   }
   const out = records.map((r) => result(r.id))
@@ -107,37 +107,26 @@ async function simulatedVerify(records: DnsRecord[], { signal, attempt, run }: V
   return { records: out, regions: { propagated: done, total: 12 } }
 }
 
-function HostMark() {
-  return <span className={s.hostMark} aria-hidden="true" dangerouslySetInnerHTML={{ __html: domainHostGlyphSvg }} />
-}
+const statusLabel: Record<RowStatus, string> = { idle: 'Not checked', checking: 'Checking', valid: 'Valid', missing: 'Not found yet', invalid: 'Misconfigured' }
 
 function Status({ status }: { status: RowStatus }) {
   const reduced = useReducedMotion()
-  const label = { idle: 'Not checked', checking: 'Verifying', valid: 'Matches', missing: 'Not visible yet', invalid: 'Needs a fix' }[status]
   const icon: ReactNode =
-    status === 'checking' ? <Loader size={iconSize.sm} className={reduced ? undefined : s.spinner} aria-hidden="true" />
+    status === 'checking' ? <LoaderCircle size={iconSize.sm} className={s.spinner} aria-hidden="true" />
     : status === 'valid' ? <Check size={iconSize.sm} aria-hidden="true" />
     : status === 'missing' ? <Clock size={iconSize.sm} aria-hidden="true" />
     : status === 'invalid' ? <TriangleAlert size={iconSize.sm} aria-hidden="true" />
-    : null
+    : <CircleDashed size={iconSize.sm} aria-hidden="true" />
   return (
-    <span className={s.statusCell} data-status={status}>
-      <AnimatePresence mode="wait" initial={false}>
+    <span className={s.status} data-status={status}>
+      <AnimatePresence mode="popLayout" initial={false}>
         <motion.span key={status} className={s.statusInner} {...fade} transition={reduced ? transitions.instant : fade.transition}>
           {icon}
-          {label}
+          {statusLabel[status]}
         </motion.span>
       </AnimatePresence>
     </span>
   )
-}
-
-type RailState = 'todo' | 'active' | 'done'
-const railLabels = ['Add the domain', 'Publish the records', 'Issue the certificate']
-const railStates = (phase: DomainPhase, issuing: boolean): RailState[] => {
-  if (phase === 'enter' || phase === 'adding') return ['active', 'todo', 'todo']
-  if (phase === 'verified') return ['done', 'done', 'done']
-  return ['done', issuing ? 'done' : 'active', issuing ? 'active' : 'todo']
 }
 
 export interface DomainVerifyProps {
@@ -147,7 +136,7 @@ export interface DomainVerifyProps {
   title?: string
   /** One muted line under the title. */
   description?: string
-  /** Detected DNS host, shown as "Zone managed by name". Pass null to hide it. */
+  /** Detected DNS host, shown as "DNS hosted at name". Pass null to hide it. */
   provider?: { name: string; mark?: ReactNode } | null
   /** Returns the records the customer must create. Defaults to a CNAME or A record, an ownership TXT and a CAA. */
   getRecords?: (domain: string, signal: AbortSignal) => Promise<DnsRecord[]>
@@ -165,14 +154,16 @@ export interface DomainVerifyProps {
   onVerified?: (domain: string, certificate: Certificate) => void
   /** Called when the domain is removed or Add another starts over. */
   onRemove?: (domain: string) => void
+  /** Start with the default domain already added: records listed and not yet checked. */
+  defaultAdded?: boolean
   /** Extra class on the root. */
   className?: string
 }
 
-const meadow = { name: 'Meadowdns', mark: <HostMark /> }
+const sampleProvider = { name: 'Example DNS' }
 
-/** Point a farm's own address at its sensor dashboard: add a domain, copy the DNS records, watch each one match, then the certificate is issued. Simulated checks unless handlers are passed. */
-export function DomainVerify({ defaultDomain = 'climate.brightfen.farm', title = 'Dashboard address', description = 'Open your greenhouse dashboard on your own domain.', provider = meadow, getRecords, verify, issueCertificate, pollInterval, autoPlay, onPhaseChange, onVerified, onRemove, className }: DomainVerifyProps) {
+/** Custom domain setup: add a domain, copy the DNS records, check each one, then the certificate is issued. Checks are simulated unless handlers are passed. */
+export function DomainVerify({ defaultDomain = 'app.northline.example', title = 'Custom domain', description = 'Connect a domain to your workspace.', provider = sampleProvider, getRecords, verify, issueCertificate, pollInterval, autoPlay, onPhaseChange, onVerified, onRemove, defaultAdded = false, className }: DomainVerifyProps) {
   const simulated = !verify
   const play = autoPlay ?? (!getRecords && !verify && !issueCertificate)
   const interval = pollInterval ?? (verify ? 5000 : 800)
@@ -184,12 +175,13 @@ export function DomainVerify({ defaultDomain = 'climate.brightfen.farm', title =
   const ctrl = useRef<AbortController | null>(null)
   const checkRef = useRef<(domain: string, records: DnsRecord[], run: number, attempt: number) => Promise<void>>(async () => {})
 
-  const seed = play ? defaultRecords(normalize(defaultDomain)) : []
-  const [phase, setPhase] = useState<DomainPhase>(play ? 'checking' : 'enter')
+  const added = play || defaultAdded
+  const seed = added ? defaultRecords(normalize(defaultDomain)) : []
+  const [phase, setPhase] = useState<DomainPhase>(play ? 'checking' : defaultAdded ? 'records' : 'enter')
   const [draft, setDraft] = useState(defaultDomain)
-  const [domain, setDomain] = useState(play ? normalize(defaultDomain) : '')
+  const [domain, setDomain] = useState(added ? normalize(defaultDomain) : '')
   const [records, setRecords] = useState<DnsRecord[]>(seed)
-  const [rows, setRows] = useState<Record<string, RowView>>(() => Object.fromEntries(seed.map((r) => [r.id, { status: r.id === 'txt' ? 'valid' : 'checking' } as RowView])))
+  const [rows, setRows] = useState<Record<string, RowView>>(() => Object.fromEntries(seed.map((r) => [r.id, { status: play ? (r.id === 'txt' ? 'valid' : 'checking') : 'idle' } as RowView])))
   const [regions, setRegions] = useState<{ propagated: number; total: number } | null>(null)
   const [cert, setCert] = useState<Certificate | null>(null)
   const [issuing, setIssuing] = useState(false)
@@ -255,7 +247,7 @@ export function DomainVerify({ defaultDomain = 'climate.brightfen.farm', title =
         setIssuing(true)
         setNote('Every record matches. Issuing the certificate')
         try {
-          const issued = issueCertificate ? await issueCertificate(dom, signal) : await wait(signal, 900).then(() => ({ issuer: 'Rillwater Certs', renews: 'in 90 days' }))
+          const issued = issueCertificate ? await issueCertificate(dom, signal) : await wait(signal, 900).then(() => ({ issuer: 'Sample CA', renews: 'in 90 days' }))
           if (signal.aborted) return
           setCert(issued)
           setIssuing(false)
@@ -320,7 +312,7 @@ export function DomainVerify({ defaultDomain = 'climate.brightfen.farm', title =
       setCert(null)
       setPhase('records')
       setNote(`${recs.length} DNS records to create. ${simulated ? 'Simulated, no DNS was queried.' : ''}`)
-      later(() => void checkRef.current(dom, recs, 1, 1), 700)
+      if (play) later(() => void checkRef.current(dom, recs, 1, 1), 700)
     } catch {
       if (signal.aborted) return
       setPhase('enter')
@@ -345,168 +337,140 @@ export function DomainVerify({ defaultDomain = 'climate.brightfen.farm', title =
     setNote('Domain removed')
   }
 
+  const verifyNow = () => {
+    touched.current = true
+    void checkRef.current(domain, records, 1, 1)
+  }
   const again = () => {
     touched.current = true
     void checkRef.current(domain, records, 2, 1)
   }
 
-  const busy = phase === 'adding' || phase === 'checking' || phase === 'records'
-  const statusText =
-    phase === 'enter' ? 'Enter the address your team will open'
-    : phase === 'adding' ? 'Looking up the records for this domain'
-    : phase === 'records' ? 'Add these records at your DNS host'
-    : phase === 'checking' ? (issuing ? 'Issuing the certificate' : regions ? `Checked from ${regions.propagated} of ${regions.total} regions` : 'Querying records')
-    : phase === 'invalid' ? 'One record needs a fix'
-    : `Live. Certificate by ${cert?.issuer ?? 'Rillwater Certs'}`
-  const instant = reduced ? transitions.instant : undefined
+  const busy = phase === 'adding' || phase === 'checking'
+  const host = provider ? provider.name : 'your DNS host'
   const invalidCount = records.filter((r) => rows[r.id]?.status === 'invalid').length
-  const rail = railStates(phase, issuing)
+  const statusText =
+    phase === 'enter' ? 'Enter the address people will open'
+    : phase === 'adding' ? 'Looking up the records'
+    : phase === 'records' ? `Add ${records.length} records at ${host}`
+    : phase === 'checking' ? (issuing ? 'Issuing the certificate' : regions ? `Seen by ${regions.propagated} of ${regions.total} resolvers` : 'Checking DNS')
+    : phase === 'invalid' ? (invalidCount ? `${invalidCount} ${invalidCount === 1 ? 'record needs' : 'records need'} a fix` : 'The certificate was not issued')
+    : 'Domain verified'
+  const action =
+    phase === 'enter' || phase === 'adding' ? { label: 'Add domain', run: () => void add(), disabled: phase === 'enter' && !valid }
+    : phase === 'records' || phase === 'checking' ? { label: 'Verify DNS', run: verifyNow, disabled: false }
+    : phase === 'invalid' ? { label: 'Check again', run: again, disabled: false }
+    : { label: 'Add another', run: () => remove(true), disabled: false }
+  const instant = reduced ? transitions.instant : undefined
+  const swap = { ...fade, transition: instant ?? fade.transition }
 
   return (
     <section ref={cardRef} data-house="" className={cx(s.card, className)} aria-label={title} onPointerDownCapture={() => (touched.current = true)} onKeyDownCapture={() => (touched.current = true)}>
-      <header className={s.header}>
-        <div className={s.headText}>
-          <h3 className={s.title}>{title}</h3>
-          <p className={s.desc}>{description}</p>
-        </div>
-        {phase === 'verified' ? (
-          <Button className={s.action} variant="secondary" onClick={() => remove(true)}>Add another</Button>
-        ) : phase === 'invalid' ? (
-          <Button className={s.action} onClick={again}>Check again</Button>
-        ) : phase === 'enter' ? (
-          <Button className={s.action} disabled={!valid} onClick={() => void add()}>Add domain</Button>
-        ) : (
-          <Button className={s.action} loading aria-label={invalidCount ? 'Verifying' : 'Verifying records'}>Verifying</Button>
-        )}
+      <header>
+        <h3 className={s.title}>{title}</h3>
+        <p className={s.desc}>{description}</p>
       </header>
 
-      <div className={s.layout}>
-        <ol className={s.rail} aria-label="Setup progress">
-          {railLabels.map((label, i) => (
-            <li key={label} className={s.railItem} data-state={rail[i]}>
-              <span className={s.railMark}>
-                <AnimatePresence mode="popLayout" initial={false}>
-                  <motion.span key={rail[i] === 'done' ? 'done' : 'num'} className={s.railMarkInner} {...fade} transition={instant ?? fade.transition}>
-                    {rail[i] === 'done' ? <Check size={iconSize.xs} aria-hidden="true" /> : i + 1}
-                  </motion.span>
-                </AnimatePresence>
-              </span>
-              <span className={s.railLabel}>{label}</span>
-              <span className={s.srOnly}>{rail[i] === 'done' ? ', done' : rail[i] === 'active' ? ', in progress' : ', waiting'}</span>
-              {i < railLabels.length - 1 && (
-                <span className={s.railLine} aria-hidden="true">
-                  <motion.span className={s.railLineFill} initial={false} animate={{ scaleY: rail[i] === 'done' ? 1 : 0 }} transition={instant ?? transitions.spring} />
-                </span>
-              )}
-            </li>
-          ))}
-        </ol>
-
-        <div className={s.main}>
-          <div className={s.domainSlot}>
-            <AnimatePresence mode="popLayout" initial={false}>
-              {phase === 'enter' ? (
-                <motion.form key="form" className={s.domainForm} onSubmit={add} noValidate {...fade} transition={instant ?? fade.transition}>
-                  <InputGroup className={s.domainField}>
-                    <InputGroupAddon><Globe size={iconSize.md} aria-hidden="true" /></InputGroupAddon>
-                    <InputGroupInput
-                      id={inputId}
-                      aria-label="Domain"
-                      aria-invalid={showInvalid || undefined}
-                      aria-describedby={`${inputId}-status`}
-                      placeholder="climate.brightfen.farm"
-                      autoComplete="off"
-                      autoCapitalize="none"
-                      spellCheck={false}
-                      value={draft}
-                      onChange={(e) => setDraft(e.target.value)}
-                      onBlur={() => setTouchedInput(true)}
-                    />
-                  </InputGroup>
-                </motion.form>
-              ) : (
-                <motion.div key="added" className={s.domainBox} {...fade} transition={instant ?? fade.transition}>
-                  <Globe size={iconSize.md} className={s.globe} aria-hidden="true" />
-                  <div className={s.domainText}>
-                    <span className={s.domainName} title={domain}>{domain}</span>
-                    {provider && phase !== 'verified' ? (
-                      <span className={s.domainMeta}>
-                        {provider.mark}
-                        <span className={s.metaLong}>Zone managed by {provider.name}</span>
-                        <span className={s.metaShort}>Zone at {provider.name}</span>
-                      </span>
-                    ) : phase === 'verified' ? (
-                      <span className={s.domainMeta}>
-                        <Check size={iconSize.sm} aria-hidden="true" />
-                        <span className={s.metaLong}>Live, certificate by {cert?.issuer}, renews {cert?.renews}</span>
-                        <span className={s.metaShort}>Certificate by {cert?.issuer}</span>
-                      </span>
-                    ) : null}
-                  </div>
-                  <Button type="button" variant="ghost" size="sm" iconOnly className={s.iconBtn} aria-label="Remove domain" onClick={() => remove(false)}>
-                    <X size={iconSize.md} aria-hidden="true" />
-                  </Button>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-
-          <p className={s.statusLine} id={`${inputId}-status`}>
-            <AnimatePresence mode="popLayout" initial={false}>
-              <motion.span key={statusText} className={cx(s.statusSwap, busy && s.work)} data-invalid={showInvalid && phase === 'enter' ? 'true' : undefined} {...fade} transition={instant ?? fade.transition}>
-                {showInvalid && phase === 'enter' ? 'Enter a domain like climate.brightfen.farm' : statusText}
-              </motion.span>
-            </AnimatePresence>
-          </p>
-
-          <div className={s.records}>
-            {records.length === 0 ? (
-              <div className={s.empty}>
-                <span aria-hidden="true" dangerouslySetInnerHTML={{ __html: domainEmptyArtSvg }} />
-                <p className={s.emptyText}>{phase === 'adding' ? 'Looking up the records' : 'The records to create show up here once you add a domain'}</p>
+      <div className={s.domainSlot}>
+        <AnimatePresence mode="popLayout" initial={false}>
+          {phase === 'enter' || phase === 'adding' ? (
+            <motion.form key="form" className={s.domainForm} onSubmit={add} noValidate {...swap}>
+              <Input
+                id={inputId}
+                label="Domain"
+                leading={<Globe size={iconSize.md} aria-hidden="true" />}
+                error={showInvalid ? 'Enter a domain like app.yourcompany.com.' : undefined}
+                placeholder="app.yourcompany.com"
+                autoComplete="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                readOnly={phase === 'adding'}
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                onBlur={() => setTouchedInput(true)}
+              />
+            </motion.form>
+          ) : (
+            <motion.div key="added" className={s.domainBox} data-verified={phase === 'verified' || undefined} {...swap}>
+              <Globe size={iconSize.lg} className={s.globe} aria-hidden="true" />
+              <div className={s.domainText}>
+                <span className={s.domainName}>{domain}</span>
+                {phase === 'verified' ? (
+                  <span className={s.domainMeta}>
+                    <ShieldCheck size={iconSize.sm} className={s.secure} aria-hidden="true" />
+                    <span>Certificate by {cert?.issuer}, renews {cert?.renews}</span>
+                  </span>
+                ) : provider ? (
+                  <span className={s.domainMeta}>
+                    {provider.mark ?? <svg className={s.hostMark} viewBox="0 0 24 24" aria-hidden="true">{DNS_HOST_MARK.map((d) => <path key={d} d={d} />)}</svg>}
+                    <span>DNS hosted at {provider.name}</span>
+                  </span>
+                ) : null}
               </div>
-            ) : (
-              <ul className={s.recordList} aria-label="Records to publish">
-                {records.map((r, i) => {
-                  const row = rows[r.id] ?? { status: 'idle' as const }
-                  return (
-                    <motion.li key={r.id} className={s.record} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={reduced ? transitions.instant : { duration: duration.standard, ease: easing.enter, delay: i * stagger.item }}>
-                      <div className={s.rowMain}>
-                        <span className={cx(s.mono, s.typeCell)}>{r.type}</span>
-                        <div className={s.recText}>
-                          <span className={cx(s.mono, s.nameCell)} title={r.name}>{r.name}</span>
-                          <span className={s.valueCell}>
-                            <span className={cx(s.mono, s.valueText)} title={r.value}>{r.value}</span>
-                            <CopyButton value={r.value} iconOnly variant="plain" label={`Copy ${r.type} record value`} />
-                          </span>
-                          {r.purpose && <span className={s.purpose}>{r.purpose}</span>}
-                        </div>
-                        <Status status={row.status} />
-                      </div>
-                      <AnimatePresence initial={false}>
-                        {row.status === 'invalid' && (row.found || row.fix) && (
-                          <motion.div className={s.hint} {...collapse} transition={instant ?? transitions.collapse}>
-                            <p className={s.hintInner}>
-                              {row.found && <span><CircleAlert size={iconSize.sm} className={s.hintIcon} aria-hidden="true" />Found: {row.found}</span>}
-                              {row.fix && <strong>{row.fix}</strong>}
-                            </p>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </motion.li>
-                  )
-                })}
-              </ul>
-            )}
-          </div>
-        </div>
+              <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Remove domain" onClick={() => remove(false)}>
+                <X size={iconSize.md} aria-hidden="true" />
+              </Button>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
+
+      <AnimatePresence initial={false}>
+        {records.length > 0 && (
+          <motion.div key="records" className={s.clip} {...collapse} transition={instant ?? transitions.collapse}>
+            <div className={s.columns} aria-hidden="true">
+              <span>Type</span><span>Name</span><span>Value</span><span>Status</span>
+            </div>
+            <ul className={s.records} aria-label="Records to publish">
+              {records.map((r, i) => {
+                const row = rows[r.id] ?? { status: 'idle' as const }
+                return (
+                  <motion.li key={r.id} className={s.record} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={reduced ? transitions.instant : cascade(i)}>
+                    <div className={s.row}>
+                      <span className={s.type}>{r.type}</span>
+                      <span className={s.name}>{r.name}</span>
+                      <span className={s.valueCell}>
+                        <span className={s.value}>{r.value}</span>
+                        <CopyButton value={r.value} iconOnly variant="plain" size="sm" label={`Copy ${r.type} record value`} />
+                      </span>
+                      <Status status={row.status} />
+                    </div>
+                    <AnimatePresence initial={false}>
+                      {row.status === 'invalid' && (row.found || row.fix) && (
+                        <motion.div className={s.clip} {...collapse} transition={instant ?? transitions.collapse}>
+                          <p className={s.fix}>
+                            {row.found && <span>Found <span className={s.found}>{row.found}</span>. </span>}
+                            {row.fix}
+                          </p>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </motion.li>
+                )
+              })}
+            </ul>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <footer className={s.foot}>
+        <p className={s.summary}>
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.span key={statusText} className={s.summaryText} data-tone={phase === 'invalid' ? 'danger' : phase === 'verified' ? 'success' : undefined} {...swap}>
+              {statusText}
+            </motion.span>
+          </AnimatePresence>
+        </p>
+        <Button className={s.action} variant={phase === 'verified' ? 'secondary' : 'primary'} loading={busy} disabled={action.disabled} onClick={action.run}>
+          {action.label}
+        </Button>
+      </footer>
       <span className={s.srOnly} role="status" aria-live="polite">{note}</span>
     </section>
   )
 }
 
-/** Preview waits for the Add domain action; verification motion is driven by the person using it. */
+/** Preview starts with a domain added and waits for Verify DNS. */
 export function DomainVerifyDemo() {
-  return <DomainVerify autoPlay={false} />
+  return <DomainVerify autoPlay={false} defaultAdded />
 }

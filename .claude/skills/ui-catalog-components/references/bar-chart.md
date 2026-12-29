@@ -41,8 +41,11 @@ export function ActiveMinutes() {
 | `valueLabel` | `string` | `"Total"` | Headline label while a bar is scrubbed. |
 | `categoryLabel` | `string` | `"Day"` | Header of the first column in the data table read by screen readers. |
 | `showAverage` | `boolean` | `true` | Draws the average as a reference line that springs to each new range. |
-| `height` | `number` | `176` | Plot height in pixels. |
+| `height` | `number` | `232` | Plot height in pixels. |
 | `formatValue` | `(value: number) => string` | `value => grouped.format(value)` |  |
+| `previous` | `number` |  | The average of the period before this one. Shows the change beside the headline. |
+| `previousLabel` | `string` | `"vs previous period"` | What `previous` covers, such as "vs prior week". |
+| `goodDirection` | `"up" \| "down"` | `"up"` | Which way a change is good news. Use "down" for costs, errors and durations. |
 | `loading` | `boolean` | `false` | Show a skeleton in the shape of the chart while data arrives. |
 | `emptyLabel` | `string` | `'No data for this period'` | Message when there is nothing to draw. |
 
@@ -50,7 +53,7 @@ export function ActiveMinutes() {
 
 A chart card: title, the headline number, the chart, then a legend people can toggle. Keep the period control in the header.
 
-Built from: `animated-counter`.
+Built from: `animated-counter`, `sparkline`.
 
 ## Tokens
 

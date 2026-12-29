@@ -30,7 +30,7 @@ export interface ComparisonTableProps {
   /** Competitor shown beside yours in the stacked phone layout (controlled). */
   compareWith?: string;
   onCompareWithChange?: (id: string) => void;
-  /** Call to action in your column. */
+  /** Call to action under your name in the sticky header. */
   cta?: { label: string; href?: string; onClick?: () => void; doneLabel?: string };
   /** Offset for the sticky header, such as the height of a fixed site header. Defaults to 0. */
   stickyTop?: number;
@@ -67,15 +67,14 @@ function Mark({ value }: { value: ComparisonValue | undefined }) {
   </span>;
   if (v === "partial") return <span className={styles.markWrap}>
     <svg className={styles.partial} width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9.25" /><path d="M11 1.75a9.25 9.25 0 0 1 0 18.5z" /></svg>
-    <span className={styles.srOnly}>Partial</span>
-    {note && <span className={styles.note}>{note}</span>}
+    <span className={styles.note}>{note ? <><span className={styles.srOnly}>Partial: </span>{note}</> : "Partial"}</span>
   </span>;
   return <span className={styles.markWrap}><Icon icon={MinusSignIcon} size={iconSize.lg} className={styles.cross} /><span className={styles.srOnly}>Not included</span></span>;
 }
 
 export function ComparisonTable({
-  title = "How Relay compares",
-  description = "Compare features and monthly prices per seat.",
+  title = "How Tallyhouse compares",
+  description = "Features and starting prices for usage billing.",
   columns = comparisonColumns,
   sections = comparisonSections,
   differencesOnly: differencesProp,
@@ -98,6 +97,22 @@ export function ComparisonTable({
   const others = columns.filter(column => column !== own);
   const [compareWith, setCompareWith] = useControllable(compareProp, others[0]?.id ?? own.id, onCompareWithChange);
   const [ctaDone, setCtaDone] = useState(false);
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  /** True while a capped table still has rows below, so the bottom edge can fade. */
+  const [more, setMore] = useState(false);
+  const updateMore = () => {
+    const node = scrollerRef.current;
+    if (node) setMore(maxHeight !== undefined && node.scrollHeight - node.scrollTop - node.clientHeight > 1);
+  };
+
+  useEffect(() => {
+    const node = scrollerRef.current;
+    if (!node?.firstElementChild) return;
+    const observer = new ResizeObserver(updateMore);
+    observer.observe(node);
+    observer.observe(node.firstElementChild);
+    return () => observer.disconnect();
+  }, [maxHeight]);
 
   useEffect(() => {
     const node = rootRef.current;
@@ -120,6 +135,9 @@ export function ComparisonTable({
           {column.caption && <span className={styles.headCaption}>{column.caption}</span>}
         </motion.span>
       </AnimatePresence>
+      {column === own && cta && <span className={styles.headAction}>{cta.href && !cta.onClick
+        ? <a className={styles.cta} href={cta.href}>{cta.label}</a>
+        : <Button type="button" size="sm" status={ctaDone ? "success" : "idle"} successLabel={cta.doneLabel} onClick={() => { cta.onClick?.(); if (cta.doneLabel) setCtaDone(true); }}>{cta.label}</Button>}</span>}
     </div>)}
   </div>;
 
@@ -136,7 +154,7 @@ export function ComparisonTable({
       {narrow && others.length > 1 && <SegmentedControl label={`Compare ${own.name} with`} options={others.map(column => ({ value: column.id, label: column.name }))} value={compareWith} onValueChange={setCompareWith} fullWidth />}
 
       {/* accessibility-fix: give the scrollable region a distinct landmark label from the labelled section. */}
-      <div className={styles.scroller} style={maxHeight !== undefined ? { maxHeight, overflowY: "auto" } : undefined} tabIndex={maxHeight !== undefined ? 0 : undefined} aria-label={maxHeight !== undefined ? `${title} table` : undefined} role={maxHeight !== undefined ? "region" : undefined}>
+      <div ref={scrollerRef} onScroll={updateMore} data-more={more || undefined} className={styles.scroller} style={maxHeight !== undefined ? { maxHeight, overflowY: "auto" } : undefined} tabIndex={maxHeight !== undefined ? 0 : undefined} aria-label={maxHeight !== undefined ? `${title} table` : undefined} role={maxHeight !== undefined ? "region" : undefined}>
         <div role="table" aria-labelledby={`${uid}-title`} className={styles.table} style={gridStyle}>
           <div role="rowgroup" className={styles.head}>{header}</div>
           {sections.map(section => {
@@ -144,7 +162,7 @@ export function ComparisonTable({
             return <div role="rowgroup" key={section.id} className={styles.section}>
               <AnimatePresence initial={false}>
                 {rows.length > 0 && <motion.div key="title" role="row" className={styles.sectionRow} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={reduced ? { duration: 0 } : smooth}>
-                  <div role="rowheader" className={styles.sectionTitle}>{section.title}</div>
+                  <div role="rowheader" className={styles.sectionTitle}><span>{section.title}</span></div>
                   {visible.map(column => <div key={column.id} role="cell" className={styles.band} data-own={column === own || undefined} />)}
                 </motion.div>}
                 {rows.map(row => {
@@ -165,22 +183,6 @@ export function ComparisonTable({
               </AnimatePresence>
             </div>;
           })}
-          <div role="rowgroup">
-            <div role="row" className={styles.footRow}>
-              <div role="cell" className={styles.legend}>
-                <span><Icon icon={Tick02Icon} size={iconSize.lg} className={styles.check} />Included</span>
-                <span><svg className={styles.partial} width="16" height="16" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9.25" /><path d="M11 1.75a9.25 9.25 0 0 1 0 18.5z" /></svg>Partial</span>
-                <span><Icon icon={MinusSignIcon} size={iconSize.sm} className={styles.cross} />Not included</span>
-              </div>
-              {visible.map(column => <div key={column.id} role="cell" className={styles.footCell} data-own={column === own || undefined}>
-                {column === own && cta && (cta.href && !cta.onClick
-                  ? <a className={styles.cta} href={cta.href}>{cta.label}</a>
-                  : <Button type="button" size="sm" onClick={() => { cta.onClick?.(); if (cta.doneLabel) setCtaDone(true); }}>
-                      {ctaDone ? <><Icon icon={Tick02Icon} size={iconSize.sm} />{cta.doneLabel}</> : cta.label}
-                    </Button>)}
-              </div>)}
-            </div>
-          </div>
         </div>
       </div>
       <p className={styles.srOnly} aria-live="polite">{differencesOnly ? "Showing only rows that differ" : "Showing all rows"}</p>
@@ -190,7 +192,7 @@ export function ComparisonTable({
 
 /** Preview: the comparison inside a capped height so the sticky header shows. */
 export function ComparisonTableBlock() {
-  return <ComparisonTable maxHeight="min(396px, 72vh)" cta={{ label: "Start free trial", doneLabel: "Trial started" }} />;
+  return <ComparisonTable maxHeight="min(396px, 72vh)" cta={{ label: "Start trial", doneLabel: "Started" }} />;
 }
 
 export default ComparisonTableBlock;

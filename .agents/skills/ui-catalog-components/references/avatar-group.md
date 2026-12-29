@@ -50,15 +50,15 @@ export function Collaborators() {
 A heading row with filters, then the table or list, then the selection bar. Numbers right aligned with tabular figures. Set `data-density="compact"` on the data region when people scan many rows.
 
 Built from: `avatar`, `button`, `popover`.
-Used by: `kanban`, `page-header`.
+Used by: `access-panel`, `kanban`, `kanban-board`, `month-calendar`, `nested-sheets`, `offices-map`, `org-zoom`, `page-header`, `project-board`, `roles-permissions`, `seat-manager`, `sidebar-rail` and 1 more.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--border-strong`, `--control-height-md`, `--control-height-xs`, `--foreground`, `--menu-pad`, `--row-height`, `--shadow-raised`, `--surface`, `--surface-muted`, `--text-secondary`
+`--accent`, `--accent-soft`, `--border-strong`, `--control-height-md`, `--control-height-xs`, `--foreground`, `--menu-pad`, `--row-height`, `--shadow-raised`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--control-height-xs`, `--row-height`.
+Follows the density mode through `--control-height-md`, `--control-height-xs`, `--row-height`, `--space-3`.
 
 ## Motion
 

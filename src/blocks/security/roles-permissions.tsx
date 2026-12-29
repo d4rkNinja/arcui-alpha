@@ -1,17 +1,17 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
-import { BookOpen, ChevronDown, KeyRound, Package, Receipt, Snowflake, MoreHorizontal, Copy, RotateCcw, Trash2, type LucideIcon } from 'lucide-react'
-import { useId, useRef, useState, type KeyboardEvent } from 'react'
-import { collapse, transitions } from '../../design-system/motion/presets'
-import { iconSize, duration } from '../../design-system/tokens/tokens'
+import { ChevronDown, Copy, CreditCard, Folder, KeyRound, Rocket, RotateCcw, Trash2, Users, type LucideIcon } from 'lucide-react'
+import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
+import { collapse, pop, transitions } from '../../design-system/motion/presets'
+import { iconSize, stagger } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
-import { useTimeout } from '../../hooks/use-timers'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
-import { Swap } from '../../components/kit/kit'
 import { Button } from '../../components/actions/button/button'
 import { ActionMenu } from '../../components/actions/action-menu/action-menu'
+import { AvatarGroup } from '../../components/data-display/avatar-group/avatar-group'
+import { UnsavedBar } from '../../components/feedback/unsaved-bar/unsaved-bar'
 import { Checkbox } from '../../components/inputs/checkbox/checkbox'
-import { Switch } from '../../components/inputs/switch/switch'
+import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 import s from './roles-permissions.module.css'
 
 /** Granted permission keys per role id, as `group:permission`. */
@@ -22,70 +22,79 @@ interface Perm { id: string; name: string }
 interface Group { id: string; name: string; icon: LucideIcon; perms: Perm[] }
 
 const GROUPS: Group[] = [
-  { id: 'recipes', name: 'Recipes', icon: BookOpen, perms: [{ id: 'view', name: 'Read any recipe' }, { id: 'draft', name: 'Draft a seasonal flavour' }, { id: 'publish', name: 'Put a flavour on the menu' }, { id: 'retire', name: 'Retire a flavour' }] },
-  { id: 'production', name: 'Production', icon: Snowflake, perms: [{ id: 'start', name: 'Start a batch' }, { id: 'targets', name: 'Change freezer temperatures' }, { id: 'discard', name: 'Throw away a batch' }] },
-  { id: 'stock', name: 'Stock', icon: Package, perms: [{ id: 'levels', name: 'See stock levels' }, { id: 'receive', name: 'Book in ingredient deliveries' }, { id: 'writeoff', name: 'Write off melted stock' }] },
-  { id: 'sales', name: 'Sales', icon: Receipt, perms: [{ id: 'preorders', name: 'Take pre-orders' }, { id: 'refund', name: 'Refund an order' }, { id: 'prices', name: 'Set pint prices' }] },
+  { id: 'projects', name: 'Projects', icon: Folder, perms: [{ id: 'view', name: 'View projects' }, { id: 'create', name: 'Create projects' }, { id: 'edit', name: 'Edit project settings' }, { id: 'archive', name: 'Archive projects' }] },
+  { id: 'deploys', name: 'Deploys', icon: Rocket, perms: [{ id: 'staging', name: 'Deploy to staging' }, { id: 'production', name: 'Deploy to production' }, { id: 'rollback', name: 'Roll back a release' }] },
+  { id: 'members', name: 'Members', icon: Users, perms: [{ id: 'invite', name: 'Invite people' }, { id: 'roles', name: 'Change roles' }, { id: 'remove', name: 'Remove people' }] },
+  { id: 'billing', name: 'Billing', icon: CreditCard, perms: [{ id: 'invoices', name: 'See invoices' }, { id: 'payment', name: 'Update payment details' }, { id: 'plan', name: 'Change plan' }] },
 ]
 const keyOf = (g: Group, p: Perm) => `${g.id}:${p.id}`
 const ALL = GROUPS.flatMap((g) => g.perms.map((p) => keyOf(g, p)))
 const ROLES: Role[] = [
-  { id: 'head', name: 'Head churner', people: 4, locked: true },
-  { id: 'lead', name: 'Flavour lead', people: 5 },
-  { id: 'counter', name: 'Counter staff', people: 11 },
-  { id: 'driver', name: 'Van driver', people: 6 },
-  { id: 'auditor', name: 'Stock auditor', people: 7 },
+  { id: 'owner', name: 'Owner', people: 1, locked: true },
+  { id: 'admin', name: 'Admin', people: 3 },
+  { id: 'editor', name: 'Editor', people: 8 },
+  { id: 'viewer', name: 'Viewer', people: 14 },
+  { id: 'billing', name: 'Billing', people: 2 },
 ]
 const GRANTED: Matrix = {
-  head: ALL,
-  lead: ['recipes:view', 'recipes:draft', 'recipes:publish', 'recipes:retire', 'production:start', 'production:targets', 'stock:levels'],
-  counter: ['recipes:view', 'stock:levels', 'sales:preorders'],
-  driver: ['recipes:view', 'stock:levels', 'stock:receive'],
-  auditor: ['recipes:view', 'stock:levels', 'stock:writeoff'],
+  owner: ALL,
+  admin: ALL.filter((k) => k !== 'billing:payment' && k !== 'billing:plan'),
+  editor: ['projects:view', 'projects:create', 'projects:edit', 'deploys:staging', 'members:invite'],
+  viewer: ['projects:view'],
+  billing: ['billing:invoices', 'billing:payment', 'billing:plan'],
 }
-const PEOPLE = ['Odalys Fenwick', 'Tobias Marrin', 'Linnea Okafor', 'Perrin Aldous', 'Wrenna Sato', 'Caspian Doyle']
-const MAX_ROLES = 8
-const SAVE_MS = Math.round(duration.considered * 1000 * 3)
+const PEOPLE = ['Maya Chen', 'Sam Okafor', 'Dana Reyes', 'Priya Natarajan', 'Jordan Reyes', 'Ava Mitchell']
+const MAX_ROLES = 7
+const SAVE_MS = 900
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
 export interface RolesPermissionsProps {
-  /** Heading shown in the header band. */
+  /** Heading of the card. */
   title?: string
-  /** Business name shown in the summary line. */
+  /** Workspace name shown in the summary line. */
   workspace?: string
-  /** Called with the saved grants after Save changes. The sample simulates the request. */
-  onSave?: (matrix: Matrix) => void
+  /** Called with the saved grants after Save. The request is simulated; return a promise to keep the bar pending. */
+  onSave?: (matrix: Matrix) => void | Promise<void>
 }
 
-/** A role index beside the selected role's permissions, with collapsible groups, group switches, role duplication and save actions in the header. Roles and grants are sample data. */
-export function RolesPermissions({ title = 'Who can do what', workspace = 'Tallowfield Creamery', onSave }: RolesPermissionsProps) {
+/** The dot that marks a cell or role with an unsaved change. */
+function Dot({ show }: { show: boolean }) {
+  const reduced = useReducedMotion()
+  return (
+    <AnimatePresence initial={false}>
+      {show && <motion.span key="dot" className={s.dot} aria-hidden="true" {...pop} transition={reduced ? transitions.instant : pop.transition} />}
+    </AnimatePresence>
+  )
+}
+
+/** Permission matrix: roles across, permissions down, group boxes that ripple, role duplication and a review bar while changes exist. Roles and grants are sample data. */
+export function RolesPermissions({ title = 'Roles and permissions', workspace = 'Northline', onSave }: RolesPermissionsProps) {
   const uid = useId()
   const reduced = useReducedMotion()
-  const later = useTimeout()
   const [roles, setRoles] = useState<Role[]>(ROLES)
   const [savedRoles, setSavedRoles] = useState<Role[]>(ROLES)
   const [draft, setDraft] = useState<Matrix>(GRANTED)
   const [saved, setSaved] = useState<Matrix>(GRANTED)
-  const [open, setOpen] = useState<Record<string, boolean>>({ recipes: true, production: true, stock: true, sales: true })
-  const [roleId, setRoleId] = useState(ROLES[1].id)
-  const [activeRow, setActiveRow] = useState(`g-${GROUPS[0].id}`)
-  const [saving, setSaving] = useState(false)
+  const [closed, setClosed] = useState<Record<string, boolean>>({})
+  const [picked, setPicked] = useState(ROLES[1].id)
+  const [band, setBand] = useState('')
+  const [cursor, setCursor] = useState(`g-${GROUPS[0].id}|${ROLES[1].id}`)
   const [note, setNote] = useState('')
-  const rows = useRef(new Map<string, HTMLButtonElement>())
-  const roleBtns = useRef<Array<HTMLButtonElement | null>>([])
+  const [round, setRound] = useState(0)
+  const table = useRef<HTMLDivElement>(null)
+  const timers = useRef<number[]>([])
   const copies = useRef(0)
+  useEffect(() => () => timers.current.forEach(window.clearTimeout), [])
 
-  const role = roles.find((r) => r.id === roleId) ?? roles[0]
+  const selected = roles.some((r) => r.id === picked) ? picked : roles[0].id
   const has = (rid: string, key: string) => draft[rid]?.includes(key) ?? false
   const wasSaved = (rid: string, key: string) => saved[rid]?.includes(key) ?? false
-  const groupState = (rid: string, g: Group): boolean | 'mixed' => {
-    const n = g.perms.filter((p) => has(rid, keyOf(g, p))).length
-    return n === g.perms.length ? true : n === 0 ? false : 'mixed'
-  }
+  const isNew = (rid: string) => !savedRoles.some((r) => r.id === rid)
   const roleChanges = (rid: string) => ALL.filter((k) => has(rid, k) !== wasSaved(rid, k)).length
-  const changes = roles.reduce((n, r) => n + roleChanges(r.id), 0)
+  const changedRoles = roles.filter((r) => isNew(r.id) || roleChanges(r.id) > 0)
+  const changes = roles.reduce((n, r) => n + (isNew(r.id) ? 1 : roleChanges(r.id)), 0)
+  const affected = changedRoles.reduce((n, r) => n + r.people, 0)
   const members = roles.reduce((n, r) => n + r.people, 0)
-  const reach = (key: string) => roles.filter((r) => has(r.id, key)).length
 
   const setKeys = (rid: string, keys: string[], on: boolean) =>
     setDraft((d) => ({ ...d, [rid]: on ? [...new Set([...(d[rid] ?? []), ...keys])] : (d[rid] ?? []).filter((k) => !keys.includes(k)) }))
@@ -96,204 +105,192 @@ export function RolesPermissions({ title = 'Who can do what', workspace = 'Tallo
     setKeys(r.id, [keyOf(g, p)], on)
     setNote(`${r.name} ${on ? 'can now' : 'can no longer'} ${p.name.toLowerCase()}.`)
   }
+  /** Changes land one row after the next so the eye can follow what a group box touched. */
   const toggleGroup = (r: Role, g: Group) => {
     if (r.locked) return
-    const on = groupState(r.id, g) !== true
-    setKeys(r.id, g.perms.map((p) => keyOf(g, p)), on)
+    const on = !g.perms.every((p) => has(r.id, keyOf(g, p)))
+    const keys = g.perms.map((p) => keyOf(g, p)).filter((k) => has(r.id, k) !== on)
+    timers.current.forEach(window.clearTimeout)
+    if (reduced) setKeys(r.id, keys, on)
+    else timers.current = keys.map((key, i) => window.setTimeout(() => setKeys(r.id, [key], on), i * stagger.item * 1000 * 2))
     setNote(`${on ? 'Turned on' : 'Turned off'} every ${g.name.toLowerCase()} permission for ${r.name}.`)
-  }
-
-  // Keyboard map: the visible group and permission rows of the selected role, one switch per row.
-  const navRows = GROUPS.flatMap((g) => [`g-${g.id}`, ...(open[g.id] ? g.perms.map((p) => `p-${keyOf(g, p)}`) : [])])
-  const currentRow = navRows.includes(activeRow) ? activeRow : navRows[0]
-  const onRowKey = (e: KeyboardEvent, index: number) => {
-    const last = navRows.length - 1
-    const next = e.key === 'ArrowDown' ? Math.min(last, index + 1) : e.key === 'ArrowUp' ? Math.max(0, index - 1) : e.key === 'Home' ? 0 : e.key === 'End' ? last : null
-    if (next === null) return
-    e.preventDefault()
-    setActiveRow(navRows[next])
-    rows.current.get(navRows[next])?.focus()
-  }
-  const onRoleKey = (e: KeyboardEvent, index: number) => {
-    const last = roles.length - 1
-    const next = e.key === 'ArrowDown' ? Math.min(last, index + 1) : e.key === 'ArrowUp' ? Math.max(0, index - 1) : e.key === 'Home' ? 0 : e.key === 'End' ? last : null
-    if (next === null) return
-    e.preventDefault()
-    setRoleId(roles[next].id)
-    roleBtns.current[next]?.focus()
   }
 
   const duplicate = (r: Role) => {
     if (roles.length >= MAX_ROLES) return
-    const base = `${r.name} copy`
-    let name = base
+    let name = `${r.name} copy`
     let n = 2
-    while (roles.some((x) => x.name === name)) name = `${base} ${n++}`
+    while (roles.some((x) => x.name === name)) name = `${r.name} copy ${n++}`
     const id = `${uid}-copy-${copies.current++}`
     setRoles((list) => [...list, { id, name, people: 0 }])
     setDraft((d) => ({ ...d, [id]: [...(d[r.id] ?? [])] }))
-    setRoleId(id)
+    setPicked(id)
     setNote(`${name} added with the same permissions as ${r.name}.`)
   }
   const removeRole = (r: Role) => {
     setRoles((list) => list.filter((x) => x.id !== r.id))
     setDraft((d) => Object.fromEntries(Object.entries(d).filter(([k]) => k !== r.id)))
-    if (roleId === r.id) setRoleId(roles[0].id === r.id ? roles[1].id : roles[0].id)
     setNote(`${r.name} removed.`)
   }
   const resetRole = (r: Role) => setDraft((d) => ({ ...d, [r.id]: [...(saved[r.id] ?? [])] }))
   const discard = () => {
+    timers.current.forEach(window.clearTimeout)
     setRoles(savedRoles)
     setDraft(saved)
-    if (!savedRoles.some((r) => r.id === roleId)) setRoleId(savedRoles[0].id)
+    setRound((n) => n + 1)
     setNote('Changes discarded.')
   }
-  const save = () => {
-    setSaving(true)
-    later(() => {
-      setSaved(draft)
-      setSavedRoles(roles)
-      setSaving(false)
-      setNote('Changes saved.')
-      onSave?.(draft)
-    }, SAVE_MS)
+  const save = async () => {
+    const matrix = draft
+    const list = roles
+    if (onSave) await onSave(matrix)
+    else await new Promise<void>((resolve) => { timers.current.push(window.setTimeout(resolve, SAVE_MS)) })
+    setSaved(matrix)
+    setSavedRoles(list)
+    setNote('Changes saved.')
   }
 
-  const fade = reduced ? transitions.instant : transitions.enter
-  const rowGroupMotion = reduced ? { ...collapse, transition: transitions.instant } : collapse
-  const crew = Array.from({ length: Math.min(4, role.people) }, (_, i) => PEOPLE[(i + roles.indexOf(role)) % PEOPLE.length])
+  // One tab stop for the whole grid; arrows move between boxes.
+  const rowKeys = GROUPS.flatMap((g) => [`g-${g.id}`, ...(closed[g.id] ? [] : g.perms.map((p) => `p-${keyOf(g, p)}`))])
+  const [cursorRow, cursorRole] = cursor.split('|')
+  const activeCell = `${rowKeys.includes(cursorRow) ? cursorRow : rowKeys[0]}|${roles.some((r) => r.id === cursorRole) ? cursorRole : selected}`
+  const onKeyDown = (e: KeyboardEvent) => {
+    const step = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key]
+    const id = (e.target as HTMLElement).dataset.cell
+    if (!step || !id) return
+    e.preventDefault()
+    const [row, rid] = id.split('|')
+    const nextRow = rowKeys[Math.max(0, Math.min(rowKeys.length - 1, rowKeys.indexOf(row) + step[0]))]
+    const nextRole = roles[Math.max(0, Math.min(roles.length - 1, roles.findIndex((r) => r.id === rid) + step[1]))].id
+    table.current?.querySelector<HTMLElement>(`[data-cell="${nextRow}|${nextRole}"]`)?.focus()
+  }
 
-  /** A group row holds a tri-state checkbox, a permission row holds a switch. Both join the same roving tab stop. */
-  const controlProps = (rowKey: string, index: number, label: string, locked?: boolean) => ({
-    ref: (node: HTMLButtonElement | null) => { if (node) rows.current.set(rowKey, node); else rows.current.delete(rowKey) },
-    className: locked ? s.locked : undefined,
-    'aria-disabled': locked || undefined,
-    'aria-label': label,
-    tabIndex: rowKey === currentRow ? 0 : -1,
-    onFocus: () => setActiveRow(rowKey),
-    onKeyDown: (e: KeyboardEvent) => onRowKey(e, index),
-  })
+  const cell = (rowKey: string, r: Role, label: string, checked: boolean | 'indeterminate', changed: boolean, toggle: () => void): ReactNode => {
+    const id = `${rowKey}|${r.id}`
+    return (
+      <span key={r.id} role="cell" className={s.cell} data-selected={r.id === selected || undefined} data-band={band === r.id || undefined} onPointerEnter={() => setBand(r.id)}>
+        <span className={s.box}>
+          <Checkbox
+            data-cell={id}
+            aria-label={label}
+            aria-disabled={r.locked || undefined}
+            className={r.locked ? s.locked : undefined}
+            tabIndex={id === activeCell || (r.id === selected && activeCell.startsWith(`${rowKey}|`)) ? 0 : -1}
+            onFocus={() => setCursor(id)}
+            checked={checked}
+            onCheckedChange={toggle}
+          />
+          <Dot show={changed} />
+        </span>
+      </span>
+    )
+  }
+
+  const rowMotion = reduced ? { ...collapse, transition: transitions.instant } : collapse
 
   return (
-    <div className={s.frame} data-house>
-      <section className={s.root} aria-label={title}>
-        <header className={s.head}>
-          <div className={s.headText}>
-            <h3 className={s.title}>{title}</h3>
-            <p className={s.sub}>{workspace} · <strong>{members}</strong> people in <strong>{roles.length}</strong> roles</p>
-          </div>
-          <AnimatePresence initial={false}>
-            {changes > 0 && (
-              <motion.div key="review" className={s.actions} role="group" aria-label="Review changes" initial={reduced ? false : { opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : transitions.spring}>
-                <span className={s.reviewText}><Swap id={changes}>{plural(changes, 'unsaved change', 'unsaved changes')}</Swap></span>
-                <Button type="button" variant="secondary" size="sm" onClick={discard} disabled={saving}>Discard</Button>
-                <Button type="button" size="sm" loading={saving} onClick={save}>
-                  {saving ? 'Saving' : 'Save changes'}
-                </Button>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </header>
+    <section className={s.root} data-house="" aria-label={title} style={{ '--roles': roles.length } as CSSProperties}>
+      <header className={s.head}>
+        <div className={s.headText}>
+          <h3 className={s.title}>{title}</h3>
+          <p className={s.sub}>{workspace}, {members} members across {roles.length} roles</p>
+        </div>
+        <AvatarGroup size="sm" max={4} label={`${workspace} members`} members={PEOPLE.map((name) => ({ name, src: v2Avatar(name) }))} />
+      </header>
 
-        <div className={s.layout}>
-          <div className={s.index}>
-            <ul className={s.roleList} aria-label="Role list">
-              {roles.map((r, i) => {
-                const isNew = !savedRoles.some((x) => x.id === r.id)
-                const n = roleChanges(r.id)
-                const active = r.id === role.id
-                return (
-                  <li key={r.id} className={s.roleItem} data-active={active || undefined}>
-                    {/* reuse-ok: the whole two-line role row is one hit area with a roving tab stop, which Button's single-line label would break */}
-                    <button ref={(node) => { roleBtns.current[i] = node }} type="button" className={s.roleBtn} aria-current={active ? 'true' : undefined} tabIndex={active ? 0 : -1} onClick={() => setRoleId(r.id)} onKeyDown={(e) => onRoleKey(e, i)}>
-                      <span className={s.roleName}>{r.locked && <KeyRound size={iconSize.sm} aria-hidden="true" />}{r.name}</span>
-                      <span className={s.people}>{r.people === 0 ? 'No people yet' : plural(r.people, 'person', 'people')}{n > 0 && <span className={s.changed}> · {n} changed</span>}</span>
-                    </button>
-                    <ActionMenu
-                      align="end"
-                      shortcuts={false}
-                      announce={false}
-                      actions={[
-                        { id: 'duplicate', label: 'Duplicate role', icon: <Copy size={iconSize.md} aria-hidden="true" />, disabled: roles.length >= MAX_ROLES, run: () => duplicate(r) },
-                        { id: 'reset', label: 'Reset changes', icon: <RotateCcw size={iconSize.md} aria-hidden="true" />, disabled: r.locked || roleChanges(r.id) === 0, run: () => resetRole(r) },
-                        ...(isNew ? [{ id: 'remove', label: 'Remove role', icon: <Trash2 size={iconSize.md} aria-hidden="true" />, run: () => removeRole(r) }] : []),
-                      ]}
-                      trigger={
-                        <Button type="button" variant="ghost" size="sm" iconOnly className={s.optBtn} aria-label={`${r.name} role options`}>
-                          <MoreHorizontal size={iconSize.md} aria-hidden="true" />
-                        </Button>
-                      }
-                    />
-                  </li>
-                )
-              })}
-            </ul>
-          </div>
+      <div className={s.picker}>
+        <SegmentedControl label="Role" overflow="scroll" value={selected} onValueChange={setPicked} options={roles.map((r) => ({ value: r.id, label: r.name }))} />
+      </div>
 
-          <motion.div key={role.id} className={s.detail} role="region" aria-label={`${role.name} permissions`} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={fade}>
-            <div className={s.detailHead}>
-              <div>
-                <h4 className={s.detailName}>{role.name}</h4>
-                <p className={s.detailNote}>{role.locked ? 'Always has every permission and cannot be changed.' : `${plural(draft[role.id]?.length ?? 0, 'permission', 'permissions')} turned on`}</p>
-              </div>
-              <div className={s.crew} aria-hidden="true">{crew.map((name) => <img key={name} className={s.avatar} src={v2Avatar(name)} alt="" />)}</div>
-            </div>
-
-            {GROUPS.map((g) => {
-              const Icon = g.icon
-              const gKey = `g-${g.id}`
-              const gi = navRows.indexOf(gKey)
-              const gState = groupState(role.id, g)
-              const onCount = g.perms.filter((p) => has(role.id, keyOf(g, p))).length
-              const gChanged = g.perms.some((p) => has(role.id, keyOf(g, p)) !== wasSaved(role.id, keyOf(g, p)))
-              return (
-                <div key={g.id} className={s.group}>
-                  <div className={s.groupHead}>
-                    <Button type="button" variant="ghost" size="xs" iconOnly className={s.toggle} aria-expanded={open[g.id]} aria-label={`${open[g.id] ? 'Collapse' : 'Expand'} ${g.name}`} onClick={() => setOpen((o) => ({ ...o, [g.id]: !o[g.id] }))}>
-                      <ChevronDown size={iconSize.sm} aria-hidden="true" />
-                    </Button>
-                    <Icon size={iconSize.md} className={s.groupIcon} aria-hidden="true" />
-                    <span className={s.groupName}>{g.name}</span>
-                    <span className={s.count}>{onCount} of {g.perms.length} on</span>
-                    <span className={s.allLabel} aria-hidden="true">All</span>
-                    <span className={s.control}>
-                      <Checkbox {...controlProps(gKey, gi, `All ${g.name.toLowerCase()} permissions for ${role.name}`, role.locked)} checked={gState === 'mixed' ? 'indeterminate' : gState} onCheckedChange={() => toggleGroup(role, g)} />
-                      <AnimatePresence initial={false}>{gChanged && <motion.span key="dot" className={s.dot} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : transitions.press} aria-hidden="true" />}</AnimatePresence>
+      <div ref={table} role="table" aria-label={`Permissions by role in ${workspace}`} className={s.table} onKeyDown={onKeyDown} onPointerLeave={() => setBand('')}>
+        <div role="row" className={s.headRow}>
+          <span role="columnheader" className={s.corner}>Permission</span>
+          {roles.map((r) => (
+            <span key={r.id} role="columnheader" className={s.roleHead} data-selected={r.id === selected || undefined} data-band={band === r.id || undefined} onPointerEnter={() => setBand(r.id)}>
+              <ActionMenu
+                align="center"
+                shortcuts={false}
+                announce={false}
+                actions={[
+                  { id: 'duplicate', label: 'Duplicate role', icon: <Copy size={iconSize.md} aria-hidden="true" />, disabled: roles.length >= MAX_ROLES, run: () => duplicate(r) },
+                  { id: 'reset', label: 'Reset changes', icon: <RotateCcw size={iconSize.md} aria-hidden="true" />, disabled: r.locked || roleChanges(r.id) === 0, run: () => resetRole(r) },
+                  ...(isNew(r.id) ? [{ id: 'remove', label: 'Remove role', icon: <Trash2 size={iconSize.md} aria-hidden="true" />, run: () => removeRole(r) }] : []),
+                ]}
+                trigger={
+                  <Button type="button" variant="ghost" size="sm" className={s.roleButton} aria-label={`${r.name} role options`}>
+                    <span className={s.roleLabel}>
+                      {r.locked && <KeyRound size={iconSize.sm} aria-hidden="true" />}
+                      <span className={s.roleName}>{r.name}</span>
+                      <ChevronDown size={iconSize.xs} aria-hidden="true" />
                     </span>
-                  </div>
-                  <AnimatePresence initial={false}>
-                    {open[g.id] && (
-                      <motion.ul key="perms" className={s.perms} {...rowGroupMotion}>
-                        {g.perms.map((p) => {
-                          const k = keyOf(g, p)
-                          const rowKey = `p-${k}`
-                          const changed = has(role.id, k) !== wasSaved(role.id, k)
-                          return (
-                            <li key={p.id} className={s.perm}>
-                              <span className={s.permName}>{p.name}</span>
-                              <span className={s.reach}>{reach(k)} of {roles.length} roles</span>
-                              <span className={s.control}>
-                                <Switch {...controlProps(rowKey, navRows.indexOf(rowKey), `${p.name} for ${role.name}`, role.locked)} checked={has(role.id, k)} onCheckedChange={() => togglePerm(role, g, p)} />
-                                <AnimatePresence initial={false}>{changed && <motion.span key="dot" className={s.dot} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : transitions.press} aria-hidden="true" />}</AnimatePresence>
-                              </span>
-                            </li>
-                          )
-                        })}
-                      </motion.ul>
-                    )}
-                  </AnimatePresence>
-                </div>
-              )
-            })}
-          </motion.div>
+                  </Button>
+                }
+              />
+              <span className={s.people}>
+                {(isNew(r.id) || roleChanges(r.id) > 0) && <span className={s.changedMark}><span className={s.sr}>Unsaved changes, </span></span>}
+                {r.people === 0 ? 'No people yet' : plural(r.people, 'person', 'people')}
+              </span>
+            </span>
+          ))}
         </div>
 
-        <div className={s.foot}>
-          <span><KeyRound size={iconSize.sm} aria-hidden="true" />The head churner always has every permission</span>
-          <span><span className={s.footDot} aria-hidden="true" />Not saved yet</span>
-        </div>
-        <span className={s.sr} role="status" aria-live="polite">{note}</span>
-      </section>
-    </div>
+        {GROUPS.map((g) => {
+          const Icon = g.icon
+          const open = !closed[g.id]
+          return (
+            <div key={g.id} role="rowgroup">
+              <div role="row" className={`${s.row} ${s.groupRow}`}>
+                <span role="rowheader" className={s.name}>
+                  {/* reuse-ok: a full-width group row is one disclosure hit area */}
+                  <button type="button" className={s.groupButton} aria-expanded={open} onClick={() => setClosed((c) => ({ ...c, [g.id]: open }))}>
+                    <ChevronDown className={s.chevron} size={iconSize.sm} aria-hidden="true" />
+                    <Icon size={iconSize.md} aria-hidden="true" />
+                    <span>{g.name}</span>
+                    <span className={s.count}>{g.perms.length}</span>
+                  </button>
+                </span>
+                {roles.map((r) => {
+                  const on = g.perms.filter((p) => has(r.id, keyOf(g, p))).length
+                  const changed = g.perms.some((p) => has(r.id, keyOf(g, p)) !== wasSaved(r.id, keyOf(g, p)))
+                  return cell(`g-${g.id}`, r, `All ${g.name.toLowerCase()} permissions for ${r.name}`, on === g.perms.length ? true : on === 0 ? false : 'indeterminate', changed && !open, () => toggleGroup(r, g))
+                })}
+              </div>
+              <AnimatePresence initial={false}>
+                {open && (
+                  <motion.div key="rows" role="presentation" className={s.clip} {...rowMotion}>
+                    {g.perms.map((p) => {
+                      const k = keyOf(g, p)
+                      return (
+                        <div key={p.id} role="row" className={s.row}>
+                          <span role="rowheader" className={`${s.name} ${s.permName}`}>{p.name}</span>
+                          {roles.map((r) => cell(`p-${k}`, r, `${p.name} for ${r.name}`, has(r.id, k), has(r.id, k) !== wasSaved(r.id, k), () => togglePerm(r, g, p)))}
+                        </div>
+                      )
+                    })}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          )
+        })}
+      </div>
+
+      <div className={s.legend}>
+        <span><KeyRound size={iconSize.sm} aria-hidden="true" />Owners always have every permission</span>
+        <span><span className={s.changedMark} aria-hidden="true" />Unsaved change</span>
+      </div>
+
+      <div className={s.dock}>
+        <UnsavedBar
+          key={round}
+          dirty={changes > 0}
+          message={`${plural(changes, 'unsaved change', 'unsaved changes')}, affects ${plural(affected, 'person', 'people')}`}
+          saveLabel="Save changes"
+          onSave={save}
+          onDiscard={discard}
+        />
+      </div>
+      <span className={s.sr} role="status" aria-live="polite">{note}</span>
+    </section>
   )
 }

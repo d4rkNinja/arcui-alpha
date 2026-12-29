@@ -53,7 +53,7 @@ export function Legend({ items, hidden, onToggle, onHighlight }: { items: Legend
       {items.map((i) => (
         <li key={i.name}>
           <button type="button" className={s.key} aria-pressed={!hidden.includes(i.name)} data-dashed={i.dashed || undefined} style={{ '--series': i.color } as CSSProperties} onClick={() => onToggle(i.name)}
-            onPointerEnter={() => onHighlight?.(i.name)} onPointerLeave={() => onHighlight?.(null)} onFocus={() => onHighlight?.(i.name)} onBlur={() => onHighlight?.(null)}>
+            onPointerEnter={(e) => { if (e.pointerType !== 'touch') onHighlight?.(i.name) }} onPointerLeave={() => onHighlight?.(null)} onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) onHighlight?.(i.name) }} onBlur={() => onHighlight?.(null)}>
             <span className={s.swatch} aria-hidden="true" />
             {i.name}
             {i.value !== undefined && <span className={s.keyValue}>{i.value}</span>}
@@ -89,11 +89,12 @@ export function TooltipBody({ title, aside, rows, footer }: { title: ReactNode; 
 export function Tooltip({ show, x, width, top, instant, children }: { show: boolean; x: number; width: number; top?: number; /** Jump instead of travelling, for keyboard moves. */ instant?: boolean; children: ReactNode }) {
   const reduced = useReducedMotion()
   const flip = x > width / 2
-  const at = { left: flip ? x - 12 : x + 12, x: flip ? '-100%' : '0%', top: top ?? 0 }
+  // CSS percentages in translate resolve against the live tooltip size, including wrapped content.
+  const position = { '--cursor-x': `${x}px`, '--plot-width': `${width}px`, '--cursor-y': `${top ?? 0}px` } as CSSProperties
   return (
     <AnimatePresence>
       {show && (
-        <motion.div className={s.tooltip} initial={{ ...pop.initial, ...at }} animate={{ opacity: 1, scale: 1, ...at }} exit={pop.exit} transition={reduced || instant ? { duration: 0 } : transitions.glide} role="status">
+        <motion.div className={s.tooltip} style={position} data-flip={flip || undefined} data-instant={instant || reduced || undefined} initial={reduced || instant ? false : pop.initial} animate={pop.animate} exit={reduced || instant ? { opacity: 0, transition: { duration: 0 } } : pop.exit} transition={transitions.glide} role="status">
           {children}
         </motion.div>
       )}

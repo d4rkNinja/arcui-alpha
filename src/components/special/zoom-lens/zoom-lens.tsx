@@ -6,7 +6,8 @@ import { duration, easing } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { clamp, cx } from '../../../utilities/cx'
-import { skyChart } from './zoom-lens-art'
+import SegmentedControl from '../../inputs/segmented-control/segmented-control'
+import { floorPlan } from './zoom-lens-art'
 import styles from './zoom-lens.module.css'
 
 export interface ZoomLensProps {
@@ -22,7 +23,7 @@ export interface ZoomLensProps {
   minZoom?: number
   /** Highest zoom. */
   maxZoom?: number
-  /** Lens diameter in px. */
+  /** Lens diameter in px. It never takes more than about half the width of the content. */
   size?: number
   /** Lens radius in px. Older way to set size; size wins when both are given. */
   radius?: number
@@ -30,6 +31,8 @@ export interface ZoomLensProps {
   mode?: 'auto' | 'follow' | 'drag'
   /** Resting position before anyone moves the lens, as fractions of the content box. */
   defaultPosition?: { x: number; y: number }
+  /** Show zoom presets under the content. */
+  showControls?: boolean
   /** Accessible name. The current zoom is appended. */
   label?: string
   /** Extra class on the root. */
@@ -38,36 +41,33 @@ export interface ZoomLensProps {
   style?: CSSProperties
 }
 
-function SampleChart() {
+function SamplePlan() {
   return (
     <figure className={styles.card}>
-      <div className={styles.cardHead}>
-        <span className={styles.cardTitle}>Winter sky chart</span>
-        <span className={styles.chip}>Sample chart</span>
-      </div>
-      <img className={styles.photo} src={skyChart} alt="A star chart with nine named stars joined into two figures, the Lantern and the Heron" draggable={false} />
+      <img className={styles.photo} src={floorPlan} alt="Floor plan of level 3 with two meeting rooms, two phone booths, a kitchen, a library and desks 301 to 340" width={600} height={400} draggable={false} />
       <figcaption className={styles.caption}>
-        <span className={styles.captionKey}>Printed at</span>
-        <span>Kestrel Hill Observatory</span>
-        <span className={styles.captionKey}>Best viewed</span>
-        <span>Clear nights, 9 pm to midnight</span>
+        <span className={styles.captionTitle}>Level 3 floor plan</span>
+        <span className={styles.captionKey}>Harbor House, sample drawing</span>
       </figcaption>
     </figure>
   )
 }
 
 const RIM = 1.16
+const PRESETS = [2, 3, 4]
 
 /** A round glass lens over any content. It trails a mouse on a spring, drags and throws on touch, bends the picture at the rim and zooms with scroll, pinch or keys. */
 export function ZoomLens({
-  children = <SampleChart />, zoom, defaultZoom = 2.4, onZoomChange, minZoom = 1.4, maxZoom = 5, size: sizeProp, radius,
-  mode = 'auto', defaultPosition = { x: 0.5, y: 0.5 }, label = 'Chart lens', className, style,
+  children = <SamplePlan />, zoom, defaultZoom = 2.4, onZoomChange, minZoom = 1.4, maxZoom = 5, size: sizeProp, radius,
+  mode = 'auto', defaultPosition = { x: 0.5, y: 0.5 }, showControls = false, label = 'Floor plan lens', className, style,
 }: ZoomLensProps) {
-  const size = sizeProp ?? (radius ? radius * 2 : 168)
+  const wanted = sizeProp ?? (radius ? radius * 2 : 192)
   const reduced = useReducedMotion()
   const later = useTimeout()
   const rootRef = useRef<HTMLDivElement>(null)
   const [box, setBox] = useState({ w: 0, h: 0 })
+  const [gutter, setGutter] = useState(0)
+  const size = box.w ? Math.min(wanted, Math.round(box.w * 0.52)) : wanted
   const [coarse, setCoarse] = useState(false)
   const [hover, setHover] = useState(false)
   const [readout, setReadout] = useState(false)
@@ -97,7 +97,12 @@ export function ZoomLens({
   useEffect(() => {
     const el = rootRef.current
     if (!el) return
-    const read = () => setBox({ w: el.offsetWidth, h: el.offsetHeight })
+    const read = () => {
+      const rect = el.getBoundingClientRect()
+      // The room left beside the content, so a lens hanging past the edge never scrolls the page.
+      setGutter(Math.max(0, Math.floor(Math.min(rect.left, document.documentElement.clientWidth - rect.right))))
+      setBox({ w: el.offsetWidth, h: el.offsetHeight })
+    }
     read()
     if (typeof ResizeObserver === 'undefined') return
     const ro = new ResizeObserver(read)
@@ -230,11 +235,12 @@ export function ZoomLens({
   const readoutText = `${z.toFixed(1)}\u00d7`
 
   const copy: CSSProperties = { width: box.w, height: box.h }
-  return (
+  const lensView = (
     <div
       ref={rootRef}
       className={cx(styles.root, modeNow === 'drag' && styles.drag, className)}
-      style={style}
+      data-lens={visible || undefined}
+      style={{ overflowClipMargin: Math.min(size / 2, gutter), ...style }}
       data-house=""
       role="group"
       aria-roledescription="magnifier"
@@ -267,6 +273,20 @@ export function ZoomLens({
         <span className={styles.ring} />
         <span className={styles.readout} data-on={readout || undefined}>{readoutText}</span>
       </motion.div>
+    </div>
+  )
+  if (!showControls) return lensView
+  return (
+    <div className={styles.shell}>
+      {lensView}
+      <div className={styles.controls}>
+        <SegmentedControl
+          label="Zoom level"
+          options={PRESETS.map((value) => ({ value: String(value), label: `${value}×` }))}
+          value={String(z)}
+          onValueChange={(value) => setZoom(Number(value))}
+        />
+      </div>
     </div>
   )
 }

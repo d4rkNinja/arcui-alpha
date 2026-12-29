@@ -1,4 +1,4 @@
-/** Sample data for the crew invite block. Replace it with your own directory, crew and plan. */
+/** Sample data for the invite block. Replace it with your own directory, team and plans. */
 export type InviteRole = 'Admin' | 'Member' | 'Guest'
 export const inviteRoles: InviteRole[] = ['Admin', 'Member', 'Guest']
 
@@ -9,20 +9,18 @@ export interface Person {
   email: string
 }
 
-const slug = (name: string) => name.toLowerCase().replace(/\s+/g, '.')
-const person = (name: string): Person => ({ name, email: `${slug(name)}@loft.example` })
+const person = (name: string): Person => ({ name, email: `${name.toLowerCase().replace(/\s+/g, '.')}@northline.example` })
 
-/** People already on the workshop crew. */
-export const sampleTeam: Person[] = ['Odile Marchetti', 'Tobias Wrenfield', 'Kestrel Ashby', 'Ines Varga', 'Bram Oyelaran', 'Hollis Brandt', 'Zuri Castellan'].map(person)
+/** People already in the workspace. */
+export const sampleTeam: Person[] = ['Mina Rahal', 'Theo Watts', 'June Park', 'Ravi Menon', 'Priya Shah', 'Amara Okafor'].map(person)
 /** People invited earlier who have not joined. */
 export const samplePending: { person: Person; role: InviteRole; sent: string }[] = [
-  { person: person('Cormac Ellery'), role: 'Member', sent: 'Sent 9 days ago' },
-  { person: person('Yara Feldt'), role: 'Guest', sent: 'Sent 2 days ago' },
+  { person: person('Cormac Ellery'), role: 'Member', sent: '9 days ago' },
 ]
 /** Everyone the suggestion list can offer. */
-export const sampleDirectory: Person[] = [...sampleTeam, person('Cormac Ellery'), person('Yara Feldt'), ...['Linnea Ostrow', 'Pavel Dumont', 'Rue Halloran', 'Wendell Pike', 'Saoirse Lindqvist', 'Anselm Okafor', 'Mireille Tanaka', 'Dov Kessler'].map(person)]
-/** Text the fill example button puts into the field. */
-export const sampleList = 'Saoirse Lindqvist, dov.kessler@loft.example, Anselm Okafor, tamsin@loft'
+export const sampleDirectory: Person[] = [...sampleTeam, person('Cormac Ellery'), ...['Lena Ortiz', 'Pavel Dumont', 'Noor Haddad', 'Sam Whitfield', 'Ines Varga', 'Kenji Sato'].map(person)]
+/** Text the sample list button adds, with one broken address to show the error state. */
+export const sampleList = 'Noor Haddad, sam.whitfield@northline.example, kenji@northline'
 
 export interface InvitePlan {
   /** Plan name. */
@@ -30,7 +28,7 @@ export interface InvitePlan {
   /** Seats included. */
   seats: number
 }
-export const invitePlans: InvitePlan[] = [{ name: 'Bench', seats: 12 }, { name: 'Loft', seats: 30 }]
+export const invitePlans: InvitePlan[] = [{ name: 'Starter', seats: 10 }, { name: 'Team', seats: 25 }]
 
 export type Token = { kind: 'ok'; person: Person } | { kind: 'error'; text: string; reason: string }
 
@@ -49,7 +47,7 @@ export function parseToken(raw: string, directory: Person[]): Token {
   const lower = text.toLowerCase()
   const match = directory.find((p) => p.name.toLowerCase() === lower) ?? directory.find((p) => p.name.toLowerCase().startsWith(lower) && lower.length > 2)
   if (match) return { kind: 'ok', person: match }
-  return { kind: 'error', text, reason: text.includes('@') ? 'That email looks incomplete' : 'No one by that name here, and not an email' }
+  return { kind: 'error', text, reason: text.includes('@') ? 'This email looks incomplete' : 'Not a known name or an email' }
 }
 
 /** Splits a pasted list on commas, semicolons and new lines. */

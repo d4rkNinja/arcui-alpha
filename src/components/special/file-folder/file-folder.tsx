@@ -21,9 +21,9 @@ export interface FolderStackItem {
 }
 
 export interface FolderStackProps {
-  /** Files in the folder. The first maxVisible are fanned out. The folder front counts all of them. */
+  /** Files in the folder. The first maxVisible are fanned out. The line under the folder counts all of them. */
   items?: FolderStackItem[]
-  /** Folder name, printed on the folder front and used for its accessible name. */
+  /** Folder name, shown under the folder and used for its accessible name. */
   label?: string
   /** Controlled open state. */
   open?: boolean
@@ -42,20 +42,20 @@ export interface FolderStackProps {
 }
 
 const SAMPLE: FolderStackItem[] = [
-  { id: 'beans', src: folderArt.beans, alt: 'Bean wigwam of three poles with red flowers', title: 'Bean wigwam' },
-  { id: 'tomatoes', src: folderArt.tomatoes, alt: 'A row of staked tomato plants with ripe fruit', title: 'Tomato row' },
-  { id: 'compost', src: folderArt.compost, alt: 'Three timber compost bays at different fill levels', title: 'Compost bays' },
-  { id: 'butt', src: folderArt.butt, alt: 'Blue water butt with a brass tap', title: 'Water butt' },
-  { id: 'shed', src: folderArt.shed, alt: 'Wooden tool shed with a green door', title: 'Tool shed' },
-  { id: 'sunflowers', src: folderArt.sunflowers, alt: 'Four tall sunflowers along the fence', title: 'Sunflower edge' },
-  { id: 'tunnel', src: folderArt.tunnel, alt: 'Polytunnel with seedlings in a bed', title: 'Polytunnel' },
+  { id: 'coast', src: folderArt.coast, alt: 'A sandy shore and a low sun', title: 'Coast' },
+  { id: 'dunes', src: folderArt.dunes, alt: 'Orange dunes under a warm sky', title: 'Dunes' },
+  { id: 'towers', src: folderArt.towers, alt: 'Three coloured tower blocks', title: 'Towers' },
+  { id: 'meadow', src: folderArt.meadow, alt: 'Green hills with yellow flowers', title: 'Meadow' },
+  { id: 'night', src: folderArt.night, alt: 'Dark peaks under a full moon', title: 'Night' },
+  { id: 'still', src: folderArt.still, alt: 'A green vase beside two fruits', title: 'Still life' },
+  { id: 'arches', src: folderArt.arches, alt: 'Two terracotta arches', title: 'Arches' },
 ]
 
-const FOLDER_W = 220
+const FOLDER_W = 240
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
 
-/** A paper folder that tips open and fans its index cards out above it. Pick a card to read it in a preview panel. */
-export function FolderStack({ items = SAMPLE, label = 'Spring inspections', open: openProp, defaultOpen = false, onOpenChange, openOnHover = true, onPreview, maxVisible = 5, className }: FolderStackProps) {
+/** A folder that tips open and fans its pictures out above it like a hand of cards. Pick one to see it large. */
+export function FolderStack({ items = SAMPLE, label = 'Moodboard', open: openProp, defaultOpen = false, onOpenChange, openOnHover = true, onPreview, maxVisible = 5, className }: FolderStackProps) {
   const reduced = useReducedMotion()
   const uid = useId()
   const [own, setOwn] = useState(defaultOpen)
@@ -88,7 +88,7 @@ export function FolderStack({ items = SAMPLE, label = 'Spring inspections', open
   const s = clamp(width / 520, 0.55, 1)
   const cw = Math.round(128 * s)
   const ch = Math.round(150 * s)
-  const gapX = 92 * s
+  const gapX = 88 * s
   const fanned = open && !picked
   const pickedItem = items.find((i) => i.id === picked) ?? null
 
@@ -199,13 +199,12 @@ export function FolderStack({ items = SAMPLE, label = 'Spring inspections', open
         )}
         {pickedItem && (
           <div key="preview" className={styles.previewWrap} role="dialog" aria-label={pickedItem.title ?? pickedItem.alt}>
-            <motion.figure className={styles.preview} layoutId={reduced ? undefined : `${uid}-${pickedItem.id}`} transition={reduced ? { duration: 0 } : transitions.morph} initial={reduced ? { opacity: 0 } : false} animate={{ opacity: 1 }} exit={reduced ? { opacity: 0 } : undefined} style={{ width: Math.min(width * 0.8, 340) }}>
-              <div className={styles.previewHead}>
+            <motion.figure className={styles.preview} layoutId={reduced ? undefined : `${uid}-${pickedItem.id}`} transition={reduced ? { duration: 0 } : transitions.morph} initial={reduced ? { opacity: 0 } : false} animate={{ opacity: 1 }} exit={reduced ? { opacity: 0 } : undefined} style={{ width: Math.min(width * 0.82, 300) }}>
+              <img className={styles.previewImg} src={pickedItem.src} alt={pickedItem.alt} draggable={false} />
+              <figcaption className={styles.previewNote}>
                 <span className={styles.previewTitle}>{pickedItem.title ?? pickedItem.alt}</span>
                 <button ref={close} type="button" className={styles.close} aria-label="Close preview" onClick={closePreview}><X size={iconSize.md} aria-hidden="true" /></button>
-              </div>
-              <img className={styles.previewImg} src={pickedItem.src} alt={pickedItem.alt} draggable={false} />
-              <figcaption className={styles.previewNote}>{pickedItem.alt}</figcaption>
+              </figcaption>
             </motion.figure>
           </div>
         )}
@@ -214,9 +213,9 @@ export function FolderStack({ items = SAMPLE, label = 'Spring inspections', open
   )
 }
 
-/** A paper folder that opens and fans its index cards out. Pick a card to preview it. */
-export function FileFolder({ name = 'Spring inspections', files, ...rest }: Omit<FolderStackProps, 'items' | 'label'> & {
-  /** Folder name printed on the front. */
+/** A folder that opens and fans its pictures out. Pick one to preview it. */
+export function FileFolder({ name = 'Moodboard', files, ...rest }: Omit<FolderStackProps, 'items' | 'label'> & {
+  /** Folder name shown under the folder. */
   name?: string
   /** Files in the folder. */
   files?: FolderStackItem[]
@@ -224,26 +223,12 @@ export function FileFolder({ name = 'Spring inspections', files, ...rest }: Omit
   return <FolderStack label={name} items={files} {...rest} />
 }
 
-/** Preview: the paper folder sits on a records desk with room above it for the fan. It stays shut until hovered or pressed. */
+/** Preview: the folder alone, with room above it for the fan. */
 export function FileFolderDemo() {
-  const uid = useId()
   return (
-    <section className={styles.demo} data-house aria-labelledby={`${uid}-title`}>
-      <header className={styles.demoHead}>
-        <div className={styles.demoHeading}>
-          <h3 id={`${uid}-title`} className={styles.demoTitle}>Allotment inspection records</h3>
-          <p className={styles.demoSub}>Spring photo batch · north plot</p>
-        </div>
-        <span className={styles.demoCount}>7 files</span>
-      </header>
-      <div className={styles.demoWorkspace}>
-        <div className={styles.workspaceNote}>
-          <span className={styles.workspaceTitle}>Photo folder</span>
-          <span className={styles.workspaceHint}>Hover or press the folder to fan the cards. Pick one to inspect it.</span>
-        </div>
-        <FileFolder className={styles.demoFolder} />
-      </div>
-      <p className={styles.sampleNote}>Sample records. Previews stay inside this scene.</p>
-    </section>
+    <div className={styles.demo} data-house="">
+      <FileFolder />
+      <p className={styles.sampleNote}>Sample pictures.</p>
+    </div>
   )
 }

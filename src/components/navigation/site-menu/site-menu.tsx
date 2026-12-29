@@ -1,7 +1,7 @@
 'use client'
 import { iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowRight, BookOpen, ChevronDown, ChevronUp, Compass, Map as MapIcon, Menu, Ruler, Scissors, Wind, X } from 'lucide-react'
+import { Activity, ArrowRight, BookOpen, Braces, Building2, ChartColumn, ChevronDown, ChevronUp, Code, FolderKanban, Layers, Menu, PenTool, ReceiptText, Wallet, Webhook, Workflow, X } from 'lucide-react'
 import {
   useCallback,
   useEffect,
@@ -16,10 +16,10 @@ import {
   type PointerEvent,
   type ReactNode,
 } from 'react'
+import { GlideHighlight } from '../../../design-system/motion/indicator'
 import { transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { cx } from '../../../utilities/cx'
-import { Switch } from '../../inputs/switch/switch'
 import s from './site-menu.module.css'
 
 /** One link inside a menu. */
@@ -42,63 +42,81 @@ export type MegaMenuDestination = { label: string; href?: string; section?: stri
 /** The first version of the menu data, kept so existing callers still work. */
 export type MenuSection = { label: string; links: { label: string; description: string; href: string }[] }
 
-/** Sample sections of the Tidewalk Kite Club site. */
+/** Sample sections of a product site header. */
 export const megaMenuSampleItems: MegaMenuItem[] = [
   {
-    value: 'fly',
-    label: 'Fly',
+    value: 'product',
+    label: 'Product',
     groups: [
       {
-        title: 'Where we fly',
+        title: 'Workspace',
         links: [
-          { label: 'Training meadow', description: 'Flat grass for first lines and power kites', icon: <Wind size={iconSize.md} />, href: '#training-meadow' },
-          { label: 'Cliff launch', description: 'Steady sea wind, members only', icon: <Compass size={iconSize.md} />, href: '#cliff-launch', badge: 'Windy' },
-          { label: 'Beach lanes', description: 'Marked lanes for buggies and long tails', icon: <MapIcon size={iconSize.md} />, href: '#beach-lanes' },
+          { label: 'Projects', description: 'Plan work and track progress', icon: <FolderKanban size={iconSize.md} />, href: '#projects' },
+          { label: 'Invoices', description: 'Send and reconcile payments', icon: <ReceiptText size={iconSize.md} />, href: '#invoices' },
+        ],
+      },
+      {
+        title: 'Automate',
+        links: [
+          { label: 'Automations', description: 'Run steps when data changes', icon: <Workflow size={iconSize.md} />, href: '#automations', badge: 'New' },
+          { label: 'Reports', description: 'Charts from workspace data', icon: <ChartColumn size={iconSize.md} />, href: '#reports' },
         ],
       },
     ],
-    feature: { title: 'Spring fly-in on Saturday', description: 'Bring any kite. Club pilots will tune lines at the gate from nine.', cta: 'See the day plan', href: '#fly-in' },
+    feature: { title: 'Release notes', description: 'Version 4.2 adds approval steps to invoices.', cta: 'Read the notes', href: '#release-notes' },
   },
   {
-    value: 'build',
-    label: 'Build',
+    value: 'solutions',
+    label: 'Solutions',
     groups: [
       {
-        title: 'In the workshop',
+        title: 'By team',
         links: [
-          { label: 'Cutting table', description: 'Sail cloth, spars and a hot knife', icon: <Scissors size={iconSize.md} />, href: '#cutting-table' },
-          { label: 'Pattern library', description: 'Delta, box and rokkaku plans to copy', icon: <Ruler size={iconSize.md} />, href: '#patterns' },
-          { label: 'Repair guides', description: 'Mend a torn sail or a snapped spar', icon: <BookOpen size={iconSize.md} />, href: '#repairs' },
+          { label: 'Agencies', description: 'Client projects and retainers', icon: <PenTool size={iconSize.md} />, href: '#agencies' },
+          { label: 'Finance', description: 'Approvals and month end close', icon: <Wallet size={iconSize.md} />, href: '#finance' },
+          { label: 'Operations', description: 'Vendors, assets and requests', icon: <Building2 size={iconSize.md} />, href: '#operations' },
+        ],
+      },
+    ],
+    feature: { title: 'Import a spreadsheet', description: 'Match your columns once, then review before saving.', cta: 'See the steps', href: '#import' },
+  },
+  {
+    value: 'developers',
+    label: 'Developers',
+    groups: [
+      {
+        title: 'Build',
+        links: [
+          { label: 'Documentation', description: 'Guides and examples', icon: <BookOpen size={iconSize.md} />, href: '#docs' },
+          { label: 'API reference', description: 'Endpoints and errors', icon: <Braces size={iconSize.md} />, href: '#api' },
+        ],
+      },
+      {
+        title: 'Connect',
+        links: [
+          { label: 'Webhooks', description: 'Events sent to your server', icon: <Webhook size={iconSize.md} />, href: '#webhooks' },
+          { label: 'Client libraries', description: 'TypeScript and Python', icon: <Code size={iconSize.md} />, href: '#libraries' },
         ],
       },
     ],
     footer: (
       <span className={s.status}>
-        <span className={s.statusDot} aria-hidden="true" />
-        Sample status: workshop open until six
+        <Activity size={iconSize.sm} aria-hidden="true" />
+        Sample status: all systems running
       </span>
     ),
   },
-  { value: 'news', label: 'Club news', href: '#news' },
+  { value: 'pricing', label: 'Pricing', href: '#pricing' },
 ]
 const sampleActions: MegaMenuAction[] = [
-  { label: 'Member log in', href: '#member', variant: 'quiet' },
-  { label: 'Join the club', href: '#join', variant: 'primary' },
+  { label: 'Sign in', href: '#sign-in', variant: 'quiet' },
+  { label: 'Start free', href: '#start', variant: 'primary' },
 ]
 
 const fromSections = (sections: MenuSection[]): MegaMenuItem[] =>
   sections.map((section) => ({ value: section.label.toLowerCase(), label: section.label, groups: [{ links: section.links }] }))
 
 const hasMenu = (item: MegaMenuItem) => !!(item.groups?.length || item.feature)
-
-function KiteMark() {
-  return (
-    <svg viewBox="0 0 24 20" width="24" height="20" aria-hidden="true" fill="currentColor">
-      <path d="M2 2 22 2 12 14z" />
-      <path d="M12 14c-3 2 3 3 0 5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-    </svg>
-  )
-}
 
 /** Measures its content so the shared panel can morph to it. Reports width and height. */
 function Measured({ children, max, onSize, className }: { children: ReactNode; max: number; onSize: (w: number, h: number) => void; className?: string }) {
@@ -128,6 +146,7 @@ function MenuBody({ item, onPick }: { item: MegaMenuItem; onPick: (d: MegaMenuDe
   return (
     <>
       <div className={s.cols}>
+        <GlideHighlight hover={`.${s.link}`} className={s.rowHighlight} />
         {item.groups?.map((group, gi) => (
           <div key={gi} className={s.group}>
             {group.title && <p className={s.groupTitle}>{group.title}</p>}
@@ -176,11 +195,11 @@ const inTriangle = (px: number, py: number, a: [number, number], b: [number, num
   return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0))
 }
 
-/** A kite club site menu as a floating dock at the bottom edge. The brand mark, the sections and the actions share one row, a tint follows the pointer, menus share one panel that rises above the dock and morphs between sections, and the dock folds into a Menu button with an accordion sheet when narrow. Place it at the bottom of a positioned container. */
+/** A site header whose menus share one floating panel. The panel morphs between sections, the next menu slides in from that side and a caret follows the trigger, with hover intent, a safe triangle and an accordion sheet when narrow. */
 export function SiteMenu({
   sections,
   items,
-  brand = { name: 'Tidewalk', mark: <KiteMark />, href: '#home' },
+  brand = { name: 'Atlas', mark: <Layers size={iconSize.lg} />, href: '#home' },
   actions = sampleActions,
   value,
   defaultValue = null,
@@ -188,8 +207,9 @@ export function SiteMenu({
   current,
   openDelay = 90,
   closeDelay = 240,
-  collapseBelow = 720,
+  collapseBelow = 660,
   showSafeArea = false,
+  placement = 'top',
   onNavigate,
   label = 'Site sections',
   className,
@@ -217,8 +237,10 @@ export function SiteMenu({
   closeDelay?: number
   /** Header width in px below which the sections fold into the accordion sheet. */
   collapseBelow?: number
-  /** Draws the safe triangle from the pointer to the lower corners of the open menu. A tuning aid. */
+  /** Draws the safe triangle from the pointer to the near corners of the open menu. A tuning aid. */
   showSafeArea?: boolean
+  /** A header with menus that drop down, or a dock at the bottom edge with menus that rise. */
+  placement?: 'top' | 'bottom'
   /** Called with every destination. When set, default link navigation is prevented so you can route yourself. */
   onNavigate?: (destination: MegaMenuDestination) => void
   /** Accessible name of the navigation landmark. */
@@ -238,7 +260,8 @@ export function SiteMenu({
   const [sizes, setSizes] = useState<Record<string, { w: number; h: number }>>({})
   const [sheet, setSheet] = useState(false)
   const [accordion, setAccordion] = useState<string | null>(null)
-  const [hover, setHover] = useState<string | null>(null)
+  const hover = useRef<string | null>(null)
+  const top = placement === 'top'
   const root = useRef<HTMLElement>(null)
   const bar = useRef<HTMLDivElement>(null)
   const panel = useRef<HTMLDivElement>(null)
@@ -323,7 +346,7 @@ export function SiteMenu({
     if (e.pointerType !== 'mouse') return
     const el = root.current
     const p = panel.current
-    if (hover !== null && hover === openRef.current) apex.current = [e.clientX, e.clientY]
+    if (hover.current !== null && hover.current === openRef.current) apex.current = [e.clientX, e.clientY]
     if (!showSafeArea || !el || !polygon.current) return
     if (openRef.current === null || !p || !apex.current) {
       polygon.current.setAttribute('points', '')
@@ -332,11 +355,11 @@ export function SiteMenu({
     const r = el.getBoundingClientRect()
     const pr = p.getBoundingClientRect()
     const a = apex.current
-    polygon.current.setAttribute('points', `${a[0] - r.left},${a[1] - r.top} ${pr.left - r.left},${pr.bottom - r.top} ${pr.right - r.left},${pr.bottom - r.top}`)
+    polygon.current.setAttribute('points', `${a[0] - r.left},${a[1] - r.top} ${pr.left - r.left},${(top ? pr.top : pr.bottom) - r.top} ${pr.right - r.left},${(top ? pr.top : pr.bottom) - r.top}`)
   }
   const hoverTrigger = (item: MegaMenuItem, e: PointerEvent) => {
     if (e.pointerType !== 'mouse' || folded) return
-    setHover(item.value)
+    hover.current = item.value
     window.clearTimeout(closeTimer.current)
     window.clearTimeout(switchTimer.current)
     const target = hasMenu(item) ? item.value : null
@@ -347,7 +370,7 @@ export function SiteMenu({
     }
     const p = panel.current?.getBoundingClientRect()
     const a = apex.current
-    if (p && a && inTriangle(e.clientX, e.clientY, a, [p.left, p.bottom], [p.right, p.bottom])) {
+    if (p && a && inTriangle(e.clientX, e.clientY, a, [p.left, top ? p.top : p.bottom], [p.right, top ? p.top : p.bottom])) {
       polygon.current?.setAttribute('data-holding', '')
       switchTimer.current = window.setTimeout(() => {
         polygon.current?.removeAttribute('data-holding')
@@ -361,7 +384,7 @@ export function SiteMenu({
     if (e.pointerType !== 'mouse') return
     window.clearTimeout(openTimer.current)
     window.clearTimeout(switchTimer.current)
-    setHover(null)
+    hover.current = null
     if (openRef.current !== null) closeTimer.current = window.setTimeout(() => setOpen(null), closeDelay)
   }
   const enterRoot = () => window.clearTimeout(closeTimer.current)
@@ -431,6 +454,9 @@ export function SiteMenu({
   const spring = reduced ? transitions.instant : transitions.morph
   const primary = actions.filter((a) => a.variant === 'primary')
   const quiet = actions.filter((a) => a.variant !== 'primary')
+  const Chevron = top ? ChevronDown : ChevronUp
+  // Menus leave from, and return towards, the bar.
+  const away = top ? -1 : 1
 
   const actionEl = (a: MegaMenuAction, cls: string) => (
     <a
@@ -452,6 +478,7 @@ export function SiteMenu({
       ref={root}
       aria-label={label}
       data-folded={folded || undefined}
+      data-placement={placement}
       className={cx(s.root, className)}
       style={style}
       onKeyDown={onRootKey}
@@ -466,7 +493,9 @@ export function SiteMenu({
           <span className={s.brandName}>{brand.name}</span>
         </a>
         {!folded && (
-          <ul className={s.triggers} onPointerLeave={() => setHover(null)}>
+          <div className={s.triggers} onPointerLeave={() => { hover.current = null }}>
+          <GlideHighlight hover={'[data-mm-trigger]'} className={s.highlight} />
+          <ul className={s.triggerList}>
             {list.map((item, i) => {
               const menu = hasMenu(item)
               const isOpen = open === item.value
@@ -476,15 +505,14 @@ export function SiteMenu({
                   else triggers.current.delete(item.value)
                 },
                 'data-mm-trigger': '',
+                // The open section keeps the highlight while the pointer is in its menu.
+                'data-highlighted': isOpen || undefined,
                 className: s.trigger,
                 'data-current': current === item.value || undefined,
                 onKeyDown: (e: KeyboardEvent) => onTriggerKey(e, item, i),
               }
               return (
                 <li key={item.value} className={s.item} onPointerEnter={(e) => hoverTrigger(item, e)}>
-                  {hover === item.value && (
-                    <motion.span layoutId={`${uid}-hl`} className={s.highlight} transition={spring} aria-hidden="true" />
-                  )}
                   {menu ? (
                     <button
                       {...props}
@@ -497,7 +525,7 @@ export function SiteMenu({
                       }}
                     >
                       {item.label}
-                      <ChevronUp className={s.chevron} data-open={isOpen || undefined} size={iconSize.sm} aria-hidden="true" />
+                      <Chevron className={s.chevron} data-open={isOpen || undefined} size={iconSize.sm} aria-hidden="true" />
                     </button>
                   ) : (
                     <a {...props} href={item.href ?? '#'} aria-current={current === item.value ? 'page' : undefined} onClick={(e) => navigate({ label: item.label, href: item.href, section: item.value }, e)}>
@@ -508,6 +536,7 @@ export function SiteMenu({
               )
             })}
           </ul>
+          </div>
         )}
         <div className={s.actions}>
           {(folded ? primary : actions).map((a) => actionEl(a, a.variant === 'primary' ? s.primary : s.quiet))}
@@ -518,7 +547,7 @@ export function SiteMenu({
                   {sheet ? <X size={iconSize.md} aria-hidden="true" /> : <Menu size={iconSize.md} aria-hidden="true" />}
                 </motion.span>
               </AnimatePresence>
-              Menu
+              <span className={s.burgerText}>Menu</span>
             </button>
           )}
         </div>
@@ -543,14 +572,14 @@ export function SiteMenu({
               ref={panel}
               id={`${uid}-panel`}
               className={s.panel}
-              initial={reduced ? { opacity: 0, width: panelW, height: size.h, x: panelX } : { opacity: 0, y: 6, scale: 0.98, width: panelW, height: size.h, x: panelX }}
+              initial={reduced ? { opacity: 0, width: panelW, height: size.h, x: panelX } : { opacity: 0, y: 6 * away, scale: 0.98, width: panelW, height: size.h, x: panelX }}
               animate={{ opacity: 1, y: 0, scale: 1, width: panelW, height: size.h, x: panelX }}
-              exit={reduced ? { opacity: 0 } : { opacity: 0, y: 4, scale: 0.98 }}
+              exit={reduced ? { opacity: 0 } : { opacity: 0, y: 4 * away, scale: 0.98, transition: transitions.instant }}
               transition={{ ...spring, opacity: transitions.enter }}
               onKeyDown={onPanelKey}
               onPointerEnter={() => window.clearTimeout(closeTimer.current)}
             >
-              <motion.span className={s.marker} aria-hidden="true" initial={false} animate={{ x: caretX }} transition={spring} />
+              <motion.span className={s.marker} aria-hidden="true" initial={false} animate={{ x: caretX, rotate: 45 }} transition={spring} />
               <div className={s.clip}>
               <AnimatePresence initial={false} mode="popLayout" custom={dir}>
                 <motion.div
@@ -638,47 +667,34 @@ export function SiteMenu({
   )
 }
 
-const lineup = [
-  { day: 'Sat 14', title: 'Spring fly-in', place: 'Training meadow' },
-  { day: 'Tue 17', title: 'Rokkaku build night', place: 'Workshop' },
-  { day: 'Thu 19', title: 'Line tuning clinic', place: 'Cliff launch' },
+const invoices = [
+  { id: 'INV-2041', client: 'Northwind Studio', total: '$1,280.00', status: 'Paid' },
+  { id: 'INV-2042', client: 'Harbor Legal', total: '$420.00', status: 'Due Friday' },
+  { id: 'INV-2043', client: 'Meridian Labs', total: '$3,150.00', status: 'Draft' },
 ]
 
-/** The reference state: the club's week as a row of small cards, with the menu docked along the bottom edge and a switch that draws the safe area. */
+/** The header over a small product page. Hover or focus a section to open its menu. Sample data. */
 export function SiteMenuDemo({ initialSafeArea = false }: {
   /** Whether the safe triangle starts visible. */
   initialSafeArea?: boolean
 }) {
-  const [safe, setSafe] = useState(initialSafeArea)
   return (
     <div className={s.demo}>
       <div className={s.frame}>
+        <SiteMenu showSafeArea={initialSafeArea} collapseBelow={640} />
         <div className={s.page}>
-          <h3 className={s.pageTitle}>This week at the field</h3>
-          <ul className={s.cards} aria-label="Sample schedule">
-            {lineup.map((x) => (
-              <li key={x.title} className={s.card}>
-                <span className={s.cardDay}>{x.day}</span>
-                <span className={s.cardTitle}>{x.title}</span>
-                <span className={s.cardPlace}>{x.place}</span>
+          <h3 className={s.pageTitle}>Projects and billing in one workspace</h3>
+          <p className={s.pageLead}>Sample site for the Atlas workspace.</p>
+          <ul className={s.rows} aria-label="Sample invoices">
+            {invoices.map((x) => (
+              <li key={x.id} className={s.row}>
+                <span className={s.rowName}>{x.client}</span>
+                <span className={s.rowMeta}>{x.id}, {x.status}</span>
+                <span className={s.rowTotal}>{x.total}</span>
               </li>
             ))}
           </ul>
-          <div className={s.notice}>
-            <Wind size={iconSize.md} aria-hidden="true" />
-            <div className={s.noticeText}>
-              <strong>Westerly lifting to force four by Saturday.</strong>
-              <span>Good training wind. The cliff launch opens for members once the anemometer holds steady.</span>
-            </div>
-          </div>
         </div>
-        <div className={s.dockSlot}>
-          <SiteMenu showSafeArea={safe} collapseBelow={560} />
-        </div>
-      </div>
-      <div className={s.demoFoot}>
-        <span className={s.demoNote}>Sample site. Hover or focus Fly to open its menu.</span>
-        <Switch className={s.switch} label="Outline hover path" checked={safe} onCheckedChange={setSafe} />
       </div>
     </div>
   )

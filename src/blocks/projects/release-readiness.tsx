@@ -3,19 +3,19 @@ import { iconSize } from '../../design-system/tokens/tokens'
 import { useId, useState } from 'react'
 import type { ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowRight, Camera, Check, Gauge, Lock, Users, Zap } from 'lucide-react'
+import { ArrowRight, FileCheck2, FlaskConical, NotebookPen, UserCheck } from 'lucide-react'
+import { Button } from '../../components/actions/button/button'
+import { AnimatedCounter } from '../../components/data-display/animated-counter/animated-counter'
+import { Progress } from '../../components/feedback/progress/progress'
 import { Checkbox } from '../../components/inputs/checkbox/checkbox'
 import { Switch } from '../../components/inputs/switch/switch'
-import { Button } from '../../components/actions/button/button'
+import { collapse, swap, transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useAsyncAction } from '../../hooks/use-timers'
-import { transitions } from '../../design-system/motion/presets'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
-import { powerPathArt } from './release-readiness-art'
 import styles from './release-readiness.module.css'
-import { Progress } from '../../components/feedback/progress/progress'
 
-/** One thing the crew confirms before the array is switched on. */
+/** One thing to confirm before the release can start. */
 export interface ReleaseCheck {
   /** Stable id, also used as the React key. */
   id: string
@@ -25,35 +25,31 @@ export interface ReleaseCheck {
   detail?: string
   /** Whether the check starts as confirmed. */
   done?: boolean
-  /** Icon shown beside the title. */
+  /** Icon shown before the title. */
   icon?: ReactNode
 }
 
 const sampleChecks: ReleaseCheck[] = [
-  { id: 'polarity', title: 'Polarity confirmed on each string', detail: 'Three readings written on the job sheet', icon: <Zap size={iconSize.md} /> },
-  { id: 'insulation', title: 'Cable insulation tested', detail: 'Result above the limit on the long run to the shed', icon: <Gauge size={iconSize.md} /> },
-  { id: 'lockout', title: 'Isolator lock and label fitted', detail: 'Photo of the padlock saved to the job file', icon: <Lock size={iconSize.md} /> },
-  { id: 'photos', title: 'Array photographed from the gate', detail: 'One wide shot and one close up of the rail', icon: <Camera size={iconSize.md} />, done: true },
-  { id: 'owner', title: 'Farm owner shown the shutdown', detail: 'Walked from the meter box to the inverter screen', icon: <Users size={iconSize.md} /> },
+  { id: 'scope', title: 'Scope signed off', detail: 'Product brief approved', icon: <FileCheck2 size={iconSize.md} />, done: true },
+  { id: 'tests', title: 'Tests passed', detail: 'Build 2.4.0-rc.2', icon: <FlaskConical size={iconSize.md} /> },
+  { id: 'notes', title: 'Changelog written', detail: 'Customer notes drafted', icon: <NotebookPen size={iconSize.md} /> },
+  { id: 'owner', title: 'On-call owner set', detail: 'Handover confirmed', icon: <UserCheck size={iconSize.md} /> },
 ]
 
-const crew = [
-  { name: 'Odalys Treharne', role: 'Wiring lead' },
-  { name: 'Piers Okafor-Lund', role: 'Rail fitter' },
-]
+const team = ['Amara Okafor', 'Daniel Ferreira']
 
 export interface ReleaseReadinessProps {
   /** Checks to confirm. Plain strings are accepted and become titles. */
   items?: (string | ReleaseCheck)[]
-  /** Name of the site being switched on, shown in the title. */
+  /** Name of the release, shown as the title. */
   version?: string
   /** Line under the title. */
   subtitle?: string
-  /** Label of the switch that sends a notice to the network operator. */
+  /** Label of the switch that sends a notice when the release starts. */
   notifyLabel?: string
   /** Whether that switch starts on. */
   notifyDefault?: boolean
-  /** Called when switch-on starts. Awaited; a thrown error shows an inline alert. */
+  /** Called when the release starts. Awaited; a thrown error shows an inline alert. */
   onShip?: () => void | Promise<void>
   /** Alias of onShip. */
   onRelease?: () => void | Promise<void>
@@ -63,32 +59,12 @@ function normalise(items: (string | ReleaseCheck)[]): ReleaseCheck[] {
   return items.map((item, index) => (typeof item === 'string' ? { id: `${index}-${item}`, title: item } : item))
 }
 
-/** Text that drops in a few pixels and fades when its value changes. */
-function Swap({ id, children }: { id: string; children: ReactNode }) {
-  const reduced = useReducedMotion()
-  return (
-    <span className={styles.swap}>
-      <AnimatePresence initial={false} mode="popLayout">
-        <motion.span
-          key={id}
-          initial={reduced ? false : { opacity: 0, y: 5 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={reduced ? { opacity: 0, transition: transitions.instant } : { opacity: 0, y: -5, transition: transitions.exit }}
-          transition={reduced ? transitions.instant : transitions.enter}
-        >
-          {children}
-        </motion.span>
-      </AnimatePresence>
-    </span>
-  )
-}
-
-/** A hand-over timeline for a ground array: crew checks run down a vertical rail, sign-off facts sit in a column on the right, and the switch-on button waits in the footer. */
+/** A release checklist: what is left, a progress bar, the checks and the one action they unlock. */
 export function ReleaseReadiness({
   items = sampleChecks,
-  version = 'Harrow Barn',
-  subtitle = 'Crew C · 9.6 kW ground array · Sample job',
-  notifyLabel = 'Notify the network operator',
+  version = 'Release 2.4',
+  subtitle = 'Atlas, Thursday. Sample release.',
+  notifyLabel = 'Notify #releases',
   notifyDefault = true,
   onShip,
   onRelease,
@@ -108,88 +84,72 @@ export function ReleaseReadiness({
   const target = notifyLabel.replace(/^Notify /, '')
 
   const toggle = (id: string, value: boolean) => setDone((now) => (value ? [...now.filter((x) => x !== id), id] : now.filter((x) => x !== id)))
-  const summary = ready ? 'Clear to switch on' : `${left} ${left === 1 ? 'check' : 'checks'} still open`
+  const summary = action.state === 'done' ? 'Release started' : ready ? 'Ready to ship' : `${left} ${left === 1 ? 'check' : 'checks'} left`
 
   return (
-    <section className={styles.card} data-house aria-labelledby={`${baseId}-title`}>
+    <section className={styles.card} data-house="" aria-labelledby={`${baseId}-title`}>
       <header className={styles.head}>
-        <h3 id={`${baseId}-title`} className={styles.title}>Handover: {version}</h3>
-        <p className={styles.sub}>{subtitle}</p>
+        <div className={styles.headText}>
+          <h2 id={`${baseId}-title`} className={styles.title}>{version}</h2>
+          <p className={styles.sub}>{subtitle}</p>
+        </div>
+        <span className={styles.team} role="img" aria-label={`Team: ${team.join(', ')}`}>
+          {team.map((name) => <img key={name} src={v2Avatar(name)} alt="" />)}
+        </span>
       </header>
 
-      <div className={styles.body}>
-        <div className={styles.main}>
-          <img className={styles.art} src={powerPathArt} alt="" width={480} height={96} />
-          <ol className={styles.list}>
-            {list.map((check, index) => {
-              const on = done.includes(check.id)
-              const titleId = `${baseId}-${check.id}`
-              return (
-                <li key={check.id} className={on ? `${styles.row} ${styles.rowDone}` : styles.row}>
-                  <span className={styles.rail}>
-                    <Checkbox
-                      aria-labelledby={titleId}
-                      checked={on}
-                      disabled={locked}
-                      onCheckedChange={(value) => toggle(check.id, value === true)}
-                    />
-                    {index < total - 1 ? (
-                      <span className={styles.wire} aria-hidden="true">
-                        <motion.span
-                          className={styles.wireFill}
-                          initial={false}
-                          animate={{ scaleY: on ? 1 : 0 }}
-                          transition={reduced ? transitions.instant : transitions.number}
-                        />
-                      </span>
-                    ) : null}
-                  </span>
-                  <div className={styles.copy}>
-                    <span className={styles.rowHead}>
-                      <span className={styles.num} aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-                      {check.icon ? <span className={styles.icon} aria-hidden="true">{check.icon}</span> : null}
-                      <span id={titleId} className={styles.rowTitle}>{check.title}</span>
-                    </span>
-                    {check.detail ? <span className={styles.rowDetail}>{check.detail}</span> : null}
-                  </div>
-                </li>
-              )
-            })}
-          </ol>
-        </div>
-
-        <aside className={styles.side} aria-label="Sign-off">
-          <p className={styles.fraction}><Swap id={`${count}`}>{count} of {total}</Swap></p>
-          <p className={styles.summary} aria-live="polite"><Swap id={summary}>{summary}</Swap></p>
-          <Progress value={count} max={total} label="Checks confirmed" size="sm" />
-          <ul className={styles.crew} aria-label="Crew on site">
-            {crew.map((member) => (
-              <li key={member.name} className={styles.person}>
-                <img className={styles.face} src={v2Avatar(member.name)} alt="" width={24} height={24} />
-                <span className={styles.personCopy}>
-                  <span>{member.name}</span>
-                  <span className={styles.role}>{member.role}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-          <Switch label={notifyLabel} checked={notify} onCheckedChange={setNotify} disabled={locked} />
-        </aside>
+      <div className={styles.progress}>
+        <p className={styles.counts}>
+          <span className={styles.summary} role="status">
+            <AnimatePresence initial={false} mode="popLayout">
+              <motion.span key={summary} {...swap(1)} transition={reduced ? transitions.instant : transitions.enter}>{summary}</motion.span>
+            </AnimatePresence>
+          </span>
+          <span className={styles.fraction}><AnimatedCounter value={count} /> of {total}</span>
+        </p>
+        <Progress size="sm" aria-label="Checks confirmed" value={count} max={total} />
       </div>
 
+      <ul className={styles.list}>
+        {list.map((check) => {
+          const on = done.includes(check.id)
+          const titleId = `${baseId}-${check.id}`
+          return (
+            <li key={check.id}>
+              <label className={styles.row} data-done={on || undefined} data-locked={locked || undefined}>
+                {check.icon && <span className={styles.icon} aria-hidden="true">{check.icon}</span>}
+                <span className={styles.copy}>
+                  <span id={titleId} className={styles.rowTitle}>{check.title}</span>
+                  {check.detail && <span className={styles.rowDetail}>{check.detail}</span>}
+                </span>
+                <Checkbox aria-labelledby={titleId} checked={on} disabled={locked} onCheckedChange={(value) => toggle(check.id, value === true)} />
+              </label>
+            </li>
+          )
+        })}
+      </ul>
+
+      <AnimatePresence initial={false}>
+        {(action.state === 'done' || action.state === 'error') && (
+          <motion.div key={action.state} className={styles.clip} {...collapse} transition={reduced ? transitions.instant : transitions.collapse}>
+            {action.state === 'done'
+              ? <p className={styles.note} role="status">{version} is on its way{notify ? `. Notice sent to ${target}` : ''}.</p>
+              : <p className={`${styles.note} ${styles.error}`} role="alert">The release did not start. Try again.</p>}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <footer className={styles.foot}>
-        <div className={styles.status} aria-live="polite">
-          {action.state === 'done' ? <span role="status">Switch-on for {version} started{notify ? `. Notice sent to ${target}` : ''}.</span> : null}
-          {action.state === 'error' ? <span role="alert" className={styles.error}>The switch-on did not start. Try again.</span> : null}
-          {action.state !== 'done' && action.state !== 'error' ? <span className={styles.hint}>The button unlocks when every check is confirmed.</span> : null}
-        </div>
+        <Switch label={notifyLabel} checked={notify} onCheckedChange={setNotify} disabled={locked} />
         <Button
           className={styles.go}
-          disabled={!ready || action.state === 'done'}
-          loading={action.state === 'pending'}
-          onClick={() => void action.run()}
+          disabled={!ready}
+          status={action.state === 'pending' ? 'loading' : action.state === 'done' ? 'success' : action.state === 'error' ? 'error' : 'idle'}
+          successLabel="Released"
+          errorLabel="Try again"
+          onClick={() => { if (action.state !== 'done') void action.run() }}
         >
-          {action.state === 'done' ? <>Released <Check size={iconSize.md} aria-hidden="true" /></> : <>Ship release <ArrowRight size={iconSize.md} aria-hidden="true" /></>}
+          Ship release <ArrowRight size={iconSize.sm} aria-hidden="true" />
         </Button>
       </footer>
     </section>

@@ -1,0 +1,201 @@
+{
+ "batch": "W2-special-b",
+ "requests": [
+  "src/templates/commerce-platform.tsx line 14: ProductViewer sample is now a Dome table lamp; change AddToCart product=\"Ladder back chair\" (or remove the second add button, ProductViewer already has one).",
+  "src/components/special/quick-settings/quick-settings-art.ts is now unused (empty export); delete it when the registry is next regenerated.",
+  "Run npm run skills and npm run registry: doc comments and sample data changed for all ten items; media-player, payment-cards, pointer-gallery, pull-to-refresh and quickstart now compose Button, Switch, SegmentedControl or AnimatedCounter (integration-ring, product-viewer, quick-settings too), so registry dependencies need regenerating.",
+  "src/registry/use-cases.json is out of date: product-viewer says restored chair and pack choices (now a lamp with color and size); pointer-gallery says there is no keyboard control (Enter and arrow keys now lay photos); media-player says recorded talks and a one line bar (now episodes and a mini player); quick-settings says shift or desk tool with fixed desk wording (now focus, notifications, presenting, alert volume, text size); integration-ring now connects from a caption under the rings, not a panel."
+ ],
+ "items": [
+  {
+   "name": "integration-ring",
+   "catalog": [
+    "orbit-logos"
+   ],
+   "status": "verified",
+   "gaps": "Wrong form: a two-pane operations panel with a sidebar index and two flat scrolling lanes, card inside card, invented harbour services.",
+   "changes": "Rebuilt as two tilted orbit rings around a product hub with a segmented category filter, drawn connection line, caption that swaps to the pointed service, Connect with loading, success and error on Button, pause orbit control, roving keyboard focus. Plain integration sample data.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "media-player",
+   "catalog": [
+    "now-playing"
+   ],
+   "status": "verified",
+   "gaps": "Too heavy: a seed library episode table wrapped around a player with a header band and ruled slider; no waveform.",
+   "changes": "Compact card player that morphs into a mini bar through shared layout (artwork, meta, play button), waveform scrubber with time bubble and keyboard slider, artwork and title slide on skip, drag artwork down or swipe mini bar up, new abstract cover art and podcast sample data.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "pan-board",
+   "catalog": [
+    "infinite-moodboard"
+   ],
+   "status": "verified",
+   "gaps": "Header band, footer bar with instructions and a sheet coordinate, dotted background, small flat clip-art ferries, sparse layout.",
+   "changes": "Frameless board filling one soft surface, denser tiles with bolder original artwork, floating Recenter only after moving, hover zoom, grow-to-fill with close button and title pill. Kept momentum, wheel and arrow-key panning. Verified recenter returns to the origin.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "payment-cards",
+   "catalog": [
+    "wallet-stack"
+   ],
+   "status": "verified",
+   "gaps": "Grey header band, two-column split with an instruction paragraph, seed library data, paper-like card materials.",
+   "changes": "Single narrow wallet column: title and position, brushed metal, graphite, frosted pine and enamel cards with chip and network mark, chosen card lifts to the top with balance count and activity below, stable stage height, finance sample data. Kept fan, drag, arrow keys, Escape.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "pointer-gallery",
+   "catalog": [
+    "image-trail"
+   ],
+   "status": "verified",
+   "gaps": "Panel with header band and plate counter, dim space-themed plates resting on the surface, side-rule hint, small photos.",
+   "changes": "Clean soft surface with a three-photo cover and headline that the trail passes over, new bright cover artwork with alt text, larger and longer-lived photos, keyboard path (Enter and arrows) with announcements, touch keeps vertical scroll.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "product-viewer",
+   "catalog": [
+    "product-gallery"
+   ],
+   "status": "verified",
+   "gaps": "Restored-chair listing with weak artwork, custom button without states, per-option marks via layoutId, large view cropped the picture.",
+   "changes": "Realistic lamp product with shaded artwork per finish, ElasticIndicator for thumbnails, swatches and sizes, compact size picker, rolling price and bag count, Button with added and select-a-size states, large view shows the whole picture. Kept lens, swipe, zoom, keyboard radios.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "pull-to-refresh",
+   "catalog": [
+    "stretch-refresh"
+   ],
+   "status": "verified",
+   "gaps": "Harbour data, thin cable-car progress line with no clear let-go moment, meta split over two columns, demo hint and reset misaligned.",
+   "changes": "Bowstring line that stretches with the pull and turns at the threshold, gap label pull, release, refreshing, drawn tick and failed, springy release, highlighted new rows, product activity data, fail and reset controls in the demo. Wheel, touch, mouse drag and button kept; reduced motion opens the gap without springs.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "quick-settings",
+   "catalog": [
+    "control-center"
+   ],
+   "status": "verified",
+   "gaps": "Switches inside tiles plus Options text links, decorative seed art header, library desk data, thin-handled sliders.",
+   "changes": "Tiles with round toggle buttons that morph into focus and notification detail through shared layout, session dial with keyboard slider, library Switch rows, thick rubber-banded meters, stable panel height, focus management and Escape.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "quickstart",
+   "catalog": [
+    "install-snippet"
+   ],
+   "status": "verified",
+   "gaps": "Climbing gym sample data, layoutId pills, large empty code well reserved for the longest sample, muted syntax colours.",
+   "changes": "Developer SDK sample (Next.js, React, Node, HTML), numbered steps that turn into ticks, ElasticIndicator tabs, code areas that ease to their height, stronger highlighting. Kept key wipe, copy, package managers, controlled props. Code scrolls sideways inside its well on phones.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "radial-menu",
+   "catalog": [
+    "orbit-menu"
+   ],
+   "status": "verified",
+   "gaps": "Cable-car sample, square action tiles, targeted action barely marked, demo footer misaligned.",
+   "changes": "Round actions that fill accent (or danger) when targeted, slightly wider arc so the label clears the buttons, note card demo whose pin, duplicate and timestamp react to the fired action. Kept press-drag-release, tap, cancel, keyboard roving and reduced motion.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction",
+    "reduced-motion"
+   ]
+  }
+ ]
+}

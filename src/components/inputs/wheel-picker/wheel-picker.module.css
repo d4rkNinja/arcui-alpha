@@ -2,77 +2,69 @@
 .compact {
   container-type: inline-size;
   display: grid;
-  width: min(100%, calc(var(--unit) * 140));
+  width: min(100%, calc(var(--unit) * 112));
   margin-inline: auto;
   overflow: hidden;
-  border: var(--frame-border);
-  border-radius: var(--frame-radius);
+  border-radius: var(--radius-surface);
+  box-shadow: 0 0 0 var(--border-width) var(--ring), var(--shadow-resting);
   background: var(--surface);
 }
 .compact { width: min(100%, var(--width-popover)); margin-inline: 0; }
 
 .band {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
+  align-items: baseline;
   justify-content: space-between;
   gap: var(--space-3);
-  min-height: calc(var(--unit) * 12);
-  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-4);
-  border-bottom: var(--border-width) solid var(--border);
-  background: var(--frame-head);
+  padding: var(--space-4) var(--space-4) 0;
 }
 .title { font-size: var(--text-base); font-weight: var(--weight-medium); color: var(--foreground); }
 
-.body {
-  display: grid;
-  grid-template-columns: minmax(0, calc(var(--unit) * 52)) minmax(0, 1fr);
-}
-.side {
-  display: grid;
-  align-content: start;
-  gap: var(--space-1);
-  padding: var(--space-4) 0 0;
-  border-right: var(--border-width) solid var(--border);
-}
-.summary { margin: 0; padding-inline: var(--space-4); font-size: var(--text-xl); font-weight: var(--weight-medium); color: var(--foreground); }
+.lead { display: grid; padding: var(--card-pad) var(--card-pad) var(--space-2); }
+.leadTitle { font-size: var(--text-sm); color: var(--text-secondary); }
+.summary { margin: 0; font-size: var(--text-3xl); font-weight: var(--weight-medium); color: var(--foreground); }
 .summary > span { display: inline-block; }
-.full { padding-inline: var(--space-4); padding-bottom: var(--space-4); font-size: var(--text-sm); color: var(--text-secondary); }
+.full { font-size: var(--text-sm); color: var(--text-secondary); }
 
-.picks { display: grid; border-top: var(--border-width) solid var(--border); }
+.actions { display: grid; gap: var(--space-3); padding: var(--space-4) var(--card-pad) var(--card-pad); border-top: var(--border-width) solid var(--ring); }
+.picks { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .pick {
-  display: block;
-  min-height: var(--control-height-lg);
-  padding: var(--space-2) var(--space-4);
+  flex: 1 1 auto;
+  white-space: nowrap;
+  min-height: var(--control-height-md);
+  padding: var(--space-1) var(--space-3);
   border: 0;
-  background: transparent;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  box-shadow: 0 0 0 var(--border-width) var(--ring-strong);
   color: var(--text-secondary);
   font: inherit;
   font-size: var(--text-sm);
-  text-align: left;
   cursor: pointer;
-  transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
+  transition: var(--transition-colors);
 }
-.pick + .pick { border-top: var(--border-width) solid var(--border-subtle); }
-.pick:hover { background: var(--surface-muted); }
-.pick:focus-visible { outline: var(--border-width-thick) solid var(--accent); outline-offset: calc(-1 * calc(var(--unit) * 0.5)); }
+@media (hover: hover) and (pointer: fine) { .pick:hover { color: var(--foreground); } }
+.pick:focus-visible { outline: var(--border-width-thick) solid var(--accent); outline-offset: var(--border-width-thick); }
 .pick[aria-pressed='true'] {
-  background: var(--accent-subtle);
-  color: var(--foreground);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 var(--border-width) var(--accent-line);
+  color: var(--link-accent);
   font-weight: var(--weight-medium);
 }
 
 .reels {
   position: relative;
   display: grid;
-  padding-inline: var(--space-2);
+  padding-inline: var(--space-4);
 }
 .lens {
   position: absolute;
-  inset-inline: 0;
+  inset-inline: var(--space-4);
   top: calc(50% - calc(var(--unit) * 6.625));
   height: calc(var(--unit) * 13.25);
-  background: var(--accent-subtle);
-  border-block: var(--border-width) solid var(--border-strong);
+  border-radius: var(--radius-panel);
+  background: var(--accent-soft);
   pointer-events: none;
 }
 .reel {
@@ -83,16 +75,22 @@
   cursor: grab;
   user-select: none;
   -webkit-user-select: none;
+  border-radius: var(--radius-panel);
   outline: none;
+}
+
+.drum {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
   /* Rows fade towards the edges with a mask, so the text itself keeps full contrast. */
-  --fade-1: color-mix(in oklab, black 52%, transparent);
-  --fade-2: color-mix(in oklab, black 15%, transparent);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, var(--fade-2) 15%, var(--fade-1) 32%, black 46%, black 54%, var(--fade-1) 68%, var(--fade-2) 85%, transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, var(--fade-2) 15%, var(--fade-1) 32%, black 46%, black 54%, var(--fade-1) 68%, var(--fade-2) 85%, transparent 100%);
+  --fade-1: color-mix(in oklab, var(--static-black) 52%, transparent);
+  --fade-2: color-mix(in oklab, var(--static-black) 15%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, var(--fade-2) 15%, var(--fade-1) 32%, var(--static-black) 46%, var(--static-black) 54%, var(--fade-1) 68%, var(--fade-2) 85%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, var(--fade-2) 15%, var(--fade-1) 32%, var(--static-black) 46%, var(--static-black) 54%, var(--fade-1) 68%, var(--fade-2) 85%, transparent 100%);
 }
 .reel:active { cursor: grabbing; }
-.reel:focus-visible { box-shadow: inset 0 0 0 calc(var(--unit) * 0.5) var(--accent); }
-.reels:has(.reel:focus-visible) .lens { border-color: var(--accent); }
+.reel:focus-visible { box-shadow: inset 0 0 0 var(--border-width-thick) var(--accent); }
 
 .item {
   position: absolute;
@@ -102,7 +100,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: var(--text-xl);
+  font-size: var(--text-2xl);
   font-weight: var(--weight-regular);
   color: var(--foreground);
   font-variant-numeric: tabular-nums;
@@ -114,41 +112,13 @@
 .reel[data-align='start'] .item { justify-content: flex-start; padding-left: var(--space-4); }
 
 .confirm {
-  display: inline-grid;
-  place-items: center;
-  min-width: calc(var(--unit) * 32);
-  height: var(--control-height-sm);
-  padding-inline: var(--space-4);
-  border: 0;
-  border-radius: var(--radius-control);
-  background: var(--accent);
-  color: var(--accent-foreground);
-  font: inherit;
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
-  cursor: pointer;
-  transition: background-color var(--duration-fast) var(--ease-standard);
+  width: 100%;
 }
-.confirm:hover { background: var(--accent-strong); }
-.confirm:focus-visible { outline: var(--border-width-thick) solid var(--foreground); outline-offset: calc(var(--unit) * 0.5); }
-.confirm[data-state='done'] { background: var(--success); }
-.confirm[data-state='error'] { background: var(--danger); }
-.confirm[aria-disabled='true'] { cursor: default; }
-.confirmText { display: inline-flex; align-items: center; gap: var(--space-2); white-space: nowrap; }
-.spinner {
-  width: calc(var(--unit) * 3.5);
-  height: calc(var(--unit) * 3.5);
-  border-radius: 50%;
-  border: var(--border-width-thick) solid color-mix(in oklab, var(--accent-foreground) 35%, transparent);
-  border-top-color: var(--accent-foreground);
-  animation: spin calc(var(--loop-spin) * 8 / 7) linear infinite;
-}
-@keyframes spin { to { transform: rotate(360deg); } }
 
 .srOnly {
   position: absolute;
-  width: 1px;
-  height: 1px;
+  width: var(--space-px);
+  height: var(--space-px);
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
@@ -157,13 +127,12 @@
 .caption { font-size: var(--text-sm); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 
 @container (max-width: 460px) {
-  .body { grid-template-columns: minmax(0, 1fr); }
-  .side { border-right: 0; border-bottom: var(--border-width) solid var(--border); }
-  .item { font-size: var(--text-base); }
+  .lead, .actions { padding-inline: var(--space-4); }
+  .item { font-size: var(--text-lg); }
+  .summary { font-size: var(--text-2xl); }
   .reel[data-align='end'] .item { padding-right: var(--space-3); }
   .reel[data-align='start'] .item { padding-left: var(--space-2); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .spinner { animation-duration: calc(var(--loop-spin) * 16 / 7); }
-  .pick, .confirm { transition: none; }
+  .pick { transition: none; }
 }

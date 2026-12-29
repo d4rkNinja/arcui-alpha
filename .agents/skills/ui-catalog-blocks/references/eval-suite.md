@@ -27,9 +27,9 @@ import { EvalSuite } from './components/ui-system/blocks/ai/eval-suite'
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
 | `suite` | `EvalSuiteData` | `sampleSuite` | The suite: name, candidate and baseline versions, judge, rubric and cases. |
-| `runs` | `EvalRunRecord[]` | `sampleRuns` | Past runs, oldest first. The builds ledger shows the last seven plus the current run. |
+| `runs` | `EvalRunRecord[]` | `sampleRuns` | Past runs, oldest first. The trend shows the last seven plus the current run. |
 | `onRun` | `(suite: EvalSuiteData, context: EvalRunContext) => AsyncIterable<EvalCaseResult> \| Promise<EvalCaseResult[]>` |  | Runs the suite. Yield each result as it is scored, or resolve them all at once. Simulated when omitted. |
-| `onTriage` | `(caseId: string, action: 'expected' \| 'issue') => void \| string \| Promise<void \| string>` |  | Called by Accept this change and Raise a ticket. Return a ticket key for a ticket. Simulated when omitted. |
+| `onTriage` | `(caseId: string, action: 'expected' \| 'issue') => void \| string \| Promise<void \| string>` |  | Called by Accept this change and Open a ticket. Return a ticket key for a ticket. Simulated when omitted. |
 | `defaultFilter` | `'all' \| 'failed' \| 'regressions' \| 'improved'` | `'regressions'` | The filter the case list opens with. |
 | `className` | `string` |  | Class on the root element. |
 
@@ -37,15 +37,15 @@ import { EvalSuite } from './components/ui-system/blocks/ai/eval-suite'
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`, `segmented-control`.
+Built from: `agent-approvals`, `button`, `segmented-control`.
 
 ## Tokens
 
-`--accent`, `--danger`, `--foreground`, `--success`, `--surface`, `--surface-muted`, `--text-secondary`
+`--accent`, `--accent-line`, `--accent-soft`, `--control-height-md`, `--control-height-sm`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
-Follows the density mode through `--space-3`, `--space-4`, `--space-6`.
+Follows the density mode through `--control-height-md`, `--control-height-sm`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-3`, `--space-4`, `--space-5`, `--space-6`.
 
 ## Motion
 
@@ -57,12 +57,13 @@ Follows the density mode through `--space-3`, `--space-4`, `--space-6`.
 
 ## Accessibility
 
-- Handles `ArrowRight`, `ArrowDown`, `ArrowLeft`, `ArrowUp`, `Home`, `End`, `Escape`.
+- Handles `ArrowRight`, `ArrowUp`, `ArrowLeft`, `ArrowDown`, `Home`, `End`, `Escape`.
 - Announces results to screen readers.
 
 ## Responsive
 
 - Adapts to its container width.
+- Grows targets to 44px on touch screens.
 
 ## Anti-patterns
 

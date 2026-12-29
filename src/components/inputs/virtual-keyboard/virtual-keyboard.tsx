@@ -100,6 +100,8 @@ const Cap = memo(function Cap({ id, flex, pressed, latched, onDown, onUp, onActi
   const toggle = id === 'shift' || id === 'caps'
   const down = (e: ReactPointerEvent<HTMLButtonElement>) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return
+    // A pointer press leaves focus on the board, so Space and Enter typed next do not press this key again.
+    e.preventDefault()
     try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* pointer already released */ }
     onDown(id)
     onActivate(id)
@@ -118,9 +120,9 @@ const Cap = memo(function Cap({ id, flex, pressed, latched, onDown, onUp, onActi
       onPointerCancel={() => onUp(id)}
       onClick={(e) => { if (e.detail === 0) onActivate(id) }}
     >
-      <span className={styles.bloom} aria-hidden="true" />
       <span className={styles.face} aria-hidden="true">
         {legend && <span className={styles.legend}>{legend}</span>}
+        {toggle && <span className={styles.lamp} />}
       </span>
     </button>
   )
@@ -134,7 +136,7 @@ function isTextTarget(t: EventTarget | null): boolean {
 /** An on screen keyboard for short notes. Typing on a physical keyboard or clicking a key presses the matching cap, lights the key and adds the character to the note above. */
 export function VirtualKeyboard({
   value, defaultValue = '', onValueChange, onChange, layout = 'compact', rows, maxLength = 280,
-  listen = 'focus', placeholder = 'Write a note for the shed door', showOutput = true, label = 'Note keys', className,
+  listen = 'focus', placeholder = 'Start typing', showOutput = true, label = 'Keyboard', className,
 }: VirtualKeyboardProps) {
   const [inner, setInner] = useState(defaultValue)
   const text = value ?? inner
@@ -164,7 +166,10 @@ export function VirtualKeyboard({
     if (id === 'shift') return setShiftLatch((s) => !s)
     if (id === 'caps') return setCapsOn((s) => !s)
     if (id === 'ctrl' || id === 'opt' || id === 'cmd') return
-    if (physicalChar !== undefined) return commit(current + physicalChar)
+    if (physicalChar !== undefined) {
+      setShiftLatch(false)
+      return commit(current + physicalChar)
+    }
     const { shift, caps } = latchRef.current
     let ch = id
     if (/^[a-z]$/.test(id)) ch = shift !== caps ? id.toUpperCase() : id
@@ -191,7 +196,14 @@ export function VirtualKeyboard({
       const e = ev as KeyboardEvent
       if (e.metaKey || e.ctrlKey || e.altKey) { const id = capFor(e); if (id) mark(id, true); return }
       const inBoard = !!root && e.target instanceof Node && root.contains(e.target)
-      if (listen === 'window' && !inBoard && isTextTarget(e.target)) return
+      // Page wide listening takes keys only when nothing else has focus and the board is on screen.
+      if (listen === 'window' && !inBoard) {
+        if (isTextTarget(e.target) || (e.target !== document.body && e.target !== document.documentElement)) return
+        const box = root?.getBoundingClientRect()
+        if (box && box.height > 0 && (box.bottom < 0 || box.top > window.innerHeight)) return
+        // Space keeps scrolling the page until there is something to type after.
+        if (e.key === ' ' && !textRef.current) return
+      }
       const id = capFor(e)
       if (!id) return
       mark(id, true)
@@ -232,35 +244,25 @@ export function VirtualKeyboard({
   }, [text])
 
   return (
-    <div ref={rootRef} className={cx(styles.root, className)} data-house>
+    <div ref={rootRef} className={cx(styles.root, className)} tabIndex={-1} onPointerDown={() => rootRef.current?.focus({ preventScroll: true })}>
       {showOutput && (
-        <section className={styles.panel}>
-          <header className={styles.head}>
-            <span className={styles.title}>Note text</span>
-            <span className={styles.count}>{text.length} of {maxLength}</span>
-          </header>
-          <div ref={outRef} className={styles.output} role="textbox" aria-multiline="true" aria-readonly="true" aria-label="Note so far" tabIndex={0}>
-            {text === '' && <span className={styles.placeholder}>{placeholder}</span>}
-            <span className={styles.text}>
-              {lines.map((line, li) => (
+        <div>
+          <div ref={outRef} className={styles.output} role="textbox" aria-multiline="true" aria-readonly="true" aria-label="Typed text" tabIndex={0}>
+            {text === '' ? (
+              <span className={styles.line}><span className={styles.caret} aria-hidden="true" /><span className={styles.placeholder}>{placeholder}</span></span>
+            ) : (
+              lines.map((line, li) => (
                 <span key={li} className={styles.line}>
                   {[...line].map((ch, ci) => <span key={`${li}-${ci}`} className={styles.ch}>{ch}</span>)}
                   {li === lines.length - 1 && <span key={text.length} className={styles.caret} aria-hidden="true" />}
                 </span>
-              ))}
-            </span>
+              ))
+            )}
           </div>
-        </section>
+          {text.length > maxLength * 0.8 && <span className={styles.count} role="status">{maxLength - text.length} characters left</span>}
+        </div>
       )}
-      <section className={styles.panel}>
-        <header className={styles.head}>
-          <span className={styles.title}>{label}</span>
-          <span className={styles.chips}>
-            <span className={styles.chip} data-on={shiftLatch || undefined}>{shiftLatch ? 'Shift on' : 'Shift off'}</span>
-            <span className={styles.chip} data-on={capsOn || undefined}>{capsOn ? 'Caps on' : 'Caps off'}</span>
-          </span>
-        </header>
-        <div className={styles.frame}>
+      <div className={styles.frame}>
           <div className={styles.board} role="group" aria-label={label} style={{ '--cols': cols } as CSSProperties}>
             {board.map((row, ri) => (
               <div key={ri} className={styles.row} data-indent={layout === 'letters' && !rows && ri === 1 ? '' : undefined}>
@@ -279,24 +281,27 @@ export function VirtualKeyboard({
               </div>
             ))}
           </div>
-        </div>
-      </section>
+      </div>
     </div>
   )
 }
 
-/** Keyboard with a switch above it to change between the compact and letters boards. */
+/** Keyboard with a switch under it to change between the compact and letters boards. Typing anywhere on the page presses its keys. */
 export function VirtualKeyboardDemo(props: VirtualKeyboardProps) {
   const [layout, setLayout] = useState<VirtualKeyboardLayout>(props.layout ?? 'compact')
+  // Phones start on the letters board, whose keys are wide enough to tap.
+  useEffect(() => {
+    if (!props.layout && window.matchMedia?.('(max-width: 480px)').matches) setLayout('letters')
+  }, [props.layout])
   return (
-    <div className={styles.demo} data-house>
+    <div className={styles.demo}>
+      <VirtualKeyboard listen="window" {...props} layout={layout} />
       <SegmentedControl
         label="Board style"
         value={layout}
         onValueChange={(v) => setLayout(v === 'letters' ? 'letters' : 'compact')}
-        options={[{ value: 'compact', label: 'With numbers' }, { value: 'letters', label: 'Letters only' }]}
+        options={[{ value: 'compact', label: 'Compact' }, { value: 'letters', label: 'Letters' }]}
       />
-      <VirtualKeyboard {...props} layout={layout} />
     </div>
   )
 }

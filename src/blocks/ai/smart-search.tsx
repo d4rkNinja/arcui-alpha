@@ -1,13 +1,19 @@
 'use client'
 import { iconSize } from '../../design-system/tokens/tokens'
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { AlertCircle, Check, Clock, Copy, FlaskConical, Loader2, Orbit, RotateCcw, Search, Sparkles, Users, X } from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
+import { AlertCircle, BookOpen, Building2, CircleDot, Clock, Loader2, RotateCcw, Search, Sparkles, X } from 'lucide-react'
 import { useInterval, useTimeout } from '../../hooks/use-timers'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { cx } from '../../utilities/cx'
-import { emptyTray, readerMark } from './smart-search-art'
+import { collapse, transitions } from '../../design-system/motion/presets'
+import { GlideHighlight } from '../../design-system/motion/indicator'
+import { emptyTray } from './smart-search-art'
+import { ModelMark } from './model-picker'
 import { Button } from '../../components/actions/button/button'
+import { CopyButton } from '../../components/actions/copy-button/copy-button'
 import { Kbd } from '../../components/data-display/kbd/kbd'
+import { TextShimmer } from '../../components/typography/text-shimmer/text-shimmer'
 import styles from './smart-search.module.css'
 
 export interface AiSearchResult {
@@ -65,42 +71,39 @@ export interface AiSearchBarProps {
 }
 
 const sampleGroups: AiSearchGroup[] = [
-  { id: 'finds', label: 'Finds', icon: <Orbit size={iconSize.md} aria-hidden="true" /> },
-  { id: 'members', label: 'Members', icon: <Users size={iconSize.md} aria-hidden="true" /> },
-  { id: 'reports', label: 'Lab reports', icon: <FlaskConical size={iconSize.md} aria-hidden="true" />, source: { name: 'Assay desk' } },
+  { id: 'docs', label: 'Docs', icon: <BookOpen size={iconSize.md} aria-hidden="true" /> },
+  { id: 'customers', label: 'Customers', icon: <Building2 size={iconSize.md} aria-hidden="true" /> },
+  { id: 'issues', label: 'Issues', icon: <CircleDot size={iconSize.md} aria-hidden="true" /> },
 ]
 
 const index: AiSearchResult[] = [
-  { id: 'find-ebbwater', group: 'finds', title: 'Ebbwater Flats stone', description: 'Fusion crust intact', meta: '14.2 kg' },
-  { id: 'find-karoo', group: 'finds', title: 'Karoo slice, second cut', description: 'Crust removed', meta: '2.1 kg' },
-  { id: 'find-harrow', group: 'finds', title: 'Harrow Tarn pebble', description: 'Weathered crust', meta: '86 g' },
-  { id: 'find-saltpan', group: 'finds', title: 'Saltpan iron', description: 'Etched, no crust', meta: '5.4 kg' },
-  { id: 'mem-orla', group: 'members', title: 'Orla Venn', description: 'Karoo field team', meta: '21 finds' },
-  { id: 'mem-tobias', group: 'members', title: 'Tobias Lindqvist', description: 'Ebbwater trustee', meta: '9 finds' },
-  { id: 'mem-idris', group: 'members', title: 'Idris Okafor', description: 'Keeper of weights', meta: '14 finds' },
-  { id: 'rep-crust', group: 'reports', title: 'Reading fusion crust under a loupe', description: 'Field guide', meta: 'How-to' },
-  { id: 'rep-cut', group: 'reports', title: 'Cutting a find without heat damage', description: 'Workshop', meta: 'How-to' },
-  { id: 'rep-magnet', group: 'reports', title: 'Magnetism test sheet', description: 'Bench', meta: 'Form' },
-  { id: 'rep-log', group: 'reports', title: 'Logging a new find', description: 'Register', meta: 'How-to' },
-  { id: 'rep-karoo', group: 'reports', title: 'Typing report 0388, Karoo piece', description: 'Assay', meta: 'Draft', status: 'Draft' },
+  { id: 'doc-retries', group: 'docs', title: 'Webhook retries and backoff', description: 'Webhooks', meta: 'Guide' },
+  { id: 'doc-replay', group: 'docs', title: 'Replaying failed events', description: 'Webhooks', meta: 'Guide' },
+  { id: 'doc-keys', group: 'docs', title: 'Rotating an API key', description: 'Security', meta: 'Guide' },
+  { id: 'doc-sso', group: 'docs', title: 'Setting up SAML SSO', description: 'Accounts', meta: 'Guide' },
+  { id: 'cus-harbor', group: 'customers', title: 'Harbor Logistics', description: 'Webhook endpoint failing', meta: 'Team plan' },
+  { id: 'cus-summit', group: 'customers', title: 'Summit Clinics', description: 'SSO in setup', meta: 'Business plan' },
+  { id: 'cus-fable', group: 'customers', title: 'Fable Studio', description: 'Invoice export questions', meta: 'Team plan' },
+  { id: 'iss-410', group: 'issues', title: 'API-2481 Retries stop on a 410', description: 'Webhooks', meta: 'In progress' },
+  { id: 'iss-dupe', group: 'issues', title: 'BILL-310 Duplicate invoice emails', description: 'Billing', meta: 'Open' },
 ]
 
 const scripts: Record<string, { ids: string[]; text: string }> = {
-  'fusion crust': {
-    ids: ['rep-crust', 'find-ebbwater', 'find-harrow', 'rep-cut'],
-    text: 'Fusion crust is the thin black skin a stone grows while it burns through the air, usually under 1 mm thick [1]. The Ebbwater Flats stone still has its crust whole [2], while the Harrow Tarn pebble has weathered to rust brown [3]. Cool the saw with water so the crust edge is not scorched [4], and mark the cut face `CUT-A` before you log it.',
+  'webhook retries': {
+    ids: ['doc-retries', 'iss-410', 'cus-harbor', 'doc-replay'],
+    text: 'Failed deliveries are retried 8 times over about 3 days, with growing gaps [1]. A 410 response currently stops retries early, which is being fixed [2]. Harbor Logistics is affected [3]. To resend sooner, replay the event with `POST /v1/events/:id/replay` [4].',
   },
-  'how do i log a new find?': {
-    ids: ['rep-log', 'rep-magnet'],
-    text: 'Weigh the stone, photograph every side beside a scale, then enter the find spot in the register [1]. Run the magnet check first so the entry records it [2].',
+  'how do i rotate an api key?': {
+    ids: ['doc-keys'],
+    text: 'Create the new key first, deploy it, then revoke the old one. Both keys work until you revoke [1].',
   },
-  'how do i test for magnetism?': {
-    ids: ['rep-magnet'],
-    text: 'Hang a small magnet on a string and bring the stone close. Record a strong, weak or no pull [1]. A weak pull alone is not proof of a meteorite.',
+  'how do i set up saml sso?': {
+    ids: ['doc-sso', 'cus-summit'],
+    text: 'Add your identity provider metadata, map the email attribute, then test with one account before enforcing sign-in [1]. Summit Clinics is setting this up now [2].',
   },
-  'who holds the karoo piece?': {
-    ids: ['mem-orla', 'rep-karoo'],
-    text: 'Orla Venn holds the Karoo piece for the field team [1]. Typing report 0388 is still a draft [2].',
+  'why did webhook retries stop?': {
+    ids: ['iss-410', 'doc-retries'],
+    text: 'The endpoint answered with a 410, which ends the retry schedule early [1]. Any other error keeps the normal schedule [2].',
   },
 }
 
@@ -126,22 +129,22 @@ function Highlight({ text, query }: { text: string; query: string }) {
   return <>{parts.map((p, i) => (ws.includes(p.toLowerCase()) ? <mark key={i} className={styles.hit}>{p}</mark> : <Fragment key={i}>{p}</Fragment>))}</>
 }
 
-const readerIcon = <span className={styles.markSvg} aria-hidden="true" dangerouslySetInnerHTML={{ __html: readerMark }} />
+const readerIcon = <ModelMark mark="burst" size={iconSize.md} />
 
 type Phase = 'idle' | 'thinking' | 'writing' | 'done' | 'error'
 type Nav = { kind: 'ask' } | { kind: 'result'; result: AiSearchResult } | { kind: 'recent'; text: string } | { kind: 'suggest'; text: string }
 const chunks = [3, 5, 8, 4, 6]
 
-/** One search card for the society collection: results in aligned rows, and Tab streams a short answer beside them with numbered citations that match the rows. */
+/** One search card: grouped results as you type, and Tab streams a short answer above them whose numbered citations point at the rows. Simulated unless answer streams one. */
 export function AiSearchBar({
   search,
   answer,
   groups = sampleGroups,
-  recent: recentProp = ['fusion crust', 'Ebbwater', 'report 0388'],
-  suggestions = ['How do I log a new find?', 'How do I test for magnetism?', 'Who holds the Karoo piece?'],
-  model = { name: 'Perihelion Reader 2' },
-  placeholder = 'Search finds, members and lab reports',
-  defaultQuery = 'fusion crust',
+  recent: recentProp = ['webhook retries', 'Summit Clinics'],
+  suggestions = ['How do I rotate an API key?', 'How do I set up SAML SSO?', 'Why did webhook retries stop?'],
+  model = { name: 'Atlas Medium' },
+  placeholder = 'Search docs, customers and issues',
+  defaultQuery = 'webhook retries',
   onSelect,
   onAsk,
   className,
@@ -165,7 +168,6 @@ export function AiSearchBar({
   const [sources, setSources] = useState<string[]>(asked && initial ? initial.ids : [])
   const [shown, setShown] = useState(Number.POSITIVE_INFINITY)
   const [lit, setLit] = useState<number | null>(null)
-  const [copied, setCopied] = useState(false)
   const [announce, setAnnounce] = useState('')
   const [opened, setOpened] = useState('')
   const [remote, setRemote] = useState<{ q: string; list: AiSearchResult[] } | null>(null)
@@ -260,11 +262,12 @@ export function AiSearchBar({
     remember(text0)
     tick.current = 0
     setAsked(true)
+    setActive(0)
     setPhase('thinking')
     setText('')
     setSources([])
     setShown(0)
-    setAnnounce(answer ? 'Asking the reader.' : 'Asking the reader. Simulated, no model is called.')
+    setAnnounce(answer ? 'Asking AI.' : 'Asking AI. Simulated, no model is called.')
     if (answer) {
       void (async () => {
         try {
@@ -370,12 +373,6 @@ export function AiSearchBar({
     if (i >= 0) setActive(i)
     input.current?.focus()
   }
-  const copy = () => {
-    void navigator.clipboard?.writeText(text.replace(/\s+/g, ' '))?.catch(() => undefined)
-    setCopied(true)
-    flash(() => setCopied(false), 1500)
-  }
-
   const status = phase === 'thinking' ? 'Thinking' : phase === 'writing' ? 'Writing' : phase === 'done' ? `${sources.length} sources` : ''
   const renderUnit = (u: string, i: number) => (
     <span key={i} className={styles.word} data-fresh={(phase === 'writing' && i >= visible - 8 && !reduced) || undefined}>
@@ -410,143 +407,135 @@ export function AiSearchBar({
   const listId = `${uid}-list`
   const showAnswer = typing && asked
 
+  const working = phase === 'thinking' || phase === 'writing'
+  const grow = { ...collapse, transition: reduced ? transitions.instant : collapse.transition }
+  const suggestionRow = (kind: 'recent' | 'suggest', value: string) =>
+    option(
+      <>
+        {kind === 'recent' ? <Clock size={iconSize.md} aria-hidden="true" /> : <Sparkles size={iconSize.md} aria-hidden="true" />}
+        <span className={styles.sr}>{kind === 'recent' ? 'Recent search: ' : 'Ask AI: '}</span>
+        <span className={styles.plainTitle}>{value}</span>
+      </>,
+    )
+
   return (
     <section data-house className={cx(styles.root, className)} aria-label="Search">
-      <div className={styles.card}>
-        <header className={styles.head}>
-          <h3 className={styles.heading}>Collection search</h3>
-          {opened ? (
-            <span className={styles.opened} role="status">{opened}</span>
-          ) : (
-            <span className={styles.hints}>
-              <span className={styles.hint} data-hide="small"><Kbd size="sm" keys={['up', 'down']} /> Move</span>
-              <span className={styles.hint} data-hide="small"><Kbd size="sm" keys="enter" /> Open</span>
-              <span className={styles.hint}><Kbd size="sm" keys="tab" /> Ask the reader</span>
-            </span>
-          )}
-        </header>
+      <div className={styles.field}>
+        {loading ? <Loader2 size={iconSize.lg} className={styles.spin} aria-hidden="true" /> : <Search size={iconSize.lg} className={styles.sIcon} aria-hidden="true" />}
+        {/* reuse-ok: chromeless full-width combobox bar; SearchField adds a visible label and a boxed field */}
+        <input
+          ref={input}
+          className={styles.input}
+          type="text"
+          role="combobox"
+          aria-label="Search"
+          aria-expanded="true"
+          aria-controls={typing && !asked ? `${askId} ${listId}` : listId}
+          aria-autocomplete="list"
+          aria-activedescendant={nav.length ? optId(at) : undefined}
+          autoComplete="off"
+          spellCheck={false}
+          placeholder={placeholder}
+          value={query}
+          onChange={(e) => reset(e.target.value)}
+          onKeyDown={key}
+        />
+        {query && (
+          <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Clear search" onClick={() => { reset(''); input.current?.focus() }}>
+            <X size={iconSize.md} aria-hidden="true" />
+          </Button>
+        )}
+      </div>
 
-        <div className={styles.field}>
-          {loading ? <Loader2 size={iconSize.lg} className={styles.spin} aria-hidden="true" /> : <Search size={iconSize.lg} className={styles.sIcon} aria-hidden="true" />}
-          {/* reuse-ok: chromeless full-width combobox bar; SearchField adds a visible label and a boxed field */}
-          <input
-            ref={input}
-            className={styles.input}
-            type="text"
-            role="combobox"
-            aria-label="Search"
-            aria-expanded="true"
-            aria-controls={`${askId} ${listId}`}
-            aria-autocomplete="list"
-            aria-activedescendant={nav.length ? optId(at) : undefined}
-            autoComplete="off"
-            spellCheck={false}
-            placeholder={placeholder}
-            value={query}
-            onChange={(e) => reset(e.target.value)}
-            onKeyDown={key}
-          />
-          {query && (
-            <Button type="button" variant="ghost" size="xs" iconOnly className={styles.icon} aria-label="Clear search" onClick={() => { reset(''); input.current?.focus() }}>
-              <X size={iconSize.md} aria-hidden="true" />
-            </Button>
-          )}
-        </div>
-
-        <div ref={body} className={styles.body}>
-          <div className={styles.cols} data-asked={showAnswer || undefined}>
-            {showAnswer && (
-              <aside className={styles.answerCol}>
-                <div className={styles.answerCard} role="region" aria-label="Reader answer" aria-busy={phase === 'thinking' || phase === 'writing'}>
-                  <div className={styles.answerHead}>
-                    <span className={styles.askIcon}>{model.mark ?? readerIcon}</span>
-                    <span className={styles.answerTitle}>Reader answer</span>
-                    <span className={cx(styles.status, (phase === 'thinking' || phase === 'writing') && styles.pulse)}>{status}</span>
-                    <span className={styles.spacer} />
-                    <Button type="button" variant="ghost" size="xs" iconOnly className={styles.icon} aria-label={copied ? 'Copied' : 'Copy reply'} onClick={copy} disabled={!text}>
-                      {copied ? <Check size={iconSize.md} aria-hidden="true" /> : <Copy size={iconSize.md} aria-hidden="true" />}
-                    </Button>
-                    <Button type="button" variant="ghost" size="xs" iconOnly className={styles.icon} aria-label="Dismiss answer" onClick={closeAnswer}>
-                      <X size={iconSize.md} aria-hidden="true" />
-                    </Button>
-                  </div>
-                  <div className={styles.answerBody}>
-                    {phase === 'error' ? (
-                      <p className={styles.error}>
-                        <AlertCircle size={iconSize.sm} aria-hidden="true" /> The reader could not answer.
-                        <Button type="button" variant="ghost" size="sm" className={styles.retry} onClick={() => ask(query, flat)}><RotateCcw size={iconSize.xs} aria-hidden="true" /> Try again</Button>
-                      </p>
-                    ) : (
-                      <p className={styles.answer}>{units.map(renderUnit)}</p>
-                    )}
-                    <p className={styles.credit}>
-                      <span className={styles.modelMark}>{model.mark ?? readerIcon}</span>
-                      {model.name}
-                    </p>
-                  </div>
+      <div ref={body} className={styles.body}>
+        <GlideHighlight selector="[data-active]" className={styles.glide} />
+        <AnimatePresence initial={false}>
+          {showAnswer && (
+            <motion.div key="answer" className={styles.reveal} {...grow}>
+              <div className={styles.answerCard} role="region" aria-label="AI answer" aria-busy={working}>
+                <div className={styles.answerHead}>
+                  <span className={styles.modelMark}>{model.mark ?? readerIcon}</span>
+                  <span className={styles.answerTitle}>AI answer</span>
+                  <span className={styles.status}>{working ? <TextShimmer>{status}</TextShimmer> : status}</span>
+                  <span className={styles.spacer} />
+                  {phase === 'done' && <CopyButton value={text.replace(/\s+/g, ' ')} label="Copy reply" iconOnly variant="plain" />}
+                  <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Dismiss answer" onClick={() => { closeAnswer(); input.current?.focus() }}>
+                    <X size={iconSize.md} aria-hidden="true" />
+                  </Button>
                 </div>
-              </aside>
-            )}
+                {phase === 'error' ? (
+                  <p className={styles.error}>
+                    <AlertCircle size={iconSize.md} aria-hidden="true" /> The answer failed.
+                    <Button type="button" variant="ghost" size="sm" onClick={() => ask(query, flat)}><RotateCcw size={iconSize.sm} aria-hidden="true" /> Try again</Button>
+                  </p>
+                ) : (
+                  <p className={styles.answer}>{units.map(renderUnit)}</p>
+                )}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
-            <div className={styles.listCol}>
-              {!typing && (
-                <div className={styles.empty}>
-                  {recent.length > 0 && <h4 className={styles.heading2} role="presentation">Recent</h4>}
-                  <div role="listbox" id={listId} aria-label="Recent searches and suggestions">
-                    {nav.map((n, i) =>
-                      n.kind === 'recent'
-                        ? option(<><Clock size={iconSize.md} aria-hidden="true" /><span className={styles.sr}>Recent search: </span><span className={styles.plainTitle}>{n.text}</span></>)
-                        : n.kind === 'suggest'
-                          ? (i === recent.length ? [<h4 key="sh" className={styles.heading2} role="presentation">Suggested questions</h4>, option(<><Sparkles size={iconSize.md} aria-hidden="true" /><span className={styles.sr}>Ask the reader: </span><span className={styles.plainTitle}>{n.text}</span></>)] : option(<><Sparkles size={iconSize.md} aria-hidden="true" /><span className={styles.sr}>Ask the reader: </span><span className={styles.plainTitle}>{n.text}</span></>))
-                          : null,
-                    )}
-                  </div>
-                </div>
-              )}
-              {typing && (
-                <>
-                  {!asked && (
-                    <div role="listbox" id={askId} aria-label="Ask the reader">
-                      {option(<><span className={styles.askIcon}>{model.mark ?? readerIcon}</span><span className={styles.plainTitle}>Ask the reader about “{query.trim()}”</span><Kbd size="sm" keys="tab" /></>)}
-                    </div>
-                  )}
-                  <div role="listbox" id={listId} aria-label="Results">
-                    {grouped.map(({ group, items }) => (
-                      <div key={group.id} role="group" aria-labelledby={`${uid}-g-${group.id}`}>
-                        <h4 id={`${uid}-g-${group.id}`} className={styles.band} role="presentation">
-                          {group.label}
-                          {group.source && <span className={styles.src}>{group.source.mark} {group.source.name}</span>}
-                        </h4>
-                        {items.map((r) => {
-                          const n = sources.indexOf(r.id) + 1
-                          const badge = n > 0 && cited.has(n)
-                          const label = badge ? `, cited as source ${n}` : ''
-                          return option(
-                            <>
-                              <span className={styles.rIcon}>{r.icon ?? group.icon}</span>
-                              <span className={styles.title}><Highlight text={r.title} query={query} /></span>
-                              <span className={styles.desc}>{r.description}</span>
-                              <span className={styles.num} data-show={badge || undefined} aria-hidden="true">{badge ? n : ''}</span>
-                              <span className={styles.meta}>{r.meta}</span>
-                              {label && <span className={styles.sr}>{label}</span>}
-                            </>,
-                            { lit: lit !== null && lit === n, row: true },
-                          )
-                        })}
-                      </div>
-                    ))}
-                  </div>
-                  {!results.length && !loading && (
-                    <div className={styles.none} role="status">
-                      <span className={styles.tray} aria-hidden="true" dangerouslySetInnerHTML={{ __html: emptyTray }} />
-                      <p className={styles.noneText}>Nothing in the collection matches “{query.trim()}”.</p>
-                    </div>
-                  )}
-                </>
-              )}
-            </div>
+        {!typing ? (
+          <div role="listbox" id={listId} aria-label="Recent searches and suggestions">
+            {recent.length > 0 && <div role="group" aria-label="Recent"><h4 className={styles.group} aria-hidden="true">Recent</h4>{recent.map((t) => suggestionRow('recent', t))}</div>}
+            <div role="group" aria-label="Ask AI"><h4 className={styles.group} aria-hidden="true">Ask AI</h4>{suggestions.map((t) => suggestionRow('suggest', t))}</div>
           </div>
-        </div>
+        ) : (
+          <>
+            {!asked && (
+              <div role="listbox" id={askId} aria-label="Ask AI">
+                {option(<><span className={styles.modelMark}>{model.mark ?? readerIcon}</span><span className={styles.plainTitle}>Ask AI about “{query.trim()}”</span><Kbd size="sm" keys="tab" /></>)}
+              </div>
+            )}
+            <div role="listbox" id={listId} aria-label="Results">
+              {grouped.map(({ group, items }) => (
+                <div key={group.id} role="group" aria-labelledby={`${uid}-g-${group.id}`}>
+                  <h4 id={`${uid}-g-${group.id}`} className={styles.group} role="presentation">
+                    {group.label}
+                    {group.source && <span className={styles.src}>{group.source.mark} {group.source.name}</span>}
+                  </h4>
+                  {items.map((r) => {
+                    const n = sources.indexOf(r.id) + 1
+                    const badge = n > 0 && cited.has(n)
+                    return option(
+                      <>
+                        <span className={styles.rIcon}>{r.icon ?? group.icon}</span>
+                        <span className={styles.text}>
+                          <span className={styles.title}><Highlight text={r.title} query={query} /></span>
+                          <span className={styles.desc}>{r.description}</span>
+                        </span>
+                        <span className={styles.num} data-show={badge || undefined} aria-hidden="true">{badge ? n : ''}</span>
+                        <span className={styles.meta}>{r.meta}</span>
+                        {badge && <span className={styles.sr}>, cited as source {n}</span>}
+                      </>,
+                      { lit: lit !== null && lit === n },
+                    )
+                  })}
+                </div>
+              ))}
+            </div>
+            {!results.length && !loading && (
+              <div className={styles.none} role="status">
+                <span className={styles.tray} aria-hidden="true" dangerouslySetInnerHTML={{ __html: emptyTray }} />
+                <p className={styles.noneText}>Nothing matches “{query.trim()}”.</p>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+
+      <div className={styles.hints}>
+        {opened ? (
+          <span role="status">{opened}</span>
+        ) : (
+          <>
+            <span className={styles.hint} data-hide="small"><Kbd size="sm" keys={['up', 'down']} /> Move</span>
+            <span className={styles.hint} data-hide="small"><Kbd size="sm" keys="enter" /> Open</span>
+            <span className={styles.hint}><Kbd size="sm" keys="tab" /> Ask AI</span>
+          </>
+        )}
+        <span className={styles.credit}>{model.name}, simulated</span>
       </div>
       <p className={styles.sr} role="status" aria-live="polite">{announce}</p>
     </section>

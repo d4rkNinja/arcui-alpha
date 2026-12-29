@@ -1,17 +1,20 @@
 'use client'
-import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { AlertTriangle, ArrowRight, CalendarClock, CalendarDays, Check, ChevronLeft, Copy, Loader2, Video } from 'lucide-react'
+import { AlertTriangle, CalendarDays, Check, ChevronLeft, Clock, Sun, Users, Video } from 'lucide-react'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
-import { collapse, transitions } from '../../design-system/motion/presets'
+import { transitions } from '../../design-system/motion/presets'
 import { iconSize, stagger } from '../../design-system/tokens/tokens'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
 import { cx } from '../../utilities/cx'
-import { quietSky, slabMark } from './smart-scheduler-art'
+import { quietSky } from './smart-scheduler-art'
 import { Button } from '../../components/actions/button/button'
+import { CopyButton } from '../../components/actions/copy-button/copy-button'
+import { Avatar } from '../../components/data-display/avatar/avatar'
 import { ElasticIndicator } from '../../design-system/motion/indicator'
 import { Input } from '../../components/inputs/input/input'
+import { TextShimmer } from '../../components/typography/text-shimmer/text-shimmer'
 import styles from './smart-scheduler.module.css'
 
 const notNames = new Set(['Find', 'Fit', 'Book', 'Schedule', 'Set', 'Plan', 'Arrange', 'Next', 'This', 'Week', 'Morning', 'Mornings', 'Afternoon', 'Afternoons', 'Any', 'Time', 'And', 'Min'])
@@ -95,12 +98,12 @@ export interface SmartSchedulerProps {
   className?: string
 }
 
-export const sampleOrganizer: SchedulerPerson = { id: 'you', name: 'Linnea Voss', calendar: 'google' }
+export const sampleOrganizer: SchedulerPerson = { id: 'you', name: 'Sam Rivera', calendar: 'google' }
 export const sampleDirectory: SchedulerPerson[] = [
-  { id: 'orla', name: 'Orla Venn', calendar: 'google' },
-  { id: 'tobias', name: 'Tobias Lindqvist', calendar: 'outlook' },
-  { id: 'idris', name: 'Idris Okafor', calendar: 'google' },
-  { id: 'wren', name: 'Wren Castellane', calendar: 'outlook' },
+  { id: 'nina', name: 'Nina Weber', calendar: 'google' },
+  { id: 'omar', name: 'Omar Haddad', calendar: 'outlook' },
+  { id: 'priya', name: 'Priya Shah', calendar: 'google' },
+  { id: 'jonas', name: 'Jonas Berg', calendar: 'outlook' },
 ]
 
 const busy = (start: string, end: string, title: string, tentative?: boolean): BusyBlock => {
@@ -111,39 +114,39 @@ const busy = (start: string, end: string, title: string, tentative?: boolean): B
 /** Sample calendars by weekday index (0 is Monday). */
 const calendars: Record<string, BusyBlock[][]> = {
   you: [
-    [busy('09:00', '09:30', 'Digger stand-up'), busy('14:00', '15:00', 'Core sample review')],
-    [busy('11:00', '12:00', 'Kiln firing'), busy('15:30', '16:30', 'Courier call')],
-    [busy('13:30', '14:30', 'Gallery walk')],
-    [busy('09:30', '10:00', 'Courier call'), busy('14:30', '16:00', 'Auction viewing')],
-    [busy('09:00', '09:45', 'Cash up'), busy('15:00', '17:00', 'Stocktake')],
+    [busy('09:00', '09:30', 'Stand-up'), busy('14:00', '15:00', 'Design review')],
+    [busy('11:00', '12:00', 'Roadmap review'), busy('15:30', '16:30', 'Customer call')],
+    [busy('13:30', '14:30', 'Demo day')],
+    [busy('09:30', '10:00', 'Customer call'), busy('14:30', '16:00', 'Sales sync')],
+    [busy('09:00', '09:45', 'Triage'), busy('15:00', '17:00', 'Planning')],
   ],
-  orla: [
-    [busy('13:00', '15:00', 'Slide preparation')],
-    [busy('10:00', '10:45', 'Member interview'), busy('16:00', '17:00', 'Slide preparation')],
-    [busy('13:00', '13:45', 'Furnace log')],
-    [busy('14:00', '15:00', 'Slide preparation')],
-    [busy('11:30', '12:00', 'Furnace log'), busy('13:00', '14:00', 'Slide preparation')],
+  nina: [
+    [busy('13:00', '15:00', 'Focus time')],
+    [busy('10:00', '10:45', 'Interview'), busy('16:00', '17:00', 'Focus time')],
+    [busy('13:00', '13:45', 'One to one')],
+    [busy('14:00', '15:00', 'Focus time')],
+    [busy('11:30', '12:00', 'One to one'), busy('13:00', '14:00', 'Focus time')],
   ],
-  tobias: [
-    [busy('09:00', '10:30', 'Dig weekend prep'), busy('15:00', '16:00', 'Grant review')],
-    [busy('09:00', '09:45', 'Trustee surgery'), busy('15:00', '16:00', 'Grant review')],
-    [busy('10:00', '11:00', 'Trustee surgery', true), busy('16:00', '17:00', 'Newsletter pass')],
-    [busy('10:30', '12:00', 'Grant review'), busy('15:00', '16:30', 'Newsletter pass')],
-    [busy('11:00', '12:00', 'Newsletter pass'), busy('14:00', '15:00', 'Newsletter pass')],
+  omar: [
+    [busy('09:00', '10:30', 'Sprint prep'), busy('15:00', '16:00', 'Budget review')],
+    [busy('09:00', '09:45', 'Office hours'), busy('15:00', '16:00', 'Budget review')],
+    [busy('10:00', '11:00', 'Office hours', true), busy('16:00', '17:00', 'Release notes')],
+    [busy('10:30', '12:00', 'Budget review'), busy('15:00', '16:30', 'Release notes')],
+    [busy('11:00', '12:00', 'Release notes'), busy('14:00', '15:00', 'Release notes')],
   ],
-  idris: [
-    [busy('11:00', '12:00', 'Weights audit'), busy('14:30', '15:30', 'Weights audit')],
-    [busy('10:15', '10:45', 'Scale calibration')],
-    [busy('09:00', '09:30', 'Weights audit'), busy('13:00', '14:00', 'Weights audit')],
-    [busy('09:00', '09:30', 'Scale calibration'), busy('16:00', '17:00', 'Scale calibration')],
-    [busy('10:00', '10:30', 'Weights audit')],
+  priya: [
+    [busy('11:00', '12:00', 'Data review'), busy('14:30', '15:30', 'Data review')],
+    [busy('10:15', '10:45', 'Retro')],
+    [busy('09:00', '09:30', 'Data review'), busy('13:00', '14:00', 'Data review')],
+    [busy('09:00', '09:30', 'Retro'), busy('16:00', '17:00', 'Retro')],
+    [busy('10:00', '10:30', 'Data review')],
   ],
-  wren: [
-    [busy('10:00', '11:00', 'Map room')],
-    [busy('13:00', '14:00', 'Map room')],
-    [busy('16:00', '17:00', 'Print proofs', true)],
-    [busy('15:30', '16:30', 'Print proofs', true)],
-    [busy('13:30', '14:30', 'Map room')],
+  jonas: [
+    [busy('10:00', '11:00', 'Workshop')],
+    [busy('13:00', '14:00', 'Workshop')],
+    [busy('16:00', '17:00', 'Vendor call', true)],
+    [busy('15:30', '16:30', 'Vendor call', true)],
+    [busy('13:30', '14:30', 'Workshop')],
   ],
 }
 
@@ -175,7 +178,6 @@ export function parseScheduleRequest(query: string, directory: SchedulerPerson[]
 const meridiem = (m: number) => (m >= 720 ? 'PM' : 'AM')
 const clock = (m: number) => `${Math.floor(m / 60) % 12 || 12}:${String(m % 60).padStart(2, '0')}`
 const hour = (m: number) => `${Math.floor(m / 60) % 12 || 12} ${meridiem(m)}`
-const hourRange = (s: number, e: number) => `${hour(s)}\u2013${hour(e)}`
 export const formatRange = (s: number, e: number) => (meridiem(s) === meridiem(e) ? `${clock(s)}\u2013${clock(e)} ${meridiem(e)}` : `${clock(s)} ${meridiem(s)}\u2013${clock(e)} ${meridiem(e)}`)
 
 export function findScheduleSlots(request: ScheduleRequest, organizer: SchedulerPerson = sampleOrganizer): SlotSuggestion[] {
@@ -232,27 +234,29 @@ function wait(ms: number, signal: AbortSignal) {
   })
 }
 
-const Avatar = ({ name, size = 22 }: { name: string; size?: number }) => <img className={styles.avatar} src={v2Avatar(name)} alt="" width={size} height={size} />
-const CalMark = ({ kind }: { kind?: 'google' | 'outlook' }) => (kind === 'outlook' ? <CalendarClock size={iconSize.xs} className={styles.calB} aria-hidden="true" /> : <CalendarDays size={iconSize.xs} className={styles.calA} aria-hidden="true" />)
-
 type Phase = 'idle' | 'reading' | 'checking' | 'ready' | 'none' | 'error'
 
-/** One sentence becomes up to three suggested times, listed in calendar order with the fit rank on each row as Pick 1, 2 or 3. A request line and a spoken readback sit in a left rail, the chosen row shows every calendar as a horizontal day, and the invite draft unfolds inside the row you choose. Sample availability. */
+const firstName = (p: SchedulerPerson) => p.name.split(' ')[0]
+
+function Face({ person }: { person: SchedulerPerson }) {
+  return <Avatar className={styles.face} name={person.name} src={person.avatar ?? v2Avatar(person.name)} size="sm" />
+}
+
+/** Scheduling from one sentence: it is read back as chips, three times are ranked against everyone's calendars and a picked time opens a draft invite. Sample availability. */
 export function SmartScheduler({
-  defaultQuery = 'Fit 20 min with Tobias and Idris this week, mornings',
-  placeholder = 'Fit 20 min with Orla next week, afternoons',
+  defaultQuery = 'Book 45 min with Nina and Omar next week, afternoons',
+  placeholder = 'Book 30 min with Priya this week, mornings',
   organizer = sampleOrganizer,
   directory = sampleDirectory,
   parse,
   findSlots,
   onSend,
   onPick,
-  meetLink = 'rooms.cinderhollow.example/huddle-4qd',
+  meetLink = 'meet.northwind.example/plan-4qd',
   timeZone = 'GMT',
   className,
 }: SmartSchedulerProps) {
   const reduced = useReducedMotion()
-  const uid = useId()
   const later = useTimeout()
   const ctl = useRef<AbortController | null>(null)
   const [initial] = useState(() => {
@@ -264,18 +268,19 @@ export function SmartScheduler({
   const [phase, setPhase] = useState<Phase>(initial ? (initial.slots.length ? 'ready' : 'none') : 'idle')
   const [req, setReq] = useState<ScheduleRequest | null>(initial?.req ?? null)
   const [slots, setSlots] = useState<SlotSuggestion[]>(initial?.slots ?? [])
-  const [preview, setPreview] = useState('')
-  const [picked, setPicked] = useState<SlotSuggestion | null>(null)
+  const [chosen, setChosen] = useState(initial?.slots[0]?.id ?? '')
+  const [draft, setDraft] = useState(false)
   const [title, setTitle] = useState('')
   const [sent, setSent] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
-  const [copied, setCopied] = useState(false)
   const [error, setError] = useState('')
   const [announce, setAnnounce] = useState('')
-  const rows = useRef<(HTMLButtonElement | null)[]>([])
+  const options = useRef<(HTMLButtonElement | null)[]>([])
+  const opener = useRef<HTMLButtonElement>(null)
+  const still = reduced ? transitions.instant : undefined
 
   useEffect(() => () => ctl.current?.abort(), [])
 
-  // Rows follow the calendar; the pick number carries the fit rank.
+  // Times are listed in calendar order; the rank says which fits best.
   const ordered = useMemo(() => {
     const dayAt = (s: SlotSuggestion) => req?.range.days.findIndex((d) => d.id === s.day.id) ?? 0
     return slots.map((slot, rank) => ({ slot, rank })).sort((a, b) => dayAt(a.slot) - dayAt(b.slot) || a.slot.start - b.slot.start)
@@ -287,9 +292,9 @@ export function SmartScheduler({
     ctl.current?.abort()
     const c = new AbortController()
     ctl.current = c
-    const pause = reduced ? 120 : 450
+    const pause = reduced ? 120 : 500
     setPhase('reading')
-    setPicked(null)
+    setDraft(false)
     setReq(null)
     setSlots([])
     setError('')
@@ -304,7 +309,7 @@ export function SmartScheduler({
       if (c.signal.aborted) return
       setReq(r)
       setPhase('checking')
-      setAnnounce(`Read ${r.duration} minutes with ${r.people.map((p) => p.name.split(' ')[0]).join(' and ') || 'no one else'}, ${r.range.label.toLowerCase()}, ${r.window.label.toLowerCase()}. Lining up calendars.`)
+      setAnnounce(`Read ${r.duration} minutes with ${r.people.map(firstName).join(' and ') || 'no one else'}, ${r.range.label.toLowerCase()}, ${r.window.label.toLowerCase()}. Checking calendars.`)
       let s: SlotSuggestion[]
       if (findSlots) s = await findSlots(r, c.signal)
       else {
@@ -314,9 +319,9 @@ export function SmartScheduler({
       if (c.signal.aborted) return
       const top = s.slice(0, 3)
       setSlots(top)
-      setPreview('')
+      setChosen(top[0]?.id ?? '')
       setPhase(top.length ? 'ready' : 'none')
-      setAnnounce(top.length ? `${top.length} times found. Pick 1 is ${top[0].day.label}, ${formatRange(top[0].start, top[0].end)}.` : 'No time fits everyone.')
+      setAnnounce(top.length ? `${top.length} times found. The best fit is ${top[0].day.label}, ${formatRange(top[0].start, top[0].end)}.` : 'No time fits everyone.')
     } catch (e) {
       if (c.signal.aborted) return
       setError(e instanceof Error ? e.message : 'That request could not be read.')
@@ -325,28 +330,28 @@ export function SmartScheduler({
     }
   }
 
-  const pick = (s: SlotSuggestion) => {
-    onPick?.(s)
-    setPicked(s)
+  const shown = slots.find((s) => s.id === chosen) ?? slots[0]
+  const openDraft = () => {
+    if (!shown) return
+    onPick?.(shown)
+    setDraft(true)
     setSent('idle')
-    setCopied(false)
-    setTitle(`Huddle with ${(req?.people ?? []).map((p) => p.name.split(' ')[0]).join(' and ') || 'the crew'}`)
-    setAnnounce(`Invite draft opened for ${s.day.label}, ${formatRange(s.start, s.end)}.`)
+    setTitle(`Planning with ${(req?.people ?? []).map(firstName).join(' and ') || 'the team'}`)
+    setAnnounce(`Invite draft opened for ${shown.day.label}, ${formatRange(shown.start, shown.end)}.`)
   }
   const back = () => {
-    const at = picked ? ordered.findIndex((o) => o.slot.id === picked.id) : -1
-    setPicked(null)
+    setDraft(false)
     setAnnounce('Back to the suggested times.')
-    if (at >= 0) later(() => rows.current[at]?.focus(), 0)
+    later(() => opener.current?.focus(), 250)
   }
   const send = async () => {
-    if (!picked || !req) return
+    if (!shown || !req || sent === 'sending' || sent === 'sent') return
     const c = new AbortController()
     ctl.current = c
     setSent('sending')
     try {
-      if (onSend) await onSend({ title, slot: picked, organizer, people: req.people, meetLink, timeZone }, c.signal)
-      else await wait(reduced ? 100 : 700, c.signal)
+      if (onSend) await onSend({ title, slot: shown, organizer, people: req.people, meetLink, timeZone }, c.signal)
+      else await wait(reduced ? 100 : 800, c.signal)
       if (c.signal.aborted) return
       setSent('sent')
       setAnnounce(onSend ? 'Invite sent.' : 'Simulated: nothing was sent.')
@@ -356,215 +361,144 @@ export function SmartScheduler({
       setAnnounce('The invite did not go out.')
     }
   }
-  const copy = () => {
-    void navigator.clipboard?.writeText(`https://${meetLink}`)?.catch(() => undefined)
-    setCopied(true)
-    later(() => setCopied(false), 1500)
-  }
-  const slotKey = (e: KeyboardEvent, i: number) => {
-    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+  const step = (e: KeyboardEvent, i: number) => {
+    const by = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0
+    if (!by) return
     e.preventDefault()
-    const to = e.key === 'ArrowDown' ? Math.min(ordered.length - 1, i + 1) : Math.max(0, i - 1)
-    rows.current[to]?.focus()
-    if (!picked) setPreview(ordered[to].slot.id)
+    const to = (i + by + ordered.length) % ordered.length
+    setChosen(ordered[to].slot.id)
+    setDraft(false)
+    options.current[to]?.focus()
   }
 
-  const shown = picked ?? slots.find((s) => s.id === preview) ?? slots[0]
   const win = req?.window
   const span = win ? win.end - win.start : 1
   const people = req ? [organizer, ...req.people] : []
-  const hours = win ? Array.from({ length: Math.floor(span / 60) + 1 }, (_, i) => win.start + i * 60).filter((h) => h <= win.end) : []
+  const hours = win ? Array.from({ length: Math.floor(span / 60) + 1 }, (_, i) => win.start + i * 60) : []
   const labelled = hours.length > 5 ? hours.filter((_, i) => i % 2 === 0) : hours
-  const pct = (m: number) => `${((m - (win?.start ?? 0)) / span) * 100}%`
-  const busyIn = phase === 'reading' || phase === 'checking'
-  const guests = req ? req.people.map((p) => p.name.split(' ')[0]).join(', ') : ''
-  const askId = `${uid}-ask`
-  const blocksOf = (s: SlotSuggestion) => Object.values(s.busy).flat()
-  const [dayName, dayDate] = (shown?.day.label ?? '').split(', ')
+  const pct = (m: number) => ((m - (win?.start ?? 0)) / span) * 100
+  const busyNow = phase === 'reading' || phase === 'checking'
+  const chips = req
+    ? [
+        { key: 'length', label: 'Length', body: <><Clock size={iconSize.md} aria-hidden="true" />{req.duration} min</> },
+        { key: 'people', label: 'People', body: <><span className={styles.stack}>{req.people.map((p) => <Face key={p.id} person={p} />)}</span>{req.people.map(firstName).join(', ') || 'Just you'}</> },
+        { key: 'range', label: 'When', body: <><CalendarDays size={iconSize.md} aria-hidden="true" />{req.range.label}</> },
+        { key: 'window', label: 'Hours', body: <><Sun size={iconSize.md} aria-hidden="true" />{req.window.label}</> },
+      ]
+    : []
+  const fade = { initial: reduced ? (false as const) : { opacity: 0, y: 4 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, transition: still ?? transitions.exit }, transition: still ?? transitions.enter }
 
   return (
-    <section data-house className={cx(styles.root, className)} aria-label="Schedule a crew huddle">
-      <div className={styles.card}>
-        <header className={styles.head}>
-          <span className={styles.mark} aria-hidden="true" dangerouslySetInnerHTML={{ __html: slabMark }} />
-          <h3 className={styles.heading}>Schedule a crew huddle</h3>
-          <span className={styles.headNote}>Sample calendars</span>
-        </header>
+    <section data-house className={cx(styles.root, className)} aria-label="Find a time">
+      <header>
+        <h3 className={styles.heading}>Find a time</h3>
+        <p className={styles.sub}>Sample calendars. Nothing is sent.</p>
+      </header>
 
-        <div className={styles.layout}>
-          <div className={styles.rail}>
-            <form className={styles.form} role="search" onSubmit={(e) => { e.preventDefault(); void run() }}>
-              <Input id={askId} label="Describe the huddle" placeholder={placeholder} value={query} onChange={(e) => setQuery(e.target.value)} />
-              <Button variant={picked ? 'secondary' : 'primary'} size="sm" type="submit" className={styles.find} aria-label="Suggest times" disabled={busyIn}>
-                {busyIn ? <Loader2 size={iconSize.md} className={styles.spin} aria-hidden="true" /> : <ArrowRight size={iconSize.md} aria-hidden="true" />}
-                <span className={styles.findText}>Suggest times</span>
-              </Button>
-            </form>
+      <form className={styles.form} role="search" onSubmit={(e) => { e.preventDefault(); void run() }}>
+        <div className={styles.field}><Input label="Describe the meeting" placeholder={placeholder} value={query} onChange={(e) => setQuery(e.target.value)} /></div>
+        <Button variant={draft ? 'secondary' : 'primary'} type="submit" className={styles.find} loading={busyNow} disabled={!query.trim()}>Find times</Button>
+      </form>
 
-            <div className={styles.readback} aria-label="What was understood">
-              {req ? (
-                <p className={styles.sentence}>
-                  <Seg i={0} reduced={reduced}><b>{req.duration} min</b></Seg>{' '}
-                  <Seg i={1} reduced={reduced}>
-                    with <span className={styles.stack}>{req.people.map((p) => <Avatar key={p.id} name={p.name} size={20} />)}</span> <b>{guests || 'nobody else'}</b>
-                  </Seg>{' '}
-                  <Seg i={2} reduced={reduced}>in the <b>{req.range.label.toLowerCase()}</b>,</Seg>{' '}
-                  <Seg i={3} reduced={reduced}><b>{req.window.label.toLowerCase()}</b> <span className={styles.detail}>{hourRange(req.window.start, req.window.end)}</span></Seg>
+      {chips.length > 0 && (
+        <ul className={styles.chips} aria-label="What was understood">
+          {chips.map((c, i) => (
+            <motion.li key={c.key} className={styles.chip} initial={reduced ? false : { opacity: 0, y: 2 }} animate={{ opacity: 1, y: 0 }} transition={still ?? { ...transitions.enter, delay: i * stagger.item }}>
+              <span className={styles.sr}>{c.label}: </span>{c.body}
+            </motion.li>
+          ))}
+        </ul>
+      )}
+
+      {busyNow && (
+        <div className={styles.loading}>
+          <TextShimmer>{phase === 'reading' ? 'Reading the request' : 'Checking calendars'}</TextShimmer>
+          <span className={styles.ghost} aria-hidden="true" /><span className={styles.ghost} aria-hidden="true" />
+        </div>
+      )}
+      {phase === 'idle' && <p className={styles.state}>Describe the meeting, then choose Find times.</p>}
+      {phase === 'error' && <p className={cx(styles.state, styles.err)} role="alert"><AlertTriangle size={iconSize.md} aria-hidden="true" />{error}</p>}
+      {phase === 'none' && (
+        <div className={styles.none}>
+          <span className={styles.sky} aria-hidden="true" dangerouslySetInnerHTML={{ __html: quietSky }} />
+          <p>No time fits everyone in those hours. Try another week or part of the day.</p>
+        </div>
+      )}
+
+      {phase === 'ready' && shown && win && req && (
+        <>
+          <ol className={styles.slots} aria-label="Times that fit">
+            <ElasticIndicator selector="[data-active]" className={styles.pill} />
+            {ordered.map(({ slot: s, rank }, i) => (
+              <li key={s.id} className={styles.slotItem} data-active={s.id === shown.id || undefined}>
+                {/* reuse-ok: each time is one choice card: day, time and fit */}
+                <button ref={(el) => { options.current[i] = el }} type="button" className={styles.slot} aria-pressed={s.id === shown.id} tabIndex={s.id === shown.id ? 0 : -1} onClick={() => { setChosen(s.id); setDraft(false) }} onKeyDown={(e) => step(e, i)}>
+                  <span className={styles.day}>{s.day.label}</span>
+                  <span className={styles.time}>{formatRange(s.start, s.end)}</span>
+                  <span className={styles.fit} data-tone={s.conflicts.length ? 'warn' : rank === 0 ? 'best' : undefined}>
+                    {s.conflicts.length ? <><AlertTriangle size={iconSize.sm} aria-hidden="true" />Maybe</> : rank === 0 ? <><Check size={iconSize.sm} aria-hidden="true" />Best fit</> : 'Everyone free'}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ol>
+
+          <AnimatePresence mode="popLayout" initial={false}>
+            {draft ? (
+              <motion.form key="draft" className={styles.draft} aria-label="Invite draft" {...fade} onSubmit={(e) => { e.preventDefault(); void send() }} onKeyDown={(e) => { if (e.key === 'Escape') back() }}>
+                <Input label="Title" value={title} onChange={(e) => setTitle(e.target.value)} autoFocus />
+                <dl className={styles.facts}>
+                  <div><dt><CalendarDays size={iconSize.md} aria-hidden="true" /><span className={styles.sr}>When</span></dt><dd>{shown.day.label}, {formatRange(shown.start, shown.end)} {timeZone}</dd></div>
+                  <div><dt><Video size={iconSize.md} aria-hidden="true" /><span className={styles.sr}>Video link</span></dt><dd><span className={styles.link}>{meetLink}</span><CopyButton value={`https://${meetLink}`} label="Copy video link" iconOnly variant="plain" /></dd></div>
+                  <div><dt><Users size={iconSize.md} aria-hidden="true" /><span className={styles.sr}>Guests</span></dt><dd>You, {req.people.map((p) => p.name).join(', ')}</dd></div>
+                </dl>
+                <div className={styles.actions}>
+                  <Button type="button" variant="ghost" onClick={back}><ChevronLeft size={iconSize.md} aria-hidden="true" />Back</Button>
+                  {sent === 'sent' && !onSend && <span className={styles.note}>Simulated, nothing was sent.</span>}
+                  <Button type="submit" variant="primary" className={styles.send} status={sent === 'sending' ? 'loading' : sent === 'sent' ? 'success' : sent === 'error' ? 'error' : 'idle'} successLabel="Sent" errorLabel="Retry send">Send invite</Button>
+                </div>
+              </motion.form>
+            ) : (
+              <motion.div key="lanes" className={styles.availability} {...fade}>
+                <p className={styles.reason}>
+                  <span className={styles.reasonDay}>{shown.day.label}</span>
+                  <span>{shown.reason}</span>
                 </p>
-              ) : (
-                <p className={styles.readEmpty}>Length, guests, week and hours are read back here.</p>
-              )}
-            </div>
-          </div>
-
-          <div className={styles.stage} data-phase={phase}>
-            {busyIn && <p className={styles.state}><span className={styles.shimmer}>{phase === 'reading' ? 'Reading the request' : 'Lining up calendars'}</span></p>}
-            {phase === 'idle' && <p className={styles.state}>Describe the huddle, then press Suggest times.</p>}
-            {phase === 'error' && <p className={cx(styles.state, styles.err)} role="alert"><AlertTriangle size={iconSize.sm} aria-hidden="true" /> {error}</p>}
-            {phase === 'none' && (
-              <div className={styles.none}>
-                <span className={styles.sky} aria-hidden="true" dangerouslySetInnerHTML={{ __html: quietSky }} />
-                <p className={styles.noneText}>No time fits everyone in those hours. Try another week or part of the day.</p>
-              </div>
-            )}
-            {phase === 'ready' && shown && win && (
-              <>
-                <div className={styles.tableHead}>
-                  <h4 className={styles.th}>Times that fit</h4>
-                  <span className={styles.thNote}>{hourRange(win.start, win.end)} {timeZone}, in calendar order</span>
-                </div>
-                <ol className={styles.slots} aria-label="Times that fit" onMouseLeave={() => !picked && setPreview('')}>
-                  <ElasticIndicator selector='[data-active]' className={styles.hl} />
-                  {ordered.map(({ slot: s, rank }, i) => {
-                    const [dn, dd] = s.day.label.split(', ')
-                    const on = s.id === shown.id
+                <div className={styles.lanes}>
+                  {people.map((p, i) => {
+                    const busyBlocks = shown.busy[p.id] ?? []
                     return (
-                      <li key={s.id} className={styles.item}>
-                        {/* reuse-ok: the whole time slot (day, time, reason, strip) is one hit area that opens the draft */}
-                        <button
-                          type="button"
-                          ref={(el) => { rows.current[i] = el }}
-                          className={styles.slot}
-                          data-on={on || undefined}
-                          data-active={on || undefined}
-                          aria-pressed={picked?.id === s.id}
-                          aria-expanded={picked?.id === s.id}
-                          onMouseEnter={() => !picked && setPreview(s.id)}
-                          onFocus={() => !picked && setPreview(s.id)}
-                          onKeyDown={(e) => slotKey(e, i)}
-                          onClick={() => pick(s)}
-                        >
-                          <span className={styles.day} aria-hidden="true"><b>{dn}</b><span>{dd}</span></span>
-                          <span className={styles.slotMain}>
-                            <span className={styles.slotTime}>
-                              <span className={styles.sr}>{s.day.label}, </span>
-                              {formatRange(s.start, s.end)}
-                              <span className={styles.pick} data-first={rank === 0 || undefined}>Pick {rank + 1}</span>
-                            </span>
-                            <span className={styles.reason} data-warn={s.conflicts.length > 0 || undefined}>
-                              {s.conflicts.length ? <AlertTriangle size={iconSize.sm} aria-hidden="true" /> : <Check size={iconSize.sm} aria-hidden="true" />}
-                              <span>{s.reason}</span>
-                            </span>
-                            <span className={styles.strip} aria-hidden="true">
-                              {blocksOf(s).map((x, k) => (
-                                <span key={`${x.start}-${k}`} className={styles.stripBusy} style={{ left: pct(Math.max(x.start, win.start)), width: `${((Math.min(x.end, win.end) - Math.max(x.start, win.start)) / span) * 100}%` }} />
-                              ))}
-                              <span className={styles.stripSlot} data-warn={s.conflicts.length > 0 || undefined} style={{ left: pct(s.start), width: `${((s.end - s.start) / span) * 100}%` }} />
-                            </span>
-                          </span>
-                        </button>
-                        <AnimatePresence initial={false}>
-                          {picked?.id === s.id && req && (
-                            <motion.div key="draft" className={styles.disclosure} {...collapse} transition={reduced ? transitions.instant : transitions.collapse} onKeyDown={(e) => e.key === 'Escape' && back()}>
-                              <div className={styles.draft}>
-                                <h4 className={styles.draftHead}>Invite draft</h4>
-                                <Input label="Title" value={title} onChange={(e) => setTitle(e.target.value)} />
-                                <p className={styles.dTime}><CalendarDays size={iconSize.sm} aria-hidden="true" /> {picked.day.label}, {formatRange(picked.start, picked.end)} {timeZone}</p>
-                                <div className={styles.dLink}>
-                                  <Video size={iconSize.sm} aria-hidden="true" />
-                                  <span className={styles.linkText}>{meetLink}</span>
-                                  <Button type="button" variant="ghost" size="sm" iconOnly className={styles.copy} aria-label={copied ? 'Link copied' : 'Copy video link'} onClick={copy}>{copied ? <Check size={iconSize.sm} aria-hidden="true" /> : <Copy size={iconSize.sm} aria-hidden="true" />}</Button>
-                                </div>
-                                <p className={styles.guests}>
-                                  <span className={styles.stack}>{[organizer, ...req.people].map((p) => <Avatar key={p.id} name={p.name} size={20} />)}</span>
-                                  <span className={styles.guestText}>You, {guests}</span>
-                                </p>
-                                <div className={styles.dActions}>
-                                  <Button type="button" variant="ghost" size="sm" className={styles.back} onClick={back}><ChevronLeft size={iconSize.sm} aria-hidden="true" /> Change time</Button>
-                                  <Button type="button" variant={sent === 'sent' ? 'soft' : 'primary'} size="sm" className={styles.send} onClick={() => void send()} disabled={sent === 'sending' || sent === 'sent'} data-sent={sent === 'sent' || undefined}>
-                                    <AnimatePresence mode="wait" initial={false}>
-                                      <motion.span key={sent} className={styles.sendLabel} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.instant}>
-                                        {sent === 'sending' ? <><Loader2 size={iconSize.sm} className={styles.spin} aria-hidden="true" /> Sending</> : sent === 'sent' ? <><Check size={iconSize.sm} aria-hidden="true" /> Sent</> : sent === 'error' ? 'Couldn\u2019t send. Retry' : 'Send invite'}
-                                      </motion.span>
-                                    </AnimatePresence>
-                                  </Button>
-                                </div>
-                                {sent === 'sent' && !onSend && <p className={styles.note}>Simulated, nothing was sent.</p>}
-                              </div>
-                            </motion.div>
-                          )}
-                        </AnimatePresence>
-                      </li>
-                    )
-                  })}
-                </ol>
-
-                <div className={styles.tableHead}>
-                  <h4 className={styles.th}>Calendars on {dayName} {dayDate}</h4>
-                  <span className={styles.thNote}>{formatRange(shown.start, shown.end)}</span>
-                </div>
-                <div className={styles.rowsWrap}>
-                  <div className={styles.axisRow}>
-                    <span aria-hidden="true" />
-                    <span className={styles.axis} aria-hidden="true">
-                      {labelled.map((h) => <span key={h} style={{ left: pct(h) }} data-edge={h === win.start ? 'start' : h === win.end ? 'end' : undefined}>{hour(h)}</span>)}
-                    </span>
-                  </div>
-                  <div className={styles.lanes}>
-                    {people.map((p, i) => (
-                      <div
-                        key={p.id}
-                        className={styles.lane}
-                        role="img"
-                        aria-label={`${i === 0 ? 'You' : p.name}: ${(shown.busy[p.id] ?? []).length ? (shown.busy[p.id] ?? []).map((x) => `${x.title}${x.tentative ? ' (maybe)' : ''} ${formatRange(x.start, x.end)}`).join(', ') : 'free'}`}
-                      >
-                        <span className={styles.who}>
-                          <Avatar name={i === 0 ? organizer.name : p.name} size={20} />
-                          <span className={styles.whoName}>{i === 0 ? 'You' : p.name.split(' ')[0]}</span>
-                          <CalMark kind={p.calendar} />
-                        </span>
-                        <span className={styles.laneTrack}>
-                          {hours.map((h) => <span key={h} className={styles.gridline} aria-hidden="true" style={{ left: pct(h) }} />)}
-                          <span key={shown.day.id} className={styles.blocks}>
-                            {(shown.busy[p.id] ?? []).map((x) => (
-                              <span key={`${x.start}-${x.title}`} className={styles.block} data-tentative={x.tentative || undefined} title={x.title} style={{ left: pct(Math.max(x.start, win.start)), width: `${((Math.min(x.end, win.end) - Math.max(x.start, win.start)) / span) * 100}%` }} />
+                      <div key={p.id} className={styles.lane} role="img" aria-label={`${i === 0 ? 'You' : p.name}: ${busyBlocks.length ? busyBlocks.map((x) => `${x.title}${x.tentative ? ' (maybe)' : ''} ${formatRange(x.start, x.end)}`).join(', ') : 'free'}`}>
+                        <span className={styles.who}><Face person={p} /><span className={styles.whoName}>{i === 0 ? 'You' : firstName(p)}</span></span>
+                        <span className={styles.track}>
+                          <AnimatePresence initial={false}>
+                            {busyBlocks.map((x) => (
+                              <motion.span key={`${shown.day.id}-${x.start}`} className={styles.block} data-tentative={x.tentative || undefined} title={x.title} style={{ left: `${pct(Math.max(x.start, win.start))}%`, width: `${pct(Math.min(x.end, win.end)) - pct(Math.max(x.start, win.start))}%` }} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={still ?? transitions.enter} />
                             ))}
-                          </span>
-                          <span
-                            className={styles.band}
-                            aria-hidden="true"
-                            data-warn={shown.conflicts.length > 0 || undefined}
-                            style={{ width: `${((shown.end - shown.start) / span) * 100}%`, '--x': ((shown.start - win.start) / (shown.end - shown.start)) * 100 } as CSSProperties}
-                          />
+                          </AnimatePresence>
                         </span>
                       </div>
-                    ))}
-                  </div>
+                    )
+                  })}
+                  {/* One band across every lane marks the chosen time, and glides when another is picked. */}
+                  <span className={styles.bandRail} aria-hidden="true">
+                    <motion.span className={styles.bandShift} initial={false} animate={{ x: `${pct(shown.start)}%` }} transition={still ?? transitions.spring}>
+                      <span className={styles.band} data-warn={shown.conflicts.length > 0 || undefined} style={{ width: `${(shown.end - shown.start) / span * 100}%` }} />
+                    </motion.span>
+                  </span>
                 </div>
-              </>
+                <div className={styles.axis} aria-hidden="true">
+                  {labelled.map((h) => <span key={h} style={{ left: `${pct(h)}%` }} data-edge={h === win.start ? 'start' : h === win.end ? 'end' : undefined}>{hour(h)}</span>)}
+                </div>
+                <div className={styles.actions}>
+                  <Button ref={opener} type="button" variant="secondary" className={styles.send} onClick={openDraft}>Draft invite</Button>
+                </div>
+              </motion.div>
             )}
-          </div>
-        </div>
-      </div>
+          </AnimatePresence>
+        </>
+      )}
       <p className={styles.sr} role="status" aria-live="polite">{announce}</p>
     </section>
-  )
-}
-
-function Seg({ children, i, reduced }: { children: ReactNode; i: number; reduced: boolean }) {
-  return (
-    <motion.span className={styles.seg} initial={reduced ? false : { opacity: 0, y: 2 }} animate={{ opacity: 1, y: 0 }} transition={reduced ? transitions.instant : { ...transitions.enter, delay: i * stagger.word * 1.25 }}>
-      {children}
-    </motion.span>
   )
 }

@@ -1,0 +1,216 @@
+{
+ "batch": "W3-blocks-nav-team",
+ "requests": [
+  "src/registry/use-cases.json app-shell: update to 'use': 'A new app or full screen needs a frame with sidebar sections, workspace switcher, search, top bar with title, tabs and actions, a slide-over detail panel and a phone menu.' and 'avoid': 'Pages switch in state; pass page/onPageChange to drive it from a router.' Then run npm run skills.",
+  "mail-sidebar-art.ts was deleted with the redesign; run npm run registry and npm run inventory so public/r/mail-sidebar.json and inventory.json stop listing it.",
+  "src/registry/use-cases.json mail-sidebar: describe folders and labels, drag to folder with Undo, row quick actions, reply and compose; sample data, nothing is sent.",
+  "src/registry/use-cases.json selection-toolbar: it is now a floating bar you position yourself; Escape calls onClear; actions accept disabled.",
+  "src/registry/use-cases.json sidebar-rail: it is now an app frame with a left sidebar that folds to a rail, nested project pages, breadcrumb and phone sheet (composes app-shell).",
+  "src/registry/use-cases.json workspace-sidebar: workspace switcher, live search, reorderable favorites, inline new project, storage and account; folds to a rail with [.",
+  "src/registry/use-cases.json invite-people: a single card with suggestions, roles, seat meter and pending list; sending is simulated with no callbacks.",
+  "src/registry/use-cases.json member-profile: cover, identity, facts, counts, activity and project tabs and an edit sheet.",
+  "team-grid-art.ts was deleted with the redesign; npm run registry and npm run inventory should drop it from public/r/team-grid.json and inventory.json.",
+  "src/registry/use-cases.json team-grid: team introduction with portraits (gallery, filmstrip, directory).",
+  "src/registry/use-cases.json team-members: invite chips, pending invites and searchable member list with roles; only seats is a prop; invites are simulated.",
+  "New helper files (app-shell-context/search/sample/demo, docs-sidebar-data, mail-sidebar-data/composer, sidebar-rail-sample) and removed mail-sidebar-art.ts and team-grid-art.ts: run npm run registry, npm run inventory and npm run skills.",
+  "src/templates/template-shell.tsx: its 'Page state' inline Select is 28px high on touch screens (check-item small-targets on saas-app and admin-dashboard); add a min-height of var(--touch-target) under pointer: coarse."
+ ],
+ "appShellApi": {
+  "import": "import { AppShell, ShellSearch, useShell, type NavItem, type ShellPanel, type ShellTab, type Workspace } from '<rel>/blocks/navigation/app-shell'",
+  "usage": "<AppShell brand=\"Acme\" height=\"full\" items={items} page={page} onPageChange={setPage} workspaces={[{ id: 'a', name: 'Acme', plan: 'Team plan' }]} search={<ShellSearch items={commands} onSelect={(c) => setPage(c.id)} />} actions={bell} footer={account} panel={row ? { id: row.id, title: row.name, description: row.owner, content: <Facts />, footer: <Button>Archive</Button> } : null} onPanelClose={() => setRow(null)} />",
+  "NavItem": "id, label, content (required; with tabs it renders above the tab panels, pass null if none); icon, group (section heading; neighbours with the same group share one), description, actions (top bar, one primary), badge, title (top bar heading), tabs: ShellTab[] {id,label,content,count?}, defaultTab, flush (content fills the frame with no padding and scrolls itself; use with height='full'), back {label,onClick}, hidden (not in sidebar, reached via page), children: NavItem[] (nested pages; the parent row unfolds and opens the first)",
+  "props": "brand, items, actions, initial, footer, defaultRail, rail/onRailChange, page/onPageChange, tab/onTabChange(tab,page), collapsibleSections (default true), workspaces/workspace/onWorkspaceChange (replaces brand with WorkspaceSwitcher), search (sidebar slot, ReactNode), panel: ShellPanel|null {id?,title,description?,content,footer?} with onPanelClose, themeToggle (default true), breadcrumbs (trail before the title at 820px frame width and up), railFooter (bottom of the icon rail), height 'page' (default) | 'full', className",
+  "behaviour": "Panel is non-modal and in-frame at 700px frame width and up (focus moves in, Escape closes, focus returns), a modal Drawer below that. Changing page from the sidebar calls onPanelClose. height='full' is 100dvh, override with the --app-shell-height custom property through className. ShellSearch opens CommandPalette, also on Ctrl/Cmd+K. useShell() inside a slot gives {rail, inSheet, closeSheet}. With no items the shell shows sample data.",
+  "changedDefaults": "footer and actions no longer fall back to the sample account and bell when you pass your own items."
+ },
+ "items": [
+  {
+   "name": "app-shell",
+   "catalog": [],
+   "status": "redesigned",
+   "gaps": "Page title shown twice, no workspace switcher, search, tabs, detail panel or full-height mode; icon-box metric cards and head-banded panels; whimsical sample data.",
+   "changes": "Rebuilt frame: collapsible sidebar with foldable sections, rail with tooltips, WorkspaceSwitcher slot, search slot (new ShellSearch), one top bar with title, line tabs and page actions, slide-over detail panel (drawer on phones), phone menu sheet, full-height and flush modes. New sample with working navigation, tabs, search, panel, add and archive. Demo renders it in full-height mode.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "docs-sidebar",
+   "catalog": [
+    "docs-sidebar"
+   ],
+   "status": "redesigned",
+   "gaps": "Garden handbook sample, tree folded to an icon rail by default, two stacked grey header bands, edition picker as an expanding band, hand-rolled highlighter, heading accent bars.",
+   "changes": "Product API docs sample with 11 written pages (docs-sidebar-data.ts). Tree open by default with version DropdownMenu, filter with empty state, gliding hover and travelling current-page mark; one top bar; CodeBlock reuse; byline, previous/next cards; outline jump holds its choice. New props title, versions, initial, onPageChange; defaultCollapsed left out now folds only when the block is small.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "mail-sidebar",
+   "catalog": [
+    "inbox-sidebar"
+   ],
+   "status": "redesigned",
+   "gaps": "Brass band mailbox sample, bordered two-line cards with accent side bars, grey head and footer bands, chip topics, dragged cards clipped by the list scroller, composer that pushed the list down.",
+   "changes": "Product mail sample; compact rows with hover quick actions and move menu; mouse drag with a floating label onto folders, folder icon pulse and Undo toast; travelling folder mark; open in place with Reply; Compose grows into a floating composer (new mail-sidebar-composer.tsx) with validation and simulated send; empty state. New props messages, account, onSend, onMove.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "selection-toolbar",
+   "catalog": [
+    "selection-toolbar"
+   ],
+   "status": "redesigned",
+   "gaps": "Glass workshop sample, header-replacing strip with column head band and hairline table, heavy bordered action buttons, not a floating batch surface.",
+   "changes": "Floating rounded bar with rolling count, morphing noun, ghost actions (destructive in danger colour), dismiss; rises in and leaves faster; Escape and arrow keys; persistent live region. Demo is a project list with select all, rows that collapse out, Undo and empty state. New SelectionAction.disabled.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "sidebar-rail",
+   "catalog": [
+    "sidebar-rail"
+   ],
+   "status": "redesigned",
+   "gaps": "Wrong form factor (top tab bar instead of a sidebar rail), vet clinic sample, boxed stat strip, timeline.",
+   "changes": "Rebuilt on AppShell: left sidebar with sections and nested Projects group, [ shortcut and toggle fold to a rail with tooltips, breadcrumb, avatar group, phone sheet, product sample pages (sidebar-rail-sample.tsx). AppShell gained NavItem.children, breadcrumbs and railFooter for this. defaultCollapsed now defaults to false.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "workspace-sidebar",
+   "catalog": [
+    "workspace-sidebar"
+   ],
+   "status": "redesigned",
+   "gaps": "Vet practice sample, timeline markers, heavy demo app with stat boxes, hand-built switcher menu and filter strip.",
+   "changes": "Composes WorkspaceSwitcher, SearchField, Progress and AppShellMark/GlideHighlight; favorites drag or Alt+arrows; inline project creation; filter with empty state; rail with tooltips and unread dots; small demo pane. Props and WorkspaceTarget kept.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "invite-people",
+   "catalog": [
+    "invite-people"
+   ],
+   "status": "redesigned",
+   "gaps": "Two-column admin ledger with grey head bands, dashed ledger table, crew list and role guide boxes, pottery loft sample, orb portraits.",
+   "changes": "One card: title and team avatar stack, combobox with suggestions, rows with role Select and error state, segmented seat meter with over-limit notice and plan switch, send with loading and success, pending list with resend and revoke, simulated acceptance flying into the stack. Exports and props kept.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "member-profile",
+   "catalog": [
+    "profile-page"
+   ],
+   "status": "redesigned",
+   "gaps": "Salvage diver sample, dense two-column admin layout, vertical section index with accent bar, orb portrait, flat underwater banner.",
+   "changes": "Single column profile with landscape cover, overlapping portrait, Share and Edit, facts, rolling counts, line Tabs, activity feed and project cards with star counts, edit sheet with validation, saving state, saved-field highlight and focus return. Product sample data; art rewritten.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "team-grid",
+   "catalog": [
+    "team-showcase"
+   ],
+   "status": "redesigned",
+   "gaps": "Glass school sample with vessel drawings, orb avatars, roster-and-ledger admin layout.",
+   "changes": "Image-led: gallery where the chosen portrait widens, filmstrip with large portrait and elastic ring over thumbnails, directory rows; arrow keys, pager, copy buttons, horizontal snap on phones. Generated portraits (widened art). New props description and TeamPerson.photo.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "team-members",
+   "catalog": [
+    "team-members"
+   ],
+   "status": "redesigned",
+   "gaps": "Choir tour sample, admin table with grey head bands, column head, footer bar, side column, orb avatars, a mojibake separator.",
+   "changes": "One card: seat meter with rolling count, chip field with role and Send, chips move into Pending invites (resend, revoke), searchable Members list with inline role Select, confirm-to-remove with focus return, empty state; reflows under 560px.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  }
+ ]
+}

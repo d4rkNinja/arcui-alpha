@@ -44,16 +44,16 @@
 
 .headRow { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); }
 .headText { min-width: 0; }
-.title { margin: 0; font-family: var(--font-body); font-size: var(--text-lg); font-weight: var(--weight-medium); letter-spacing: var(--tracking-body); line-height: var(--leading-body); }
-.description { margin: var(--space-0-5) 0 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-body); }
+.title { margin: 0; font-family: var(--font-body); font-size: var(--text-xl); font-weight: var(--weight-medium); letter-spacing: var(--tracking-body); line-height: var(--leading-body); }
+.description { margin: var(--space-0-5) 0 0; color: var(--text-secondary); font-size: var(--text-base); line-height: var(--leading-body); }
 
 .close.close { flex: none; width: var(--control-height-sm); min-width: 0; height: var(--control-height-sm); margin: calc(-1 * var(--space-0-5)) calc(-1 * var(--space-2)) 0 0; padding: 0; color: var(--text-muted); }
 
 /* The content scrolls only at the tallest detent; below it, a drag or scroll opens the sheet first. */
-.body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: var(--space-1) var(--space-4) var(--space-8); overscroll-behavior: contain; scrollbar-width: thin; touch-action: pan-y; font-size: var(--text-sm); line-height: var(--leading-body); }
+.body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: var(--space-1) var(--space-4) var(--space-8); overscroll-behavior: contain; scrollbar-width: thin; touch-action: pan-y; font-size: var(--text-base); line-height: var(--leading-body); }
 .sheet:not([data-expanded]) .body { overflow: hidden; touch-action: none; }
 
-.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.srOnly { position: absolute; width: var(--space-px); height: var(--space-px); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @media (max-width: 40rem) {
   .header { padding-inline: var(--space-4); }

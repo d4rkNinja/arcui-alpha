@@ -1,70 +1,54 @@
 import { seeded } from '../../utilities/cx'
 
-/** Sample data for the cone globe: seed cone batches arriving at one seed bank. Replace `GLOBE_TX` with a query on your batch records. */
+/** Sample data for the payments globe. Replace `GLOBE_TX` with a query on your payment records. */
 export interface GlobeCity { name: string; code: string; lat: number; lon: number }
-export interface GlobeTx { id: number; minute: number; city: number; amount: number }
+export interface GlobeTx { id: number; /** Minutes since midnight UTC. */ minute: number; city: number; amount: number }
 
-/** Index 0 is the seed bank: every batch arcs in to it. The other entries are invented collection districts. */
+/** Index 0 is headquarters: every payment arcs in to it. */
 export const GLOBE_CITIES: GlobeCity[] = [
-  { name: 'Fernhollow Seed Bank', code: 'FSB', lat: 46.5, lon: -121 },
-  { name: 'Quartzleaf Ridge', code: 'QLR', lat: 53, lon: -123.5 },
-  { name: 'Mossgate Fell', code: 'MGF', lat: 59.5, lon: 24 },
-  { name: 'Wattlefern Gully', code: 'WFG', lat: -36.5, lon: 145 },
-  { name: 'Emberstone Pass', code: 'EMP', lat: 43, lon: -109.5 },
-  { name: 'Cobblebrook', code: 'CBB', lat: 48, lon: -67.5 },
-  { name: 'Reedmere Bend', code: 'RMB', lat: 45, lon: -90 },
-  { name: 'Dustbell Gap', code: 'DBG', lat: 35, lon: -107 },
-  { name: 'Hazelwick', code: 'HZW', lat: 34, lon: -85 },
-  { name: 'Alerce Terrace', code: 'ALT', lat: -39, lon: -71.5 },
-  { name: 'Jacaranda Reach', code: 'JCR', lat: -22.5, lon: -49.5 },
-  { name: 'Lindenvale', code: 'LDV', lat: 49, lon: 9 },
-  { name: 'Bramblewold', code: 'BBW', lat: 56, lon: -3 },
-  { name: 'Spindlewood', code: 'SPW', lat: 60.5, lon: 11 },
-  { name: 'Frostmarrow', code: 'FMW', lat: 63, lon: 31 },
-  { name: 'Corkoak Cove', code: 'COC', lat: 40, lon: -6.5 },
-  { name: 'Nightjar Steppe', code: 'NJS', lat: 55, lon: 61 },
-  { name: 'Gaurwood Landing', code: 'GWL', lat: 19.5, lon: 97.5 },
-  { name: 'Larchtail Spur', code: 'LTS', lat: 53.5, lon: 104 },
-  { name: 'Maplefall', code: 'MPF', lat: 44, lon: 136 },
-  { name: 'Camphor Meadow', code: 'CPM', lat: 35.5, lon: 139 },
-  { name: 'Baobab Basin', code: 'BBB', lat: -4, lon: 13.5 },
-  { name: 'Thornveld Quarter', code: 'TVQ', lat: -27.5, lon: 27.5 },
-  { name: 'Huonpine Cut', code: 'HPC', lat: -43, lon: 146 },
+  { name: 'Lisbon', code: 'PT', lat: 38.7, lon: -9.1 },
+  { name: 'London', code: 'GB', lat: 51.5, lon: -0.1 },
+  { name: 'New York', code: 'US', lat: 40.7, lon: -74 },
+  { name: 'San Francisco', code: 'US', lat: 37.8, lon: -122.4 },
+  { name: 'Toronto', code: 'CA', lat: 43.7, lon: -79.4 },
+  { name: 'Mexico City', code: 'MX', lat: 19.4, lon: -99.1 },
+  { name: 'S\u00e3o Paulo', code: 'BR', lat: -23.6, lon: -46.6 },
+  { name: 'Buenos Aires', code: 'AR', lat: -34.6, lon: -58.4 },
+  { name: 'Stockholm', code: 'SE', lat: 59.3, lon: 18.1 },
+  { name: 'Berlin', code: 'DE', lat: 52.5, lon: 13.4 },
+  { name: 'Lagos', code: 'NG', lat: 6.5, lon: 3.4 },
+  { name: 'Nairobi', code: 'KE', lat: -1.3, lon: 36.8 },
+  { name: 'Cape Town', code: 'ZA', lat: -33.9, lon: 18.4 },
+  { name: 'Dubai', code: 'AE', lat: 25.2, lon: 55.3 },
+  { name: 'Mumbai', code: 'IN', lat: 19.1, lon: 72.9 },
+  { name: 'Singapore', code: 'SG', lat: 1.35, lon: 103.8 },
+  { name: 'Seoul', code: 'KR', lat: 37.6, lon: 127 },
+  { name: 'Tokyo', code: 'JP', lat: 35.7, lon: 139.7 },
+  { name: 'Sydney', code: 'AU', lat: -33.9, lon: 151.2 },
 ]
 
-/** The sample day stops here: 15:27:40 depot time, in minutes. */
-export const LIVE_MINUTE = 15 * 60 + 27 + 40 / 60
+/** The sample day stops here: 15:27 UTC, in minutes. */
+export const LIVE_MINUTE = 15 * 60 + 27
 export const DAY_MINUTES = 1440
 export const HQ = 0
-/** Sample kilograms of cones delivered to the seed bank by `LIVE_MINUTE`. */
-export const TONNES_TODAY = 7_380
+/** How often each city pays, relative to the others. */
+export const CITY_WEIGHTS = [0.5, 1.9, 1.7, 1.3, 0.8, 0.6, 0.9, 0.4, 0.5, 1.1, 0.5, 0.4, 0.4, 0.7, 0.9, 1, 0.6, 1.2, 0.8]
+export const PLAN_PRICES = [24, 24, 48, 48, 96, 96, 240, 480, 960]
 
-const TOP: Record<number, number> = { 1: 812, 2: 655, 3: 540 }
-const WEIGHTS = [0.9, 0.7, 0.6, 0.95, 0.8, 0.75, 0.7, 0.85, 0.65, 0.8, 0.7, 0.6, 0.75, 0.65, 0.6, 0.7, 0.85, 0.9, 0.95, 0.75, 0.9]
+/** A city picked in proportion to `CITY_WEIGHTS`, from a number between 0 and 1. */
+export function pickCity(r: number) {
+  let left = r * CITY_WEIGHTS.reduce((a, b) => a + b, 0)
+  return Math.max(0, CITY_WEIGHTS.findIndex((w) => (left -= w) <= 0))
+}
 
 function build(): GlobeTx[] {
   const rand = seeded(4417)
-  const rest = TONNES_TODAY - Object.values(TOP).reduce((a, b) => a + b, 0)
-  const weightSum = WEIGHTS.reduce((a, b) => a + b, 0)
-  const out: GlobeTx[] = []
-  let id = 0
-  GLOBE_CITIES.forEach((_, city) => {
-    const target = TOP[city] ?? Math.floor((rest * WEIGHTS[city === 0 ? 20 : city - 4]) / weightSum)
-    const count = city > 0 && city < 4 ? 34 : 24
-    const rows = Array.from({ length: count }, () => ({ minute: LIVE_MINUTE * Math.pow(rand(), 0.85), weight: 0.3 + rand() * 1.7 }))
-    const total = rows.reduce((a, r) => a + r.weight, 0)
-    let given = 0
-    rows.forEach((r, i) => {
-      const amount = i === rows.length - 1 ? target - given : Math.floor((target * r.weight) / total)
-      given += amount
-      out.push({ id: id++, minute: r.minute, city, amount })
-    })
+  const out = Array.from({ length: 640 }, () => {
+    // Busier as Europe and the Americas come online.
+    const minute = LIVE_MINUTE * Math.pow(rand(), 0.72)
+    return { minute, city: pickCity(rand()), amount: PLAN_PRICES[Math.floor(rand() * PLAN_PRICES.length)] }
   })
-  // Pin the day total: any rounding gap lands on the last batch.
-  const gap = TONNES_TODAY - out.reduce((a, t) => a + t.amount, 0)
-  out.sort((a, b) => a.minute - b.minute)
-  out[out.length - 1].amount += gap
-  return out
+  return out.sort((a, b) => a.minute - b.minute).map((tx, id) => ({ id, ...tx }))
 }
 export const GLOBE_TX: GlobeTx[] = build()
 

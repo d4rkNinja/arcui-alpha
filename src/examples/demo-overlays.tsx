@@ -1,14 +1,16 @@
-/** Demos for the vendored overlay and feedback components. */
+/** Demos for the vendored overlay and feedback components. Every name, figure and outcome here is sample data. */
 import { iconSize } from '../design-system/tokens/tokens'
-import { useState, type ComponentType, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { Archive, Bold, CircleDashed, Italic, Copy, CreditCard, Folder, HardDrive, HelpCircle, Link2, MoreHorizontal, PanelRight, Pencil, Plus, Rocket, Settings, SkipForward, Trash2, Upload, User, UserPlus, X } from 'lucide-react'
-import { enter } from '../design-system/motion/presets'
-import { Button } from '../components/actions/button/button'
+import { Archive, Bold, Check, Copy, CreditCard, FileText, HelpCircle, Italic, KeyRound, Link2, MessageSquare, MoreHorizontal, PanelRight, Pin, PinOff, Plus, Receipt, RotateCcw, Settings, Share2, SkipForward, Sheet, Trash2, Upload, User, Users } from 'lucide-react'
+import { collapse, enter } from '../design-system/motion/presets'
+import { GlideHighlight } from '../design-system/motion/indicator'
+import { Button, type ButtonStatus } from '../components/actions/button/button'
 import { Avatar } from '../components/data-display/avatar/avatar'
+import { Badge } from '../components/data-display/badge/badge'
 import SegmentedControl from '../components/inputs/segmented-control/segmented-control'
 import { Input } from '../components/inputs/input/input'
-import { BottomSheet } from '../components/overlays/bottom-sheet/bottom-sheet'
+import { BottomSheet, BottomSheetClose } from '../components/overlays/bottom-sheet/bottom-sheet'
 import { ContextMenu } from '../components/overlays/context-menu/context-menu'
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from '../components/overlays/dialog/dialog'
 import { Drawer, DrawerClose, DrawerContent, DrawerTrigger } from '../components/overlays/drawer/drawer'
@@ -17,7 +19,7 @@ import { HoverCard, HoverCardProfile } from '../components/overlays/hover-card/h
 import { Popover, PopoverClose, PopoverContent, PopoverFooter, PopoverHeader, PopoverTrigger } from '../components/overlays/popover/popover'
 import { Tooltip } from '../components/overlays/tooltip/tooltip'
 import { UserMenu } from '../components/overlays/user-menu/user-menu'
-import { Alert } from '../components/feedback/alert/alert'
+import { Alert, type AlertTone } from '../components/feedback/alert/alert'
 import { AnnouncementBar } from '../components/feedback/announcement-bar/announcement-bar'
 import { CookieConsent } from '../components/feedback/cookie-consent/cookie-consent'
 import { Countdown } from '../components/feedback/countdown/countdown'
@@ -30,527 +32,665 @@ import Toast from '../components/feedback/toast/toast'
 import { ToastStack, ToastStackProvider, useToastStack } from '../components/feedback/toast-stack/toast-stack'
 import { UsageMeter } from '../components/feedback/usage-meter/usage-meter'
 import { v2Avatar } from '../utilities/arc/v2-avatars'
-import { Badge } from '../components/data-display/badge/badge'
-import { Center, Column, Foot, Lines, Meta, Muted, Row, Surface, Title, Window } from './stage'
-import s from './stage.module.css'
+import { Muted } from './stage'
 import d from './demo-overlays.module.css'
 
 const later = (ms = 900) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
-const pageTasks = [
-  { name: 'Checkout copy', owner: 'Emma Collins', state: 'In review', tone: 'info' as const },
-  { name: 'Address autofill', owner: 'Daniel Kim', state: 'Building', tone: 'neutral' as const },
-  { name: 'Receipt email', owner: 'Ava Mitchell', state: 'Done', tone: 'success' as const },
-  { name: 'Empty cart art', owner: 'Marcus Johnson', state: 'Blocked', tone: 'warning' as const },
-]
+/** A simulated request: idle, then a spinner, then the drawn tick. */
+function useSend(ms = 1100) {
+  const [status, setStatus] = useState<ButtonStatus>('idle')
+  const send = () => {
+    if (status !== 'idle') return
+    setStatus('loading')
+    void later(ms).then(() => setStatus('success'))
+  }
+  return { status, send, reset: () => setStatus('idle') }
+}
 
-/** A sample app page that overlays sit on top of. */
-function MockPage({ className, action, children }: { className: string; action?: ReactNode; children?: ReactNode }) {
+/** The bare stage: the component, one optional row of state controls under it and one short note. */
+function Scene({ children, wide, note, options, value, onChange, label = 'Variant' }: {
+  children: ReactNode; wide?: 'md' | 'lg'; note?: ReactNode
+  options?: string[]; value?: string; onChange?: (value: string) => void; label?: string
+}) {
   return (
-    <div className={`${d.page} ${className}`}>
-      <div className={d.topbar}>
-        <span className={d.mark} aria-hidden="true">N</span>
-        <strong>Northwind</strong>
-        <span className={d.topnav}><span data-current="">Projects</span><span>Team</span><span>Billing</span></span>
-        <span className={d.who}><Avatar name="Emma Collins" src={v2Avatar('Emma Collins')} size="sm" /></span>
-      </div>
-      <div className={d.body}>
-        <div className={d.head}>
-          <div className={d.heading}><h2>Atlas web app</h2><p>Sample project · updated 2 hours ago</p></div>
-          {action}
-        </div>
-        <dl className={d.stats}>
-          <div><dt>Open issues</dt><dd>9</dd></div>
-          <div><dt>In review</dt><dd>3</dd></div>
-          <div><dt>Due</dt><dd>Oct 14</dd></div>
-        </dl>
-        <ul className={d.table}>
-          {pageTasks.map((task) => (
-            <li key={task.name}><span>{task.name}</span><span>{task.owner}</span><Badge tone={task.tone}>{task.state}</Badge></li>
-          ))}
-        </ul>
-      </div>
+    <div className={`${d.scene} ${wide ? d[wide] : ''}`}>
       {children}
+      {options && <SegmentedControl label={label} value={value!} onValueChange={onChange!} options={options.map((o) => ({ value: o, label: o }))} />}
+      {note && <Muted>{note}</Muted>}
     </div>
   )
 }
 
+/** A card heading with one quiet line under it. */
+const Heading = ({ title, children, end }: { title: string; children?: ReactNode; end?: ReactNode }) => (
+  <div className={d.heading}>
+    <div>
+      <p className={d.title}>{title}</p>
+      {children && <p className={d.detail}>{children}</p>}
+    </div>
+    {end}
+  </div>
+)
+
+const Facts = ({ rows }: { rows: [string, ReactNode][] }) => (
+  <dl className={d.facts}>{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+)
+
+const buildLog: [string, string][] = [['Install dependencies', '21s'], ['Type check', '14s'], ['Run 318 tests', '46s'], ['Build 214 pages', '19s'], ['Upload assets', '8s']]
+
 function BottomSheetDemo() {
-  const [open, set] = useState(false)
+  const promote = useSend()
+  const [copied, setCopied] = useState(false)
   return (
-    <>
-      <MockPage className={d.pageSheet} action={<Button variant="secondary" onClick={() => set(true)}>View summary</Button>} />
-      <BottomSheet title="Project summary" description="Drag the handle to resize, or flick down to close." open={open} onOpenChange={set} detents={[0.5, 0.9]}>
-        <ul className={s.list}>
-          {[['Owner', 'Emma Collins'], ['Open issues', '9'], ['In review', '3'], ['Due', 'Oct 14']].map(([k, v]) => (
-            <li key={k} className={s.item}><span>{k}</span><span>{v}</span></li>
-          ))}
-        </ul>
+    <Scene note="Sample deploy. Drag the handle up for the build log.">
+      <BottomSheet
+        trigger={<Button size="lg" variant="secondary" onClick={() => { promote.reset(); setCopied(false) }}>View deploy 482</Button>}
+        title="Deploy 482"
+        description="main at a3f9c2e, 4 minutes ago by Maya Okafor"
+        detents={[0.56, 0.92]}
+      >
+        <dl className={d.figures}>
+          <div><dt>Build time</dt><dd>1m 48s</dd></div>
+          <div><dt>Pages</dt><dd>214</dd></div>
+          <div><dt>Bundle</dt><dd>186 kB</dd></div>
+        </dl>
+        <div className={d.actions}>
+          <Button status={promote.status} successLabel="Promoted" onClick={promote.send}>Promote to production</Button>
+          <Button variant="ghost" onClick={() => setCopied(true)}>{copied ? <Check size={iconSize.sm} aria-hidden="true" /> : <Copy size={iconSize.sm} aria-hidden="true" />}{copied ? 'Link copied' : 'Copy preview link'}</Button>
+        </div>
+        <p className={d.subhead}>Build log</p>
+        <ul className={d.lines}>{buildLog.map(([step, time]) => <li key={step}><Check size={iconSize.sm} aria-hidden="true" /><span>{step}</span><span className={d.quiet}>{time}</span></li>)}</ul>
+        <div className={d.sheetAction}><BottomSheetClose asChild><Button variant="secondary">Done</Button></BottomSheetClose></div>
       </BottomSheet>
-    </>
+    </Scene>
   )
 }
+
+type FileRow = { id: string; name: string; meta: string; pinned?: boolean; kind: 'doc' | 'sheet' }
+const startFiles: FileRow[] = [
+  { id: 'plan', name: 'Launch plan', meta: 'Edited 2 hours ago by Maya', kind: 'doc' },
+  { id: 'budget', name: 'Q3 budget', meta: 'Edited yesterday by Theo', kind: 'sheet' },
+  { id: 'notes', name: 'Interview notes', meta: 'Edited 12 May by Sana', kind: 'doc' },
+]
 
 function ContextDemo() {
-  const [last, setLast] = useState('')
-  const item = (id: string, label: string, icon: React.ReactNode, extra: { destructive?: boolean; shortcut?: string; separatorBefore?: boolean; description?: string } = {}) => ({ id, label, icon, ...extra, onSelect: () => setLast(`${label} chosen`) })
+  const [files, setFiles] = useState(startFiles)
+  const [said, setSaid] = useState('')
+  const copies = useRef(0)
+  const list = useRef<HTMLUListElement>(null)
+  const change = (id: string, patch: Partial<FileRow>) => setFiles((all) => all.map((f) => (f.id === id ? { ...f, ...patch } : f)))
+  const items = (file: FileRow) => [
+    { id: 'pin', label: file.pinned ? 'Unpin' : 'Pin to top', icon: file.pinned ? <PinOff size={iconSize.sm} /> : <Pin size={iconSize.sm} />, shortcut: 'P', onSelect: () => { change(file.id, { pinned: !file.pinned }); setSaid(`${file.name} ${file.pinned ? 'unpinned' : 'pinned'}`) } },
+    { id: 'link', label: 'Copy link', icon: <Link2 size={iconSize.sm} />, onSelect: () => { change(file.id, { meta: 'Link copied' }); setSaid(`Link to ${file.name} copied`) } },
+    { id: 'dup', label: 'Duplicate', icon: <Copy size={iconSize.sm} />, shortcut: 'D', onSelect: () => { copies.current += 1; setFiles((all) => all.flatMap((f) => (f.id === file.id ? [f, { ...f, id: `${f.id}-${copies.current}`, name: `${f.name} copy`, meta: 'Just now', pinned: false }] : [f]))); setSaid(`${file.name} duplicated`) } },
+    {
+      id: 'delete', label: 'Delete', icon: <Trash2 size={iconSize.sm} />, destructive: true, separatorBefore: true,
+      onSelect: () => {
+        const at = ordered.findIndex((f) => f.id === file.id)
+        const neighbour = ordered[at + 1] ?? ordered[at - 1]
+        setFiles((all) => all.filter((f) => f.id !== file.id))
+        setSaid(`${file.name} deleted`)
+        // The row that held focus is leaving, so hand it to its neighbour once the menu has given focus back.
+        if (neighbour) setTimeout(() => list.current?.querySelector<HTMLElement>(`[role="group"][aria-label="${neighbour.name}"]`)?.focus(), 0)
+      },
+    },
+  ]
+  const ordered = [...files].sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned))
   return (
-    <Center width="lg">
-      <Window title="Project files" width="lg">
-        <Meta><Folder size={iconSize.sm} aria-hidden="true" /> Sample files · quarterly launch</Meta>
-        <ul className={d.fileList}>
-          {['Launch brief', 'Keynote draft'].map((name) => (
-            <li key={name} className={d.fileRow}><span>{name}</span><span>Edited last week</span></li>
-          ))}
-          <li>
-            <ContextMenu title="Quarterly launch" items={[item('rename', 'Rename', <Pencil size={iconSize.sm} />, { shortcut: 'R' }), item('copy', 'Copy link', <Link2 size={iconSize.sm} />), item('dup', 'Duplicate', <Copy size={iconSize.sm} />, { shortcut: 'D' }), item('archive', 'Archive', <Archive size={iconSize.sm} />, { description: 'Hide it from the sidebar' }), item('delete', 'Delete', <Trash2 size={iconSize.sm} />, { destructive: true, separatorBefore: true })]}>
-              <div className={`${d.fileRow} ${d.fileTarget}`} tabIndex={0}>
-                <span>Quarterly launch</span>
-                <span className={d.ctxAction}><MoreHorizontal size={iconSize.sm} aria-hidden="true" /> Right-click or press Enter</span>
-              </div>
-            </ContextMenu>
-          </li>
-          {['Budget numbers'].map((name) => (
-            <li key={name} className={d.fileRow}><span>{name}</span><span>Edited yesterday</span></li>
-          ))}
+    <Scene wide="md" note="Sample files. Right-click or press Enter on one.">
+      <div className={d.card}>
+        <Heading title="Project files" end={(files.length !== startFiles.length || files.some((f, i) => f !== startFiles[i])) && <Button size="sm" variant="ghost" onClick={() => { setFiles(startFiles); setSaid('') }}>Reset</Button>}>{`${files.length} ${files.length === 1 ? 'file' : 'files'}`}</Heading>
+        <ul className={d.files} ref={list}>
+          <GlideHighlight hover="li" className={d.highlight} />
+          <AnimatePresence initial={false}>
+            {ordered.map((file) => (
+              <motion.li key={file.id} layout="position" {...collapse}>
+                <ContextMenu title={file.name} label={file.name} items={items(file)}>
+                  <div className={d.file}>
+                    {file.kind === 'sheet' ? <Sheet size={iconSize.md} aria-hidden="true" /> : <FileText size={iconSize.md} aria-hidden="true" />}
+                    <span className={d.fileText}><span>{file.name}</span><span className={d.quiet}>{file.meta}</span></span>
+                    {file.pinned && <Pin size={iconSize.sm} aria-label="Pinned" />}
+                    <MoreHorizontal size={iconSize.md} aria-hidden="true" />
+                  </div>
+                </ContextMenu>
+              </motion.li>
+            ))}
+          </AnimatePresence>
         </ul>
-        <Foot>
-          <Muted>Right-click the highlighted row, or focus it and press Enter.</Muted>
-          <span data-push=""><Badge tone="info">Sample data</Badge></span>
-        </Foot>
-      </Window>
-      <p className={d.hidden} role="status" aria-live="polite">{last}</p>
-      <Muted>Sample files. Actions only report back here.</Muted>
-    </Center>
+        <span className={d.srOnly} role="status">{said}</span>
+      </div>
+    </Scene>
   )
 }
 
+const changes: [string, string][] = [['Invoices export to CSV', 'Maya Okafor'], ['Search matches client names', 'Theo Lindqvist'], ['Invites no longer send twice', 'Sana Rahman']]
+
 function DialogDemo() {
-  const [name, set] = useState('Atlas web app')
+  const ship = useSend(1300)
+  const shipped = ship.status === 'success'
   return (
-    <Dialog>
-      <MockPage className={d.pageSheet} action={<DialogTrigger asChild><Button aria-label="Rename project, open dialog">Rename project</Button></DialogTrigger>} />
-      <DialogContent
-          title="Rename project"
-          description="Choose a short name your team will recognise."
-          icon={<Pencil />}
-          footer={<>
-            <span data-start="">Sample project</span>
-            <DialogClose asChild><Button variant="ghost">Cancel</Button></DialogClose>
-            <DialogClose asChild><Button disabled={!name.trim()}>Save name</Button></DialogClose>
-          </>}
+    <Scene note="Sample release. Nothing is deployed.">
+      <Dialog onOpenChange={(open) => open && ship.reset()}>
+        <DialogTrigger asChild><Button size="lg" aria-label="Review release, open dialog">Review release</Button></DialogTrigger>
+        <DialogContent
+          title={shipped ? 'Version 2.8 is live' : 'Ship version 2.8?'}
+          description={shipped ? 'Everyone on the workspace has the new version.' : 'Customers see these changes as soon as you ship.'}
+          icon={shipped ? <Check /> : undefined}
+          tone={shipped ? 'success' : 'accent'}
+          footer={shipped
+            ? <DialogClose asChild><Button autoFocus>Done</Button></DialogClose>
+            : <>
+              <DialogClose asChild><Button variant="ghost">Not yet</Button></DialogClose>
+              <Button status={ship.status} successLabel="Shipped" onClick={ship.send}>Ship release</Button>
+            </>}
         >
-          <Input label="Project name" value={name} onChange={(e) => set(e.target.value)} maxLength={40} showCount />
+          {shipped ? null : <ul className={d.changes}>{changes.map(([what, who]) => <li key={what}><Avatar name={who} src={v2Avatar(who)} size="sm" aria-hidden="true" /><span><span>{what}</span><span className={d.quiet}>{who}</span></span></li>)}</ul>}
         </DialogContent>
-    </Dialog>
+      </Dialog>
+    </Scene>
   )
 }
 
 function DrawerDemo() {
+  const [side, setSide] = useState('Right')
+  const remind = useSend()
   return (
-    <Drawer>
-      <MockPage
-        className={d.pageSheet}
-        action={<DrawerTrigger asChild><Button variant="secondary" aria-label="Project details, open drawer"><PanelRight size={iconSize.md} /> Project details</Button></DrawerTrigger>}
-      />
-      <DrawerContent
-        title="Project details"
-        description="Sample record. Nothing here is saved."
-        icon={<PanelRight />}
-        footer={<>
-          <span data-start="">Sample data</span>
-          <DrawerClose asChild><Button variant="ghost">Close</Button></DrawerClose>
-          <DrawerClose asChild><Button>Done</Button></DrawerClose>
-        </>}
-      >
-        <ul className={s.list}>
-          {[['Owner', 'Emma Collins'], ['Status', 'In review'], ['Due', 'October 14'], ['Issues', '9 open'], ['Files', '8']].map(([k, v]) => (
-            <li key={k} className={s.item}><span>{k}</span><span>{v}</span></li>
-          ))}
-        </ul>
-      </DrawerContent>
-    </Drawer>
+    <Scene options={['Right', 'Left', 'Bottom']} value={side} onChange={setSide} label="Side" note="Sample invoice. Nothing is sent.">
+      <Drawer onOpenChange={(open) => open && remind.reset()}>
+        <DrawerTrigger asChild><Button size="lg" variant="secondary" aria-label="View invoice 2048, open drawer"><PanelRight size={iconSize.md} aria-hidden="true" /> View invoice 2048</Button></DrawerTrigger>
+        <DrawerContent
+          side={side.toLowerCase() as 'right' | 'left' | 'bottom'}
+          title="Invoice 2048"
+          description="Halden Studio, issued 2 May"
+          icon={<Receipt />}
+          footer={<>
+            <DrawerClose asChild><Button variant="ghost">Close</Button></DrawerClose>
+            <Button status={remind.status} successLabel="Reminder sent" onClick={remind.send}>Send reminder</Button>
+          </>}
+        >
+          <div className={d.amount}>
+            <span>$4,280.00</span>
+            <Badge tone="warning" dot>Due in 6 days</Badge>
+          </div>
+          <ul className={d.lines}>
+            <li><span>Design sprint, 3 days</span><span className={d.end}>$2,700.00</span></li>
+            <li><span>Front-end build, 12 hours</span><span className={d.end}>$1,380.00</span></li>
+            <li><span>Hosting, May</span><span className={d.end}>$200.00</span></li>
+          </ul>
+          <Facts rows={[['Billed to', 'accounts@halden.example'], ['Due', '16 May'], ['Terms', '14 days']]} />
+        </DrawerContent>
+      </Drawer>
+    </Scene>
   )
 }
+
+const cookiePolicy = { label: 'Cookie policy', href: '#cookies' }
 
 function CookieDemo() {
+  const [round, setRound] = useState(0)
   return (
-    <MockPage className={d.pageCookie}>
-      <CookieConsent strategy="absolute" />
-    </MockPage>
+    <div className={`${d.scene} ${d.lg}`}>
+      <div className={d.viewport}>
+        <div className={d.page}>
+          <p className={d.title}>Meridian help centre</p>
+          <p>Guides for billing, roles and exports.</p>
+          <ul className={d.lines}>{['Invite your team', 'Change the billing date', 'Export a report', 'Set up single sign-on'].map((t) => <li key={t}><FileText size={iconSize.sm} aria-hidden="true" /><span>{t}</span></li>)}</ul>
+        </div>
+        <CookieConsent key={round} strategy="absolute" policy={cookiePolicy} labels={{ message: 'We use cookies to keep you signed in. Optional ones show us which guides help.' }} />
+      </div>
+      <Button size="sm" variant="ghost" onClick={() => setRound(round + 1)}><RotateCcw size={iconSize.sm} aria-hidden="true" /> Ask again</Button>
+    </div>
   )
 }
+
+const threeDays = () => Date.now() + 3 * 86_400_000 + 4 * 3_600_000 + 12 * 60_000 + 30_000
 
 function CountdownDemo() {
-  const [target, setTarget] = useState(() => Date.now() + 3 * 86_400_000 + 3 * 3_600_000 + 23 * 60_000 + 40_000)
+  const [variant, setVariant] = useState('Large')
+  const [run, setRun] = useState(() => ({ target: threeDays(), short: false }))
+  const clock = <Countdown key={`${run.target}-${variant}`} target={run.target} variant={variant === 'Large' ? 'large' : 'compact'} label="Version 3 opens in" completeLabel="Live now" />
   return (
-    <Surface width="lg" style={{ maxWidth: 'calc(var(--unit) * 110)' }}>
-      <Center>
-        <div className={d.centered}><Title detail="Tue, Dec 29 · 10:00 AM PT">Fieldwork 2.0 keynote</Title></div>
-        <div style={{ width: '100%' }}><Countdown key={target} target={target} /></div>
-        <Button size="sm" onClick={() => setTarget(Date.now() + 10_000)}><SkipForward size={iconSize.sm} /> Skip to last 10s</Button>
-      </Center>
-    </Surface>
+    <Scene wide="md" options={['Large', 'Compact']} value={variant} onChange={setVariant}>
+      <div className={d.card}>
+        {variant === 'Large'
+          ? <><div className={d.centered}><p className={d.title}>Version 3 launch</p><p className={d.detail}>Sample event, online</p></div><div className={d.fill}>{clock}</div></>
+          : <div className={d.banner}><span>Version 3 opens in</span>{clock}</div>}
+        <Button variant="secondary" onClick={() => setRun(run.short ? { target: threeDays(), short: false } : { target: Date.now() + 10_000, short: true })}>
+          {run.short ? <RotateCcw size={iconSize.sm} aria-hidden="true" /> : <SkipForward size={iconSize.sm} aria-hidden="true" />}
+          {run.short ? 'Reset timer' : 'Skip to last 10 seconds'}
+        </Button>
+      </div>
+    </Scene>
   )
 }
 
+const reviewers = [
+  { name: 'Maya Okafor', state: 'Approved' },
+  { name: 'Sana Rahman', state: 'Approved' },
+  { name: 'Theo Lindqvist', state: 'Waiting' },
+]
+
 function PopoverDemo() {
+  const remind = useSend()
   return (
-    <Center width="lg">
-      <Window title="Checkout redesign" width="lg">
-        <Meta><Rocket size={iconSize.sm} aria-hidden="true" /> Sample project · shipping Friday</Meta>
-        <ul className={d.fileList}>
-          <li className={d.fileRow}><span>Payments pass</span><span>Done</span></li>
-          <li className={d.fileRow}><span>Copy review</span><span>Done</span></li>
-          <li>
-            <div className={d.fileRow}>
-              <span>Launch approval</span>
-              <span className={d.reviewCell}>
-                <Badge tone="warning">In review</Badge>
-                <Popover>
-                  <PopoverTrigger asChild><Button size="sm" variant="ghost" aria-label="Why in review? Open popover"><HelpCircle size={iconSize.sm} /> Why?</Button></PopoverTrigger>
-                  <PopoverContent aria-label="Why in review">
-                    <PopoverHeader icon={<HelpCircle />} title="Why is this in review?" description="Two reviewers need to approve before it can ship. One has approved so far." />
-                    <PopoverFooter>
-                      <span data-start="">Sample data</span>
-                      <PopoverClose asChild><Button size="sm" variant="secondary">Got it</Button></PopoverClose>
-                    </PopoverFooter>
-                  </PopoverContent>
-                </Popover>
-              </span>
-            </div>
-          </li>
-        </ul>
-        <Foot>
-          <Muted>Open the popover next to the review status.</Muted>
-          <span data-push=""><Badge tone="info">Sample data</Badge></span>
-        </Foot>
-      </Window>
-      <Muted>Sample launch. Nothing here is approved for real.</Muted>
-    </Center>
+    <Scene note="Sample review. No message is sent.">
+      <Popover onOpenChange={(open) => open && remind.reset()}>
+        <PopoverTrigger asChild><Button size="lg" variant="secondary" aria-label="2 of 3 approvals, open popover"><Users size={iconSize.md} aria-hidden="true" /> 2 of 3 approvals</Button></PopoverTrigger>
+        <PopoverContent aria-label="Approvals" className={d.approvals}>
+          <PopoverHeader title="Waiting on Theo" description="A release ships after three approvals." />
+          <ul className={d.people}>{reviewers.map((r) => <li key={r.name}><Avatar name={r.name} src={v2Avatar(r.name)} size="sm" aria-hidden="true" /><span>{r.name}</span><Badge tone={r.state === 'Approved' ? 'success' : 'neutral'} dot>{r.state}</Badge></li>)}</ul>
+          <PopoverFooter>
+            <PopoverClose asChild><Button size="sm" variant="ghost">Close</Button></PopoverClose>
+            <Button size="sm" status={remind.status} successLabel="Reminder sent" onClick={remind.send}>Remind Theo</Button>
+          </PopoverFooter>
+        </PopoverContent>
+      </Popover>
+    </Scene>
   )
+}
+
+type Notice = { tone: AlertTone; title: string; body: string; action: string; after?: [string, string, string] }
+const alerts: Record<string, Notice> = {
+  Info: { tone: 'info', title: 'Maintenance on Sunday', body: 'Exports pause from 02:00 to 02:30 UTC.', action: 'Remind me', after: ['Reminder set', 'We will email you on Saturday evening.', 'View schedule'] },
+  Success: { tone: 'success', title: 'Domain verified', body: 'Mail now sends from billing.halden.example.', action: 'View records' },
+  Warning: { tone: 'warning', title: 'API key expires in 3 days', body: 'Requests signed with it will fail after Friday.', action: 'Rotate key', after: ['Key rotated', 'The old key stops working tonight.', 'Copy new key'] },
+  Danger: { tone: 'danger', title: 'Payment failed', body: 'The card ending 4021 was declined.', action: 'Retry payment', after: ['Payment received', 'Your plan is active until 14 June.', 'View receipt'] },
 }
 
 function AlertDemo() {
-  const [state, setState] = useState<'paused' | 'busy' | 'done'>('paused')
-  const reconnect = () => {
-    setState('busy')
-    void later(1200).then(() => setState('done'))
+  const [kind, setKind] = useState('Warning')
+  const [busy, setBusy] = useState(false)
+  const [done, setDone] = useState(false)
+  const [open, setOpen] = useState(true)
+  const alert = alerts[kind]!
+  const fixed = done && alert.after
+  const pick = (next: string) => { setKind(next); setOpen(true); setDone(false); setBusy(false) }
+  const act = () => {
+    if (!alert.after || done) return
+    setBusy(true)
+    void later(1200).then(() => { setBusy(false); setDone(true) })
   }
-  const done = state === 'done'
   return (
-    <Center width="lg">
-      <Window title="Offline notes" width="lg">
-        <Meta><HardDrive size={iconSize.sm} aria-hidden="true" /> Sample workspace · syncs in the background</Meta>
+    <Scene wide="md" options={Object.keys(alerts)} value={kind} onChange={pick} label="Tone" note="Sample messages. Nothing is sent.">
+      <div className={d.slot}>
         <Alert
-          tone={done ? 'success' : 'warning'}
-          title={done ? 'Back online' : 'Sync paused'}
-          action={done
-            ? <Button size="sm" variant="secondary" onClick={() => setState('paused')}>Simulate drop</Button>
-            : <Button size="sm" loading={state === 'busy'} onClick={reconnect}>Reconnect</Button>}
+          tone={fixed ? 'success' : alert.tone}
+          title={fixed ? alert.after![0] : alert.title}
+          open={open}
+          onDismiss={() => setOpen(false)}
+          action={<Button size="sm" variant="secondary" loading={busy} onClick={act}>{fixed ? alert.after![2] : alert.action}</Button>}
         >
-          {done ? 'All 3 changes are synced in this demo.' : '3 changes saved locally.'}
+          {fixed ? alert.after![1] : alert.body}
         </Alert>
-        <ul className={d.fileList}>
-          <li className={d.fileRow}><span>Opening keynote</span><span>Edited offline</span></li>
-          <li className={d.fileRow}><span>Venue shortlist</span><span>Edited offline</span></li>
-          <li className={d.fileRow}><span>Catering headcount</span><span>Edited offline</span></li>
-        </ul>
-        <Foot>
-          <Muted>Reconnecting is simulated and takes about a second.</Muted>
-          <span data-push=""><Badge tone="info">Sample data</Badge></span>
-        </Foot>
-      </Window>
-      <Muted>Sample sync states. Nothing leaves this preview.</Muted>
-    </Center>
+        {!open && <Button size="sm" variant="ghost" autoFocus onClick={() => pick(kind)}>Show the alert again</Button>}
+      </div>
+    </Scene>
   )
 }
 
 function AnnouncementDemo() {
   const [open, set] = useState(true)
+  const [variant, setVariant] = useState('Inverted')
+  // Only the second message shows it, so the first render never prints the clock.
+  const [maintenance] = useState(() => Date.now() + 2 * 86_400_000 + 5 * 3_600_000)
   return (
-    <>
-      <div className={d.strip}>
-        <AnnouncementBar tone="inverted" open={open} onOpenChange={set} interval={4000} autoPlay messages={[{ id: '1', message: 'Fieldwork 4.0 is here', action: { label: 'What’s new' } }, { id: '2', message: 'New chart types added', action: { label: 'See charts' } }, { id: '3', message: 'Teams can now share views', action: { label: 'Read more' } }]} />
-        <div className={d.fade}><Lines count={2} /></div>
+    <Scene wide="lg" options={['Inverted', 'Neutral', 'With controls']} value={variant} onChange={(v) => { setVariant(v); set(true) }} note="Sample announcements.">
+      <div className={d.frame}>
+        <AnnouncementBar
+          tone={variant === 'Neutral' ? 'neutral' : 'inverted'}
+          controls={variant === 'With controls'}
+          open={open}
+          onOpenChange={set}
+          interval={5000}
+          messages={[
+            { id: 'exports', message: 'Scheduled exports are here', action: { label: 'Set one up' } },
+            { id: 'maintenance', message: 'Maintenance this weekend', action: { label: 'Details' }, countdown: { to: maintenance, label: 'starts in' } },
+            { id: 'roles', message: 'Custom roles are on every plan', action: { label: 'Create a role' } },
+          ]}
+        />
+        <div className={d.pageRow}>
+          <div><p className={d.title}>Reports</p><p className={d.detail}>12 saved, updated today</p></div>
+          {!open && <Button size="sm" variant="secondary" autoFocus onClick={() => set(true)}>Show announcement</Button>}
+        </div>
       </div>
-      {!open && <Center><Button size="sm" variant="secondary" onClick={() => set(true)}>Show announcement</Button></Center>}
-    </>
+    </Scene>
   )
 }
 
+const newKey = 'mk_test_7Qd2 m4Xa 91fR'
+
 function EmptyDemo() {
-  const [views, setViews] = useState(0)
+  const [stage, setStage] = useState<'empty' | 'creating' | 'done'>('empty')
+  const [size, setSize] = useState('Default')
+  const [copied, setCopied] = useState(false)
+  const create = () => {
+    setStage('creating')
+    setCopied(false)
+    void later(1100).then(() => setStage('done'))
+  }
+  const done = stage === 'done'
   return (
-    <Column width="lg">
-      <Surface width="lg">
-        <Title detail="Sample workspace">Saved views</Title>
-        <AnimatePresence mode="popLayout" initial={false}>
-          <motion.div key={views ? 'list' : 'empty'} {...enter}>
-            {views
-              ? <><ul className={s.list}>{Array.from({ length: views }, (_, i) => <li key={i} className={s.item}><span>View {i + 1}</span><span>Just now</span></li>)}</ul><Row><Button size="sm" variant="secondary" onClick={() => setViews(views + 1)}>Add view</Button><Button size="sm" variant="ghost" onClick={() => setViews(0)}>Clear</Button></Row></>
-              : <EmptyState icon={<Folder size={iconSize.lg} />} title="No saved views" description="Save your filters for later." action={<Button size="sm" onClick={() => setViews(1)}><Plus size={iconSize.sm} /> Create view</Button>} secondaryAction={<Button size="sm" variant="ghost" onClick={() => setViews(3)}>Load samples</Button>} />}
-          </motion.div>
+    <Scene wide="md" options={['Default', 'Compact']} value={size} onChange={setSize} label="Size" note="Sample key. It opens nothing.">
+      <div className={d.card}>
+        <EmptyState
+          size={size === 'Compact' ? 'compact' : 'default'}
+          tone={done ? 'success' : 'neutral'}
+          icon={done ? <Check size={iconSize.lg} /> : <KeyRound size={iconSize.lg} />}
+          title={done ? 'Key created' : 'No API keys yet'}
+          description={done ? 'Copy it now. It is shown only once.' : 'Create a key to call the API from your server.'}
+          action={done
+            ? <Button onClick={() => setCopied(true)}>{copied ? <Check size={iconSize.sm} aria-hidden="true" /> : <Copy size={iconSize.sm} aria-hidden="true" />}{copied ? 'Copied' : 'Copy key'}</Button>
+            : <Button status={stage === 'creating' ? 'loading' : 'idle'} onClick={create}><Plus size={iconSize.sm} aria-hidden="true" /> Create key</Button>}
+          secondaryAction={done ? <Button variant="ghost" onClick={() => setStage('empty')}>Revoke</Button> : undefined}
+        />
+        <AnimatePresence initial={false}>
+          {done && <motion.code key="key" className={d.key} {...enter}>{newKey}</motion.code>}
         </AnimatePresence>
-      </Surface>
-    </Column>
+      </div>
+    </Scene>
   )
 }
 
 function ChecklistDemo() {
   const [round, setRound] = useState(0)
+  const attempts = useRef(0)
+  const addCard = async () => {
+    await later(1100)
+    attempts.current += 1
+    if (attempts.current === 1) throw new Error('The card was declined. Try again.')
+  }
   return (
-    <Column width="lg" style={{ maxWidth: 'calc(var(--unit) * 110)' }}>
-      <OnboardingChecklist
-        key={round}
-        title="Set up Northwind"
-        defaultCompleted={['workspace']}
-        steps={[
-          { id: 'workspace', title: 'Create the workspace' },
-          { id: 'invite', title: 'Invite your team', description: 'Priya and Jonas are waiting.', actionLabel: 'Send invites', onAction: () => later(1100) },
-          { id: 'repo', title: 'Connect GitHub', description: 'Simulated, nothing is connected.', actionLabel: 'Connect', onAction: () => later(1100) },
-          { id: 'mfa', title: 'Enable two-factor sign-in', description: 'Protects the whole workspace.', actionLabel: 'Enable', onAction: () => later(1100) },
-        ]}
-      />
-      <Row><Button size="sm" variant="ghost" onClick={() => setRound(round + 1)}><CircleDashed size={iconSize.sm} /> Reset</Button></Row>
-    </Column>
+    <Scene wide="md" note="Sample setup. The first card attempt is declined on purpose.">
+      <div className={d.fill}>
+        <OnboardingChecklist
+          key={round}
+          title="Set up your workspace"
+          doneTitle="Workspace ready"
+          defaultCompleted={['workspace']}
+          steps={[
+            { id: 'workspace', title: 'Name the workspace' },
+            { id: 'invite', title: 'Invite teammates', description: 'Add the people who review work with you.', actionLabel: 'Send invites', onAction: () => later(1100) },
+            { id: 'billing', title: 'Add a payment method', description: 'You are not charged until the trial ends.', actionLabel: 'Add card', onAction: addCard },
+            { id: 'key', title: 'Create an API key', description: 'Your build server uses it to send deploys.', actionLabel: 'Create key', onAction: () => later(900) },
+          ]}
+        />
+      </div>
+      <Button size="sm" variant="ghost" onClick={() => { attempts.current = 0; setRound(round + 1) }}><RotateCcw size={iconSize.sm} aria-hidden="true" /> Reset</Button>
+    </Scene>
   )
 }
 
+const TOTAL = 2480
+
 function ProgressDemo() {
-  const [v, set] = useState(68)
+  const [value, set] = useState(38)
+  const [running, setRunning] = useState(false)
+  const [kind, setKind] = useState('Simple')
+  const done = value >= 100
+  useEffect(() => {
+    if (!running) return
+    const timer = setTimeout(() => {
+      const next = Math.min(100, value + 9)
+      set(next)
+      if (next >= 100) setRunning(false)
+    }, 420)
+    return () => clearTimeout(timer)
+  }, [running, value])
+  const unknown = kind === 'Unknown'
   return (
-    <Center width="lg">
-      <Window title="Upload to shoot selects" width="lg">
-        <Meta><Upload size={iconSize.sm} aria-hidden="true" /> Sample uploads · 4 of 6 files finished</Meta>
-        <ul className={d.fileList}>
-          <li className={d.fileRow}><span>ceremony-0142.raw</span><span>Uploaded</span></li>
-          <li className={d.fileRow}><span>ceremony-0155.raw</span><span>Uploaded</span></li>
-        </ul>
-        <Progress value={v} label="reception-0031.raw" showValue />
-        <Foot>
-          <Button size="sm" variant="secondary" onClick={() => set(v >= 100 ? 12 : Math.min(100, v + 16))}>{v >= 100 ? 'Restart upload' : 'Simulate progress'}</Button>
-          <span data-push=""><Badge tone="info">Sample data</Badge></span>
-        </Foot>
-      </Window>
-      <Muted>Sample upload. Progress is stepped by hand, never in a loop.</Muted>
-    </Center>
+    <Scene wide="md" options={['Simple', 'Milestones', 'Unknown']} value={kind} onChange={(k) => { setKind(k); setRunning(false) }} note="Sample import, simulated in the browser.">
+      <div className={d.card}>
+        <div className={d.fill}>
+          <Progress
+            size="lg"
+            value={value}
+            label={unknown ? 'Reading the file' : done ? 'Contacts imported' : 'Importing contacts'}
+            showValue={!unknown}
+            indeterminate={unknown}
+            detail={unknown ? 'Row count not known yet' : `${Math.round((TOTAL * value) / 100).toLocaleString('en-US')} of ${TOTAL.toLocaleString('en-US')} rows`}
+            milestones={kind === 'Milestones' ? [{ at: 25, label: 'Uploaded' }, { at: 60, label: 'Checked' }, { at: 100, label: 'Saved' }] : undefined}
+          />
+        </div>
+        <Button variant={done ? 'secondary' : 'primary'} disabled={unknown} onClick={() => { if (done) set(0); setRunning(!running) }}>
+          {running ? 'Pause' : done ? 'Import again' : value > 0 ? 'Resume import' : 'Start import'}
+        </Button>
+      </div>
+    </Scene>
+  )
+}
+
+const team = [['Maya Okafor', 'Product designer'], ['Theo Lindqvist', 'Platform engineer'], ['Sana Rahman', 'Support lead']] as const
+
+function Loaded({ shape }: { shape: string }) {
+  if (shape === 'Rows') return <ul className={d.people}>{team.map(([name, role]) => <li key={name}><Avatar name={name} src={v2Avatar(name)} aria-hidden="true" /><span className={d.fileText}><span>{name}</span><span className={d.quiet}>{role}</span></span></li>)}</ul>
+  if (shape === 'Card') return <div className={d.fill}><div className={d.cover}>74%</div><div><p className={d.title}>Billing redesign</p><p className={d.detail}>14 of 19 tasks done. Due 16 May.</p></div></div>
+  if (shape === 'Stats') return <dl className={d.figures}><div><dt>Open tickets</dt><dd>23</dd></div><div><dt>First reply</dt><dd>42m</dd></div><div><dt>Solved</dt><dd>187</dd></div></dl>
+  return (
+    <div className={d.comment}>
+      <Avatar name="Maya Okafor" src={v2Avatar('Maya Okafor')} aria-hidden="true" />
+      <div>
+        <p className={d.title}>Maya Okafor</p>
+        <p className={d.detail}>The export keeps the column order now. Ready for another look.</p>
+      </div>
+    </div>
   )
 }
 
 function SkeletonDemo() {
   const [loading, setLoading] = useState(true)
+  const [shape, setShape] = useState('Text')
   const reload = () => {
     setLoading(true)
     void later(1600).then(() => setLoading(false))
   }
   return (
-    <Center width="md">
-      <Window title="Shared with you" width="md">
-        <Meta><Folder size={iconSize.sm} aria-hidden="true" /> Sample share · arrives in a moment</Meta>
-        <Skeleton loading={loading} lines={2} avatar>
-          <Row><Avatar name="Emma Collins" src={v2Avatar('Emma Collins')} /><Title detail="Emma shared three files for review.">Quarterly launch</Title></Row>
-        </Skeleton>
-        <Foot>
-          <Muted>{loading ? 'Loading the sample share…' : 'Arrived just now. Reloading replays the skeleton.'}</Muted>
-          <span data-push=""><Button size="sm" variant="secondary" onClick={() => (loading ? setLoading(false) : reload())}>{loading ? 'Skip wait' : 'Reload'}</Button></span>
-        </Foot>
-      </Window>
-      <Muted>Sample loading state. Nothing is fetched for real.</Muted>
-    </Center>
+    <Scene wide="md" options={['Text', 'Rows', 'Card', 'Stats']} value={shape} onChange={(v) => { setShape(v); setLoading(true) }} label="Shape" note="Sample content. Nothing is fetched.">
+      <div className={d.card}>
+        <div className={d.fill}>
+          <Skeleton key={shape} loading={loading} lines={shape === 'Text' ? 2 : 3} avatar={shape === 'Text'} variant={shape.toLowerCase() as 'text' | 'rows' | 'card' | 'stats'}>
+            <Loaded shape={shape} />
+          </Skeleton>
+        </div>
+        <div className={d.between}>
+          <span className={d.quiet} role="status">{loading ? 'Loading' : 'Updated just now'}</span>
+          <Button size="sm" variant="secondary" onClick={() => (loading ? setLoading(false) : reload())}>{loading ? 'Show content' : 'Reload'}</Button>
+        </div>
+      </div>
+    </Scene>
   )
 }
 
-const setupSteps = [
-  { id: 'profile', label: 'Profile', description: 'Your name and photo' },
-  { id: 'workspace', label: 'Workspace', description: 'Name and web address' },
-  { id: 'team', label: 'Team', description: 'Invite collaborators' },
-  { id: 'review', label: 'Review', description: 'Confirm and finish' },
-]
-const slugOf = (name: string) => name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'your-workspace'
+const slugOf = (name: string) => name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'your-team'
 function StepperDemo() {
   const [current, setCurrent] = useState(1)
-  const [orientation, setOrientation] = useState<'horizontal' | 'vertical'>('horizontal')
+  const [orientation, setOrientation] = useState('Horizontal')
+  const [person, setPerson] = useState('Maya Okafor')
   const [name, setName] = useState('')
-  const [person, setPerson] = useState('')
   const [invite, setInvite] = useState('')
-  const last = current >= setupSteps.length
+  const [tried, setTried] = useState(false)
+  const missing = tried && current === 1 && !name.trim()
+  const steps = [
+    { id: 'profile', label: 'Profile', description: 'Your name' },
+    { id: 'workspace', label: 'Workspace', description: 'Name and link', error: missing ? 'Name needed' : undefined },
+    { id: 'team', label: 'Team', description: 'Invite people' },
+    { id: 'review', label: 'Review', description: 'Confirm' },
+  ]
+  const last = current >= steps.length
+  const next = () => {
+    if (last) { setCurrent(0); setName(''); setInvite(''); setTried(false); return }
+    if (current === 1 && !name.trim()) { setTried(true); return }
+    setTried(false)
+    setCurrent(current + 1)
+  }
   return (
-    <Surface width="xl" style={{ maxWidth: 'calc(var(--unit) * 163)' }}>
-      <Row between><Title>Workspace setup</Title><SegmentedControl label="Orientation" value={orientation} onValueChange={(v) => setOrientation(v as 'vertical')} options={[{ value: 'horizontal', label: 'Horizontal' }, { value: 'vertical', label: 'Vertical' }]} /></Row>
-      <Stepper orientation={orientation} details="all" current={current} steps={setupSteps} onStepSelect={setCurrent} progress={Math.min([person, name, invite, ''][current]?.length ?? 0, 8) / 8} />
-      <Column width="xl" style={{ maxWidth: 'none', minHeight: 'calc(var(--unit) * 34)' }}>
-        {current === 0 && <Input label="Full name" placeholder="Emma Collins" value={person} onChange={(e) => setPerson(e.target.value)} />}
-        {current === 1 && <><Input label="Workspace name" placeholder="Northwind Studio" value={name} onChange={(e) => setName(e.target.value)} /><p className={d.hint}>meridian.example/<strong>{slugOf(name)}</strong></p></>}
-        {current === 2 && <Input label="Invite by email" type="email" placeholder="priya@example.com" value={invite} onChange={(e) => setInvite(e.target.value)} />}
-        {current === 3 && <Muted>Review the details and finish setup. Nothing is saved in this demo.</Muted>}
-        {last && <Muted>Setup complete. Nothing is saved in this demo.</Muted>}
-      </Column>
-      <div className={d.foot}>
-        <Row between>
-          <Button variant="secondary" disabled={current === 0} onClick={() => setCurrent(current - 1)}>Back</Button>
-          <Button onClick={() => setCurrent(last ? 0 : current + 1)}>{last ? 'Start over' : 'Continue'}</Button>
-        </Row>
+    <Scene wide="lg" options={['Horizontal', 'Vertical']} value={orientation} onChange={setOrientation} label="Orientation" note="Sample setup. Nothing is saved.">
+      <div className={`${d.card} ${d.stretch}`}>
+        <div className={orientation === 'Vertical' ? d.side : d.over}>
+          <Stepper orientation={orientation.toLowerCase() as 'horizontal' | 'vertical'} details="all" current={current} steps={steps} onStepSelect={(i) => { setTried(false); setCurrent(i) }} progress={Math.min([person, name, invite, ''][current]?.length ?? 0, 8) / 8} />
+          <form className={d.field} onSubmit={(e) => { e.preventDefault(); next() }} noValidate>
+            {current === 0 && <Input label="Full name" value={person} onChange={(e) => setPerson(e.target.value)} />}
+            {current === 1 && <Input label="Workspace name" placeholder="Company or team" value={name} error={missing ? 'Enter a workspace name.' : undefined} description={`meridian.example/${slugOf(name)}`} onChange={(e) => setName(e.target.value)} />}
+            {current === 2 && <Input label="Invite by email" type="email" placeholder="theo@halden.example" description="Optional. You can invite people later." value={invite} onChange={(e) => setInvite(e.target.value)} />}
+            {current === 3 && <Facts rows={[['Name', person || 'Not set'], ['Workspace', name || 'Not set'], ['Invite', invite || 'Nobody yet']]} />}
+            {last && <p className={d.done}><Check size={iconSize.md} aria-hidden="true" /> {name || 'Your workspace'} is ready.</p>}
+          </form>
+        </div>
+        <div className={d.between}>
+          <Button variant="ghost" disabled={current === 0 || last} onClick={() => { setTried(false); setCurrent(current - 1) }}>Back</Button>
+          <Button onClick={next}>{last ? 'Start over' : current === steps.length - 1 ? 'Create workspace' : 'Continue'}</Button>
+        </div>
       </div>
-    </Surface>
+    </Scene>
   )
 }
 
 function ToastDemo() {
   const [open, set] = useState(false)
+  const [resolved, setResolved] = useState(false)
   return (
-    <Center width="lg">
-      <Window title="Release notes" width="lg">
-        <Meta><Pencil size={iconSize.sm} aria-hidden="true" /> Sample draft · edited a moment ago</Meta>
-        <Title detail="Saved views, faster search and a calmer sidebar.">What changed in 4.0</Title>
-        <Lines count={3} />
-        <Foot>
-          <Muted>Undo closes the message.</Muted>
-          <span data-push=""><Button size="sm" onClick={() => set(true)}>Save a draft</Button></span>
-        </Foot>
-      </Window>
-      <Toast title="Draft saved" description="Stored in this demo only." open={open} onOpenChange={set} action={{ label: 'Undo', onClick: () => set(false) }} />
-    </Center>
+    <Scene wide="md" note="Sample ticket. Nothing is sent.">
+      <div className={d.card}>
+        <div className={d.ticket}>
+          <Avatar name="Lena Ortiz" src={v2Avatar('Lena Ortiz')} aria-hidden="true" />
+          <span className={d.fileText}><span>Refund for a duplicate charge</span><span className={d.quiet}>Lena Ortiz, 12 minutes ago</span></span>
+          <Badge tone={resolved ? 'success' : 'warning'} dot>{resolved ? 'Resolved' : 'Open'}</Badge>
+        </div>
+        <Button onClick={() => { setResolved(!resolved); set(!resolved) }} variant={resolved ? 'secondary' : 'primary'}>{resolved ? 'Reopen ticket' : 'Resolve ticket'}</Button>
+      </div>
+      <div className={d.toastSlot}>
+        <Toast title="Ticket resolved" description="Lena gets a copy by email." open={open} onOpenChange={set} action={{ label: 'Undo', onClick: () => setResolved(false) }} />
+      </div>
+    </Scene>
   )
 }
 
-const projects = [
-  { name: 'Atlas web app', detail: 'Edited 12 minutes ago' },
-  { name: 'Borealis mobile', detail: 'Edited yesterday' },
-  { name: 'Cinder analytics', detail: 'Edited last week' },
-]
 function DropdownDemo() {
-  const [last, setLast] = useState('')
-  const pick = (label: string) => () => setLast(`${label} chosen for Atlas web app`)
+  const [done, setDone] = useState('')
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(timer.current), [])
+  // The trigger reports the outcome itself, then morphs back to its name.
+  const pick = (result: string) => () => {
+    setDone(result)
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => setDone(''), 1800)
+  }
   return (
-    <Center width="lg">
-      <Window title="Projects" width="lg">
-        <ul className={d.fileList}>
-          {projects.map((project, i) => (
-            <li key={project.name} className={d.fileRow}>
-              <span className={d.stack}><strong>{project.name}</strong><span>{project.detail}</span></span>
-              {i === 0 ? (
-                <DropdownMenu label="Project actions" icon={<MoreHorizontal size={iconSize.sm} />} title="Atlas web app" items={[{ label: 'Rename', icon: <Pencil size={iconSize.sm} />, shortcut: 'R', onSelect: pick('Rename') }, { label: 'Duplicate', icon: <Copy size={iconSize.sm} />, shortcut: 'D', onSelect: pick('Duplicate') }, { label: 'Archive', icon: <Archive size={iconSize.sm} />, description: 'Hide it from the sidebar', onSelect: pick('Archive') }, { label: 'Delete', icon: <Trash2 size={iconSize.sm} />, destructive: true, separatorBefore: true, onSelect: pick('Delete') }]} />
-              ) : <span>Sample</span>}
-            </li>
-          ))}
-        </ul>
-        <Muted>{last || 'Open the actions menu on the first project.'}</Muted>
-      </Window>
-      <p className={d.hidden} role="status" aria-live="polite">{last}</p>
-    </Center>
+    <Scene note="Sample project. Actions are simulated.">
+      <DropdownMenu
+        label={done || 'Project actions'}
+        icon={done ? <Check size={iconSize.sm} /> : <MoreHorizontal size={iconSize.sm} />}
+        title="Billing redesign"
+        items={[
+          { label: 'Copy link', icon: <Link2 size={iconSize.sm} />, shortcut: 'C', onSelect: pick('Link copied') },
+          { label: 'Duplicate', icon: <Copy size={iconSize.sm} />, shortcut: 'D', onSelect: pick('Project duplicated') },
+          { label: 'Export', icon: <Upload size={iconSize.sm} />, description: 'Tasks and comments as CSV', onSelect: pick('Export started') },
+          { label: 'Archive', icon: <Archive size={iconSize.sm} />, destructive: true, separatorBefore: true, onSelect: pick('Project archived') },
+        ]}
+      />
+      <span className={d.srOnly} role="status">{done}</span>
+    </Scene>
   )
 }
 
-const jasmine = <HoverCardProfile name="Jasmine Brooks" role="Design lead" avatar={v2Avatar('Jasmine Brooks', 192)} bio="Works on the design system and motion." stats={[{ label: 'Projects', value: 12 }, { label: 'Reviews', value: 48 }]} meta="Sample profile. Lisbon, 14:20" />
-const daniel = <HoverCardProfile name="Daniel Kim" role="Engineer" avatar={v2Avatar('Daniel Kim', 192)} bio="Builds the chart core and the registry." stats={[{ label: 'Projects', value: 7 }, { label: 'Reviews', value: 31 }]} meta="Sample profile. Seoul, 22:20" />
+const mentioned = [
+  { name: 'Maya Okafor', role: 'Product designer, Billing', bio: 'Owns invoices and the checkout flow.', projects: 4, reviews: 28, meta: 'Lagos, 14:20 local time' },
+  { name: 'Theo Lindqvist', role: 'Platform engineer', bio: 'Looks after deploys, search and the API.', projects: 6, reviews: 41, meta: 'Stockholm, 15:20 local time' },
+]
 function HoverCardDemo() {
+  const person = (p: (typeof mentioned)[number]) => (
+    <HoverCard content={<HoverCardProfile name={p.name} role={p.role} avatar={v2Avatar(p.name, 192)} bio={p.bio} stats={[{ label: 'Projects', value: p.projects }, { label: 'Reviews', value: p.reviews }]} meta={p.meta} />}>
+      <a className={d.personLink} href={`#${p.name.split(' ')[0]!.toLowerCase()}`} onClick={(e) => e.preventDefault()}><span aria-hidden="true"><Avatar name={p.name} src={v2Avatar(p.name)} size="sm" /></span>{p.name}</a>
+    </HoverCard>
+  )
   return (
-    <Center width="lg">
-      <Window title="Motion review" width="lg">
-        <ul className={d.fileList}>
-          <li className={d.comment}>
-            <Avatar name="Emma Collins" src={v2Avatar('Emma Collins')} size="sm" />
-            <p>The sheet lands well now. <HoverCard content={jasmine}><a className={d.mention} href="#jasmine">@Jasmine Brooks</a></HoverCard> can you check the exit timing?</p>
-          </li>
-          <li className={d.comment}>
-            <Avatar name="Jasmine Brooks" src={v2Avatar('Jasmine Brooks')} size="sm" />
-            <p>Exit is faster than entry. <HoverCard content={daniel}><a className={d.mention} href="#daniel">@Daniel Kim</a></HoverCard> has the chart side.</p>
-          </li>
-        </ul>
-        <Muted>Hover or focus a name to see who it is.</Muted>
-      </Window>
-    </Center>
+    <Scene wide="md" note="Sample profiles.">
+      <p className={d.sentence}>{person(mentioned[0]!)} asked {person(mentioned[1]!)} to review the invoice export.</p>
+    </Scene>
   )
 }
 
 const tools = [
-  { label: 'Bold', key: 'B', icon: <Bold size={iconSize.md} /> },
-  { label: 'Italic', key: 'I', icon: <Italic size={iconSize.md} /> },
-  { label: 'Add link', key: 'K', icon: <Link2 size={iconSize.md} /> },
-  { label: 'Project visibility', key: 'V', icon: <HelpCircle size={iconSize.md} /> },
+  [{ label: 'Bold', key: 'B', icon: <Bold size={iconSize.md} />, toggle: true }, { label: 'Italic', key: 'I', icon: <Italic size={iconSize.md} />, toggle: true }, { label: 'Add link', key: 'K', icon: <Link2 size={iconSize.md} />, toggle: true }],
+  [{ label: 'Comment', key: 'M', icon: <MessageSquare size={iconSize.md} />, toggle: false }, { label: 'Share', key: 'S', icon: <Share2 size={iconSize.md} />, toggle: false }, { label: 'Who can see this', key: 'V', icon: <HelpCircle size={iconSize.md} />, toggle: false }],
 ]
 function TooltipDemo() {
   const [on, setOn] = useState<string[]>([])
   return (
-    <Center width="lg">
-      <Window title="Release notes" width="lg">
-        <div className={d.toolbar} role="toolbar" aria-label="Formatting">
-          {tools.map((tool) => (
-            <Tooltip key={tool.label} content={tool.label} shortcut={tool.key}>
-              <Button iconOnly size="sm" variant={on.includes(tool.label) ? 'secondary' : 'ghost'} aria-label={tool.label} aria-pressed={on.includes(tool.label)} onClick={() => setOn((all) => (all.includes(tool.label) ? all.filter((x) => x !== tool.label) : [...all, tool.label]))}>{tool.icon}</Button>
-            </Tooltip>
-          ))}
-        </div>
-        <Lines count={4} />
-        <Muted>Hover or focus a tool to see its name and key.</Muted>
-      </Window>
-    </Center>
+    <Scene>
+      <div className={d.toolbar} role="toolbar" aria-label="Document tools">
+        <GlideHighlight hover="button" className={d.highlight} />
+        {tools.map((group, index) => (
+          <div key={index} className={d.group}>
+            {group.map((tool) => (
+              <Tooltip key={tool.label} content={tool.label} shortcut={tool.key}>
+                <Button iconOnly variant="ghost" className={d.tool} aria-label={tool.label} aria-pressed={tool.toggle ? on.includes(tool.label) : undefined} onClick={() => tool.toggle && setOn((all) => (all.includes(tool.label) ? all.filter((x) => x !== tool.label) : [...all, tool.label]))}>{tool.icon}</Button>
+              </Tooltip>
+            ))}
+          </div>
+        ))}
+      </div>
+    </Scene>
   )
 }
 
 function UserMenuDemo() {
   return (
-    <Center width="lg">
-      <div className={`${d.page} ${d.pageAccount}`}>
-        <div className={d.topbar}>
-          <span className={d.mark} aria-hidden="true">N</span>
-          <strong>Northwind</strong>
-          <span className={d.who}><UserMenu showName align="end" user={{ name: 'Emma Collins', email: 'emma@example.com', plan: 'Pro', avatarSrc: v2Avatar('Emma Collins') }} items={[{ label: 'Profile', icon: <User size={iconSize.sm} />, keys: ['⌘', 'P'] }, { label: 'Settings', icon: <Settings size={iconSize.sm} />, keys: ['⌘', ','] }, { label: 'Billing', icon: <CreditCard size={iconSize.sm} /> }]} signOutKeys={['⇧', '⌘', 'Q']} onSignOut={() => later(800)} /></span>
-        </div>
-        <div className={d.body}>
-          <div className={d.heading}><h2>Good afternoon, Emma</h2><p>Sample workspace · 3 reviews are waiting for you</p></div>
-          <ul className={d.table}>
-            {pageTasks.slice(0, 3).map((task) => (
-              <li key={task.name}><span>{task.name}</span><span>{task.owner}</span><Badge tone={task.tone}>{task.state}</Badge></li>
-            ))}
-          </ul>
-        </div>
+    <div className={`${d.scene} ${d.lg} ${d.top}`}>
+      <div className={d.appbar}>
+        <p className={d.title}>Meridian</p>
+        <UserMenu showName defaultStatus="available" user={{ name: 'Maya Okafor', email: 'maya@halden.example', plan: 'Team', avatarSrc: v2Avatar('Maya Okafor') }} items={[{ label: 'Profile', icon: <User size={iconSize.sm} />, keys: ['⌘', 'P'] }, { label: 'Settings', icon: <Settings size={iconSize.sm} />, keys: ['⌘', ','] }, { label: 'Billing', icon: <CreditCard size={iconSize.sm} /> }]} signOutKeys={['⇧', '⌘', 'Q']} onSignOut={() => later(1000)} />
       </div>
       <Muted>Sample account. Signing out is simulated.</Muted>
-    </Center>
+    </div>
   )
 }
 
 function Publisher() {
   const toasts = useToastStack()
-  const upload = () => {
-    const id = toasts.toast({ type: 'loading', title: 'Uploading release notes' })
-    void later(1600).then(() => toasts.update(id, { type: 'success', title: 'Upload complete', description: 'release-notes.pdf' }))
+  const deploy = () => {
+    const id = toasts.toast({ type: 'loading', title: 'Deploying main', description: 'Build 482' })
+    void later(1800).then(() => toasts.update(id, { type: 'success', title: 'Deploy finished', description: 'Build 482 is live.' }))
   }
+  const fail = () => toasts.toast({
+    type: 'error', title: 'Export failed', description: 'The file was too large to send.',
+    action: {
+      label: 'Retry',
+      onClick: (id) => {
+        toasts.update(id, { type: 'loading', title: 'Exporting again', description: 'Splitting into two files', action: undefined })
+        void later(1500).then(() => toasts.update(id, { type: 'success', title: 'Export ready', description: 'Two files sent to your email.' }))
+      },
+    },
+  })
   return (
-    <div className={d.pub}>
-      <Window title="Release notifications" width="lg">
-      <Row>
-        <Button size="sm" onClick={() => toasts.toast({ type: 'success', title: 'Published', description: 'Your changes are live in this demo.', action: { label: 'Undo', onClick: (id) => toasts.dismiss(id) } })}><Rocket size={iconSize.sm} /> Publish</Button>
-        <Button size="sm" variant="secondary" onClick={upload}><Upload size={iconSize.sm} /> Upload</Button>
-        <Button size="sm" variant="secondary" onClick={() => toasts.toast({ type: 'info', title: 'Invite sent', description: 'Ava can join now.' })}><UserPlus size={iconSize.sm} /> Invite</Button>
-        <Button size="sm" variant="secondary" onClick={() => toasts.toast({ type: 'warning', title: 'Storage almost full', description: '14.2 of 15 GB used.' })}><HardDrive size={iconSize.sm} /> Storage</Button>
-        <Button size="sm" variant="secondary" onClick={() => toasts.toast({ type: 'error', title: 'Payment failed', description: 'Update the card and try again.' })}><CreditCard size={iconSize.sm} /> Payment</Button>
-        <Button size="sm" variant="ghost" onClick={() => toasts.dismiss()}><X size={iconSize.sm} /> Dismiss all</Button>
-      </Row>
-      </Window>
-      <Muted>Sample notices. Nothing is sent.</Muted>
-    </div>
+    <Scene wide="md" note="Sample notices. Nothing is sent.">
+      <div className={d.triggers}>
+        <Button onClick={deploy}><Upload size={iconSize.sm} aria-hidden="true" /> Deploy</Button>
+        <Button variant="secondary" onClick={() => toasts.toast({ type: 'info', title: 'Theo joined the project', description: 'He can comment and review.' })}>Invite</Button>
+        <Button variant="secondary" onClick={fail}>Fail an export</Button>
+        <Button variant="secondary" onClick={() => toasts.toast({ type: 'warning', title: 'Seats almost full', description: '19 of 20 seats are in use.' })}>Warn</Button>
+        <Button variant="ghost" onClick={() => toasts.dismiss()}>Dismiss all</Button>
+      </div>
+    </Scene>
   )
 }
 
 function UsageDemo() {
   const [extra, setExtra] = useState(0)
-  const [limit, setLimit] = useState('15')
+  const [limit, setLimit] = useState('500')
   return (
-    <Surface width="xl" style={{ maxWidth: 'calc(var(--unit) * 140)' }}>
-      <UsageMeter label="Storage" unit="GB" limit={Number(limit)} segments={[{ id: 'docs', label: 'Documents', value: 4.2 }, { id: 'photos', label: 'Photos', value: 5.1 + extra }, { id: 'backups', label: 'Backups', value: 3.1 }]} />
-      <div className={d.foot}>
-        <Row between>
-          <Row>
-            <Button size="sm" onClick={() => setExtra(extra + 1.4)}><Upload size={iconSize.sm} /> Add files</Button>
-            <Button size="sm" variant="secondary" onClick={() => setExtra(0)}><CircleDashed size={iconSize.sm} /> Reset</Button>
-          </Row>
-          <SegmentedControl label="Plan size" value={limit} onValueChange={setLimit} options={[{ value: '15', label: '15 GB' }, { value: '50', label: '50 GB' }]} />
-        </Row>
+    <Scene wide="lg" note="Sample usage for this billing month.">
+      <div className={`${d.card} ${d.stretch}`}>
+        <UsageMeter label="Bandwidth" unit="GB" decimals={0} limit={Number(limit)} segments={[{ id: 'production', label: 'Production', value: 286 + extra }, { id: 'staging', label: 'Staging', value: 97 }, { id: 'preview', label: 'Preview', value: 55 }]} />
+        <div className={d.between}>
+          <div className={d.actions}>
+            <Button size="sm" onClick={() => setExtra(extra + 36)}><Plus size={iconSize.sm} aria-hidden="true" /> Add traffic</Button>
+            <Button size="sm" variant="ghost" disabled={!extra} onClick={() => setExtra(0)}><RotateCcw size={iconSize.sm} aria-hidden="true" /> Reset</Button>
+          </div>
+          <SegmentedControl label="Plan limit" value={limit} onValueChange={setLimit} options={[{ value: '500', label: '500 GB' }, { value: '1000', label: '1 TB' }]} />
+        </div>
       </div>
-    </Surface>
+    </Scene>
   )
 }
 

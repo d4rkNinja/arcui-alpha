@@ -1,7 +1,8 @@
 'use client'
 import { animate, AnimatePresence, motion, useMotionValue, useTransform } from 'motion/react'
 import { Check, PencilLine, Shapes, Trash2, Undo2, WandSparkles } from 'lucide-react'
-import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
+import { ElasticIndicator } from '../../../design-system/motion/indicator'
 import { transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { clamp, cx, seeded } from '../../../utilities/cx'
@@ -56,7 +57,7 @@ export interface SketchBoardProps {
   laserFade?: number
   /** Line shown on the empty board. Pass an empty string to hide it. */
   hint?: string
-  /** Start with the sample sketch (a dial, a case and a pendulum). */
+  /** Start with the sample sketch (a box, a connector and a circle). */
   sample?: boolean
   /** Called after a stroke lands, snaps, is kept as drawn, undone or cleared. */
   onChange?: (items: WhiteboardItem[]) => void
@@ -79,16 +80,14 @@ interface Item {
 }
 
 const W = 1000
-const H = 620
+/** Vertical middle of the drawing, so the sketch stays centred whatever shape the board takes. */
+const MID = 310
 const N = 72
 const defaultColors: WhiteboardColor[] = [
   { id: 'ink', label: 'Ink', value: 'var(--foreground)' },
   { id: 'accent', label: 'Signal', value: 'var(--link-accent)' },
   { id: 'rust', label: 'Rust', value: 'var(--danger)' },
 ]
-
-/** Ruled lines every hundred board units, drawn as one path. */
-const ruling = `${Array.from({ length: 9 }, (_, i) => `M${(i + 1) * 100} 0V${H}`).join('')}${Array.from({ length: 5 }, (_, i) => `M0 ${(i + 1) * 100}H${W}`).join('')}`
 
 const dist = (a: Pt, b: Pt) => Math.hypot(a[0] - b[0], a[1] - b[1])
 const pathLength = (pts: Pt[]) => pts.slice(1).reduce((n, p, i) => n + dist(p, pts[i]), 0)
@@ -193,16 +192,17 @@ function build(id: number, drawn: Pt[], widths: number[], color: string, width: 
   return { id, shape: hit?.shape ?? 'stroke', label: hit?.label ?? 'Stroke', color, width, drawn, widths, clean: hit?.clean ?? null, closed: hit?.closed ?? false, snapped: Boolean(hit), fresh }
 }
 
-/** A clock dial on the right, a case on the left and a pendulum hanging from the dial. */
+/** A box joined to a circle: two steps of a sign-up flow. */
 function sampleItems(): Item[] {
-  const dial: Pt[] = Array.from({ length: 64 }, (_, k) => { const t = -0.9 + (Math.PI * 2.04 * k) / 63; return [702 + 118 * Math.cos(t), 236 + 114 * Math.sin(t)] as Pt })
-  const box: Pt[] = [...Array.from({ length: 20 }, (_, k): Pt => [150 + (250 * k) / 19, 110]), ...Array.from({ length: 14 }, (_, k): Pt => [400, 110 + (400 * (k + 1)) / 14]), ...Array.from({ length: 20 }, (_, k): Pt => [400 - (250 * (k + 1)) / 20, 510]), ...Array.from({ length: 14 }, (_, k): Pt => [150, 510 - (400 * (k + 1)) / 14])]
-  const pendulum: Pt[] = Array.from({ length: 24 }, (_, k): Pt => [702 + Math.sin(k / 3) * 2, 380 + (160 * k) / 23])
-  const flat = (n: number) => Array.from({ length: n }, () => 4.6)
+  const side = (from: Pt, to: Pt, n: number): Pt[] => Array.from({ length: n }, (_, k): Pt => [from[0] + ((to[0] - from[0]) * (k + 1)) / n, from[1] + ((to[1] - from[1]) * (k + 1)) / n])
+  const box: Pt[] = [[130, 215], ...side([130, 215], [430, 215], 22), ...side([430, 215], [430, 405], 14), ...side([430, 405], [130, 405], 22), ...side([130, 405], [130, 215], 14)]
+  const link: Pt[] = [[455, 310], ...side([455, 310], [615, 310], 18)]
+  const ring: Pt[] = Array.from({ length: 64 }, (_, k) => { const t = -0.9 + (Math.PI * 2.04 * k) / 63; return [745 + 108 * Math.cos(t), 310 + 108 * Math.sin(t)] as Pt })
+  const flat = (n: number) => Array.from({ length: n }, () => 6)
   return [
-    build(1, wobble(dial, 6, 3), flat(64), 'ink', 4.6, true, false),
-    build(2, pendulum, flat(24), 'accent', 4.6, true, false),
-    build(3, wobble(box, 5, 9), flat(68), 'ink', 4.6, true, false),
+    build(1, wobble(box, 6, 9), flat(box.length), 'ink', 6, true, false),
+    build(2, wobble(link, 3, 5), flat(link.length), 'accent', 6, true, false),
+    build(3, wobble(ring, 6, 3), flat(64), 'ink', 6, true, false),
   ]
 }
 
@@ -222,15 +222,15 @@ function SnapInk({ item, color, reduced }: { item: Item; color: string; reduced:
 
 interface Trail { x: number; y: number; t: number }
 
-/** A whiteboard with a tool rail on the left. Rough shapes snap clean on a small spring and a laser leaves a fading trail. */
+/** A small whiteboard with a floating toolbar. Rough shapes snap clean on a small spring and a laser leaves a fading trail. */
 export function SketchBoard({
-  label = 'Clock hall floor sketch',
+  label = 'Sign-up flow sketch',
   colors = defaultColors,
   defaultTool = 'pen',
   defaultSnap = true,
   size = 4,
   laserFade = 700,
-  hint = 'Sketch a dial, a case or a pendulum swing. Rough shapes snap clean.',
+  hint = 'Draw a box, a circle or a line. Rough shapes snap clean.',
   sample = true,
   onChange,
   className,
@@ -246,12 +246,26 @@ export function SketchBoard({
   const [colorId, setColorId] = useState(colors[0]?.id ?? 'ink')
   const [snap, setSnap] = useState(defaultSnap)
   const [live, setLive] = useState<{ pts: Pt[]; widths: number[] } | null>(null)
-  const [cursor, setCursor] = useState<Pt>([597, 390])
+  const [cursor, setCursor] = useState<Pt>([500, 450])
+  const [keys, setKeys] = useState(false)
+  const [height, setHeight] = useState(750)
   const [toast, setToast] = useState<{ id: number; label: string } | null>(null)
   const [trail, setTrail] = useState<Trail[]>([])
   const [now, setNow] = useState(0)
   const [announce, setAnnounce] = useState('')
   const hasTrail = trail.length > 0
+
+  const top = MID - height / 2
+
+  useLayoutEffect(() => {
+    const node = board.current
+    if (!node || typeof ResizeObserver === 'undefined') return
+    const read = () => { if (node.clientWidth && node.clientHeight) setHeight((W * node.clientHeight) / node.clientWidth) }
+    read()
+    const watch = new ResizeObserver(read)
+    watch.observe(node)
+    return () => watch.disconnect()
+  }, [])
 
   const colorOf = (id: string) => (colors.find((c) => c.id === id) ?? colors[0] ?? defaultColors[0]).value
   const emit = (next: Item[]) => onChange?.(next.map((i) => ({ id: i.id, shape: i.shape, color: i.color, width: i.width, points: i.snapped && i.clean ? i.clean : i.drawn })))
@@ -274,7 +288,7 @@ export function SketchBoard({
   const toBoard = (e: PointerEvent): Pt => {
     const r = board.current?.getBoundingClientRect()
     if (!r || !r.width) return [0, 0]
-    return [clamp(((e.clientX - r.left) / r.width) * W, 0, W), clamp(((e.clientY - r.top) / r.height) * H, 0, H)]
+    return [clamp(((e.clientX - r.left) / r.width) * W, 0, W), clamp(top + ((e.clientY - r.top) / r.height) * height, top, top + height)]
   }
 
   const pointTo = (p: Pt, time: number, pressure?: number) => {
@@ -356,6 +370,7 @@ export function SketchBoard({
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
     e.currentTarget.setPointerCapture?.(e.pointerId)
+    setKeys(false)
     begin(toBoard(e), e.timeStamp)
   }
   const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
@@ -371,10 +386,12 @@ export function SketchBoard({
     const key = e.key.length === 1 ? e.key.toLowerCase() : e.key
     if (arrows[e.key]) {
       e.preventDefault()
-      const p: Pt = [clamp(cursor[0] + arrows[e.key][0], 0, W), clamp(cursor[1] + arrows[e.key][1], 0, H)]
+      setKeys(true)
+      const p: Pt = [clamp(cursor[0] + arrows[e.key][0], 0, W), clamp(cursor[1] + arrows[e.key][1], top, top + height)]
       pointTo(p, e.timeStamp)
     } else if (key === ' ' || key === 'Enter') {
       e.preventDefault()
+      setKeys(true)
       if (tool === 'laser') return
       if (keyDown.current) { keyDown.current = false; finish(); setAnnounce('Pen up') } else { keyDown.current = true; begin(cursor, e.timeStamp); setAnnounce('Pen down') }
     } else if (key === 'Escape') cancel()
@@ -400,35 +417,21 @@ export function SketchBoard({
   const laserColor = 'var(--link-accent)'
   const hintShown = hint && items.length === 0 && !live
   const fade = reduced ? 0 : laserFade
-  const status = toast ? `${toast.label} snapped clean` : snap ? 'Snapping is on. Rough shapes tidy themselves.' : 'Snapping is off. Strokes stay as drawn.'
+  const toggleSnap = () => { setSnap(!snap); setAnnounce(snap ? 'Snapping off' : 'Snapping on') }
 
   return (
     <section data-house className={cx(s.root, className)} aria-label={label}>
       <header className={s.head}>
         <h3 className={s.title}>{label}</h3>
-        <span className={s.count}>{items.length} {items.length === 1 ? 'mark' : 'marks'}</span>
-        <button type="button" className={s.action} disabled={!items.length} onClick={undo}><Undo2 aria-hidden="true" />Undo</button>
-        <button type="button" className={s.action} disabled={!items.length} onClick={clearAll}><Trash2 aria-hidden="true" />Wipe the board</button>
+        <span className={s.count}>{items.length} {items.length === 1 ? 'item' : 'items'}</span>
       </header>
 
       <div className={s.work}>
-        <div className={s.rail} role="toolbar" aria-orientation="vertical" aria-label="Pen and ink tools" onKeyDown={onRailKey}>
-          <button type="button" className={s.tool} aria-pressed={tool === 'pen'} aria-label="Pen" onClick={() => pickTool('pen')}><PencilLine aria-hidden="true" /></button>
-          <button type="button" className={s.tool} aria-pressed={tool === 'laser'} aria-label="Fading pointer" onClick={() => pickTool('laser')}><WandSparkles aria-hidden="true" /></button>
-          <span className={s.sep} aria-hidden="true" />
-          {colors.map((c) => (
-            <button key={c.id} type="button" className={s.swatch} aria-pressed={colorId === c.id} aria-label={`${c.label} ink`} style={{ '--ink': c.value } as CSSProperties} onClick={() => { setColorId(c.id); setAnnounce(`${c.label} ink`) }}>
-              <span className={s.dot} />
-            </button>
-          ))}
-          <span className={s.sep} aria-hidden="true" />
-          <button type="button" className={s.tool} aria-pressed={snap} aria-label="Tidy shapes" onClick={() => { setSnap(!snap); setAnnounce(snap ? 'Snapping off' : 'Snapping on') }}><Shapes aria-hidden="true" /></button>
-        </div>
-
         <div
           ref={board}
           className={s.board}
           data-tool={tool}
+          data-keys={keys || undefined}
           role="application"
           aria-roledescription="whiteboard"
           aria-label={`${label} drawing surface`}
@@ -440,8 +443,7 @@ export function SketchBoard({
           onPointerCancel={cancel}
           onKeyDown={onBoardKey}
         >
-          <svg className={s.svg} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-            <path className={s.ruling} d={ruling} fill="none" vectorEffect="non-scaling-stroke" />
+          <svg className={s.svg} viewBox={`0 ${top} ${W} ${height}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
             {items.map((item) =>
               item.clean ? (
                 <SnapInk key={item.id} item={item} color={colorOf(item.color)} reduced={reduced} />
@@ -450,36 +452,58 @@ export function SketchBoard({
               ),
             )}
             {live && <path d={ribbon(live.pts, live.widths)} fill={inkColor} />}
-            {tool === 'laser' && trail.slice(1).map((p, i) => {
-              const prev = trail[i]
-              const age = fade ? clamp(1 - (now - p.t) / fade, 0, 1) : 0
-              return <line key={`${p.t}-${i}`} x1={prev.x} y1={prev.y} x2={p.x} y2={p.y} stroke={laserColor} strokeWidth={4 + 8 * age} strokeLinecap="round" opacity={age} />
-            })}
+            {tool === 'laser' && fade > 0 && trail.length > 1 && (
+              <path d={ribbon(trail.map((p): Pt => [p.x, p.y]), trail.map((p) => 4 + 10 * clamp(1 - (now - p.t) / fade, 0, 1)))} fill={laserColor} opacity={0.8} />
+            )}
             <g className={s.cursor} style={{ transform: `translate(${cursor[0]}px, ${cursor[1]}px)` }}>
-              <circle r="14" fill="none" stroke={laserColor} strokeWidth="1.5" opacity="0.55" />
-              <circle r="3.5" fill={laserColor} />
+              <circle r="16" fill="none" stroke={laserColor} strokeWidth="2" opacity="0.55" />
+              <circle r="5" fill={laserColor} />
             </g>
           </svg>
 
           {hintShown && <p className={s.hint}>{hint}</p>}
         </div>
-      </div>
 
-      <div className={s.foot}>
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={toast ? `snap-${toast.id}` : snap ? 'on' : 'off'}
-            className={s.status}
-            initial={reduced ? false : { opacity: 0, y: -4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, transition: reduced ? transitions.instant : transitions.exit }}
-            transition={reduced ? transitions.instant : transitions.press}
-          >
-            {toast && <Check className={s.statusCheck} aria-hidden="true" />}
-            <span className={s.statusText}>{status}</span>
-            {toast && <button type="button" className={s.keep} onClick={keep}>Keep my line</button>}
-          </motion.div>
-        </AnimatePresence>
+        <div className={s.toastSlot}>
+          <AnimatePresence initial={false} mode="popLayout">
+            {toast && (
+              <motion.div
+                key={toast.id}
+                className={s.toast}
+                initial={reduced ? false : { opacity: 0, y: -8, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: reduced ? 0 : -4, transition: reduced ? transitions.instant : transitions.exit }}
+                transition={reduced ? transitions.instant : transitions.press}
+              >
+                <Check className={s.toastCheck} aria-hidden="true" />
+                <span>{toast.label} snapped</span>
+                <button type="button" className={s.keep} onClick={keep}>Keep my line</button>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        <div className={s.rail} role="toolbar" aria-label="Pen and ink tools" onKeyDown={onRailKey}>
+          <span className={s.group}>
+            <ElasticIndicator selector='[aria-pressed="true"]' className={s.pill} />
+            <button type="button" className={s.tool} aria-pressed={tool === 'pen'} aria-label="Pen" title="Pen (P)" onClick={() => pickTool('pen')}><PencilLine aria-hidden="true" /></button>
+            <button type="button" className={s.tool} aria-pressed={tool === 'laser'} aria-label="Fading pointer" title="Fading pointer (L)" onClick={() => pickTool('laser')}><WandSparkles aria-hidden="true" /></button>
+          </span>
+          <span className={s.sep} aria-hidden="true" />
+          <span className={s.group}>
+            {colors.map((c) => (
+              <button key={c.id} type="button" className={s.swatch} aria-pressed={colorId === c.id} aria-label={`${c.label} ink`} title={`${c.label} ink`} style={{ '--ink': c.value } as CSSProperties} onClick={() => { setColorId(c.id); setAnnounce(`${c.label} ink`) }}>
+                <span className={s.dot} />
+              </button>
+            ))}
+          </span>
+          <span className={s.sep} aria-hidden="true" />
+          <span className={s.group}>
+            <button type="button" className={cx(s.tool, s.toggle)} aria-pressed={snap} aria-label="Tidy shapes" title="Tidy shapes (S)" onClick={toggleSnap}><Shapes aria-hidden="true" /></button>
+            <button type="button" className={s.tool} disabled={!items.length} aria-label="Undo" title="Undo" onClick={undo}><Undo2 aria-hidden="true" /></button>
+            <button type="button" className={s.tool} disabled={!items.length} aria-label="Clear board" title="Clear board" onClick={clearAll}><Trash2 aria-hidden="true" /></button>
+          </span>
+        </div>
       </div>
 
       <span id={`${uid}-help`} className={s.srOnly}>Arrow keys move the cursor, Shift for fine steps. Space or Enter puts the pen down and lifts it. Escape cancels a stroke. P picks the pen, L the laser, S toggles snapping, Control Z undoes.</span>
@@ -489,16 +513,11 @@ export function SketchBoard({
   )
 }
 
-/** A museum workshop planning moment. The sketch is still until someone draws, points or uses the tools. */
+/** A planning sketch. It stays still until someone draws, points or uses the tools. */
 export function SketchBoardDemo() {
   return (
     <div data-house className={s.demo}>
-      <div className={s.demoContext}>
-        <p className={s.demoPlace}>Museum workshop</p>
-        <p className={s.demoMetaText}>Clock hall conservation · sample sketch</p>
-      </div>
       <SketchBoard />
-      <p className={s.demoNote}>Sample sketch. Marks stay in this preview.</p>
     </div>
   )
 }

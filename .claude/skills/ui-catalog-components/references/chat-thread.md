@@ -59,6 +59,7 @@ export function SupportChat() {
 | `onRetry` | `(messageId: string) => void` |  |  |
 | `reactions` | `string[]` | `DEFAULT_REACTIONS` | Emoji offered by the reaction picker. |
 | `placeholder` | `string` | `"Message"` |  |
+| `suggestions` | `string[]` | `[]` | Ready-made replies shown above the composer. Choosing one sends it and removes the chip. |
 | `composer` | `boolean` | `true` | Show the composer. Defaults to true. |
 | `allowAttachments` | `boolean` | `true` |  |
 | `accept` | `string` |  | File types the attach button offers, as for `<input accept>`. |
@@ -88,7 +89,7 @@ Built from: `button`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-subtle`, `--border-strong`, `--control-height-md`, `--control-height-sm`, `--control-height-xs`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--shadow-floating`, `--shadow-raised`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--accent-line`, `--accent-subtle`, `--border-strong`, `--control-height-md`, `--control-height-sm`, `--control-height-xs`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--shadow-floating`, `--shadow-raised`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 

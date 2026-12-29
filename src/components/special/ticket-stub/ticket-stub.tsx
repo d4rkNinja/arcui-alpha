@@ -1,7 +1,7 @@
 'use client'
 import { animate, motion, useMotionValue, useTransform } from 'motion/react'
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
-import { RotateCcw } from 'lucide-react'
+import { ChevronDown, Layers, RotateCcw } from 'lucide-react'
 import { transitions } from '../../../design-system/motion/presets'
 import { iconSize, duration, easing } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
@@ -10,9 +10,9 @@ import { Button } from '../../actions/button/button'
 import styles from './ticket-stub.module.css'
 
 export interface TicketStubProps {
-  /** The main ticket body. Defaults to a sample seed swap ticket. */
+  /** The main ticket body. Defaults to a sample conference ticket. */
   children?: ReactNode
-  /** The stub under the body, separated by a dashed line. Defaults to a sample raffle number. */
+  /** The stub beside the body, past the perforation. Defaults to a sample row and seat. */
   stub?: ReactNode
   /** Controlled torn state. Setting it back to false puts a fresh stub on; setting it to true tears it off. */
   torn?: boolean
@@ -20,7 +20,7 @@ export interface TicketStubProps {
   defaultTorn?: boolean
   /** Called once the stub comes off. */
   onTornChange?: (torn: boolean) => void
-  /** Stub height in px. */
+  /** Stub width in px. */
   stubWidth?: number
   /** Accessible name of the stub control. */
   label?: string
@@ -30,39 +30,35 @@ export interface TicketStubProps {
   style?: CSSProperties
 }
 
-const STEPS = 24
+const STEPS = 20
 /** Fixed ragged offsets so the torn edge looks the same on every render. */
-const jag = Array.from({ length: STEPS + 1 }, (_, i) => 1 + ((Math.abs(Math.sin((i + 1) * 12.9898) * 43758.5453) % 1) * 5))
+const jag = Array.from({ length: STEPS + 1 }, (_, i) => (Math.abs(Math.sin((i + 1) * 12.9898) * 43758.5453) % 1) * 5)
 
-function tornPath(progress: number): string {
-  const points = ['0% 100%', '100% 100%', '100% 0px']
-  for (let i = STEPS; i >= 0; i -= 1) {
-    const x = (i / STEPS) * 100
-    points.push(`${x.toFixed(1)}% ${x / 100 < progress ? jag[i].toFixed(1) : 0}px`)
-  }
-  return `polygon(${points.join(',')})`
+/** The part above the tear has come away: its left edge is ragged and it can bend. */
+function flapPath(progress: number): string {
+  if (progress <= 0) return 'polygon(0% 0%, 0% 0%, 0% 0%)'
+  const rows = Math.ceil(progress * STEPS)
+  const edge = Array.from({ length: rows + 1 }, (_, i) => `${jag[rows - i].toFixed(1)}px ${(Math.min(progress, (rows - i) / STEPS) * 100).toFixed(1)}%`)
+  return `polygon(100% 0%, 100% ${(progress * 100).toFixed(1)}%, ${edge.join(',')})`
 }
 
-function DefaultBody({ action }: { action?: ReactNode }) {
+/** The part below the tear is still attached. */
+const heldPath = (progress: number) => (progress <= 0 ? 'none' : `inset(${(progress * 100).toFixed(1)}% 0 0 0)`)
+
+function DefaultBody() {
   return (
     <div className={styles.sample}>
       <div className={styles.band}>
-        <span className={styles.title}>
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M4 3h12v14H4Z" />
-            <path d="M4 7h12" />
-            <path d="M10 15v-4" />
-            <path d="M10 12c0-2 1.2-3 3.4-3 0 2-1.2 3-3.4 3Z" />
-          </svg>
-          Autumn seed swap
-        </span>
-        {action}
+        <Layers className={styles.mark} size={iconSize.lg} aria-hidden="true" />
+        <span className={styles.when}>May 12, 2027</span>
+      </div>
+      <div className={styles.heading}>
+        <span className={styles.title}>Design Systems Day</span>
+        <span className={styles.place}>Pier 4 Studio, Porto</span>
       </div>
       <dl className={styles.ledger}>
-        <div><dt>Holder</dt><dd>Odalys Fenwick</dd></div>
-        <div><dt>Date</dt><dd>Sat 10 Oct 2026, doors 10:00</dd></div>
-        <div><dt>Place</dt><dd>Long Meadow hall, gate 3</dd></div>
-        <div><dt>Bring</dt><dd>Three labelled packets</dd></div>
+        <div><dt>Guest</dt><dd>Noor Haddad</dd></div>
+        <div><dt>Doors</dt><dd>09:30</dd></div>
       </dl>
     </div>
   )
@@ -71,17 +67,16 @@ function DefaultBody({ action }: { action?: ReactNode }) {
 function DefaultStub() {
   return (
     <div className={styles.sampleStub}>
-      <span className={styles.seat}>Raffle entry</span>
-      <span className={styles.number}>0418</span>
-      <span className={styles.hint}>Detach to enter the 15:30 draw</span>
+      <span className={styles.hint}>Pull down<ChevronDown size={iconSize.sm} aria-hidden="true" /></span>
+      <span className={styles.seat}>Row C<br />Seat 8</span>
     </div>
   )
 }
 
-/** A swap day ticket with a raffle stub under the body. Drag along the stub, to the right and down, and it tears off along the dashed line, then drops away. Enter or Space tears it too. */
+/** A ticket with a tear-off stub. Pull the stub down or away and it tears along the perforation, then drops. Enter or Space tears it too. */
 export function TicketStub({
   children = <DefaultBody />, stub = <DefaultStub />, torn, defaultTorn = false, onTornChange,
-  stubWidth = 88, label = 'Tear off stub', className, style,
+  stubWidth = 104, label = 'Tear off stub', className, style,
 }: TicketStubProps) {
   const reduced = useReducedMotion()
   const [inner, setInner] = useState(defaultTorn)
@@ -93,12 +88,14 @@ export function TicketStub({
   const drop = useMotionValue(0)
   const spin = useMotionValue(0)
   const fade = useMotionValue(1)
-  const clip = useTransform(tear, tornPath)
+  const flapClip = useTransform(tear, flapPath)
+  const heldClip = useTransform(tear, heldPath)
   const pivot = useTransform(tear, (v) => v)
-  const rot = useTransform([bend, spin], ([a, b]: number[]) => -(a + b))
+  const rot = useTransform([bend, spin], ([a, b]: number[]) => a + b)
   const busy = useRef(false)
   const drag = useRef<{ id: number; x: number; y: number; t: number; v: number } | null>(null)
   const stubRef = useRef<HTMLDivElement>(null)
+  const root = useRef<HTMLDivElement>(null)
   const notify = useRef(onTornChange)
   notify.current = onTornChange
 
@@ -111,17 +108,19 @@ export function TicketStub({
       const rush = velocity > 1.2 ? 0.6 : 1
       await Promise.all([
         animate(tear, 1, { duration: duration.considered * rush, ease: easing.exit }),
-        animate(bend, 30, { duration: duration.considered * rush, ease: easing.exit }),
+        animate(bend, 14, { duration: duration.considered * rush, ease: easing.exit }),
       ])
       await Promise.all([
         animate(drop, 260, { duration: duration.considered * 2, ease: easing.exit }),
-        animate(spin, 46, transitions.gesture),
+        animate(spin, 24, transitions.gesture),
         animate(fade, 0, { duration: duration.considered * 1.5, ease: easing.standard, delay: duration.standard }),
       ])
     }
+    // The focused stub is about to leave, so the ticket takes focus instead of losing it to the page.
+    if (document.activeElement === stubRef.current) root.current?.focus({ preventScroll: true })
     setGone(true)
     setInner(true)
-    setStatus('Raffle stub torn off')
+    setStatus('Stub torn off')
     notify.current?.(true)
     busy.current = false
   }, [reduced, tear, bend, drop, spin, fade])
@@ -145,14 +144,14 @@ export function TicketStub({
   const onMove = (e: ReactPointerEvent<HTMLDivElement>) => {
     const d = drag.current
     if (!d || d.id !== e.pointerId || busy.current) return
-    const width = stubRef.current?.offsetWidth ?? 320
-    const dist = (e.clientX - d.x) + Math.max(0, e.clientY - d.y) * 0.5
-    const next = clamp(floor.current + dist / (width * 0.8), floor.current, 1)
+    const height = stubRef.current?.offsetHeight || 200
+    const dist = Math.max(0, e.clientY - d.y) + Math.max(0, e.clientX - d.x) * 0.6
+    const next = clamp(floor.current + dist / (height * 0.9), floor.current, 1)
     const dt = Math.max(1, e.timeStamp - d.t)
     d.v = (next - tear.get()) / dt * 16
     d.t = e.timeStamp
     tear.set(next)
-    if (!reduced) void animate(bend, next * 26, transitions.press)
+    if (!reduced) void animate(bend, next * 12, transitions.press)
     if (next >= 1) { drag.current = null; void finish(2) }
   }
   const onUp = (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -165,7 +164,7 @@ export function TicketStub({
     const rest = now * 0.3
     floor.current = rest
     void animate(tear, rest, transitions.spring)
-    void animate(bend, rest * 26, transitions.spring)
+    void animate(bend, reduced ? 0 : rest * 12, transitions.spring)
   }
   const onKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); void finish() }
@@ -173,46 +172,53 @@ export function TicketStub({
 
   useEffect(() => { if (!gone) floor.current = 0 }, [gone])
 
-  const rootStyle = { '--stub-h': `${stubWidth}px`, ...style } as CSSProperties
+  const rootStyle = { '--stub-w': `${stubWidth}px`, ...style } as CSSProperties
   return (
-    <div className={cx(styles.root, className)} style={rootStyle} data-torn={gone || undefined} data-house>
+    <div ref={root} tabIndex={-1} className={cx(styles.root, className)} style={rootStyle} data-torn={gone || undefined} data-house>
       <div className={styles.body}>{children}</div>
-      {!gone && (
-        <motion.div
-          ref={stubRef}
-          className={styles.stub}
-          role="button"
-          tabIndex={0}
-          onPointerDown={onDown}
-          onPointerMove={onMove}
-          onPointerUp={onUp}
-          onPointerCancel={onUp}
-          onKeyDown={onKey}
-          style={{ originX: pivot, originY: 0, rotate: rot, y: drop, opacity: fade, clipPath: reduced ? undefined : clip }}
-        >
-          <span className={styles.perf} aria-hidden="true" />
-          <div className={styles.stubContent}>{stub}</div>
-          <span className={styles.visuallyHidden}>{`, ${label}`}</span>
-        </motion.div>
-      )}
+      <div className={styles.slot}>
+        {!gone && (
+          <>
+            <motion.div
+              ref={stubRef}
+              className={styles.stub}
+              role="button"
+              tabIndex={0}
+              onPointerDown={onDown}
+              onPointerMove={onMove}
+              onPointerUp={onUp}
+              onPointerCancel={onUp}
+              onKeyDown={onKey}
+              style={{ y: drop, opacity: fade, clipPath: reduced ? 'none' : heldClip }}
+            >
+              <div className={styles.stubContent}>{stub}</div>
+              <span className={styles.visuallyHidden}>{`, ${label}`}</span>
+            </motion.div>
+            {!reduced && (
+              <motion.div className={styles.flap} aria-hidden="true" style={{ originX: 0, originY: pivot, rotate: rot, y: drop, opacity: fade, clipPath: flapClip }}>
+                <div className={styles.stubContent}>{stub}</div>
+              </motion.div>
+            )}
+          </>
+        )}
+      </div>
       <span className={styles.visuallyHidden} role="status" aria-live="polite">{status}</span>
     </div>
   )
 }
 
-/** Ticket with the button that puts a fresh stub back on in the ticket header. */
+/** Sample ticket with the button that puts a fresh stub back on. */
 export function TicketStubDemo(props: TicketStubProps) {
   const [torn, setTorn] = useState(props.torn ?? props.defaultTorn ?? false)
-  const action = (
-    <Button size="sm" variant="ghost" onClick={() => setTorn(false)}>
-      <RotateCcw size={iconSize.sm} aria-hidden="true" /> New ticket
-    </Button>
-  )
   return (
     <div className={styles.demo} data-house>
-      <TicketStub {...props} torn={torn} onTornChange={(v) => { setTorn(v); props.onTornChange?.(v) }}>
-        {props.children ?? <DefaultBody action={action} />}
-      </TicketStub>
+      <TicketStub {...props} torn={torn} onTornChange={(v) => { setTorn(v); props.onTornChange?.(v) }} />
+      <div className={styles.foot}>
+        <span>{torn ? 'Checked in. Sample ticket.' : 'Sample ticket'}</span>
+        <Button size="sm" variant="ghost" disabled={!torn} onClick={() => setTorn(false)}>
+          <RotateCcw size={iconSize.sm} aria-hidden="true" /> New ticket
+        </Button>
+      </div>
     </div>
   )
 }

@@ -33,15 +33,15 @@ export function ShareMenu() {
 
 `dialog` for a decision (with `icon`, `tone` and `footer`), `drawer` for side work, `popover` for small controls, `dropdown-menu` for actions, `tooltip` for a short name. Overlays return focus to their trigger.
 
-Used by: `avatar-group`, `emoji-grid`.
+Used by: `add-to-cart`, `agent-approvals`, `agent-pill`, `avatar-group`, `emoji-grid`, `gantt-timeline`, `metrics-dashboard`, `month-calendar`.
 
 ## Tokens
 
-`--accent`, `--control-height-sm`, `--foreground`, `--radius-panel`, `--ring`, `--shadow-floating`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent`, `--foreground`, `--radius-panel`, `--shadow-floating`, `--surface-raised`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-sm`, `--radius-panel`, `--space-3`, `--space-4`, `--space-5`.
+Follows the density mode through `--radius-panel`, `--space-3`, `--space-4`, `--space-5`.
 
 ## Motion
 

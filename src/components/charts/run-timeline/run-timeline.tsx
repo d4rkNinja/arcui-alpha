@@ -1,18 +1,19 @@
 'use client'
-import { iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion, useAnimationFrame, useMotionValue, useMotionValueEvent, useTransform, type MotionValue } from 'motion/react'
-import { Check, CornerDownRight, Pause, Play, RotateCcw, XCircle } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
+import { Check, Database, FileText, GitBranch, Pause, Play, RotateCcw, Search, Wrench, XCircle } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
-import { clamp as clampBetween, cx } from '../../../utilities/cx'
-import { MODEL_PATH, TOOL_PATHS } from './run-timeline-art'
+import { clamp as clampBetween } from '../../../utilities/cx'
+import SegmentedControl from '../../inputs/segmented-control/segmented-control'
+import { Pill } from '../../kit/kit'
+import { ChartState, chartStyles, useWidth } from '../core/chart'
+import { ChartCard, ChartHeadline } from '../radial-chart/radial-chart-card'
 import styles from './run-timeline.module.css'
-import { ChartFrame } from '../core/chart'
 
 /** Clamp to 0..1 unless another range is given. */
 const clamp = (value: number, min = 0, max = 1) => clampBetween(value, min, max)
-
 /* ---------- types ---------- */
 
 export type Segment = { at: number; len: number; kind: 'think' | 'tool' | 'wait'; label: string }
@@ -82,7 +83,7 @@ export interface AgentTimelineRun {
 }
 
 export interface RunTimelineProps {
-  /** The run to show. Defaults to a sample audit of a late seed batch. */
+  /** The run to show. Defaults to a sample latency investigation. */
   run?: AgentTimelineRun
   /** Overrides run.agents. */
   agents?: AgentTimelineAgent[]
@@ -104,7 +105,7 @@ export interface RunTimelineProps {
   onSpanSelect?: (span: AgentTimelineSpan | null) => void
   /** Called each time a replay reaches the end or a live run ends. */
   onComplete?: () => void
-  /** Class on the root element. */
+  /** Class on the card. */
   className?: string
   /** Inline style on the root. */
   style?: CSSProperties
@@ -117,43 +118,43 @@ export interface RunTimelineProps {
 const SAMPLE_SECONDS = 72.4
 
 const SAMPLE: AgentTimelineRun = {
-  title: 'Why batch 14 tomatoes sprouted late',
+  title: 'Checkout latency on Tuesday',
   duration: SAMPLE_SECONDS,
   agents: [
-    { id: 'lead', name: 'Audit lead', model: 'Quillon 4', color: 'var(--accent)', price: 5 },
-    { id: 'counter', name: 'Tray counter', model: 'Tern Mini 2', color: 'var(--text-secondary)', price: 2 },
-    { id: 'soil', name: 'Soil reader', model: 'Marrow 7', color: 'var(--tone-violet)', price: 3 },
-    { id: 'lab', name: 'Lot clerk', model: 'Pebble Lite 2', color: 'var(--tone-amber)', price: 1 },
-    { id: 'writer', name: 'Report writer', model: 'Sedge 3 Flash', color: 'var(--tone-teal)', price: 0.6 },
+    { id: 'lead', name: 'Lead', color: 'var(--accent)', price: 5 },
+    { id: 'logs', name: 'Log reader', color: 'var(--text-secondary)', price: 2 },
+    { id: 'metrics', name: 'Metrics', color: 'var(--tone-violet)', price: 3 },
+    { id: 'code', name: 'Code review', color: 'var(--tone-amber)', price: 1 },
+    { id: 'writer', name: 'Writer', color: 'var(--tone-teal)', price: 0.6 },
   ],
   spans: [
-    { agentId: 'lead', kind: 'thinking', start: 0, end: 4.5, label: 'Split the audit into three checks', tokens: 2600 },
-    { agentId: 'lead', kind: 'waiting', start: 4.5, end: 41, label: 'Standing by for the three checkers' },
+    { agentId: 'lead', kind: 'thinking', start: 0, end: 4.5, label: 'Split the question into three checks', tokens: 2600 },
+    { agentId: 'lead', kind: 'waiting', start: 4.5, end: 41, label: 'Waiting for the three checks' },
     { agentId: 'lead', kind: 'thinking', start: 41, end: 46, label: 'Compared what came back', tokens: 1400 },
-    { agentId: 'lead', kind: 'waiting', start: 46, end: 61, label: 'Standing by for the report writer' },
-    { agentId: 'lead', kind: 'thinking', start: 61, end: 72.4, label: 'Signed off the audit report', tokens: 2100 },
-    { agentId: 'counter', kind: 'thinking', start: 8, end: 10, label: 'Chose which trays to recount', tokens: 700 },
-    { agentId: 'counter', kind: 'tool', tool: 'Tray register', start: 10, end: 24, label: 'Recounted trays 1 to 9', tokens: 500 },
-    { agentId: 'counter', kind: 'tool', tool: 'Tray register', start: 24, end: 31, label: 'Recounted trays 10 to 18', tokens: 300 },
-    { agentId: 'soil', kind: 'thinking', start: 7, end: 9, label: 'Picked the soil probes to read', tokens: 900 },
-    { agentId: 'soil', kind: 'tool', tool: 'Probe logger', start: 9, end: 27, label: 'Pulled bench heat logs', tokens: 600 },
-    { agentId: 'soil', kind: 'thinking', start: 27, end: 33, label: 'Found two cold nights', tokens: 1700 },
-    { agentId: 'lab', kind: 'thinking', start: 6, end: 8, label: 'Wrote the seed lot query', tokens: 800 },
-    { agentId: 'lab', kind: 'tool', tool: 'Lot database', start: 8, end: 15, label: 'Lot query timed out', detail: 'Stopped at the 10 second limit while reading every lot', tokens: 400, status: 'failed' },
-    { agentId: 'lab', kind: 'thinking', start: 15.5, end: 18, label: 'Limited the query to batch 14', tokens: 600 },
-    { agentId: 'lab', kind: 'tool', tool: 'Lot database', start: 18, end: 36, label: 'Ran the limited query', tokens: 700, retry: true },
-    { agentId: 'lab', kind: 'thinking', start: 36, end: 41, label: 'Compared lots by supplier', tokens: 1300 },
-    { agentId: 'writer', kind: 'thinking', start: 46.5, end: 51, label: 'Outlined the report', tokens: 1800 },
-    { agentId: 'writer', kind: 'tool', tool: 'Field notes', start: 51, end: 55, label: 'Saved the draft', tokens: 300 },
-    { agentId: 'writer', kind: 'thinking', start: 55, end: 61, label: 'Tidied the report', tokens: 3600 },
+    { agentId: 'lead', kind: 'waiting', start: 46, end: 61, label: 'Waiting for the summary' },
+    { agentId: 'lead', kind: 'thinking', start: 61, end: 72.4, label: 'Checked and sent the summary', tokens: 2100 },
+    { agentId: 'logs', kind: 'thinking', start: 8, end: 10, label: 'Chose the log window', tokens: 700 },
+    { agentId: 'logs', kind: 'tool', tool: 'Log search', start: 10, end: 24, label: 'Searched gateway logs', tokens: 500 },
+    { agentId: 'logs', kind: 'tool', tool: 'Log search', start: 24, end: 31, label: 'Payment logs', tokens: 300 },
+    { agentId: 'metrics', kind: 'thinking', start: 7, end: 9, label: 'Picked the dashboards', tokens: 900 },
+    { agentId: 'metrics', kind: 'tool', tool: 'Metrics query', start: 9, end: 27, label: 'Queried p95 latency', tokens: 600 },
+    { agentId: 'metrics', kind: 'thinking', start: 27, end: 33, label: 'Found two spikes', tokens: 1700 },
+    { agentId: 'code', kind: 'thinking', start: 6, end: 8, label: 'Listed recent changes', tokens: 800 },
+    { agentId: 'code', kind: 'tool', tool: 'Repository', start: 8, end: 15, label: 'Diff request timed out', detail: 'The request covered every service at once', tokens: 400, status: 'failed' },
+    { agentId: 'code', kind: 'thinking', start: 15.5, end: 18, label: 'Narrowed to checkout', tokens: 600 },
+    { agentId: 'code', kind: 'tool', tool: 'Repository', start: 18, end: 36, label: 'Read the checkout diff', tokens: 700, retry: true },
+    { agentId: 'code', kind: 'thinking', start: 36, end: 41, label: 'Matched a change to the spike', tokens: 1300 },
+    { agentId: 'writer', kind: 'thinking', start: 46.5, end: 51, label: 'Outlined the summary', tokens: 1800 },
+    { agentId: 'writer', kind: 'tool', tool: 'Incident doc', start: 51, end: 55, label: 'Draft', tokens: 300 },
+    { agentId: 'writer', kind: 'thinking', start: 55, end: 61, label: 'Tightened the wording', tokens: 3600 },
   ],
   handoffs: [
-    { from: 'lead', to: 'lab', at: 5.4, label: 'Find which lot sat longest' },
-    { from: 'lead', to: 'soil', at: 6.4, label: 'Read the bench heat logs' },
-    { from: 'lead', to: 'counter', at: 7.4, label: 'Recount the trays' },
-    { from: 'counter', to: 'lead', at: 31, label: 'Tray counts match the register' },
-    { from: 'soil', to: 'lead', at: 33, label: 'Two nights fell below 12 degrees' },
-    { from: 'lab', to: 'lead', at: 41, label: 'Lot 6 sat in storage for three weeks' },
+    { from: 'lead', to: 'code', at: 5.4, label: 'Find changes shipped on Tuesday' },
+    { from: 'lead', to: 'metrics', at: 6.4, label: 'Find when latency rose' },
+    { from: 'lead', to: 'logs', at: 7.4, label: 'Look for errors in that window' },
+    { from: 'logs', to: 'lead', at: 31, label: 'No new error types' },
+    { from: 'metrics', to: 'lead', at: 33, label: 'p95 doubled at 14:10' },
+    { from: 'code', to: 'lead', at: 41, label: 'A new query runs once per cart item' },
     { from: 'lead', to: 'writer', at: 46, label: 'Write this up' },
     { from: 'writer', to: 'lead', at: 61, label: 'Draft is ready' },
   ],
@@ -161,40 +162,19 @@ const SAMPLE: AgentTimelineRun = {
 
 const PALETTE = ['var(--accent)', 'var(--text-secondary)', 'var(--tone-violet)', 'var(--tone-amber)', 'var(--tone-teal)', 'var(--tone-rose)', 'var(--tone-sky)', 'var(--tone-orchid)']
 
-/* Each agent gets a ruler row at the top of the plot, then a caption line above its bars. */
-const RULER = 30
-const CAP = 22
-const LANE = 30
-const ROW = CAP + LANE
-const laneY = (i: number) => i * ROW + CAP + LANE / 2
-const EDGE = 11
+/* The plot: a ruler, then one row per agent. Narrow charts put the name above its bars. */
+const RULER = 28
+const BAR = 24
+const NAMES = 112
 
 /* ---------- small helpers ---------- */
 
-function ModelMark({ model }: { model?: string }) {
-  if (!model) return null
-  return (
-    <svg className={styles.mark} viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <path d={MODEL_PATH} />
-    </svg>
-  )
-}
-
-function toolKind(tool: string): string {
-  if (/lot|database|register/i.test(tool)) return 'database'
-  if (/probe|logger|heat/i.test(tool)) return 'probe'
-  if (/search|lookup/i.test(tool)) return 'search'
-  if (/field|notes|doc/i.test(tool)) return 'notes'
-  return 'tool'
-}
+const TOOL_ICONS = [[/log|search|lookup/i, Search], [/metric|query|database/i, Database], [/repo|git|code/i, GitBranch], [/doc|note|file/i, FileText]] as const
 
 function ToolMark({ tool }: { tool?: string }) {
   if (!tool) return null
-  return (
-    <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <path d={TOOL_PATHS[toolKind(tool)]} />
-    </svg>
-  )
+  const Icon = TOOL_ICONS.find(([pattern]) => pattern.test(tool))?.[1] ?? Wrench
+  return <Icon size={iconSize.xs} aria-hidden="true" />
 }
 
 const KIND_TEXT = { thinking: 'reasoning', tool: 'tool use', waiting: 'standing by' } as const
@@ -213,7 +193,7 @@ interface Norm {
   open: boolean
 }
 
-const tickStep = (duration: number) => [5, 10, 15, 30, 60, 120, 300].find((s) => duration / s <= 6) ?? 600
+const tickStep = (duration: number, most: number) => [5, 10, 15, 30, 60, 120, 300].find((s) => duration / s <= most) ?? 600
 
 /* ---------- span button ---------- */
 
@@ -222,6 +202,7 @@ interface SpanButtonProps {
   agentName: string
   color: string
   duration: number
+  width: number
   t: MotionValue<number>
   tabbable: boolean
   pinned: boolean
@@ -232,21 +213,18 @@ interface SpanButtonProps {
   onPin: () => void
 }
 
-function SpanButton({ n, agentName, color, duration, t, tabbable, pinned, dim, setRef, onHover, onFocusSpan, onPin }: SpanButtonProps) {
+function SpanButton({ n, agentName, color, duration, width, t, tabbable, pinned, dim, setRef, onHover, onFocusSpan, onPin }: SpanButtonProps) {
   const { span } = n
   const length = Math.max(n.end - n.start, 0.001)
   const clip = useTransform(t, (v) => `inset(0 ${((1 - clamp((v - n.start) / length)) * 100).toFixed(2)}% 0 0)`)
   const visibility = useTransform(t, (v) => (v >= n.start ? 'visible' : 'hidden'))
-  const failedAmount = useTransform(t, (v) => (span.status === 'failed' ? clamp((v - n.end) / 0.15) : 0))
   const failed = span.status === 'failed'
-  const name = [
-    agentName,
-    span.kind === 'tool' ? `tool use${span.tool ? ` with ${span.tool}` : ''}` : KIND_TEXT[span.kind],
-    failed ? 'failed' : '',
-  ]
-    .filter(Boolean)
-    .join(', ')
+  const failedAmount = useTransform(t, (v) => (failed ? clamp((v - n.end) / 0.15) : 0))
+  const name = [agentName, span.kind === 'tool' ? `tool use${span.tool ? ` with ${span.tool}` : ''}` : KIND_TEXT[span.kind], failed ? 'failed' : ''].filter(Boolean).join(', ')
   const aria = `${name}: ${span.label}, ${n.start.toFixed(1)}s to ${n.end.toFixed(1)}s${span.tokens ? `, ${span.tokens.toLocaleString('en-US')} tokens` : ''}`
+  /* A label is printed only where the whole of it fits, so no bar ever shows a cut-off word. */
+  const room = (length / duration) * width
+  const text = span.kind === 'tool' && !failed ? [span.label, span.tool].find((value) => value && room > value.length * 7 + 36) : undefined
   return (
     <motion.button
       ref={setRef}
@@ -254,6 +232,7 @@ function SpanButton({ n, agentName, color, duration, t, tabbable, pinned, dim, s
       data-span={n.id}
       className={styles.span}
       data-kind={span.kind}
+      data-failed={failed || undefined}
       data-dim={dim || undefined}
       aria-label={aria}
       aria-pressed={pinned}
@@ -266,18 +245,16 @@ function SpanButton({ n, agentName, color, duration, t, tabbable, pinned, dim, s
       onClick={onPin}
     >
       <motion.span className={styles.bar} style={{ clipPath: clip }}>
-        {failed ? <motion.span className={styles.failedFill} style={{ opacity: failedAmount }} /> : null}
-        {span.kind === 'waiting' ? null : (
+        {text && (
           <span className={styles.barText}>
-            {span.retry ? <RotateCcw size={iconSize.xs} className={styles.retry} aria-hidden="true" /> : null}
-            {span.kind === 'tool' ? <ToolMark tool={span.tool} /> : null}
-            <span className={styles.barLabel}>{span.label}</span>
+            <ToolMark tool={span.tool} />
+            {text}
           </span>
         )}
       </motion.span>
       {failed ? (
         <motion.span className={styles.failedMark} style={{ opacity: failedAmount }} aria-hidden="true">
-          <XCircle size={iconSize.xs} />
+          <XCircle size={iconSize.sm} />
         </motion.span>
       ) : null}
     </motion.button>
@@ -286,18 +263,18 @@ function SpanButton({ n, agentName, color, duration, t, tabbable, pinned, dim, s
 
 /* ---------- connector ---------- */
 
-function Connector({ d, at, dot, color, dotAt, t, dim }: { d: string; at: number; dot: { x: number; y: number }; color: string; dotAt: number; t: MotionValue<number>; dim: boolean }) {
+function Connector({ d, at, dot, color, t, dim }: { d: string; at: number; dot: { x: number; y: number }; color: string; t: MotionValue<number>; dim: boolean }) {
   const draw = useTransform(t, (v) => clamp((v - at) / 0.36))
-  const dotOpacity = useTransform(t, (v) => (v >= dotAt ? 1 : 0))
+  const dotOpacity = useTransform(t, (v) => (v >= at ? 1 : 0))
   return (
-    <g style={{ color, opacity: dim ? 0.25 : 1 }}>
-      <motion.path d={d} className={styles.connector} style={{ pathLength: draw }} />
+    <g style={{ color, opacity: dim ? 0.2 : 1 }}>
+      <motion.path d={d} className={styles.connector} style={{ pathLength: draw, opacity: dotOpacity }} />
       <motion.circle cx={dot.x} cy={dot.y} r={3.5} className={styles.port} style={{ opacity: dotOpacity }} />
     </g>
   )
 }
 
-/** Replay one lead and helper agent run on a shared time axis, with handoffs, tool calls, a scrubbable playhead and a detail pane under the lanes. */
+/** Replay one lead and helper agent run on a shared time axis, with handoffs, tool calls, a scrubbable playhead and a line that reads the run as it goes. */
 export function RunTimeline({
   run,
   agents: agentsProp,
@@ -306,7 +283,7 @@ export function RunTimeline({
   title,
   autoPlay,
   speed = 1,
-  speeds = [1, 2],
+  speeds = [1, 4],
   live = false,
   onSpanSelect,
   onComplete,
@@ -349,30 +326,28 @@ export function RunTimeline({
   const [speedNow, setSpeedNow] = useState(speed)
   const [done, setDone] = useState(!shouldAutoPlay && !live)
   const [announce, setAnnounce] = useState('')
-  const [tick, setTick] = useState(0)
+  const [tick, setTick] = useState(() => (shouldAutoPlay || live ? 0 : duration))
   const [hover, setHover] = useState<string | null>(null)
   const [pinned, setPinned] = useState<string | null>(null)
   const [rovingId, setRovingId] = useState<string>(items[0]?.id ?? '')
   const visible = useRef(true)
   const started = useRef(false)
-  const root = useRef<HTMLElement>(null)
+  const root = useRef<HTMLDivElement>(null)
   const plotRef = useRef<HTMLDivElement>(null)
   const refs = useRef(new Map<string, HTMLButtonElement>())
   const dragging = useRef<{ resume: boolean } | null>(null)
   const startedAt = useRef(0)
   const completed = useRef(false)
-  const [plotW, setPlotW] = useState(0)
-
-  useEffect(() => {
-    const node = plotRef.current
-    if (!node) return
-    const measure = () => setPlotW(node.offsetWidth)
-    measure()
-    const observer = new ResizeObserver(measure)
-    observer.observe(node)
-    return () => observer.disconnect()
-  }, [])
-
+  const [sizeRef, cardWidth] = useWidth(600)
+  const narrow = cardWidth < 500
+  const names = narrow ? 0 : NAMES
+  /* Room at both ends for the playhead handle and the last tick. */
+  const plotW = Math.max(cardWidth - names - 12, 0)
+  const caption = narrow ? 24 : 0
+  const lane = narrow ? 36 : 44
+  const ROW = caption + lane
+  const laneY = (i: number) => i * ROW + caption + lane / 2
+  const EDGE = BAR / 2
   const finish = useCallback(() => {
     setPlaying(false)
     setDone(true)
@@ -384,7 +359,7 @@ export function RunTimeline({
   }, [onComplete])
 
   useMotionValueEvent(t, 'change', (v) => {
-    const half = Math.round(v * 2) / 2
+    const half = Math.min(Math.round(v * 2) / 2, duration)
     setTick((prev) => (prev === half ? prev : half))
     if (!live) setDone(v >= duration - 0.0001)
   })
@@ -474,10 +449,6 @@ export function RunTimeline({
   const timeText = useTransform(t, fmtClock)
   const tokenText = useTransform(t, (v) => fmtTokens(tokensAt(v)))
   const costText = useTransform(t, (v) => fmtCost(costAt(v)))
-  const busy = items.filter((n) => n.span.kind !== 'waiting').reduce((sum, n) => sum + (n.end - n.start), 0)
-  const speedup = duration > 0 ? busy / duration : 1
-  const totalTokens = items.reduce((sum, n) => sum + (n.span.tokens ?? 0), 0)
-  const totalCost = items.reduce((sum, n) => sum + ((n.span.tokens ?? 0) / 1e6) * price(n.agent), 0)
 
   /* selection and keyboard */
   const select = (id: string | null) => {
@@ -570,244 +541,175 @@ export function RunTimeline({
   }
 
   /* geometry for connectors */
-  const connectors = useMemo(() => {
-    if (plotW === 0) return []
-    return handoffs.flatMap((h, i) => {
-      const a = indexOf.get(h.from)
-      const b = indexOf.get(h.to)
-      if (a === undefined || b === undefined) return []
-      const x = (h.at / duration) * plotW
-      const ya = laneY(a)
-      const yb = laneY(b)
-      const dir = yb > ya ? 1 : -1
-      const dispatch = a < b
-      const r = 5
-      if (dispatch) {
-        const targetSpan = byAgent[b].find((n) => n.start >= h.at - 0.05)
-        const xt = targetSpan ? (targetSpan.start / duration) * plotW : x + 12
-        const y0 = ya + EDGE * dir
-        return [{ key: `h${i}`, d: `M${x} ${y0} V${yb - r * dir} Q${x} ${yb} ${x + r} ${yb} H${Math.max(xt, x + r)}`, dot: { x, y: y0 }, color: colors[b], at: h.at, from: a, to: b }]
-      }
-      const last = [...byAgent[a]].reverse().find((n) => n.end <= h.at + 0.15)
-      const xe = last ? (last.end / duration) * plotW : x
-      const y1 = yb - EDGE * dir
-      const hx = Math.max(x - xe, 0)
-      const d = hx > r * 2 ? `M${xe} ${ya} H${x - r} Q${x} ${ya} ${x} ${ya + r * dir} V${y1}` : `M${x} ${ya} V${y1}`
-      return [{ key: `h${i}`, d, dot: { x, y: y1 }, color: colors[a], at: h.at, from: a, to: b }]
-    })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [handoffs, plotW, duration, byAgent, indexOf])
+  const connectors = plotW === 0 ? [] : handoffs.flatMap((h, i) => {
+    const a = indexOf.get(h.from)
+    const b = indexOf.get(h.to)
+    if (a === undefined || b === undefined) return []
+    const x = (h.at / duration) * plotW
+    const ya = laneY(a)
+    const yb = laneY(b)
+    const dir = yb > ya ? 1 : -1
+    const r = 5
+    if (a < b) {
+      const targetSpan = byAgent[b]?.find((n) => n.start >= h.at - 0.05)
+      const xt = targetSpan ? (targetSpan.start / duration) * plotW : x + 12
+      const y0 = ya + EDGE * dir
+      return [{ key: `h${i}`, d: `M${x} ${y0} V${yb - r * dir} Q${x} ${yb} ${x + r} ${yb} H${Math.max(xt, x + r)}`, dot: { x, y: y0 }, color: colors[b]!, at: h.at, from: a, to: b }]
+    }
+    const last = [...(byAgent[a] ?? [])].reverse().find((n) => n.end <= h.at + 0.15)
+    const xe = last ? (last.end / duration) * plotW : x
+    const y1 = yb - EDGE * dir
+    const d = x - xe > r * 2 ? `M${xe} ${ya} H${x - r} Q${x} ${ya} ${x} ${ya + r * dir} V${y1}` : `M${x} ${ya} V${y1}`
+    return [{ key: `h${i}`, d, dot: { x, y: y1 }, color: colors[a]!, at: h.at, from: a, to: b }]
+  })
 
-  const step = tickStep(duration)
+  const step = tickStep(duration, narrow ? 4 : 6)
   const ticks: number[] = []
   for (let v = 0; v <= duration + 0.001; v += step) ticks.push(v)
   const rowsH = agents.length * ROW
   const playheadLeft = useTransform(t, (v) => `${(clamp(v / duration) * 100).toFixed(3)}%`)
-  const playheadOpacity = useTransform(t, (v) => (v >= duration ? 0 : 1))
 
-  const detailFor = (n: Norm) => {
-    const agent = agents[n.agent]
-    const tool = n.span.tool
-    const failed = n.span.status === 'failed'
-    return (
-      <div className={styles.detailInner}>
-        <span className={styles.detailHead}>
-          <span className={styles.dot} style={{ background: colors[n.agent] }} />
-          <span className={styles.detailName}>{agent.name}</span>
-          {agent.model ? <span className={styles.detailModel}>{agent.model}</span> : null}
-        </span>
-        <span className={styles.detailTitle}>{n.span.label}</span>
-        <span className={styles.detailMeta}>
-          {tool ? (
-            <>
-              <ToolMark tool={tool} />
-              {tool}
-              <span aria-hidden="true">·</span>
-            </>
-          ) : (
-            <span className={styles.kind}>{KIND_TEXT[n.span.kind]}</span>
-          )}
-          {(n.end - n.start).toFixed(1)}s
-          {n.span.tokens ? (
-            <>
-              <span aria-hidden="true">·</span>
-              {n.span.tokens.toLocaleString('en-US')} tokens
-            </>
-          ) : null}
-        </span>
-        {failed ? (
-          <span className={styles.detailFailed}>
-            <XCircle size={iconSize.sm} aria-hidden="true" />
-            Failed{n.span.detail ? `: ${n.span.detail}` : ''}
-          </span>
-        ) : null}
-        {n.span.retry ? (
-          <span className={styles.detailMeta}>
-            <RotateCcw size={iconSize.xs} aria-hidden="true" />
-            Retry of the failed call
-          </span>
-        ) : null}
-      </div>
-    )
-  }
-
-  const stateText = done ? 'Finished' : playing ? 'Replaying' : 'Paused'
-  const summary: ReactNode = (
-    <div className={styles.stats}>
-      <span className={styles.state} data-state={done ? 'done' : playing ? 'play' : 'pause'}>
-        {done ? <Check size={iconSize.sm} aria-hidden="true" /> : null}
-        {stateText}
-      </span>
-      <dl className={styles.cells}>
-        <div>
-          <dt>Elapsed</dt>
-          <dd><motion.span className={styles.num}>{timeText}</motion.span> of {fmtClock(duration)}</dd>
-        </div>
-        <div>
-          <dt>Tokens used</dt>
-          <dd><motion.span className={styles.num}>{tokenText}</motion.span></dd>
-        </div>
-        <div>
-          <dt>Spend</dt>
-          <dd><motion.span>{costText}</motion.span> of {fmtCost(totalCost)}</dd>
-        </div>
-        <div>
-          <dt>Busy at once</dt>
-          <dd>{speedup.toFixed(1)} agents</dd>
-        </div>
-      </dl>
-      <span className={styles.srOnly}>{done ? `Run finished with ${fmtTokens(totalTokens)} tokens in total` : ''}</span>
-    </div>
-  )
+  /* The line under the plot reads the span in hand, or else the latest thing that was passed on. */
+  const passed = [...handoffs].filter((h) => h.at <= tick + 0.25).sort((a, b) => a.at - b.at).at(-1)
+  const nameOf = (id: string) => agents[indexOf.get(id) ?? 0]?.name ?? id
+  const readout = active
+    ? {
+        key: active.id,
+        color: colors[active.agent]!,
+        head: `${agents[active.agent]?.name}: ${active.span.label}`,
+        meta: [active.span.tool, `${(active.end - active.start).toFixed(1)}s`, active.span.tokens ? `${fmtTokens(active.span.tokens)} tokens` : '', active.span.retry ? 'retry of the failed call' : ''].filter(Boolean).join(', '),
+        failed: active.span.status === 'failed' ? `Failed${active.span.detail ? `: ${active.span.detail}` : ''}` : '',
+      }
+    : passed
+      ? { key: `pass-${passed.at}`, color: colors[indexOf.get(passed.from) ?? 0]!, head: passed.label ?? 'Passed on', meta: `${fmtClock(passed.at)}, ${nameOf(passed.from)} to ${nameOf(passed.to)}`, failed: '' }
+      : { key: 'start', color: colors[0]!, head: 'Run started', meta: `${agents.length} agents`, failed: '' }
 
   return (
-    <ChartFrame loading={loading} shape="rows"><section ref={root} data-house="" className={cx(styles.root, className)} style={style} aria-label={heading}>
-      <header className={styles.head}>
-        <h3 className={styles.title}>{heading}</h3>
-        {live ? null : (
-          <div className={styles.transport}>
-            <button type="button" className={styles.round} aria-label={playing ? 'Pause' : 'Play'} onClick={togglePlay}>
-              {playing ? <Pause size={iconSize.md} aria-hidden="true" /> : <Play size={iconSize.md} aria-hidden="true" />}
-            </button>
-            <button type="button" className={styles.round} aria-label="Replay from start" onClick={restart}>
-              <RotateCcw size={iconSize.md} aria-hidden="true" />
-            </button>
-            {speeds.length > 1 ? (
-              <div className={styles.speeds} role="radiogroup" aria-label="Speed">
-                {speeds.map((s) => (
-                  <button key={s} type="button" role="radio" aria-checked={speedNow === s} className={styles.speed} onClick={() => setSpeedNow(s)}>
-                    {s}x
-                  </button>
-                ))}
-              </div>
-            ) : null}
-          </div>
-        )}
-      </header>
-      {summary}
-      <ul className={styles.legend} aria-label="Bar kinds">
-        <li><span className={cx(styles.swatch, styles.swThink)} aria-hidden="true" />Reasoning</li>
-        <li><span className={cx(styles.swatch, styles.swTool)} aria-hidden="true" />Tool use</li>
-        <li><span className={cx(styles.swatch, styles.swWait)} aria-hidden="true" />Standing by</li>
-        <li><CornerDownRight size={iconSize.xs} aria-hidden="true" />Passed on</li>
-        <li><XCircle size={iconSize.xs} className={styles.legendFail} aria-hidden="true" />Failed</li>
-      </ul>
-      <div className={styles.plotWrap}>
-        <div
-          ref={plotRef}
-          className={styles.plot}
-          style={{ height: RULER + rowsH }}
-          onPointerDown={onPlotDown}
-          onPointerMove={onPlotMove}
-          onPointerUp={onPlotUp}
-          onPointerCancel={onPlotUp}
-        >
-          <span className={styles.axisLine} style={{ top: RULER }} />
-          {ticks.map((v) => (
-            <span key={`g${v}`} className={styles.grid} style={{ left: `${(v / duration) * 100}%`, top: RULER, height: rowsH }} />
-          ))}
-          {ticks.map((v) => (
-            <span key={`t${v}`} className={styles.tick} data-edge={v === 0 ? 'start' : undefined} style={{ left: `${(v / duration) * 100}%`, top: 0, height: RULER - 8 }}>
-              {fmtClock(v)}
-            </span>
-          ))}
-          <div className={styles.lanes} style={{ top: RULER, height: rowsH }} onKeyDown={onSpanKeys}>
-            {agents.map((agent, i) => (
-              <div key={agent.id} role="group" aria-label={`${agent.name} spans`} className={styles.lane} style={{ top: i * ROW, height: ROW }}>
-                <span className={styles.caption} aria-hidden="true">
+    <div ref={root} style={style} className={styles.root}>
+      <ChartCard title={heading} detail={`One lead and ${Math.max(agents.length - 1, 0)} helpers`} className={className}>
+        <ChartHeadline
+          loading={loading}
+          empty={items.length === 0}
+          figure={<motion.span>{timeText}</motion.span>}
+          unit={`of ${fmtClock(duration)}`}
+          badge={<Pill tone={done ? 'success' : 'neutral'}>{done && <Check size={iconSize.sm} aria-hidden="true" />}{done ? 'Finished' : playing ? (live ? 'Live' : 'Replaying') : 'Paused'}</Pill>}
+          caption={<><motion.span>{tokenText}</motion.span> tokens, <motion.span>{costText}</motion.span> spent</>}
+        />
+        <div ref={sizeRef} className={styles.measure}>
+          {loading || items.length === 0 ? <ChartState state={loading ? 'loading' : 'empty'} shape="rows" height={RULER + rowsH || 240} message="No spans recorded" /> : (
+            <div className={styles.chart} data-narrow={narrow || undefined} style={{ height: RULER + rowsH }}>
+              {!narrow && agents.map((agent, i) => (
+                <span key={agent.id} className={styles.name} style={{ top: RULER + i * ROW, height: ROW, width: names }} aria-hidden="true">
                   <span className={styles.dot} style={{ background: colors[i] }} />
                   <span className={styles.agentName}>{agent.name}</span>
-                  {agent.model ? (
-                    <span className={styles.model}>
-                      <ModelMark model={agent.model} />
-                      {agent.model}
-                    </span>
-                  ) : null}
                 </span>
-                <span className={styles.track} style={{ top: CAP, height: LANE }}>
-                  {byAgent[i].map((n) => (
-                    <SpanButton
-                      key={n.id}
-                      n={n}
-                      agentName={agent.name}
-                      color={colors[i]}
-                      duration={duration}
-                      t={t}
-                      tabbable={n.id === rovingId}
-                      pinned={pinned === n.id}
-                      dim={related !== null && !related.has(i)}
-                      setRef={(el) => {
-                        if (el) refs.current.set(n.id, el)
-                        else refs.current.delete(n.id)
-                      }}
-                      onHover={(on) => setHover(on ? n.id : null)}
-                      onFocusSpan={() => {
-                        setRovingId(n.id)
-                        setHover(n.id)
-                      }}
-                      onPin={() => select(pinned === n.id ? null : n.id)}
-                    />
+              ))}
+              <div
+                ref={plotRef}
+                className={styles.plot}
+                style={{ left: names + 4, width: plotW, height: RULER + rowsH }}
+                onPointerDown={onPlotDown}
+                onPointerMove={onPlotMove}
+                onPointerUp={onPlotUp}
+                onPointerCancel={onPlotUp}
+              >
+                {ticks.map((v) => <span key={`g${v}`} className={styles.grid} style={{ left: `${(v / duration) * 100}%`, top: RULER, height: rowsH }} />)}
+                {ticks.map((v) => <span key={`t${v}`} className={styles.tick} data-edge={v === 0 ? 'start' : undefined} style={{ left: `${(v / duration) * 100}%` }}>{fmtClock(v)}</span>)}
+                <svg className={styles.connectors} style={{ top: RULER }} width={plotW} height={rowsH} aria-hidden="true">
+                  {connectors.map((c) => <Connector key={c.key} d={c.d} at={c.at} dot={c.dot} color={c.color} t={t} dim={related !== null && !(related.has(c.from) && related.has(c.to))} />)}
+                </svg>
+                <div className={styles.lanes} style={{ top: RULER, height: rowsH }} onKeyDown={onSpanKeys}>
+                  {agents.map((agent, i) => (
+                    <div key={agent.id} role="group" aria-label={`${agent.name} spans`} className={styles.lane} style={{ top: i * ROW, height: ROW }}>
+                      {narrow && (
+                        <span className={styles.caption} aria-hidden="true">
+                          <span className={styles.dot} style={{ background: colors[i] }} />
+                          {agent.name}
+                        </span>
+                      )}
+                      <span className={styles.track} style={{ top: caption + (lane - BAR) / 2, height: BAR }}>
+                        {byAgent[i]?.map((n) => (
+                          <SpanButton
+                            key={n.id}
+                            n={n}
+                            agentName={agent.name}
+                            color={colors[i]!}
+                            duration={duration}
+                            width={plotW}
+                            t={t}
+                            tabbable={n.id === rovingId}
+                            pinned={pinned === n.id}
+                            dim={related !== null && !related.has(i)}
+                            setRef={(el) => {
+                              if (el) refs.current.set(n.id, el)
+                              else refs.current.delete(n.id)
+                            }}
+                            onHover={(on) => setHover(on ? n.id : null)}
+                            onFocusSpan={() => {
+                              setRovingId(n.id)
+                              setHover(n.id)
+                            }}
+                            onPin={() => select(pinned === n.id ? null : n.id)}
+                          />
+                        ))}
+                      </span>
+                    </div>
                   ))}
-                </span>
+                </div>
+                <motion.span className={styles.playhead} style={{ left: playheadLeft, top: RULER, height: rowsH }} aria-hidden="true" />
+                <motion.div className={styles.thumbWrap} style={{ left: playheadLeft, top: RULER }}>
+                  <div
+                    role="slider"
+                    tabIndex={0}
+                    aria-label="Time"
+                    aria-valuemin={0}
+                    aria-valuemax={Number(duration.toFixed(1))}
+                    aria-valuenow={tick}
+                    aria-valuetext={`${tick.toFixed(1)}s of ${fmtTime(duration)}`}
+                    className={styles.thumb}
+                    onKeyDown={onSliderKey}
+                  />
+                </motion.div>
               </div>
-            ))}
-          </div>
-          <svg className={styles.connectors} style={{ top: RULER }} width={plotW} height={rowsH} aria-hidden="true">
-            {connectors.map((c) => (
-              <Connector key={c.key} d={c.d} at={c.at} dot={c.dot} color={c.color} dotAt={c.at} t={t} dim={related !== null && !(related.has(c.from) && related.has(c.to))} />
-            ))}
-          </svg>
-          <motion.span className={styles.playhead} style={{ left: playheadLeft, top: RULER, height: rowsH, opacity: playheadOpacity }} aria-hidden="true" />
-          <motion.div className={styles.thumbWrap} style={{ left: playheadLeft, top: RULER }}>
-            <div
-              role="slider"
-              tabIndex={0}
-              aria-label="Time"
-              aria-valuemin={0}
-              aria-valuemax={Number(duration.toFixed(1))}
-              aria-valuenow={tick}
-              aria-valuetext={`${tick.toFixed(1)}s of ${fmtTime(duration)}`}
-              className={styles.thumb}
-              onKeyDown={onSliderKey}
-            />
-          </motion.div>
+            </div>
+          )}
         </div>
-      </div>
-      <div className={styles.detail} aria-hidden="true">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={active ? active.id : 'hint'}
-            initial={reduced ? false : { opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            transition={transitions.enter}
-          >
-            {active ? detailFor(active) : <span className={styles.hint}>Point at a span to read it here. Select one to keep it open and dim unrelated lanes.</span>}
-          </motion.div>
-        </AnimatePresence>
-      </div>
-      <span className={styles.srOnly} role="status" aria-live="polite">{announce}</span>
-    </section></ChartFrame>
+
+        {!loading && items.length > 0 && (
+          <>
+            <div className={styles.readout} aria-hidden="true">
+              <AnimatePresence mode="popLayout" initial={false}>
+                <motion.div key={readout.key} className={styles.readoutInner} initial={reduced ? false : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: transitions.instant }} transition={transitions.enter}>
+                  <span className={styles.dot} style={{ background: readout.color }} />
+                  <span className={styles.readoutHead}>{readout.head}</span>
+                  <span className={styles.readoutMeta}>{readout.meta}</span>
+                  {readout.failed && <span className={styles.readoutFailed}>{readout.failed}</span>}
+                </motion.div>
+              </AnimatePresence>
+            </div>
+            <div className={styles.foot}>
+              {!live && (
+                <div className={styles.transport}>
+                  <button type="button" className={styles.round} aria-label={playing ? 'Pause' : 'Play'} onClick={togglePlay}>
+                    {playing ? <Pause size={iconSize.md} aria-hidden="true" /> : <Play size={iconSize.md} aria-hidden="true" />}
+                  </button>
+                  <button type="button" className={styles.round} aria-label="Replay from start" onClick={restart}>
+                    <RotateCcw size={iconSize.md} aria-hidden="true" />
+                  </button>
+                  {speeds.length > 1 && <SegmentedControl label="Speed" value={String(speedNow)} onValueChange={(v) => setSpeedNow(Number(v))} options={speeds.map((s) => ({ value: String(s), label: `${s}x` }))} />}
+                </div>
+              )}
+              <ul className={styles.legend} aria-label="Bar kinds">
+                <li><span className={styles.swatch} data-kind="thinking" aria-hidden="true" />Reasoning</li>
+                <li><span className={styles.swatch} data-kind="tool" aria-hidden="true" />Tool use</li>
+                <li><span className={styles.swatch} data-kind="waiting" aria-hidden="true" />Waiting</li>
+              </ul>
+            </div>
+          </>
+        )}
+        <span className={chartStyles.srTable} role="status" aria-live="polite">{announce}</span>
+      </ChartCard>
+    </div>
   )
 }
 

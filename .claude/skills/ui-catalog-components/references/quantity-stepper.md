@@ -30,7 +30,7 @@ import { QuantityStepper } from './components/ui-system/components/inputs/quanti
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `label` | `string` | `'Tomme wheel'` | Name of what is being counted. It becomes part of accessible names such as Add Tomme wheel. |
+| `label` | `string` | `'Laptop stand'` | Name of what is being counted. It becomes part of accessible names such as Add Laptop stand. |
 | `value` | `number` |  | Quantity, controlled. 0 shows the Add button. |
 | `defaultValue` | `number` | `0` | Quantity at first render when uncontrolled. |
 | `onChange` | `(value: number) => void` |  | Called with every new quantity, including 0 when the item is removed. |
@@ -42,7 +42,7 @@ import { QuantityStepper } from './components/ui-system/components/inputs/quanti
 | `addLabel` | `string` | `'Add'` | Text on the collapsed button. |
 | `limitMessage` | `(reason: Reason, limit: number) => string` | `(reason` | Note shown above the pill and announced when a press is refused. |
 | `onRefuse` | `(reason: Reason) => void` |  | Called when a press is refused, for example to record a stock limit. |
-| `size` | `'sm' \| 'md'` | `'md'` | Control height: 28px for dense lists or 32px. |
+| `size` | `'sm' \| 'md'` | `'md'` | Control height: sm for dense lists, md for product and order rows. |
 | `disabled` | `boolean` | `false` | Disables every control, for example while the order is being saved. |
 | `className` | `string` |  | Class on the root element. |
 | `style` | `CSSProperties` |  | Inline styles on the root element. |
@@ -51,19 +51,21 @@ import { QuantityStepper } from './components/ui-system/components/inputs/quanti
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
+Used by: `add-to-cart`, `cancel-flow`, `seat-manager`, `subscription-checkout`.
+
 ## Tokens
 
-`--accent-soft`, `--control-height-sm`, `--control-height-xs`, `--danger`, `--foreground`, `--radius-control`, `--shadow-floating`, `--surface`, `--surface-muted`, `--text-secondary`
+`--accent-line`, `--accent-soft`, `--card-pad`, `--control-height-md`, `--control-height-sm`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--ring-strong`, `--shadow-control`, `--shadow-floating`, `--shadow-resting`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-sm`, `--control-height-xs`, `--radius-control`, `--space-10`, `--space-3`, `--space-4`.
+Follows the density mode through `--card-pad`, `--control-height-md`, `--control-height-sm`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-16`, `--space-3`, `--space-4`.
 
 ## Motion
 
-- Presets: `transitions`.
+- Presets: `swap`, `transitions`.
 - Entrances and exits are animated and can be interrupted.
-- Position and size changes are animated with shared layout.
+- State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 
 ## Accessibility

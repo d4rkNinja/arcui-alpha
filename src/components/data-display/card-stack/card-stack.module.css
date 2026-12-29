@@ -1,8 +1,8 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. */
-.root { --card-height: calc(var(--unit) * 76); --stack-peek: calc(var(--unit) * 6); display: grid; width: 100%; justify-items: center; gap: var(--space-4); font-family: var(--font-body); letter-spacing: var(--tracking-body); }
+.root { --card-height: var(--card-height-prop, calc(var(--unit) * 76)); --stack-peek: calc(var(--unit) * 6); display: grid; width: 100%; justify-items: center; gap: var(--space-4); font-family: var(--font-body); letter-spacing: var(--tracking-body); }
 
 /* The stage reserves the top card plus the edges peeking out below it, so nothing reflows as cards come and go. */
-.stage { position: relative; isolation: isolate; width: min(100%, calc(var(--unit) * 80)); height: calc(var(--card-height) + var(--stack-peek)); outline: none; }
+.stage { position: relative; isolation: isolate; width: min(100%, calc(var(--unit) * 90)); height: calc(var(--card-height) + var(--stack-peek)); outline: none; }
 /* Each slot scales from its bottom edge, so the cards behind show a thin, even edge below the one in front. */
 .slot { position: absolute; top: 0; right: 0; left: 0; height: var(--card-height); pointer-events: none; transform-origin: 50% 100%; }
 .card { position: absolute; inset: 0; border-radius: var(--radius-surface); pointer-events: auto; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
@@ -12,7 +12,7 @@
 /* Resting cards sit flat on their borders; a card in the hand or in flight floats and casts a shadow. */
 .card::before { position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--shadow-floating); content: ""; opacity: 0; pointer-events: none; transition: opacity var(--duration-fast) var(--ease-standard); }
 .card[data-dragging]::before, .card[data-flying]::before { opacity: 1; }
-.face { position: relative; height: 100%; overflow: hidden; border: var(--border-width) solid var(--border); border-radius: inherit; background: var(--surface); color: var(--foreground); }
+.face { position: relative; height: 100%; overflow: hidden; border: var(--border-width) solid var(--border); border-radius: inherit; background: var(--surface); color: var(--foreground); box-shadow: var(--shadow-resting); }
 .shade { position: absolute; inset: 0; background: color-mix(in oklab, var(--static-black) 3.5%, transparent); pointer-events: none; }
 :global(:root[data-theme="dark"]) .shade { background: color-mix(in oklab, var(--static-black) 22%, transparent); }
 
@@ -32,12 +32,23 @@
 .emptyTitle { margin: 0; font-size: var(--text-base); font-weight: var(--weight-medium); }
 
 .controls { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); }
+
+/* One segment per card: the current one is ringed by weight, decided ones fill from the side they left on. */
+.progress { display: flex; width: min(100%, calc(var(--unit) * 90)); align-items: center; gap: var(--space-3); color: var(--text-secondary); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.count { flex: none; white-space: nowrap; }
+.segments { display: flex; min-width: 0; flex: 1; gap: var(--space-1); }
+.segment { flex: 1; height: var(--space-1); overflow: hidden; border-radius: var(--radius-pill); background: var(--surface-sunken); box-shadow: inset 0 0 0 var(--border-width) var(--ring); }
+.segment > i { display: block; height: 100%; translate: -101% 0; background: var(--accent); transition: translate var(--duration-considered) var(--ease-enter), background-color var(--duration-standard) var(--ease-standard); }
+.segment[data-state="current"] > i { translate: none; background: var(--accent-line); }
+.segment[data-state="right"] > i { translate: none; background: var(--accent); }
+.segment[data-state="left"] > i { translate: none; background: var(--text-muted); }
+.emptyDetail { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); }
 .control[aria-disabled] { cursor: default; opacity: var(--opacity-disabled); }
 
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @media (max-width: 26rem) {
-  .root { --card-height: calc(var(--unit) * 70); gap: var(--space-4); }
+  .root { --card-height: var(--card-height-prop, calc(var(--unit) * 70)); gap: var(--space-4); }
   .controls { flex-wrap: nowrap; }
   .control { padding-inline: var(--space-3); }
 }
@@ -51,9 +62,10 @@
   .card::before, .control { transition: none; }
 }
 
-:root .root { --card-height: calc(var(--unit) * 62); }
+:root .root { --card-height: var(--card-height-prop, calc(var(--unit) * 62)); }
 :root .controls .control { padding-inline: var(--space-3); }
 @media (max-width: 390px) {
   :root .controls .control { padding-inline: calc(var(--space-2) + var(--space-px)); }
   :root .controls { gap: var(--space-1); }
 }
+@media (prefers-reduced-motion: reduce) { .segment > i { transition: none; } }

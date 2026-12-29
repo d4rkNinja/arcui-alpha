@@ -6,7 +6,8 @@ import { Button } from "../../../components/actions/button/button";
 import SegmentedControl from "../../../components/inputs/segmented-control/segmented-control";
 
 import { useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion, useIsPresent, type HTMLMotionProps, type TargetAndTransition, type Transition, type Variants } from "motion/react";
+import type { Ref } from "react";
+import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, useTransform, type HTMLMotionProps, type TargetAndTransition, type Transition, type Variants } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { Alert02Icon, BubbleChatIcon, Cancel01Icon, Mail01Icon, Notification02Icon, Tick02Icon, TickDouble02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "../../../utilities/arc/icons";
@@ -14,6 +15,8 @@ import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { v2Avatar } from "../../../utilities/arc/v2-avatars";
 import { Avatar } from "../../../components/data-display/avatar/avatar";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
+import { GlideHighlight } from "../../../design-system/motion/indicator";
+import { cx } from "../../../utilities/cx";
 import styles from "./notification-center.module.css";
 
 export interface NotificationItem {
@@ -35,6 +38,8 @@ export interface NotificationCenterProps {
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   avoidCollisions?: boolean;
+  /** Which edge of the bell the panel lines up with. Use "end" for a bell at the right of a header. */
+  align?: "start" | "center" | "end";
 }
 
 type View = "all" | "unread";
@@ -82,7 +87,75 @@ function NotificationVisual({ item }: { item: NotificationItem }) {
   </span>;
 }
 
-export function NotificationCenter({ notifications: initial, label = "Notifications", onReadChange, onDismiss, open, onOpenChange, avoidCollisions = true }: NotificationCenterProps) {
+/** A released row commits its swipe past this travel, or with this speed once it is clearly on its way. */
+const SWIPE_DISTANCE = 96;
+const SWIPE_VELOCITY = 500;
+const SWIPE_INTENT = 24;
+
+interface RowProps {
+  item: NotificationItem;
+  expanded: boolean;
+  reduce: boolean;
+  buttonRef: Ref<HTMLButtonElement>;
+  onExpand: () => void;
+  onToggleRead: () => void;
+  onDismiss: () => void;
+}
+
+/** One update. Swipe left to dismiss or right to change its read state; the same actions sit under the row and on Delete. */
+function NotificationRow({ item, expanded, reduce, buttonRef, onExpand, onToggleRead, onDismiss }: RowProps) {
+  const x = useMotionValue(0);
+  const readCue = useTransform(x, [0, SWIPE_INTENT, SWIPE_DISTANCE], [0, 0, 1]);
+  const dismissCue = useTransform(x, [-SWIPE_DISTANCE, -SWIPE_INTENT, 0], [1, 0, 0]);
+  const dragged = useRef(false);
+  const open = expanded ? "Hide details" : "Show details";
+  return <div className={styles.swipe}>
+    <motion.span className={cx(styles.cue, styles.cueRead)} style={{ opacity: readCue }} aria-hidden="true"><Icon icon={item.read ? Mail01Icon : Tick02Icon} size={iconSize.md} />{item.read ? "Unread" : "Read"}</motion.span>
+    <motion.span className={cx(styles.cue, styles.cueDismiss)} style={{ opacity: dismissCue }} aria-hidden="true">Dismiss<Icon icon={Cancel01Icon} size={iconSize.md} /></motion.span>
+    <motion.article className={cx(styles.item, item.read && styles.itemRead, expanded && styles.itemExpanded)} style={{ x }} drag="x" dragDirectionLock dragMomentum={false}
+      onPointerDown={() => { dragged.current = false; }}
+      onDragStart={() => { dragged.current = true; }}
+      onDragEnd={(_, info) => {
+        const travel = info.offset.x;
+        const committed = Math.abs(travel) > SWIPE_DISTANCE || (Math.abs(info.velocity.x) > SWIPE_VELOCITY && Math.abs(travel) > SWIPE_INTENT && Math.sign(travel) === Math.sign(info.velocity.x));
+        const leaving = committed && travel < 0;
+        animate(x, leaving ? -SWIPE_DISTANCE * 4 : 0, reduce ? { duration: 0 } : { ...motionTokens.spring.snappy, velocity: info.velocity.x });
+        if (leaving) onDismiss();
+        else if (committed) onToggleRead();
+      }}
+      // The click that ends a drag must not also open the row.
+      onClickCapture={event => { if (dragged.current) { event.preventDefault(); event.stopPropagation(); dragged.current = false; } }}>
+      <div className={styles.itemMain}>
+        <NotificationVisual item={item} />
+        {/* reuse-ok: a two-line row title and preview is one disclosure hit area; Button centres a single-line label. accessibility-fix: the name starts with all visible text for WCAG 2.5.3. */}
+        <button ref={buttonRef} type="button" className={styles.itemToggle} aria-expanded={expanded} aria-keyshortcuts="Delete" aria-label={`${item.title} ${previewText(item)}${item.read ? "" : ", unread"}. ${open}`} onClick={onExpand} onKeyDown={event => { if (event.key === "Delete") { event.preventDefault(); onDismiss(); } }}>
+          <span className={styles.itemTitle}><strong>{item.title}</strong>
+            <AnimatePresence initial={false}>{!item.read && <motion.span key="dot" className={styles.unreadDot} aria-hidden="true"
+              variants={{ exit: reduce ? fadeOut : { opacity: 0, scale: .7, transition: { ...exitFast } } }}
+              initial={reduce ? { opacity: 0 } : { opacity: 0, scale: .7 }} animate={{ opacity: 1, scale: 1 }} exit="exit" transition={reduce ? instant : motionTokens.spring.snappy} />}</AnimatePresence>
+          </span>
+          <span className={styles.itemPreview}>{previewText(item)}</span>
+        </button>
+        <time className={styles.time}>{item.time}</time>
+      </div>
+      <AnimatePresence initial={false}>
+        {expanded && <motion.div className={styles.details} initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={reduce ? fadeOut : { height: 0, opacity: 0, transition: { height: motionTokens.spring.smooth, opacity: exitFast } }} transition={reduce ? instant : { height: motionTokens.spring.smooth, opacity: enter }}>
+          {/* A description is already on show above, unclamped; only rows without one need a sentence here. */}
+          {!item.description && <p>{item.actor ? `${item.actor.name} shared an update with you.` : "This update is ready to review."}</p>}
+          <div className={styles.itemActions}>
+            <Button variant="secondary" size="sm" type="button" onClick={onToggleRead}>
+              <Icon icon={item.read ? Mail01Icon : Tick02Icon} size={iconSize.sm} />
+              {item.read ? "Mark unread" : "Mark read"}
+            </Button>
+            <Button variant="ghost" size="sm" type="button" onClick={onDismiss}><Icon icon={Cancel01Icon} size={iconSize.sm} />Dismiss</Button>
+          </div>
+        </motion.div>}
+      </AnimatePresence>
+    </motion.article>
+  </div>;
+}
+
+export function NotificationCenter({ notifications: initial, label = "Notifications", onReadChange, onDismiss, open, onOpenChange, avoidCollisions = true, align = "center" }: NotificationCenterProps) {
   const reduce = useReducedMotion();
   const [internalOpen, setInternalOpen] = useState(false);
   const [items, setItems] = useState(initial);
@@ -148,7 +221,7 @@ export function NotificationCenter({ notifications: initial, label = "Notificati
       </Button>
     </PopoverPrimitive.Trigger>
     <PopoverPrimitive.Portal>
-      <PopoverPrimitive.Content className={styles.panel} align="center" side="bottom" sideOffset={12} collisionPadding={12} avoidCollisions={avoidCollisions} aria-label={label}>
+      <PopoverPrimitive.Content className={styles.panel} align={align} side="bottom" sideOffset={12} collisionPadding={12} avoidCollisions={avoidCollisions} aria-label={label}>
         <div className={styles.header}>
           <div><div className={styles.heading}><h2>{label}</h2><span className="v2-badge" data-tone="blue"><RollingCount value={unreadCount} reduce={reduce} /></span></div><p aria-live="polite"><SwapText reduce={reduce}>{summary}</SwapText></p></div>
           <PopoverPrimitive.Close asChild><Button iconOnly variant="ghost" size="sm" className={styles.close} aria-label="Close notifications"><Icon icon={Cancel01Icon} size={iconSize.lg} /></Button></PopoverPrimitive.Close>
@@ -163,37 +236,12 @@ export function NotificationCenter({ notifications: initial, label = "Notificati
 
         {/* Rows collapse their own height on the way out, so the list and the panel close the gap together. */}
         <div className={styles.list} role="list" aria-label={view === "all" ? "All notifications" : "Unread notifications"}>
+          <GlideHighlight hover="[role=listitem]" className={styles.highlight} />
           <AnimatePresence initial={false}>
             {visible.map((item) => <motion.div key={item.id} role="listitem" className={styles.row}
               variants={{ exit: reduce ? fadeOut : { height: 0, opacity: 0, transition: { height: { ...motionTokens.spring.smooth }, opacity: { ...exitFast } } } }}
               initial={reduce ? { opacity: 0 } : { height: 0 }} animate={{ height: "auto", opacity: 1 }} exit="exit" transition={height}>
-              <article className={[styles.item, item.read ? styles.itemRead : "", expandedId === item.id ? styles.itemExpanded : ""].filter(Boolean).join(" ")}>
-                <div className={styles.itemMain}>
-                  <NotificationVisual item={item} />
-                  {/* reuse-ok: a two-line row title and preview is one disclosure hit area; Button centres a single-line label. accessibility-fix: the name starts with all visible text for WCAG 2.5.3. */}
-                  <button ref={(node) => { if (node) itemRefs.current.set(item.id, node); else itemRefs.current.delete(item.id); }} type="button" className={styles.itemToggle} aria-expanded={expandedId === item.id} aria-label={`${item.title} ${previewText(item)}${item.read ? "" : ", unread"}. ${expandedId === item.id ? "Hide details" : "Show details"}`} onClick={() => setExpandedId((current) => current === item.id ? null : item.id)}>
-                    <span className={styles.itemTitle}><strong>{item.title}</strong>
-                      <AnimatePresence initial={false}>{!item.read && <motion.span key="dot" className={styles.unreadDot} aria-hidden="true"
-                        variants={{ exit: reduce ? fadeOut : { opacity: 0, scale: .7, transition: { ...exitFast } } }}
-                        initial={reduce ? { opacity: 0 } : { opacity: 0, scale: .7 }} animate={{ opacity: 1, scale: 1 }} exit="exit" transition={reduce ? instant : motionTokens.spring.snappy} />}</AnimatePresence>
-                    </span>
-                    <span className={styles.itemPreview}>{previewText(item)}</span>
-                  </button>
-                  <time className={styles.time}>{item.time}</time>
-                </div>
-                <AnimatePresence initial={false}>
-                  {expandedId === item.id && <motion.div className={styles.details} initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={reduce ? fadeOut : { height: 0, opacity: 0, transition: { height: motionTokens.spring.smooth, opacity: exitFast } }} transition={height}>
-                    <p>{item.description ?? (item.actor ? `${item.actor.name} shared an update with you.` : "This update is ready to review.")}</p>
-                    <div className={styles.itemActions}>
-                      <Button variant="secondary" size="sm" type="button" onClick={() => toggleRead(item)}>
-                        <Icon icon={item.read ? Mail01Icon : Tick02Icon} size={iconSize.sm} />
-                        {item.read ? "Mark unread" : "Mark read"}
-                      </Button>
-                      <Button variant="ghost" size="sm" type="button" onClick={() => dismiss(item)}><Icon icon={Cancel01Icon} size={iconSize.sm} />Dismiss</Button>
-                    </div>
-                  </motion.div>}
-                </AnimatePresence>
-              </article>
+              <NotificationRow item={item} expanded={expandedId === item.id} reduce={reduce} buttonRef={(node) => { if (node) itemRefs.current.set(item.id, node); else itemRefs.current.delete(item.id); }} onExpand={() => setExpandedId((current) => current === item.id ? null : item.id)} onToggleRead={() => toggleRead(item)} onDismiss={() => dismiss(item)} />
             </motion.div>)}
             {/* The empty state opens its height on the same spring the rows close on, so the panel morphs between them instead of stacking both. */}
             {visible.length === 0 && <motion.div key="empty" className={styles.emptyFrame} initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={reduce ? fadeOut : { height: 0, opacity: 0, transition: { height: motionTokens.spring.smooth, opacity: exitFast } }} transition={reduce ? instant : { height: { ...motionTokens.spring.smooth }, opacity: { ...enter } }}>

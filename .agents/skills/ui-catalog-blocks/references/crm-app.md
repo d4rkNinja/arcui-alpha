@@ -24,7 +24,7 @@ import { CrmApp } from './components/ui-system/templates/crm-app'
 
 Start here for a new app. Pass `brand`, replace pages with your blocks, keep the shell.
 
-Built from: `account-health`, `call-insights`, `kanban`, `lead-scoring`, `record-table`.
+Built from: `account-health`, `call-insights`, `kanban`, `lead-scoring`, `record-table`, `stat-row`.
 
 ## Density
 

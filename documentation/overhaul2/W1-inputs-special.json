@@ -1,0 +1,314 @@
+{
+ "batch": "W1-inputs-special",
+ "requests": [
+  "Run npm run registry: quantity-stepper-art.ts was deleted (the demo no longer uses generated art), so inventory/public/r still list it.",
+  "Run npm run registry: promo-code-art.ts was deleted as well.",
+  "Run npm run registry: avatar-uploader-art.ts was deleted as well.",
+  "Run npm run registry: link-preview-art.ts was deleted as well.",
+  "Run npm run registry: voice-input-art.ts was deleted.",
+  "Run npm run registry: inline-translate-art.ts was deleted.",
+  "Run npm run registry and npm run skills: several items gained props (code-editor, filter-builder) and new imports of library components (Button, Select, CopyButton, AnimatedCounter)."
+ ],
+ "items": [
+  {
+   "name": "quantity-stepper",
+   "catalog": [
+    "quantity-morph"
+   ],
+   "status": "verified",
+   "gaps": "Cheese-dairy sample data with crude SVG art; layout-scaled pill distorted its children while morphing; no at-limit look on plus; limit note lingered after removal.",
+   "changes": "Morph is now a width reveal of minus and value with the Add label folding away, plus stays put; rolling glyph swap for trash/minus; dimmed refused plus with shake and dark limit note; accent edge when added; equipment-order demo with realistic data and large rolling total.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction"
+   ]
+  },
+  {
+   "name": "promo-code",
+   "catalog": [
+    "promo-code"
+   ],
+   "status": "verified",
+   "gaps": "Kite-fair sample data with drawn art; applied state replaced the field with a ticket row rather than stamping into it.",
+   "changes": "Field stays put: tag icon rolls to a check, the code stamps in as a removable chip with its saving, label line opens under it; refused codes shake with a reason; order-summary demo with hardware sample data; added shippingLabel prop.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction"
+   ]
+  },
+  {
+   "name": "avatar-uploader",
+   "catalog": [
+    "avatar-upload"
+   ],
+   "status": "verified",
+   "gaps": "Lighthouse sample data and drawings, hand-rolled buttons, small portrait, no percentage or success mark, drop only on the circle, stacked demo controls.",
+   "changes": "Library Button and Switch; 112px portrait with camera badge that becomes a check or alert badge; rolling percentage inside the ring; failed ring turns red and the portrait shakes; whole panel is a drop target; styled zoom slider; status line expands; profile-photo demo with compact sample controls.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "interaction",
+    "keyboard"
+   ]
+  },
+  {
+   "name": "emoji-grid",
+   "catalog": [
+    "emoji-picker"
+   ],
+   "status": "verified",
+   "gaps": "Keeper's-log sample data; a title bar and a left rail of faded emoji as category icons; search turned the grid into a name list; tones and tabs clipped at 320.",
+   "changes": "Search and tone on top, lucide category tabs with a travelling underline that scrolls into view, grid search results, designed empty state and clear button, preview bar with name and keywords, team-thread demo with library Button.",
+   "checked": [
+    "desktop",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "link-preview",
+   "catalog": [
+    "link-unfurl"
+   ],
+   "status": "verified",
+   "gaps": "Belltower sample data and clock drawings; a titled panel with a hint box, a separate card and a three-row sample list; no loading card.",
+   "changes": "One composer surface: large text with inline chips, shimmer card while a link loads that unfurls into the preview, compact try chips and send button; realistic doc, issue and recording samples; LinkIcon gained doc, issue and video.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "interaction",
+    "keyboard"
+   ]
+  },
+  {
+   "name": "precision-range",
+   "catalog": [
+    "lens-range"
+   ],
+   "status": "verified",
+   "gaps": "Cheese-ageing sample data; value readouts under the track where a finger covers them; small card type; no mark when a thumb sits on a preset.",
+   "changes": "Accent value bubbles above the thumbs that lift while dragging and fuse when they meet; preset names under the track light up when matched; larger thumbs and headline share; website-budget demo (defaults changed to money).",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction"
+   ]
+  },
+  {
+   "name": "time-window",
+   "catalog": [
+    "window-range"
+   ],
+   "status": "verified",
+   "gaps": "Museum visitor data; a separate bar chart plus a tiny navigator strip and hall switcher, so it was heavier than a window over an area chart; delta line vanished at the start of the data.",
+   "changes": "One large area chart with the draggable, flickable window on it and an intro wipe; big rolling total; library SegmentedControl for 7, 30, 90 days; bar chart removed; signup sample data; placeholder when there is no earlier period.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction"
+   ]
+  },
+  {
+   "name": "wheel-picker",
+   "catalog": [
+    "date-reel"
+   ],
+   "status": "verified",
+   "gaps": "Sample data and layout read as filler and the reels lacked a clear lens and read-back.",
+   "changes": "Large relative read-back with full date, masked 3D reels over one accent lens, flick with momentum, preset pills that mark the match, pending and done states on the single Schedule button; preset pills no longer wrap at 320.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction"
+   ]
+  },
+  {
+   "name": "code-editor",
+   "catalog": [],
+   "status": "verified",
+   "gaps": "Grey head and status bands, an editor boxed inside a deployment panel with a footer bar, no error state, dirty state only as a chip, Enter lost the indent.",
+   "changes": "One soft surface with file name and rolling saved/changed line; changed-line marks in the gutter; line problem state with danger line, gutter mark and message; Save with loading, saved and failed states, Revert appears only when dirty; kept indent on Enter, Shift+Tab outdent, Ctrl/Cmd+S, undo-safe inserts; active line glides for pointer only. New props value, file, saved, problem, onSave, actions.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction"
+   ]
+  },
+  {
+   "name": "filter-builder",
+   "catalog": [],
+   "status": "verified",
+   "gaps": "Builder card plus a second results card, a grey query footer band, loose boxed selects per row, made-up business names.",
+   "changes": "One surface: title, readable query with copy under it, one segmented token per filter, and/or as a rolling toggle pill, results under a single hairline with a rolling match count; value wraps to its own line when narrow; focus returns to Add filter after removing. New summary and children props.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction"
+   ]
+  },
+  {
+   "name": "upload-queue",
+   "catalog": [],
+   "status": "verified",
+   "gaps": "Folder header around a card with a grey summary box, a hand-rolled button, an instruction line, a bar under every row and filler sample files.",
+   "changes": "One surface with rolling total percent and bar; a progress ring around each file icon that turns into a tick or warning; labelled Retry; whole card is the drop target with a drop layer; designed empty state; library Buttons; focus stays in the queue after removing; realistic sample files.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction"
+   ]
+  },
+  {
+   "name": "virtual-keyboard",
+   "catalog": [
+    "keycap-keyboard"
+   ],
+   "status": "verified",
+   "gaps": "Shed-door sample text; header rows and shift/caps chips; flat keycaps; caret drawn inside the placeholder; typing only worked after clicking; a clicked key kept focus so Space pressed it again.",
+   "changes": "Large centred text above taller mechanical keycaps with a skirt that the face sinks into; lamps on shift and caps; one layout switch below; demo presses keys from anywhere on the page when nothing else is focused; caret fixed; count appears only near the limit. Remaining small-targets finding: ten-key letter rows are 25-28px wide at 320-375 (48px tall, above the 24px AA minimum), as on phone keyboards.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction"
+   ]
+  },
+  {
+   "name": "voice-input",
+   "catalog": [
+    "dictation-button"
+   ],
+   "status": "verified",
+   "gaps": "Press-floor sample data with an invented scribe name and drawn mark, a status word in the footer, thin tick waveform, long toggle labels; focus was lost while recording so Enter and Escape did nothing.",
+   "changes": "Plain message composer; recording pill is revealed from the mic end with a heavier waveform; model label off by default; Insert takes focus once audio flows; realistic sample sentence; one mic toggle and a simulation note; deleted voice-input-art.ts.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction"
+   ]
+  },
+  {
+   "name": "dot-loader",
+   "catalog": [
+    "dot-matrix-loader"
+   ],
+   "status": "verified",
+   "gaps": "Cheese-vat demo: card holding five boxed tiles, hand-rolled Replay button, toggle stack above the loaders, sixth pattern missing.",
+   "changes": "Loader engine kept. Demo is six larger patterns on the open canvas with one caption and one control row (library Button), three across when narrow.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "shape-loader",
+   "catalog": [
+    "morph-loader"
+   ],
+   "status": "verified",
+   "gaps": "Gauge-reading demo in a tall card with stacked controls and no inline use.",
+   "changes": "Loader kept. Demo is one large loader on the open canvas, the same loader inline beside its status text, and one control row for shape and outcome.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction"
+   ]
+  },
+  {
+   "name": "inline-translate",
+   "catalog": [
+    "ai-translate"
+   ],
+   "status": "verified",
+   "gaps": "Barn-owl sample note, six radio pills as a language index, drawn feather mark, invented model name, footer hairline, raw retry button.",
+   "changes": "Message card with language Select and Original toggle, translation streaming over the dimmed original, rolling status line with spinner, failure and Retry; billing sample in six languages; model defaults to none and autoPlay to false; deleted inline-translate-art.ts.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction"
+   ]
+  },
+  {
+   "name": "streaming-text",
+   "catalog": [],
+   "status": "verified",
+   "gaps": "Ferry-desk sample with header band, footer chip bar and hand-rolled chips; no stop or copy; replay button lost focus context.",
+   "changes": "Words fade in behind the caret; one button that runs Stop, Continue and Replay so focus stays; copy once stopped or done; demo is a question bubble and answer on one card with a question switch and support sample data.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  }
+ ]
+}

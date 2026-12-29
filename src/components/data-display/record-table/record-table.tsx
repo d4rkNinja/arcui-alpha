@@ -17,7 +17,7 @@ export type { DataGridProps, GridColumn, GridRow, GridValue, GridSort, GridDensi
 
 export type Column<T> = { key: keyof T & string; label: string; render?: (row: T) => ReactNode }
 export type RecordTableProps<T extends { id: string }> = {
-  /** Rows to list. Each needs a unique id. Four sample tide stations when omitted. */
+  /** Rows to list. Each needs a unique id. Four sample projects when omitted. */
   rows?: T[]
   /** Columns in display order. The first one names the row. */
   columns?: Column<T>[]
@@ -32,12 +32,12 @@ export type RecordTableProps<T extends { id: string }> = {
   /** Shown when the search leaves no rows. */
   empty?: string
 }
-type Station = { id: string; name: string; basin: string; gauges: number }
-const stations: Station[] = [{ id: '1', name: 'Skerry pier', basin: 'Estuary', gauges: 3 }, { id: '2', name: 'North jetty', basin: 'Open coast', gauges: 1 }, { id: '3', name: 'Gull Rock', basin: 'Open coast', gauges: 2 }, { id: '4', name: 'Outer buoy', basin: 'Deep water', gauges: 5 }]
-const stationColumns: Column<Station>[] = [{ key: 'name', label: 'Station' }, { key: 'basin', label: 'Basin' }, { key: 'gauges', label: 'Gauges' }]
+type Project = { id: string; name: string; team: string; open: number }
+const projects: Project[] = [{ id: '1', name: 'Billing revamp', team: 'Payments', open: 3 }, { id: '2', name: 'Docs refresh', team: 'Growth', open: 1 }, { id: '3', name: 'Mobile app', team: 'Product', open: 2 }, { id: '4', name: 'SSO rollout', team: 'Platform', open: 5 }]
+const projectColumns: Column<Project>[] = [{ key: 'name', label: 'Project' }, { key: 'team', label: 'Team' }, { key: 'open', label: 'Open issues' }]
 
-/** A framed list with search in the header band, sortable columns, row checkboxes at the right edge and removal with undo in the footer. */
-export function RecordTable<T extends { id: string }>({ rows = stations as unknown as T[], columns = stationColumns as unknown as Column<T>[], label = 'Stations', onOpen, onRemove, searchable = true, empty = 'No station matches that search.' }: RecordTableProps<T>) {
+/** A list with search, sortable columns, row selection and removal with undo. */
+export function RecordTable<T extends { id: string }>({ rows = projects as unknown as T[], columns = projectColumns as unknown as Column<T>[], label = 'Projects', onOpen, onRemove, searchable = true, empty = 'No row matches that search.' }: RecordTableProps<T>) {
   const reduced = useReducedMotion()
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState<{ key: keyof T & string; dir: 1 | -1 } | null>(null)
@@ -106,7 +106,7 @@ export function RecordTable<T extends { id: string }>({ rows = stations as unkno
       {!shown.length && <p className={styles.empty} role="status">{empty}</p>}
       {removed.length > 0 && (
         <footer className={styles.foot}>
-          <span role="status">{removed.length} taken off the list</span>
+          <span role="status">{removed.length} removed</span>
           <Button size="sm" variant="secondary" onClick={() => setRemoved([])}>Undo</Button>
         </footer>
       )}
@@ -114,14 +114,14 @@ export function RecordTable<T extends { id: string }>({ rows = stations as unkno
   )
 }
 
-/** The tide station grid on ten thousand sample rows, with a Reset that restores the data and the view. */
+/** The grid on ten thousand sample accounts, with a Reset that restores the data and the view. */
 export function RecordTableDemo() {
   const [run, setRun] = useState(0)
   return (
     <div className={demo.demo} data-house="">
-      <DataGrid key={run} label="Tide stations" />
+      <DataGrid key={run} />
       <div className={demo.demoFoot}>
-        <span>Sample stations. Edits stay in this page.</span>
+        <span>Sample accounts. Edits stay in this page.</span>
         <Button size="sm" variant="ghost" onClick={() => setRun((n) => n + 1)}><RotateCcw size={iconSize.sm} aria-hidden="true" /> Reset</Button>
       </div>
     </div>

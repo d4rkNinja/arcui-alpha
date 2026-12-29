@@ -1,0 +1,93 @@
+{
+  "batch": "W1-actions-original",
+  "requests": [
+    "src/registry/use-cases.json, drag-confirm: 'drags a ticket stub' is stale; say the user slides a key along a track to commit a payment or booking.",
+    "src/registry/use-cases.json, add-to-cart: the 'avoid' text says there are no cart lines or checkout; CartFlyShop now has a bag popover with quantities and a simulated checkout (the CartFly parts still only track a count).",
+    "src/registry/use-cases.json, quick-create: it is no longer only a header button for logging records; it is a labelled or floating create button that grows into a menu and a short form (task, note, reminder by default).",
+    "src/registry/use-cases.json, success-burst: replace 'clearing a departure' with 'publishing a site'.",
+    "Run npm run skills and npm run registry: new props QuickCreate.direction, QuickCreate.variant and UndoHistory.scrubber, changed default labels (quick-create, drag-confirm, success-burst, add-to-cart), and add-to-cart now depends on quantity-stepper and popover; drag-confirm, quick-create, success-burst depend on segmented-control.",
+    "Design system note: tokens.css removes the outline from [role=menuitem] globally, so a menuitem styled as a free standing button needs its own focus ring (speed-dial does this with box-shadow)."
+  ],
+  "items": [
+    {
+      "name": "action-menu",
+      "catalog": [],
+      "status": "verified",
+      "gaps": "Admin chrome demo (grey head band, grey placeholder rows), whimsical copy, the confirm step was three stacked menu rows, trigger text wrapped to 'Action / s' at 320px.",
+      "changes": "Confirm now takes over the menu as a question with Cancel and the action side by side, and the menu springs to the new height. Rows arrive staggered. Menu sizes to content; key hints hidden on touch. New demo: a selectable file list the menu acts on (duplicate, archive with undo, delete), with status line and empty state.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "action-system",
+      "catalog": [],
+      "status": "verified",
+      "gaps": "Ledger grid with head and foot bands, a wall of equal secondary buttons with no primary, keys crowding labels.",
+      "changes": "One soft surface with title, one primary button that reports loading, done and error, and quiet grouped rows with description and key caps under a gliding highlight. Confirm folds open under the row it belongs to. Status sits in a fixed well with Undo.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "action-toolbar",
+      "catalog": [],
+      "status": "verified",
+      "gaps": "Toolbar boxed inside a band inside a window, a large width slider competing with the component, small faint text.",
+      "changes": "Raised rounded bar with taller keys, More pinned to the far end, keys fade back in when they return from More. Demo is a document window with a Wide, Medium, Narrow switch in place of the slider.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "add-to-cart",
+      "catalog": ["cart-fly"],
+      "status": "verified",
+      "gaps": "Flat placeholder art, cheese counter sample data, 'Crat / e' wrapping at 320px and 375px, the cart only listed names.",
+      "changes": "New lit product artwork and realistic data, bag in the header that catches the flying photo and opens a popover with thumbnails, quantity steppers, rolling subtotal, clear, simulated checkout and an empty state. CartFlyCart now forwards trigger props.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "drag-confirm",
+      "catalog": ["slide-to-confirm"],
+      "status": "verified",
+      "gaps": "Theatre ticket sample, pale trail, the nudge looped every 4s, success left a lone circle at the far edge with text far from it.",
+      "changes": "White key dragging a solid accent fill that turns the label white where it covers it, the track swells while held, and success or pending gathers into a centred pill sized to its message. Error tints and shakes. One nudge only. Invoice payment demo with a Succeeds / Fails switch.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "quick-create",
+      "catalog": ["action-morph"],
+      "status": "verified",
+      "gaps": "Tide station data, table-like log with checkbox captions, 'Log entry' wrapped, frame head and foot bands in the panel, shaking a field remounted it and dropped focus.",
+      "changes": "Added a floating button form that grows upward (direction, variant props). Panel is one soft surface with close and back, segmented choices and a full width submit. Task, note and reminder defaults. Escape steps back one view. Field shakes in place. Trigger no longer grows in on first paint. Today list demo with Saves / Fails.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "speed-dial",
+      "catalog": ["gooey-menu"],
+      "status": "verified",
+      "gaps": "Looked like an ordinary dropdown from a header button, did the same job as action-menu, woodworking sample data.",
+      "changes": "Round actions bud off the trigger with a liquid (SVG goo filter) join and merge back, name pills beside them, content behind steps back. Review thread demo with undo.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "success-burst",
+      "catalog": ["celebrate-button"],
+      "status": "verified",
+      "gaps": "Ferry departure sheet around the button, a second progress track under it, canvas inside the card could widen a narrow page.",
+      "changes": "Large button with morphing label, larger confetti on a fixed portalled canvas, track removed. Compact release card with Succeeds / Fails.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "shortcut-sheet",
+      "catalog": [],
+      "status": "verified",
+      "gaps": "Long single column with faint descriptions, footer bar, placeholder writing workspace.",
+      "changes": "Groups side by side with real looking key caps. Pressing a listed shortcut while open lights and presses its keys; / focuses search. Opening with ? has no animation. Support inbox demo.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "undo-history",
+      "catalog": [],
+      "status": "verified",
+      "gaps": "Shopping list sample, head bar with the Redo button as an unlabeled icon, no gesture.",
+      "changes": "Labelled Undo and Redo, rolling step count, visible 'Undone' tags and a slider that scrubs through history (new scrubber prop). Release checklist demo records add, complete and remove.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    }
+  ]
+}

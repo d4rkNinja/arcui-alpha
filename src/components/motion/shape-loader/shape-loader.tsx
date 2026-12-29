@@ -1,9 +1,8 @@
 'use client'
-import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { fade } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
+import SegmentedControl from '../../inputs/segmented-control/segmented-control'
 import { Button } from '../../actions/button/button'
 import { motionTokens } from '../../../design-system/motion/motion-tokens'
 import styles from './shape-loader.module.css'
@@ -149,58 +148,37 @@ export function ShapeLoader({ variant = 'dots', state = 'loading', size = 24, st
   )
 }
 
-const shapes: { value: ShapeLoaderVariant; label: string; hint: string }[] = [
-  { value: 'dots', label: 'Buoys', hint: 'Three floats on a swell' },
-  { value: 'bars', label: 'Tide bars', hint: 'Water level climbing' },
-  { value: 'ring', label: 'Sweep', hint: 'Radar arcs turning' },
-  { value: 'square', label: 'Frame', hint: 'A window opening and turning' },
+const shapes: { value: ShapeLoaderVariant; label: string }[] = [
+  { value: 'dots', label: 'Dots' },
+  { value: 'bars', label: 'Bars' },
+  { value: 'ring', label: 'Ring' },
+  { value: 'square', label: 'Square' },
 ]
-type LogLine = { id: number; text: string }
 
-/** A gauge upload panel: the loader on the left, a shape list, two outcome buttons and a short event log on the right. */
+/** One large loader on the open canvas, the same loader inline beside its status text, and a switch for shape and outcome. */
 export function ShapeLoaderDemo() {
-  const reduced = useReducedMotion()
   const [variant, setVariant] = useState<ShapeLoaderVariant>('dots')
   const [state, setState] = useState<LoaderState>('loading')
-  const [log, setLog] = useState<LogLine[]>([{ id: 1, text: 'Upload from Skerry 4 started' }])
   const later = useTimeout()
-  const note = (text: string) => setLog((l) => [{ id: (l[0]?.id ?? 0) + 1, text }, ...l].slice(0, 3))
   const settle = (next: LoaderState) => {
-    const again = state === next
-    setState(again ? 'loading' : next)
-    note(again ? 'Upload from Skerry 4 restarted' : next === 'done' ? 'Reading stored in the archive' : 'Gauge did not answer')
-    if (!again) later(() => { setState('loading'); note('Upload from Skerry 4 restarted') }, 2600)
+    setState(next)
+    later(() => setState('loading'), 2600)
   }
+  const caption = state === 'loading' ? 'Publishing release notes' : state === 'done' ? 'Release notes published' : 'Publish failed'
   return (
-    <section className={styles.demo} data-house="" aria-label="Gauge upload">
-      <header className={styles.head}><h3 className={styles.title}>Skerry 4 tide gauge upload</h3><span className={styles.tag}>Sample data</span></header>
-      <div className={styles.body}>
-        <div className={styles.stage}>
-          <ShapeLoader variant={variant} state={state} size={72} label="Uploading readings" successLabel="Readings stored" errorLabel="Gauge did not answer" />
-          <p className={styles.caption}>{state === 'loading' ? 'Waiting for the 06:00 reading' : state === 'done' ? 'Reading stored' : 'No signal from the gauge'}</p>
-        </div>
-        <div className={styles.side}>
-          <fieldset className={styles.shapes}>
-            <legend className={styles.legend}>Wait animation</legend>
-            {shapes.map((s) => (
-              <label key={s.value} className={styles.shape}>
-                <input type="radio" name="gauge-wait-shape" value={s.value} checked={variant === s.value} onChange={() => { setVariant(s.value); setState('loading') }} />
-                <span className={styles.shapeName}>{s.label}</span>
-                <span className={styles.shapeHint}>{s.hint}</span>
-              </label>
-            ))}
-          </fieldset>
-          <div className={styles.actions}>
-            <Button size="sm" variant={state === 'done' ? 'secondary' : 'primary'} onClick={() => settle('done')}>Store reading</Button>
-            <Button size="sm" variant="secondary" onClick={() => settle('error')}>Report fault</Button>
-          </div>
-          <ul className={styles.log} aria-label="Upload events">
-            <AnimatePresence initial={false}>
-              {log.map((l) => (
-                <motion.li key={l.id} className={styles.logLine} {...(reduced ? { initial: { opacity: 1 }, animate: { opacity: 1 }, exit: { opacity: 0 } } : fade)}>{l.text}</motion.li>
-              ))}
-            </AnimatePresence>
-          </ul>
+    <section className={styles.demo} aria-label="Shape loader">
+      <div className={styles.stage}>
+        <ShapeLoader variant={variant} state={state} size={96} decorative />
+      </div>
+      <p className={styles.caption}>
+        <ShapeLoader variant={variant} state={state} size={20} label="Publishing release notes" successLabel="Release notes published" errorLabel="Publish failed" />
+        <span aria-hidden="true">{caption}</span>
+      </p>
+      <div className={styles.controls}>
+        <SegmentedControl label="Wait shape" value={variant} onValueChange={(v) => { setVariant(v as ShapeLoaderVariant); setState('loading') }} options={shapes} />
+        <div className={styles.actions}>
+          <Button size="sm" onClick={() => settle('done')}>Succeed</Button>
+          <Button size="sm" variant="secondary" onClick={() => settle('error')}>Fail</Button>
         </div>
       </div>
     </section>

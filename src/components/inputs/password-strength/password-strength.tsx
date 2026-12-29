@@ -56,6 +56,8 @@ export interface PasswordStrengthMessages {
   remainingSuffix: string;
   /** The polite live-region summary read after each change. */
   summary: (result: { label: string; met: number; total: number }) => string;
+  /** Text of the suggest action, shown when suggest is set. */
+  suggest: string;
 }
 
 export const defaultPasswordStrengthMessages: PasswordStrengthMessages = {
@@ -69,6 +71,7 @@ export const defaultPasswordStrengthMessages: PasswordStrengthMessages = {
   remainingPrefix: "",
   remainingSuffix: "more",
   summary: ({ label, met, total }) => `Strength: ${label}. ${met} of ${total} requirements met.`,
+  suggest: "Suggest one",
 };
 
 /** Partial messages, with partial strength words, for the `messages` prop. */
@@ -96,6 +99,8 @@ export interface PasswordStrengthProps extends Omit<InputHTMLAttributes<HTMLInpu
   shortLength?: number;
   /** How characters are counted for shortLength. Defaults to code points, so an emoji counts once; pass `password => password.length` to count UTF-16 units like a server might. */
   countCharacters?: (password: string) => number;
+  /** Returns a new password. Adds a quiet action beside the label that fills the field with it and reveals it, so it can be copied. */
+  suggest?: () => string;
 }
 
 /** Counts code points, so an emoji or other astral character counts as one. */
@@ -187,7 +192,7 @@ function EyeMorph({ slashed, reduced }: { slashed: boolean; reduced: boolean }) 
   const slash = { pathLength: slashed ? 1 : 0, opacity: slashed ? 1 : 0 };
   const transition: Transition = reduced ? { duration: 0 } : { pathLength: { duration: motionTokens.duration.standard, ease: standard }, opacity: { duration: motionTokens.duration.instant } };
   return <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="white" stroke="none" /><motion.path d="M3 3l18 18" stroke="black" strokeWidth={5} initial={false} animate={slash} transition={transition} /></mask>
+    <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="var(--static-white)" stroke="none" /><motion.path d="M3 3l18 18" stroke="var(--static-black)" strokeWidth={5} initial={false} animate={slash} transition={transition} /></mask>
     <g mask={`url(#${maskId})`}><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /><circle cx="12" cy="12" r="3" /></g>
     <motion.path d="M3 3l18 18" initial={false} animate={slash} transition={transition} />
   </svg>;
@@ -223,7 +228,7 @@ function ErrorRow({ id, text, reduced }: { id: string; text: string; reduced: bo
   </motion.span>;
 }
 
-export const PasswordStrength = forwardRef<HTMLInputElement, PasswordStrengthProps>(function PasswordStrength({ label, value: valueProp, defaultValue = "", onValueChange, onChange, rules = defaultPasswordRules, error, revealed: revealedProp, onRevealedChange, messages: messagesProp, shortLength, countCharacters, id, className, ...props }, ref) {
+export const PasswordStrength = forwardRef<HTMLInputElement, PasswordStrengthProps>(function PasswordStrength({ label, value: valueProp, defaultValue = "", onValueChange, onChange, rules = defaultPasswordRules, error, revealed: revealedProp, onRevealedChange, messages: messagesProp, shortLength, countCharacters, suggest, id, className, ...props }, ref) {
   const messages: PasswordStrengthMessages = { ...defaultPasswordStrengthMessages, ...messagesProp, levels: { ...defaultPasswordStrengthMessages.levels, ...messagesProp?.levels } };
   const options: EstimateStrengthOptions = { shortLength, levels: messages.levels, countCharacters };
   const generated = useId();
@@ -248,11 +253,26 @@ export const PasswordStrength = forwardRef<HTMLInputElement, PasswordStrengthPro
     onRevealedChange?.(!revealed);
   }
 
+  function fillSuggestion() {
+    if (!suggest) return;
+    const next = suggest();
+    if (valueProp === undefined) setInternal(next);
+    onValueChange?.(next, estimateStrength(next, rules, options));
+    if (revealedProp === undefined) setRevealedInternal(true);
+    onRevealedChange?.(true);
+  }
+
   const summary = strength.level ? messages.summary({ label: strength.label, met: strength.met.length, total: rules.length }) : "";
   const describedBy = [props["aria-describedby"], error ? errorId : undefined, rulesId].filter(Boolean).join(" ");
 
   return <div className={styles.field} data-level={strength.level}>
-    <label className={styles.label} htmlFor={controlId}>{label}</label>
+    <div className={styles.head}>
+      <label className={styles.label} htmlFor={controlId}>{label}</label>
+      {suggest && <button type="button" className={styles.suggest} onClick={fillSuggestion} disabled={props.disabled} aria-controls={controlId}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20 15 9M14 4v2M19 9h2M17.5 5.5 19 4M18 13v2M9 4v2M8 5h2" /></svg>
+        {messages.suggest}
+      </button>}
+    </div>
     <motion.div className={styles.shell}>
       <input autoComplete="new-password" autoCapitalize="off" autoCorrect="off" spellCheck={false} {...props} ref={ref} id={controlId} type={revealed ? "text" : "password"} value={value}
         onChange={event => { const next = event.target.value; if (valueProp === undefined) setInternal(next); onChange?.(event); onValueChange?.(next, estimateStrength(next, rules, options)); }}

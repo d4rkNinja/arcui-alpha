@@ -30,9 +30,9 @@ import { ActionSystem } from './components/ui-system/components/actions/action-s
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `actions` | `Action[]` | `sampleActions` | The actions to show as buttons. |
-| `title` | `string` | `'Document actions'` | Heading of the demo surface. |
-| `note` | `string` | `'Sample actions. Click` | One line under the heading. |
+| `actions` | `Action[]` | `sampleActions` | The actions to show. The first safe one is the primary button, the rest are rows. |
+| `title` | `string` | `'Document actions'` | Heading of the surface. |
+| `note` | `string` | `'Sample actions. Click one or press its shortcut. Nothing is saved.'` | One line under the heading. |
 | `className` | `string` |  | Class on the root. |
 
 ### ShortcutKeys
@@ -71,14 +71,15 @@ Used by: `action-menu`, `action-toolbar`, `shortcut-sheet`, `undo-history`.
 
 ## Tokens
 
-`--button-height`, `--card-pad`, `--control-height-md`, `--control-height-sm`, `--danger`, `--foreground`, `--radius-panel`, `--ring`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--surface-sunken`, `--text-muted`, `--text-secondary`
+`--control-height-sm`, `--danger`, `--foreground`, `--menu-item-height`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--button-height`, `--card-pad`, `--control-height-md`, `--control-height-sm`, `--radius-panel`, `--space-3`, `--space-4`.
+Follows the density mode through `--control-height-sm`, `--menu-item-height`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-3`, `--space-4`, `--space-5`.
 
 ## Motion
 
+- A `GlideHighlight` follows the pointer and keyboard between rows.
 - Presets: `transitions`.
 - Entrances and exits are animated and can be interrupted.
 - State changes also transition in CSS with the motion tokens.
@@ -91,6 +92,7 @@ Follows the density mode through `--button-height`, `--card-pad`, `--control-hei
 ## Responsive
 
 - Adapts to its container width.
+- Grows targets to 44px on touch screens.
 
 ## Anti-patterns
 

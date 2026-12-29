@@ -31,14 +31,14 @@ import { SiteFooter } from './components/ui-system/blocks/marketing/site-footer/
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `variant` | `"columns" \| "minimal" \| "logo"` | `"columns"` | `columns` pairs a newsletter with link columns, `minimal` is one quiet row, `logo` ends in a large fading Arc mark. |
-| `brand` | `{ name: string; href?: string; mark?: ReactNode }` | `{ name: "Arc" }` |  |
-| `tagline` | `string` | `"React components with motion."` | One short line under the brand. |
+| `variant` | `"columns" \| "minimal" \| "logo"` | `"columns"` | `columns` pairs a newsletter with link columns, `minimal` is one quiet row, `logo` ends in the brand name, set large and fading out. |
+| `brand` | `{ name: string; href?: string; mark?: ReactNode }` | `{ name: "Tallyhouse" }` |  |
+| `tagline` | `string` | `"Usage billing for API products."` | One short line under the brand. |
 | `columns` | `SiteFooterColumn[]` | `siteFooterExampleColumns` |  |
 | `links` | `SiteFooterLink[]` |  | Links for the minimal variant. Defaults to the first link of each column. |
 | `legal` | `SiteFooterLink[]` | `exampleLegal` | Small links beside the copyright, such as Privacy and Terms. |
 | `socials` | `SiteFooterLink[]` | `exampleSocials` |  |
-| `newsletter` | `SiteFooterNewsletter \| null` | `{ title: "Monthly release notes"` | Newsletter signup. Pass null to hide it. |
+| `newsletter` | `SiteFooterNewsletter \| null` | `{ title: "Monthly product notes"` | Newsletter signup. Pass null to hide it. |
 | `status` | `{ label: string; tone?: "success" \| "warning" \| "danger"; href?: string } \| null` | `{ label: "All systems normal"` | A system status link. Pass null to hide it. |
 | `year` | `number` |  | Year in the copyright line. |
 | `onNavigate` | `(link: SiteFooterLink) => void` |  | Called for every link that is pressed. Links without an href render as buttons and only call this. |
@@ -59,7 +59,7 @@ Used by: `marketing-site`.
 
 ## Tokens
 
-`--danger`, `--foreground`, `--radius-control`, `--success`, `--text-muted`, `--text-secondary`
+`--accent`, `--danger`, `--foreground`, `--radius-control`, `--success`, `--text-muted`, `--text-secondary`
 
 ## Density
 

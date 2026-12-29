@@ -19,7 +19,7 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   trailing?: ReactNode;
   /** Show a clear button while there is a value. Clearing fires onChange like typing does. */
   clearable?: boolean;
-  /** Show a ring that fills towards maxLength. */
+  /** Show the used and allowed character count beside the label. Needs maxLength. */
   showCount?: boolean;
   /** Draw a tick in the field once the value has been accepted. */
   success?: boolean;
@@ -79,13 +79,11 @@ function typeInto(input: HTMLInputElement, value: string) {
   input.dispatchEvent(new Event("input", { bubbles: true }));
 }
 
-/** Characters used out of maxLength. The number itself only shows in the last fifth. */
-function CountRing({ used, max }: { used: number; max: number }) {
-  const ratio = Math.min(1, used / max);
-  const near = ratio >= .8;
-  return <span className={styles.count} data-near={near && ratio < 1 ? "" : undefined} data-full={ratio >= 1 ? "" : undefined}>
-    {near && <span aria-hidden="true">{max - used}</span>}
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle className={styles.countTrack} cx="12" cy="12" r="9" /><circle className={styles.countFill} cx="12" cy="12" r="9" pathLength={1} strokeDasharray="1" strokeDashoffset={1 - ratio} /></svg>
+/** Characters used out of maxLength, beside the label. It shows while the field has focus, and stays once the limit is close. */
+function Count({ used, max }: { used: number; max: number }) {
+  const ratio = used / max;
+  return <span className={styles.count} data-near={ratio >= .8 && ratio < 1 ? "" : undefined} data-full={ratio >= 1 ? "" : undefined} aria-hidden="true">
+    <RollingNumber word={String(used)} />/{max}
   </span>;
 }
 
@@ -96,7 +94,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   const controlId = id ?? generatedId;
   const hintId = description ? `${controlId}-description` : undefined;
   const errorId = error ? `${controlId}-error` : undefined;
-  const describedBy = [props["aria-describedby"], hintId, errorId].filter(Boolean).join(" ") || undefined;
+  // One message slot: an error rewords the hint in place, so only the visible line is referenced.
+  const describedBy = [props["aria-describedby"], error ? errorId : hintId].filter(Boolean).join(" ") || undefined;
   const node = useRef<HTMLInputElement | null>(null);
   const setRefs = useCallback((input: HTMLInputElement | null) => {
     node.current = input;
@@ -109,18 +108,19 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   const control = <input {...props} id={controlId} ref={setRefs} className={[styles.input, className].filter(Boolean).join(" ")} aria-invalid={invalid} aria-describedby={describedBy} onInput={event => { setTyped(event.currentTarget.value); onInput?.(event); }} />;
 
   return <div className={styles.field}>
-    <label className={styles.label} htmlFor={controlId}>{label}</label>
+    <div className={styles.head}>
+      <label className={styles.label} htmlFor={controlId}>{label}</label>
+      {showCount && props.maxLength ? <Count used={value.length} max={props.maxLength} /> : null}
+    </div>
     {adorned ? <div className={styles.shell} data-invalid={invalid === true || invalid === "true" ? "" : undefined} data-disabled={props.disabled ? "" : undefined} onPointerDown={event => { if (event.target === event.currentTarget) { event.preventDefault(); node.current?.focus(); } }}>
       {leading && <span className={styles.affix}>{leading}</span>}
       {control}
       {clearable && value && !props.disabled && !props.readOnly ? <button type="button" className={styles.clear} aria-label="Clear value" aria-controls={controlId} onClick={() => { const input = node.current; if (!input) return; typeInto(input, ""); setTyped(""); input.focus(); }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg></button> : null}
-      {showCount && props.maxLength ? <CountRing used={value.length} max={props.maxLength} /> : null}
-      {success && !invalid ? <span className={styles.success} aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" /></svg></span> : null}
+      {invalid && invalid !== "false" ? <span key="invalid" className={styles.invalid} aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 7v6M12 17h.01" /></svg></span>
+        : success ? <span key="success" className={styles.success} aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" /></svg></span> : null}
       {trailing && <span className={styles.affix}>{trailing}</span>}
     </div> : control}
-    {/* Reuse one measured slot when validation replaces the hint. Both can still appear together. */}
-    <FieldMessage id={hintId ?? errorId} text={description || error} className={description ? styles.description : styles.error} alert={!description && !!error} />
-    <FieldMessage id={errorId} text={description ? error : undefined} className={styles.error} alert />
+    <FieldMessage id={error ? errorId : hintId} text={error || description} className={error ? styles.error : styles.description} alert={!!error} />
   </div>;
 });
 

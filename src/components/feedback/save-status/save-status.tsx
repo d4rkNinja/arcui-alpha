@@ -1,12 +1,13 @@
 'use client'
-import { iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
-import { AlertCircle, WifiOff } from 'lucide-react'
+import { CircleAlert, CloudOff, RotateCw } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
-import { draw, transitions } from '../../../design-system/motion/presets'
+import { draw, fade, press, swap, transitions } from '../../../design-system/motion/presets'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval, useTimeout } from '../../../hooks/use-timers'
 import { cx } from '../../../utilities/cx'
+import { Switch } from '../../inputs/switch/switch'
 import s from './save-status.module.css'
 
 export type SaveState = 'saving' | 'saved' | 'offline' | 'error'
@@ -35,7 +36,7 @@ function ago(ms: number): string {
   return hours < 24 ? `${hours} h ago` : `${Math.floor(hours / 24)} d ago`
 }
 
-/** An inline indicator for saving, saved, offline and failed states, with text that morphs without the width jumping. */
+/** A compact pill for saving, saved, offline and failed states. The pill resizes as its message changes, and a failure brings its own Retry. */
 export function SaveStatus({ status = 'saved', savedAt, onRetry, settleAfter = 1800, className, style }: SaveStatusProps) {
   const reduced = useReducedMotion()
   const later = useTimeout()
@@ -57,13 +58,13 @@ export function SaveStatus({ status = 'saved', savedAt, onRetry, settleAfter = 1
 
   const settled = status === 'saved' && !fresh && stamp !== null && now !== null
   const label =
-    status === 'saving' ? 'Saving' : status === 'offline' ? 'Offline' : status === 'error' ? 'Failed to save' : settled ? `Saved ${ago(Math.max(0, now - stamp))}` : 'Saved'
+    status === 'saving' ? 'Saving' : status === 'offline' ? 'Offline, not saved yet' : status === 'error' ? 'Could not save' : settled ? `Saved ${ago(Math.max(0, now - stamp))}` : 'Saved'
 
-  // The text slot animates to the width of the current label, so neighbours do not jump.
-  const sizer = useRef<HTMLSpanElement>(null)
+  // The pill springs to the width of what it holds, so neighbours never jump.
+  const inner = useRef<HTMLSpanElement>(null)
   const [width, setWidth] = useState<number | null>(null)
   useLayoutEffect(() => {
-    const node = sizer.current
+    const node = inner.current
     if (!node) return
     setWidth(node.offsetWidth)
     // Web fonts and density changes resize the text after the first measure.
@@ -71,65 +72,56 @@ export function SaveStatus({ status = 'saved', savedAt, onRetry, settleAfter = 1
     const observer = new ResizeObserver(() => setWidth(node.offsetWidth))
     observer.observe(node)
     return () => observer.disconnect()
-  }, [label])
-
-  const fade = { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: reduced ? { duration: 0 } : transitions.instant }
-  const rise = reduced ? fade : { ...fade, initial: { opacity: 0, y: 6 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -6 }, transition: transitions.enter }
+  }, [label, status])
 
   return (
-    <span className={cx(s.root, status === 'error' && s.error, className)} style={style}>
-      <span className={s.live} role="status" aria-live="polite">
-        <span className={s.icon} aria-hidden>
+    <motion.span
+      className={cx(s.root, className)}
+      data-state={status}
+      tabIndex={-1}
+      style={style}
+      initial={false}
+      animate={width ? { width } : undefined}
+      transition={reduced ? transitions.instant : transitions.morph}
+    >
+      <span ref={inner} className={s.inner}>
+        <span className={s.live} role="status" aria-live="polite">
+          <span className={s.icon} aria-hidden="true">
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.span key={status} className={s.iconFace} {...fade}>
+                {status === 'saving' && <span className={s.spinner} />}
+                {status === 'saved' && (
+                  <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <motion.path d="M3.5 8.5l3 3 6-7" {...(reduced ? { initial: false } : draw)} />
+                  </svg>
+                )}
+                {status === 'offline' && <CloudOff size={iconSize.sm} />}
+                {status === 'error' && <CircleAlert size={iconSize.sm} />}
+              </motion.span>
+            </AnimatePresence>
+          </span>
           <AnimatePresence mode="popLayout" initial={false}>
-            {status === 'saving' && (
-              <motion.span key="saving" className={s.iconFace} {...fade}>
-                <span className={s.spinner} />
-              </motion.span>
-            )}
-            {status === 'saved' && (
-              <motion.span key="saved" className={s.iconFace} {...fade}>
-                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={s.check}>
-                  <motion.path d="M3.5 8.5l3 3 6-7" {...(reduced ? { initial: false } : draw)} />
-                </svg>
-              </motion.span>
-            )}
-            {status === 'offline' && (
-              <motion.span key="offline" className={cx(s.iconFace, s.warn)} {...fade}>
-                <WifiOff size={iconSize.md} />
-              </motion.span>
-            )}
-            {status === 'error' && (
-              <motion.span key="error" className={s.iconFace} {...fade}>
-                <AlertCircle size={iconSize.md} />
-              </motion.span>
-            )}
-          </AnimatePresence>
-        </span>
-        <motion.span className={s.text} initial={false} animate={width === null ? undefined : { width }} transition={reduced ? { duration: 0 } : transitions.spring}>
-          <AnimatePresence mode="popLayout" initial={false}>
-            <motion.span key={label} className={s.label} {...rise}>
+            <motion.span key={label} className={s.label} {...(reduced ? fade : swap())}>
               {label}
             </motion.span>
           </AnimatePresence>
-        </motion.span>
-        <span ref={sizer} className={s.sizer} aria-hidden>
-          {label}
         </span>
+        <AnimatePresence mode="popLayout" initial={false}>
+          {status === 'error' && (
+            <motion.button key="retry" type="button" className={s.retry} onClick={(event) => { event.currentTarget.closest<HTMLElement>('[data-state]')?.focus(); onRetry?.() }} {...fade} {...(reduced ? {} : press)}>
+              <RotateCw size={iconSize.xs} aria-hidden="true" />
+              Retry
+            </motion.button>
+          )}
+        </AnimatePresence>
       </span>
-      <AnimatePresence initial={false}>
-        {status === 'error' && (
-          <motion.button key="retry" type="button" className={s.retry} onClick={onRetry} {...fade}>
-            Retry
-          </motion.button>
-        )}
-      </AnimatePresence>
-    </span>
+    </motion.span>
   )
 }
 
-/** A note field that autosaves after you stop typing, with switches to simulate going offline or a failed save. */
+/** A document that saves itself shortly after typing stops, with switches to go offline or fail the next save. */
 export function SaveStatusDemo() {
-  const [text, setText] = useState('Ideas for the launch post: lead with the speed numbers.')
+  const [text, setText] = useState('We are moving billing to the new dashboard on Monday. Invoices and payment methods stay as they are.')
   const [status, setStatus] = useState<SaveState>('saved')
   const [savedAt, setSavedAt] = useState(() => Date.now() - 120000)
   const [offline, setOffline] = useState(false)
@@ -190,26 +182,19 @@ export function SaveStatusDemo() {
   }
 
   return (
-    <div className={s.demo}>
-      <div className={s.demoHead}>
-        <label htmlFor="save-status-note" className={s.demoLabel}>
-          Note
-        </label>
-        <SaveStatus status={status} savedAt={savedAt} onRetry={flush} />
+    <div className={s.demo} data-house="">
+      <div className={s.doc}>
+        <div className={s.docHead}>
+          <label htmlFor="save-status-note" className={s.docTitle}>Billing announcement</label>
+          <SaveStatus status={status} savedAt={savedAt} onRetry={flush} />
+        </div>
+        <textarea id="save-status-note" className={s.textarea} rows={5} value={text} onChange={(e) => edit(e.target.value)} />
       </div>
-      <textarea id="save-status-note" className={s.textarea} rows={4} value={text} onChange={(e) => edit(e.target.value)} />
-      <div className={s.demoOptions}>
-        <label>
-          <input type="checkbox" checked={offline} onChange={(e) => toggleOffline(e.target.checked)} />
-          <span>Simulate offline</span>
-        </label>
-        <label>
-          <input type="checkbox" checked={failNext} onChange={(e) => toggleFail(e.target.checked)} />
-          <span>Fail the next save</span>
-        </label>
-        <span className={s.demoSample}>Sample draft. Autosave is simulated.</span>
+      <div className={s.controls}>
+        <Switch label="Offline" checked={offline} onCheckedChange={toggleOffline} />
+        <Switch label="Fail the next save" checked={failNext} onCheckedChange={toggleFail} />
       </div>
+      <p className={s.sample}>Sample draft. Type to save. Saving is simulated.</p>
     </div>
   )
 }
-

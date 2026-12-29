@@ -20,13 +20,14 @@
 /* The label's first line centres on the square. */
 .copy { display: grid; gap: var(--space-0-5); min-width: 0; padding-top: calc((var(--control-height-md) - var(--text-sm) * 1.4) / 2); }
 .copy label { color: var(--foreground); font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--leading-body); cursor: pointer; }
-.box:disabled + .copy { opacity: var(--opacity-disabled); }
-.box:disabled + .copy label { cursor: not-allowed; }
-.copy span { color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-body); }
-.copy .error { color: var(--danger); animation: settle var(--duration-standard) var(--ease-enter); }
-@keyframes settle { from { opacity: 0; translate: 0 calc(-1 * var(--distance-sm)); } }
+.box:disabled + .copy label { color: var(--text-muted); cursor: not-allowed; }
+.copy span { color: var(--text-muted); font-size: var(--text-sm); line-height: var(--leading-body); }
+.copy .errorSlot { display: block; overflow: hidden; }
+.copy .error { display: block; color: var(--danger); }
+.description { cursor: pointer; }
+.box:disabled + .copy .description { cursor: not-allowed; }
 @media (pointer: coarse) {
   .field:has(.copy) { --control-height-md: var(--touch-target); }
   .box::before { content: ""; position: absolute; width: var(--touch-target); height: var(--touch-target); }
 }
-@media (prefers-reduced-motion: reduce) { .visual { transition: none; } .box:active:not(:disabled) .visual { scale: none; } .copy .error { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .visual { transition: none; } .box:active:not(:disabled) .visual { scale: none; } }

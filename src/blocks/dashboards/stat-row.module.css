@@ -1,6 +1,6 @@
-.strip { display: flex; flex-wrap: wrap; width: 100%; margin: 0; padding: 0; list-style: none; border: var(--frame-border); border-radius: var(--radius-panel); background: var(--surface); box-shadow: var(--shadow-resting); overflow: hidden; }
-/* Cells stretch to fill their line, so a wrapped row never leaves a hole. The offset hairlines are clipped by the frame on the outer edges. */
-.cell { flex: 1 1 calc(var(--unit) * 52); min-width: 0; padding: var(--card-pad); box-shadow: calc(-1 * var(--border-width)) 0 0 var(--border), 0 calc(-1 * var(--border-width)) 0 var(--border); }
-.plain { display: flex; flex-direction: column; gap: var(--space-1); }
+.row { display: flex; flex-wrap: wrap; gap: var(--space-3); width: 100%; margin: 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
+/* Cards stretch to fill their line, so a wrapped row never leaves a hole. */
+.cell { flex: 1 1 calc(var(--unit) * 60); min-width: 0; box-sizing: border-box; padding: var(--space-5); border-radius: var(--radius-surface); background: var(--surface); box-shadow: var(--shadow-resting); }
+.plain { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .label { color: var(--text-secondary); font-size: var(--text-sm); }
-.value { font-size: var(--text-2xl); font-weight: var(--weight-medium); line-height: var(--leading-tight); font-variant-numeric: tabular-nums; }
+.value { display: flex; font-family: var(--font-display); font-size: var(--text-4xl); font-weight: var(--weight-medium); line-height: var(--leading-display); letter-spacing: var(--tracking-display); }

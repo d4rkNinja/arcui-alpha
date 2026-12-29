@@ -1,0 +1,5 @@
+.svg { touch-action: pan-y; }
+.gap { fill: var(--success); transition: opacity var(--duration-fast) var(--ease-standard); }
+.gap[data-tone='down'] { fill: var(--danger); }
+.gap[data-dim] { opacity: var(--opacity-muted); }
+@media (prefers-reduced-motion: reduce) { .gap { transition: none; } }

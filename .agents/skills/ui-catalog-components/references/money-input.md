@@ -66,15 +66,15 @@ export function TipAmount() {
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
-Used by: `wallet-overview`.
+Used by: `invoice-studio`, `wallet-overview`.
 
 ## Tokens
 
-`--accent-line`, `--accent-soft`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-panel`, `--shadow-floating`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent-line`, `--accent-soft`, `--control-height-md`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-pad-x`, `--field-shadow`, `--foreground`, `--menu-item-height`, `--radius-control`, `--radius-panel`, `--shadow-floating`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
-Follows the density mode through `--radius-control`, `--radius-panel`, `--space-3`, `--space-4`.
+Follows the density mode through `--control-height-md`, `--menu-item-height`, `--radius-control`, `--radius-panel`, `--space-3`, `--space-4`.
 
 ## Motion
 
@@ -93,6 +93,7 @@ Follows the density mode through `--radius-control`, `--radius-panel`, `--space-
 
 ## Responsive
 
+- Adapts to its container width.
 - Has breakpoints for narrow screens.
 - Grows targets to 44px on touch screens.
 

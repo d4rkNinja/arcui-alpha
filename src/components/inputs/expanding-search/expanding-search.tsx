@@ -3,7 +3,7 @@
 
 import { iconSize } from "../../../design-system/tokens/tokens";
 import { Button } from "../../actions/button/button";
-import { useCallback, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent, ReactNode, RefObject } from "react";
 import { flushSync } from "react-dom";
 import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent } from "motion/react";
@@ -48,6 +48,8 @@ export interface ExpandingSearchProps {
   anchor?: "start" | "center" | "end";
   /** A short tip under the empty state. */
   emptyHint?: string;
+  /** A single key, such as "/", that opens the field from anywhere outside another field. It opens without motion. */
+  shortcut?: string;
   className?: string;
 }
 
@@ -188,7 +190,7 @@ function Listbox({ id, label, groups, query, activeIndex, optionId, reduced, key
   </div>;
 }
 
-export function ExpandingSearch({ label, items, suggestions = [], suggestionsLabel = "Recent", placeholder, onSelect, onExpandedChange, expandedWidth = 360, maxResults = 6, anchor = "end", emptyHint = "Try a shorter word or check the spelling.", className }: ExpandingSearchProps) {
+export function ExpandingSearch({ label, items, suggestions = [], suggestionsLabel = "Recent", placeholder, onSelect, onExpandedChange, expandedWidth = 360, maxResults = 6, anchor = "end", emptyHint = "Try a shorter word or check the spelling.", shortcut = "", className }: ExpandingSearchProps) {
   const id = useId();
   const reduced = useReducedMotion() ?? false;
   const rootRef = useRef<HTMLDivElement>(null);
@@ -237,12 +239,12 @@ export function ExpandingSearch({ label, items, suggestions = [], suggestionsLab
   const morphTo = (goal: number) => { if (reduced) width.jump(goal); else animate(width, goal, goal >= width.get() ? motionTokens.spring.morph : motionTokens.spring.smooth); };
 
   // Focus moves inside the same click, so touch keyboards open; the field is inert until this flush makes it focusable.
-  function expand() {
+  function expand(instant = false) {
     if (open.current) return;
     open.current = true;
     flushSync(() => { setExpanded(true); setFocused(true); });
     inputRef.current?.focus({ preventScroll: true });
-    morphTo(size.current.expanded);
+    if (instant) width.jump(size.current.expanded); else morphTo(size.current.expanded);
     onExpandedChange?.(true);
   }
 
@@ -254,6 +256,21 @@ export function ExpandingSearch({ label, items, suggestions = [], suggestionsLab
     morphTo(size.current.collapsed);
     onExpandedChange?.(false);
   }
+
+  const openByKey = useRef(expand);
+  useLayoutEffect(() => { openByKey.current = expand; });
+  useEffect(() => {
+    if (!shortcut) return;
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== shortcut || event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest?.("input, textarea, select, [contenteditable='true']")) return;
+      event.preventDefault();
+      if (open.current) inputRef.current?.focus({ preventScroll: true }); else openByKey.current(true);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [shortcut]);
 
   const trimmed = query.trim();
   const results = useMemo(() => trimmed ? rank(items, trimmed, maxResults) : [], [items, trimmed, maxResults]);
@@ -289,7 +306,7 @@ export function ExpandingSearch({ label, items, suggestions = [], suggestionsLab
 
   return <div ref={rootRef} className={[styles.root, className].filter(Boolean).join(" ")} data-anchor={anchor}>
     <motion.div ref={shellRef} className={styles.shell} data-expanded={expanded || undefined} style={{ width }}>
-      <Button variant="ghost" ref={buttonRef} type="button" className={styles.trigger} aria-label={label} hidden={expanded} onClick={expand} />
+      <Button variant="ghost" ref={buttonRef} type="button" className={styles.trigger} aria-label={label} aria-keyshortcuts={shortcut || undefined} hidden={expanded} onClick={() => expand()} />
       <Icon icon={Search01Icon} className={styles.icon} size={iconSize.lg} />
       {/* Fade the placeholder as the field opens and closes. */}
       <motion.input ref={inputRef} className={styles.input} type="text" role="combobox" inert={!expanded} value={query} placeholder={placeholder ?? label}
@@ -307,6 +324,7 @@ export function ExpandingSearch({ label, items, suggestions = [], suggestionsLab
           if (open.current && !inputRef.current?.value.trim()) collapse(false);
         }}
         onKeyDown={handleKeyDown} />
+      {expanded && !query && <kbd className={styles.escape} aria-hidden="true">Esc</kbd>}
       <AnimatePresence initial={false}>
         {expanded && query && <Button variant="ghost" size="sm" key="clear" type="button" tabIndex={-1} className={styles.clear} aria-label="Clear search"
           onMouseDown={event => event.preventDefault()}

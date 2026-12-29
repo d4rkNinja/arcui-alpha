@@ -2,7 +2,7 @@
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
 import { Button } from "../../actions/button/button";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { DragDropVerticalIcon } from "@hugeicons/core-free-icons";
 import { Icon as Glyph } from "../../../utilities/arc/icons";
 import { Reorder, useDragControls, useMotionValue } from "motion/react";
@@ -11,7 +11,13 @@ import { AnimatedCounter } from "../animated-counter/animated-counter";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
 import styles from "./reorderable-list.module.css";
 
-export type ReorderableItem = { id: string; title: string; detail?: string };
+export type ReorderableItem = {
+  id: string;
+  title: string;
+  detail?: string;
+  /** Trailing content, such as an owner's avatar or an estimate. */
+  meta?: ReactNode;
+};
 
 const settle = { bounceStiffness: motionTokens.spring.resize.stiffness, bounceDamping: motionTokens.spring.resize.damping };
 
@@ -60,12 +66,23 @@ function Row({ item, index, count, onMove, lifted, handleRef }: { item: Reordera
   const raised = dragging || lifted || pressed;
   // Reduced motion: the row still follows the pointer, but lands in its slot at once instead of gliding there.
   const y = useMotionValue(0);
+  // A mouse can pick a row up anywhere. Touch keeps the handle, so the list still scrolls under a finger.
+  const grab = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType !== "mouse" || event.button !== 0 || (event.target as HTMLElement).closest("button, a, input")) return;
+    event.preventDefault();
+    setPressed(true);
+    controls.start(event);
+  };
   return <Reorder.Item value={item} dragControls={controls} dragListener={false} dragMomentum={false} dragTransition={settle} data-lifted={raised || undefined}
     style={{ y }}
     onDragStart={() => setDragging(true)} onDragEnd={() => { setDragging(false); if (reduced) y.jump(0); }}
-    transition={reduced ? { duration: 0 } : motionTokens.spring.smooth} className={styles.row}>
+    transition={reduced ? { duration: 0 } : motionTokens.spring.smooth} className={styles.slot}>
+    {/* The shell is what moves; the card inside is what lifts, so the lift never disturbs the layout measurement. */}
+    <div className={styles.row} onPointerDown={grab}>
     <Button variant="ghost" size="sm" ref={handleRef} type="button" className={styles.handle} aria-label={`Reorder ${item.title}. Position ${index + 1} of ${count}. Use arrow keys.`} aria-keyshortcuts="ArrowUp ArrowDown Home End" onPointerDown={event => { if (event.button === 0) setPressed(true); controls.start(event); }} onKeyDown={event => { if (event.key === "ArrowUp" || event.key === "ArrowDown") { event.preventDefault(); onMove(item.id, event.key === "ArrowUp" ? -1 : 1); } if (event.key === "Home" || event.key === "End") { event.preventDefault(); onMove(item.id, event.key === "Home" ? "top" : "bottom"); } }}><Glyph icon={DragDropVerticalIcon} /></Button>
     <span className={styles.copy}><strong>{item.title}</strong>{item.detail && <small>{item.detail}</small>}</span>
+    {item.meta && <span className={styles.meta}>{item.meta}</span>}
     <span className={styles.position} aria-hidden="true"><AnimatedCounter value={index + 1} /></span>
+    </div>
   </Reorder.Item>;
 }

@@ -3,8 +3,15 @@
 .root {
   --_line: var(--spectrum-line, var(--arc-gradient-line));
   --_ink-fill: var(--spectrum-ink, var(--arc-gradient-ink));
-  --_bg: var(--plan-matrix-bg, var(--background));
+  --_bg: var(--plan-matrix-bg, var(--surface));
+  position: relative;
+  box-sizing: border-box;
   min-width: 0;
+  padding: var(--card-pad);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-surface);
+  background: var(--_bg);
+  box-shadow: var(--shadow-resting);
   color: var(--foreground);
   font-family: var(--font-body);
   font-size: var(--text-sm);
@@ -24,6 +31,12 @@
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); }
+
+.heading { display: grid; gap: var(--space-0-5); margin-bottom: var(--space-4); }
+.heading strong { font-size: var(--text-lg); font-weight: var(--weight-medium); }
+.heading span { color: var(--text-muted); font-size: var(--text-sm); }
+/* With a heading and room to spare, the switch shares its line. */
+.toolbar[data-beside] { position: absolute; top: var(--card-pad); right: var(--card-pad); margin: 0; }
 
 /* ------------------------------------------------------------------------ Table */
 
@@ -69,10 +82,10 @@
   background: var(--_line);
   content: "";
 }
-.planName { font-weight: var(--weight-medium); }
+.planName { font-size: var(--text-lg); font-weight: var(--weight-medium); }
 .planHead[data-featured] .planName { color: color-mix(in oklab, var(--_ink) 70%, var(--foreground)); }
-.planPrice { color: var(--text-muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
-.planAction { display: flex; margin-top: var(--space-2); }
+.planPrice { color: var(--text-muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.planAction { display: flex; margin-top: var(--space-3); }
 /* Narrow widths swap the one visible plan in place; name and price cross-fade inside the header. */
 .planSwap { display: grid; justify-items: center; gap: var(--space-0-5); }
 .planSwap > * { grid-area: 1 / 1; display: grid; justify-items: center; gap: var(--space-0-5); }
@@ -84,6 +97,7 @@
 .cell[data-featured][data-hover] { background: color-mix(in oklab, var(--_tint), var(--surface-muted) 50%); }
 
 .group { border-bottom: var(--border-width) solid var(--border-subtle); }
+.group:last-child { border-bottom: 0; }
 .groupRow { display: block; }
 .groupCell { min-width: 0; }
 .groupButton {
@@ -97,18 +111,20 @@
   background: transparent;
   color: var(--foreground);
   font: inherit;
+  font-size: var(--text-base);
   font-weight: var(--weight-medium);
   letter-spacing: inherit;
   text-align: left;
   cursor: pointer;
 }
+.groupButton:focus-visible, .tab:focus-visible, .switch:focus-visible { outline: var(--focus-outline-width) solid var(--accent); outline-offset: var(--focus-outline-offset); border-radius: var(--radius-control); }
 .chevron { display: inline-flex; color: var(--text-muted); }
-.groupCount { color: var(--text-muted); font-size: var(--text-xs); font-weight: var(--weight-regular); font-variant-numeric: tabular-nums; }
+.groupCount { color: var(--text-muted); font-size: var(--text-sm); font-weight: var(--weight-regular); font-variant-numeric: tabular-nums; }
 
 .rows { overflow: hidden; }
 
-.feature { display: grid; min-width: 0; align-content: center; gap: var(--space-0-5); padding: calc(var(--space-3) + var(--space-px)) var(--space-3) calc(var(--space-3) + var(--space-px)) var(--space-8); color: var(--text-secondary); }
-.hint { color: var(--text-muted); font-size: var(--text-xs); }
+.feature { display: grid; min-width: 0; align-content: center; gap: var(--space-0-5); padding: calc(var(--space-3) + var(--space-px)) var(--space-3) calc(var(--space-3) + var(--space-px)) var(--space-6); color: var(--text-secondary); font-size: var(--text-base); }
+.hint { color: var(--text-muted); font-size: var(--text-sm); }
 
 .cell {
   display: flex;
@@ -120,7 +136,7 @@
   transition: background-color var(--duration-fast) var(--ease-standard);
 }
 .cell[data-featured] { background: var(--_tint); }
-.text { position: relative; display: inline-flex; color: var(--foreground); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+.text { position: relative; display: inline-flex; color: var(--foreground); font-size: var(--text-base); font-variant-numeric: tabular-nums; }
 .text > span { display: inline-block; }
 
 .mark { flex: none; color: var(--text-muted); opacity: var(--opacity-muted); transition: color var(--duration-fast) var(--ease-standard), opacity var(--duration-fast) var(--ease-standard); }
@@ -197,11 +213,18 @@
   transition: transform var(--duration-spring) var(--ease-spring), background-color var(--duration-fast) var(--ease-standard);
 }
 .switchTrack[data-on] .switchThumb { background: var(--control-thumb-on); transform: translateX(calc(var(--unit) * 3)); }
-.switch:active .switchThumb { transform: scale(var(--press-scale-icon, .92)); }
-.switch:active .switchTrack[data-on] .switchThumb { transform: translateX(calc(var(--unit) * 3)) scale(var(--press-scale-icon, .92)); }
+.switch:active .switchThumb { transform: scale(var(--press-scale-icon)); }
+.switch:active .switchTrack[data-on] .switchThumb { transform: translateX(calc(var(--unit) * 3)) scale(var(--press-scale-icon)); }
 
 .root[data-narrow] .feature { padding-left: var(--space-1); }
 .root[data-narrow] .empty > span { padding-left: var(--space-1); }
+
+@media (pointer: coarse) {
+  .tab, .switch { min-height: var(--touch-target); }
+}
+@media (max-width: 420px) {
+  .root { padding: var(--space-4); }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .switchThumb { transition: none; }

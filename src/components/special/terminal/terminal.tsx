@@ -1,13 +1,12 @@
 'use client'
-import { animate, motion } from 'motion/react'
-import { Check, Circle, Copy, Pause, Play, RotateCcw, CircleX, TriangleAlert } from 'lucide-react'
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
-import { transitions } from '../../../design-system/motion/presets'
+import { animate, AnimatePresence, motion } from 'motion/react'
+import { Check, Copy, Pause, Play, RotateCcw, CircleX, TriangleAlert } from 'lucide-react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
+import { pop, transitions } from '../../../design-system/motion/presets'
 import { iconSize, duration, easing } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval, useTimeout } from '../../../hooks/use-timers'
 import { cx, seeded } from '../../../utilities/cx'
-import { tentArt } from './terminal-art'
 import s from './terminal.module.css'
 
 export type TerminalTone = 'default' | 'muted' | 'success' | 'warning' | 'danger' | 'accent'
@@ -29,30 +28,30 @@ export type TerminalStep = {
 
 const sampleSteps: TerminalStep[] = [
   {
-    command: 'sporectl trays load shelf-2 --blend oat-straw',
+    command: 'acme init web-app --template dashboard',
     output: [
-      { text: 'Scanning the barcodes on shelf 2', tone: 'muted', delay: 0.2 },
-      { kind: 'progress', label: 'Counting trays', seconds: 2.6, delay: 0.2 },
-      { text: '14 trays found, 2 are past their colonised date', tone: 'default', delay: 0.3 },
-      { text: 'Trays S2-09 and S2-12 need to move to the cold room', tone: 'warning', delay: 0.3 },
+      { text: 'Creating a new dashboard app in ~/web-app', tone: 'muted', delay: 0.2 },
+      { kind: 'progress', label: 'Installing packages', seconds: 2.6, delay: 0.2 },
+      { text: 'Project ready', tone: 'success', delay: 0.3 },
     ],
     pause: 0.6,
   },
   {
-    command: 'sporectl drip run shelf-2 --litres 3.5 --every 6h',
-    cwd: 'shelf2',
+    command: 'cd web-app && acme env pull',
+    cwd: '~/web-app',
     output: [
-      { kind: 'task', label: 'Priming the drip line', done: '1.1s', seconds: 1.1, delay: 0.2 },
-      { text: 'Drip schedule saved, first run at 18:00', tone: 'success', delay: 0.2 },
+      { kind: 'task', label: 'Fetching variables', done: '0.9s', seconds: 0.9, delay: 0.2 },
+      { text: '12 variables written to .env.local', tone: 'success', delay: 0.2 },
     ],
     pause: 0.6,
   },
   {
-    command: 'sporectl harvest plan --window 36h --note "second flush on S2-04"',
+    command: 'acme deploy --prod --message "Spring release"',
     output: [
-      { text: 'Picking order drawn up for 6 trays', tone: 'accent', delay: 0.3 },
-      { text: 'Sheet: http://shed.local/harvest/plan', tone: 'muted', delay: 0.2 },
-      { text: 'Ready, the first pick is at 06:15', tone: 'success', delay: 0.4 },
+      { kind: 'progress', label: 'Building', seconds: 2, delay: 0.2 },
+      { kind: 'task', label: 'Running checks', done: '1.2s', seconds: 1.2, delay: 0.2 },
+      { text: 'LEGACY_API_URL is set but never read', tone: 'warning', delay: 0.2 },
+      { text: 'Live at https://web-app.example.com', tone: 'success', delay: 0.4 },
     ],
     pause: 0.5,
   },
@@ -162,7 +161,7 @@ function Text({ text }: { text: string }) {
 export type TerminalProps = {
   /** The session in order. */
   steps?: TerminalStep[]
-  /** Title in the header band. */
+  /** Title in the window bar. */
   title?: string
   /** Working directory shown in the prompt until a step sets its own. */
   cwd?: string
@@ -190,8 +189,11 @@ export type TerminalProps = {
   style?: CSSProperties
 }
 
-/** A console that types a scripted mushroom shed session with a seeded cadence. A chapter list beside the output shows where the session is and jumps between commands. Simulated output. */
-export function Terminal({ steps = sampleSteps, title = 'Shelf 2 console', cwd = 'shed', symbol = '$', speed = 1, paused = false, loop = true, rows = 11, copyable = true, initialTime, label = 'Mushroom shed session', caption, className, style }: TerminalProps) {
+/** Minutes and seconds, for the readout and the slider. */
+const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`
+
+/** A terminal that types a scripted command line session with a seeded cadence, with a scrubber to move through it. Simulated output. */
+export function Terminal({ steps = sampleSteps, title = 'zsh', cwd = '~', symbol = '$', speed = 1, paused = false, loop = true, rows = 11, copyable = true, initialTime, label = 'Deploy walkthrough', caption, className, style }: TerminalProps) {
   const reduced = useReducedMotion()
   const { lines, starts, total } = useMemo(() => compile(steps, cwd), [steps, cwd])
   const [t, setT] = useState(() => {
@@ -203,6 +205,7 @@ export function Terminal({ steps = sampleSteps, title = 'Shelf 2 console', cwd =
   })
   const [playing, setPlaying] = useState(!paused)
   const [visible, setVisible] = useState(true)
+  const [scrubbing, setScrubbing] = useState(false)
   const [note, setNote] = useState('')
   const [copied, setCopied] = useState(false)
   const root = useRef<HTMLElement>(null)
@@ -225,7 +228,7 @@ export function Terminal({ steps = sampleSteps, title = 'Shelf 2 console', cwd =
   }, [])
   useEffect(() => () => glide.current?.stop(), [])
 
-  const running = playing && !paused && visible && !reduced
+  const running = playing && !paused && !scrubbing && visible && !reduced
   useInterval(() => {
     glide.current = null
     const next = t + 0.05 * speed
@@ -244,7 +247,7 @@ export function Terminal({ steps = sampleSteps, title = 'Shelf 2 console', cwd =
 
   const announce = (text: string) => { setNote(text); later(() => setNote(''), 2500) }
   const replay = () => { seek(0, false); setPlaying(true); announce('Restarted from the top') }
-  const toggle = () => { setPlaying((p) => { announce(p ? 'Playback paused' : 'Playback running'); return !p }); if (t >= total) seek(0, false) }
+  const toggle = () => { setPlaying((p) => { announce(p ? 'Playback paused' : 'Playback running'); return !p }); if (!playing && t >= total) seek(0, false) }
 
   const stepIndex = starts.filter((x) => x <= t + 0.001).length
   const jump = (dir: 1 | -1) => {
@@ -259,25 +262,41 @@ export function Terminal({ steps = sampleSteps, title = 'Shelf 2 console', cwd =
     else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') jump(-1)
     else if (e.key === 'Home') seek(0, true)
     else if (e.key === 'End') seek(total, true)
-    else if (e.key.toLowerCase() === 'k') toggle()
+    else if (e.key.toLowerCase() === 'k' || e.key === ' ') toggle()
     else return
     e.preventDefault()
   }
-  const goTo = (i: number) => {
-    seek(starts[i], true)
-    if (!playing) setPlaying(true)
-    announce(`Command ${i + 1} of ${starts.length}`)
+  const timeAt = (e: PointerEvent<HTMLDivElement>) => {
+    const box = e.currentTarget.getBoundingClientRect()
+    return box.width ? Math.max(0, Math.min(1, (e.clientX - box.left) / box.width)) * total : 0
+  }
+  const onScrubStart = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return
+    e.currentTarget.setPointerCapture?.(e.pointerId)
+    setScrubbing(true)
+    seek(timeAt(e), false)
+  }
+  const onScrubMove = (e: PointerEvent<HTMLDivElement>) => { if (scrubbing) seek(timeAt(e), false) }
+  const onScrubEnd = (e: PointerEvent<HTMLDivElement>) => {
+    if (!scrubbing) return
+    setScrubbing(false)
+    // A release just beside a command start settles onto it.
+    const width = e.currentTarget.getBoundingClientRect().width || 1
+    const near = starts.find((x) => Math.abs(x - timeAt(e)) / total * width < 8)
+    if (near !== undefined) seek(near, true)
   }
   const copy = () => {
     void navigator.clipboard?.writeText(steps.map((x) => x.command).join('\n'))?.catch(() => undefined)
     setCopied(true)
+    announce('Commands copied')
     later(() => setCopied(false), 1600)
   }
 
   // Build the screen from time.
   const done = t >= total - 0.8
   const nodes: ReactNode[] = []
-  let lastShown = -1
+  // The first prompt is on screen from the start, so the window is never blank.
+  let lastShown = 0
   lines.forEach((l, i) => {
     const at = l.kind === 'cmd' ? l.start : l.at
     if (at <= t) lastShown = i
@@ -289,7 +308,6 @@ export function Terminal({ steps = sampleSteps, title = 'Shelf 2 console', cwd =
       const showCaret = i === lastShown || typed < l.command.length
       nodes.push(
         <div key={i} className={s.line}>
-          <span className={s.gutter}>{l.n ? String(l.n).padStart(2, '0') : ''}</span>
           <span className={s.body}>
             <span className={s.cwd}>{l.cwd}</span> <span className={s.symbol}>{symbol}</span>{' '}
             <Typed command={l.command} count={typed} />
@@ -300,7 +318,6 @@ export function Terminal({ steps = sampleSteps, title = 'Shelf 2 console', cwd =
     } else if (l.kind === 'text') {
       nodes.push(
         <div key={i} className={cx(s.line, s[`tone-${l.tone}`])}>
-          <span className={s.gutter} />
           <span className={s.body}>
             {l.tone === 'success' && <Check className={s.icon} size={iconSize.sm} aria-hidden="true" />}
             {l.tone === 'warning' && <TriangleAlert className={s.icon} size={iconSize.sm} aria-hidden="true" />}
@@ -313,7 +330,6 @@ export function Terminal({ steps = sampleSteps, title = 'Shelf 2 console', cwd =
       const pct = Math.round(progressAt((t - l.at) / l.dur) * 100)
       nodes.push(
         <div key={i} className={cx(s.line, s['tone-muted'])}>
-          <span className={s.gutter} />
           <span className={cx(s.body, s.progress)}>
             <span className={s.plabel}>{l.label}</span>
             <span className={s.bar} aria-hidden="true"><i style={{ width: `${pct}%` }} /></span>
@@ -325,7 +341,6 @@ export function Terminal({ steps = sampleSteps, title = 'Shelf 2 console', cwd =
       const finished = t - l.at >= l.dur
       nodes.push(
         <div key={i} className={cx(s.line, s['tone-muted'])}>
-          <span className={s.gutter} />
           <span className={s.body}>
             {finished ? <Check className={cx(s.icon, s.ok)} size={iconSize.sm} aria-hidden="true" /> : <span className={s.spin} aria-hidden="true">{braille[Math.floor((t - l.at) * 12) % braille.length]}</span>}
             <span>{l.label}</span>
@@ -344,55 +359,29 @@ export function Terminal({ steps = sampleSteps, title = 'Shelf 2 console', cwd =
 
   const isPlaying = playing && !paused
   const current = Math.max(1, stepIndex)
-  const chapterEnd = (i: number) => (i + 1 < starts.length ? starts[i + 1] : total)
-  const fill = (i: number) => {
-    const span = chapterEnd(i) - starts[i]
-    return span > 0 ? Math.max(0, Math.min(1, (t - starts[i]) / span)) : 0
-  }
-  const doneText = (i: number) => (i + 1 < current ? 'Done' : i + 1 === current ? (done && !loop ? 'Done' : 'Running') : 'Waiting')
+  const at = Math.min(t, total)
+  const ratio = total ? at / total : 0
 
   return (
     <figure ref={root} data-house="" className={cx(s.root, className)} style={{ '--rows': rows, ...style } as CSSProperties} aria-label={label}>
       <div className={s.panel}>
         <div className={s.head}>
-          <svg className={s.art} viewBox={tentArt.viewBox} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-            {tentArt.paths.map((p) => <path key={p.d} d={p.d} fill={p.fill} />)}
-          </svg>
+          <span className={s.lights} aria-hidden="true"><i /><i /><i /></span>
           <span className={s.title}>{title}</span>
-        </div>
-        <div className={s.body2}>
-          <div className={s.rail} role="group" aria-label="Commands in this session" onKeyDown={onKey}>
-            <ol className={s.chapters}>
-              {steps.map((x, i) => (
-                <li key={i} className={s.chapter} data-state={i + 1 < current ? 'done' : i + 1 === current ? 'active' : 'next'}>
-                  <button type="button" className={s.chapterBtn} onClick={() => goTo(i)} aria-current={i + 1 === current ? 'step' : undefined}>
-                    <span className={s.mark} aria-hidden="true">{i + 1 < current ? <Check size={iconSize.xs} /> : <Circle size={8} />}</span>
-                    <span className={s.chapterText}>
-                      <span className={s.chapterCmd}>{x.command}</span>
-                      <span className={s.chapterState}>{doneText(i)}</span>
-                    </span>
-                    <span className={s.chapterBar} aria-hidden="true"><i style={{ transform: `scaleX(${i + 1 < current ? 1 : fill(i)})` }} /></span>
-                  </button>
-                </li>
-              ))}
-            </ol>
-            <span className={s.tools}>
-              <button type="button" className={s.btn} onClick={toggle} aria-label={isPlaying ? 'Pause playback' : 'Start playback'}>
-                {isPlaying ? <Pause size={iconSize.md} aria-hidden="true" /> : <Play size={iconSize.md} aria-hidden="true" />}
-              </button>
-              <button type="button" className={s.btn} onClick={replay} aria-label="Restart from the top"><RotateCcw size={iconSize.md} aria-hidden="true" /></button>
-              {copyable && (
-                <button type="button" className={s.btn} onClick={copy} aria-label={copied ? 'Commands copied' : 'Copy the commands'}>
+          {copyable ? (
+            <button type="button" className={s.btn} onClick={copy} aria-label={copied ? 'Commands copied' : 'Copy the commands'}>
+              <AnimatePresence initial={false} mode="popLayout">
+                <motion.span key={copied ? 'done' : 'copy'} className={s.glyph} {...(reduced ? {} : pop)}>
                   {copied ? <Check size={iconSize.md} aria-hidden="true" /> : <Copy size={iconSize.md} aria-hidden="true" />}
-                </button>
-              )}
-            </span>
-          </div>
-          <div ref={view} className={s.screen} aria-hidden="true">
-            <motion.div ref={inner} className={s.content} animate={{ y: shift }} transition={reduced ? { duration: 0 } : transitions.spring} initial={false}>
-              {nodes}
-            </motion.div>
-          </div>
+                </motion.span>
+              </AnimatePresence>
+            </button>
+          ) : <span />}
+        </div>
+        <div ref={view} className={s.screen} aria-hidden="true">
+          <motion.div ref={inner} className={s.content} animate={{ y: shift }} transition={reduced ? { duration: 0 } : transitions.spring} initial={false}>
+            {nodes}
+          </motion.div>
         </div>
         <ol className={s.sr}>
           {steps.map((x, i) => (
@@ -402,6 +391,35 @@ export function Terminal({ steps = sampleSteps, title = 'Shelf 2 console', cwd =
             </li>
           ))}
         </ol>
+      </div>
+      <div className={s.transport} role="group" aria-label="Playback">
+        <button type="button" className={s.btn} onClick={toggle} aria-label={isPlaying ? 'Pause playback' : 'Start playback'}>
+          {isPlaying ? <Pause size={iconSize.md} aria-hidden="true" /> : <Play size={iconSize.md} aria-hidden="true" />}
+        </button>
+        <div
+          className={s.scrub}
+          role="slider"
+          tabIndex={0}
+          aria-label="Session time"
+          aria-valuemin={0}
+          aria-valuemax={Math.round(total)}
+          aria-valuenow={Math.round(at)}
+          aria-valuetext={`${Math.round(at)} seconds, command ${current} of ${steps.length}, ${steps[current - 1]?.command ?? ''}`}
+          data-scrubbing={scrubbing || undefined}
+          onPointerDown={onScrubStart}
+          onPointerMove={onScrubMove}
+          onPointerUp={onScrubEnd}
+          onPointerCancel={onScrubEnd}
+          onKeyDown={onKey}
+        >
+          <span className={s.track}>
+            <span className={s.fill} style={{ transform: `scaleX(${ratio})` }} />
+            {starts.slice(1).map((x) => <span key={x} className={s.tick} style={{ left: `${(x / total) * 100}%` }} />)}
+          </span>
+          <span className={s.thumb} style={{ left: `${ratio * 100}%` }} />
+        </div>
+        <span className={s.time} aria-hidden="true">{clock(at)} / {clock(total)}</span>
+        <button type="button" className={s.btn} onClick={replay} aria-label="Restart from the top"><RotateCcw size={iconSize.md} aria-hidden="true" /></button>
       </div>
       <div className={s.sr} role="status" aria-live="polite">{note || (done && !loop ? 'Playback finished' : '')}</div>
       {caption && <figcaption className={s.caption}>{caption}</figcaption>}

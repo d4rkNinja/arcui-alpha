@@ -39,13 +39,15 @@ export function BioField() {
 | `label` (required) | `string` |  |  |
 | `description` | `string` |  |  |
 | `error` | `string` |  |  |
+| `showCount` | `boolean` | `false` | Show a rolling character count inside the field, against `maxLength` when there is one. |
+| `autoResize` | `boolean` | `false` | Grow with the text instead of scrolling, from the resting height up to about twelve lines. |
 
 ## Composition
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
 Built from: `animated-counter`.
-Used by: `agent-session`, `cancel-flow`, `code-review`, `contact-section`, `env-variables`, `mail-sidebar`, `member-profile`, `request-board`, `task-queue`, `voting-board`.
+Used by: `agent-session`, `batch-column`, `cancel-flow`, `code-review`, `contact-section`, `crm-contacts`, `env-variables`, `help-center`, `invoice-studio`, `kanban-board`, `mail-sidebar`, `member-profile` and 5 more.
 
 ## Tokens
 
@@ -53,7 +55,7 @@ Used by: `agent-session`, `cancel-flow`, `code-review`, `contact-section`, `env-
 
 ## Density
 
-Follows the density mode through `--field-height`, `--radius-control`, `--space-3`.
+Follows the density mode through `--field-height`, `--radius-control`, `--space-10`, `--space-3`, `--space-8`.
 
 ## Motion
 

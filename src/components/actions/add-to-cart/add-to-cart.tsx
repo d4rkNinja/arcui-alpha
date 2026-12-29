@@ -1,18 +1,18 @@
 'use client'
 import { animate, AnimatePresence, motion, useAnimationControls } from 'motion/react'
-import { Package, Plus, ShoppingBag, X } from 'lucide-react'
+import { Plus, ShoppingBag } from 'lucide-react'
 import {
   createContext,
   useCallback,
   useContext,
   useEffect,
-  useId,
   useRef,
   useState,
   type ButtonHTMLAttributes,
   type CSSProperties,
   type MouseEvent,
   type ReactNode,
+  type Ref,
   type RefObject,
 } from 'react'
 import { createPortal } from 'react-dom'
@@ -20,10 +20,12 @@ import { collapse, transitions } from '../../../design-system/motion/presets'
 import { iconSize, duration, easing, scale } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
-import { cx } from '../../../utilities/cx'
+import { cx, money } from '../../../utilities/cx'
 import { AnimatedCounter } from '../../data-display/animated-counter/animated-counter'
+import { QuantityStepper } from '../../inputs/quantity-stepper/quantity-stepper'
+import { Popover, PopoverContent, PopoverTrigger } from '../../overlays/popover/popover'
 import { Button } from '../button/button'
-import { counterArt } from './add-to-cart-art'
+import { storeArt } from './add-to-cart-art'
 import s from './add-to-cart.module.css'
 
 /** What a press reports to the wrapper and to `onAdd`. */
@@ -211,19 +213,20 @@ export function CartFlyCart({
   buttonProps,
   ref,
   className,
-}: {
-  /** Visible text beside the icon, such as Crate. */
+  ...rest
+}: Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onClick' | 'className'> & {
+  /** Visible text beside the icon, such as Bag. */
   label?: ReactNode
   /** Accessible name. Keep the count in it when you override it. */
   ariaLabel?: string
-  /** Icon at 20px. It squashes from near its base, so a crate or basket reads best. */
+  /** Icon at 20px. It squashes from near its base, so a bag or basket reads best. */
   icon?: ReactNode
   /** Makes the cart a button, for example to open a drawer. Without it the cart renders as content with role img. */
   onClick?: (event: MouseEvent<HTMLButtonElement>) => void
   /** Extra attributes for the button, such as aria-expanded and aria-controls for a drawer. */
   buttonProps?: ButtonHTMLAttributes<HTMLButtonElement>
   /** The button, for returning focus when a drawer closes. */
-  ref?: RefObject<HTMLButtonElement | null>
+  ref?: Ref<HTMLButtonElement>
   /** Class on the cart. */
   className?: string
 }) {
@@ -251,14 +254,18 @@ export function CartFlyCart({
 
   const name = ariaLabel ?? (typeof label === 'string' && label ? `${label}, ${defaultCountLabel(shown)}` : `Cart, ${defaultCountLabel(shown)}`)
   const body = <CartBody shown={shown} bag={bag} reduced={!!reduced} icon={icon} label={label} />
+  // One stable callback: an inline one would detach and reattach on every render while a popover owns the ref.
+  const setRefs = useCallback((node: HTMLButtonElement | null) => {
+    cartRef.current = node
+    if (typeof ref === 'function') ref(node)
+    else if (ref) ref.current = node
+  }, [cartRef, ref])
   if (onClick) {
     return (
       <Button
+        {...rest}
         {...buttonProps}
-        ref={(node) => {
-          cartRef.current = node
-          if (ref) ref.current = node
-        }}
+        ref={setRefs}
         type="button"
         variant="ghost"
         className={cx(s.cart, s.cartButton, className)}
@@ -400,38 +407,103 @@ export function CartFlyButton({
 }
 
 const products = [
-  { id: 'tomme', name: 'Hillside tomme', note: 'Cut to order, 500 g', price: '$18', image: counterArt.tomme, alt: 'Wheel of hillside tomme with a wedge cut out' },
-  { id: 'goat', name: 'Ash goat log', note: 'Ash rind, 200 g', price: '$9', image: counterArt.goat, alt: 'Log of goat cheese with a grey ash rind' },
-  { id: 'butter', name: 'Cultured butter', note: 'Salted, 250 g', price: '$7', image: counterArt.butter, alt: 'Block of cultured butter with a slice cut off' },
-  { id: 'yogurt', name: 'Sheep yogurt', note: 'Set in the jar, 500 ml', price: '$6', image: counterArt.yogurt, alt: 'Jar of sheep yogurt with a blue band' },
+  { id: 'lamp', name: 'Desk lamp', note: 'Aluminium', price: '$89', image: storeArt.lamp, alt: 'Silver desk lamp with an angled shade' },
+  { id: 'bottle', name: 'Water bottle', note: 'Insulated, 750 ml', price: '$32', image: storeArt.bottle, alt: 'Blue insulated water bottle with a dark cap' },
+  { id: 'mug', name: 'Coffee mug', note: 'Stoneware', price: '$24', image: storeArt.mug, alt: 'White stoneware mug of coffee' },
+  { id: 'headphones', name: 'Headphones', note: 'Wireless', price: '$149', image: storeArt.headphones, alt: 'Charcoal over-ear headphones' },
 ]
 
-/** A cheese counter ledger: product rows with an add button each, and a crate in the footer that catches a copy of the photo and opens to show its lines and total. */
+const amount = (price: string) => parseFloat(price.replace(/[^\d.]/g, '')) || 0
+
+/** A small product grid: each add confirms in place and sends a copy of the photo to the bag, which opens to edit quantities and check out. */
 export function CartFlyShop({
-  title = 'Cheese counter',
+  title = 'Desk essentials',
   items = products,
-  label = 'Crate',
+  label = 'Bag',
 }: {
-  /** Heading in the header band. */
+  /** Heading above the grid. */
   title?: string
-  /** Sample products shown as rows. */
+  /** Sample products shown in the grid. */
   items?: { id: string; name: string; note: string; price: string; image: string; alt: string }[]
-  /** Visible text beside the crate icon. */
+  /** Visible text beside the bag icon. */
   label?: string
 }) {
-  const uid = useId()
   const reduced = useReducedMotion()
-  const [open, setOpen] = useState(false)
+  const later = useTimeout()
+  const content = useRef<HTMLDivElement>(null)
   const [lines, setLines] = useState<Record<string, number>>({})
-  const inCrate = items.filter((p) => lines[p.id])
-  const count = inCrate.reduce((sum, p) => sum + lines[p.id]!, 0)
-  const total = inCrate.reduce((sum, p) => sum + lines[p.id]! * (parseFloat(p.price.replace(/[^\d.]/g, '')) || 0), 0)
+  const [order, setOrder] = useState<'idle' | 'loading' | 'success'>('idle')
+  const [open, setOpen] = useState(false)
+  const inBag = items.filter((p) => lines[p.id])
+  const count = inBag.reduce((sum, p) => sum + lines[p.id]!, 0)
+  const total = inBag.reduce((sum, p) => sum + lines[p.id]! * amount(p.price), 0)
+  const setQuantity = (id: string, quantity: number) => {
+    setLines(({ [id]: _previous, ...all }) => (quantity > 0 ? { ...all, [id]: quantity } : all))
+    // The removed line takes its focused button with it, so focus stays in the panel.
+    if (quantity === 0) content.current?.focus()
+  }
+  const checkout = () => {
+    if (order !== 'idle') return
+    setOrder('loading')
+    later(() => {
+      setOrder('success')
+      later(() => {
+        setLines({})
+        setOpen(false)
+        setOrder('idle')
+      }, 1200)
+    }, 900)
+  }
+  const fold = reduced ? { initial: false as const, animate: { opacity: 1 }, exit: { opacity: 0, transition: { duration: 0 } }, transition: { duration: 0 } } : collapse
   return (
     <CartFly count={count}>
       <section className={s.shop} data-house aria-label={title}>
         <header className={s.shopHeader}>
-          <h3 className={s.shopTitle}>{title}</h3>
-          <span className={s.shopNote}>Sample stock</span>
+          <div className={s.heading}>
+            <h3 className={s.shopTitle}>{title}</h3>
+            <p className={s.shopNote}>Sample store, nothing is charged</p>
+          </div>
+          <Popover open={open} onOpenChange={setOpen}>
+            <PopoverTrigger asChild>
+              <CartFlyCart label={label} onClick={() => {}} className={s.bagButton} />
+            </PopoverTrigger>
+            <PopoverContent ref={content} align="end" className={s.bagPanel} aria-label={`Your ${label.toLowerCase()}`} tabIndex={-1}>
+              {inBag.length === 0 ? (
+                <div className={s.empty}>
+                  <ShoppingBag size={iconSize.xl} strokeWidth={1.5} aria-hidden="true" />
+                  <p>Your {label.toLowerCase()} is empty</p>
+                  <span>Add something and it lands here.</span>
+                </div>
+              ) : (
+                <>
+                  <ul className={s.lines} aria-label={`In the ${label.toLowerCase()}`}>
+                    <AnimatePresence initial={false}>
+                      {inBag.map((p) => (
+                        <motion.li key={p.id} className={s.lineClip} {...fold}>
+                          <div className={s.line}>
+                            <img className={s.thumb} src={p.image} alt="" />
+                            <div className={s.lineText}>
+                              <span className={s.lineName}>{p.name}</span>
+                              <span className={s.linePrice}>{money(lines[p.id]! * amount(p.price))}</span>
+                            </div>
+                            <QuantityStepper size="sm" label={p.name} value={lines[p.id]!} onValueChange={(q) => setQuantity(p.id, q)} />
+                          </div>
+                        </motion.li>
+                      ))}
+                    </AnimatePresence>
+                  </ul>
+                  <div className={s.subtotal}>
+                    <span>Subtotal</span>
+                    <span className={s.total}><AnimatedCounter value={total} prefix="$" /></span>
+                  </div>
+                  <div className={s.bagActions}>
+                    <Button type="button" variant="ghost" onClick={() => { setLines({}); content.current?.focus() }} disabled={order !== 'idle'}>Clear bag</Button>
+                    <Button type="button" className={s.checkout} status={order} successLabel="Order placed" onClick={checkout}>Check out</Button>
+                  </div>
+                </>
+              )}
+            </PopoverContent>
+          </Popover>
         </header>
         <ul className={s.list}>
           {items.map((p) => (
@@ -440,46 +512,21 @@ export function CartFlyShop({
               <div className={s.meta}>
                 <span className={s.name}>{p.name}</span>
                 <span className={s.note}>{p.note}</span>
+                <span className={s.price}>{p.price}</span>
               </div>
               <div className={s.buy}>
-                <span className={s.price}>{p.price}</span>
-                <CartFlyButton name={p.name} onAdd={() => setLines((all) => ({ ...all, [p.id]: (all[p.id] ?? 0) + 1 }))} />
+                <CartFlyButton name={p.name} onAdd={() => setLines((all) => ({ ...all, [p.id]: Math.min(10, (all[p.id] ?? 0) + 1) }))} />
               </div>
             </li>
           ))}
         </ul>
-        <AnimatePresence initial={false}>
-          {open && (
-            <motion.div key="crate" id={`${uid}-crate`} className={s.crate} initial={reduced ? false : collapse.initial} animate={collapse.animate} exit={reduced ? { opacity: 0, transition: { duration: 0 } } : collapse.exit} transition={reduced ? { duration: 0 } : collapse.transition}>
-              {inCrate.length === 0 ? (
-                <p className={s.empty}>The crate is empty. Add something from the counter.</p>
-              ) : (
-                <ul className={s.lines} aria-label="In the crate">
-                  {inCrate.map((p) => (
-                    <li key={p.id} className={s.line}>
-                      <span className={s.qty}>{lines[p.id]} ×</span>
-                      <span className={s.lineName}>{p.name}</span>
-                      <Button type="button" variant="ghost" size="xs" iconOnly aria-label={`Remove ${p.name}`} onClick={() => setLines(({ [p.id]: _gone, ...all }) => all)}>
-                        <X size={iconSize.sm} aria-hidden="true" />
-                      </Button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </motion.div>
-          )}
-        </AnimatePresence>
-        <footer className={s.shopFooter}>
-          {count === 0 ? <span className={s.footNote}>Ready at the dairy door on Friday</span> : <span className={s.total}>Total <AnimatedCounter value={total} prefix="$" /></span>}
-          <CartFlyCart label={label} icon={<Package size={iconSize.lg} strokeWidth={1.6} />} onClick={() => setOpen((v) => !v)} buttonProps={{ 'aria-expanded': open, 'aria-controls': open ? `${uid}-crate` : undefined }} />
-        </footer>
       </section>
     </CartFly>
   )
 }
 
-/** One product with a counting crate beside it, for places that only need a single add button. */
-export function AddToCart({ product = 'Goat cheese log', onAdd }: {
+/** One add button with a counting bag beside it, for places that only need a single add. */
+export function AddToCart({ product = 'Desk lamp', onAdd }: {
   /** Product name used in the accessible name. */
   product?: string
   /** Called with the new count after each add. */
@@ -490,15 +537,15 @@ export function AddToCart({ product = 'Goat cheese log', onAdd }: {
     <CartFly>
       <div className={s.inline} data-house>
         <span className={s.inlineButton}>
-          <CartFlyButton name={product} label="Add to crate" variant="primary" onAdd={() => onAdd?.(++count.current)} />
+          <CartFlyButton name={product} label="Add to bag" variant="primary" onAdd={() => onAdd?.(++count.current)} />
         </span>
-        <CartFlyCart label="Crate" icon={<Package size={iconSize.lg} strokeWidth={1.6} />} />
+        <CartFlyCart label="Bag" />
       </div>
     </CartFly>
   )
 }
 
-/** The reference state: a four product counter with the crate in the footer. */
+/** The reference state: a four product grid with the bag in the header. */
 export function AddToCartDemo() {
   return <CartFlyShop />
 }

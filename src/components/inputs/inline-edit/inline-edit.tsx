@@ -155,6 +155,17 @@ export function InlineEdit({ value, onSave, label, validate, placeholder = "", m
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
   const naturalSize = () => { const node = display.current; return node ? parseFloat(getComputedStyle(node)[multiline ? "height" : "width"]) : 0; };
+  /** A textarea can wrap a word earlier than the mirrored text does, so a multiline box also has to fit what the field itself needs. */
+  const fittedSize = () => {
+    const next = naturalSize();
+    const field = control.current;
+    if (!multiline || !field) return next;
+    const height = field.style.height;
+    field.style.height = "0px";
+    const needed = field.scrollHeight + field.offsetHeight - field.clientHeight;
+    field.style.height = height;
+    return Math.max(next, needed);
+  };
   /** Written straight to the DOM before paint, because a motion value only reaches the style on its next frame, and one frame at the wrong size shows. */
   const snap = (next: number) => {
     const field = control.current;
@@ -166,7 +177,7 @@ export function InlineEdit({ value, onSave, label, validate, placeholder = "", m
 
   // Changes the person caused (typing, switching modes, a rollback) spring from the size on screen. Measured in a layout effect, so no frame shows the new size early.
   const onContentChange = useEffectEvent(() => {
-    const next = naturalSize();
+    const next = fittedSize();
     const previous = size.current;
     const typing = editing && wasEditing.current;
     size.current = next;
@@ -183,7 +194,7 @@ export function InlineEdit({ value, onSave, label, validate, placeholder = "", m
 
   // A late web font or a resized container follows at once instead of animating.
   const onResize = useEffectEvent(() => {
-    const next = naturalSize();
+    const next = fittedSize();
     if (!next || Math.abs(next - size.current) < .1) return;
     size.current = next;
     snap(next);

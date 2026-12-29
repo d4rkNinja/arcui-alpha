@@ -28,19 +28,26 @@ function boxWithin(node: HTMLElement, host: HTMLElement): Box {
 /** Calls `read` when the container's children, state attributes or size change. */
 function useWatch(mark: RefObject<HTMLElement | null>, read: (host: HTMLElement) => void) {
   const latest = useRef(read)
-  latest.current = read
+  useLayoutEffect(() => { latest.current = read })
   useLayoutEffect(() => {
     const host = mark.current?.parentElement
     if (!host) return
     const run = () => latest.current(host)
     run()
-    const mutations = new MutationObserver((records) => {
-      if (records.some((r) => r.target !== mark.current)) run()
-    })
-    mutations.observe(host, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-selected', 'aria-checked', 'aria-current', 'aria-pressed', 'data-state', 'data-highlighted', 'data-active', 'data-selected', 'hidden'] })
     const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(run)
     resize?.observe(host)
     for (const child of host.children) if (child !== mark.current) resize?.observe(child)
+    const mutations = new MutationObserver((records) => {
+      // A replacement tab or menu row may resize later as its label or icon loads.
+      // Its siblings can move even when the container keeps the same width.
+      for (const record of records) {
+        if (!resize || record.type !== 'childList' || record.target !== host) continue
+        for (const node of record.removedNodes) if (node instanceof Element) resize.unobserve(node)
+        for (const node of record.addedNodes) if (node instanceof Element && node !== mark.current) resize.observe(node)
+      }
+      if (records.some((r) => r.target !== mark.current)) run()
+    })
+    mutations.observe(host, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-selected', 'aria-checked', 'aria-current', 'aria-pressed', 'data-state', 'data-highlighted', 'data-active', 'data-selected', 'hidden'] })
     return () => {
       mutations.disconnect()
       resize?.disconnect()
@@ -64,7 +71,7 @@ export function ElasticIndicator({ selector = SELECTED, instant, className }: { 
 
   useWatch(ref, (host) => {
     const node = host.querySelector<HTMLElement>(selector)
-    if (!node) {
+    if (!node || node.offsetParent === null) {
       last.current = null
       opacity.jump(0)
       return
@@ -106,7 +113,7 @@ export function GlideHighlight({ selector = '[data-highlighted]', hover, classNa
   const under = useRef<HTMLElement | null>(null)
 
   const read = (host: HTMLElement) => {
-    const node = host.querySelector<HTMLElement>(selector) ?? (pointed.current?.isConnected ? pointed.current : null)
+    const node = host.querySelector<HTMLElement>(selector) ?? (host.contains(pointed.current) ? pointed.current : null)
     if (!node || node.offsetParent === null) {
       shown.current = false
       if (reduced) opacity.jump(0)

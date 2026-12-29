@@ -1,8 +1,10 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. */
-.tree { --tree-inset: var(--space-2); --tree-step: var(--space-5); --tree-row: var(--control-height-md); position: relative; isolation: isolate; display: block; box-sizing: border-box; width: 100%; min-width: 0; overflow: hidden; padding: var(--space-2) var(--tree-inset) var(--tree-inset); border: var(--border-width) solid var(--border); border-radius: var(--radius-panel); background: var(--surface); color: var(--foreground); }
+.tree { --tree-inset: var(--space-2); --tree-step: var(--space-5); --tree-row: calc(var(--control-height-md) + var(--space-0-5)); position: relative; isolation: isolate; display: block; box-sizing: border-box; width: 100%; min-width: 0; overflow: hidden; padding: var(--space-2) var(--tree-inset) var(--tree-inset); border: var(--border-width) solid var(--border); border-radius: var(--radius-surface); background: var(--surface); color: var(--foreground); }
+.tree[data-bare] { --tree-inset: 0px; padding: 0; border: 0; border-radius: 0; background: transparent; }
+.tree[data-bare] .item, .tree[data-bare] .glide { border-radius: var(--radius-control); }
 /* Rows clip only while their height animates (Motion sets overflow), so the selection can glide between them unclipped. */
 .row { position: relative; display: flow-root; min-width: 0; height: calc(var(--tree-row) + var(--space-0-5)); }
-.item { position: relative; display: flex; box-sizing: border-box; width: 100%; min-width: 0; height: var(--tree-row); margin-top: var(--space-0-5); align-items: center; gap: var(--space-2); padding: 0 var(--space-3); padding-inline-start: calc(var(--space-3) + (var(--tree-depth) - 1) * var(--tree-step)); border: 0; border-radius: max(var(--radius-sm), calc(var(--radius-panel) - var(--tree-inset))); background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--text-sm); line-height: var(--leading-none); text-align: start; cursor: pointer; outline: none; transition: color var(--duration-fast) var(--ease-standard); }
+.item { position: relative; display: flex; box-sizing: border-box; width: 100%; min-width: 0; height: var(--tree-row); margin-top: var(--space-0-5); align-items: center; gap: var(--space-2); padding: 0 var(--space-3); padding-inline-start: calc(var(--space-3) + (var(--tree-depth) - 1) * var(--tree-step)); border: 0; border-radius: max(var(--radius-sm), calc(var(--radius-panel) - var(--tree-inset))); background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--text-base); line-height: var(--leading-none); text-align: start; cursor: pointer; outline: none; transition: color var(--duration-fast) var(--ease-standard); }
 .item:focus-visible { outline: var(--focus-outline-width) solid var(--accent); outline-offset: calc(-1 * var(--focus-outline-width)); }
 /* Selection changes colour only; a heavier weight would reflow the label. */
 .item[aria-selected="true"] { color: var(--link-accent); }
@@ -10,7 +12,9 @@
 .glide { z-index: -1; border-radius: max(var(--radius-sm), calc(var(--radius-panel) - var(--tree-inset))); background: var(--highlight); }
 /* One guide per ancestor, centred under that ancestor's chevron. */
 .branch { position: absolute; top: calc(-1 * var(--space-0-5)); bottom: 0; inset-inline-start: calc(var(--space-2-5) + var(--icon-sm) / 2 + var(--guide) * var(--tree-step)); z-index: var(--z-raised); width: var(--border-width); background: var(--border); pointer-events: none; }
-.disclosure, .icon, .label, .count { position: relative; z-index: var(--z-raised); }
+.disclosure, .icon, .label, .count, .meta { position: relative; z-index: var(--z-raised); }
+.meta { flex: none; margin-inline-start: auto; padding-inline-start: var(--space-2); color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-body); font-variant-numeric: tabular-nums; }
+.count[data-after] { margin-inline-start: 0; }
 .disclosure { display: grid; width: var(--icon-sm); height: var(--icon-md); flex: none; place-items: center; color: var(--text-muted); }
 .icon { display: grid; width: var(--icon-md); height: var(--icon-md); flex: none; place-items: center; color: var(--text-muted); transition: color var(--duration-fast) var(--ease-standard); }
 .folder { color: var(--text-secondary); }

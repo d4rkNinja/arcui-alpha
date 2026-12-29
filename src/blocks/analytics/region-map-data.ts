@@ -1,4 +1,13 @@
+import { seeded } from '../../utilities/cx'
+import { canadaTiles, europeTiles, usTiles, type TileSpec } from './region-map-art'
+
 export type RegionMetricId = 'revenue' | 'growth' | 'penetration'
+
+export interface RegionPlace {
+  name: string
+  /** Share of the region's revenue, from 0 to 1. */
+  share: number
+}
 
 export interface RegionTile {
   id: string
@@ -7,12 +16,14 @@ export interface RegionTile {
   x: number
   /** Row on the tile grid, from 0. */
   y: number
+  /** The places that make up the region, listed when it is opened. */
+  places?: RegionPlace[]
 }
 
 export interface RegionArea {
   id: string
   name: string
-  /** Plural noun for the rooms, such as "rooms". */
+  /** Plural noun for the tiles, such as "states". */
   noun: string
   cols: number
   rows: number
@@ -23,59 +34,39 @@ export interface RegionArea {
 export interface RegionMetric {
   id: RegionMetricId
   label: string
-  /** Label of the headline figure. */
+  /** Words after the headline figure. */
   headline: string
   /** Caption under the scale. */
   shaded: string
   format: (value: number) => string
 }
 
-const minus = (text: string) => text.replace('-', '\u2212')
-const fees = (v: number) => (v >= 1000 ? `$${(v / 1000).toFixed(1)}k` : `$${Math.round(v)}`)
+const money = (v: number) => (v >= 999_500 ? `$${(v / 1_000_000).toFixed(1)}M` : v >= 1000 ? `$${Math.round(v / 1000)}K` : `$${Math.round(v)}`)
 
 export const regionMetrics: RegionMetric[] = [
-  { id: 'revenue', label: 'Fees', headline: 'Class fees this term', shaded: 'Shaded by class fees collected this term', format: fees },
-  { id: 'growth', label: 'Change', headline: 'Change on last term', shaded: 'Shaded by change in fees on last term', format: (v) => minus(`${v >= 0 ? '+' : ''}${v.toFixed(1)}%`) },
-  { id: 'penetration', label: 'Fill rate', headline: 'Seats filled across the week', shaded: 'Shaded by share of seats filled', format: (v) => `${v.toFixed(1)}%` },
+  { id: 'revenue', label: 'Revenue', headline: 'annual recurring revenue', shaded: 'Annual recurring revenue', format: money },
+  { id: 'growth', label: 'Growth', headline: 'growth year over year', shaded: 'Revenue growth year over year', format: (v) => `${v < 0 ? '\u2212' : '+'}${Math.abs(v).toFixed(1)}%` },
+  { id: 'penetration', label: 'Penetration', headline: 'of target accounts are customers', shaded: 'Share of target accounts that are customers', format: (v) => `${v.toFixed(1)}%` },
 ]
 
-/** Room id, room name, column, row, fees, change on last term, fill rate. */
-type RoomRow = [string, string, number, number, number, number, number]
+function area(id: string, name: string, noun: string, specs: TileSpec[], seed: number): RegionArea {
+  const rand = seeded(seed)
+  const values: RegionArea['values'] = { revenue: {}, growth: {}, penetration: {} }
+  const tiles = specs.map(([code, label, x, y, weight, places]): RegionTile => {
+    values.revenue[code] = Math.round(weight * (30_000 + rand() * 16_000))
+    values.growth[code] = Math.round((rand() * 46 - 8) * 10) / 10
+    values.penetration[code] = Math.round((3 + rand() * 19 + Math.min(8, weight / 20)) * 10) / 10
+    const names = places.split(', ')
+    const first = 0.48 + rand() * 0.14
+    const second = 0.18 + rand() * 0.1
+    return { id: code, name: label, x, y, places: names.map((n, i) => ({ name: n, share: i === 0 ? first : i === 1 ? second : 1 - first - second })) }
+  })
+  return { id, name, noun, cols: Math.max(...specs.map((s) => s[2])) + 1, rows: Math.max(...specs.map((s) => s[3])) + 1, tiles, values }
+}
 
-const split = (rows: RoomRow[]) => ({
-  tiles: rows.map(([id, name, x, y]): RegionTile => ({ id, name, x, y })),
-  values: {
-    revenue: Object.fromEntries(rows.map((r) => [r[0], r[4]])),
-    growth: Object.fromEntries(rows.map((r) => [r[0], r[5]])),
-    penetration: Object.fromEntries(rows.map((r) => [r[0], r[6]])),
-  } as RegionArea['values'],
-})
-
-const main = split([
-  ['AS', 'Aster studio', 0, 0, 18400, 8.2, 88.4],
-  ['BS', 'Birch studio', 1, 0, 15200, 14.9, 81.2],
-  ['CS', 'Cedar studio', 2, 0, 9600, -3.1, 64],
-  ['BR', 'Barre room', 3, 0, 7300, 21.7, 72.5],
-  ['AB', 'Aerial bay', 4, 0, 5900, 35, 93.1],
-  ['DS', 'Dune studio', 0, 1, 12100, 4.4, 76.3],
-  ['ES', 'Ember studio', 1, 1, 10400, -6.8, 58.9],
-  ['TW', 'Tap workshop', 2, 1, 4100, -1.2, 47.6],
-  ['WH', 'Warm up hall', 3, 1, 2600, 0.6, 39.2],
-  ['PL', 'Pilates loft', 4, 1, 6800, 18.3, 84.7],
-  ['KC', 'Kids corner', 5, 1, 3300, 9.5, 61.8],
-])
-
-const annex = split([
-  ['HS', 'Heron studio', 0, 0, 8800, 5.1, 79],
-  ['IS', 'Ivy studio', 1, 0, 7100, 12, 70.4],
-  ['JS', 'Juniper studio', 2, 0, 5200, -2.4, 55.9],
-  ['KS', 'Kestrel studio', 3, 0, 3900, 7.7, 62.3],
-  ['LR', 'Lantern room', 0, 1, 6400, 24.6, 90.2],
-  ['MR', 'Maple room', 1, 1, 2800, -9.3, 41.5],
-  ['NR', 'Nettle room', 2, 1, 1900, 1.8, 33.7],
-])
-
+/** Sample regions. Pass your own through the `areas` prop. */
 export const regionAreas: RegionArea[] = [
-  { id: 'main', name: 'Main building', noun: 'rooms', cols: 6, rows: 2, ...main },
-  { id: 'annex', name: 'Annex across the yard', noun: 'rooms', cols: 4, rows: 2, ...annex },
+  area('us', 'United States', 'states', usTiles, 7),
+  area('ca', 'Canada', 'provinces', canadaTiles, 19),
+  area('eu', 'Europe', 'countries', europeTiles, 31),
 ]

@@ -33,6 +33,10 @@ export function RangeToggle() {
 }
 ```
 
+## Variants
+
+- `size`: `"md" | "lg"`
+
 ## Props
 
 ### SegmentedControl
@@ -47,20 +51,22 @@ export function RangeToggle() {
 | `fullWidth` | `boolean` |  | Stretch to the container's width and share it equally between the segments, like an iOS segmented control on a phone. |
 | `className` | `string` |  |  |
 | `indicatorTransition` | `Transition` |  | Pass { duration: 0 } to move the indicator without travel. |
+| `size` | `"md" \| "lg"` | `"md"` | `lg` is a taller control with roomier segments, for a view switch that leads a page. Defaults to "md". |
+| `overflow` | `"compact" \| "scroll"` | `"compact"` | What happens when the segments are wider than the container. "compact" tightens padding, then type, and wraps onto a second row if that is not enough, so every option stays in view. "scroll" keeps one row and scrolls. Defaults to "compact". |
 
 ## Composition
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
-Used by: `account-clusters`, `account-health`, `activity-feed`, `activity-surface`, `api-keys`, `area-chart`, `billing-overview`, `budget-variance`, `candlestick-chart`, `chord-chart`, `citation-list`, `cohort-retention` and 62 more.
+Used by: `account-clusters`, `account-health`, `action-toolbar`, `activity-feed`, `activity-surface`, `agent-pill`, `alert-rules`, `api-keys`, `area-chart`, `assistant-character`, `budget-variance`, `candlestick-chart` and 96 more.
 
 ## Tokens
 
-`--foreground`, `--indicator-radius`, `--radius-control`, `--ring`, `--shadow-control`, `--surface-muted`, `--surface-selected`, `--tab-height`, `--tab-pad-x`, `--text-secondary`
+`--control-height-lg`, `--foreground`, `--indicator-radius`, `--radius-control`, `--ring`, `--shadow-control`, `--surface-muted`, `--surface-selected`, `--tab-height`, `--tab-pad-x`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--radius-control`, `--space-3`, `--space-6`, `--tab-height`.
+Follows the density mode through `--control-height-lg`, `--radius-control`, `--space-3`, `--space-5`, `--space-6`, `--tab-height`.
 
 ## Motion
 

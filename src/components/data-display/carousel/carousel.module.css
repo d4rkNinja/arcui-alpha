@@ -4,6 +4,10 @@
 /* Only the horizontal axis clips, so focus rings inside the active slide are never cut off at the top or bottom. */
 .viewport { position: relative; min-width: 0; overflow-x: clip; overflow-y: visible; border-radius: var(--radius-panel); cursor: grab; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
 .viewport[data-dragging] { cursor: grabbing; }
+/* Neighbours dissolve into the page at the edges, so a cut slide reads as "more" and not as a clipped box. */
+@container (min-width: 521px) {
+  .viewport:not(:focus-visible) { mask-image: linear-gradient(to right, transparent, var(--static-black) var(--space-12), var(--static-black) calc(100% - var(--space-12)), transparent); }
+}
 .viewport:focus-visible { --focus-outline-offset: calc(var(--unit) * 1); }
 /* Side padding centers the first and last slides; before hydration the start slide is placed with CSS so nothing moves on first paint. */
 .track { display: flex; gap: var(--carousel-gap); padding-inline: calc((100cqw - var(--carousel-slide)) / 2); user-select: none; -webkit-user-select: none; }
@@ -44,7 +48,7 @@
 
 @media (pointer: coarse) {
   .controls { flex-wrap: wrap; justify-content: center; padding-inline: 0; }
-  .tabs { order: 1; flex-basis: 100%; justify-content: center; flex-wrap: wrap; }
+  .tabs { order: -1; flex-basis: 100%; justify-content: center; flex-wrap: wrap; }
   .tab { min-width: var(--touch-target); min-height: var(--touch-target); }
   .arrows { margin-left: 0; }
 }

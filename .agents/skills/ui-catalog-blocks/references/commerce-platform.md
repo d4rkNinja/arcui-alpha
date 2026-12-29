@@ -24,7 +24,7 @@ import { CommercePlatform } from './components/ui-system/templates/commerce-plat
 
 Start here for a new app. Pass `brand`, replace pages with your blocks, keep the shell.
 
-Built from: `add-to-cart`, `delivery-tracker`, `order-summary`, `product-viewer`, `seat-map`.
+Built from: `delivery-tracker`, `order-summary`, `product-viewer`, `record-table`.
 
 ## Density
 

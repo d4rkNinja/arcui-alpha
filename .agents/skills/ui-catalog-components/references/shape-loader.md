@@ -48,26 +48,20 @@ import { ShapeLoader } from './components/ui-system/components/motion/shape-load
 
 Loaders sit where the result will appear and resolve into it.
 
-Built from: `button`.
+Built from: `button`, `segmented-control`.
 
 ## Tokens
 
-`--accent`, `--border-strong`, `--danger`, `--foreground`, `--success`, `--surface`, `--surface-sunken`, `--text-secondary`
+`--danger`, `--foreground`, `--success`
 
 ## Density
 
-Follows the density mode through `--space-3`, `--space-4`, `--space-6`.
+Follows the density mode through `--space-3`, `--space-6`.
 
 ## Motion
 
-- Presets: `fade`.
-- Entrances and exits are animated and can be interrupted.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
-
-## Responsive
-
-- Has breakpoints for narrow screens.
 
 ## Anti-patterns
 

@@ -1,249 +1,217 @@
 'use client'
-import { iconSize } from '../../design-system/tokens/tokens'
+import { useMemo, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { useId, useMemo, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
-import { ChevronDown, Fuel, KeyRound, Anchor, Construction } from 'lucide-react'
-import { enter, transitions } from '../../design-system/motion/presets'
-import { useReducedMotion } from '../../hooks/use-reduced-motion'
+import { CodeXml, KeyRound, LayoutDashboard, Webhook } from 'lucide-react'
 import { Button } from '../../components/actions/button/button'
-import { InlineCounter } from '../../components/kit/kit'
-import { DAYS, INCIDENTS, MINUTES_PER_DAY, POINTS, SERVICES, WEEK, dayLabel, latency, sampleTime, type DayLevel, type ServiceId, type StatusIncident, type StatusService } from './status-page-data'
+import { LineChart } from '../../components/charts/line-chart/line-chart'
+import { AnimatedCounter } from '../../components/data-display/animated-counter/animated-counter'
+import { StatusDot } from '../../components/data-display/status-dot/status-dot'
+import { Accordion } from '../../components/disclosure/accordion/accordion'
+import { enter, swap, transitions } from '../../design-system/motion/presets'
 import { ElasticIndicator } from '../../design-system/motion/indicator'
+import { iconSize } from '../../design-system/tokens/tokens'
+import { useReducedMotion } from '../../hooks/use-reduced-motion'
+import { DAYS, INCIDENTS, MINUTES_PER_DAY, POINTS, SERVICES, dayLabel, latency, sampleTime, type DayLevel, type ServiceId, type StatusIncident, type StatusService } from './status-page-data'
 import s from './status-page.module.css'
 
-const icons: Record<ServiceId, typeof Anchor> = { api: Anchor, dashboard: Fuel, webhooks: Construction, auth: KeyRound }
-const TARGET = 300
-const SCALE = 420
-const SIM_DAY = DAYS - 1
-const COLUMNS = Math.ceil(DAYS / WEEK)
-const RANK: Record<DayLevel, number> = { up: 0, degraded: 1, down: 2 }
+const icons: Record<ServiceId, typeof CodeXml> = { api: CodeXml, dashboard: LayoutDashboard, webhooks: Webhook, auth: KeyRound }
+const TARGET = 400
+const TODAY = DAYS - 1
+const LEVEL: Record<DayLevel, string> = { up: 'No incidents', degraded: 'Degraded', down: 'Outage' }
+
+interface Day {
+  level: DayLevel
+  minutes: number
+  title: string
+}
+
+/** Ninety bars that read as one slider: point at a day or step through them with the arrow keys. */
+function History({ name, days, active, onActive }: { name: string; days: Day[]; active: number | null; onActive: (day: number | null) => void }) {
+  const reduced = useReducedMotion()
+  const at = active ?? TODAY
+  const describe = (d: number) => `${dayLabel(d)}${d === TODAY ? ', today' : ''}: ${days[d].minutes ? `${LEVEL[days[d].level].toLowerCase()} for ${days[d].minutes} minutes, ${days[d].title}` : 'no incidents'}`
+  const keys = (e: KeyboardEvent) => {
+    const next = ({ ArrowLeft: at - 1, ArrowDown: at - 1, ArrowRight: at + 1, ArrowUp: at + 1, PageDown: at - 7, PageUp: at + 7, Home: 0, End: TODAY } as Record<string, number>)[e.key]
+    if (e.key === 'Escape') return onActive(null)
+    if (next === undefined) return
+    e.preventDefault()
+    onActive(Math.max(0, Math.min(TODAY, next)))
+  }
+  const point = (e: PointerEvent<HTMLDivElement>) => {
+    const box = e.currentTarget.getBoundingClientRect()
+    onActive(Math.max(0, Math.min(TODAY, Math.floor(((e.clientX - box.left) / box.width) * DAYS))))
+  }
+  const share = at / TODAY
+  return (
+    <div
+      className={s.history}
+      role="slider"
+      tabIndex={0}
+      aria-label={`${name} history by day`}
+      aria-valuemin={1}
+      aria-valuemax={DAYS}
+      aria-valuenow={at + 1}
+      aria-valuetext={describe(at)}
+      onKeyDown={keys}
+      onPointerMove={point}
+      onPointerDown={point}
+      onPointerLeave={(e) => e.pointerType === 'mouse' && onActive(null)}
+      onFocus={(e) => e.currentTarget.matches(':focus-visible') && onActive(at)}
+      onBlur={() => onActive(null)}
+    >
+      <span className={s.bars} aria-hidden="true">
+        {days.map((d, i) => <span key={i} className={s.bar} data-level={d.level} data-active={active === i || undefined} />)}
+      </span>
+      <AnimatePresence>
+        {active !== null && (
+          <motion.span className={s.tipTrack} aria-hidden="true" initial={{ opacity: 0, x: `${share * 100}%` }} animate={{ opacity: 1, x: `${share * 100}%` }} exit={{ opacity: 0, transition: transitions.exit }} transition={reduced ? transitions.instant : transitions.glide}>
+            <span className={s.tip} style={{ translate: `${-share * 100}% 0` }}>
+              <span className={s.tipDate}>{dayLabel(active)}{active === TODAY ? ', today' : ''}</span>
+              <span className={s.tipText}>{days[active].minutes ? `${LEVEL[days[active].level]} · ${days[active].minutes} min` : 'No incidents'}</span>
+            </span>
+          </motion.span>
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}
 
 export interface StatusPageProps {
-  /** Services to show, each with a 90 day calendar and waiting time baselines. */
+  /** Services to show, each with 90 days of history and response time baselines. */
   services?: StatusService[]
   /** Incidents in the window, newest first. */
   incidents?: StatusIncident[]
-  /** Service whose calendar and waiting times are shown first. */
+  /** Service whose response times are charted first. */
   defaultService?: ServiceId
 }
 
-/** Yard status for a boat hire wharf. The log of incidents leads on the left. The right side lists the services as 13 week blocks and opens the chosen one as a day calendar with a range chart of waiting times. Data is sample data. */
+/** A public status page on one surface: overall state, a 90 day uptime strip per service, response time for the selected service, and past incidents. Data is sample data. */
 export function StatusPage({ services = SERVICES, incidents = INCIDENTS, defaultService = 'api' }: StatusPageProps) {
   const reduced = useReducedMotion()
-  const uid = useId()
-  const calm = transitions.instant
   const [selected, setSelected] = useState<ServiceId>(defaultService)
-  const [day, setDay] = useState<number | null>(null)
-  const [hover, setHover] = useState<number | null>(null)
-  const [openIncident, setOpenIncident] = useState<string | null>(null)
+  const [hover, setHover] = useState<{ id: ServiceId; day: number } | null>(null)
+  const [reading, setReading] = useState<number | null>(null)
   const [simulated, setSimulated] = useState(false)
-  const [announce, setAnnounce] = useState('')
 
-  const days = (svc: ServiceId) => {
-    const list: Array<{ level: DayLevel; minutes: number; title: string }> = Array.from({ length: DAYS }, () => ({ level: 'up' as DayLevel, minutes: 0, title: '' }))
-    for (const inc of incidents) if (inc.services.includes(svc)) list[inc.day] = { level: inc.level, minutes: inc.minutes, title: inc.title }
-    if (simulated && svc === 'api') list[SIM_DAY] = { level: 'down', minutes: 9, title: 'Booking page stopped updating (simulated)' }
+  const all: StatusIncident[] = simulated
+    ? [{ id: 'sim', title: 'Elevated API latency', day: TODAY, minutes: 9, level: 'degraded', services: ['api'], updates: [{ label: 'Investigating', time: '16:30', text: 'Simulated incident for this demo. No real service is affected.' }] }, ...incidents]
+    : incidents
+
+  const days = (id: ServiceId): Day[] => {
+    const list: Day[] = Array.from({ length: DAYS }, () => ({ level: 'up', minutes: 0, title: '' }))
+    for (const inc of all) if (inc.services.includes(id)) list[inc.day] = { level: inc.level, minutes: inc.minutes, title: inc.title }
     return list
   }
-  const uptime = (svc: ServiceId) => {
-    const down = days(svc).reduce((n, d) => n + d.minutes, 0)
-    return (100 - (down / (DAYS * MINUTES_PER_DAY)) * 100).toFixed(2)
-  }
-  const weeks = (svc: ServiceId) => {
-    const list = days(svc)
-    return Array.from({ length: COLUMNS }, (_, w) => list.slice(w * WEEK, w * WEEK + WEEK).reduce<DayLevel>((worst, d) => (RANK[d.level] > RANK[worst] ? d.level : worst), 'up'))
-  }
+  const uptime = (id: ServiceId) => (100 - (days(id).reduce((n, d) => n + d.minutes, 0) / (DAYS * MINUTES_PER_DAY)) * 100).toFixed(2)
 
   const service = services.find((x) => x.id === selected) ?? services[0]
-  const calendar = days(service.id)
-  const data = useMemo(() => latency(service, service.p95), [service])
-  const shown = hover ?? POINTS - 1
-  const point = data[shown]
-  const read = day === null ? null : calendar[day]
-
-  const X0 = 36, X1 = 632, Y0 = 8, Y1 = 176
-  const slot = (X1 - X0) / POINTS
-  const px = (i: number) => X0 + slot * i
-  const py = (v: number) => Y1 - ((Y1 - Y0) * Math.min(v, SCALE)) / SCALE
-  const morph = reduced ? calm : transitions.chart
-
-  const select = (id: ServiceId) => { setSelected(id); setDay(null); setAnnounce(`${services.find((x) => x.id === id)?.name} calendar and waiting times shown.`) }
-  const describe = (d: number) => {
-    const info = calendar[d]
-    return `${dayLabel(d)}${d === DAYS - 1 ? ', today' : ''}: ${info.minutes ? `${info.minutes} minutes of ${info.level === 'down' ? 'being out of use' : 'slow service'}` : 'no problems'}.`
-  }
-  const look = (d: number) => { const n = Math.max(0, Math.min(DAYS - 1, d)); setDay(n); setAnnounce(describe(n)) }
-  const onCalKey = (e: KeyboardEvent) => {
-    const at = day ?? DAYS - 1
-    const map: Record<string, number> = { ArrowUp: at - 1, ArrowDown: at + 1, ArrowLeft: at - WEEK, ArrowRight: at + WEEK, PageUp: at - 28, PageDown: at + 28, Home: 0, End: DAYS - 1 }
-    if (e.key === 'Escape') { setDay(null); return }
-    if (e.key in map) { e.preventDefault(); look(map[e.key]) }
-  }
-  const onCalMove = (e: PointerEvent<HTMLDivElement>) => {
-    const box = e.currentTarget.getBoundingClientRect()
-    const col = Math.floor(((e.clientX - box.left) / box.width) * COLUMNS)
-    const row = Math.floor(((e.clientY - box.top) / box.height) * WEEK)
-    const d = col * WEEK + row
-    if (col < 0 || row < 0 || d >= DAYS) { setDay(null); return }
-    setDay(d)
-  }
-  const onChartMove = (e: PointerEvent<HTMLDivElement>) => {
-    const box = e.currentTarget.getBoundingClientRect()
-    const x = ((e.clientX - box.left) / box.width) * 640
-    setHover(Math.max(0, Math.min(POINTS - 1, Math.floor((x - X0) / slot))))
-  }
-  const onChartKey = (e: KeyboardEvent) => {
-    const at = hover ?? POINTS - 1
-    const map: Record<string, number> = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: POINTS - 1 }
-    if (e.key === 'Escape') { setHover(null); return }
-    if (e.key in map) {
-      e.preventDefault()
-      const n = Math.max(0, Math.min(POINTS - 1, map[e.key]))
-      setHover(n)
-      setAnnounce(`${sampleTime(n)}: slowest one in twenty ${data[n].p95} seconds, typical ${data[n].p50} seconds.`)
-    }
-  }
-  const toggleSim = () => { setSimulated((v) => !v); setAnnounce(simulated ? 'Simulated fault cleared.' : 'Simulated fault: the booking page has stopped updating.') }
-
-  const allIncidents = simulated
-    ? [{ id: 'sim', title: 'Booking page stopped updating', day: SIM_DAY, minutes: 9, level: 'down' as const, services: ['api' as ServiceId], updates: [{ label: 'Looking into it', time: '16:45', text: 'Simulated fault. Nothing is wrong at the real wharf.' }] }, ...incidents]
-    : incidents
-  const operational = !simulated
-  const hoverTime = hover === null ? '16:45' : sampleTime(hover)
+  const data = useMemo(
+    () => latency(service, service.p95).map((d, i) => ({ key: String(i), label: `${sampleTime(i)} UTC`, axisLabel: i % 8 === 3 ? sampleTime(i) : undefined, values: { p95: d.p95, p50: d.p50, target: TARGET } })),
+    [service],
+  )
+  const point = data[reading ?? POINTS - 1]
   const nameOf = (id: ServiceId) => services.find((x) => x.id === id)?.name ?? id
+  const headline = simulated ? 'API is degraded' : 'All systems operational'
 
   return (
-    <motion.div className={s.page} data-house {...enter}>
+    <motion.section className={s.page} data-house="" aria-label="System status" {...enter}>
       <header className={s.head}>
-        <h3 className={s.headTitle}>Wharf status</h3>
-        <p className={s.status} data-ok={operational || undefined}>
-          <span className={s.dot} aria-hidden="true" />
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.span key={operational ? 'ok' : 'down'} initial={reduced ? false : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={reduced ? calm : transitions.enter}>
-              {operational ? 'All four services are working' : 'Berth bookings are down, the office is checking'}
-            </motion.span>
-          </AnimatePresence>
-        </p>
-        <Button size="sm" variant="secondary" aria-pressed={simulated} onClick={toggleSim}>{simulated ? 'Clear simulated fault' : 'Simulate a fault'}</Button>
+        <div className={s.headMain}>
+          <h2 className={s.title}>System status</h2>
+          <p className={s.state} role="status">
+            <StatusDot status={simulated ? 'degraded' : 'online'} label={simulated ? 'Degraded' : 'Operational'} showLabel={false} />
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.span key={headline} {...swap(1)}>{headline}</motion.span>
+            </AnimatePresence>
+          </p>
+        </div>
+        <Button size="sm" variant="secondary" aria-pressed={simulated} onClick={() => setSimulated((v) => !v)}>
+          {simulated ? 'Clear incident' : 'Simulate incident'}
+        </Button>
       </header>
 
-      <div className={s.body}>
-        <section className={s.log} aria-labelledby={`${uid}-inc`}>
-          <div className={s.panelHead}>
-            <h4 id={`${uid}-inc`} className={s.title}>Yard log</h4>
-            <p className={s.muted}>{allIncidents.length} entries since {dayLabel(0)}</p>
-          </div>
-          <ul className={s.incidents}>
-            {allIncidents.map((inc) => {
-              const open = openIncident === inc.id
-              const mine = inc.services.includes(service.id)
-              return (
-                <li key={inc.id} className={s.incident} data-level={inc.level} data-mine={mine || undefined}>
-                  {/* reuse-ok: the whole incident row (title, facts, chevron) is one disclosure hit area */}
-                  <button type="button" className={s.incidentHead} aria-expanded={open} aria-controls={`${uid}-${inc.id}`} onClick={() => setOpenIncident(open ? null : inc.id)}>
-                    <span className={s.grow}>
-                      <span className={s.incidentTitle}>{inc.title}</span>
-                      <span className={s.muted}>{inc.id === 'sim' ? 'Today' : dayLabel(inc.day)} · {inc.minutes} min · {inc.services.map(nameOf).join(', ')}</span>
-                    </span>
-                    <ChevronDown size={iconSize.md} className={s.chev} data-open={open || undefined} aria-hidden="true" />
-                  </button>
-                  <AnimatePresence initial={false}>
-                    {open && (
-                      <motion.div id={`${uid}-${inc.id}`} key="detail" className={s.clip} initial={reduced ? { opacity: 0 } : { height: 0, opacity: 0 }} animate={reduced ? { opacity: 1 } : { height: 'auto', opacity: 1 }} exit={reduced ? { opacity: 0 } : { height: 0, opacity: 0 }} transition={reduced ? calm : transitions.collapse}>
-                        <ol className={s.updates}>
-                          {inc.updates.map((u) => <li key={u.label}><span className={s.updateLabel}>{u.label}</span> <span className={s.muted}>{u.time}</span><p>{u.text}</p></li>)}
-                        </ol>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </li>
-              )
-            })}
-          </ul>
-        </section>
-
-        <div className={s.main}>
-          <section className={s.index} aria-labelledby={`${uid}-up`}>
-            <div className={s.panelHead}>
-              <h4 id={`${uid}-up`} className={s.title}>Weeks in service</h4>
-              <p className={s.muted}>13 weeks from {dayLabel(0)}</p>
-            </div>
-            <ul className={s.services}>
-              <ElasticIndicator selector='[data-selected]' className={s.highlight} />
-              {services.map((svc) => {
-                const Icon = icons[svc.id]
-                const on = svc.id === selected
-                return (
-                  <li key={svc.id} className={s.service} data-selected={on || undefined}>
-                    {/* reuse-ok: a bare text trigger under the row selection mark; Button's pressed well would draw a second selection inside it */}
-                    <button type="button" className={s.name} aria-pressed={on} aria-label={`${svc.name}, ${uptime(svc.id)}% in service`} onClick={() => select(svc.id)}>
-                      <Icon size={iconSize.md} aria-hidden="true" />
-                      <span>{svc.name}</span>
-                    </button>
-                    <span className={s.weeks} aria-hidden="true">
-                      {weeks(svc.id).map((level, i) => <span key={i} className={s.week} data-level={level} style={{ '--i': i } as CSSProperties} />)}
-                    </span>
-                    <span className={s.pct}>{uptime(svc.id)}%</span>
-                  </li>
-                )
-              })}
-            </ul>
-          </section>
-
-          <section className={s.detail} aria-labelledby={`${uid}-cal`}>
-            <div className={s.panelHead}>
-              <h4 id={`${uid}-cal`} className={s.title}>{service.name} by day</h4>
-              <p className={s.muted}>Each column is one week, top to bottom</p>
-            </div>
-            <div className={s.calWrap}>
-              <div
-                className={s.calendar} role="group" tabIndex={0}
-                aria-label={`${service.name}, ${uptime(service.id)}% in service over the last 90 days. Left and right move a week, up and down move a day.`}
-                onKeyDown={onCalKey} onPointerMove={onCalMove} onPointerLeave={() => setDay(null)} onBlur={() => setDay(null)}
-              >
-                {calendar.map((d, i) => <span key={i} className={s.cell} data-level={d.level} data-active={day === i || undefined} style={{ '--i': i } as CSSProperties} />)}
-              </div>
-              <p className={s.readout} aria-hidden="true">
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.span key={day ?? 'none'} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={reduced ? calm : transitions.press}>
-                    {read && day !== null ? <><strong>{dayLabel(day)}{day === DAYS - 1 ? ' (today)' : ''}</strong> {read.minutes ? `${read.minutes} min · ${read.title}` : 'No problems'}</> : 'Point at a day or use the arrow keys to read it.'}
-                  </motion.span>
-                </AnimatePresence>
-              </p>
-            </div>
-
-            <div className={s.panelHead}>
-              <h4 id={`${uid}-rt`} className={s.title}>Waiting time</h4>
-              <p className={s.muted}>Last 24 hours · {hoverTime}</p>
-            </div>
-            <dl className={s.legend}>
-              <div><dt><span className={s.key} data-k="range" />Slowest 1 in 20</dt><dd><InlineCounter value={point.p95} label="slowest one in twenty, seconds" /> <span className={s.unit}>s</span></dd></div>
-              <div><dt><span className={s.key} data-k="p50" />Typical</dt><dd><InlineCounter value={point.p50} label="typical wait, seconds" /> <span className={s.unit}>s</span></dd></div>
-              <div><dt><span className={s.key} data-k="target" />Limit</dt><dd>{TARGET} <span className={s.unit}>s</span></dd></div>
-            </dl>
-            <div className={s.chart} tabIndex={0} role="group" aria-label={`${service.name} waiting time, last 24 hours. Latest slowest one in twenty ${data[POINTS - 1].p95} seconds, typical ${data[POINTS - 1].p50} seconds, limit ${TARGET}. Arrow keys inspect readings.`} onKeyDown={onChartKey} onPointerMove={onChartMove} onPointerLeave={() => setHover(null)} onBlur={() => setHover(null)}>
-              <svg viewBox="0 0 640 200" className={s.svg} aria-hidden="true">
-                {[0, 100, 200, 300, 400].map((t) => (
-                  <g key={t}>
-                    <line x1={X0} x2={X1} y1={py(t)} y2={py(t)} className={s.gridLine} />
-                    <text x={X0 - 8} y={py(t) + 4} textAnchor="end" className={s.axisText}>{t}</text>
-                  </g>
-                ))}
-                {[[0, '17:30'], [12, '23:30'], [24, '05:30'], [36, '11:30']].map(([i, t]) => <text key={t} x={px(i as number)} y={Y1 + 20} className={s.axisText}>{t}</text>)}
-                {data.map((d, i) => (
-                  <motion.rect
-                    key={i} x={px(i) + slot * 0.2} width={slot * 0.6} className={s.range} data-over={d.p95 > TARGET || undefined} data-active={shown === i && hover !== null ? true : undefined}
-                    initial={false} animate={{ y: py(d.p95), height: Math.max(2, py(d.p50) - py(d.p95)) }} transition={morph}
-                  />
-                ))}
-                {data.map((d, i) => <motion.line key={`m${i}`} x1={px(i) + slot * 0.1} x2={px(i) + slot * 0.9} className={s.median} initial={false} animate={{ y1: py(d.p50), y2: py(d.p50) }} transition={morph} />)}
-                <line x1={X0} x2={X1} y1={py(TARGET)} y2={py(TARGET)} className={s.target} />
-              </svg>
-            </div>
-          </section>
-        </div>
+      <div className={s.section}>
+        <ul className={s.services}>
+          <ElasticIndicator selector="[data-selected]" className={s.selection} />
+          {services.map((svc) => {
+            const Icon = icons[svc.id]
+            const on = svc.id === service.id
+            return (
+              <li key={svc.id} className={s.service} data-selected={on || undefined}>
+                {/* reuse-ok: the whole name and uptime line selects the service under the travelling pill; Button's own surface would draw a second one */}
+                <button type="button" className={s.pick} aria-pressed={on} onClick={() => setSelected(svc.id)}>
+                  <Icon size={iconSize.md} aria-hidden="true" />
+                  <span className={s.name}>{svc.name}</span>
+                  <span className={s.pct}>{uptime(svc.id)}%<span className={s.sr}> uptime</span></span>
+                </button>
+                <History name={svc.name} days={days(svc.id)} active={hover?.id === svc.id ? hover.day : null} onActive={(day) => setHover(day === null ? null : { id: svc.id, day })} />
+              </li>
+            )
+          })}
+        </ul>
+        <p className={s.range}><span>{dayLabel(0)}</span><span>Today</span></p>
       </div>
-      <span className={s.srOnly} role="status" aria-live="polite">{announce}</span>
-    </motion.div>
+
+      <section className={s.section} aria-label="Response time">
+        <div className={s.sectionHead}>
+          <div>
+            <h3 className={s.heading}>Response time</h3>
+            <p className={s.sub}>{service.name}, {reading === null ? 'last 24 hours' : point.label}</p>
+          </div>
+          <div className={s.readings}>
+            <p><span className={s.figure}><AnimatedCounter size="sm" value={point.values.p95} /> <span className={s.unit}>ms</span></span><span className={s.sub}>p95</span></p>
+            <p><span className={s.figure}><AnimatedCounter size="sm" value={point.values.p50} /> <span className={s.unit}>ms</span></span><span className={s.sub}>p50</span></p>
+          </div>
+        </div>
+        <LineChart
+          label={`${service.name} response time`}
+          categoryLabel="Time"
+          unit="ms"
+          height={200}
+          data={data}
+          series={[
+            { key: 'p95', label: 'p95' },
+            { key: 'p50', label: 'p50' },
+            { key: 'target', label: 'Target', dashed: true, area: false },
+          ]}
+          onActiveChange={(i) => setReading(i)}
+        />
+      </section>
+
+      <section className={s.section} aria-label="Incidents">
+        <div className={s.sectionHead}>
+          <div>
+            <h3 className={s.heading}>Past incidents</h3>
+            <p className={s.sub}>{all.length} in the last {DAYS} days</p>
+          </div>
+        </div>
+        <div className={s.incidents}>
+          <Accordion
+            key={simulated ? 'sim' : 'real'}
+            defaultOpen={simulated ? 0 : -1}
+            items={all.map((inc) => ({
+              title: inc.title,
+              icon: <span className={s.severity} data-level={inc.level} />,
+              content: (
+                <div className={s.detail}>
+                  <p className={s.sub}>{inc.id === 'sim' ? 'Today' : dayLabel(inc.day)} · {LEVEL[inc.level]} for {inc.minutes} min · {inc.services.map(nameOf).join(', ')}</p>
+                  <ol className={s.updates} data-reduced={reduced || undefined}>
+                    {inc.updates.map((u) => (
+                      <li key={u.label}>
+                        <p className={s.update}><span className={s.updateLabel}>{u.label}</span> <span className={s.sub}>{u.time}</span></p>
+                        <p className={s.updateText}>{u.text}</p>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              ),
+              meta: <span className={s.when}>{inc.id === 'sim' ? 'Today' : dayLabel(inc.day)}</span>,
+            }))}
+          />
+        </div>
+      </section>
+    </motion.section>
   )
 }
+
+export default StatusPage

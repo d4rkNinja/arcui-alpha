@@ -16,14 +16,18 @@
 .language { flex: none; color: var(--text-muted); font-family: var(--font-mono); font-size: var(--text-xs); font-weight: var(--weight-regular); }
 .language::before { content: "·"; margin-right: var(--space-2); color: var(--border-strong); }
 /* The source area follows its content height on a spring. Before it measures, a collapsed block clips from CSS. */
-.viewport { --code-collapsed: calc(var(--code-lines, 0) * var(--text-sm) * 1.7 + var(--space-5) * 2); overflow: hidden; }
+.viewport { --code-collapsed: calc(var(--code-lines, 0) * var(--text-sm) * var(--leading-loose) + var(--space-4) * 2); overflow: hidden; }
 .pre { position: relative; overflow: auto; margin: 0; padding: var(--space-4); color: var(--foreground); font-family: var(--font-mono); font-size: var(--text-sm); font-variant-ligatures: none; line-height: var(--leading-loose); tab-size: 2; white-space: pre; }
 /* Block so new source can rise in with a transform; inline code ignores transforms. */
 .code { position: relative; display: block; flex: 1; }
 .pre[data-numbered] { display: flex; align-items: flex-start; gap: var(--space-4); }
 /* The numbers are not part of the source: they cannot be selected or copied. */
-.gutter { position: sticky; left: 0; z-index: var(--z-raised); flex: none; margin-inline-start: calc(-1 * var(--space-2)); padding-inline: var(--space-2); background: var(--surface); color: var(--text-muted); text-align: end; font-variant-numeric: tabular-nums; user-select: none; }
-.mark { position: absolute; left: 0; right: 0; top: calc(var(--space-5) + var(--line) * 1lh); height: 1lh; background: var(--accent-soft); box-shadow: inset var(--border-width-thick) 0 0 var(--accent); pointer-events: none; }
+.gutter { position: sticky; left: 0; z-index: var(--z-raised); flex: none; margin-inline-start: calc(-1 * var(--space-2)); background: var(--surface); color: var(--text-muted); text-align: end; font-variant-numeric: tabular-nums; user-select: none; }
+.gutter > span { display: block; padding-inline: var(--space-2); }
+/* The number column stays opaque so scrolled code passes under it, and carries the highlight with it. */
+.gutter > span[data-mark] { background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--surface); color: var(--foreground); }
+.tabs { display: flex; min-width: 0; overflow-x: auto; }
+.mark { position: absolute; left: 0; right: 0; top: calc(var(--space-4) + var(--line) * 1lh); height: 1lh; background: var(--accent-soft); box-shadow: inset var(--border-width-thick) 0 0 var(--accent); pointer-events: none; }
 .expand { width: 100%; }
 .chevron { display: grid; flex: none; place-items: center; color: var(--text-muted); }
 /* Each role has contrast in both themes; color supports, but never replaces, source text. */
@@ -35,7 +39,7 @@
 .property { color: var(--syntax-property); }
 .punctuation { color: var(--text-secondary); }
 @media (hover: hover) and (pointer: fine) { .expand:hover { background: var(--surface-muted); color: var(--foreground); } .expand:hover .chevron { color: var(--foreground); } }
-@media (max-width: 420px) { .header { padding-left: var(--space-3); } .viewport { --code-collapsed: calc(var(--code-lines, 0) * var(--text-xs) * 1.7 + var(--space-4) * 2); } .pre { padding: var(--space-4); font-size: var(--text-xs); } .mark { top: calc(var(--space-4) + var(--line) * 1lh); } }
+@media (max-width: 420px) { .header { padding-left: var(--space-3); } }
 @media (prefers-reduced-motion: reduce) { .expand { transition: none; } }
 
 .tag, .keyword { color: var(--link-accent); }

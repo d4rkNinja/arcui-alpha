@@ -1,0 +1,193 @@
+{
+  "batch": "W2-feedback",
+  "requests": [
+    "AnimatedCounter: the size prop doc says to leave it unset to inherit the surrounding type, but .counter always sets text-3xl and the display font. connection-banner overrides it locally; make the base class inherit, or fix the doc.",
+    "src/registry/use-cases.json, feedback-widget: avoid text says the default copy is about a class. It is now page feedback with five faces; suggest: Sending is simulated without onSubmit. For rating one reply use answer-rating."
+  ],
+  "items": [
+    {
+      "name": "activity-popups",
+      "catalog": [
+        "social-proof-toast"
+      ],
+      "status": "verified",
+      "gaps": "Wrong form: a gym shift board wrapped a small pile with a green side bar, a separate time pill and whimsical data; paused by default.",
+      "changes": "Bare stack that grows upward, one title line and one meta line, soft surface, hover/tap/focus fan, swipe to dismiss with velocity, hover-revealed dismiss, product sample data, new advance prop, demo reduced to the stack plus two buttons.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "answer-rating",
+      "catalog": [
+        "response-feedback"
+      ],
+      "status": "verified",
+      "gaps": "Grey head band, rating buttons detached from the reply, checkbox grid with hairlines, whimsical map-desk copy, no Cancel or close.",
+      "changes": "Soft reply card with prompt bubble and message action row (copy, ask again, ratings), inset panel with pill reasons that grow a tick, note field, Cancel and status Submit, height that follows form, error and thanks, focus returns to the rating; plain sample data.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "connection-banner",
+      "catalog": [],
+      "status": "verified",
+      "gaps": "Grey window bar and fake board around a flat tinted strip; no explanation of what happens to work, countdown as plain text, no failed-retry feedback.",
+      "changes": "Soft status surface with a countdown ring around a morphing icon, rolling seconds, offlineNote prop, loading Retry button, shake and Still offline on failure, green Back online that folds; demo is the banner plus one button. No catalogue counterpart.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "content-loader",
+      "catalog": [
+        "skeleton-morph"
+      ],
+      "status": "verified",
+      "gaps": "Admin-table card with head and foot bands, hairline ledger, whimsical observatory data, no error state, width/height morph.",
+      "changes": "Soft member card (avatar, big rolling numbers, one primary action with loading and success), transform-only skeleton morph, new error and onRetry props with a designed error state, demo with Reload and fail switch.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "feedback-widget",
+      "catalog": [
+        "feedback-morph"
+      ],
+      "status": "verified",
+      "gaps": "Wrong form and data: pottery class page with placeholder lines, a list of pot drawings instead of a five point mood row, hairline-cut panel, hidden preview options.",
+      "changes": "Button that morphs into a panel with five faces, elastic selection marker, rolling character count, loading/error/retry, thank-you pill that folds back; click-outside closes and keeps the draft; demo is the button with direction and result segments.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "limit-upsell",
+      "catalog": [
+        "upgrade-prompt"
+      ],
+      "status": "verified",
+      "gaps": "Settings page with sidebar around a two-column panel with head band, hairline radio table, full-height vertical gauge; whimsical beekeeping plan.",
+      "changes": "Single card: headline, ticked usage meter with rolling count that drains to the new limit, plan block with segmented billing and rolling price, Not now plus status Upgrade, error/retry, success and later states at a steady size with focus handoff. Original layout.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "save-status",
+      "catalog": [],
+      "status": "verified",
+      "gaps": "Bare icon and text with a bolted-on small Retry; demo used native checkboxes and a bordered textarea; no catalogue counterpart.",
+      "changes": "Compact tinted pill that springs to its message, drawn tick, spinner, offline and failed tones, Retry inside the pill with focus kept; document-style demo with two library switches.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "trial-countdown",
+      "catalog": [
+        "trial-banner"
+      ],
+      "status": "verified",
+      "gaps": "Heavy strip with grey count cell, accent edges and footer bar; custom buttons; whimsical beekeeping data; no rolling count or travel into the pill.",
+      "changes": "Original slim banner, card and pill: tinted day tile that travels into the pill, one tick per trial day, library buttons with loading, snooze chips, warning/expired/upgraded states, reflow to 320px.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "undoable-list",
+      "catalog": [
+        "undo-toast"
+      ],
+      "status": "verified",
+      "gaps": "Grey head band, hairline admin table with four columns, strip pushed above the list, no swipe, whimsical language-exchange data, instructional caption.",
+      "changes": "Soft inbox with gliding row highlight, two-line rows, swipe right to archive and left to delete, hover actions (always visible on touch), inverted merged undo bar at the bottom with countdown, arrow-key rows, empty state, product data. Original design.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction",
+        "reduced-motion"
+      ]
+    },
+    {
+      "name": "unsaved-bar",
+      "catalog": [],
+      "status": "verified",
+      "gaps": "Plain bar with custom buttons, native inputs in the demo, no change count, saved state only inside the button; no catalogue counterpart.",
+      "changes": "Floating bar with rolling change count (new changes prop), library buttons, failure keeps the reason, morphs into a Changes saved pill before leaving; demo uses library Input and Switch.",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction",
+        "reduced-motion"
+      ]
+    }
+  ]
+}

@@ -226,11 +226,18 @@ export function WaveText({ text, as: Tag = "span", variant = "wave", trigger = "
     else ripple(index, 2, .38);
   };
   const onPointerLeave = () => { frame.current.hovered = -1; };
+  // Touch screens never hover, so a tap sends the ripple from the letter under the finger.
+  const onPointerDown = (event: ReactPointerEvent<HTMLElement>) => {
+    if (event.pointerType === "mouse") return;
+    const target = (event.target as HTMLElement).closest<HTMLElement>("[data-wave-index]");
+    if (target) ripple(Number(target.dataset.waveIndex), Infinity, .06);
+  };
 
   return <Tag
     ref={rootRef as never}
     className={[styles.root, className].filter(Boolean).join(" ")}
     style={color ? { ...style, "--wave-text-color": color } as CSSProperties : style}
+    onPointerDown={hover ? onPointerDown : undefined}
     onPointerMove={hover ? onPointerMove : undefined}
     onPointerLeave={hover ? onPointerLeave : undefined}
     data-variant={variant}

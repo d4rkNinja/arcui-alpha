@@ -37,7 +37,7 @@ Read every row that matches. Do not read the others.
 6. **Compose.** One page container, one `h1`, one primary action per surface. Every data region has loading, empty, error and success states.
 7. **Style** with tokens only (`ui-design-system`) and **animate** with the presets (`ui-animation`).
 8. **Verify** (below). Fix what it finds and run it again.
-9. **Document.** Every new prop gets a doc comment. Every new item gets a when-to-use entry in the registry use-cases file and a demo that is a designed scene, not a bare control on empty space: the item inside a believable product fragment with realistic, honestly-labelled sample data, its signature motion reachable by interaction, correct at 320px and in dark mode. In the library repository DEMOS.md is the composition standard.
+9. **Document.** Every new prop gets a doc comment. Every new item gets a when-to-use entry in the registry use-cases file and a demo that shows the item itself, large and interactive, with the least context that makes it believable, plain realistic sample data (labelled where behaviour is simulated), its signature motion reachable by interaction, correct at 320px and in dark mode. In the library repository DEMOS.md is the composition standard.
 10. **Report** what you installed, what you wrote and why, what you verified with which command, and what is still sample data.
 
 ## Verification
@@ -62,4 +62,5 @@ The browser checks need a running dev server and Playwright in the project. If y
 - Works in light and dark, in compact, default and comfortable density, from 320px up.
 - Keyboard path for every pointer gesture; visible focus; reduced motion keeps the same states.
 - The main action was exercised with the mouse and the keyboard, and someone (you) looked at the screenshots.
-- Every demo or example renders as a composed scene: surrounding furniture, realistic sample data labelled as sample, no control floating in a void.
+- The component is the star of its demo: no mock page, placeholder lines or nested cards around it, and at most one compact row of state controls.
+- One calm surface per thing: no tinted head or footer bands, no hairline grids cutting a card into cells, one primary action.

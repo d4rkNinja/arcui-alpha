@@ -1,23 +1,25 @@
 'use client'
 import { iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion, useDragControls, type PanInfo, type Transition } from 'motion/react'
-import { Bell, Camera, Check, ChevronLeft, ChevronRight, ClipboardList, RotateCcw, X } from 'lucide-react'
+import { Bell, Check, ChevronLeft, ChevronRight, GitBranch, RotateCcw, Settings, SlidersHorizontal, X } from 'lucide-react'
 import {
   createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState,
   type ButtonHTMLAttributes, type KeyboardEvent, type ReactNode,
 } from 'react'
 import { createPortal } from 'react-dom'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
+import { useTimeout } from '../../../hooks/use-timers'
 import { transitions } from '../../../design-system/motion/presets'
 import { cx } from '../../../utilities/cx'
-import { v2Avatar } from '../../../utilities/arc/v2-avatars'
+import { Button, type ButtonStatus } from '../../actions/button/button'
+import { AvatarGroup } from '../../data-display/avatar-group/avatar-group'
 import SegmentedControl from '../../inputs/segmented-control/segmented-control'
 import { Switch } from '../../inputs/switch/switch'
 import styles from './nested-sheets.module.css'
 
 type Mode = 'auto' | 'sheet' | 'dialog'
 const STILL: Transition = { type: false }
-interface Meta { title: string; backLabel?: string }
+interface Meta { title: string; backLabel?: string; /** Rendered height while open, so a layer above always covers it. */ height?: number }
 interface StackApi {
   /** Ids of the open layers, bottom first. */
   stack: string[]
@@ -34,7 +36,7 @@ interface Internal extends StackApi {
   layer: HTMLElement | null
   presentation: 'sheet' | 'dialog'
   meta: Record<string, Meta>
-  setMeta: (id: string, meta: Meta) => void
+  setMeta: (id: string, meta: Partial<Meta>) => void
 }
 const Ctx = createContext<Internal | null>(null)
 
@@ -92,7 +94,11 @@ export function SheetStack({ children, stack: stackProp, defaultStack = [], onSt
   const pop = useCallback(() => { if (stackRef.current.length) commit(stackRef.current.slice(0, -1)) }, [commit])
   const popTo = useCallback((id: string) => { const at = stackRef.current.indexOf(id); if (at >= 0) commit(stackRef.current.slice(0, at + 1)) }, [commit])
   const close = useCallback(() => { if (stackRef.current.length) commit([]) }, [commit])
-  const setMeta = useCallback((id: string, m: Meta) => setMetaState((s) => (s[id]?.title === m.title && s[id]?.backLabel === m.backLabel ? s : { ...s, [id]: m })), [])
+  const setMeta = useCallback((id: string, m: Partial<Meta>) => setMetaState((s) => {
+    const next: Meta = { ...(s[id] ?? { title: '' }), ...m }
+    const was = s[id]
+    return was && was.title === next.title && was.backLabel === next.backLabel && was.height === next.height ? s : { ...s, [id]: next }
+  }), [])
 
   useEffect(() => {
     if (!layer) return
@@ -200,13 +206,28 @@ export function Sheet({ id, title, description, children, footer, backLabel, dis
 
   useEffect(() => { setMeta(id, { title, backLabel }) }, [id, title, backLabel, setMeta])
 
+  // The panel node exists only while open. Its height is shared so the layer above is never shorter than this one.
+  const [node, setNode] = useState<HTMLDivElement | null>(null)
+  const attach = useCallback((el: HTMLDivElement | null) => { panel.current = el; setNode(el) }, [])
   useEffect(() => {
-    if (!top) return
-    const el = panel.current
-    const first = el?.querySelector<HTMLElement>('[data-autofocus], input, button:not([data-sheet-chrome]), [href], [tabindex]:not([tabindex="-1"])')
-    const id2 = requestAnimationFrame(() => (first ?? el)?.focus({ preventScroll: true }))
+    if (!node || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => setMeta(id, { height: node.offsetHeight }))
+    ro.observe(node)
+    return () => ro.disconnect()
+  }, [node, id, setMeta])
+
+  // Only a newly pushed layer takes focus. An uncovered one gets it back on the row that opened the layer above.
+  const entered = useRef<HTMLDivElement | null>(null)
+  useEffect(() => {
+    if (!top || !node || entered.current === node) return
+    const id2 = requestAnimationFrame(() => {
+      entered.current = node
+      const first = node.querySelector<HTMLElement>('[data-autofocus]')
+        ?? Array.from(node.querySelectorAll<HTMLElement>('input, button, [href], [tabindex="0"]')).find((el) => !el.closest('[data-sheet-chrome]'))
+      ;(first ?? node).focus({ preventScroll: true })
+    })
     return () => cancelAnimationFrame(id2)
-  }, [top])
+  }, [top, node])
 
   if (!layer) return null
 
@@ -225,10 +246,11 @@ export function Sheet({ id, title, description, children, footer, backLabel, dis
     if (info.offset.y > h * 0.35 || info.velocity.y > 450) pop()
   }
 
-  const depth = reduced ? 0 : behind
-  const rest = dialog
-    ? { opacity: 1, y: -14 * depth, scale: 1 - 0.05 * depth }
-    : { opacity: 1, y: -10 * depth, scale: 1 - 0.05 * depth }
+  // The depth offset is a state, so reduced motion keeps it and only drops the travel.
+  const depth = behind
+  // A layer behind peeks above the one on top, however much taller that one is.
+  const rise = Math.max(0, (meta[stack[stack.length - 1]]?.height ?? 0) - (meta[id]?.height ?? 0))
+  const rest = { opacity: 1, y: depth ? -(dialog ? rise / 2 + 14 * depth : rise + 12 * depth) : 0, scale: 1 - 0.05 * depth }
   const from = reduced ? { opacity: 0 } : dialog ? { opacity: 0, y: 12, scale: 0.96 } : { opacity: 1, y: '100%', scale: 1 }
   const gone = reduced ? { opacity: 0 } : dialog ? { opacity: 0, y: 8, scale: 0.97 } : { opacity: 1, y: '100%', scale: 1 }
 
@@ -239,7 +261,7 @@ export function Sheet({ id, title, description, children, footer, backLabel, dis
           key={id}
           data-house
           className={cx(styles.slot, dialog ? styles.slotDialog : styles.slotSheet)}
-          style={{ zIndex: index + 1, transformOrigin: dialog ? 'center' : 'center bottom' }}
+          style={{ zIndex: index + 1, transformOrigin: 'center top' }}
           initial={from}
           animate={rest}
           exit={gone}
@@ -247,7 +269,7 @@ export function Sheet({ id, title, description, children, footer, backLabel, dis
           inert={!top}
         >
           <motion.div
-            ref={panel}
+            ref={attach}
             data-house
             role="dialog"
             aria-modal={top || undefined}
@@ -255,6 +277,7 @@ export function Sheet({ id, title, description, children, footer, backLabel, dis
             aria-describedby={description ? `${uid}-desc` : undefined}
             tabIndex={-1}
             className={cx(styles.panel, dialog ? styles.panelDialog : styles.panelSheet, className)}
+            style={{ minHeight: parent?.height }}
             drag={reduced || !dismissible || !top ? false : 'y'}
             dragListener={false}
             dragControls={controls}
@@ -265,15 +288,19 @@ export function Sheet({ id, title, description, children, footer, backLabel, dis
           >
             <div className={styles.header} onPointerDown={(e) => { if (dismissible && top && !(e.target as HTMLElement).closest('button')) controls.start(e) }}>
               {!dialog && <span className={styles.grab} aria-hidden="true" />}
-              {index > 0 && (
-                <button type="button" data-sheet-chrome className={styles.back} onClick={pop} aria-label={`Back to ${parent?.backLabel ?? parent?.title ?? 'previous'}`}>
-                  <ChevronLeft size={iconSize.md} aria-hidden="true" />Back
-                </button>
-              )}
+              <span className={styles.side}>
+                {index > 0 && (
+                  <Button type="button" variant="ghost" size="sm" iconOnly data-sheet-chrome onClick={pop} aria-label={`Back to ${parent?.backLabel ?? parent?.title ?? 'previous'}`}>
+                    <ChevronLeft size={iconSize.lg} aria-hidden="true" />
+                  </Button>
+                )}
+              </span>
               <h2 id={`${uid}-title`} className={styles.title}>{title}</h2>
-              <button type="button" data-sheet-chrome className={styles.chrome} onClick={close} aria-label={stack.length > 1 ? 'Close all' : 'Close'}>
-                <X size={iconSize.md} aria-hidden="true" />
-              </button>
+              <span className={cx(styles.side, styles.sideEnd)}>
+                <Button type="button" variant="ghost" size="sm" iconOnly data-sheet-chrome onClick={close} aria-label={stack.length > 1 ? 'Close all' : 'Close'}>
+                  <X size={iconSize.md} aria-hidden="true" />
+                </Button>
+              </span>
             </div>
             {description && <p id={`${uid}-desc`} className={styles.description}>{description}</p>}
             <div className={styles.body}>{children}</div>
@@ -287,114 +314,127 @@ export function Sheet({ id, title, description, children, footer, backLabel, dis
   )
 }
 
-const REPAIRS = ['Re-glue loose joints', 'Re-cane the seat', 'Strip and refinish']
+const REGIONS = [
+  { name: 'Frankfurt', code: 'eu-central' },
+  { name: 'Virginia', code: 'us-east' },
+  { name: 'Singapore', code: 'ap-south' },
+  { name: 'São Paulo', code: 'sa-east' },
+]
+const TEAM = [{ name: 'Priya Raman' }, { name: 'Marcus Webb' }, { name: 'Elena Sato' }, { name: 'Jonas Berg' }, { name: 'Amara Okafor' }]
 
 export interface NestedSheetsProps {
   /** Starting presentation: auto, always bottom sheets, or always dialogs. */
   defaultMode?: Mode
-  /** Customer named on the sample repair ticket. */
+  /** Project named on the sample screen. */
   name?: string
 }
 
-/** A repair ticket that opens a customer record and a repair type list as nested layers. Drag the top layer down or press Escape to go back one level. */
-export function NestedSheets({ defaultMode = 'auto', name = 'Tobias Wren' }: NestedSheetsProps) {
+/** A project card whose settings open as nested layers. Drag the top layer down or press Escape to go back one level. */
+export function NestedSheets({ defaultMode = 'auto', name = 'Atlas web app' }: NestedSheetsProps) {
   const [mode, setMode] = useState<string>(defaultMode)
   const [stack, setStack] = useState<string[]>([])
-  const [repair, setRepair] = useState(REPAIRS[0])
-  const [ready, setReady] = useState(true)
-  const [photos, setPhotos] = useState(false)
-  const avatar = v2Avatar(name)
+  const [project, setProject] = useState(name)
+  const [draft, setDraft] = useState(name)
+  const [region, setRegion] = useState(0)
+  const [previews, setPreviews] = useState(true)
+  const [alerts, setAlerts] = useState(false)
 
-  const reset = () => { setStack([]); setMode('auto'); setRepair(REPAIRS[0]); setReady(true); setPhotos(false) }
+  const reset = () => { setStack([]); setMode(defaultMode); setProject(name); setDraft(name); setRegion(0); setPreviews(true); setAlerts(false) }
 
-  const onRepairKey = (e: KeyboardEvent<HTMLButtonElement>, at: number) => {
+  const onRegionKey = (e: KeyboardEvent<HTMLButtonElement>, at: number) => {
     const dir = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0
     if (!dir) return
     e.preventDefault()
-    const next = (at + dir + REPAIRS.length) % REPAIRS.length
-    setRepair(REPAIRS[next])
+    const next = (at + dir + REGIONS.length) % REGIONS.length
+    setRegion(next)
     const group = e.currentTarget.parentElement
     requestAnimationFrame(() => group?.querySelectorAll<HTMLElement>('[role="radio"]')[next]?.focus())
   }
 
   return (
     <div className={styles.demo} data-house>
-      <div className={styles.bar}>
-        <SegmentedControl label="Presentation" value={mode} onValueChange={setMode} options={[{ value: 'auto', label: 'By width' }, { value: 'sheet', label: 'Bottom sheets' }, { value: 'dialog', label: 'Centered' }]} />
-        <button type="button" className={styles.reset} onClick={reset}><RotateCcw size={iconSize.sm} aria-hidden="true" />Reset</button>
-      </div>
       <div className={styles.stage}>
         <SheetStack contained stack={stack} onStackChange={setStack} mode={mode as Mode}>
-          <div className={styles.ticket}>
-            <div className={styles.margin}>
-              <img className={styles.avatar} src={avatar} alt="" width={56} height={56} />
-              <span className={styles.name}>{name}</span>
-              <span className={styles.role}>Customer</span>
-              <span className={styles.marginMeta}>Three repairs since 2023</span>
-            </div>
-            <div className={styles.main}>
-              <div className={styles.ticketHead}>
-                <h3 className={styles.ticketTitle}>Ticket 2041</h3>
-                <SheetTrigger sheet="ticket" className={styles.primary}><ClipboardList size={iconSize.md} aria-hidden="true" />Edit ticket</SheetTrigger>
-              </div>
-              <dl className={styles.facts}>
-                <div className={styles.fact}><dt>Item</dt><dd>Ladder back chair</dd></div>
-                <div className={styles.fact}><dt>Repair</dt><dd>{repair}</dd></div>
-                <div className={styles.fact}><dt>Status</dt><dd>Waiting for the glue press</dd></div>
-                <div className={styles.fact}><dt>Received</dt><dd>Tuesday 10:40, at the side door</dd></div>
-                <div className={styles.fact}><dt>Promised</dt><dd>Friday, week 46</dd></div>
-                <div className={styles.fact}><dt>Bench</dt><dd>Steam room, second trestle</dd></div>
-              </dl>
-              <p className={styles.note}>Sample ticket. Nothing is saved or sent.</p>
-            </div>
+          <div className={styles.screen}>
+            <span className={styles.mark} aria-hidden="true"><GitBranch size={iconSize.xl} /></span>
+            <h3 className={styles.project}>{project}</h3>
+            <p className={styles.meta}>{REGIONS[region].name} region, 5 members</p>
+            <AvatarGroup members={TEAM} size="sm" label="Project members" />
+            <SheetTrigger sheet="settings" className={styles.primary}><Settings size={iconSize.md} aria-hidden="true" />Project settings</SheetTrigger>
           </div>
 
-          <Sheet id="ticket" title="Repair ticket">
+          <Sheet id="settings" title="Settings">
             <div className={styles.list}>
-              <SheetTrigger sheet="customer" className={styles.rowButton}>
-                <img className={styles.rowAvatar} src={avatar} alt="" width={36} height={36} />
-                <span className={styles.rowText}><span className={styles.name}>{name}</span><span className={styles.role}>Customer</span></span>
+              <SheetTrigger sheet="general" className={styles.row} onClick={() => setDraft(project)}>
+                <SlidersHorizontal size={iconSize.md} aria-hidden="true" className={styles.rowIcon} />
+                <span className={styles.rowText}><span className={styles.label}>General</span><span className={styles.hint}>{project}</span></span>
                 <ChevronRight size={iconSize.md} className={styles.chev} aria-hidden="true" />
               </SheetTrigger>
-              <div className={styles.item}>
-                <Bell size={iconSize.md} aria-hidden="true" /><span className={styles.itemLabel}>Text me when it is ready</span>
-                <Switch aria-label="Text me when it is ready" checked={ready} onCheckedChange={setReady} />
+              <div className={styles.row}>
+                <GitBranch size={iconSize.md} aria-hidden="true" className={styles.rowIcon} />
+                <span className={styles.rowText}><span className={styles.label}>Preview deploys</span><span className={styles.hint}>One for every branch</span></span>
+                <Switch aria-label="Preview deploys" checked={previews} onCheckedChange={setPreviews} />
               </div>
-              <div className={styles.item}>
-                <Camera size={iconSize.md} aria-hidden="true" /><span className={styles.itemLabel}>Weekly progress photos</span>
-                <Switch aria-label="Weekly progress photos" checked={photos} onCheckedChange={setPhotos} />
+              <div className={styles.row}>
+                <Bell size={iconSize.md} aria-hidden="true" className={styles.rowIcon} />
+                <span className={styles.rowText}><span className={styles.label}>Failed build emails</span><span className={styles.hint}>Sent to every member</span></span>
+                <Switch aria-label="Failed build emails" checked={alerts} onCheckedChange={setAlerts} />
               </div>
+            </div>
+            <p className={styles.note}>Sample settings. Changes stay on this page.</p>
+          </Sheet>
+
+          <Sheet id="general" title="General" footer={<SaveButton disabled={!draft.trim()} onSave={() => setProject(draft.trim())} />}>
+            <label className={styles.field}>
+              <span className={styles.fieldLabel}>Project name</span>
+              <input className={styles.input} value={draft} onChange={(e) => setDraft(e.target.value)} />
+            </label>
+            <div className={styles.list}>
+              <SheetTrigger sheet="region" className={styles.row}>
+                <span className={styles.rowText}><span className={styles.label}>Region</span><span className={styles.hint}>{REGIONS[region].name}</span></span>
+                <ChevronRight size={iconSize.md} className={styles.chev} aria-hidden="true" />
+              </SheetTrigger>
             </div>
           </Sheet>
 
-          <Sheet id="customer" title="Customer" description="Sample customer. Edits stay on this page." footer={<DoneButton label="Save" />}>
-            <label className={styles.field}>
-              <span className={styles.fieldLabel}>Customer name</span>
-              <input className={styles.input} defaultValue={name} />
-            </label>
-            <SheetTrigger sheet="repair" className={cx(styles.rowButton, styles.boxed)}>
-              <span className={styles.rowText}><span className={styles.fieldLabel}>Repair type</span><span className={styles.name}>{repair}</span></span>
-              <ChevronRight size={iconSize.md} className={styles.chev} aria-hidden="true" />
-            </SheetTrigger>
-          </Sheet>
-
-          <Sheet id="repair" title="Repair type" backLabel="Customer" footer={<DoneButton label="Done" back />}>
-            <div role="radiogroup" aria-label="Repair type" className={styles.list}>
-              {REPAIRS.map((r, i) => (
-                <button key={r} type="button" role="radio" aria-checked={repair === r} tabIndex={repair === r ? 0 : -1} className={cx(styles.item, styles.choice)} onClick={() => setRepair(r)} onKeyDown={(e) => onRepairKey(e, i)}>
-                  <span className={styles.itemLabel}>{r}</span>
-                  <Check size={iconSize.md} className={cx(styles.tick, repair === r && styles.tickOn)} aria-hidden="true" />
+          <Sheet id="region" title="Region" backLabel="General" footer={<DoneButton />}>
+            <div role="radiogroup" aria-label="Region" className={styles.list}>
+              {REGIONS.map((r, i) => (
+                <button key={r.code} type="button" role="radio" aria-checked={region === i} tabIndex={region === i ? 0 : -1} className={cx(styles.row, styles.choice)} onClick={() => setRegion(i)} onKeyDown={(e) => onRegionKey(e, i)}>
+                  <span className={styles.rowText}><span className={styles.label}>{r.name}</span><span className={styles.hint}>{r.code}</span></span>
+                  <Check size={iconSize.md} className={cx(styles.tick, region === i && styles.tickOn)} aria-hidden="true" />
                 </button>
               ))}
             </div>
           </Sheet>
         </SheetStack>
       </div>
+      <div className={styles.controls}>
+        <SegmentedControl label="Presentation" value={mode} onValueChange={setMode} options={[{ value: 'auto', label: 'Auto' }, { value: 'sheet', label: 'Sheets' }, { value: 'dialog', label: 'Dialogs' }]} />
+        <Button type="button" variant="ghost" iconOnly aria-label="Reset" onClick={reset}><RotateCcw size={iconSize.md} aria-hidden="true" /></Button>
+      </div>
     </div>
   )
 }
 
-function DoneButton({ label, back = false }: { label: string; back?: boolean }) {
-  const { pop, close } = useSheetStack()
-  return <button type="button" className={styles.primary} onClick={back ? pop : close}>{label}</button>
+function DoneButton() {
+  const { pop } = useSheetStack()
+  return <Button type="button" className={styles.full} onClick={pop}>Done</Button>
+}
+
+/** Sample save: a short wait, a drawn tick, then one layer back. */
+function SaveButton({ onSave, disabled }: { onSave: () => void; disabled: boolean }) {
+  const { pop } = useSheetStack()
+  const later = useTimeout()
+  const [status, setStatus] = useState<ButtonStatus>('idle')
+  const save = () => {
+    if (status !== 'idle') return
+    setStatus('loading')
+    later(() => {
+      onSave()
+      setStatus('success')
+      later(() => { setStatus('idle'); pop() }, 600)
+    }, 700)
+  }
+  return <Button type="button" className={styles.full} status={status} successLabel="Saved" disabled={disabled} onClick={save}>Save changes</Button>
 }

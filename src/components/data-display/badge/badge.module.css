@@ -74,7 +74,12 @@
 /* Leave the shared Button's enlarged touch target outside the pill. */
 .badge:has(> .remove) { overflow: visible; padding-inline-end: var(--space-0-5); gap: var(--space-0-5); }
 .badge > .remove:enabled { --button-size: calc(var(--badge-height) - var(--space-1)); --focus-outline-offset: -1px; border-radius: var(--radius-pill); color: inherit; background: transparent; box-shadow: none; }
-.badge > .remove:enabled:is(:hover, :active) { background: color-mix(in oklab, currentColor 14%, transparent); }
+.badge > .remove:enabled:active { background: color-mix(in oklab, currentColor 14%, transparent); }
+@media (hover: hover) and (pointer: fine) { .badge > .remove:enabled:hover { background: color-mix(in oklab, currentColor 14%, transparent); } }
 
 @media (prefers-reduced-motion: reduce) { .badge { transition: none; } .dot[data-pulse]::after { animation: none; opacity: 0; } }
 :global(:root[data-motion="reduced"]) .dot[data-pulse]::after { animation: none; opacity: 0; }
+
+/* A face used as the mark fits inside the pill instead of growing it. */
+.badge .glyph > [role="img"] { width: calc(var(--badge-height) - var(--space-1)); height: calc(var(--badge-height) - var(--space-1)); font-size: var(--text-3xs); }
+.badge:has(.glyph > [role="img"]) { padding-inline-start: var(--space-0-5); }

@@ -9,7 +9,7 @@
 /* Old and new titles share one cell while they cross, so the heading never changes height or jumps. */
 .title > .titleRow { grid-area: 1 / 1; justify-self: start; }
 .titleRow { display: inline-block; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.srOnly { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.srOnly { position: absolute; width: var(--space-px); height: var(--space-px); margin: calc(-1 * var(--space-px)); padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .navigation { display: inline-flex; flex: 0 0 auto; align-items: center; gap: var(--space-0-5); margin-right: calc(-1 * var(--space-2)); }
 .navigation .todayButton { padding-inline: var(--space-2); }
 .titleButton { display: inline-flex; max-width: 100%; min-height: var(--control-height-sm); align-items: center; gap: var(--space-1); margin-inline-start: calc(-1 * var(--space-2)); border: 0; border-radius: var(--radius-control); padding: 0 var(--space-2); background: transparent; color: inherit; font: inherit; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard), scale var(--duration-spring) var(--ease-spring); }
@@ -20,7 +20,7 @@
 .body { position: relative; }
 .body[data-picking] > .days { visibility: hidden; }
 /* The month grid covers the days without changing the calendar's height. */
-.months { position: absolute; inset: 0; z-index: var(--z-raised); isolation: isolate; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: var(--space-1); animation: months-in var(--duration-standard) var(--ease-enter); }
+.months { position: absolute; inset: 0; z-index: var(--z-raised); isolation: isolate; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: var(--control-height-lg); align-content: space-evenly; gap: var(--space-1); animation: months-in var(--duration-standard) var(--ease-enter); }
 .months button { position: relative; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--foreground); font: inherit; font-size: var(--text-sm); cursor: pointer; transition: color var(--duration-fast) var(--ease-standard); }
 .months button > span { position: relative; z-index: var(--z-raised); }
 .months button[aria-current="date"] { box-shadow: inset 0 0 0 var(--border-width) var(--accent-line); }
@@ -48,7 +48,7 @@
 .highlight { position: absolute; top: 0; left: 0; width: calc((100% - calc(var(--unit) * 6)) / 7); aspect-ratio: 1; pointer-events: none; will-change: transform; }
 .highlightFill { position: absolute; inset: 0; border-radius: var(--radius-control); background: var(--accent); box-shadow: var(--shadow-accent); transition: background-color var(--duration-fast) var(--ease-standard), scale var(--duration-spring) var(--ease-spring); }
 @media (hover: hover) and (pointer: fine) { .day:hover:not(:disabled):not(.selected)::before { background: var(--surface-muted); } .monthBody:has(.day.selected:hover) .highlightFill { background: var(--accent-strong); } }
-.day:active:not(:disabled)::before, .day:active:not(:disabled) .dayNumber, .monthBody:has(.day.selected:active:not(:disabled)) .highlightFill { scale: var(--press-scale-icon, .94); transition-duration: var(--duration-fast), var(--duration-instant); transition-timing-function: var(--ease-standard); }
+.day:active:not(:disabled)::before, .day:active:not(:disabled) .dayNumber, .monthBody:has(.day.selected:active:not(:disabled)) .highlightFill { scale: var(--press-scale-icon); transition-duration: var(--duration-fast), var(--duration-instant); transition-timing-function: var(--ease-standard); }
 /* Outside days dim their number, not the button, so a disc gliding onto one keeps its full strength. */
 .day.outside { color: var(--text-muted); }
 /* Outside days stay at full opacity so the muted number keeps AA contrast. */
@@ -81,3 +81,9 @@
 @media (pointer: coarse) {
   :root .header { padding-inline: var(--space-2); }
 }
+
+/* The layer follows a horizontal swipe; vertical pans still scroll the page. */
+.swipeLayer { display: grid; min-width: 0; touch-action: pan-y; }
+/* A marked day carries a dot. Today's own dot gives way to it, so a day never shows two. */
+.day[data-marked] .dayNumber::after { content: ""; position: absolute; top: 100%; left: 50%; width: calc(var(--unit) * 1); height: calc(var(--unit) * 1); margin-left: calc(-1 * var(--space-0-5)); border-radius: var(--radius-pill); background: var(--link-accent); }
+.day.selected[data-marked] .dayNumber::after { background: currentColor; }

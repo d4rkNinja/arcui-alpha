@@ -590,7 +590,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
   const rootStyle = { "--pi-closed-r": `${CLOSED_RADIUS}px` } as CSSProperties;
 
   const face = (entry: PhoneCountry) => <>
-    <span className={styles.flag} aria-hidden="true">{flagOf(entry.iso)}</span>
+    <span className={styles.flag} aria-hidden="true">{entry.iso}</span>
     <span className={styles.dial}>+{entry.dial}</span>
   </>;
 
@@ -605,7 +605,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
         <motion.div className={styles.shape} style={{ width: shapeW, height: shapeH, borderRadius: radius }}>
           <div className={styles.lid}>
             <button ref={triggerRef} type="button" className={styles.trigger} disabled={disabled} inert={open || undefined} tabIndex={open ? -1 : 0}
-              aria-haspopup="listbox" aria-expanded={open} aria-controls={listId} aria-label={`Country, ${current.name} +${current.dial}`}
+              aria-haspopup="listbox" aria-expanded={open} aria-controls={listId} aria-label={`Country, ${current.name}, ${current.iso} +${current.dial}`}
               onClick={() => (open ? close("trigger") : openList())} onKeyDown={onTriggerKeyDown}>
               <span className={styles.slot} data-hidden={open || undefined}>
                 <AnimatePresence initial={false}>
@@ -651,7 +651,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
                       ref={node => { if (node) rowRefs.current.set(row.key, node); else rowRefs.current.delete(row.key); }}
                       onPointerMove={event => { if (event.pointerType !== "mouse") return; keyNav.current = false; if (row.key !== activeKey) setActive(row.key); }}
                       onPointerDown={event => event.preventDefault()} onClick={() => pick(row.entry)}>
-                      <span className={styles.flag} aria-hidden="true">{flagOf(row.entry.iso)}</span>
+                      <span className={styles.flag} aria-hidden="true">{row.entry.iso}</span>
                       <span className={styles.name}>{row.entry.name}</span>
                       <span className={styles.meta}>+{row.entry.dial}</span>
                       <span className={styles.check} data-on={selected || undefined} aria-hidden="true"><Icon icon={Tick02Icon} size={iconSize.md} /></span>

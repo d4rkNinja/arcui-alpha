@@ -1,0 +1,195 @@
+{
+ "batch": "W2-special-c",
+ "requests": [
+  "src/components/special/terminal/terminal-art.ts is no longer imported. It is still listed in src/registry/inventory.json and public/r, so delete it at the next registry regeneration.",
+  "src/registry/use-cases.json, terminal: \"with output and chapters\" should read \"with output and a scrubber\".",
+  "src/registry/use-cases.json, story-expander: the fixed headings are now \"Journal\" and \"Sample posts\", not \"Field notes\" and \"Sample notes\"."
+ ],
+ "items": [
+  {
+   "name": "sketch-board",
+   "catalog": [
+    "cursor-trail-draw"
+   ],
+   "status": "redesigned",
+   "gaps": "Ruled admin grid, undo and clear in the header, a permanent status footer, toolbar covering the sample drawing, whimsical clock-hall sample, tiny board on phones.",
+   "changes": "Compact card with title and item count, dot-grid board, floating toolbar with elastic tool indicator (pen, pointer, ink, tidy, undo, clear), snap toast over the board with Keep my line, keyboard cursor shown only when in use, board reshapes to 4:5 on narrow containers and the toolbar moves below it, solid tapered laser trail, plain sign-up flow sample.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction"
+   ]
+  },
+  {
+   "name": "spin-wheel",
+   "catalog": [
+    "prize-wheel"
+   ],
+   "status": "redesigned",
+   "gaps": "Bakery sample data, pointer read as a map pin, boxed Chances disclosure, result was plain text with no reward card, secondary button held the code.",
+   "changes": "Referral reward sample with eight prizes, tapered flap pointer, larger hub, accent label on the featured slice, won prize springs down as a reward card with the code as the one primary button, quiet Chances button with animated height and hairline list.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "spoiler",
+   "catalog": [
+    "spoiler-dust"
+   ],
+   "status": "redesigned",
+   "gaps": "Dust drawn as flat dashes that read as pixels, grey header band and footer hairline, tide-pool sample data.",
+   "changes": "Fine 1 to 2px round-reading grain at higher density, one soft card with no bands, team chat sample with a drawn rooftop photo, rolling revealed count, soft Reveal all / Hide all button, larger touch hit area for inline spoilers.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "story-expander",
+   "catalog": [
+    "card-to-article"
+   ],
+   "status": "redesigned",
+   "gaps": "Framed cards with captions under small pictures, a grey title bar in the sheet, labelled metadata column, observatory sample, picture faded out on close.",
+   "changes": "Full-bleed cover cards with tag, title and reading time on the picture, one uniform morph from card to article top and back (no crossfade), paper fades separately, floating 44px close button, reading progress line, drag the picture down or Escape to close, product-team journal sample with four new drawn scenes, focus returns to the card.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction"
+   ]
+  },
+  {
+   "name": "terminal",
+   "catalog": [
+    "typewriter-terminal"
+   ],
+   "status": "redesigned",
+   "gaps": "Grey header band and footer, chapter bars instead of a scrubber, no time readout, mushroom-shed sample, words broken mid-token on phones.",
+   "changes": "Plain terminal window with window dots and centered title; transport below with play/pause, draggable slider with command ticks and magnetic release, time readout, replay; animated copy confirmation; deploy CLI sample; first prompt visible at 0:00; Space/K, arrows, Home/End on the slider.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "ticket-stub",
+   "catalog": [
+    "ticket-tear"
+   ],
+   "status": "redesigned",
+   "gaps": "Vertical stack with the stub underneath and a sideways drag, so it did not read as a ticket being torn; seed-swap sample.",
+   "changes": "Horizontal ticket with punched perforation and notches, pull down (or away) to tear from the top with a ragged, bending flap, spring back on a short pull, pop and fall when freed, width held so the body never resizes, focus kept on the ticket after keyboard tear, conference sample. stubWidth is now the stub width, matching its name.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction"
+   ]
+  },
+  {
+   "name": "tilt-card",
+   "catalog": [
+    "holo-card"
+   ],
+   "status": "redesigned",
+   "gaps": "Allotment-map artwork and sample text, pill labels over a busy picture, foil barely visible, back was a rules list.",
+   "changes": "Dark team member card with an original engraved seal that takes the foil, plan chip, name, role and two stats; back is a membership detail list with member number; screen-blended foil that strengthens on hover or focus. The foil and glitter are hidden under prefers-reduced-transparency, which was checked by emulating no-preference.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "timezone-planner",
+   "catalog": [
+    "time-dial"
+   ],
+   "status": "redesigned",
+   "gaps": "Wrong form: a ruler with a lane per studio and a footer band instead of a dial; pottery-studio sample.",
+   "changes": "24 hour dial with noon at the top, a ring per city showing its working hours (filled when the hand is inside), a draggable hand that turns across midnight with 15 minute detents, rolling readout in the center, compact city list to pick home, Find overlap as the one primary action, product-office sample.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction"
+   ]
+  },
+  {
+   "name": "voice-session",
+   "catalog": [
+    "voice-orb"
+   ],
+   "status": "redesigned",
+   "gaps": "Porthole with a sea surface and a forecast-desk sample, two headings above it, divided segmented control bar, tall empty transcript area.",
+   "changes": "New organic orb with voice-reactive echoes, listening rings and a thinking arc; status line, transcript and one control pill that morphs from Start to round mute, clock and end; calendar assistant sample. Mute now holds only the listening turn.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "reduced-motion",
+    "interaction"
+   ]
+  },
+  {
+   "name": "zoom-lens",
+   "catalog": [
+    "glass-magnifier"
+   ],
+   "status": "redesigned",
+   "gaps": "Sky-chart sample with invented star names, instructional hint and zoom presets always shown, crosshair over the glass, dark rim in dark mode, lens clipped at the corner.",
+   "changes": "Framed floor plan card with a one-line caption and fine printed detail to inspect, no controls by default (showControls now defaults to false), light glass rim without crosshair, lens size capped to half the content width, cursor hidden under the lens, zoom readout at the bottom, lens can overhang corners. The check-item squeezed finding on the caption title is a false positive: it measures the magnified, inert copy inside the lens.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction"
+   ]
+  }
+ ]
+}

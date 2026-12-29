@@ -1,17 +1,31 @@
-/* The action family: one card, one set of key caps, one inline question and one status line. */
-.root { container-type: inline-size; display: grid; width: 100%; max-width: calc(var(--unit) * 160); margin-inline: auto; overflow: hidden; border: var(--border-width) solid var(--border); border-radius: var(--radius-panel); background: var(--surface); box-shadow: var(--shadow-resting); color: var(--foreground); font-size: var(--text-sm); }
-.head { display: grid; gap: var(--space-0-5); padding: var(--space-3) var(--card-pad); border-bottom: var(--border-width) solid var(--border); background: var(--frame-head); }
-.title { margin: 0; font-size: var(--text-base); font-weight: var(--weight-medium); letter-spacing: var(--tracking-body); }
-.note { margin: 0; color: var(--text-secondary); }
-.body { display: grid; gap: var(--space-3); padding: var(--card-pad); }
-/* Each group is a ledger row: its name in a narrow column, its actions beside it. */
-.row { display: grid; grid-template-columns: calc(var(--unit) * 20) minmax(0, 1fr); gap: var(--space-3); align-items: start; }
-.rowPlain { grid-template-columns: minmax(0, 1fr); }
-.row + .row { padding-top: var(--space-3); border-top: var(--border-width) solid var(--border-subtle); }
-.rowName { display: flex; min-height: var(--button-height); align-items: center; color: var(--text-muted); font-size: var(--text-xs); }
-.buttons { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.btn[data-state='pending'] { cursor: progress; color: var(--text-secondary); }
-.btn:disabled .key { color: inherit; }
+/* The action family: one soft surface, one set of key caps, one inline question and one status line. */
+.root { container-type: inline-size; display: grid; gap: var(--space-4); box-sizing: border-box; width: 100%; max-width: calc(var(--unit) * 136); margin-inline: auto; padding: var(--space-5); border: var(--frame-border); border-radius: var(--radius-surface); background: var(--surface); box-shadow: var(--shadow-resting); color: var(--foreground); font-size: var(--text-sm); }
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.heading { display: grid; flex: 1 1 calc(var(--unit) * 48); gap: var(--space-0-5); min-width: 0; }
+.title { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-medium); line-height: var(--leading-snug); letter-spacing: var(--tracking-snug); overflow-wrap: anywhere; }
+.note { margin: 0; color: var(--text-secondary); line-height: var(--leading-snug); }
+.head .primary { flex: none; }
+.primary .onAccent kbd { color: inherit; }
+
+/* Rows pull out to the surface edge, so their text lines up with the heading while the highlight has room around it. */
+.list { position: relative; isolation: isolate; display: grid; margin-inline: calc(-1 * var(--space-2)); }
+.highlight { z-index: 0; border-radius: var(--radius-control); background: var(--highlight); }
+.list:has(.danger[data-highlighted]) .highlight { background: color-mix(in oklab, var(--danger) var(--v2-tint), transparent); }
+@media (hover: hover) and (pointer: fine) { .list:has(.danger:hover):not(:has([data-highlighted])) .highlight { background: color-mix(in oklab, var(--danger) var(--v2-tint), transparent); } }
+.group { display: grid; }
+.group + .group { margin-top: var(--space-2); padding-top: var(--space-2); border-top: var(--border-width) solid var(--border-subtle); }
+.entry { display: grid; }
+.row { position: relative; z-index: var(--z-raised); display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: calc(var(--menu-item-height) + var(--space-4)); padding: var(--space-2); border: 0; border-radius: var(--radius-control); background: transparent; color: var(--foreground); font: inherit; font-size: var(--text-sm); line-height: var(--leading-snug); text-align: start; cursor: pointer; transition: transform var(--duration-fast) var(--ease-standard); }
+.row:active:not(:disabled) { transform: scale(var(--scale-press-wide)); }
+.row:disabled { cursor: not-allowed; color: var(--text-muted); }
+.row[data-state='pending'] { cursor: progress; }
+.row .rowIcon { color: var(--text-secondary); }
+.row:disabled .rowIcon { color: var(--text-muted); }
+.row.danger, .row.danger .rowIcon { color: var(--danger); }
+.text { display: grid; flex: 1; gap: var(--space-0-5); min-width: 0; }
+.name { font-weight: var(--weight-medium); }
+.description { color: var(--text-muted); font-size: var(--text-xs); overflow-wrap: anywhere; }
+.rowKeys { flex: none; }
 
 .iconBox { position: relative; display: inline-block; flex: none; width: var(--icon-md); height: var(--icon-md); }
 .iconLayer { position: absolute; inset: 0; display: grid; place-items: center; }
@@ -20,46 +34,44 @@
 .errorIcon { color: var(--danger); }
 @keyframes action-spin { to { transform: rotate(360deg); } }
 
-/* Key caps are tinted from the text colour, so they sit on any surface or button. */
+/* Key caps are tinted from the text colour, so they sit on any surface or button. A heavier lower edge makes them keys. */
 .keys { display: inline-flex; align-items: center; gap: var(--space-0-5); }
-.key { display: inline-block; min-width: var(--icon-md); padding-inline: var(--space-1); border-radius: var(--radius-xs); background: color-mix(in oklab, currentColor 9%, transparent); color: var(--text-muted); font: var(--weight-regular) var(--text-2xs) / var(--line-xs) var(--font-body); letter-spacing: 0; text-align: center; }
+.key { display: inline-grid; place-items: center; box-sizing: border-box; min-width: var(--space-5); min-height: var(--space-5); padding-inline: var(--space-1); border-radius: var(--radius-xs); background: color-mix(in oklab, currentColor 7%, transparent); box-shadow: inset 0 calc(-1 * var(--border-width)) 0 color-mix(in oklab, currentColor 14%, transparent); color: var(--text-muted); font: var(--weight-regular) var(--text-2xs) / var(--line-xs) var(--font-body); letter-spacing: 0; text-align: center; }
 
+/* The question folds open where it was asked. */
 .confirmWrap { overflow: hidden; }
-.confirm { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3); border: var(--border-width) solid var(--ring); border-radius: var(--radius-panel); background: var(--surface-muted); }
-.confirmTinted { border-color: color-mix(in oklab, var(--danger) var(--v2-edge), transparent); background: color-mix(in oklab, var(--danger) var(--v2-tint), var(--surface)); }
-.confirmText { flex: 1 1 calc(var(--unit) * 48); margin: 0; color: var(--foreground); font-size: var(--text-sm); }
+.confirm { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-block: var(--space-1); padding: var(--space-3); border-radius: var(--radius-panel); background: var(--surface-muted); }
+.confirmTinted { background: color-mix(in oklab, var(--danger) var(--v2-tint), var(--surface)); }
+.confirmText { flex: 1 1 calc(var(--unit) * 48); margin: 0; color: var(--foreground); font-size: var(--text-sm); line-height: var(--leading-snug); }
 .confirmButtons { display: flex; gap: var(--space-2); margin-inline-start: auto; }
-.confirmButtons .confirmDanger, .confirmButtons .confirmDanger:hover:not(:disabled), .confirmButtons .confirmDanger:active:not(:disabled) { background: var(--danger); color: var(--surface); }
+.confirmButtons > * { flex: none; }
+.confirmButtons .confirmDanger, .confirmButtons .confirmDanger:active:not(:disabled) { background: var(--danger); color: var(--surface); }
+@media (hover: hover) and (pointer: fine) { .confirmButtons .confirmDanger:hover:not(:disabled) { background: var(--danger); color: var(--surface); } }
 
+/* The outcome, in a sunken well that keeps its height so nothing below it moves. */
 .statusLine { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--control-height-sm); }
 .statusEmpty { min-height: 0; }
-.status { display: flex; margin: 0; min-width: 0; align-items: center; gap: var(--space-2); color: var(--text-secondary); font-size: var(--text-sm); overflow-wrap: anywhere; }
+.status { display: flex; margin: 0; min-width: 0; align-items: center; gap: var(--space-2); color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-snug); overflow-wrap: anywhere; }
 .statusError { color: var(--danger); }
-.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.undo { display: inline-flex; flex: none; }
+.srOnly { position: absolute; width: var(--space-px); height: var(--space-px); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .mark { display: grid; flex: none; place-items: center; }
-.drawn { width: var(--icon-sm); height: var(--icon-sm); fill: none; stroke: var(--success); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.drawn { width: var(--icon-md); height: var(--icon-md); fill: none; stroke: var(--success); stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
 .drawn path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: action-draw var(--duration-considered) var(--ease-enter) forwards; }
 @keyframes action-draw { to { stroke-dashoffset: 0; } }
-.foot { padding: var(--space-2) var(--card-pad); border-top: var(--border-width) solid var(--border); background: var(--frame-head); min-height: var(--toolbar-height); }
+.foot { min-height: calc(var(--control-height-sm) + var(--space-4)); padding: 0 var(--space-2) 0 var(--space-3); border-radius: var(--radius-control); background: var(--surface-muted); }
 
-/* Demo scene: the command panel embedded in the document it acts on. */
-.demo { width: 100%; max-width: calc(var(--unit) * 160); margin-inline: auto; overflow: hidden; border: var(--frame-border); border-radius: var(--frame-radius); background: var(--surface); box-shadow: var(--shadow-resting); color: var(--foreground); }
-.demoBar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--control-height-md); padding-inline: var(--space-4); border-bottom: var(--border-width) solid var(--border-subtle); background: var(--surface-sunken); color: var(--text-muted); font-size: var(--text-xs); }
-.demoBar strong { overflow: hidden; color: var(--text-secondary); font-weight: var(--weight-medium); text-overflow: ellipsis; white-space: nowrap; }
-.demoBar span { flex: none; }
-.demoContext { display: grid; grid-template-columns: minmax(0, 1fr) minmax(calc(var(--unit) * 24), 28%); align-items: end; gap: var(--space-4); padding: var(--space-4); border-bottom: var(--border-width) solid var(--border); }
-.demoContextText { display: grid; gap: var(--space-1); min-width: 0; }
-.demoContextText strong { overflow: hidden; font-size: var(--text-base); font-weight: var(--weight-medium); text-overflow: ellipsis; white-space: nowrap; }
-.demoContextText span { overflow: hidden; color: var(--text-muted); font-size: var(--text-sm); text-overflow: ellipsis; white-space: nowrap; }
-.demoDocLine { display: block; height: var(--space-2); border-radius: var(--radius-pill); background: var(--border); }
-.demoPanel { max-width: none; margin: 0; border: 0; border-radius: 0; box-shadow: none; }
-
-@container (max-width: 420px) {
-  .row { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
-  .rowName { min-height: 0; }
-  .buttons .keys { display: none; }
+@container (max-width: 360px) {
+  .head .primary { width: 100%; }
+  .rowKeys, .onAccent { display: none; }
+}
+@media (pointer: coarse) {
+  .rowKeys, .onAccent { display: none; }
+  .row { min-height: var(--touch-target); }
 }
 @media (prefers-reduced-motion: reduce) {
+  .row { transition: none; }
+  .row:active:not(:disabled) { transform: none; }
   .spin { animation: none; }
   .drawn path { animation: none; stroke-dashoffset: 0; }
 }

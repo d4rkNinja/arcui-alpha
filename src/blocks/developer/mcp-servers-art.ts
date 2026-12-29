@@ -1,34 +1,27 @@
-/** Original line art for the dye studio connectors. Each string is inline SVG that follows the text colour and the accent. */
+/** Original line art for connected tool servers. Each string is inline SVG that follows the text colour. */
 
-export type ConnectorArt = 'vat' | 'needles' | 'fleece' | 'calendar' | 'thermometer' | 'spool' | 'parcel' | 'swatch'
+export type ConnectorArt = 'code' | 'tickets' | 'wiki' | 'chat' | 'monitor' | 'database' | 'calendar' | 'generic' | 'vat' | 'needles' | 'fleece' | 'thermometer' | 'spool' | 'parcel' | 'swatch'
 
-const open = '<svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false">'
+const draw = (body: string) => `<svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false">${body}</svg>`
 
+const code = draw('<path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5M13.5 5l-3 14" />')
+const tickets = draw('<circle cx="12" cy="12" r="8.5" /><path d="m8.5 12 2.5 2.5 4.5-5" />')
+const wiki = draw('<path d="M12 6.5C10 5 7 5 4 5.5v13c3-.5 6-.5 8 1 2-1.5 5-1.5 8-1v-13c-3-.5-6-.5-8 1zM12 6.5v13" />')
+const chat = draw('<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-5 3.5V17a2 2 0 0 1-2-2z" /><path d="M8.5 9.5h7M8.5 12.5h4" />')
+const monitor = draw('<path d="M3.5 13h4l2.5-7 4 12 2.5-5h4" />')
+const database = draw('<ellipse cx="12" cy="6" rx="7" ry="2.5" /><path d="M5 6v12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5" />')
+const calendar = draw('<rect x="4" y="5.5" width="16" height="14.5" rx="2" /><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" />')
+const generic = draw('<path d="M9 3.5v5M15 3.5v5M6.5 8.5h11v3a5.5 5.5 0 0 1-11 0zM12 17v3.5" />')
+
+/** Older art names stay valid and map to the closest drawing. */
 export const connectorArt: Record<ConnectorArt, string> = {
-  /** A round dye vat with a wooden paddle and a rising curl of steam. */
-  vat: `${open}<path d="M4 11h16v5a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" /><path d="M3 11h18" /><path d="M15 3l-3 8" /><path d="M8 7c0-1.2 1-1.2 1-2.4M11 6.5c0-1 .9-1 .9-2" stroke="var(--accent)" /></svg>`,
-  /** Two crossed knitting needles with a loop of yarn between them. */
-  needles: `${open}<path d="M4 20L18 6" /><path d="M7 4l13 13" /><circle cx="19" cy="5" r="1.2" fill="currentColor" /><circle cx="21" cy="18" r="1.2" fill="currentColor" /><path d="M9 14c1.5-2.5 4.5-2.5 6 0" stroke="var(--accent)" /></svg>`,
-  /** A tuft of raw fleece with a staple line across it. */
-  fleece: `${open}<path d="M6 17c-2.5 0-3.5-3-1.5-4.6-.8-2.4 1.6-4.4 3.8-3.2C9 6.4 11.6 6 12.8 7.8c1.6-1.4 4.4-.4 4.4 2 2.4.2 3.2 3.4 1.2 4.8.4 1.6-.8 2.4-2.2 2.4z" /><path d="M8 20c1.4-1 2.8-1 4 0s2.6 1 4 0" stroke="var(--accent)" /></svg>`,
-  /** A wall calendar with a skein hanging from the binding. */
-  calendar: `${open}<rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M9 3v4M15 3v4" /><path d="M9 14h2v2H9zM13 14h2v2h-2z" stroke="var(--accent)" /></svg>`,
-  /** A dye bath thermometer with a bulb and three tick marks. */
-  thermometer: `${open}<path d="M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z" /><path d="M12 9v7" stroke="var(--accent)" /><path d="M17 6h2M17 9h2M17 12h2" /></svg>`,
-  /** A spool of thread with a loose end. */
-  spool: `${open}<path d="M7 4h10M7 20h10" /><path d="M8 4v16M16 4v16" /><path d="M8 8l8 2M8 12l8 2M8 16l8 2" stroke="var(--accent)" /></svg>`,
-  /** A wrapped parcel tied with string. */
-  parcel: `${open}<path d="M4 8l8-4 8 4v9l-8 4-8-4z" /><path d="M4 8l8 4 8-4M12 12v9" /><path d="M8 6l8 4" stroke="var(--accent)" /></svg>`,
-  /** A row of three dyed swatches pinned to a card. */
-  swatch: `${open}<rect x="3" y="5" width="18" height="14" rx="2" /><path d="M9 5v14M15 5v14" /><path d="M5 9h2M11 9h2M17 9h2" stroke="var(--accent)" /></svg>`,
+  code, tickets, wiki, chat, monitor, database, calendar, generic,
+  vat: database, needles: wiki, fleece: tickets, thermometer: monitor, spool: generic, parcel: tickets, swatch: wiki,
 }
 
-/** A coiled skein with a drawn ribbon, shown above the empty connector list. */
+/** A plug with no socket, shown above the empty server list. */
 export const skeinEmpty =
   '<svg viewBox="0 0 96 64" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" focusable="false">' +
-  '<ellipse cx="48" cy="34" rx="30" ry="18" />' +
-  '<ellipse cx="48" cy="34" rx="22" ry="12" opacity="0.6" />' +
-  '<ellipse cx="48" cy="34" rx="14" ry="6" opacity="0.4" />' +
-  '<path d="M48 16V6" /><path d="M44 6h8" />' +
-  '<path d="M30 28c6 4 30 4 36 0" stroke="var(--accent)" />' +
+  '<path d="M40 12v10M56 12v10M32 22h32v8a16 16 0 0 1-32 0z" />' +
+  '<path d="M48 46v8" stroke="var(--accent)" />' +
   '</svg>'

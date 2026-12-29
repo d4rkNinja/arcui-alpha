@@ -1,12 +1,19 @@
 'use client'
+/*
+ * Built on the Radix dropdown menu primitive rather than the library DropdownMenu: that component takes a flat list of
+ * actions, and this menu needs radio groups, an inline effort track and a list that opens in place.
+ */
+import * as Menu from '@radix-ui/react-dropdown-menu'
 import { AnimatePresence, motion } from 'motion/react'
-import { Check, ChevronDown } from 'lucide-react'
-import { useId, useMemo, useRef, useState, type ReactNode } from 'react'
-import { iconSize, duration, easing } from '../../design-system/tokens/tokens'
+import { ChevronDown } from 'lucide-react'
+import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
+import { duration, easing, iconSize, spring } from '../../design-system/tokens/tokens'
 import { collapse, transitions } from '../../design-system/motion/presets'
+import { ElasticIndicator, GlideHighlight } from '../../design-system/motion/indicator'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
+import { Button } from '../../components/actions/button/button'
+import { AnimatedCounter } from '../../components/data-display/animated-counter/animated-counter'
 import { markShapes, type MarkName } from './model-picker-art'
-import { Slider } from '../../components/inputs/slider/slider'
 import s from './model-picker.module.css'
 
 export type Effort = 'low' | 'medium' | 'high' | 'xhigh' | 'max'
@@ -16,15 +23,16 @@ export interface PickerModel {
   id: string
   name: string
   provider: string
-  /** The one line shown under the name in the list. */
+  /** The one line shown under the name in the menu. */
   blurb: string
-  /** The longer sentence shown in the spec sheet. */
+  /** The longer sentence shown under the pill. */
   description: string
   context: string
+  /** Dollars per million tokens. */
   price: { input: number; output: number }
-  /** How quickly it answers, for example "Brisk". */
+  /** How quickly it answers, shown under the pill when set. */
   speed?: string
-  /** Where the engine runs, for example "Northern isles". */
+  /** Where the model runs, shown under the pill when set. */
   region?: string
   mark?: PickerMark
   effort?: { levels: Effort[]; default: Effort }
@@ -36,42 +44,32 @@ export interface PickerProvider {
 }
 
 const allEfforts: Effort[] = ['low', 'medium', 'high', 'xhigh', 'max']
-const effortLabel: Record<Effort, string> = { low: 'Light', medium: 'Standard', high: 'Deep', xhigh: 'Deeper', max: 'Deepest' }
-const ternEffort = { levels: ['low', 'medium', 'high', 'xhigh'] as Effort[], default: 'medium' as Effort }
-
-/** Sample size of one bulletin, in thousands of tokens read and written. */
-const bulletin = { read: 2, write: 0.8 }
+const effortLabel: Record<Effort, string> = { low: 'Low', medium: 'Medium', high: 'High', xhigh: 'Extra', max: 'Max' }
+const effortName: Record<Effort, string> = { low: 'low', medium: 'medium', high: 'high', xhigh: 'extra high', max: 'maximum' }
 
 export const sampleProviders: PickerProvider[] = [
-  { id: 'Saltmarsh Labs', name: 'Saltmarsh Labs', mark: 'burst' },
-  { id: 'Harbourlight', name: 'Harbourlight', mark: 'knot' },
-  { id: 'Driftwood Audio', name: 'Driftwood Audio', mark: 'spark' },
-  { id: 'Tidepool', name: 'Tidepool', mark: 'wave' },
-  { id: 'Peat Works', name: 'Peat Works', mark: 'bolt' },
+  { id: 'Atlas', name: 'Atlas', mark: 'burst' },
+  { id: 'Meridian', name: 'Meridian', mark: 'knot' },
+  { id: 'Northwind', name: 'Northwind', mark: 'wave' },
 ]
 
 export const sampleModels: PickerModel[] = [
-  { id: 'tern-large', name: 'Tern Large', provider: 'Saltmarsh Labs', blurb: 'Bulletins, scripts and long edits', description: 'Writes and edits news bulletins, show scripts and long interview cuts.', context: '640K tokens', price: { input: 3.6, output: 18.4 }, speed: 'Steady', region: 'Northern isles', effort: ternEffort },
-  { id: 'tern-small', name: 'Tern Small', provider: 'Saltmarsh Labs', blurb: 'Quick headlines and ad reads', description: 'Turns around headlines, ad reads and sign-off lines in a few seconds.', context: '640K tokens', price: { input: 1.7, output: 8.2 }, speed: 'Brisk', region: 'Northern isles', effort: { levels: ['low', 'medium', 'high'], default: 'medium' } },
-  { id: 'beacon-2', name: 'Beacon 2', provider: 'Harbourlight', blurb: 'Reviews audio and text together', description: 'Listens to a show and checks it against the written run sheet.', context: '360K tokens', price: { input: 2.9, output: 13.5 }, speed: 'Steady', region: 'Eastern shelf', effort: { levels: allEfforts, default: 'medium' } },
-  { id: 'driftwood-archive', name: 'Driftwood Archive', provider: 'Driftwood Audio', blurb: 'Searches years of tapes at once', description: 'Reads the whole tape archive in one pass and finds the right clip.', context: '1.8M tokens', price: { input: 2.2, output: 10.5 }, speed: 'Unhurried', region: 'Cellar vault', effort: undefined },
-  { id: 'peat-mini', name: 'Peat Mini', provider: 'Peat Works', blurb: 'Cheap overnight logging', description: 'Logs overnight automation, track by track, at the lowest cost.', context: '96K tokens', price: { input: 0.15, output: 0.6 }, speed: 'Brisk', region: 'Moorland rack' },
-  { id: 'tidepool-live', name: 'Tidepool Live', provider: 'Tidepool', blurb: 'Captions for live call-ins', description: 'Writes live captions and short on-air replies while a caller is talking.', context: '192K tokens', price: { input: 2.6, output: 12.8 }, speed: 'Instant', region: 'Harbour edge' },
-  { id: 'tern-pocket', name: 'Tern Pocket', provider: 'Saltmarsh Labs', blurb: 'Lowest delay for simple jobs', description: 'The fastest option for short jobs such as time checks and weather lines.', context: '420K tokens', price: { input: 0.08, output: 0.4 }, speed: 'Instant', region: 'Northern isles' },
+  { id: 'atlas-large', name: 'Atlas Large', provider: 'Atlas', blurb: 'Analysis and code changes', description: 'For multi-step analysis, code changes and long documents.', context: '400K', price: { input: 5, output: 25 }, effort: { levels: allEfforts, default: 'medium' } },
+  { id: 'atlas-medium', name: 'Atlas Medium', provider: 'Atlas', blurb: 'Drafting and support replies', description: 'For everyday drafting, summaries and support replies.', context: '200K', price: { input: 2, output: 8 }, effort: { levels: ['low', 'medium', 'high'], default: 'medium' } },
+  { id: 'atlas-mini', name: 'Atlas Mini', provider: 'Atlas', blurb: 'Tagging and routing', description: 'For short, high-volume tasks such as tagging and routing.', context: '128K', price: { input: 0.25, output: 1 } },
+  { id: 'meridian-code', name: 'Meridian Code', provider: 'Meridian', blurb: 'Review and refactors', description: 'For code review, refactors and test writing.', context: '256K', price: { input: 4, output: 16 }, effort: { levels: ['low', 'medium', 'high'], default: 'high' } },
+  { id: 'meridian-flash', name: 'Meridian Flash', provider: 'Meridian', blurb: 'Inline completion', description: 'For autocomplete and small inline edits.', context: '64K', price: { input: 0.2, output: 0.8 } },
+  { id: 'northwind-long', name: 'Northwind Long', provider: 'Northwind', blurb: 'Very long files', description: 'For very long files and transcripts in one pass.', context: '1M', price: { input: 3, output: 12 }, effort: { levels: ['low', 'medium', 'high'], default: 'medium' } },
+  { id: 'northwind-voice', name: 'Northwind Voice', provider: 'Northwind', blurb: 'Call notes and transcripts', description: 'For live transcripts and notes from calls.', context: '128K', price: { input: 1.5, output: 6 } },
 ]
 
-const bulletinCost = (p: { input: number; output: number }) => {
-  const dollars = (p.input * bulletin.read + p.output * bulletin.write) / 1000
-  return dollars < 0.01 ? `${(dollars * 100).toFixed(2)} cents` : `${(dollars * 100).toFixed(1)} cents`
-}
-
-/** A small island sign per engine family. Decorative, so it is hidden from assistive technology. */
+/** A small sign per model family. Decorative, so it is hidden from assistive technology. */
 export function ModelMark({ mark = 'burst', size = 16 }: { mark?: PickerMark; size?: number }) {
   const shape = markShapes[mark]
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden focusable={false} className={s.mark} style={{ color: shape.tone }}>
       {shape.paths.map((d) => (
-        <path key={d} d={d} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+        <path key={d} d={d} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
       ))}
     </svg>
   )
@@ -96,10 +94,45 @@ function Fade({ id, children }: { id: string | number; children: ReactNode }) {
   )
 }
 
+/** Springs to the measured width of its content when `id` changes, so the pill never snaps to a new name. */
+function Morph({ id, children }: { id: string; children: ReactNode }) {
+  const reduce = useReducedMotion()
+  const measure = useRef<HTMLSpanElement>(null)
+  const seen = useRef(id)
+  const [size, setSize] = useState<{ width: number | 'auto'; travel: boolean }>({ width: 'auto', travel: false })
+  useLayoutEffect(() => {
+    const node = measure.current
+    if (!node || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(([entry]) => {
+      const current = node.dataset.id!
+      const travel = seen.current !== current
+      seen.current = current
+      // The fractional width, rounded up: a whole-pixel offsetWidth can clip the last letter.
+      setSize({ width: Math.ceil(entry?.borderBoxSize?.[0]?.inlineSize ?? node.offsetWidth + 1), travel })
+    })
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [])
+  return (
+    <motion.span className={s.morph} initial={false} animate={{ width: size.width }} transition={size.travel && !reduce ? spring.snappy : transitions.instant}>
+      <span ref={measure} data-id={id} className={s.measure} aria-hidden="true">{children}</span>
+      <Fade id={id}>{children}</Fade>
+    </motion.span>
+  )
+}
+
 const snap = (levels: Effort[], wanted: Effort) => {
   if (levels.includes(wanted)) return wanted
   const at = allEfforts.indexOf(wanted)
   return [...levels].sort((a, b) => Math.abs(allEfforts.indexOf(a) - at) - Math.abs(allEfforts.indexOf(b) - at))[0]
+}
+
+/** Left and right move along the effort track; up and down stay with the menu. */
+function sideways(event: KeyboardEvent<HTMLDivElement>) {
+  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+  event.preventDefault()
+  const next = event.key === 'ArrowRight' ? event.currentTarget.nextElementSibling : event.currentTarget.previousElementSibling
+  if (next instanceof HTMLElement && next.getAttribute('role') === 'menuitemradio') next.focus()
 }
 
 export interface ModelPickerProps {
@@ -107,7 +140,7 @@ export interface ModelPickerProps {
   models?: PickerModel[]
   /** Providers in the order the extra list groups them. */
   providers?: PickerProvider[]
-  /** Model ids pinned at the top of the list. */
+  /** Model ids pinned at the top of the menu. */
   featured?: string[]
   /** The chosen model id (controlled). */
   value?: string
@@ -121,19 +154,21 @@ export interface ModelPickerProps {
   defaultEffort?: Effort
   /** Called when the effort changes, including when a new model snaps it. */
   onEffortChange?: (effort: Effort) => void
-  /** Whether the engine list is open (controlled). */
+  /** Whether the menu is open (controlled). */
   open?: boolean
-  /** Opens the engine list on first render. */
+  /** Opens the menu on first render. */
   defaultOpen?: boolean
-  /** Called when the engine list opens or closes. */
+  /** Called when the menu opens or closes. */
   onOpenChange?: (open: boolean) => void
-  /** Shows the spec sheet for the chosen engine. */
+  /** Shows the short review of the chosen model under the pill. */
   showSummary?: boolean
+  /** `pill` is the standalone control; `inline` is a quieter, smaller button for a composer or settings toolbar. */
+  variant?: 'pill' | 'inline'
   /** Class on the root element. */
   className?: string
 }
 
-/** A spec sheet for the engine behind the newsroom tools: the chosen engine leads, a horizontal depth scale follows, and the list of other engines opens inline underneath. */
+/** One quiet pill that names the model. It opens a menu of featured models, the effort level and every other model by provider. */
 export function ModelPicker({
   models = sampleModels,
   providers = sampleProviders,
@@ -148,15 +183,12 @@ export function ModelPicker({
   defaultOpen = false,
   onOpenChange,
   showSummary = true,
+  variant = 'pill',
   className,
 }: ModelPickerProps) {
   const reduce = useReducedMotion()
-  const uid = useId()
-  const panelId = `${uid}-panel`
-  const moreId = `${uid}-more`
-  const trigger = useRef<HTMLButtonElement>(null)
   const feat = useMemo(() => {
-    const ids = featured ?? (models === sampleModels ? ['tern-large', 'tern-small', 'beacon-2', 'driftwood-archive'] : models.slice(0, 4).map((m) => m.id))
+    const ids = featured ?? (models === sampleModels ? ['atlas-large', 'atlas-medium', 'atlas-mini'] : models.slice(0, 3).map((m) => m.id))
     return ids.map((id) => models.find((m) => m.id === id)).filter((m): m is PickerModel => !!m)
   }, [featured, models])
   const [innerModel, setInnerModel] = useState(defaultValue ?? feat[0]?.id ?? models[0].id)
@@ -170,11 +202,15 @@ export function ModelPicker({
   const current: Effort | undefined = levels ? snap(levels, effort ?? innerEffort ?? model.effort!.default) : undefined
   const isOpen = open ?? innerOpen
   const others = models.filter((m) => !feat.includes(m))
-  const groups = providers.map((p) => ({ p, items: others.filter((m) => m.provider === p.id) })).filter((g) => g.items.length)
+  const grouped = providers.map((p) => ({ p, items: others.filter((m) => m.provider === p.id) })).filter((g) => g.items.length)
+  const loose = others.filter((m) => !providers.some((p) => p.id === m.provider))
+  const groups = loose.length ? [...grouped, { p: { id: 'other', name: 'Other', mark: 'spark' as PickerMark }, items: loose }] : grouped
   const markOf = (m: PickerModel) => m.mark ?? providers.find((p) => p.id === m.provider)?.mark ?? 'burst'
   const grow = { ...collapse, transition: reduce ? transitions.instant : collapse.transition }
 
   const setOpen = (o: boolean) => {
+    // A menu reopened on a model from the longer list shows where that model is.
+    if (o) setMore(!feat.some((m) => m.id === id))
     setInnerOpen(o)
     onOpenChange?.(o)
   }
@@ -188,143 +224,108 @@ export function ModelPicker({
       setInnerEffort(snapped)
       if (snapped !== current) onEffortChange?.(snapped)
     }
-    setStatus(`Engine changed to ${m.name}`)
+    setStatus(`Model changed to ${m.name}`)
   }
   const chooseEffort = (next: Effort) => {
     setInnerEffort(next)
     onEffortChange?.(next)
-    setStatus(`Depth set to ${effortLabel[next]}`)
-  }
-  const close = () => {
-    setOpen(false)
-    trigger.current?.focus()
+    setStatus(`Effort set to ${effortName[next]}`)
   }
 
-  const row = (m: PickerModel) => (
-    <label key={m.id} className={s.row} data-checked={m.id === id || undefined}>
-      {/* reuse-ok: the whole engine row is one hit area; the radio is its hidden state */}
-      <input
-        type="radio"
-        name={`${uid}-engine`}
-        value={m.id}
-        className={s.radio}
-        checked={m.id === id}
-        onChange={() => choose(m.id)}
-        onClick={(e) => { if (e.detail > 0) close() }}
-        onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); close() } }}
-      />
-      <ModelMark mark={markOf(m)} size={18} />
-      <span className={s.rowText}>
-        <span className={s.rowName}>{m.name}</span>
-        <span className={s.rowNote}>{m.blurb}</span>
+  const row = (m: PickerModel, index: number) => (
+    <Menu.RadioItem key={m.id} value={m.id} className={s.item} textValue={m.name} style={{ '--order': Math.min(index, 8) } as CSSProperties}>
+      <span className={s.itemMark} aria-hidden="true"><ModelMark mark={markOf(m)} size={iconSize.md} /></span>
+      <span className={s.itemText}>
+        <span className={s.itemName}>{m.name}</span>
+        <span className={s.itemNote}>{m.blurb}</span>
       </span>
-      {m.speed && <span className={s.rowPace}>{m.speed}</span>}
-      <Check size={iconSize.md} aria-hidden className={s.tick} />
-    </label>
+      <svg className={s.tick} viewBox="0 0 24 24" aria-hidden="true">
+        <Menu.ItemIndicator asChild><path d="M5 13l4 4L19 7" /></Menu.ItemIndicator>
+      </svg>
+    </Menu.RadioItem>
   )
 
-  const at = levels && current ? levels.indexOf(current) : 0
-
   return (
-    <section
-      className={`${s.root} ${className ?? ''}`}
-      data-house
-      aria-label="Script engine"
-      onKeyDown={(e) => { if (e.key === 'Escape' && isOpen) { e.stopPropagation(); close() } }}
-    >
-      <header className={s.head}>
-        <h3 className={s.title}>Script engine</h3>
-        <span className={s.headNote}>Skerrow FM newsroom</span>
-      </header>
+    <div className={`${s.root} ${className ?? ''}`} data-variant={variant}>
+      <Menu.Root open={isOpen} onOpenChange={setOpen}>
+        <Menu.Trigger asChild>
+          <Button variant={variant === 'inline' ? 'ghost' : 'secondary'} size={variant === 'inline' ? 'sm' : 'md'} type="button" className={s.pill}>
+            <span className={s.sr}>Model: </span>
+            <Morph id={`${model.id}-${current ?? 'none'}`}>
+              <ModelMark mark={markOf(model)} size={iconSize.md} />
+              <span className={s.pillName}>{model.name}</span>{' '}
+              {current && <span className={s.pillEffort}>{effortLabel[current]}<span className={s.sr}> effort</span></span>}
+            </Morph>
+            <span className={s.sr}>. Change model</span>
+            <ChevronDown size={iconSize.md} aria-hidden className={s.chevron} />
+          </Button>
+        </Menu.Trigger>
+        <Menu.Portal>
+          <Menu.Content className={s.menu} sideOffset={8} align={variant === 'inline' ? 'end' : 'center'} collisionPadding={12} loop aria-label="Model and effort">
+            <GlideHighlight className={s.highlight} />
+            <Menu.RadioGroup value={id} onValueChange={choose} aria-label="Featured models">
+              {feat.map(row)}
+            </Menu.RadioGroup>
 
-      {showSummary && (
-        <section className={s.sheet} aria-label="Selected engine">
-          <div className={s.sheetTop}>
-            <Fade id={model.id}>
-              <ModelMark mark={markOf(model)} size={28} />
-              <span className={s.sheetName}>
-                <span className={s.big}>{model.name}</span>
-                <span className={s.maker}>by {model.provider}</span>
-              </span>
-            </Fade>
-          </div>
-          <p className={s.desc}><Fade id={model.id}>{model.description}</Fade></p>
-          <dl className={s.specs}>
-            <div className={s.spec}><dt>Pace</dt><dd><Fade id={model.speed ?? 'none'}>{model.speed ?? 'Not listed'}</Fade></dd></div>
-            <div className={s.spec}><dt>Home region</dt><dd><Fade id={model.region ?? 'none'}>{model.region ?? 'Not listed'}</Fade></dd></div>
-            <div className={s.spec}><dt>Memory</dt><dd><Fade id={model.context}>{model.context}</Fade></dd></div>
-            <div className={s.spec}><dt>One bulletin costs</dt><dd><Fade id={`${model.price.input}-${model.price.output}`}>{bulletinCost(model.price)}</Fade></dd></div>
-          </dl>
-        </section>
-      )}
-
-      <div className={s.depth}>
-        {levels && current ? (
-          <Slider
-            label="Thinking depth"
-            min={0}
-            max={Math.max(1, levels.length - 1)}
-            disabled={levels.length < 2}
-            value={at}
-            onValueChange={(v) => { if (levels[v] && levels[v] !== current) chooseEffort(levels[v]) }}
-            marks={levels.map((l, i) => ({ value: i, label: effortLabel[l] }))}
-            format={(v) => effortLabel[levels[v] ?? current]}
-            showValue={false}
-            bubble={false}
-          />
-        ) : (
-          <>
-            <p className={s.legend}>Thinking depth</p>
-            <p className={s.none}>This engine has no depth setting.</p>
-          </>
-        )}
-      </div>
-
-      {/* reuse-ok: the whole disclosure row (label, current engine, chevron) is one hit area */}
-      <button ref={trigger} type="button" className={s.trigger} aria-expanded={isOpen} aria-controls={panelId} onClick={() => setOpen(!isOpen)}>
-        <span className={s.triggerLabel}>Switch engine</span>
-        <span className={s.triggerNow}>{model.name}</span>
-        <ChevronDown size={iconSize.md} aria-hidden className={s.chev} data-open={isOpen || undefined} />
-      </button>
-
-      <AnimatePresence initial={false}>
-        {isOpen && (
-          <motion.div key="panel" id={panelId} className={s.panelWrap} {...grow}>
-            <div className={s.panel}>
-              <fieldset className={s.set}>
-                <legend className={s.legend}>Pinned engines</legend>
-                {feat.map(row)}
-              </fieldset>
-              {groups.length > 0 && (
-                <>
-                  {/* reuse-ok: full-width disclosure row inside the list, one hit area */}
-                  <button type="button" className={s.moreBtn} aria-expanded={more} aria-controls={moreId} onClick={() => setMore(!more)}>
-                    <span>Everything else, by maker</span>
-                    <ChevronDown size={iconSize.sm} aria-hidden className={s.chev} data-open={more || undefined} />
-                  </button>
-                  <AnimatePresence initial={false}>
-                    {more && (
-                      <motion.div key="more" id={moreId} className={s.moreWrap} {...grow}>
-                        {groups.map((g) => (
-                          <fieldset key={g.p.id} className={s.set}>
-                            <legend className={s.legend}>{g.p.name}</legend>
-                            {g.items.map(row)}
-                          </fieldset>
-                        ))}
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </>
+            <Menu.Separator className={s.separator} />
+            <div className={s.effort}>
+              <Menu.Label className={s.label}>Effort</Menu.Label>
+              {levels && current ? (
+                <Menu.RadioGroup value={current} onValueChange={(v) => chooseEffort(v as Effort)} className={s.track} aria-label="Effort">
+                  <ElasticIndicator selector='[data-state="checked"]' className={s.thumb} />
+                  {levels.map((level) => (
+                    <Menu.RadioItem key={level} value={level} className={s.level} aria-label={`${effortName[level]} effort`} onSelect={(e) => e.preventDefault()} onKeyDown={sideways}>
+                      {effortLabel[level]}
+                    </Menu.RadioItem>
+                  ))}
+                </Menu.RadioGroup>
+              ) : (
+                <p className={s.none}>{model.name} has no effort setting.</p>
               )}
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+
+            {groups.length > 0 && (
+              <>
+                <Menu.Separator className={s.separator} />
+                <Menu.Item className={s.moreItem} aria-expanded={more} onSelect={(e) => { e.preventDefault(); setMore(!more) }}>
+                  <span>More models</span>
+                  <span className={s.count}>{others.length}</span>
+                  <ChevronDown size={iconSize.md} aria-hidden className={s.moreChevron} data-open={more || undefined} />
+                </Menu.Item>
+                <AnimatePresence initial={false}>
+                  {more && (
+                    <motion.div key="more" className={s.more} {...grow}>
+                      <Menu.RadioGroup value={id} onValueChange={choose} aria-label="More models">
+                        {groups.map((g) => (
+                          <Menu.Group key={g.p.id}>
+                            <Menu.Label className={s.label}>{g.p.name}</Menu.Label>
+                            {g.items.map(row)}
+                          </Menu.Group>
+                        ))}
+                      </Menu.RadioGroup>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </>
+            )}
+          </Menu.Content>
+        </Menu.Portal>
+      </Menu.Root>
 
       {showSummary && (
-        <p className={s.foot}>A bulletin is counted as 2,000 tokens read and 800 written. Engines, regions and rates are invented samples, not a quote.</p>
+        <section className={s.summary} aria-label="Selected model">
+          <p className={s.desc}><Fade id={model.id}>{model.description}</Fade></p>
+          <dl className={s.facts}>
+            <div className={s.fact}><dt>Context</dt><dd><Fade id={model.context}>{model.context}</Fade></dd></div>
+            <div className={s.fact}><dt>Input</dt><dd><AnimatedCounter value={model.price.input} prefix="$" decimals={2} size="sm" /></dd></div>
+            <div className={s.fact}><dt>Output</dt><dd><AnimatedCounter value={model.price.output} prefix="$" decimals={2} size="sm" /></dd></div>
+            {model.speed && <div className={s.fact}><dt>Speed</dt><dd><Fade id={model.speed}>{model.speed}</Fade></dd></div>}
+            {model.region && <div className={s.fact}><dt>Region</dt><dd><Fade id={model.region}>{model.region}</Fade></dd></div>}
+          </dl>
+          <p className={s.note}>{models === sampleModels ? 'Sample models and prices, per million tokens.' : 'Prices per million tokens.'}</p>
+        </section>
       )}
       <p className={s.sr} role="status" aria-live="polite">{status}</p>
-    </section>
+    </div>
   )
 }

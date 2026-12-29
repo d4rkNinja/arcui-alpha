@@ -49,11 +49,11 @@ export function FileTile({ file }: { file: File }) {
 
 ## Tokens
 
-`--accent`, `--danger`, `--foreground`, `--menu-item-height`, `--menu-item-pad-x`, `--menu-item-radius`, `--menu-pad`, `--radius-panel`, `--ring`, `--shadow-floating`, `--surface-raised`, `--text-muted`
+`--accent`, `--control-height-md`, `--danger`, `--foreground`, `--menu-item-pad-x`, `--menu-item-radius`, `--menu-pad`, `--radius-panel`, `--ring`, `--shadow-floating`, `--surface-raised`, `--text-muted`
 
 ## Density
 
-Follows the density mode through `--menu-item-height`, `--radius-panel`, `--space-3`, `--space-4`.
+Follows the density mode through `--control-height-md`, `--radius-panel`, `--space-3`, `--space-4`.
 
 ## Motion
 

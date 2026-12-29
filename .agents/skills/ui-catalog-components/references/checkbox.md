@@ -43,7 +43,7 @@ export function TermsCheckbox() {
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
-Used by: `call-insights`, `code-review`, `env-variables`, `multi-step-form`, `notification-preferences`, `quick-create`, `record-table`, `release-readiness`, `roles-permissions`, `security-settings`, `selection-toolbar`, `signup-form` and 2 more.
+Used by: `api-keys`, `call-insights`, `code-review`, `crm-contacts`, `env-variables`, `gantt-timeline`, `inbox-triage`, `kanban-board`, `metrics-dashboard`, `multi-step-form`, `notification-preferences`, `product-listing` and 12 more.
 
 ## Tokens
 
@@ -55,6 +55,8 @@ Follows the density mode through `--check-size`, `--control-height-md`, `--radiu
 
 ## Motion
 
+- Presets: `collapse`, `shake`.
+- Entrances and exits are animated and can be interrupted.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 

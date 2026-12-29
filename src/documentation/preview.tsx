@@ -59,7 +59,7 @@ export function Preview({ name, view }: { name: string; view?: string | null }) 
   if (!item) return <p>Unknown item.</p>
   const variants = view === 'variants'
   return (
-    <main className={s.preview} data-kind={item.kind} data-embed={embed || undefined} data-view={variants ? 'variants' : undefined}>
+    <main className={s.preview} data-kind={item.kind} data-category={item.category} data-embed={embed || undefined} data-view={variants ? 'variants' : undefined}>
       <h1 style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clipPath: 'inset(50%)' }}>{item.title} preview</h1>
       <div className={s.stage}>
         <Suspense fallback={<div data-preview-loading><Skeleton loading lines={4} label="Loading preview" /></div>}>

@@ -30,12 +30,12 @@ import { AudioRecorder } from './components/ui-system/components/special/audio-r
 | `onSend` | `(message: VoiceMessage) => void` |  | Called with each sent take. Recording is simulated, so wire this to real audio capture. |
 | `onCancel` | `() => void` |  | Called when a take is discarded with the bin button or Escape. |
 | `maxDuration` | `number` | `60` | Seconds before recording stops on its own and moves to review. |
-| `sentMeta` | `string` | `'Just now'` | Margin text beside notes you send. |
-| `title` | `string` | `'Imogen Valdis'` | Name of the person you are swapping notes with, shown in the header. |
-| `subtitle` | `string` | `'Celadon glaze tests'` | Second header line, such as the topic. |
-| `placeholder` | `string` | `'Record a note about the batch'` | Text in the idle recording strip. |
+| `sentMeta` | `string` | `'Just now'` | Time or status shown under notes you send. |
+| `title` | `string` | `'Priya Nair'` | Name of the person you are swapping notes with, shown in the header. |
+| `subtitle` | `string` | `'Onboarding redesign'` | Second header line, such as the topic. |
+| `placeholder` | `string` | `'Record a voice note'` | Text in the idle composer. |
 | `headerAction` | `ReactNode` |  | Optional control at the end of the header, such as a reset button. |
-| `label` | `string` | `'Studio voice notes'` | Accessible name of the whole recorder. |
+| `label` | `string` | `'Voice notes'` | Accessible name of the whole recorder. |
 | `className` | `string` |  | Class on the root section. |
 
 ## Composition
@@ -44,11 +44,11 @@ One signature piece per page, with a plain alternative path to the same result.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-strong`, `--border-strong`, `--danger`, `--foreground`, `--shadow-resting`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--accent-hover`, `--control-height-md`, `--control-height-sm`, `--danger`, `--foreground`, `--radius-surface`, `--shadow-accent`, `--shadow-raised`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--space-10`, `--space-12`, `--space-16`, `--space-20`, `--space-24`, `--space-3`, `--space-4`, `--space-5`, `--space-6`.
+Follows the density mode through `--control-height-md`, `--control-height-sm`, `--radius-surface`, `--space-10`, `--space-12`, `--space-3`, `--space-4`, `--space-5`, `--space-8`.
 
 ## Motion
 
@@ -64,7 +64,9 @@ Follows the density mode through `--space-10`, `--space-12`, `--space-16`, `--sp
 
 ## Responsive
 
+- Adapts to its container width.
 - Has breakpoints for narrow screens.
+- Grows targets to 44px on touch screens.
 
 ## Anti-patterns
 

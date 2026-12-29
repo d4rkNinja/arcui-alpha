@@ -1,13 +1,13 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. Restyled: lit edges, pressed wells and status morphs. */
 /* Press scale is driven by Motion (whileTap) alone, so transform never gets a CSS transition here. */
-.button { --button-size: var(--button-height); position: relative; display: inline-flex; min-height: var(--button-size); align-items: center; justify-content: center; gap: var(--button-gap); border: var(--border-width) solid transparent; border-radius: var(--radius-control); padding: 0 var(--button-pad-x); font: var(--weight-medium) var(--text-sm) / var(--leading-body) var(--font-body); letter-spacing: var(--tracking-body); white-space: nowrap; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; transition: var(--transition-control); }
+.button { --button-size: var(--button-height); position: relative; display: inline-flex; box-sizing: border-box; max-width: 100%; min-height: var(--button-size); align-items: center; justify-content: center; gap: var(--button-gap); border: var(--border-width) solid transparent; border-radius: var(--radius-control); padding: 0 var(--button-pad-x); font: var(--weight-medium) var(--text-sm) / var(--leading-body) var(--font-body); letter-spacing: var(--tracking-body); white-space: nowrap; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; transition: var(--transition-control); }
 /* Anchors of floating layers never scale: Radix opens on pointerdown and would measure a shrunken trigger. */
 .button:is([aria-haspopup]:not([aria-haspopup="false"]), [data-state], [role="combobox"]) { transform: none !important; }
 
 .xs { --button-size: var(--control-height-xs); padding-inline: var(--space-2); gap: var(--space-1); border-radius: max(var(--radius-xs), calc(var(--radius-control) - var(--radius-2xs))); font-size: var(--text-xs); }
 .sm { --button-size: var(--control-height-sm); padding-inline: var(--space-3); gap: var(--space-2); border-radius: max(var(--radius-sm), calc(var(--radius-control) - var(--space-px))); }
 .md { --button-size: var(--button-height); }
-.lg { --button-size: var(--control-height-lg); padding-inline: var(--space-4); border-radius: calc(var(--radius-control) + var(--space-px)); font-size: var(--text-base); }
+.lg { --button-size: var(--control-height-lg); padding-inline: var(--space-4); font-size: var(--text-base); }
 
 /* Primary: a solid accent key with a lit top edge and a shaded lower one. */
 .primary { color: var(--accent-foreground); background: var(--accent); box-shadow: var(--shadow-accent); }
@@ -19,24 +19,24 @@
 .danger { color: var(--danger); background: var(--surface); border-color: color-mix(in oklab, var(--danger) 26%, var(--ring)); box-shadow: var(--shadow-control); }
 
 @media (hover: hover) and (pointer: fine) {
-  .primary:hover:not(:disabled) { background: var(--accent-hover); box-shadow: var(--shadow-accent-hover); }
-  .secondary:hover:not(:disabled) { border-color: var(--ring-strong); box-shadow: var(--shadow-control-hover); }
-  .soft:hover:not(:disabled) { background: var(--accent-soft-hover); }
-  .ghost:hover:not(:disabled) { color: var(--foreground); background: var(--highlight); }
-  .danger:hover:not(:disabled) { border-color: color-mix(in oklab, var(--danger) 55%, var(--ring)); background: color-mix(in oklab, var(--danger) var(--v2-tint), var(--surface)); }
+  .primary:hover:not(:disabled, [aria-disabled="true"]) { background: var(--accent-hover); box-shadow: var(--shadow-accent-hover); }
+  .secondary:hover:not(:disabled, [aria-disabled="true"]) { border-color: var(--ring-strong); box-shadow: var(--shadow-control-hover); }
+  .soft:hover:not(:disabled, [aria-disabled="true"]) { background: var(--accent-soft-hover); }
+  .ghost:hover:not(:disabled, [aria-disabled="true"]) { color: var(--foreground); background: var(--highlight); }
+  .danger:hover:not(:disabled, [aria-disabled="true"]) { border-color: color-mix(in oklab, var(--danger) 55%, var(--ring)); background: color-mix(in oklab, var(--danger) var(--v2-tint), var(--surface)); }
   /* A trailing arrow marked data-nudge leans toward where the button goes. */
-  .button:hover:not(:disabled) [data-nudge] { translate: var(--distance-nudge) 0; }
+  .button:hover:not(:disabled, [aria-disabled="true"]) [data-nudge] { translate: var(--distance-nudge) 0; }
 }
 .button [data-nudge] { transition: translate var(--duration-standard) var(--ease-enter); }
 
 /* Pressed: the key sinks into a well. Colour answers too, so anchors that never scale still respond. */
-.primary:active:not(:disabled) { background: var(--accent-strong); box-shadow: var(--shadow-pressed); }
-.secondary:active:not(:disabled), .danger:active:not(:disabled) { background: var(--surface-muted); box-shadow: var(--shadow-pressed); }
-.soft:active:not(:disabled) { background: var(--accent-soft-hover); box-shadow: var(--shadow-pressed); }
-.ghost:active:not(:disabled) { color: var(--foreground); background: var(--highlight-strong); }
+.primary:active:not(:disabled, [aria-disabled="true"]) { background: var(--accent-strong); box-shadow: var(--shadow-pressed); }
+.secondary:active:not(:disabled, [aria-disabled="true"]), .danger:active:not(:disabled, [aria-disabled="true"]) { background: var(--surface-muted); box-shadow: var(--shadow-pressed); }
+.soft:active:not(:disabled, [aria-disabled="true"]) { background: var(--accent-soft-hover); box-shadow: var(--shadow-pressed); }
+.ghost:active:not(:disabled, [aria-disabled="true"]) { color: var(--foreground); background: var(--highlight-strong); }
 .button:is([data-state="open"], [aria-pressed="true"]):is(.secondary, .ghost) { color: var(--foreground); background: var(--surface-muted); box-shadow: var(--shadow-pressed); }
 
-.button:disabled { cursor: not-allowed; opacity: var(--opacity-disabled); box-shadow: none; }
+.button:disabled, .button[aria-disabled="true"]:not([aria-busy="true"]) { cursor: not-allowed; opacity: var(--opacity-disabled); box-shadow: none; }
 /* A disabled outlined button keeps its shape, so it reads as a button that is off rather than as plain text. */
 .secondary:disabled, .danger:disabled { opacity: 1; color: var(--text-muted); background: var(--surface-muted); border-color: var(--ring); }
 .ghost:disabled { opacity: 1; color: var(--text-muted); }
@@ -45,9 +45,12 @@
 /* The slot's width follows the incoming label on a spring. The label stays centred and may overflow evenly while the slot catches up;
    the outgoing label pops out of flow against the slot itself, so it keeps its place instead of following the new content box. */
 .labelSlot { position: relative; display: inline-flex; min-width: 0; align-items: center; justify-content: center; transition: opacity var(--duration-fast) var(--ease-standard); }
+/* A measured inline width can go stale when fonts load. Only the swap spring needs it. */
+.labelSlot:not([data-morphing]) { width: auto !important; }
+.labelSlot:not([data-morphing]) .labelContent { max-width: 100%; }
 .labelSlot[data-morphing] { clip-path: inset(-50% calc(var(--space-3) * -1)); }
 .labelContent { display: inline-flex; flex: none; align-items: center; }
-.labelPhase { display: inline-flex; align-items: center; justify-content: center; gap: var(--button-gap); white-space: nowrap; }
+.labelPhase { display: inline-flex; align-items: center; justify-content: center; gap: var(--button-gap); min-width: 0; white-space: normal; overflow-wrap: anywhere; }
 .labelPhase svg { flex: none; }
 
 .shortcut { display: inline-flex; min-width: var(--icon-md); align-items: center; justify-content: center; margin-inline-end: calc(-1 * var(--space-1)); padding: 0 var(--space-1); border-radius: var(--radius-xs); background: color-mix(in oklab, currentColor 14%, transparent); font: var(--weight-medium) var(--text-2xs) / var(--line-xs) var(--font-body); letter-spacing: 0; }

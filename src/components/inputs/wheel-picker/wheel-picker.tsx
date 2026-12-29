@@ -1,12 +1,12 @@
 'use client'
-import { animate, AnimatePresence, motion, useMotionValue, useMotionValueEvent, useTransform, type AnimationPlaybackControls, type MotionValue } from 'motion/react'
-import { Check } from 'lucide-react'
+import { animate, motion, useMotionValue, useMotionValueEvent, useTransform, type AnimationPlaybackControls, type MotionValue } from 'motion/react'
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
-import { iconSize, spring, stagger } from '../../../design-system/tokens/tokens'
+import { spring, stagger } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { clamp, cx } from '../../../utilities/cx'
+import { Button } from '../../actions/button/button'
 import styles from './wheel-picker.module.css'
 
 /** A reel that turns one column of choices, with momentum, snapping and a rubber band at the ends. */
@@ -196,9 +196,11 @@ function Reel({ label, items, index, onIndex, loop = false, align = 'center', de
       onPointerUp={(e) => release(e, false)}
       onPointerCancel={(e) => release(e, true)}
     >
-      {visible.map((v) => (
-        <ReelItem key={v} pos={pos} i={v} text={items[mod(v, n)]} />
-      ))}
+      <span className={styles.drum} aria-hidden="true">
+        {visible.map((v) => (
+          <ReelItem key={v} pos={pos} i={v} text={items[mod(v, n)]} />
+        ))}
+      </span>
     </div>
   )
 }
@@ -213,7 +215,7 @@ const pad = (n: number) => String(n).padStart(2, '0')
 const sameMinute = (a: Date, b: Date) => Math.floor(a.getTime() / 60000) === Math.floor(b.getTime() / 60000)
 
 const DEFAULT_TODAY = new Date(2026, 10, 12)
-const DEFAULT_VALUE = new Date(2026, 10, 14, 14, 0)
+const DEFAULT_VALUE = new Date(2026, 10, 13, 9, 0)
 
 export type DateReelMode = 'datetime' | 'date' | 'time'
 
@@ -289,15 +291,15 @@ export interface DateReelProps {
 }
 
 const DEFAULT_PRESETS: DateReelPreset[] = [
-  { label: 'Tonight at curtain', value: (t) => new Date(t.getFullYear(), t.getMonth(), t.getDate(), 19, 30) },
-  { label: 'Saturday matinee', value: (t) => { const gap = ((13 - t.getDay()) % 7) || 7; return new Date(t.getFullYear(), t.getMonth(), t.getDate() + gap, 14, 0) } },
-  { label: 'Monday rehearsal', value: (t) => { const gap = ((8 - t.getDay()) % 7) || 7; return new Date(t.getFullYear(), t.getMonth(), t.getDate() + gap, 18, 30) } },
+  { label: 'This evening', value: (t) => new Date(t.getFullYear(), t.getMonth(), t.getDate(), 18, 0) },
+  { label: 'Tomorrow', value: (t) => new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1, 9, 0) },
+  { label: 'Monday', value: (t) => new Date(t.getFullYear(), t.getMonth(), t.getDate() + (((8 - t.getDay()) % 7) || 7), 9, 0) },
 ]
 
 type Kind = 'day' | 'hour' | 'minute' | 'period' | 'month' | 'date' | 'year'
 type Send = 'idle' | 'pending' | 'done' | 'error'
 
-/** A 3D reel date and time picker for setting a call time. Flick a reel and it glides and snaps into the lens, while the margin column reads the moment back and lists preset times. */
+/** A 3D reel date and time picker for scheduling. Flick a reel and it glides and snaps into the lens, while the header reads the moment back and preset times jump straight there. */
 export function DateReel({
   mode = 'datetime',
   value: controlled,
@@ -310,13 +312,13 @@ export function DateReel({
   hourCycle = 12,
   locale = 'en-US',
   presets = DEFAULT_PRESETS,
-  title = 'Call time',
+  title = 'Send later',
   onConfirm,
   confirmButton = true,
   labels,
   className,
 }: DateReelProps) {
-  const L = { day: 'Day', month: 'Month', date: 'Date', year: 'Year', hour: 'Call hour', minute: 'Call minute', period: 'Before or after noon', at: 'at', quickPicks: 'Common calls', confirm: 'Set call', pending: 'Setting call', done: 'Call set', failed: 'Try again', ...labels }
+  const L = { day: 'Day', month: 'Month', date: 'Date', year: 'Year', hour: 'Hour', minute: 'Minute', period: 'AM or PM', at: 'at', quickPicks: 'Quick times', confirm: 'Schedule', pending: 'Scheduling', done: 'Scheduled', failed: 'Try again', ...labels }
   const [inner, setInner] = useState(defaultValue)
   const value = controlled ?? inner
   const today = startOfDay(todayProp)
@@ -448,62 +450,26 @@ export function DateReel({
   }
   const sendText = send === 'pending' ? L.pending : send === 'done' ? L.done : send === 'error' ? L.failed : L.confirm
 
-  const columns: { key: string; template: string }[] = mode === 'datetime' ? [{ key: 'a', template: '5fr' }, { key: 'b', template: '44px' }, { key: 'c', template: '44px' }, { key: 'd', template: '3fr' }] : mode === 'date' ? [{ key: 'a', template: '5fr' }, { key: 'b', template: '44px' }, { key: 'c', template: '3fr' }] : [{ key: 'a', template: '1fr' }, { key: 'b', template: '44px' }, { key: 'c', template: '44px' }, { key: 'd', template: '1fr' }]
-  const template = columns.map((c) => c.template).join(' ')
+  const digits = 'calc(var(--unit) * 12)'
+  const template = mode === 'datetime' ? `5fr ${digits} ${digits} 3fr` : mode === 'date' ? `5fr ${digits} 3fr` : `1fr ${digits} ${digits} 1fr`
   const d = (order: number) => order * stagger.item * 2
 
   return (
     <div className={cx(styles.card, className)} data-house role="group" aria-label={title}>
-      <div className={styles.band}>
-        {title ? <span className={styles.title}>{title}</span> : <span />}
-        {confirmButton ? (
-          <button type="button" className={styles.confirm} data-state={send} aria-disabled={send !== 'idle'} onClick={() => void confirm()}>
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.span
-                key={send}
-                className={styles.confirmText}
-                initial={reduced ? false : { opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6 }}
-                transition={transitions.instant}
-              >
-                {send === 'pending' ? <span className={styles.spinner} aria-hidden="true" /> : null}
-                {send === 'done' ? <Check size={iconSize.md} aria-hidden="true" /> : null}
-                {sendText}
-              </motion.span>
-            </AnimatePresence>
-          </button>
-        ) : null}
+      <div className={styles.lead}>
+        {title ? <span className={styles.leadTitle}>{title}</span> : null}
+        <p className={styles.summary} aria-live="polite">
+          <motion.span
+            key={summary}
+            initial={firstSummary.current || reduced ? false : { opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={transitions.enter}
+          >
+            {summary}
+          </motion.span>
+        </p>
+        <span className={styles.full}>{fmt.full.format(value)}</span>
       </div>
-      <div className={styles.body}>
-        <div className={styles.side}>
-          <p className={styles.summary} aria-live="polite">
-            <motion.span
-              key={summary}
-              initial={firstSummary.current || reduced ? false : { opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={transitions.enter}
-            >
-              {summary}
-            </motion.span>
-          </p>
-          <span className={styles.full}>{fmt.full.format(value)}</span>
-          {quick.length > 0 ? (
-            <div className={styles.picks} role="group" aria-label={L.quickPicks}>
-              {quick.map((q) => (
-                <button
-                  key={q.label}
-                  type="button"
-                  className={styles.pick}
-                  aria-pressed={sameMinute(q.at, value)}
-                  onClick={() => commit(clampValue(q.at))}
-                >
-                  {q.label}
-                </button>
-              ))}
-            </div>
-          ) : null}
-        </div>
         <div className={styles.reels} style={{ gridTemplateColumns: template }}>
           <span className={styles.lens} aria-hidden="true" />
           {mode === 'datetime' ? (
@@ -528,6 +494,27 @@ export function DateReel({
             </>
           )}
         </div>
+      <div className={styles.actions}>
+        {quick.length > 0 ? (
+          <div className={styles.picks} role="group" aria-label={L.quickPicks}>
+            {quick.map((q) => (
+              <button
+                key={q.label}
+                type="button"
+                className={styles.pick}
+                aria-pressed={sameMinute(q.at, value)}
+                onClick={() => commit(clampValue(q.at))}
+              >
+                {q.label}
+              </button>
+            ))}
+          </div>
+        ) : null}
+        {confirmButton ? (
+          <Button className={styles.confirm} size="lg" status={send === 'pending' ? 'loading' : send === 'done' ? 'success' : send === 'error' ? 'error' : 'idle'} successLabel={L.done} errorLabel={L.failed} onClick={() => void confirm()}>
+            {L.confirm}
+          </Button>
+        ) : null}
       </div>
       <span className={styles.srOnly} role="status">
         {send === 'idle' ? '' : sendText}
@@ -554,7 +541,7 @@ export function WheelPicker({ dayOptions = days, onChange }: { /** Entries of th
   return (
     <div className={styles.compact} data-house>
       <div className={styles.band}>
-        <span className={styles.title}>Rehearsal slot</span>
+        <span className={styles.title}>Time slot</span>
         <span role="status" className={styles.caption}>{text(v)}</span>
       </div>
       <div className={styles.reels} style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
@@ -567,7 +554,7 @@ export function WheelPicker({ dayOptions = days, onChange }: { /** Entries of th
   )
 }
 
-/** Preview of the call time picker. The confirmation is simulated. */
+/** Preview of the send later picker. Scheduling is simulated. */
 export function WheelPickerDemo() {
   return <DateReel onConfirm={() => new Promise<void>((resolve) => window.setTimeout(resolve, 900))} />
 }

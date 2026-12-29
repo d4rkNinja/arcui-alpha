@@ -21,6 +21,10 @@ export function Raised({ amount }: { amount: number }) {
 }
 ```
 
+## Variants
+
+- `size`: `"sm" | "md" | "lg" | "xl"`
+
 ## Props
 
 ### AnimatedCounter
@@ -35,6 +39,7 @@ export function Raised({ amount }: { amount: number }) {
 | `animateOnView` | `boolean` | `false` | Roll every digit up from zero the first time the counter scrolls into view. |
 | `locale` | `string` | `"en-US"` | Formatting locale. Fixed by default so server and client render the same digits. |
 | `transition` | `Transition` |  | Override both wheel and column motion when this number moves with a faster control. |
+| `size` | `"sm" \| "md" \| "lg" \| "xl"` |  | Type size for standalone use. Unset renders at the `md` size in the display face; wrap it in a class that resets font to inherit. |
 
 ### DigitFaces
 
@@ -56,7 +61,7 @@ export function Raised({ amount }: { amount: number }) {
 
 A heading row with filters, then the table or list, then the selection bar. Numbers right aligned with tabular figures. Set `data-density="compact"` on the data region when people scan many rows.
 
-Used by: `activity-heatmap`, `activity-surface`, `add-to-cart`, `announcement-bar`, `bar-chart`, `billing-toggle`, `countdown`, `form-field`, `input`, `metric-card`, `number-field`, `onboarding-checklist` and 11 more.
+Used by: `access-panel`, `account-health`, `activity-feed`, `activity-heatmap`, `activity-surface`, `add-to-cart`, `agent-approvals`, `announcement-bar`, `app-shell`, `bar-chart`, `billing-overview`, `billing-toggle` and 64 more.
 
 ## Tokens
 

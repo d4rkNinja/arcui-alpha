@@ -43,6 +43,7 @@ export function SignContract() {
 | `onChange` | `(strokes: InkStroke[]) => void` |  | Receives the strokes after every change. |
 | `fileName` | `string` | `"signature"` | File name for exports, without extension. |
 | `label` | `string` | `"Signature pad"` | Accessible name of the drawing surface. |
+| `signedLabel` | `string` |  | Set once the document is signed, such as "Signed 2 August". The ink locks and a stamp with a drawn tick appears. |
 | `className` | `string` |  |  |
 
 ## Composition
@@ -53,7 +54,7 @@ Built from: `button`.
 
 ## Tokens
 
-`--accent-soft`, `--border-strong`, `--foreground`, `--radius-panel`, `--surface`, `--surface-muted`, `--text-muted`
+`--accent-soft`, `--border-strong`, `--foreground`, `--radius-panel`, `--success`, `--surface`, `--surface-muted`, `--text-muted`
 
 ## Density
 

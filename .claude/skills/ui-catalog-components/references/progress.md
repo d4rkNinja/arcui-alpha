@@ -23,7 +23,7 @@ export function UploadProgress({ sent, size }: { sent: number; size: number }) {
 
 ## Variants
 
-- `size`: `"sm" | "md"`
+- `size`: `"sm" | "md" | "lg"`
 
 ## Props
 
@@ -38,13 +38,13 @@ export function UploadProgress({ sent, size }: { sent: number; size: number }) {
 | `detail` | `ReactNode` |  | A quieter line under the bar, such as "3 of 8 files". |
 | `milestones` | `ProgressMilestone[]` |  | Named points along the bar. Each one lights as the fill passes it. |
 | `indeterminate` | `boolean` | `false` | The amount of work is unknown: a short segment sweeps the track and no value is announced. |
-| `size` | `"sm" \| "md"` | `"md"` |  |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | "lg" sets the percentage as a headline figure, for a card where the progress is the content. |
 
 ## Composition
 
 Each data region has `skeleton` while loading, `empty-state` when there is nothing, `alert` with a retry when it fails. `toast` confirms results that leave no other trace.
 
-Used by: `code-review`, `import-wizard`, `onboarding-survey`, `org-zoom`, `page-header`, `release-readiness`.
+Used by: `account-health`, `billing-overview`, `code-review`, `file-manager`, `help-center`, `import-wizard`, `kanban-board`, `onboarding-survey`, `org-zoom`, `page-header`, `project-board`, `release-readiness` and 1 more.
 
 ## Tokens
 

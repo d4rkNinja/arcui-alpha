@@ -48,7 +48,7 @@ export function RadioGroup({ label, options, value, onValueChange, name, descrip
         const off = disabled || option.disabled;
         return <label className={styles.option} key={option.value} data-disabled={off || undefined}>
           <input type="radio" name={name ?? id} value={option.value} checked={checked} disabled={off} onChange={() => onValueChange(option.value)} />
-          {checked && <motion.span aria-hidden="true" className={styles.frame} layoutId={`-frame`} layoutDependency={value} transition={reduced ? { duration: 0 } : spring.glide} />}
+          {checked && <motion.span aria-hidden="true" className={styles.frame} layoutId={`${id}-frame`} layoutDependency={value} transition={reduced ? { duration: 0 } : spring.glide} />}
           <span className={styles.mark} aria-hidden="true">
             <motion.span className={styles.dot} initial={false} animate={checked ? { scale: 1, opacity: 1 } : { scale: .4, opacity: 0 }} transition={reduced ? { duration: 0 } : { ...motionTokens.spring.snappy, opacity: { duration: checked ? motionTokens.duration.fast : motionTokens.duration.instant } }} />
           </span>

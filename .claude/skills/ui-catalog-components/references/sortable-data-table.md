@@ -54,24 +54,26 @@ export function Projects() {
 | `defaultSelectedKeys` | `string[]` |  |  |
 | `onSelectionChange` | `(keys: string[]) => void` |  |  |
 | `itemName` | `{ one: string; other: string }` | `{ one: "row"` | Noun for the count line, as in "6 projects". |
-| `bulkActions` | `(keys: string[]) => ReactNode` |  | Actions for the selected rows, shown in the footer bar while anything is selected. |
+| `bulkActions` | `(keys: string[]) => ReactNode` |  | Actions for the selected rows, shown in the heading (or the footer bar) while anything is selected. |
 | `maxHeight` | `number \| string` |  | Caps the height of the table. The header stays put while rows scroll under it. |
 | `loading` | `boolean` | `false` | Shows placeholder rows while the data is on its way. |
+| `title` | `ReactNode` |  | A heading inside the table's surface. With it, the count and the selection actions live in the heading and there is no footer bar. |
+| `description` | `ReactNode` |  | A short note after the count under the title. |
 
 ## Composition
 
 A heading row with filters, then the table or list, then the selection bar. Numbers right aligned with tabular figures. Set `data-density="compact"` on the data region when people scan many rows.
 
 Built from: `button`.
-Used by: `env-variables`, `journey-flow`, `webhook-tester`.
+Used by: `crm-contacts`, `gantt-timeline`, `invoice-studio`, `journey-flow`, `market-terminal`, `metrics-dashboard`, `product-listing`, `team-directory`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--check-size`, `--control-height-md`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-panel`, `--shadow-resting`, `--surface`, `--surface-muted`, `--table-cell-pad-x`, `--table-head-height`, `--table-row-height`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-soft`, `--check-size`, `--control-height-md`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-surface`, `--shadow-resting`, `--surface`, `--surface-muted`, `--table-cell-pad-x`, `--table-head-height`, `--table-row-height`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--check-size`, `--control-height-md`, `--radius-control`, `--radius-panel`, `--space-3`, `--space-6`, `--space-8`, `--table-head-height`, `--table-row-height`.
+Follows the density mode through `--check-size`, `--control-height-md`, `--radius-control`, `--radius-surface`, `--space-3`, `--space-4`, `--space-6`, `--space-8`, `--table-head-height`, `--table-row-height`.
 
 ## Motion
 

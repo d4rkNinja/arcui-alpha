@@ -30,6 +30,8 @@ export interface HoldToConfirmProps extends Omit<ButtonHTMLAttributes<HTMLButton
   /** Hold length in milliseconds. */
   duration?: number;
   icon?: ReactNode;
+  /** Button height. "lg" suits a lone destructive action. */
+  size?: "sm" | "md" | "lg";
   /** `accent` (default) fills with the selected accent; `danger` is for an irreversible action; `neutral` fills with the foreground. */
   tone?: "accent" | "danger" | "neutral";
   /** Controls the done state. Set it back to false to reset the button; leave it undefined to let the button keep its own state. */
@@ -103,7 +105,7 @@ function useLabelWidth(reduced: boolean) {
 }
 
 /** A button that commits only after it is held, with the fill showing how long is left. */
-export function HoldToConfirm({ label, holdingLabel, confirmedLabel = "Done", onConfirm, duration = 1200, icon = <Icon icon={Delete02Icon} size={iconSize.md} />, tone = "accent", confirmed, onHoldChange, className, disabled, ...props }: HoldToConfirmProps) {
+export function HoldToConfirm({ label, holdingLabel, confirmedLabel = "Done", onConfirm, duration = 1200, icon = <Icon icon={Delete02Icon} size={iconSize.md} />, tone = "accent", size = "md", confirmed, onHoldChange, className, disabled, ...props }: HoldToConfirmProps) {
   const reduced = useReducedMotion() ?? false;
   const hintId = useId();
   const [ownDone, setOwnDone] = useState(false);
@@ -202,7 +204,7 @@ export function HoldToConfirm({ label, holdingLabel, confirmedLabel = "Done", on
 
   return <>
     <motion.span className={styles.press} style={{ scale }}>
-      <Button variant="secondary" {...props} ref={button} type="button" className={[styles.button, className].filter(Boolean).join(" ")} data-tone={tone} data-state={done ? "done" : holding ? "holding" : "idle"}
+      <Button variant="secondary" size={size} {...props} ref={button} type="button" className={[styles.button, className].filter(Boolean).join(" ")} data-tone={tone} data-state={done ? "done" : holding ? "holding" : "idle"}
         disabled={disabled} aria-disabled={done || undefined} aria-label={done ? confirmedLabel : label} aria-describedby={done ? undefined : hintId}
         onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release}
         onKeyDown={onKeyDown} onKeyUp={onKeyUp} onBlur={release} onContextMenu={event => event.preventDefault()}>

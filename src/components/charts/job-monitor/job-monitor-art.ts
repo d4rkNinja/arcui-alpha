@@ -1,33 +1,33 @@
 import { createElement, type ReactElement } from 'react'
 
-/** A platen press seen from the front: a flat bed, a pressing plate and two side posts. Drawn on a 24 by 24 grid. */
-export function PlatenPress(): ReactElement {
+/** A chip with pins, for the model being trained. Drawn on a 24 by 24 grid. */
+export function ModelMark(): ReactElement {
   return createElement(
     'svg',
-    { width: 24, height: 24, viewBox: '0 0 24 24', fill: 'none', 'aria-hidden': true },
-    createElement('path', { d: 'M5 20h14M7 20V6M17 20V6', stroke: 'var(--series-1)', strokeWidth: 2, strokeLinecap: 'round' }),
-    createElement('rect', { x: 7, y: 4, width: 10, height: 4, fill: 'var(--series-2)' }),
-    createElement('rect', { x: 9, y: 13, width: 6, height: 3, fill: 'none', stroke: 'var(--series-1)', strokeWidth: 2 }),
+    { width: 24, height: 24, viewBox: '0 0 24 24', fill: 'none', stroke: 'var(--series-1)', strokeWidth: 2, strokeLinecap: 'round', 'aria-hidden': true },
+    createElement('rect', { x: 6, y: 6, width: 12, height: 12, rx: 2 }),
+    createElement('path', { d: 'M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3' }),
   )
 }
 
-/** A reel of paper on its core with a ribbon coming off the bottom. */
-export function PaperReel(): ReactElement {
+/** Three linked nodes, an alternative model mark. */
+export function NetworkMark(): ReactElement {
   return createElement(
     'svg',
-    { width: 24, height: 24, viewBox: '0 0 24 24', fill: 'none', stroke: 'var(--series-1)', strokeWidth: 2.200, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
-    createElement('circle', { cx: 11, cy: 10, r: 7 }),
-    createElement('circle', { cx: 11, cy: 10, r: 2 }),
-    createElement('path', { d: 'M18 14.500l3 6H9' }),
+    { width: 24, height: 24, viewBox: '0 0 24 24', fill: 'none', stroke: 'var(--series-1)', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
+    createElement('circle', { cx: 6, cy: 7, r: 3 }),
+    createElement('circle', { cx: 18, cy: 7, r: 3 }),
+    createElement('circle', { cx: 12, cy: 18, r: 3 }),
+    createElement('path', { d: 'M9 7h6M7.500 9.500l3 6M16.500 9.500l-3 6' }),
   )
 }
 
-/** A small ledger book with a ribbon, for the order the run belongs to. */
-export function OrderLedger(): ReactElement {
+/** Stacked records, for the dataset the run reads. */
+export function DatasetMark(): ReactElement {
   return createElement(
     'svg',
-    { width: 14, height: 14, viewBox: '0 0 16 16', 'aria-hidden': true },
-    createElement('rect', { x: 2.500, y: 1.500, width: 11, height: 13, rx: 1, fill: 'var(--tone-amber)' }),
-    createElement('path', { d: 'M5 5h6M5 8h6M5 11h3.500', stroke: 'var(--surface)', strokeWidth: 1.300, strokeLinecap: 'round' }),
+    { width: 16, height: 16, viewBox: '0 0 16 16', fill: 'none', stroke: 'var(--text-secondary)', strokeWidth: 1.300, strokeLinecap: 'round', 'aria-hidden': true },
+    createElement('ellipse', { cx: 8, cy: 4, rx: 5.500, ry: 2 }),
+    createElement('path', { d: 'M2.500 4v8c0 1.100 2.500 2 5.500 2s5.500-.900 5.500-2V4M2.500 8c0 1.100 2.500 2 5.500 2s5.500-.900 5.500-2' }),
   )
 }

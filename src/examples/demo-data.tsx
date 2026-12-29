@@ -1,23 +1,14 @@
 /** Demos for the vendored data display, typography and block items. */
 import { iconSize } from '../design-system/tokens/tokens'
-import { useState, type ComponentType } from 'react'
+import { useEffect, useRef, useState, type ComponentType } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowRight, Bookmark, CalendarDays, Check, Clock, Copy, FileText, Folder, ListFilter, Plane, Plus, RefreshCw, RotateCcw, Save, Search, Send, Share2, SquarePen, Sun, Trash2, TrendingUp, TriangleAlert, User, UserMinus, UserPlus, Users, Wallet, WifiOff, X } from 'lucide-react'
-import { enter } from '../design-system/motion/presets'
+import { CalendarDays, Check, FileText, Folder, Play, Plus, RefreshCw, RotateCcw, TriangleAlert, User, X } from 'lucide-react'
+import { collapse, enter } from '../design-system/motion/presets'
 import { Button } from '../components/actions/button/button'
+import { CopyButton } from '../components/actions/copy-button/copy-button'
 import { AnimatedCounter } from '../components/data-display/animated-counter/animated-counter'
 import { Avatar } from '../components/data-display/avatar/avatar'
-import { AvatarGroup } from '../components/data-display/avatar-group/avatar-group'
 import { Badge } from '../components/data-display/badge/badge'
-import { Card } from '../components/data-display/card/card'
-import { CardStack } from '../components/data-display/card-stack/card-stack'
-import { Carousel } from '../components/data-display/carousel/carousel'
-import { ChatThread, type ChatMessage } from '../components/data-display/chat-thread/chat-thread'
-import { CodeBlock } from '../components/data-display/code-block/code-block'
-import { FilterToolbar, type FilterChip } from '../components/data-display/filter-toolbar/filter-toolbar'
-import { ImageCompare } from '../components/data-display/image-compare/image-compare'
-import { JsonViewer } from '../components/data-display/json-viewer/json-viewer'
-import { Kbd } from '../components/data-display/kbd/kbd'
 import { MetricCard } from '../components/data-display/metric-card/metric-card'
 import { PlanMatrix } from '../components/data-display/plan-matrix/plan-matrix'
 import { ReorderableList, type ReorderableItem } from '../components/data-display/reorderable-list/reorderable-list'
@@ -31,7 +22,7 @@ import { InViewTitle, type InViewTitleVariant } from '../components/typography/i
 import { TextMorph } from '../components/typography/text-morph/text-morph'
 import { TextReveal } from '../components/typography/text-reveal/text-reveal'
 import { TextShimmer } from '../components/typography/text-shimmer/text-shimmer'
-import { WaveText, type WaveTextVariant } from '../components/typography/wave-text/wave-text'
+import { WaveText, type WaveTextHandle, type WaveTextVariant } from '../components/typography/wave-text/wave-text'
 import { SlotText } from '../components/special/slot-text/slot-text'
 import { CommandPalette } from '../blocks/navigation/command-palette/command-palette'
 import { PageHeader } from '../blocks/navigation/page-header/page-header'
@@ -49,515 +40,269 @@ import { SiteFooterBlock } from '../blocks/marketing/site-footer/site-footer'
 import { StatsBandBlock } from '../blocks/marketing/stats-band/stats-band'
 import { EmptyStates } from '../blocks/onboarding/empty-states/empty-states'
 import { v2Avatar } from '../utilities/arc/v2-avatars'
-import { art } from '../utilities/art'
-import { Center, Column, Foot, Lines, Meta, Muted, Photo, Row, Surface, Title, Window } from './stage'
-import s from './stage.module.css'
+import { ChatThreadDemo } from './data-a/chat-thread'
+import { ImageCompareDemo } from './data-a/image-compare'
+import { CarouselDemo } from './data-a/carousel'
+import { CardStackDemo } from './data-a/card-stack'
+import { CardDemo } from './data-a/card'
+import { BadgeDemo } from './data-a/badge'
+import { AvatarGroupDemo } from './data-a/avatar-group'
+import { AvatarDemo } from './data-a/avatar'
+import { AnimatedCounterDemo } from './data-a/animated-counter'
+import { Center, Column, Muted, Row } from './stage'
+import { KbdDemo } from './data-a/kbd'
+import { JsonViewerDemo } from './data-a/json-viewer'
+import { FilterToolbarDemo } from './data-a/filter-toolbar'
+import { CodeBlockDemo } from './data-a/code-block'
 import d from './demo-data.module.css'
-import stage from './stage.module.css'
+import b from './demo-data-b.module.css'
 
 const NOW = Date.UTC(2026, 2, 4, 12)
 const HOUR = 3_600_000
 const later = (ms = 900) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 const face = (name: string, size: 'sm' | 'md' = 'sm') => <Avatar name={name} src={v2Avatar(name)} size={size} />
 
-function CounterDemo() {
-  const [v, set] = useState(12840)
-  return (
-    <Center width="lg">
-      <Window title="Response report" width="lg">
-        <Meta><FileText size={iconSize.sm} aria-hidden="true" /> Sample survey · updated 4 minutes ago</Meta>
-        <div className={d.reportHero}>
-          <div className={d.counterPanel}>
-            <span className={d.metricName}>Total responses</span>
-            <span className={d.counterValue}><AnimatedCounter value={v} animateOnView /></span>
-          </div>
-          <dl className={d.reportFacts}>
-            <div><dt>Completion</dt><dd>68%</dd></div>
-            <div><dt>Today</dt><dd>240</dd></div>
-            <div><dt>Target</dt><dd>18,000</dd></div>
-          </dl>
-        </div>
-        <Lines count={2} />
-        <Foot>
-          <Button size="sm" onClick={() => set(v + 240)}><Plus size={iconSize.sm} aria-hidden="true" /> Add 240 responses</Button>
-          <span data-push=""><Badge tone="info">Sample data</Badge></span>
-        </Foot>
-      </Window>
-      <Muted>Sample analytics. Importing only changes this preview.</Muted>
-    </Center>
-  )
-}
-
-function AvatarDemo() {
-  const reviewers = [
-    { name: 'Emma Collins', role: 'Product design', note: 'Reviewing copy', status: 'online' as const, size: 'md' as const },
-    { name: 'Marcus Johnson', role: 'Engineering', note: 'Offline until Monday', status: 'offline' as const, size: 'md' as const },
-    { name: 'Ava Mitchell', role: 'Research', note: 'Away in interviews', status: 'away' as const, size: 'md' as const },
-  ]
-  return (
-    <Center width="lg">
-      <Window title="Launch reviewers" width="lg">
-        <Meta><Users size={iconSize.sm} aria-hidden="true" /> Sample team directory · 4 reviewers</Meta>
-        <div className={d.personFeature}>
-          <Avatar name="Priya Shah" size="lg" status="busy" />
-          <Title detail="Design lead · final approval">Priya Shah</Title>
-          <Badge tone="warning">Busy</Badge>
-        </div>
-        <ul className={d.peopleList}>
-          {reviewers.map((person) => (
-            <li key={person.name}>
-              <Avatar name={person.name} src={v2Avatar(person.name)} size={person.size} status={person.status} />
-              <Title detail={person.role}>{person.name}</Title>
-              <span>{person.note}</span>
-            </li>
-          ))}
-          <li>
-            <Avatar name="Design System" size="md" shape="square" />
-            <Title detail="Shared team">Design system reviewers</Title>
-            <span>12 members</span>
-          </li>
-        </ul>
-        <Foot>
-          <Muted>Approval is due Friday.</Muted>
-          <span data-push=""><Button size="sm" variant="secondary">Manage reviewers</Button></span>
-        </Foot>
-      </Window>
-      <Muted>Sample people. Presence is illustrative only.</Muted>
-    </Center>
-  )
-}
-
-const crew = ['Emma Collins', 'Marcus Johnson', 'Ava Mitchell', 'Sofia Ramirez', 'Daniel Kim', 'Jasmine Brooks', 'Nathan Cole', 'Diane Foster'].map((name) => ({ name, src: v2Avatar(name) }))
-function AvatarGroupDemo() {
-  const [n, setN] = useState(5)
-  return (
-    <Center width="lg">
-      <Window title="Checkout flows v3" width="lg">
-        <Meta><FileText size={iconSize.sm} aria-hidden="true" /> Design file · edited 12 minutes ago</Meta>
-        <div className={d.sharePanel}>
-          <div>
-            <Title detail={`${n} of ${crew.length} reviewers can edit`}>Shared with the launch crew</Title>
-            <p>Open the group to see everyone already inside the file.</p>
-          </div>
-          <AvatarGroup members={crew.slice(0, n)} size="md" expandable />
-        </div>
-        <Lines count={2} />
-        <Foot>
-          <Button size="sm" variant="secondary" disabled={n <= 1} onClick={() => setN(n - 1)}><UserMinus size={iconSize.sm} aria-hidden="true" /> Remove</Button>
-          <Button size="sm" variant="secondary" disabled={n >= crew.length} onClick={() => setN(n + 1)}><UserPlus size={iconSize.sm} aria-hidden="true" /> Add reviewer</Button>
-          <span data-push=""><Button size="sm"><Share2 size={iconSize.sm} aria-hidden="true" /> Share file</Button></span>
-        </Foot>
-      </Window>
-      <Muted>Sample sharing controls. Nobody is invited from this preview.</Muted>
-    </Center>
-  )
-}
-
-function BadgeDemo() {
-  const [variant, setVariant] = useState('soft')
-  const [tags, setTags] = useState(['Design'])
-  const v = variant as 'soft' | 'outline'
-  const issues = [
-    { id: 'CHK-136', title: 'Add edit links to the review step', owner: 'Emma Collins', status: 'In review', tone: 'info' as const, icon: <Clock size={iconSize.xs} aria-hidden="true" /> },
-    { id: 'CHK-135', title: 'Wallet sheet opens twice after retry', owner: 'Marcus Johnson', status: 'Pending', tone: 'warning' as const, icon: <TriangleAlert size={iconSize.xs} aria-hidden="true" /> },
-    { id: 'CHK-131', title: 'Show delivery estimates before payment', owner: 'Ava Mitchell', status: 'Draft', tone: 'neutral' as const, icon: <SquarePen size={iconSize.xs} aria-hidden="true" /> },
-    { id: 'CHK-127', title: 'Preselect the last used card', owner: 'Daniel Kim', status: 'Done', tone: 'success' as const, icon: <Check size={iconSize.xs} aria-hidden="true" /> },
-  ]
-  return (
-    <Center width="xl">
-      <Window title="Release triage" width="xl">
-        <div className={d.toolbarLine}>
-          <Meta><ListFilter size={iconSize.sm} aria-hidden="true" /> 4 sample issues · checkout launch</Meta>
-          <SegmentedControl label="Badge style" value={variant} onValueChange={setVariant} options={[{ value: 'soft', label: 'Soft' }, { value: 'outline', label: 'Outline' }]} />
-        </div>
-        <ul className={d.issueList}>
-          {issues.map((issue) => (
-            <li key={issue.id}>
-              <div className={d.issueCopy}><strong>{issue.title}</strong><span>{issue.id} · {issue.owner}</span></div>
-              <Badge variant={v} tone={issue.tone} icon={issue.icon}>{issue.status}</Badge>
-            </li>
-          ))}
-        </ul>
-        <Foot>
-          <span className={d.filterText}>Active label</span>
-          {tags.map((t) => <Badge key={t} variant={v} tone="info" removeLabel={`Remove ${t}`} onRemove={() => setTags(tags.filter((x) => x !== t))}>{t}</Badge>)}
-          {tags.length < 1 && <Button size="sm" variant="ghost" onClick={() => setTags(['Design'])}>Restore label</Button>}
-          <span data-push=""><Badge variant={v} tone="info">12 open</Badge></span>
-        </Foot>
-      </Window>
-      <Muted>Sample triage. Removing the label affects only this preview.</Muted>
-    </Center>
-  )
-}
-
-function CardDemo() {
-  const [saved, setSaved] = useState(false)
-  return (
-    <Center width="xl">
-      <Window title="Collection results" width="xl">
-        <Row between>
-          <Meta><Search size={iconSize.sm} aria-hidden="true" /> 18 sample pieces · lobby suite</Meta>
-          <Badge tone="info">Quick look</Badge>
-        </Row>
-        <div className={d.cardScene}>
-          <Card
-            title="Lobby lounge"
-            description="Cobalt velvet, chrome and walnut."
-            media={<div className={d.media}><Photo src={art.chair} alt="Blue velvet lounge chair" /></div>}
-            avatar={face('Sofia Ramirez')}
-            meta="Sofia Ramirez"
-            details={<p>Cobalt velvet over a walnut frame, with a chrome side table. Sample content for the quick look.</p>}
-            status={saved ? 'Saved just now' : '2 hours ago'}
-            action={<Button size="sm" aria-pressed={saved} onClick={() => setSaved(!saved)}><Bookmark size={iconSize.sm} aria-hidden="true" /> {saved ? 'Saved' : 'Save'}</Button>}
-          />
-          <aside className={d.cardNotes} aria-label="Curator notes">
-            <Title detail="Sofia Ramirez">Curator note</Title>
-            <Lines count={4} />
-            <div className={d.noteFact}><strong>Palette</strong><span>Cobalt, walnut, chrome</span></div>
-            <div className={d.noteFact}><strong>Placement</strong><span>North lounge wall</span></div>
-          </aside>
-        </div>
-        <Foot>
-          <Muted>Result 2 of 18 in this sample collection.</Muted>
-          <span data-push=""><Button size="sm" variant="ghost">Next result <ArrowRight size={iconSize.sm} data-nudge="" aria-hidden="true" /></Button></span>
-        </Foot>
-      </Window>
-      <Muted>Sample collection. Saving stays inside this preview.</Muted>
-    </Center>
-  )
-}
-
-const trips = [
-  { id: 'LIS', city: 'Lisbon', country: 'Portugal', dates: '14–17 Oct', flight: '3h 35m direct from Berlin', weather: '22° and mostly sunny', price: 'From €780 per person' },
-  { id: 'NAP', city: 'Naples', country: 'Italy', dates: '2 to 6 Nov', flight: '2h 05m direct from Berlin', weather: '19° with sea breeze', price: 'From €640 per person' },
-  { id: 'INN', city: 'Innsbruck', country: 'Austria', dates: '9 to 12 Dec', flight: '1h 20m direct from Berlin', weather: '2° and snow', price: 'From €520 per person' },
-]
-function CardStackDemo() {
-  const [last, setLast] = useState('Drag a card, use the arrow keys, or choose an action.')
-  return (
-    <Center width="lg">
-      <Window title="Trip shortlist" width="lg">
-        <Row between>
-          <Meta><Plane size={iconSize.sm} aria-hidden="true" /> 3 sample destinations · team offsite</Meta>
-          <Badge tone="info">Round 1</Badge>
-        </Row>
-        <CardStack
-          label="Trips"
-          items={trips}
-          getKey={(t) => t.id}
-          getLabel={(t) => t.city}
-          labels={{ left: 'Skip', right: 'Shortlist' }}
-          onDecide={(t, decision) => setLast(`${t.city} ${decision === 'right' ? 'shortlisted' : 'skipped'}, simulated`)}
-          onUndo={(t) => setLast(`${t.city} is back in the deck`)}
-          onReset={() => setLast('The sample deck was restored')}
-          renderCard={(t) => (
-            <div className={d.deck}>
-              <Row between><Badge tone="info">{t.id}</Badge><Muted>{t.dates}</Muted></Row>
-              <div className={d.deckTitle}><Title detail={t.country}>{t.city}</Title></div>
-              <ul className={d.facts}>
-                <li className={d.fact}><Plane size={iconSize.sm} aria-hidden="true" />{t.flight}</li>
-                <li className={d.fact}><Sun size={iconSize.sm} aria-hidden="true" />{t.weather}</li>
-                <li className={d.fact}><Wallet size={iconSize.sm} aria-hidden="true" />{t.price}</li>
-              </ul>
-            </div>
-          )}
-        />
-        <Foot>
-          <Muted>{last}</Muted>
-          <span data-push=""><Badge>Sample trips</Badge></span>
-        </Foot>
-      </Window>
-    </Center>
-  )
-}
-
-const products = [['Writing desk', '$920', 'Solid ash', art.desk], ['Opal table lamp', '$640', 'Dimmable glass', art.lamp], ['Wool throw', '$180', 'Saffron weave', art.throw], ['Stoneware vase', '$240', 'Cobalt glaze', art.vase], ['Velvet lounge chair', '$1,480', 'Cobalt fabric', art.chair]] as const
-function CarouselDemo() {
-  return (
-    <Center width="xl">
-      <Window title="Autumn catalogue" width="xl">
-        <Row between>
-          <Meta><FileText size={iconSize.sm} aria-hidden="true" /> Featured furniture · sample products</Meta>
-          <Badge tone="info">5 pieces</Badge>
-        </Row>
-        <Carousel label="Featured products" slideSize="min(38cqw, calc(var(--unit) * 64))" defaultIndex={1} interval={3600}>
-          {products.map(([name, price, note, src]) => (
-            <figure key={name} className={d.slide}>
-              <div className={d.slideArt}><Photo src={src} alt={name} /></div>
-              <figcaption className={d.caption}>
-                <div className={d.slideHead}><strong>{name}</strong><span>{price}</span></div>
-                <span className={d.slideNote}>{note}</span>
-              </figcaption>
-            </figure>
-          ))}
-        </Carousel>
-        <Foot>
-          <Muted>Drag, swipe, use the arrows, or start rotation from the carousel controls.</Muted>
-          <span data-push=""><Button size="sm" variant="ghost">View catalogue <ArrowRight size={iconSize.sm} data-nudge="" aria-hidden="true" /></Button></span>
-        </Foot>
-      </Window>
-      <Muted>Sample catalogue. Rotation starts only after pressing play.</Muted>
-    </Center>
-  )
-}
-
-const chatStart: ChatMessage[] = [
-  { id: '1', authorId: 'chloe', text: 'All 48,210 rows came through. Thank you both!', createdAt: NOW - HOUR },
-  { id: '2', authorId: 'chloe', createdAt: NOW - HOUR + 30_000, attachments: [{ id: 'a', name: 'sunrise.png', kind: 'image', url: art.mountains, width: 320, height: 320, alt: 'Sunrise over mountains' }] },
-  { id: '3', authorId: 'chloe', text: 'Sunrise at the offsite', createdAt: NOW - HOUR + 60_000, reactions: [{ emoji: '❤️', count: 1 }] },
-  { id: '4', authorId: 'me', text: 'Glad it worked. Enjoy the view!', createdAt: NOW - 60_000, status: 'read' },
-]
-function ChatDemo() {
-  const [messages, setMessages] = useState(chatStart)
-  const [typing, setTyping] = useState<string[]>([])
-  return (
-    <Column width="xl" style={{ maxWidth: 'calc(var(--unit) * 140)' }}>
-      <div className={d.chat}>
-        <div className={d.chatHead}>
-          <AvatarGroup size="sm" members={[{ name: 'Chloe Nguyen', src: v2Avatar('Chloe Nguyen') }, { name: 'Daniel Kim', src: v2Avatar('Daniel Kim') }]} />
-          <Title detail="Chloe Nguyen, Daniel Kim">CSV export limit</Title>
-          <WifiOff size={iconSize.md} aria-label="Offline, replies are simulated" role="img" />
-        </div>
-        <div className={d.chatBody}>
-          <ChatThread
-            currentUserId="me"
-            participants={[{ id: 'me', name: 'You', avatar: v2Avatar('Emma Collins') }, { id: 'chloe', name: 'Chloe', avatar: v2Avatar('Chloe Nguyen') }]}
-            messages={messages}
-            typing={typing}
-            readBy={{ chloe: '4' }}
-            placeholder="Reply to Chloe"
-          onReact={(id, emoji) => setMessages((all) => all.map((m) => {
-            if (m.id !== id) return m
-            const rs = m.reactions ?? []
-            const hit = rs.find((r) => r.emoji === emoji)
-            return { ...m, reactions: hit ? rs.map((r) => (r === hit ? { ...r, mine: !r.mine, count: r.count + (r.mine ? -1 : 1) } : r)).filter((r) => r.count > 0) : [...rs, { emoji, count: 1, mine: true }] }
-          }))}
-          onSend={(draft) => {
-            setMessages((all) => [...all, { id: `me-${all.length}`, authorId: 'me', text: draft.text, createdAt: NOW + all.length * 1000, status: 'sent' }])
-            setTyping(['chloe'])
-            void later(1800).then(() => {
-              setTyping([])
-              setMessages((all) => [...all, { id: `c-${all.length}`, authorId: 'chloe', text: 'Got it. This reply is simulated.', createdAt: NOW + all.length * 1000 }])
-            })
-          }}
-        />
-        </div>
-      </div>
-    </Column>
-  )
-}
-
-const snippet = `<Button variant="secondary">
-  Review changes
-</Button>`
-
-const filterFields = [
-  { id: 'status', label: 'Status', options: ['Open', 'In review', 'Done'] },
-  { id: 'owner', label: 'Owner', options: ['Emma Collins', 'Ava Mitchell', 'Daniel Kim'] },
-  { id: 'label', label: 'Label', options: ['Bug', 'Design', 'Docs'] },
-]
-const startFilters: FilterChip[] = [{ id: 'status', label: 'Status', value: 'In review' }, { id: 'owner', label: 'Owner', value: 'Emma Collins' }]
-const filterIssues = [
-  { title: 'Add edit links to the review step', status: 'In review', owner: 'Emma Collins', label: 'Design' },
-  { title: 'Show delivery estimates before payment', status: 'In review', owner: 'Emma Collins', label: 'Docs' },
-  { title: 'Wallet sheet opens twice after retry', status: 'Open', owner: 'Daniel Kim', label: 'Bug' },
-  { title: 'Preselect the last used card', status: 'Done', owner: 'Ava Mitchell', label: 'Design' },
-  { title: 'Saved card list clips the expiry date', status: 'Open', owner: 'Emma Collins', label: 'Bug' },
-]
-function FilterDemo() {
-  const [filters, set] = useState(startFilters)
-  const shown = filterIssues.filter((issue) => filters.every((f) => issue[f.id as keyof typeof issue] === f.value))
-  return (
-    <Surface width="xl" style={{ maxWidth: 'calc(var(--unit) * 180)' }}>
-      <Title detail={`${shown.length} of ${filterIssues.length} sample issues`}>Checkout issues</Title>
-      <FilterToolbar filters={filters} onRemove={(id) => set((f) => f.filter((x) => x.id !== id))} onClearAll={() => set([])} addFilter={{ fields: filterFields, onAdd: (chip) => set((f) => [...f.filter((x) => x.id !== chip.id), chip]) }} />
-      <ul className={stage.list}>
-        {shown.map((issue) => <li key={issue.title} className={stage.item}><span>{issue.title}</span><span>{issue.status}</span></li>)}
-      </ul>
-      {!shown.length && <Muted>No sample issue matches these filters.</Muted>}
-    </Surface>
-  )
-}
-
-function CompareDemo() {
-  const [orientation, setOrientation] = useState<'horizontal' | 'vertical'>('horizontal')
-  const [position, setPosition] = useState(50)
-  return (
-    <Center>
-      <Column width="xl" style={{ maxWidth: 'calc(var(--unit) * 135)' }}><ImageCompare orientation={orientation} position={position} onPositionChange={setPosition} before={<Photo src={art.stone} alt="Coast before colour grading" />} after={<Photo src={art.coast} alt="Coast after colour grading" />} /></Column>
-      <Row>
-        <SegmentedControl label="Orientation" value={orientation} onValueChange={(v) => setOrientation(v as 'vertical')} options={[{ value: 'horizontal', label: 'Horizontal' }, { value: 'vertical', label: 'Vertical' }]} />
-        <Button size="sm" variant="secondary" aria-label="Reset divider" onClick={() => setPosition(50)}><RotateCcw size={iconSize.sm} /></Button>
-      </Row>
-    </Center>
-  )
-}
-
-const order = {
-  id: 'ord_8Kd2Q7', object: 'order', status: 'fulfilled', livemode: false, created: 1757851200, currency: 'usd', amount_total: 48600,
-  customer: { id: 'cus_19', name: 'Priya Shah', email: 'priya@example.com', country: 'GB', tier: 'standard' },
-  items: [{ sku: 'lamp-01', quantity: 1 }, { sku: 'throw-04', quantity: 2 }, { sku: 'vase-02', quantity: 1 }],
-  shipping: { carrier: 'DHL', service: 'express', tracking: 'JD0146', eta: '2026-09-12' },
-  discount: null,
-  tax: 3600,
-  refunded: false,
-}
-
-function JsonDemo() {
-  return (
-    <Column width="xl" style={{ maxWidth: 'calc(var(--unit) * 163)' }}>
-      <div className={d.apiHead}>
-        <Row><Badge tone="info">GET</Badge><span className={d.mono}>/orders/ord_8Kd2Q7</span></Row>
-        <Row><Badge tone="success">200 OK</Badge><span className={d.mono}>84 ms</span></Row>
-      </div>
-      <JsonViewer rootName="order" data={order} defaultExpandDepth={1} maxHeight={360} />
-      <Muted>Search for <code className={d.mono}>refund</code></Muted>
-    </Column>
-  )
-}
-
-function KbdDemo() {
-  const [platform, setPlatform] = useState<'mac' | 'pc'>('pc')
-  const [last, setLast] = useState('Simulated draft actions')
-  return (
-    <Column width="lg" style={{ maxWidth: 'calc(var(--unit) * 110)' }}>
-      <Row between><Muted>Shortcuts</Muted><SegmentedControl label="Platform" value={platform} onValueChange={(v) => setPlatform(v as 'mac')} options={[{ value: 'mac', label: 'macOS' }, { value: 'pc', label: 'Windows' }]} /></Row>
-      <Surface width="lg" style={{ padding: 'var(--space-2) 0', gap: 0 }}>
-        <div className={d.shortcut}><strong>Quarterly update</strong><span><Badge size="sm">Draft</Badge></span></div>
-        <ul className={d.shortcutList}>
-          {([['Save draft', 'mod+s', <Save key="i" size={iconSize.md} />], ['Duplicate', 'mod+d', <Copy key="i" size={iconSize.md} />], ['Send to team', 'mod+enter', <Send key="i" size={iconSize.md} />], ['Discard changes', 'mod+backspace', <Trash2 key="i" size={iconSize.md} />]] as const).map(([label, keys, icon]) => (
-            <li key={label} className={`${d.shortcut} ${label === 'Discard changes' ? d.danger : ''}`}>{icon}<span>{label}</span><span><Kbd keys={keys} platform={platform} listen onTrigger={(e) => { e.preventDefault(); setLast(`${label}, simulated`) }} /></span></li>
-          ))}
-        </ul>
-      </Surface>
-      <p className={s.muted} style={{ textAlign: 'center' }}>{last}</p>
-    </Column>
-  )
-}
 
 function MetricDemo() {
   const data = {
-    '7': { value: 2486, change: '+18.4%', trend: [2100, 2180, 2050, 2240, 2310, 2405, 2486], labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] },
-    '30': { value: 9120, change: '+6.2%', trend: [8590, 8710, 8480, 8820, 8960, 9120], labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Today'] },
-    '90': { value: 24310, change: '+31.7%', trend: [18460, 19200, 21040, 20380, 22900, 24310], labels: ['Oct', 'Early Nov', 'Late Nov', 'Dec', 'Jan', 'Feb'] },
+    '7': { label: 'Weekly active members', value: 3174, change: '+9.3%', goal: 3500, trend: [2890, 2935, 2902, 3018, 3066, 3121, 3174], labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] },
+    '30': { label: 'Monthly active members', value: 11806, change: '+4.1%', goal: 12500, trend: [11240, 11385, 11190, 11520, 11690, 11806], labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Today'] },
+    '90': { label: 'Quarterly active members', value: 27450, change: '-1.8%', goal: 30000, trend: [27960, 28610, 28140, 28330, 27720, 27450], labels: ['Oct', 'Early Nov', 'Late Nov', 'Dec', 'Jan', 'Feb'] },
   }
   const [range, setRange] = useState<keyof typeof data>('7')
+  const [state, setState] = useState<'ready' | 'loading' | 'error'>('ready')
+  const attempts = useRef(0)
   const current = data[range]
+  const refresh = async () => {
+    setState('loading')
+    await later()
+    setState(attempts.current++ % 2 === 0 ? 'error' : 'ready')
+  }
   return (
-    <Center width="md">
-      <Column width="md" style={{ maxWidth: 'calc(var(--unit) * 74.5)' }}><MetricCard label="Weekly active users" value={current.value} change={current.change} context={`Sample data, last ${range} days`} trend={current.trend} trendLabels={current.labels} goal={30000} /></Column>
-      <SegmentedControl label="Period" value={range} onValueChange={(v) => setRange(v as keyof typeof data)} options={[{ value: '7', label: '7D' }, { value: '30', label: '30D' }, { value: '90', label: '90D' }]} />
-    </Center>
+    <div className={`${b.scene} ${b.narrow}`}>
+      <MetricCard label={current.label} value={current.value} change={current.change} context={`Sample data, last ${range} days`} trend={current.trend} trendLabels={current.labels} goal={current.goal} loading={state === 'loading'} error={state === 'error' ? 'The figure did not load. Check the connection and try again.' : undefined} onRetry={() => void refresh()} />
+      <div className={b.controls}>
+        <SegmentedControl label="Period" value={range} onValueChange={(v) => setRange(v as keyof typeof data)} options={[{ value: '7', label: '7D' }, { value: '30', label: '30D' }, { value: '90', label: '90D' }]} />
+        <Button variant="ghost" disabled={state === 'loading'} onClick={() => void refresh()}><RefreshCw size={iconSize.sm} aria-hidden="true" /> Refresh</Button>
+      </div>
+      <p className={b.note}>Refresh is simulated. The first one fails.</p>
+    </div>
   )
 }
 
 const sprintPlan: ReorderableItem[] = [
-  { id: '1', title: 'Clarify onboarding', detail: 'Product brief' },
-  { id: '2', title: 'Review empty states', detail: 'Design system' },
-  { id: '3', title: 'Ship the update', detail: 'Release checklist' },
-  { id: '4', title: 'Record the walkthrough', detail: 'Help center' },
+  { id: '1', title: 'Fix the checkout timeout', detail: 'Payments', meta: face('Emma Collins') },
+  { id: '2', title: 'Redesign empty states', detail: 'Design system', meta: face('Daniel Kim') },
+  { id: '3', title: 'Add audit log export', detail: 'Security', meta: face('Ava Mitchell') },
+  { id: '4', title: 'Rewrite the setup guide', detail: 'Docs', meta: face('Marcus Johnson') },
 ]
 function ReorderDemo() {
   const [items, set] = useState(sprintPlan)
-  const moved = items.filter((item, i) => sprintPlan[i].id !== item.id).length
+  const moved = items.some((item, i) => sprintPlan[i].id !== item.id)
   return (
-    <Center width="lg">
-      <Window title="This week, in order" width="lg">
-        <Meta><ListFilter size={iconSize.sm} aria-hidden="true" /> Sample plan · drag a row or use its arrows</Meta>
-        <ReorderableList items={items} onReorder={set} />
-        <Foot>
-          <Muted>{moved ? `Next up: ${items[0].title}` : 'Matches the agreed order.'}</Muted>
-          <span data-push=""><Button size="sm" variant="ghost" disabled={!moved} onClick={() => set(sprintPlan)}><RotateCcw size={iconSize.sm} /> Reset order</Button></span>
-        </Foot>
-      </Window>
-    </Center>
+    <div className={`${b.scene} ${b.medium}`}>
+      <div className={b.head}>
+        <div className={b.title}><strong>Release priorities</strong><span>Next up: {items[0].title}</span></div>
+        <Button variant="ghost" disabled={!moved} onClick={() => set(sprintPlan)}><RotateCcw size={iconSize.sm} aria-hidden="true" /> Reset</Button>
+      </div>
+      <ReorderableList items={items} onReorder={set} label="Release priorities" />
+    </div>
   )
 }
 
-type Project = { name: string; owner: string; status: string; due: string; order: number; score: number } & Record<string, unknown>
+const planPrices = [
+  { id: 'starter', name: 'Starter', amount: '$0', unit: 'per month' },
+  { id: 'growth', name: 'Growth', amount: '$18', unit: 'per seat' },
+  { id: 'scale', name: 'Scale', amount: '$36', unit: 'per seat' },
+]
+const planGroups = [
+  { id: 'workspace', label: 'Workspace', rows: [
+    { label: 'Projects', values: { starter: '5', growth: 'Unlimited', scale: 'Unlimited' } },
+    { label: 'Saved views', values: { starter: true, growth: true, scale: true } },
+    { label: 'Automations', hint: 'Rules that run when a task changes', values: { starter: false, growth: true, scale: true } },
+    { label: 'Custom fields', values: { starter: false, growth: true, scale: true } },
+  ] },
+  { id: 'people', label: 'People', rows: [
+    { label: 'Guest seats', values: { starter: '3', growth: '25', scale: 'Unlimited' } },
+    { label: 'Threads on every task', values: { starter: true, growth: true, scale: true } },
+    { label: 'Approval steps', values: { starter: false, growth: false, scale: true } },
+  ] },
+  { id: 'security', label: 'Security', rows: [
+    { label: 'Two-step sign-in', values: { starter: true, growth: true, scale: true } },
+    { label: 'Single sign-on', values: { starter: false, growth: false, scale: true } },
+    { label: 'Activity history', values: { starter: '7 days', growth: '90 days', scale: '2 years' } },
+  ] },
+]
+function PlanDemo() {
+  const [chosen, setChosen] = useState('starter')
+  return (
+    <div className={`${b.scene} ${b.wide}`}>
+      <PlanMatrix
+        title="Compare plans"
+        description="Sample pricing"
+        defaultPlan="growth"
+        plans={planPrices.map(({ id, name, amount, unit }) => ({
+          id,
+          name,
+          featured: id === 'growth',
+          price: <span className={b.price}><strong>{amount}</strong><span>{unit}</span></span>,
+          action: (
+            <Button size="sm" variant={id === 'growth' && chosen !== id ? 'primary' : 'secondary'} disabled={chosen === id} onClick={() => setChosen(id)} aria-label={chosen === id ? `${name} is your plan` : `Choose ${name}`}>
+              {chosen === id ? 'Your plan' : 'Choose'}
+            </Button>
+          ),
+        }))}
+        groups={planGroups}
+      />
+      <p className={b.note} role="status">Choosing a plan is simulated.</p>
+    </div>
+  )
+}
+
+type Project = { name: string; owner: string; status: string; due: string; order: number; tasks: number } & Record<string, unknown>
 const tableRows: Project[] = [
-  { name: 'Docs refresh', owner: 'Marcus Johnson', status: 'Done', due: 'Sep 18', order: 1, score: 97 },
-  { name: 'Aurora redesign', owner: 'Emma Collins', status: 'In review', due: 'Oct 2', order: 3, score: 92 },
-  { name: 'Billing migration', owner: 'Noah Williams', status: 'On track', due: 'Oct 14', order: 4, score: 86 },
-  { name: 'Mobile setup', owner: 'Daniel Kim', status: 'On track', due: 'Nov 6', order: 5, score: 78 },
-  { name: 'Cinder analytics', owner: 'Jasmine Brooks', status: 'At risk', due: 'Sep 28', order: 2, score: 64 },
+  { name: 'Invoice export', owner: 'Emma Collins', status: 'In review', due: 'Mar 11', order: 2, tasks: 5 },
+  { name: 'Role permissions', owner: 'Daniel Kim', status: 'On track', due: 'Mar 18', order: 3, tasks: 12 },
+  { name: 'Search rebuild', owner: 'Jasmine Brooks', status: 'At risk', due: 'Mar 24', order: 4, tasks: 21 },
+  { name: 'Usage alerts', owner: 'Marcus Johnson', status: 'Done', due: 'Mar 3', order: 1, tasks: 0 },
+  { name: 'Public API keys', owner: 'Ava Mitchell', status: 'On track', due: 'Apr 7', order: 5, tasks: 9 },
+  { name: 'Audit log', owner: 'Sofia Ramirez', status: 'In review', due: 'Apr 22', order: 6, tasks: 7 },
 ]
 const tone: Record<string, 'neutral' | 'info' | 'success' | 'warning'> = { Done: 'neutral', 'In review': 'info', 'On track': 'success', 'At risk': 'warning' }
+function TableDemo() {
+  const [mode, setMode] = useState('data')
+  return (
+    <div className={`${b.scene} ${b.wide}`}>
+      <SortableDataTable<Project>
+        caption="Projects"
+        title="Projects"
+        description="Sample data"
+        selectable
+        itemName={{ one: 'project', other: 'projects' }}
+        bulkActions={(keys) => <CopyButton size="sm" label="Copy names" value={keys.join('\n')} />}
+        rowKey={(r) => r.name}
+        rows={mode === 'empty' ? [] : tableRows}
+        loading={mode === 'loading'}
+        emptyMessage="No projects yet. New projects appear here."
+        defaultSort={{ key: 'order', direction: 'asc' }}
+        columns={[
+          { key: 'name', label: 'Project', sortable: true, width: '25%' },
+          { key: 'owner', label: 'Owner', sortable: true, width: '27%', render: (v) => <Row>{face(String(v))}{String(v)}</Row> },
+          { key: 'status', label: 'Status', sortable: true, width: '20%', render: (v) => <Badge tone={tone[String(v)]}>{String(v)}</Badge> },
+          { key: 'order', label: 'Due', sortable: true, numeric: false, width: '13%', render: (_, r) => <span className={d.dueCell}>{r.due}</span> },
+          { key: 'tasks', label: 'Open', sortable: true, numeric: true, width: '15%' },
+        ]}
+      />
+      <div className={b.controls}>
+        <SegmentedControl label="Table state" value={mode} onValueChange={setMode} options={[{ value: 'data', label: 'Projects' }, { value: 'loading', label: 'Loading' }, { value: 'empty', label: 'Empty' }]} />
+      </div>
+    </div>
+  )
+}
 
 const presence = [
-  { name: 'Emma Collins', role: 'Reviewing checkout copy', status: 'online' },
-  { name: 'Daniel Kim', role: 'In a pairing session', status: 'busy' },
-  { name: 'Ava Mitchell', role: 'Back at 2 pm', status: 'away' },
-  { name: 'Marcus Johnson', role: 'Offline since yesterday', status: 'offline' },
+  { value: 'online', label: 'Online' },
+  { value: 'away', label: 'Away since 2:10 pm' },
+  { value: 'busy', label: 'Busy until 4:30 pm' },
+  { value: 'offline', label: 'Offline' },
+]
+const services = [
+  { name: 'Public API', status: 'online', label: 'Operational' },
+  { name: 'Webhooks', status: 'degraded', label: 'Degraded' },
+  { name: 'Data exports', status: 'offline', label: 'Down', tone: 'danger' as const },
 ]
 function StatusDemo() {
   const [status, setStatus] = useState('online')
-  const around = presence.filter((person) => person.status === 'online').length + (status === 'online' ? 1 : 0)
+  const mine = presence.find((item) => item.value === status)!
   return (
-    <Center width="lg">
-      <Window title="Studio presence" width="lg">
-        <div className={d.you}>
-          <Avatar name="Chloe Nguyen" src={v2Avatar('Chloe Nguyen')} status={status === 'online' ? 'online' : status === 'offline' ? 'offline' : undefined} />
-          <div className={d.youText}><Title>Chloe Nguyen (you)</Title><StatusDot status={status} showLabel announce /></div>
+    <div className={`${b.scene} ${b.narrow}`}>
+      <div className={b.surface}>
+        <div className={b.you}>
+          <Avatar name="Nathan Cole" src={v2Avatar('Nathan Cole')} size="lg" status={status as 'online'} />
+          <div className={b.youText}><strong>Nathan Cole</strong><StatusDot status={status} label={mine.label} announce /></div>
         </div>
-        <SegmentedControl label="Your status" fullWidth value={status} onValueChange={setStatus} options={['online', 'away', 'busy', 'offline'].map((v) => ({ value: v, label: v[0].toUpperCase() + v.slice(1) }))} />
-        <ul className={d.peopleList}>
-          {presence.map((person) => (
-            <li key={person.name}><div>{face(person.name)}</div><Title detail={person.role}>{person.name}</Title><span><StatusDot status={person.status} showLabel /></span></li>
+        <SegmentedControl label="Your status" fullWidth value={status} onValueChange={setStatus} options={presence.map(({ value }) => ({ value, label: value[0].toUpperCase() + value.slice(1) }))} />
+        <ul className={b.services} aria-label="Sample services">
+          {services.map((service) => (
+            <li key={service.name}><span>{service.name}</span><StatusDot status={service.status} label={service.label} tone={service.tone} /></li>
           ))}
         </ul>
-        <Muted>{around} available now. Sample team.</Muted>
-      </Window>
-    </Center>
+      </div>
+      <p className={b.note}>Sample presence and service health.</p>
+    </div>
   )
 }
 
-const event = (id: string, actor: string, title: string, hours: number, meta: string): TimelineEvent => ({ id, actor, title, meta, at: NOW - hours * HOUR, avatar: v2Avatar(actor), detail: `${title} in this sample project.` })
-const updates = [['Ava Mitchell', 'approved the new copy'], ['Daniel Kim', 'deployed to staging'], ['Sofia Ramirez', 'shared a prototype']]
+const event = (id: string, actor: string, title: string, hours: number, meta: string, detail = 'The totals now match the ledger to the cent. Ready once finance has checked one export.'): TimelineEvent => ({ id, actor, title, meta, detail, at: NOW - hours * HOUR, avatar: v2Avatar(actor) })
+const updates = [['Ava Mitchell', 'approved the export format'], ['Daniel Kim', 'shipped the fix to staging'], ['Sofia Ramirez', 'attached a sample invoice']]
+const activity: TimelineEvent[] = [
+  event('1', 'Emma Collins', 'merged the tax rounding fix', 0.19, 'Pull request 917'),
+  { id: '2', title: 'Staging deploy passed', meta: 'Build 2,040 in 3m 48s', detail: '316 checks passed. No bundle size change.', at: NOW - HOUR, tone: 'success', icon: <Check size={iconSize.md} /> },
+  event('3', 'Ava Mitchell', 'commented on the invoice layout', 2, 'Design review', '"Can the purchase order number sit beside the due date? Accounts teams search for both."'),
+  event('4', 'Marcus Johnson', 'asked for a review of the CSV export', 5, 'Billing, sprint 12'),
+  { id: '5', title: 'Production deploy failed', meta: 'Build 2,037 stopped at tests', detail: 'One export test timed out. A retry passed 20 minutes later.', at: NOW - 22 * HOUR, tone: 'danger', icon: <TriangleAlert size={iconSize.md} /> },
+  event('6', 'Daniel Kim', 'opened the invoice export project', 26, 'Project created'),
+]
 function TimelineDemo() {
-  const [events, setEvents] = useState([
-    event('1', 'Emma Collins', 'merged checkout changes', 0.19, 'Pull request 482'),
-    { id: '2', title: 'Staging deploy passed', meta: 'Build 1,284 · 4m 12s', detail: 'Build 1,284 finished in 4m 12s in this sample project.', at: NOW - HOUR, tone: 'success' as const, icon: <Check size={iconSize.md} /> },
-    event('3', 'Ava Mitchell', 'commented on Billing settings', 2, 'Design review'),
-    event('4', 'Marcus Johnson', 'requested an Apple Pay review', 5, 'Sprint 38'),
-  ])
-  const add = () => setEvents((all) => {
-    const [actor, title] = updates[all.length % updates.length]
-    return [event(`n${all.length}`, actor, title, 0, 'Just now'), ...all]
-  })
+  const [events, setEvents] = useState(activity)
+  const [mode, setMode] = useState('data')
+  const add = () => {
+    setMode('data')
+    setEvents((all) => {
+      const [actor, title] = updates[all.length % updates.length]
+      return [event(`n${all.length}`, actor, title, 0, 'Just now'), ...all]
+    })
+  }
   return (
-    <Surface width="xl" style={{ maxWidth: 'calc(var(--unit) * 135)' }}>
-      <Row between><Title>Checkout redesign</Title><Button size="sm" onClick={add}><Plus size={iconSize.sm} /> Add update</Button></Row>
-      <Timeline label="Project activity" now={NOW} events={events} maxHeight={250} />
-    </Surface>
+    <div className={`${b.scene} ${b.medium}`}>
+      <div className={b.surface}>
+        <div className={b.head}>
+          <div className={b.title}><strong>Invoice export</strong><span>Sample project activity</span></div>
+          <Button size="sm" onClick={add}><Plus size={iconSize.sm} aria-hidden="true" /> Add update</Button>
+        </div>
+        <Timeline label="Project activity" now={NOW} events={mode === 'empty' ? [] : events} loading={mode === 'loading'} maxHeight={420} />
+      </div>
+      <div className={b.controls}>
+        <SegmentedControl label="Feed state" value={mode} onValueChange={setMode} options={[{ value: 'data', label: 'Updates' }, { value: 'loading', label: 'Loading' }, { value: 'empty', label: 'Empty' }]} />
+      </div>
+    </div>
   )
 }
 
-type Cost = { name: string; owner: string; resources: number; cost: number; region?: string }
+type Cost = { name: string; owner: string; resources: number; cost: number }
 type CostRow = { id: string; data: Cost; children?: CostRow[] }
-const node = (id: string, name: string, owner: string, resources: number, cost: number, children?: CostRow[], region?: string): CostRow => ({ id, data: { name, owner, resources, cost, region }, ...(children ? { children } : {}) })
+const node = (id: string, name: string, owner: string, resources: number, cost: number, children?: CostRow[]): CostRow => ({ id, data: { name, owner, resources, cost }, ...(children ? { children } : {}) })
 const budget: CostRow[] = [
-  node('p', 'Platform', 'Nathan', 48, 4450, [
-    node('gw', 'API gateway', 'Daniel', 16, 2150, [node('prod', 'api-prod', 'Daniel', 12, 1840, undefined, 'us-east-1'), node('stg', 'api-staging', 'Daniel', 4, 310, undefined, 'us-east-1')]),
-    node('auth', 'Auth service', 'Olivia', 8, 1180, [node('auth-api', 'auth-api', 'Olivia', 5, 720), node('auth-sessions', 'auth-sessions', 'Olivia', 3, 460)]),
-    node('ci', 'Build runners', 'Marcus', 24, 1120),
+  node('web', 'Web apps', 'Emma', 31, 5280, [
+    node('store', 'Storefront', 'Sofia', 17, 3140, [node('store-prod', 'store-prod', 'Sofia', 13, 2710), node('store-preview', 'store-test', 'Sofia', 4, 430)]),
+    node('dash', 'Dashboard', 'Emma', 9, 1520, [node('dash-web', 'dashboard-web', 'Emma', 6, 1180), node('dash-jobs', 'dashboard-jobs', 'Emma', 3, 340)]),
+    node('img', 'Image service', 'Daniel', 5, 620),
   ]),
-  node('d', 'Data', 'Chloe', 21, 4150, [node('wh', 'Warehouse', 'Chloe', 9, 2900), node('etl', 'Pipelines', 'Chloe', 12, 1250)]),
-  node('g', 'Growth', 'Ava', 7, 600, [node('camp', 'Campaigns', 'Ava', 4, 380), node('exp', 'Experiments', 'Ava', 3, 220)]),
-  node('l', 'Legacy services', 'Nathan', 4, 635, [node('mail', 'Mail relay', 'Nathan', 3, 410), node('cron', 'Cron host', 'Nathan', 1, 225)]),
+  node('data', 'Data', 'Ava', 18, 4610, [node('db', 'Primary database', 'Ava', 6, 3050), node('queue', 'Job queue', 'Ava', 12, 1560)]),
+  node('tools', 'Internal tools', 'Marcus', 9, 940, [node('admin', 'Admin panel', 'Marcus', 5, 610), node('docs', 'Docs site', 'Marcus', 4, 330)]),
+  node('logs', 'Logs and alerts', 'Nathan', 6, 815, [node('store-logs', 'Log storage', 'Nathan', 4, 590), node('pager', 'Alert routing', 'Nathan', 2, 225)]),
 ]
 const leafCost = (rows: CostRow[]): Record<string, number> => Object.fromEntries(rows.flatMap((r) => (r.children ? Object.entries(leafCost(r.children)) : [[r.id, r.data.cost]])))
 const leaves = leafCost(budget)
-const defaultOpen = ['p', 'gw']
+const defaultOpen = ['web', 'store']
 
 function TreeTableDemo() {
   const [expanded, setExpanded] = useState(defaultOpen)
   const [selected, setSelected] = useState<string[]>([])
-  const total = selected.reduce((sum, id) => sum + (leaves[id] ?? 0), 0)
+  const count = selected.filter((id) => id in leaves).length
+  const total = (selected.length ? selected : Object.keys(leaves)).reduce((sum, id) => sum + (leaves[id] ?? 0), 0)
   return (
-    <Column width="xl" style={{ maxWidth: 'calc(var(--unit) * 163)' }}>
+    <div className={`${b.scene} ${b.wide}`}>
       <TreeTable<Cost>
-        label="Infrastructure spend"
+        label="Cloud costs"
+        title="Cloud costs"
+        description={<span role="status">{selected.length ? `${count} ${count === 1 ? 'service' : 'services'} selected, per month` : 'All services, per month. Sample data.'}</span>}
+        action={
+          <>
+            {selected.length > 0 && <Button size="sm" variant="ghost" onClick={() => setSelected([])}><X size={iconSize.sm} aria-hidden="true" /> Clear</Button>}
+            <strong className={b.figureSmall}><AnimatedCounter value={total} prefix="$" /></strong>
+          </>
+        }
         selectable
         expanded={expanded}
         onExpandedChange={setExpanded}
@@ -566,170 +311,203 @@ function TreeTableDemo() {
         rows={budget}
         rowLabel={(x) => x.name}
         columns={[
-          { id: 'name', header: 'Name', width: 'minmax(0, 2fr)', cell: (x) => <span className={d.nameCell}>{x.name}{x.region && <span className={s.muted}>{x.region}</span>}</span>, sortValue: (x) => x.name },
-          { id: 'owner', header: 'Owner', hideBelow: 420, cell: (x) => <Row>{face(x.owner)}{x.owner}</Row>, sortValue: (x) => x.owner },
-          { id: 'resources', header: 'Resources', align: 'end', cell: (x) => x.resources, sortValue: (x) => x.resources, hideBelow: 520 },
-          { id: 'cost', header: 'Monthly', align: 'end', cell: (x) => `$${x.cost.toLocaleString('en-US')}`, sortValue: (x) => x.cost },
+          { id: 'name', header: 'Name', width: 'minmax(0, 2.4fr)', cell: (x) => x.name, sortValue: (x) => x.name },
+          { id: 'owner', header: 'Owner', hideBelow: 480, width: 'minmax(calc(var(--unit) * 28), 1fr)', cell: (x) => <span className={b.owner}>{face(x.owner)}{x.owner}</span>, sortValue: (x) => x.owner },
+          { id: 'resources', header: 'Resources', align: 'end', width: 'minmax(calc(var(--unit) * 28), 1fr)', cell: (x) => x.resources, sortValue: (x) => x.resources, hideBelow: 600 },
+          { id: 'cost', header: 'Monthly', align: 'end', width: 'minmax(calc(var(--unit) * 24), 1fr)', cell: (x) => `$${x.cost.toLocaleString('en-US')}`, sortValue: (x) => x.cost },
         ]}
       />
-      <div className={d.treeFoot}>
-        <Muted>{selected.length ? `${selected.length} selected, $${total.toLocaleString('en-US')} a month` : 'Select rows to total spend'}</Muted>
-        <Row>
-          <Button size="sm" variant="ghost" disabled={!selected.length} onClick={() => setSelected([])}><X size={iconSize.sm} /> Clear</Button>
-          <Button size="sm" variant="ghost" onClick={() => { setSelected([]); setExpanded(defaultOpen) }}><RotateCcw size={iconSize.sm} /> Reset</Button>
-        </Row>
-      </div>
-    </Column>
+    </div>
   )
 }
 
+const file = (id: string, label: string) => ({ id, label, icon: <FileText size={iconSize.sm} /> })
 const files = [
   { id: 'src', label: 'src', children: [
-    { id: 'components', label: 'components', children: [{ id: 'btn', label: 'button.tsx', icon: <FileText size={iconSize.sm} /> }, { id: 'css', label: 'button.module.css', icon: <FileText size={iconSize.sm} /> }] },
-    { id: 'page', label: 'page.tsx', icon: <FileText size={iconSize.sm} /> },
+    { id: 'app', label: 'app', children: [file('layout', 'layout.tsx'), file('page', 'page.tsx')] },
+    { id: 'components', label: 'components', children: [{ ...file('btn', 'button.tsx'), meta: 'Edited' }, file('css', 'button.module.css'), { ...file('grid', 'data-table.tsx'), meta: 'New' }] },
+    { id: 'lib', label: 'lib', children: [file('api', 'api-client.ts'), file('format', 'format.ts')] },
   ] },
-  { id: 'readme', label: 'README.md', icon: <FileText size={iconSize.sm} /> },
+  { id: 'public', label: 'public', children: [file('icon', 'favicon.svg')] },
+  file('pkg', 'package.json'),
+  file('readme', 'README.md'),
 ]
 
-const fileNotes: Record<string, { title: string; detail: string; lines: number }> = {
-  src: { title: 'src', detail: 'Application source, 3 files', lines: 0 },
-  components: { title: 'components', detail: 'Shared building blocks, 2 files', lines: 0 },
-  btn: { title: 'button.tsx', detail: 'Edited 4 minutes ago by Emma Collins', lines: 118 },
-  css: { title: 'button.module.css', detail: 'Edited yesterday by Daniel Kim', lines: 64 },
-  page: { title: 'page.tsx', detail: 'Edited last week by Ava Mitchell', lines: 42 },
-  readme: { title: 'README.md', detail: 'Edited Sep 2 by Marcus Johnson', lines: 27 },
+const fileDetails: Record<string, { path: string; size: string; edited: string; by: string }> = {
+  btn: { path: 'src/components/button.tsx', size: '2.4 KB', edited: 'Today, 9:41 AM', by: 'Emma Collins' },
+  css: { path: 'src/components/button.module.css', size: '1.1 KB', edited: 'Mar 2', by: 'Emma Collins' },
+  grid: { path: 'src/components/data-table.tsx', size: '8.7 KB', edited: 'Today, 8:05 AM', by: 'Daniel Kim' },
+  layout: { path: 'src/app/layout.tsx', size: '0.9 KB', edited: 'Feb 18', by: 'Ava Mitchell' },
+  page: { path: 'src/app/page.tsx', size: '1.8 KB', edited: 'Mar 1', by: 'Ava Mitchell' },
+  api: { path: 'src/lib/api-client.ts', size: '3.2 KB', edited: 'Feb 27', by: 'Marcus Johnson' },
+  format: { path: 'src/lib/format.ts', size: '0.6 KB', edited: 'Jan 30', by: 'Marcus Johnson' },
+  icon: { path: 'public/favicon.svg', size: '0.4 KB', edited: 'Jan 12', by: 'Sofia Ramirez' },
+  pkg: { path: 'package.json', size: '1.3 KB', edited: 'Feb 24', by: 'Daniel Kim' },
+  readme: { path: 'README.md', size: '2.0 KB', edited: 'Feb 9', by: 'Sofia Ramirez' },
 }
+const folders = ['src', 'app', 'components', 'lib', 'public']
 function TreeDemo() {
+  const [open, setOpen] = useState(['src', 'components'])
   const [picked, setPicked] = useState('btn')
-  const note = fileNotes[picked] ?? fileNotes.btn
+  const detail = fileDetails[picked]
+  const allOpen = folders.every((id) => open.includes(id))
   return (
-    <Center width="xl">
-      <Window title="Atlas web app" width="xl">
-        <div className={d.explorer}>
-          <TreeView nodes={files} defaultExpandedIds={['src', 'components']} onSelect={(node) => setPicked(node.id)} />
-          <div className={d.inspector} aria-live="polite">
-            <Title detail={note.detail}>{note.title}</Title>
-            {note.lines > 0 ? <><Lines count={6} /><Muted>{note.lines} lines · sample file</Muted></> : <Muted>Open a file to preview it.</Muted>}
+    <div className={`${b.scene} ${b.wide}`}>
+      <div className={`${b.surface} ${b.browser}`}>
+        <div className={b.head}>
+          <div className={b.title}><strong>atlas-web</strong><span>Sample repository</span></div>
+          <Button size="sm" variant="secondary" onClick={() => setOpen(allOpen ? [] : folders)}>{allOpen ? 'Collapse all' : 'Expand all'}</Button>
+        </div>
+        <div className={b.panes}>
+          <TreeView bare defaultSelectedId="btn" nodes={files} expandedIds={open} onExpandedChange={setOpen} onSelect={(node) => { if (!node.children) setPicked(node.id) }} aria-label="atlas-web files" />
+          <div className={b.file} aria-live="polite">
+            <p className={b.fileName}>{detail.path.split('/').pop()}</p>
+            <p className={b.filePath}>{detail.path}</p>
+            <dl className={b.facts}>
+              <div><dt>Size</dt><dd>{detail.size}</dd></div>
+              <div><dt>Last edit</dt><dd>{detail.edited}</dd></div>
+              <div><dt>Edited by</dt><dd>{detail.by}</dd></div>
+            </dl>
           </div>
         </div>
-      </Window>
-    </Center>
+      </div>
+    </div>
   )
 }
 
-const titles = ['Make progress visible', 'Small motions, clear causes', 'Built to be reused']
+const chapters = [
+  { title: 'What shipped this week', body: 'Releases, approvals and rollbacks, in the order they happened.' },
+  { title: 'Who can change what', body: 'Roles for every member, with the last change next to each one.' },
+  { title: 'Where the money goes', body: 'Invoices, seats and usage for the current billing period.' },
+]
 function TitleDemo() {
   const [variant, setVariant] = useState('blur')
-  const [run, setRun] = useState(0)
   return (
-    <Center width="xl">
-      <Window title="Landing page, section two" width="xl">
-        <div className={d.headline}>
-          <InViewTitle key={`${variant}-${run}`} text={titles[run % titles.length]} variant={variant as InViewTitleVariant} />
-          <p>The title arrives once, when the section scrolls into view. The body stays put so reading never waits.</p>
-        </div>
-        <Lines count={3} />
-        <Foot>
-          <SegmentedControl label="Reveal style" fullWidth value={variant} onValueChange={setVariant} options={[['blur', 'Blur'], ['word', 'Words'], ['line', 'Lines'], ['tracking', 'Tracking'], ['wipe', 'Wipe']].map(([value, label]) => ({ value, label }))} />
-          <span data-push=""><Button size="sm" variant="secondary" onClick={() => setRun(run + 1)}><RefreshCw size={iconSize.sm} /> Replay</Button></span>
-        </Foot>
-      </Window>
-    </Center>
+    <div className={`${b.scene} ${b.medium}`}>
+      <div key={variant} className={b.chapters} role="region" aria-label="Sample page, scroll to bring in each title" tabIndex={0}>
+        {chapters.map((chapter) => (
+          <section key={chapter.title}>
+            <InViewTitle className={b.chapterTitle} text={chapter.title} variant={variant as InViewTitleVariant} once={false} />
+            <p>{chapter.body}</p>
+          </section>
+        ))}
+      </div>
+      <div className={b.controls}>
+        <SegmentedControl label="Reveal style" value={variant} onValueChange={setVariant} options={[['blur', 'Blur'], ['word', 'Words'], ['line', 'Lines'], ['tracking', 'Tracking'], ['wipe', 'Wipe']].map(([value, label]) => ({ value, label }))} />
+      </div>
+    </div>
   )
 }
 
-const publishSteps = [
-  { status: 'Draft', action: 'Publish', note: 'Only you can see it.', icon: <Send size={iconSize.sm} /> },
-  { status: 'Publishing', action: 'Finish publishing', note: 'Building the page.', icon: <Clock size={iconSize.sm} /> },
-  { status: 'Published', action: 'Unpublish', note: 'Live for everyone in this sample.', icon: <Check size={iconSize.sm} /> },
+const deploySteps = [
+  { status: 'Ready to deploy', action: 'Deploy', note: 'Build 2,041 passed its checks.' },
+  { status: 'Deploying', action: 'Cancel deploy', note: 'Uploading to production. Simulated.' },
+  { status: 'Deployed', action: 'Start again', note: 'Build 2,041 is live in this sample.' },
 ]
 function MorphTextDemo() {
-  const [i, set] = useState(0)
-  const step = publishSteps[i]
+  const [step, setStep] = useState(0)
+  const current = deploySteps[step]
+  useEffect(() => {
+    if (step !== 1) return
+    const timer = setTimeout(() => setStep(2), 2400)
+    return () => clearTimeout(timer)
+  }, [step])
   return (
-    <Center width="lg">
-      <Window title="Release notes 4.0" width="lg">
-        <div className={d.statusLine}>
-          <span className={d.statusDot} data-step={i} aria-hidden="true" />
-          <span className={d.statusWord}><TextMorph>{step.status}</TextMorph></span>
-        </div>
-        <Lines count={4} />
-        <Foot>
-          <Muted>{step.note}</Muted>
-          <span data-push=""><Button size="sm" onClick={() => set((i + 1) % publishSteps.length)}>{step.icon}<TextMorph>{step.action}</TextMorph></Button></span>
-        </Foot>
-      </Window>
-    </Center>
+    <div className={b.hero}>
+      <div className={b.statusLine} role="status">
+        <span className={b.dot} data-step={step} aria-hidden="true" />
+        <TextMorph className={b.headline}>{current.status}</TextMorph>
+      </div>
+      <Button variant={step === 0 ? 'primary' : 'secondary'} onClick={() => setStep(step === 0 ? 1 : 0)}><TextMorph>{current.action}</TextMorph></Button>
+      <p className={b.note}>{current.note}</p>
+    </div>
   )
 }
 
+const releases = [
+  { title: 'Invoices now send themselves', body: 'Pick a day of the month and the draft goes out on it.' },
+  { title: 'Roles, down to the button', body: 'Decide who can view, edit, approve or remove.' },
+  { title: 'Search finds old threads', body: 'Comments and attachments are part of every result.' },
+]
 function RevealDemo() {
-  const lines = ['A little light before dawn', 'One system, every screen', 'Motion that explains']
-  const [run, set] = useState(0)
+  const [run, setRun] = useState(0)
+  const release = releases[run % releases.length]
   return (
-    <Center width="lg">
-      <Window title="Announcement preview" width="lg">
-        <div className={d.headline}>
-          <TextReveal key={run} text={lines[run % lines.length]} />
-          <p>Sample announcement. The headline reveals once, then holds still.</p>
-        </div>
-        <Foot>
-          <Muted>Headline {(run % lines.length) + 1} of {lines.length}</Muted>
-          <span data-push=""><Button size="sm" variant="secondary" onClick={() => set(run + 1)}><RefreshCw size={iconSize.sm} /> Replay</Button></span>
-        </Foot>
-      </Window>
-    </Center>
+    <div className={b.hero}>
+      <div key={run} className={b.headlineSlot}>
+        <TextReveal className={b.headline} text={release.title} />
+        <TextReveal as="p" className={b.support} text={release.body} delay={0.2} />
+      </div>
+      <Button variant="secondary" onClick={() => setRun(run + 1)}><RefreshCw size={iconSize.sm} aria-hidden="true" /> Next headline</Button>
+    </div>
   )
 }
 
+const summarySteps = ['Reading 38 tickets', 'Grouping them by theme', 'Writing the summary', 'Summary of 38 tickets']
+const themes = [['Card declined at checkout', '14 tickets'], ['Invite emails arriving late', '11 tickets'], ['CSV export missing columns', '7 tickets']]
 function ShimmerDemo() {
-  const [active, set] = useState(true)
+  const [step, setStep] = useState(0)
+  const done = step === summarySteps.length - 1
+  useEffect(() => {
+    if (done) return
+    const timer = setTimeout(() => setStep(step + 1), 2200)
+    return () => clearTimeout(timer)
+  }, [step, done])
   return (
-    <Center width="lg">
-      <Window title="Weekly research notes" width="lg">
-        <div className={d.statusLine}><TextShimmer active={active}>{active ? 'Generating summary' : 'Summary ready'}</TextShimmer></div>
-        {active ? <Lines count={3} /> : (
-          <ul className={d.points}>
-            <li>Checkout drop-off fell after the address step was merged.</li>
-            <li>Two interviews asked for saved views before anything else.</li>
-            <li>The empty cart illustration is still missing.</li>
-          </ul>
-        )}
-        <Foot>
-          <Muted>Sample summary. No model runs here.</Muted>
-          <span data-push=""><Button size="sm" variant={active ? 'primary' : 'secondary'} onClick={() => set(!active)}>{active ? 'Finish' : 'Start again'}</Button></span>
-        </Foot>
-      </Window>
-    </Center>
+    <div className={`${b.scene} ${b.narrow}`}>
+      <div className={b.surface}>
+        <div className={b.head}>
+          <span role="status"><TextShimmer className={b.summaryLine} active={!done}>{summarySteps[step]}</TextShimmer></span>
+          <Button size="sm" variant="secondary" onClick={() => setStep(done ? 0 : summarySteps.length - 1)}>{done ? 'Run again' : 'Skip'}</Button>
+        </div>
+        <AnimatePresence initial={false}>
+          {done && (
+            <motion.div key="themes" className={b.summaryBody} {...collapse}>
+              <ul className={b.summaryList}>
+                {themes.map(([theme, count]) => <li key={theme}><span>{theme}</span><span>{count}</span></li>)}
+              </ul>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+      <p className={b.note}>Simulated. No model runs here.</p>
+    </div>
   )
 }
 
 function WaveDemo() {
   const [variant, setVariant] = useState('wave')
+  const wave = useRef<WaveTextHandle>(null)
   return (
-    <Center width="lg">
-      <Window title="Inbox" width="lg">
-        <div className={d.headline}>
-          <WaveText key={variant} as="p" className={s.big} text="All caught up" variant={variant as WaveTextVariant} />
-          <p>Nothing is waiting on you. Hover the words to send a ripple through them.</p>
-        </div>
-        <Foot>
-          <SegmentedControl label="Wave style" value={variant} onValueChange={setVariant} options={['wave', 'bounce', 'scatter'].map((v) => ({ value: v, label: v[0].toUpperCase() + v.slice(1) }))} />
-        </Foot>
-      </Window>
-    </Center>
+    <div className={b.hero}>
+      <WaveText key={variant} ref={wave} as="p" className={b.headline} text="Welcome to the team" variant={variant as WaveTextVariant} />
+      <div className={b.controls}>
+        <SegmentedControl label="Wave style" value={variant} onValueChange={setVariant} options={['wave', 'bounce', 'scatter'].map((v) => ({ value: v, label: v[0].toUpperCase() + v.slice(1) }))} />
+        <Button variant="secondary" onClick={() => wave.current?.play()}><Play size={iconSize.sm} aria-hidden="true" /> Play</Button>
+      </div>
+    </div>
   )
 }
 
-const revenue = { today: 4210, week: 31904, month: 128460, year: 1462900 }
+const revenue = {
+  today: { value: 6385, before: 5920, change: '+7.9%', than: 'yesterday' },
+  week: { value: 42760, before: 39415, change: '+8.5%', than: 'last week' },
+  month: { value: 184209, before: 171630, change: '+7.3%', than: 'last month' },
+  year: { value: 2038514, before: 1496200, change: '+36.2%', than: 'last year' },
+}
+const dollars = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`
 function SlotDemo() {
   const [range, setRange] = useState<keyof typeof revenue>('week')
+  const current = revenue[range]
   return (
-    <Surface style={{ maxWidth: 'calc(var(--unit) * 104)' }}>
-      <Row between><Row><TrendingUp size={iconSize.md} className={d.accentIcon} aria-hidden="true" /><Muted>Revenue</Muted></Row><Badge tone="success">+12.4%</Badge></Row>
-      <div className={s.big} style={{ textAlign: 'start', fontSize: 'var(--text-4xl)' }}><SlotText value={revenue[range]} format={(n) => `$${Math.round(n).toLocaleString('en-US')}`} announce /></div>
-      <SegmentedControl label="Period" fullWidth value={range} onValueChange={(v) => setRange(v as 'week')} options={[{ value: 'today', label: 'Today' }, { value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }, { value: 'year', label: 'Year' }]} />
-    </Surface>
+    <div className={`${b.scene} ${b.narrow}`}>
+      <div className={b.surface}>
+        <div className={b.head}><span className={b.label}>Net revenue, sample data</span><Badge tone="success">{current.change}</Badge></div>
+        <div className={b.figure}><SlotText value={current.value} format={dollars} announce /></div>
+        <p className={b.compare}><SlotText value={current.before} format={dollars} /> {current.than}</p>
+        <SegmentedControl label="Period" fullWidth value={range} onValueChange={(v) => setRange(v as 'week')} options={[{ value: 'today', label: 'Today' }, { value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }, { value: 'year', label: 'Year' }]} />
+      </div>
+    </div>
   )
 }
 
@@ -770,67 +548,23 @@ function OtpDemo() {
 const note = (id: string, name: string, title: string, description: string, time: string, read = false) => ({ id, title, description, time, read, actor: { name, photo: v2Avatar(name) } })
 
 export const dataDemos: Record<string, ComponentType> = {
-  'animated-counter': CounterDemo,
+  'animated-counter': AnimatedCounterDemo,
   avatar: AvatarDemo,
   'avatar-group': AvatarGroupDemo,
   badge: BadgeDemo,
   card: CardDemo,
   'card-stack': CardStackDemo,
   carousel: CarouselDemo,
-  'chat-thread': ChatDemo,
-  'code-block': () => <Column width="xl" style={{ maxWidth: 'calc(var(--unit) * 140)' }}><CodeBlock code={snippet} filename="button.tsx" language="tsx" lineNumbers highlightLines={[2]} /></Column>,
-  'filter-toolbar': FilterDemo,
-  'image-compare': CompareDemo,
-  'json-viewer': JsonDemo,
+  'chat-thread': ChatThreadDemo,
+  'code-block': CodeBlockDemo,
+  'filter-toolbar': FilterToolbarDemo,
+  'image-compare': ImageCompareDemo,
+  'json-viewer': JsonViewerDemo,
   kbd: KbdDemo,
   'metric-card': MetricDemo,
-  'plan-matrix': () => (
-    <Surface width="xl" style={{ maxWidth: 'calc(var(--unit) * 163)', padding: 'var(--space-5)' }}>
-      <PlanMatrix
-        defaultPlan="team"
-        plans={[{ id: 'free', name: 'Free', price: '$0' }, { id: 'team', name: 'Team', price: '$12 per seat', featured: true }, { id: 'business', name: 'Business', price: '$24 per seat' }]}
-        groups={[
-          { id: 'planning', label: 'Planning', defaultOpen: true, rows: [
-            { label: 'Projects', values: { free: '3', team: 'Unlimited', business: 'Unlimited' } },
-            { label: 'Board, list, and timeline views', values: { free: true, team: true, business: true } },
-            { label: 'Dependencies', hint: 'Shift dates when a task slips', values: { free: false, team: true, business: true } },
-            { label: 'Workload view', values: { free: false, team: true, business: true } },
-          ] },
-          { id: 'collab', label: 'Collaboration', defaultOpen: true, rows: [
-            { label: 'Guests', values: { free: '2', team: '20', business: 'Unlimited' } },
-            { label: 'Comments and mentions', values: { free: true, team: true, business: true } },
-            { label: 'Approvals', values: { free: false, team: false, business: true } },
-          ] },
-          { id: 'security', label: 'Security and admin', defaultOpen: true, rows: [
-            { label: 'Two-factor sign-in', values: { free: true, team: true, business: true } },
-            { label: 'SAML single sign-on', values: { free: false, team: false, business: true } },
-            { label: 'Audit log', values: { free: false, team: '30 days', business: '1 year' } },
-          ] },
-        ]}
-      />
-    </Surface>
-  ),
+  'plan-matrix': PlanDemo,
   'reorderable-list': ReorderDemo,
-  'sortable-data-table': () => (
-    <Column width="xl" style={{ maxWidth: 'calc(var(--unit) * 163)' }}>
-      <SortableDataTable<Project>
-        caption="Projects"
-        selectable
-        itemName={{ one: 'project', other: 'projects' }}
-          bulkActions={(keys) => <Button size="sm" variant="secondary" onClick={() => void navigator.clipboard?.writeText(keys.join('\n'))}><Copy size={iconSize.sm} /> Copy names</Button>}
-        rowKey={(r) => r.name}
-        rows={tableRows}
-        defaultSort={{ key: 'score', direction: 'desc' }}
-        columns={[
-          { key: 'name', label: 'Project', sortable: true, width: '24%' },
-          { key: 'owner', label: 'Owner', sortable: true, width: '28%', render: (v) => <Row>{face(String(v))}{String(v)}</Row> },
-          { key: 'status', label: 'Status', sortable: true, width: '19%', render: (v) => <Badge tone={tone[String(v)]}>{String(v)}</Badge> },
-          { key: 'order', label: 'Due', sortable: true, numeric: false, width: '14%', render: (_, r) => <span className={d.dueCell}>{r.due}</span> },
-          { key: 'score', label: 'Score', sortable: true, numeric: true, width: '15%' },
-        ]}
-      />
-    </Column>
-  ),
+  'sortable-data-table': TableDemo,
   'status-dot': StatusDemo,
   timeline: TimelineDemo,
   'tree-table': TreeTableDemo,

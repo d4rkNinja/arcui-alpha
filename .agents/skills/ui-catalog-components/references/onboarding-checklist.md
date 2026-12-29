@@ -55,11 +55,11 @@ Built from: `animated-counter`, `button`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-soft`, `--border-strong`, `--control-height-sm`, `--danger`, `--foreground`, `--menu-item-radius`, `--menu-pad`, `--radius-panel`, `--ring`, `--shadow-resting`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--accent-soft`, `--border-strong`, `--control-height-md`, `--control-height-sm`, `--danger`, `--foreground`, `--menu-item-radius`, `--radius-panel`, `--ring`, `--shadow-resting`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-sm`, `--radius-panel`, `--space-24`, `--space-3`, `--space-4`.
+Follows the density mode through `--control-height-md`, `--control-height-sm`, `--radius-panel`, `--space-24`, `--space-3`, `--space-4`, `--space-5`.
 
 ## Motion
 

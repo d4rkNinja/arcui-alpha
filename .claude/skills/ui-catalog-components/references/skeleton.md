@@ -47,6 +47,8 @@ export function Profile({ user }: { user?: User }) {
 
 Each data region has `skeleton` while loading, `empty-state` when there is nothing, `alert` with a retry when it fails. `toast` confirms results that leave no other trace.
 
+Used by: `docs-site`, `help-center`, `kanban-board`, `market-terminal`, `metrics-dashboard`, `pivot-builder`, `product-listing`, `revenue-explorer`, `stat-row`.
+
 ## Tokens
 
 `--control-height-md`, `--radius-control`, `--ring`, `--row-height`

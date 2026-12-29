@@ -5,7 +5,7 @@
 .label { justify-self: start; margin-bottom: var(--space-2); color: var(--foreground); font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--leading-body); }
 
 /* The shell matches the labeled input: one border, one radius, and a quiet border change on hover and focus. */
-.control { position: relative; display: flex; min-width: 0; height: var(--pi-h); box-sizing: border-box; border: var(--border-width) solid var(--field-border); border-radius: var(--radius-control); background: var(--focus-edge) / 0% var(--border-width-thick), var(--field-bg); box-shadow: var(--field-shadow); transition: border-color var(--duration-fast) var(--ease-standard), background-size var(--duration-considered) var(--ease-enter), background-color var(--duration-fast) var(--ease-standard); }
+.control { position: relative; display: flex; min-width: 0; height: var(--pi-h); box-sizing: border-box; border: var(--border-width) solid var(--field-border); border-radius: var(--radius-control); background: var(--focus-edge) / 0% var(--border-width-thick), var(--field-bg); box-shadow: var(--field-shadow); transition: var(--transition-field); }
 @media (hover: hover) and (pointer: fine) { .control:hover:not([data-invalid], :focus-within) { border-color: var(--field-border-hover); } }
 .control:has(.number:focus) { border-color: var(--accent-line); background-size: 100% var(--border-width-thick); }
 .control[data-invalid] { border-color: var(--danger); background: linear-gradient(var(--danger), var(--danger)) no-repeat center bottom / 100% var(--border-width-thick), var(--field-bg); }
@@ -13,20 +13,20 @@
 
 /* The anchor holds the closed button's place and springs to a new width when the calling code changes length. */
 .anchor { position: relative; flex: none; height: 100%; }
-.anchor::after { content: ""; position: absolute; top: calc(var(--unit) * 2.5); right: 0; bottom: calc(var(--unit) * 2.5); width: 1px; background: var(--border); transition: opacity var(--duration-fast) var(--ease-standard); }
+.anchor::after { content: ""; position: absolute; top: calc(var(--unit) * 2.5); right: 0; bottom: calc(var(--unit) * 2.5); width: var(--border-width); background: var(--border); transition: opacity var(--duration-fast) var(--ease-standard); }
 .field[data-open] .anchor::after { opacity: 0; }
 
 /* One material for both states. Open, it steps out over the shell's own border so the two edges never double up. */
 .shape { position: absolute; z-index: calc(var(--z-raised) + 1); top: 0; left: 0; overflow: clip; background: var(--surface); transition: box-shadow var(--duration-considered) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
 .shape::after { content: ""; position: absolute; inset: 0; z-index: calc(var(--z-raised) + 2); border: var(--border-width) solid var(--border); border-radius: inherit; opacity: 0; pointer-events: none; transition: opacity var(--duration-fast) var(--ease-standard); }
-.field[data-open] .shape { translate: -1px -1px; background: var(--surface-raised); box-shadow: var(--shadow-floating); }
+.field[data-open] .shape { translate: calc(-1 * var(--space-px)) calc(-1 * var(--space-px)); background: var(--surface-raised); box-shadow: var(--shadow-floating); }
 .field[data-open] .shape::after { opacity: 1; }
 .field[data-disabled] .shape { background: transparent; }
 
 .lid { position: absolute; z-index: var(--z-raised); top: 0; right: 0; left: 0; height: calc(var(--pi-h) - calc(var(--unit) * 0.5)); }
 
-.trigger { box-sizing: border-box; display: flex; height: calc(var(--pi-h) - calc(var(--unit) * 0.5)); align-items: center; padding: 0 var(--space-10) 0 var(--space-3); font-size: var(--text-sm); font-weight: var(--weight-medium); white-space: nowrap; }
-.lid .trigger { position: absolute; inset: calc(var(--unit) * 0.75) auto calc(var(--unit) * 0.75) calc(var(--unit) * 0.75); width: calc(100% - calc(var(--unit) * 1.5)); height: auto; margin: 0; padding: 0 calc(var(--space-10) + var(--space-px)) 0 calc(var(--space-2) + var(--space-px)); border: 0; border-radius: calc(var(--radius-control) - var(--radius-xs)); background: transparent; color: var(--foreground); cursor: pointer; font-family: inherit; letter-spacing: inherit; text-align: left; -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: background-color var(--duration-fast) var(--ease-standard); }
+.trigger { box-sizing: border-box; display: flex; height: calc(var(--pi-h) - calc(var(--unit) * 0.5)); align-items: center; padding: 0 calc(var(--unit) * 9) 0 var(--space-3); font-size: var(--text-sm); font-weight: var(--weight-medium); white-space: nowrap; }
+.lid .trigger { position: absolute; inset: calc(var(--unit) * 0.75) auto calc(var(--unit) * 0.75) calc(var(--unit) * 0.75); width: calc(100% - calc(var(--unit) * 1.5)); height: auto; margin: 0; padding: 0 calc(var(--unit) * 8) 0 calc(var(--space-2) + var(--space-px)); border: 0; border-radius: calc(var(--radius-control) - var(--radius-xs)); background: transparent; color: var(--foreground); cursor: pointer; font-family: inherit; letter-spacing: inherit; text-align: left; -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: background-color var(--duration-fast) var(--ease-standard); }
 @media (hover: hover) and (pointer: fine) { .field:not([data-open], [data-disabled]) .lid .trigger:hover { background: var(--surface-muted); } }
 .lid .trigger:active:not(:disabled) { background: var(--surface-muted); }
 .lid .trigger:disabled { cursor: not-allowed; }
@@ -39,7 +39,8 @@
 .slot { position: relative; display: block; min-width: 0; height: 100%; flex: 1; }
 .slot[data-hidden] { opacity: 0; transition: opacity var(--duration-instant) var(--ease-standard); }
 .layer { position: absolute; inset: 0; display: flex; align-items: center; gap: var(--space-2); }
-.flag { display: inline-grid; width: calc(var(--unit) * 5); flex: none; place-items: center; font-family: var(--font-emoji), var(--font-body); font-size: calc(var(--text-xl) - 1px); font-weight: var(--weight-regular); line-height: var(--leading-none); }
+/* The ISO code as a small tag. Flag emoji render as bare letters on some platforms, so the tag is the deliberate form everywhere. */
+.flag { display: inline-grid; width: calc(var(--unit) * 7); height: calc(var(--unit) * 5); flex: none; place-items: center; border-radius: var(--radius-xs); background: var(--surface-muted); color: var(--text-secondary); font-size: var(--text-2xs); font-weight: var(--weight-medium); line-height: var(--leading-none); letter-spacing: normal; }
 .dial { font-variant-numeric: tabular-nums; }
 
 .chevron { position: absolute; top: 50%; right: calc(var(--unit) * 3); display: grid; width: calc(var(--unit) * 4); height: calc(var(--unit) * 4); margin-top: calc(-1 * var(--space-2)); place-items: center; color: var(--text-muted); pointer-events: none; }
@@ -52,7 +53,7 @@
 .search::placeholder { color: var(--text-muted); }
 .clear { display: grid; width: calc(var(--unit) * 6); height: calc(var(--unit) * 6); flex: none; place-items: center; padding: 0; border: 0; border-radius: var(--radius-pill); background: color-mix(in oklab, var(--foreground) 8%, transparent); color: var(--text-secondary); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 /* Sits over the shared chevron, so the chevron closes the list. */
-.closeHit { width: calc(var(--unit) * 9); height: calc(var(--unit) * 9); flex: none; padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color var(--duration-fast) var(--ease-standard); }
+.closeHit { width: var(--menu-item-height); height: var(--menu-item-height); flex: none; padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color var(--duration-fast) var(--ease-standard); }
 @media (hover: hover) and (pointer: fine) {
   .closeHit:hover, .clear:hover { background: color-mix(in oklab, var(--foreground) 8%, transparent); }
   .clear:hover { color: var(--foreground); }
@@ -60,7 +61,7 @@
 
 /* The list hangs under the lid at its final width, so rows never reflow while the surface springs open. */
 .listFace { position: absolute; top: calc(var(--pi-h) - calc(var(--unit) * 0.5)); left: 0; box-sizing: border-box; width: var(--pi-panel-w); padding: 0 var(--space-2) var(--space-2); }
-.listFace::before { content: ""; position: absolute; top: 0; right: calc(var(--unit) * 3.5); left: calc(var(--unit) * 3.5); height: 1px; background: var(--border-subtle); }
+.listFace::before { content: ""; position: absolute; top: 0; right: calc(var(--unit) * 3.5); left: calc(var(--unit) * 3.5); height: var(--border-width); background: var(--border-subtle); }
 .listFace[inert] { pointer-events: none; }
 .scroll { max-height: calc(var(--unit) * 70); overflow-y: auto; overscroll-behavior: contain; padding-top: var(--space-2); scrollbar-width: thin; }
 .options { position: relative; display: grid; gap: var(--space-0-5); }
@@ -68,7 +69,7 @@
 .group { display: grid; gap: var(--space-0-5); }
 .group + .group { margin-top: var(--space-1); }
 .groupLabel { padding: var(--space-2) var(--space-3) var(--space-1); color: var(--text-muted); font-size: var(--text-xs); }
-.option { position: relative; display: flex; min-height: calc(var(--unit) * 9); box-sizing: border-box; align-items: center; gap: var(--space-3); padding: 0 var(--space-3); border-radius: var(--radius-3xl); color: var(--text-secondary); cursor: pointer; font-size: var(--text-sm); user-select: none; -webkit-user-select: none; transition: color var(--duration-fast) var(--ease-standard); }
+.option { position: relative; display: flex; min-height: var(--menu-item-height); box-sizing: border-box; align-items: center; gap: var(--space-3); padding: 0 var(--space-3); border-radius: var(--radius-3xl); color: var(--text-secondary); cursor: pointer; font-size: var(--text-sm); user-select: none; -webkit-user-select: none; transition: color var(--duration-fast) var(--ease-standard); }
 .option[data-active], .option[aria-selected="true"] { color: var(--foreground); }
 .name { min-width: 0; flex: 1; overflow: hidden; font-weight: var(--weight-medium); text-overflow: ellipsis; white-space: nowrap; }
 .meta { flex: none; color: var(--text-muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
@@ -91,7 +92,7 @@
 .hint { color: var(--text-muted); }
 .error { color: var(--danger); }
 
-.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.srOnly { position: absolute; width: var(--space-px); height: var(--space-px); overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 
 @media (prefers-reduced-motion: reduce) {
   .shape, .shape::after, .check, .slot, .control { transition-duration: 0ms; }
@@ -108,3 +109,5 @@
 }
 
 .searchRow .clear, .searchRow .closeHit { padding: 0; border-radius: var(--radius-pill); }
+/* While the list is closed the search field has no box, so it is never a stray target under the trigger. */
+.searchRow[inert] .search { flex: 0 0 0; width: 0; }

@@ -39,7 +39,7 @@ export function SaveItem({ onSave }: { onSave: () => void }) {
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `keys` | `string \| readonly string[]` |  | The shortcut, as "mod+shift+p" or ["mod", "enter"]. mod reads ⌘ on Apple platforms and Ctrl elsewhere. |
+| `keys` | `string \| readonly string[]` |  | The shortcut, as "mod+shift+p" or ["mod", "enter"], or a sequence of plain keys such as "g then i". mod reads ⌘ on Apple platforms and Ctrl elsewhere. |
 | `children` | `ReactNode` |  | A single custom key cap, used when keys is not set. A plain string also works with listen. |
 | `size` | `"sm" \| "md" \| "lg"` | `"md"` |  |
 | `platform` | `"auto" \| "mac" \| "pc"` | `"auto"` | Which symbols to draw. auto reads the platform after hydration. |
@@ -51,11 +51,11 @@ export function SaveItem({ onSave }: { onSave: () => void }) {
 
 A heading row with filters, then the table or list, then the selection bar. Numbers right aligned with tabular figures. Set `data-density="compact"` on the data region when people scan many rows.
 
-Used by: `agent-approvals`, `command-palette`, `inline-ai-edit`, `prompt-lab`, `settings-search`, `smart-search`, `task-queue`, `webhook-tester`.
+Used by: `app-shell`, `command-palette`, `inbox-triage`, `inline-ai-edit`, `settings-search`, `smart-search`, `webhook-tester`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--foreground`, `--surface`, `--surface-raised`, `--text-secondary`
+`--accent`, `--accent-soft`, `--foreground`, `--surface`, `--surface-raised`, `--text-muted`, `--text-secondary`
 
 ## Density
 

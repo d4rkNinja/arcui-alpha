@@ -1,26 +1,30 @@
 'use client'
 import { useState } from 'react'
 import SegmentedControl from '../../inputs/segmented-control/segmented-control'
-import { CartesianChart, type CartesianProps } from '../core/cartesian'
-import { chartStyles as s } from '../core/chart'
-import { months, sampleSeries } from '../core/sample'
+import type { CartesianProps } from '../core/cartesian'
+import { CartesianCard, type CartesianCardProps } from '../scatter-chart/scatter-chart-card'
 
 export { StackedBarChartDemo } from './stacked-bar-chart-demo'
 
-/** Stacked or grouped bars; bars glide between the two layouts and the header totals the range. */
-export function StackedBarChart({ labels = months, series = sampleSeries, title = 'Orders by channel', stacked = true, format = (v) => v.toLocaleString('en-US'), ...rest }: Partial<CartesianProps>) {
+const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const orders = [
+  { name: 'Online store', values: [820, 860, 910, 980, 1040, 1010, 1090, 1180, 1250, 1320, 1480, 1610] },
+  { name: 'Marketplace', values: [410, 430, 470, 450, 520, 560, 540, 600, 640, 690, 760, 830] },
+  { name: 'In person', values: [260, 240, 290, 320, 350, 380, 400, 390, 420, 410, 470, 540] },
+]
+
+/** Stacked or grouped bars in a card: bars glide between the layouts and the headline totals the month under the pointer. */
+export function StackedBarChart({ labels = months, series = orders, title = 'Orders', detail = series === orders ? 'By sales channel' : undefined, stacked = true, ...rest }: Partial<CartesianProps & CartesianCardProps>) {
   const [mode, setMode] = useState(stacked ? 'stacked' : 'grouped')
-  const total = series.reduce((sum, sr) => sum + sr.values.reduce((a, b) => a + b, 0), 0)
   return (
-    <CartesianChart
+    <CartesianCard
       {...rest}
       labels={labels}
       title={title}
-      format={format}
+      detail={detail}
       stacked={mode === 'stacked'}
       series={series.map((sr) => ({ ...sr, type: 'bar' }))}
-      heading={<p className={s.readout}><span className={s.figureValue}>{format(total)}</span><span className={s.muted}>{title}, {labels[0]} to {labels[labels.length - 1]}</span></p>}
-      actions={<SegmentedControl label="Layout" value={mode} onValueChange={setMode} options={[{ value: 'stacked', label: 'Stacked' }, { value: 'grouped', label: 'Grouped' }]} />}
+      foot={<SegmentedControl label="Layout" value={mode} onValueChange={setMode} options={[{ value: 'stacked', label: 'Stacked' }, { value: 'grouped', label: 'Grouped' }]} />}
     />
   )
 }

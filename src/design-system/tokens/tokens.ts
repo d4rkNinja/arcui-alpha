@@ -267,12 +267,13 @@ export const unit = '.25rem'
  */
 export const radius = {
   '2xs': '.125rem', xs: '.25rem', sm: '.375rem', md: '.5rem', lg: '.625rem', xl: '.75rem', '2xl': '.875rem', '3xl': '1rem', '4xl': '1.25rem',
-  control: '.625rem', panel: '.875rem', surface: '1.125rem', pill: '9999px',
+  control: '.625rem', panel: '1rem', surface: '1.25rem', pill: '9999px',
 } as const
 export const controlHeight = { xs: '1.75rem', sm: '2rem', md: '2.5rem', lg: '3rem' } as const
 export const size = {
   'icon-xs': '.75rem', 'icon-sm': '.875rem', 'icon-md': '1rem', 'icon-lg': '1.25rem', 'icon-xl': '1.5rem',
   'touch-target': '2.75rem',
+  'touch-field-size': '1rem',
   'width-popover': '18rem', 'width-panel': '24rem', 'width-dialog': '30rem', 'width-prose': '42rem',
   'width-page': '76rem', 'width-sidebar': '15rem', 'width-rail': '3.5rem',
   'height-chart': '15rem', 'height-screen': '40rem',
@@ -293,6 +294,10 @@ export const fontSize = {
 } as const
 export const tracking = { display: '-.032em', tight: '-.022em', snug: '-.012em', body: '-.005em', wide: '.05em', wider: '.08em' } as const
 export const leading = { none: '1', display: '1.1', tight: '1.25', snug: '1.35', body: '1.45', relaxed: '1.6', loose: '1.75' } as const
+/** Preserve the line metrics of the public v2 type classes independently of density. */
+export const typeMetrics = {
+  display: '1.125', title: '1.3', heading: '1.333', body: '1.46', label: '1.38', caption: '1.333', numeric: '1.43',
+} as const
 /** Fixed line boxes, for rows that must align to a pixel height instead of scaling with their font size. */
 export const lineBox = { xs: '1rem', sm: '1.25rem', md: '1.5rem', lg: '1.75rem', xl: '2rem' } as const
 /** Pure black and white, identical in every theme: masks, QR codes and edges drawn over media. */
@@ -309,6 +314,14 @@ export const accessibility = { 'focus-outline-width': '2px', 'focus-outline-offs
  * `density` below overrides the rest.
  */
 export const component = {
+  'text-field': 'max(var(--text-sm), var(--text-field-floor))',
+  'v2-text-display': 'var(--text-4xl)',
+  'v2-text-title': 'var(--text-2xl)',
+  'v2-text-heading': 'var(--text-lg)',
+  'v2-text-body': 'var(--text-sm)',
+  'v2-text-label': 'var(--text-sm)',
+  'v2-text-caption': 'var(--text-xs)',
+  'v2-text-numeric': 'var(--text-base)',
   'button-height': 'var(--control-height-md)',
   'button-pad-x': 'var(--space-8)',
   'button-gap': 'var(--space-2)',
@@ -372,7 +385,7 @@ export const density: Record<Density, Record<string, string>> = {
  * Frame tokens used by the framed original items (blocks and the components not vendored from Arc).
  * They share the accent and radii of everything else; only the hairline frame and head band are theirs.
  */
-export const frame = { 'frame-radius': 'var(--radius-panel)', 'frame-border': 'var(--border-width) solid var(--border)', 'frame-head': 'color-mix(in oklab, var(--surface-muted) 62%, var(--surface))' } as const
+export const frame = { 'frame-radius': 'var(--radius-panel)', 'frame-border': 'var(--border-width) solid var(--border)', 'frame-head': 'color-mix(in oklab, var(--surface-muted) 24%, var(--surface))' } as const
 
 /** Brand themes: override any token by name. Add a brand here and every component follows. */
 export const brands: Record<string, Record<string, string>> = {
@@ -408,7 +421,7 @@ export const easing = {
 export const durationV1 = { instant: 0.1, fast: 0.15, exit: 0.14, standard: 0.2, considered: 0.36 } as const
 
 /** Press depth and hover travel. Zeroed under reduced motion. */
-export const interaction = { 'press-scale': '.97', 'press-scale-icon': '.93', 'hover-lift': '-2px' } as const
+export const interaction = { 'press-scale': 'var(--scale-press)', 'press-scale-icon': 'var(--scale-press-icon)', 'hover-lift': 'calc(-1 * var(--distance-nudge))' } as const
 
 /** Critically damped CSS spring (no overshoot). */
 export const easeSpringCss = 'linear(0, 0.0213, 0.0739, 0.1443, 0.2235, 0.305, 0.3849, 0.4606, 0.5305, 0.594, 0.6508, 0.7011, 0.7452, 0.7836, 0.8168, 0.8454, 0.8699, 0.8907, 0.9084, 0.9234, 0.9361, 0.9467, 0.9557, 0.9632, 0.9694, 0.9747, 0.979, 0.9826, 0.9857, 0.9882, 0.9902, 0.992, 0.9934, 0.9946, 0.9955, 0.9963, 1)'

@@ -1,17 +1,20 @@
 'use client'
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
-import { ArrowUp, CheckCheck, ClipboardCheck, FileText, Image as ImageIcon, MessageSquare, UserPlus, type LucideIcon } from 'lucide-react'
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { ArrowUp, CheckCheck, GitCommitHorizontal, Image as ImageIcon, MessageSquare, Rocket, UserPlus, type LucideIcon } from 'lucide-react'
+import { useId, useMemo, useRef, useState } from 'react'
+import { Button } from '../../components/actions/button/button'
+import { AnimatedCounter } from '../../components/data-display/animated-counter/animated-counter'
+import { Badge } from '../../components/data-display/badge/badge'
+import { EmptyState } from '../../components/feedback/empty-state/empty-state'
+import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
+import { GlideHighlight } from '../../design-system/motion/indicator'
+import { collapse, fade, pop, transitions } from '../../design-system/motion/presets'
 import { iconSize, stagger } from '../../design-system/tokens/tokens'
-import { collapse, transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval } from '../../hooks/use-timers'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
-import { InlineCounter } from '../../components/kit/kit'
-import { logPhotos } from './activity-feed-art'
+import { feedPhotos } from './activity-feed-art'
 import s from './activity-feed.module.css'
-import { Button } from '../../components/actions/button/button'
-import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 
 export type ActivityType = 'comment' | 'change' | 'deploy' | 'file' | 'member'
 export type ActivityDetail =
@@ -24,11 +27,11 @@ export interface Activity {
   type: ActivityType
   /** Who did it. */
   actor: string
-  /** Lead phrase shown before the actor, like "Inspected by". */
+  /** What they did, shown between the actor and the target, like "commented on". */
   action: string
-  /** The thing the entry is about. It is the title of the entry. */
+  /** The thing the entry is about. */
   target: string
-  /** The apiary or yard the entry belongs to. */
+  /** The project the entry belongs to. */
   project: string
   /** Days before today. */
   day: number
@@ -41,47 +44,42 @@ export interface Activity {
 }
 
 const activities: Activity[] = [
-  { id: 'a1', type: 'deploy', actor: 'Kasimir Veld', action: 'Inspected by', target: 'Hive 14, late swarm check', project: 'Lower meadow', day: 0, time: '11:20', unread: true, preview: 'Queen seen, no cells', detail: { kind: 'deploy', env: 'Hive 14, lower meadow', status: 'Queen seen, calm colony', duration: '22 minutes', commit: 'Eleven frames, two supers' } },
-  { id: 'a2', type: 'comment', actor: 'Tamsin Rowe', action: 'Note from', target: 'Heather moor move', project: 'Moor yard', day: 0, time: '09:48', unread: true, preview: 'The track is soft after the rain.', detail: { kind: 'comment', text: 'The track is soft after the rain. I would take the flatbed up on Thursday instead of Wednesday and carry the empty supers in a second trip.' } },
-  { id: 'a3', type: 'change', actor: 'Ottoline Pryce', action: 'Revised by', target: 'Autumn feeding rota', project: 'Lower meadow', day: 0, time: '08:30', unread: true, preview: 'Week 2 syrup moved', detail: { kind: 'diff', lines: [{ sign: ' ', text: 'Week 1: all yards, 1:1 syrup' }, { sign: '-', text: 'Week 2: moor yard, Friday' }, { sign: '+', text: 'Week 2: moor yard, Saturday' }, { sign: ' ', text: 'Week 3: review stores' }] } },
-  { id: 'a4', type: 'file', actor: 'Lorcan Abbey', action: 'Attached by', target: 'Brood frame photos, orchard row', project: 'Orchard row', day: 0, time: '07:55', unread: true, detail: { kind: 'photos', count: 4 } },
-  { id: 'a5', type: 'comment', actor: 'Wilhelmina Soto', action: 'Note from', target: 'Honey jar labels', project: 'Packing shed', day: 1, time: '16:12', unread: false, preview: 'The new batch needs a lot number.', detail: { kind: 'comment', text: 'The new batch needs a lot number before it goes on the shelf. I added a blank column to the label sheet.' } },
-  { id: 'a6', type: 'deploy', actor: 'Bram Eskola', action: 'Inspected by', target: 'Hive 3, queen replacement', project: 'Orchard row', day: 1, time: '13:40', unread: false, preview: 'New queen accepted', detail: { kind: 'deploy', env: 'Hive 3, orchard row', status: 'New queen accepted', duration: '35 minutes', commit: 'Nine frames, one super' } },
-  { id: 'a7', type: 'change', actor: 'Tamsin Rowe', action: 'Revised by', target: 'Extraction day plan', project: 'Packing shed', day: 1, time: '10:05', unread: false, preview: 'Start moved to 8:00', detail: { kind: 'diff', lines: [{ sign: '-', text: 'Start 09:00, uncap first' }, { sign: '+', text: 'Start 08:00, uncap first' }] } },
-  { id: 'a8', type: 'member', actor: 'Ottoline Pryce', action: 'Welcomed by', target: 'Ines Takahashi joined the volunteers', project: 'Volunteers', day: 2, time: '17:30', unread: false, preview: 'Role: apiary helper' },
-  { id: 'a9', type: 'file', actor: 'Kasimir Veld', action: 'Attached by', target: 'varroa count sheet, August', project: 'Lower meadow', day: 2, time: '12:18', unread: false, preview: '1.2 MB spreadsheet' },
-  { id: 'a10', type: 'deploy', actor: 'Lorcan Abbey', action: 'Inspected by', target: 'Hive 9, entrance reducer', project: 'Moor yard', day: 3, time: '15:02', unread: false, preview: 'Wasps kept out', detail: { kind: 'deploy', env: 'Hive 9, moor yard', status: 'Reducer fitted', duration: '14 minutes', commit: 'Ten frames, no super' } },
-  { id: 'a11', type: 'comment', actor: 'Bram Eskola', action: 'Note from', target: 'Winter wrap supplies', project: 'Packing shed', day: 3, time: '09:26', unread: false, preview: 'Order straps before the first frost.', detail: { kind: 'comment', text: 'Order straps before the first frost. We have only enough insulation boards for eight hives.' } },
+  { id: 'a1', type: 'comment', actor: 'Amara Okafor', action: 'commented on', target: 'Pricing page v3', project: 'Website', day: 0, time: '10:42', unread: true, preview: 'Can the annual toggle sit above the cards?', detail: { kind: 'comment', text: 'Can the annual toggle sit above the cards? People miss it under the table on smaller screens.' } },
+  { id: 'a2', type: 'deploy', actor: 'Daniel Ferreira', action: 'deployed', target: 'billing-api to production', project: 'Billing', day: 0, time: '10:05', unread: true, preview: 'Cache plan limits per workspace', detail: { kind: 'deploy', env: 'Production', status: 'Healthy', duration: '1 min 48 s', commit: 'a41f9c2 Cache plan limits' } },
+  { id: 'a3', type: 'change', actor: 'Lena Hoffmann', action: 'changed', target: 'checkout/summary.tsx', project: 'Billing', day: 0, time: '09:31', unread: true, preview: 'Show tax before the total', detail: { kind: 'diff', lines: [{ sign: ' ', text: '<Row label="Subtotal" />' }, { sign: '-', text: '<Row label="Total" />' }, { sign: '+', text: '<Row label="Tax" />' }, { sign: '+', text: '<Row label="Total" strong />' }] } },
+  { id: 'a4', type: 'file', actor: 'Jonas Weber', action: 'added 4 photos to', target: 'Autumn catalogue', project: 'Brand', day: 0, time: '08:57', unread: true, detail: { kind: 'photos', count: 4 } },
+  { id: 'a5', type: 'comment', actor: 'Priya Raman', action: 'replied on', target: 'Onboarding checklist', project: 'Website', day: 1, time: '16:12', unread: false, preview: 'Step two can be skipped for invited members.', detail: { kind: 'comment', text: 'Step two can be skipped for invited members, since their workspace already has a name.' } },
+  { id: 'a6', type: 'deploy', actor: 'Daniel Ferreira', action: 'deployed', target: 'website to preview', project: 'Website', day: 1, time: '13:40', unread: false, preview: 'New pricing table', detail: { kind: 'deploy', env: 'Preview', status: 'Healthy', duration: '58 s', commit: '7be02d1 New pricing table' } },
+  { id: 'a7', type: 'change', actor: 'Amara Okafor', action: 'changed', target: 'billing/proration.ts', project: 'Billing', day: 1, time: '10:05', unread: false, preview: 'Round to whole cents', detail: { kind: 'diff', lines: [{ sign: '-', text: 'return price * share' }, { sign: '+', text: 'return Math.round(price * share)' }] } },
+  { id: 'a8', type: 'member', actor: 'Lena Hoffmann', action: 'invited', target: 'Mei Tanaka to the workspace', project: 'Team', day: 2, time: '17:30', unread: false, preview: 'Role: editor' },
+  { id: 'a9', type: 'file', actor: 'Jonas Weber', action: 'uploaded', target: 'Q3 invoices.csv', project: 'Billing', day: 2, time: '12:18', unread: false, preview: '1.2 MB spreadsheet' },
 ]
 const incomingActivities: Activity[] = [
-  { id: 'n1', type: 'comment', actor: 'Ines Takahashi', action: 'Note from', target: 'Heather moor move', project: 'Moor yard', day: 0, time: '11:34', unread: true, preview: 'Thursday works for me too.' },
-  { id: 'n2', type: 'deploy', actor: 'Bram Eskola', action: 'Inspected by', target: 'Hive 5, stores check', project: 'Orchard row', day: 0, time: '11:52', unread: true, preview: 'Two frames of capped honey', detail: { kind: 'deploy', env: 'Hive 5, orchard row', status: 'Stores are enough', duration: '18 minutes', commit: 'Ten frames, one super' } },
-  { id: 'n3', type: 'file', actor: 'Wilhelmina Soto', action: 'Attached by', target: 'lot numbers, September.pdf', project: 'Packing shed', day: 0, time: '12:10', unread: true, preview: '210 KB PDF' },
+  { id: 'n1', type: 'comment', actor: 'Mei Tanaka', action: 'commented on', target: 'Pricing page v3', project: 'Website', day: 0, time: '11:34', unread: true, preview: 'Agreed, above the cards reads better.' },
+  { id: 'n2', type: 'deploy', actor: 'Priya Raman', action: 'deployed', target: 'website to production', project: 'Website', day: 0, time: '11:52', unread: true, preview: 'Move the annual toggle', detail: { kind: 'deploy', env: 'Production', status: 'Healthy', duration: '1 min 12 s', commit: 'c90d114 Move the annual toggle' } },
 ]
 
 type Range = 'today' | 'week' | 'month'
 const rangeDays: Record<Range, number> = { today: 0, week: 6, month: 30 }
-const rangeText: Record<Range, string> = { today: 'Today only', week: 'Last 7 days', month: 'Last 31 days' }
 const filters: { id: 'all' | ActivityType; label: string }[] = [
-  { id: 'all', label: 'All entries' }, { id: 'comment', label: 'Notes' }, { id: 'change', label: 'Revisions' }, { id: 'deploy', label: 'Inspections' }, { id: 'file', label: 'Attachments' },
+  { id: 'all', label: 'All' }, { id: 'comment', label: 'Comments' }, { id: 'change', label: 'Changes' }, { id: 'deploy', label: 'Deploys' }, { id: 'file', label: 'Files' },
 ]
-const icons: Record<ActivityType, LucideIcon> = { comment: MessageSquare, change: FileText, deploy: ClipboardCheck, file: ImageIcon, member: UserPlus }
-const typeLabel: Record<ActivityType, string> = { comment: 'Note', change: 'Revision', deploy: 'Inspection', file: 'Attachment', member: 'Member' }
+const icons: Record<ActivityType, LucideIcon> = { comment: MessageSquare, change: GitCommitHorizontal, deploy: Rocket, file: ImageIcon, member: UserPlus }
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
 export interface ActivityFeedProps {
   /** Entries, newest first. */
   items?: Activity[]
-  /** Entries that arrive while the log is open. They wait behind the newer entries bar. Pass [] to turn off the simulation. */
+  /** Entries that arrive while the feed is open. They wait behind the new updates button. Pass [] to turn off the simulation. */
   incoming?: Activity[]
   /** Milliseconds between simulated arrivals. */
   incomingInterval?: number
   /** ISO date the day offsets count back from. */
   today?: string
-  /** How far back the log reaches. */
+  /** How far back the feed reaches. */
   defaultRange?: Range
-  /** Called when entries are marked seen, one at a time, by day or all at once. */
+  /** Called when entries are marked read, one at a time or all at once. */
   onRead?: (ids: string[]) => void
   /** Heading. */
   title?: string
@@ -98,36 +96,36 @@ function dayLabel(today: string, offset: number) {
 
 function DetailView({ d }: { d: ActivityDetail }) {
   if (d.kind === 'comment') return <blockquote className={s.quote}>{d.text}</blockquote>
-  if (d.kind === 'diff') return <pre className={s.diff} aria-label="Changed lines">{d.lines.map((l, i) => <span key={i} data-sign={l.sign}>{l.sign} {l.text}{'\n'}</span>)}</pre>
+  if (d.kind === 'diff') return <pre className={s.diff} aria-label="Changed lines" tabIndex={0}>{d.lines.map((l, i) => <span key={i} data-sign={l.sign}>{l.sign} {l.text}{'\n'}</span>)}</pre>
   if (d.kind === 'deploy') return (
     <dl className={s.deploy}>
-      <div><dt>Hive and yard</dt><dd>{d.env}</dd></div><div><dt>Finding</dt><dd>{d.status}</dd></div>
-      <div><dt>Time at the hive</dt><dd>{d.duration}</dd></div><div><dt>Contents</dt><dd>{d.commit}</dd></div>
+      <div><dt>Environment</dt><dd>{d.env}</dd></div><div><dt>Status</dt><dd>{d.status}</dd></div>
+      <div><dt>Duration</dt><dd>{d.duration}</dd></div><div><dt>Commit</dt><dd>{d.commit}</dd></div>
     </dl>
   )
-  return <div className={s.photos}>{logPhotos.slice(0, d.count).map((p, i) => <img key={i} src={p} alt={`Apiary picture ${i + 1}`} />)}</div>
+  return <div className={s.photos}>{feedPhotos.slice(0, d.count).map((p, i) => <img key={i} src={p} alt={`Attached photo ${i + 1}`} />)}</div>
 }
 
-/** An apiary log laid out as a day by day timeline on a vertical rail. Filters sit in a strip under the heading, entries open in place, each day can be marked seen, new entries wait behind a bar and the footer marks everything seen. */
+/** A team activity feed grouped by day on an avatar timeline, with a type filter, a new updates button, details that open in place and a mark all read sweep. New entries are simulated. */
 export function ActivityFeed({
   items = activities,
   incoming = incomingActivities,
   incomingInterval = 6000,
-  today = '2026-09-08',
+  today = '2026-09-24',
   defaultRange = 'week',
   onRead,
-  title = 'Apiary log',
+  title = 'Activity',
   className,
 }: ActivityFeedProps) {
   const reduced = useReducedMotion()
   const uid = useId()
   const [events, setEvents] = useState(items)
   const [filter, setFilter] = useState<'all' | ActivityType>('all')
-  const [arrived, setArrived] = useState(Math.min(1, incoming.length))
+  const [arrived, setArrived] = useState(incoming.length)
   const [shown, setShown] = useState(0)
   const [openId, setOpenId] = useState<string | null>(null)
   const [fresh, setFresh] = useState<string[]>([])
-  const [sweep, setSweep] = useState(0)
+  const [swept, setSwept] = useState(false)
   const [note, setNote] = useState('')
   const scroller = useRef<HTMLDivElement>(null)
 
@@ -135,11 +133,6 @@ export function ActivityFeed({
   const waiting = incoming.slice(shown, arrived)
 
   const inRange = useMemo(() => events.filter((e) => e.day <= rangeDays[defaultRange]), [events, defaultRange])
-  const counts = useMemo(() => {
-    const c: Record<string, number> = { all: inRange.length }
-    for (const e of inRange) c[e.type] = (c[e.type] ?? 0) + 1
-    return c
-  }, [inRange])
   const unread = inRange.filter((e) => e.unread).length
   const visible = inRange.filter((e) => filter === 'all' || e.type === filter)
   const days = [...new Set(visible.map((e) => e.day))].sort((a, b) => a - b)
@@ -153,156 +146,124 @@ export function ActivityFeed({
   const markAll = () => {
     const ids = inRange.filter((e) => e.unread).map((e) => e.id)
     if (!ids.length) return
-    setSweep((n) => n + 1)
+    setSwept(true)
     markRead(ids)
-    setNote(`${ids.length} ${ids.length === 1 ? 'entry' : 'entries'} marked seen.`)
+    setNote(`${ids.length} ${ids.length === 1 ? 'entry' : 'entries'} marked read.`)
   }
-  const markDay = (day: number) => {
-    const ids = visible.filter((e) => e.day === day && e.unread).map((e) => e.id)
-    if (!ids.length) return
-    markRead(ids)
-    setNote(`${dayLabel(today, day).name}: ${ids.length} ${ids.length === 1 ? 'entry' : 'entries'} marked seen.`)
-  }
-  const toggle = (e: Activity) => {
-    setOpenId((cur) => (cur === e.id ? null : e.id))
+  const open = (e: Activity) => {
+    setSwept(false)
+    if (e.detail) setOpenId((cur) => (cur === e.id ? null : e.id))
     markRead([e.id])
   }
   const showNew = () => {
     if (!waiting.length) return
-    setEvents((cur) => [...waiting, ...cur])
+    setSwept(false)
+    setEvents((cur) => [...[...waiting].reverse(), ...cur])
     setFresh((f) => [...f, ...waiting.map((w) => w.id)])
     setShown(arrived)
     setFilter('all')
     scroller.current?.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })
-    setNote(`${waiting.length} newer ${waiting.length === 1 ? 'entry' : 'entries'} added to the top.`)
+    scroller.current?.focus({ preventScroll: true })
+    setNote(`${waiting.length} new ${waiting.length === 1 ? 'update' : 'updates'} added to the top.`)
   }
-  useEffect(() => {
-    if (!sweep) return
-    const t = window.setTimeout(() => setSweep(0), (inRange.length + 4) * stagger.item * 1000)
-    return () => window.clearTimeout(t)
-  }, [sweep, inRange.length])
 
   let rowIndex = 0
-  const sweeping = sweep > 0 && !reduced
-  const latest = waiting[waiting.length - 1]
 
   return (
     <MotionConfig reducedMotion={reduced ? 'always' : 'never'}>
       <section data-house className={`${s.root} ${className ?? ''}`} aria-labelledby={`${uid}-t`}>
         <header className={s.head}>
-          <h2 id={`${uid}-t`} className={s.title}>{title}</h2>
-          <span className={s.range}>{rangeText[defaultRange]}</span>
+          <div className={s.headText}>
+            <h2 id={`${uid}-t`} className={s.title}>{title}</h2>
+            <AnimatePresence initial={false}>
+              {unread > 0 && (
+                <motion.span key="unread" {...pop}>
+                  <Badge tone="info" size="sm"><AnimatedCounter value={unread} /> unread</Badge>
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </div>
+          <Button type="button" variant="secondary" size="sm" onClick={markAll} disabled={!unread}><CheckCheck size={iconSize.sm} aria-hidden="true" /> Mark all read</Button>
         </header>
 
         <div className={s.strip}>
-          <SegmentedControl
-            label="Kind of entry"
-            value={filter}
-            onValueChange={(v) => setFilter(v as typeof filter)}
-            options={filters.map((f) => ({ value: f.id, label: f.label, accessory: <span className={s.fcount}>{counts[f.id] ?? 0}</span> }))}
-          />
+          <SegmentedControl overflow="scroll" label="Kind of entry" value={filter} onValueChange={(v) => setFilter(v as typeof filter)} options={filters.map((f) => ({ value: f.id, label: f.label }))} />
         </div>
 
-        <AnimatePresence initial={false}>
-          {waiting.length > 0 && latest && (
-            <motion.div key="new" className={s.newWrap} {...collapse}>
-              <Button type="button" variant="soft" className={s.newBtn} onClick={showNew}>
-                <img className={s.newAvatar} src={v2Avatar(latest.actor)} alt="" />
-                <span>Show {waiting.length} newer {waiting.length === 1 ? 'entry' : 'entries'}</span>
-                <ArrowUp size={iconSize.sm} aria-hidden="true" />
-              </Button>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        <div ref={scroller} className={s.scroll}>
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div key={filter} className={s.list} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.instant}>
-              {sweeping && <motion.span key={sweep} className={s.sweepLine} aria-hidden="true" initial={{ top: 0, opacity: 1 }} animate={{ top: '100%', opacity: 0.2 }} transition={transitions.page} />}
-              {days.map((day) => {
-                const label = dayLabel(today, day)
-                const group = visible.filter((e) => e.day === day)
-                const dayUnread = group.filter((e) => e.unread).length
-                return (
-                  <section key={day} className={s.day} aria-label={`${label.name} ${label.date}`}>
-                    <div className={s.dayHead}>
-                      <h3 className={s.dayTitle}><span className={s.dayName}>{label.name}</span> <span className={s.dayDate}>{label.date}</span></h3>
-                      <Button type="button" variant="ghost" size="xs" onClick={() => markDay(day)} disabled={!dayUnread} aria-label={dayUnread > 0 ? `Mark ${dayUnread} seen on ${label.name}` : `All seen on ${label.name}`}>
-                        {dayUnread > 0 ? `Mark ${dayUnread} seen` : 'All seen'}
-                      </Button>
-                    </div>
-                    <ol className={s.events}>
-                      <AnimatePresence initial={false}>
-                        {group.map((e) => {
-                          const Icon = icons[e.type]
-                          const open = openId === e.id
-                          const i = rowIndex++
-                          const isNew = fresh.includes(e.id)
-                          const expandable = !!e.detail
-                          const content = (
-                            <>
-                              <span className={s.title2}>{e.target}</span>
-                              <span className={s.byline}>
-                                <img className={s.avatar} src={v2Avatar(e.actor)} alt="" />
-                                <span>{e.action} <span className={s.actor} data-unread={e.unread || undefined}>{e.actor}</span></span>
-                              </span>
-                              <span className={s.meta}>
-                                {e.unread && <span className={s.srOnly}>Unread, </span>}
-                                <span className={s.time}>{e.time}</span> <span aria-hidden="true">·</span> {e.project}
-                                {!open && e.preview ? <> <span aria-hidden="true">·</span> {e.preview}</> : null}
-                              </span>
-                            </>
-                          )
-                          return (
-                            <motion.li key={e.id} className={s.event}
-                              initial={isNew && !reduced ? { height: 0, opacity: 0 } : false} animate={{ height: 'auto', opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.collapse}>
-                              <span className={s.node} data-unread={e.unread || undefined} style={sweeping ? { transitionDelay: `${i * stagger.item}s` } : undefined} title={typeLabel[e.type]}>
-                                <Icon size={iconSize.sm} aria-hidden="true" /><span className={s.srOnly}>{typeLabel[e.type]}</span>
-                              </span>
-                              {expandable ? (
-                                // reuse-ok: the whole entry is one hit area
-                                <button type="button" className={s.rowBtn} aria-expanded={open} aria-controls={`${uid}-${e.id}`} onClick={() => toggle(e)}>{content}</button>
-                              ) : (
-                                // reuse-ok: the whole entry is one hit area
-                                <button type="button" className={s.rowBtn} onClick={() => markRead([e.id])}>{content}</button>
-                              )}
-                              {expandable && e.detail && (
+        <div className={s.frame}>
+          <div ref={scroller} className={s.scroll} tabIndex={0} role="region" aria-label="Entries">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div key={filter} className={s.list} {...fade} transition={reduced ? transitions.instant : transitions.press}>
+                <GlideHighlight hover="[data-row]" className={s.glide} />
+                {days.map((day) => {
+                  const label = dayLabel(today, day)
+                  const group = visible.filter((e) => e.day === day)
+                  return (
+                    <section key={day} aria-label={`${label.name} ${label.date}`}>
+                      <h3 className={s.dayHead}><span>{label.name}</span> <span className={s.dayDate}>{label.date}</span></h3>
+                      <ol className={s.events}>
+                        <AnimatePresence initial={false}>
+                          {group.map((e) => {
+                            const Icon = icons[e.type]
+                            const expanded = openId === e.id
+                            const i = rowIndex++
+                            const delay = swept && !reduced ? { transitionDelay: `${i * stagger.item}s` } : undefined
+                            return (
+                              <motion.li key={e.id} className={s.event}
+                                initial={fresh.includes(e.id) && !reduced ? { height: 0, opacity: 0 } : false} animate={{ height: 'auto', opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.collapse}>
+                                {/* reuse-ok: the whole entry is one hit area */}
+                                <button type="button" data-row="" className={s.row} aria-expanded={e.detail ? expanded : undefined} aria-controls={e.detail && expanded ? `${uid}-${e.id}` : undefined} onClick={() => open(e)}>
+                                  <span className={s.face} aria-hidden="true">
+                                    <img className={s.avatar} src={v2Avatar(e.actor)} alt="" />
+                                    <span className={s.kind}><Icon size={iconSize.xs} /></span>
+                                  </span>
+                                  <span className={s.text}>
+                                    <span className={s.sentence}>
+                                      {e.unread && <span className={s.srOnly}>Unread. </span>}
+                                      <span className={s.strong}>{e.actor}</span> {e.action} <span className={s.strong}>{e.target}</span>
+                                    </span>
+                                    <span className={s.meta}>{e.project}{e.preview && !expanded ? ` · ${e.preview}` : ''}</span>
+                                  </span>
+                                  <span className={s.when}>
+                                    <span className={s.time} data-unread={e.unread || undefined} style={delay}>{e.time}</span>
+                                    <span className={s.dot} data-unread={e.unread || undefined} style={delay} aria-hidden="true" />
+                                  </span>
+                                </button>
                                 <AnimatePresence initial={false}>
-                                  {open && (
+                                  {expanded && e.detail && (
                                     <motion.div id={`${uid}-${e.id}`} className={s.detail} {...collapse}>
                                       <div className={s.detailInner}><DetailView d={e.detail} /></div>
                                     </motion.div>
                                   )}
                                 </AnimatePresence>
-                              )}
-                            </motion.li>
-                          )
-                        })}
-                      </AnimatePresence>
-                    </ol>
-                  </section>
-                )
-              })}
-              {!visible.length && <p className={s.empty}>No entries of this kind in the last week.</p>}
-            </motion.div>
+                              </motion.li>
+                            )
+                          })}
+                        </AnimatePresence>
+                      </ol>
+                    </section>
+                  )
+                })}
+                {!visible.length && <EmptyState size="compact" title="Nothing here yet" description="There are no entries of this kind in this period." />}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          <AnimatePresence initial={false}>
+            {waiting.length > 0 && (
+              <motion.div key="new" className={s.newWrap} {...pop}>
+                <Button type="button" size="sm" className={s.newBtn} onClick={showNew}>
+                  <span className={s.faces} aria-hidden="true">
+                    {waiting.slice(-3).map((w) => <img key={w.id} src={v2Avatar(w.actor)} alt="" />)}
+                  </span>
+                  {waiting.length} new {waiting.length === 1 ? 'update' : 'updates'}
+                  <ArrowUp size={iconSize.sm} aria-hidden="true" />
+                </Button>
+              </motion.div>
+            )}
           </AnimatePresence>
         </div>
-
-        <footer className={s.foot}>
-          <span className={s.tally}>
-            <AnimatePresence initial={false} mode="wait">
-              {unread > 0 ? (
-                <motion.span key="u" className={s.badge} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.press}>
-                  <InlineCounter value={unread} /> of {inRange.length} not seen
-                </motion.span>
-              ) : (
-                <motion.span key="z" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.press}>Everything seen</motion.span>
-              )}
-            </AnimatePresence>
-          </span>
-          <Button type="button" variant="secondary" size="sm" onClick={markAll} disabled={!unread}><CheckCheck size={iconSize.sm} aria-hidden="true" />Mark all seen</Button>
-        </footer>
-        <p className={s.srOnly} role="status" aria-live="polite">{note}</p>
+        <p className={s.srOnly} role="status">{note}</p>
       </section>
     </MotionConfig>
   )

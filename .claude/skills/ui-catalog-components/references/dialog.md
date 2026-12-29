@@ -66,15 +66,15 @@ export function RenameProject() {
 `dialog` for a decision (with `icon`, `tone` and `footer`), `drawer` for side work, `popover` for small controls, `dropdown-menu` for actions, `tooltip` for a short name. Overlays return focus to their trigger.
 
 Built from: `button`.
-Used by: `settings-search`.
+Used by: `customer-logos`, `inbox-triage`, `invoice-studio`, `project-board`, `support-conversation`, `team-directory`, `week-calendar`.
 
 ## Tokens
 
-`--accent`, `--control-height-md`, `--danger`, `--dialog-pad`, `--dialog-width`, `--foreground`, `--radius-control`, `--radius-surface`, `--ring`, `--shadow-modal`, `--success`, `--surface-raised`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--danger`, `--dialog-pad`, `--dialog-width`, `--foreground`, `--radius-surface`, `--shadow-modal`, `--success`, `--surface-raised`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--dialog-pad`, `--radius-control`, `--radius-surface`, `--space-3`, `--space-4`, `--space-8`.
+Follows the density mode through `--dialog-pad`, `--radius-surface`, `--space-3`, `--space-4`, `--space-5`, `--space-8`.
 
 ## Motion
 

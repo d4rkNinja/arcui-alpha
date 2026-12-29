@@ -35,40 +35,42 @@ import { FeatureLaunch } from './components/ui-system/blocks/ai/feature-launch'
 | `steps` | `LaunchStep[]` | `sampleLaunchSteps` | Tour steps. The text area is as tall as its tallest step. |
 | `step` | `number` |  | Controlled step index. |
 | `defaultStep` | `number` | `0` | Starting step when uncontrolled. |
-| `onStepChange` | `(index: number) => void` |  | Called when the step changes from the index, the arrow keys or autoplay. |
-| `autoPlay` | `boolean` | `true` | Advance after each preview loop. Stops for good on any interaction and waits while the pointer is over the card. |
+| `onStepChange` | `(index: number) => void` |  | Called when the step changes from the dots, a swipe, the arrow keys or autoplay. |
+| `autoPlay` | `boolean` | `true` | Advance after each preview loop. Stops for good on any interaction and waits while the pointer is over the card. The preview itself keeps looping. |
 | `stepDuration` | `number` | `6400` | Length of one preview loop in milliseconds. |
-| `workspaceName` | `string` | `'Cinder Hollow Society'` | Society named in the announcements. |
-| `memberCount` | `number` | `62` | Members the setting applies to. |
-| `canManage` | `boolean` | `true` | When false the switch is disabled and the note says only stewards can change it. |
-| `enabled` | `boolean` |  | Controlled society setting. |
+| `workspaceName` | `string` | `'Northwind'` | Workspace named in the announcements. |
+| `memberCount` | `number` | `24` | Members the setting applies to. |
+| `canManage` | `boolean` | `true` | When false the switch is disabled and the note says only admins can change it. |
+| `enabled` | `boolean` |  | Controlled workspace setting. |
 | `defaultEnabled` | `boolean` | `false` | Starting setting when uncontrolled. |
 | `onEnabledChange` | `(enabled: boolean, signal: AbortSignal) => Promise<void> \| void` |  | Saves the setting. Toggling again aborts the signal and reverts; a rejection reverts and shows an error. Simulated when omitted. |
 | `onTry` | `(signal: AbortSignal) => Promise<void> \| void` |  | Primary action. The button shows a spinner while the promise runs. Simulated when omitted. |
 | `onLearnMore` | `() => void` |  | Secondary action. Simulated when omitted. |
-| `modelName` | `string` | `'Perihelion Reader 2'` | Reader model credited in the footer. |
+| `modelName` | `string` | `'Atlas Large'` | Model credited in the footer. |
 | `modelMark` | `ReactNode` |  | Small mark before the model name. |
-| `enableLabel` | `string` | `'Let members use the reader'` | Switch label. |
-| `tryLabel` | `string` | `'Start with a field note'` | Primary action label. |
-| `learnMoreLabel` | `string` | `'Compare sample results'` | Secondary action label. |
+| `enableLabel` | `string` | `'Enable for my workspace'` | Switch label. |
+| `tryLabel` | `string` | `'Try it now'` | Primary action label. |
+| `learnMoreLabel` | `string` | `'Learn more'` | Secondary action label. |
 | `className` | `string` |  | Extra class on the root card. |
 
 ## Composition
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`, `switch`.
+Built from: `agent-approvals`, `button`, `switch`, `text-shimmer`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--accent-strong`, `--accent-subtle`, `--danger`, `--foreground`, `--radius-control`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-line`, `--accent-soft`, `--border-strong`, `--control-height-lg`, `--control-height-md`, `--control-height-xs`, `--danger`, `--foreground`, `--radius-panel`, `--radius-surface`, `--shadow-raised`, `--success`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--radius-control`, `--space-3`, `--space-4`, `--space-6`, `--space-8`.
+Follows the density mode through `--control-height-lg`, `--control-height-md`, `--control-height-xs`, `--radius-panel`, `--radius-surface`, `--space-3`, `--space-4`, `--space-5`, `--space-6`.
 
 ## Motion
 
+- Presets: `transitions`.
+- Entrances and exits are animated and can be interrupted.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 

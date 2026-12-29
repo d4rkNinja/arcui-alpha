@@ -28,7 +28,7 @@ import { CommandPalette } from './components/ui-system/blocks/navigation/command
 | --- | --- | --- | --- |
 | `items` (required) | `CommandItem[]` |  |  |
 | `placeholder` | `string` | `"Search commands"` |  |
-| `onSelect` | `(item: CommandItem) => void` |  |  |
+| `onSelect` | `(item: CommandItem, parent?: CommandItem) => void` |  | Called with the chosen command. For a command chosen on a second page, `parent` is the command that opened it. |
 | `onClose` | `() => void` |  |  |
 | `label` | `string` | `"Command palette"` |  |
 | `autoFocus` | `boolean` | `false` | Focus the search field on mount, for a palette that opens on demand. |
@@ -38,17 +38,19 @@ import { CommandPalette } from './components/ui-system/blocks/navigation/command
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
 Built from: `button`, `kbd`.
+Used by: `app-shell`.
 
 ## Tokens
 
-`--accent-soft`, `--control-height-sm`, `--foreground`, `--radius-panel`, `--shadow-floating`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--accent-soft`, `--control-height-md`, `--control-height-sm`, `--foreground`, `--radius-control`, `--radius-surface`, `--ring`, `--shadow-accent`, `--shadow-floating`, `--success`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-sm`, `--radius-panel`, `--space-3`, `--space-4`, `--space-8`.
+Follows the density mode through `--control-height-md`, `--control-height-sm`, `--radius-control`, `--radius-surface`, `--space-3`, `--space-4`, `--space-5`, `--space-8`.
 
 ## Motion
 
+- Presets: `pop`, `swap`, `transitions`.
 - Entrances and exits are animated and can be interrupted.
 - Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.
@@ -60,7 +62,7 @@ Follows the density mode through `--control-height-sm`, `--radius-panel`, `--spa
 - Results are role=option buttons with aria-selected, grouped in labelled role=group containers.
 - A polite live region announces the result count, or No results, as the query changes.
 - It renders inline, not in a modal. Put it in a dialog yourself if it should trap focus and close on outside click.
-- Handles `ArrowDown`, `ArrowUp`, `Home`, `End`, `Enter`, `Escape`.
+- Handles `ArrowDown`, `ArrowUp`, `Home`, `End`, `ArrowRight`, `ArrowLeft`, `Enter`, `Escape`.
 - Announces results to screen readers.
 
 ## Responsive

@@ -33,6 +33,7 @@ export function Signups() {
 ## Variants
 
 - `tone`: `"accent" | "success" | "warning" | "danger"`
+- `size`: `"md" | "lg"`
 
 ## Props
 
@@ -53,16 +54,18 @@ export function Signups() {
 | `interactive` | `boolean` | `true` | Pointer and keyboard scrubbing through the points. |
 | `loading` | `boolean` | `false` | Show a skeleton in the shape of the chart while data arrives. |
 | `emptyLabel` | `string` | `'No data yet'` | Message when there is nothing to draw. |
+| `size` | `"md" \| "lg"` |  | `lg` sets the value large under the label, for the sparkline that leads a card. Defaults to `md`. |
+| `caption` | `boolean` | `true` | Prints the label, value and change above the line. Turn off where the surrounding row already says them; the label still names the chart. |
 
 ## Composition
 
 A chart card: title, the headline number, the chart, then a legend people can toggle. Keep the period control in the header.
 
-Used by: `stat-row`.
+Used by: `account-health`, `activity-heatmap`, `area-chart`, `bar-chart`, `candlestick-chart`, `chord-chart`, `comparison-chart`, `donut-chart`, `gauge`, `heatmap-chart`, `help-center`, `job-monitor` and 18 more.
 
 ## Tokens
 
-`--accent`, `--border-strong`, `--danger`, `--foreground`, `--success`, `--text-secondary`, `--warning`
+`--accent`, `--border-strong`, `--danger`, `--foreground`, `--success`, `--surface`, `--text-secondary`, `--warning`
 
 ## Density
 

@@ -7,6 +7,7 @@ import type { CSSProperties, KeyboardEvent, ReactNode } from "react";
 import { ArrowDown01Icon, ArrowLeft01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "../../../utilities/arc/icons";
 import { animate, AnimatePresence, motion, useMotionValue, useIsPresent, useTransform } from "motion/react";
+import type { PointerEvent as ReactPointerEvent } from "react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import type { AnimationPlaybackControls, Variants } from "motion/react";
 import { ElasticIndicator, GlideHighlight } from "../../../design-system/motion/indicator";
@@ -31,10 +32,18 @@ export interface CalendarProps {
   showToday?: boolean;
   /** The month title opens a month and year grid for long jumps. Defaults to true. */
   monthPicker?: boolean;
+  /** Days that carry something, such as events or bookings. Each gets a small dot and says so to screen readers. */
+  markedDates?: Date[];
+  /** What a mark means, appended to the day's accessible name. */
+  markedLabel?: string;
 }
 
 const startOfDay = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
 const monthStart = (date: Date) => new Date(date.getFullYear(), date.getMonth(), 1);
+/** A horizontal drag this far, or a flick this fast, turns the month. */
+const SWIPE_DISTANCE = 56, SWIPE_VELOCITY = 420, DRAG_SLOP = 8;
+/** The grid follows the finger at this fraction, so it reads as resistance instead of a free scroll. */
+const SWIPE_FOLLOW = 0.55;
 const sameDay = (a?: Date, b?: Date) => Boolean(a && b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate());
 const sameMonth = (a?: Date, b?: Date) => Boolean(a && b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth());
 const addDays = (date: Date, amount: number) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + amount);
@@ -116,7 +125,14 @@ export function Calendar({
   className,
   showToday = false,
   monthPicker = true,
+  markedDates = [],
+  markedLabel = "has events",
 }: CalendarProps) {
+  const marked = new Set(markedDates.map(dateKey));
+  const swipeX = useMotionValue(0);
+  const swipe = useRef<{ id: number; x: number; y: number; active: boolean; lastX: number; lastT: number; velocity: number } | null>(null);
+  /** Set while a drag ends, so the day under the finger is not also picked. */
+  const swiped = useRef(false);
   const titleId = useId();
   /** The year shown by the month grid, or null while the days are shown. */
   const [pickerYear, setPickerYear] = useState<number | null>(null);
@@ -246,6 +262,44 @@ export function Calendar({
   const nextYearDisabled = picking && Boolean(maxDate && pickerYear >= maxDate.getFullYear());
   const shortMonth = useMemo(() => new Intl.DateTimeFormat(locale, { month: "short" }), [locale]);
 
+  const onSwipeStart = (event: ReactPointerEvent<HTMLDivElement>) => {
+    swiped.current = false;
+    if (event.button !== 0 || !event.isPrimary) return;
+    swipe.current = { id: event.pointerId, x: event.clientX, y: event.clientY, active: false, lastX: event.clientX, lastT: event.timeStamp, velocity: 0 };
+  };
+  const onSwipeMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const state = swipe.current;
+    if (!state || state.id !== event.pointerId) return;
+    const dx = event.clientX - state.x;
+    if (!state.active) {
+      if (Math.abs(dx) < DRAG_SLOP) return;
+      if (Math.abs(event.clientY - state.y) > Math.abs(dx)) { swipe.current = null; return; }
+      state.active = true;
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
+    const elapsed = event.timeStamp - state.lastT;
+    if (elapsed > 0) state.velocity = ((event.clientX - state.lastX) / elapsed) * 1000;
+    state.lastX = event.clientX;
+    state.lastT = event.timeStamp;
+    const blocked = dx > 0 ? previousDisabled : nextDisabled;
+    if (!reducedMotion) swipeX.set(dx * (blocked ? SWIPE_FOLLOW / 4 : SWIPE_FOLLOW));
+  };
+  const onSwipeEnd = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const state = swipe.current;
+    if (!state || state.id !== event.pointerId) return;
+    swipe.current = null;
+    if (!state.active) return;
+    swiped.current = true;
+    const dx = event.clientX - state.x;
+    const flick = Math.abs(state.velocity) > SWIPE_VELOCITY && event.timeStamp - state.lastT < 80;
+    if (event.type !== "pointercancel" && (Math.abs(dx) > SWIPE_DISTANCE || flick)) {
+      const forward = (flick ? state.velocity : dx) < 0;
+      if (forward && !nextDisabled && nextMonth) changeMonth(nextMonth);
+      else if (!forward && !previousDisabled && previousMonth) changeMonth(previousMonth);
+    }
+    if (!reducedMotion) animate(swipeX, 0, { ...spring.smooth, velocity: state.velocity * SWIPE_FOLLOW });
+  };
+
   const goToToday = () => {
     setPickerYear(null);
     if (!today || !month || todayIdle) return;
@@ -276,7 +330,8 @@ export function Calendar({
           type="button"
           role="gridcell"
           data-date={key}
-          aria-label={date.toLocaleDateString(locale, { dateStyle: "full" })}
+          aria-label={marked.has(key) ? `${date.toLocaleDateString(locale, { dateStyle: "full" })}, ${markedLabel}` : date.toLocaleDateString(locale, { dateStyle: "full" })}
+          data-marked={marked.has(key) || undefined}
           aria-selected={selected}
           aria-current={isToday ? "date" : undefined}
           tabIndex={key === tabbableKey ? 0 : -1}
@@ -315,9 +370,12 @@ export function Calendar({
       <div className={styles.body} data-picking={picking || undefined}>
       <div className={styles.days} inert={picking || undefined}>
       <div className={styles.weekdays} aria-hidden="true">{weekdays.map((day, index) => <span key={`${day}-${index}`}>{day.slice(0, 2)}</span>)}</div>
-      <div className={styles.monthViewport} ref={viewportRef}>
-        {month ? <AnimatePresence initial={false}><MonthPane key={monthKey} reduced={reducedMotion || !direction}>{renderMonth(month)}</MonthPane></AnimatePresence>
-          : <div className={styles.monthBody} aria-hidden="true"><div className={styles.grid}>{Array.from({ length: 6 }, (_, week) => <div key={week} className={styles.week}>{Array.from({ length: 7 }, (_, day) => <span key={day} className={styles.placeholderDay} />)}</div>)}</div></div>}
+      <div className={styles.monthViewport} ref={viewportRef} onPointerDown={onSwipeStart} onPointerMove={onSwipeMove} onPointerUp={onSwipeEnd} onPointerCancel={onSwipeEnd}
+        onClickCapture={(event) => { if (swiped.current) { swiped.current = false; event.preventDefault(); event.stopPropagation(); } }}>
+        <motion.div className={styles.swipeLayer} style={{ x: swipeX }}>
+          {month ? <AnimatePresence initial={false}><MonthPane key={monthKey} reduced={reducedMotion || !direction}>{renderMonth(month)}</MonthPane></AnimatePresence>
+            : <div className={styles.monthBody} aria-hidden="true"><div className={styles.grid}>{Array.from({ length: 6 }, (_, week) => <div key={week} className={styles.week}>{Array.from({ length: 7 }, (_, day) => <span key={day} className={styles.placeholderDay} />)}</div>)}</div></div>}
+        </motion.div>
       </div>
       </div>
       {picking && <div ref={monthsRef} className={styles.months} role="group" aria-label={`Months of ${pickerYear}`} onKeyDown={onMonthKeyDown}>

@@ -44,11 +44,11 @@ Built from: `button`.
 
 ## Tokens
 
-`--control-height-sm`, `--foreground`, `--indicator-radius`, `--radius-control`, `--ring`, `--shadow-control`, `--surface-muted`, `--surface-selected`, `--text-muted`, `--text-secondary`
+`--control-height-md`, `--foreground`, `--indicator-radius`, `--radius-control`, `--ring`, `--shadow-control`, `--surface-muted`, `--surface-selected`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-sm`, `--radius-control`, `--space-4`.
+Follows the density mode through `--control-height-md`, `--radius-control`, `--space-4`.
 
 ## Motion
 

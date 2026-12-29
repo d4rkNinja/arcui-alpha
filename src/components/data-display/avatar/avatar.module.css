@@ -44,7 +44,7 @@
 .fallback { animation: avatar-fallback-in var(--duration-standard) var(--ease-enter) both; }
 
 .sm { --face: var(--control-height-xs); --dot: calc(var(--unit) * 2); font-size: var(--text-3xs); }
-.md { --face: var(--control-height-md); }
+.md { --face: var(--control-height-md); font-size: var(--text-sm); }
 .lg { --face: calc(var(--control-height-md) + var(--unit) * 3); --dot: calc(var(--unit) * 3); font-size: var(--text-sm); }
 .xl { --face: calc(var(--unit) * 22); --dot: calc(var(--unit) * 3.5); font-size: var(--text-xl); }
 .square { border-radius: var(--radius-control); }

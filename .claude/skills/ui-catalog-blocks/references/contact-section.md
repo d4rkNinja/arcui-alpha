@@ -53,7 +53,7 @@ import { ContactSection } from './components/ui-system/blocks/marketing/contact-
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
 Built from: `avatar`, `button`, `copy-button`, `input`, `segmented-control`, `textarea`, `toggle-group`.
-Used by: `portfolio-site`.
+Used by: `marketing-site`, `portfolio-site`.
 
 ## Tokens
 
@@ -61,11 +61,12 @@ Used by: `portfolio-site`.
 
 ## Density
 
-Follows the density mode through `--radius-control`, `--radius-panel`, `--space-10`, `--space-24`, `--space-3`, `--space-4`, `--space-8`.
+Follows the density mode through `--radius-control`, `--radius-panel`, `--space-10`, `--space-12`, `--space-24`, `--space-3`, `--space-4`, `--space-6`, `--space-8`.
 
 ## Motion
 
 - A `GlideHighlight` follows the pointer and keyboard between rows.
+- Presets: `draw`.
 - Entrances and exits are animated and can be interrupted.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.

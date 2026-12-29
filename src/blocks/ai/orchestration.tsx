@@ -1,24 +1,28 @@
 'use client'
-import { AlertCircle, Check, ChevronDown, Copy, LoaderCircle, Play, Square } from 'lucide-react'
+import { AlertCircle, Check, ChevronDown, Play, Square } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { transitions } from '../../design-system/motion/presets'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { collapse, draw, enter, transitions } from '../../design-system/motion/presets'
+import { GlideHighlight } from '../../design-system/motion/indicator'
+import { iconSize } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval } from '../../hooks/use-timers'
 import { cx } from '../../utilities/cx'
-import { Shimmer, type Provider } from './agent-approvals-marks'
-import { fanOut, toolGlyph } from './orchestration-art'
-import { pieceFor } from './agent-approvals-art'
 import { Button } from '../../components/actions/button/button'
-import { GlideHighlight } from '../../design-system/motion/indicator'
+import { CopyButton } from '../../components/actions/copy-button/copy-button'
+import { AnimatedCounter } from '../../components/data-display/animated-counter/animated-counter'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
+import { TextShimmer } from '../../components/typography/text-shimmer/text-shimmer'
+import type { Provider } from './agent-approvals-marks'
+import { ModelMark, type PickerMark } from './model-picker'
+import { toolGlyph } from './orchestration-art'
 import s from './orchestration.module.css'
 
 export type ToolKind = 'search' | 'fetch' | 'read' | 'write'
 
 export interface LaneTool {
   kind: ToolKind
-  /** What the tool was pointed at, such as a query or a booking. */
+  /** What the tool was pointed at, such as a query or a file. */
   target: string
   /** A short result line for the transcript. */
   result?: string
@@ -30,7 +34,7 @@ export interface LaneTool {
 
 export interface LaneScript {
   tools: LaneTool[]
-  /** The line the worker writes. It streams in once the tools have started returning. */
+  /** The line the worker returns. It streams in once the tools have started returning. */
   output: string
   /** Milliseconds after the lane starts when the output begins. */
   outputAt: number
@@ -61,6 +65,8 @@ export interface OrchestratorWorker {
   id: string
   name: string
   provider: Provider
+  /** The sign shown beside the worker name. */
+  mark?: PickerMark
 }
 
 export interface OrchestratorResult {
@@ -73,35 +79,35 @@ export interface OrchestratorResult {
 }
 
 const sampleWorkers: OrchestratorWorker[] = [
-  { id: 'tempo', name: 'Tempo 3', provider: 'other' },
-  { id: 'castle', name: 'Castlewright 2', provider: 'other' },
-  { id: 'fianchetto', name: 'Fianchetto Mini', provider: 'other' },
-  { id: 'zwischen', name: 'Zwischenzug S', provider: 'other' },
+  { id: 'medium', name: 'Atlas Medium', provider: 'other', mark: 'burst' },
+  { id: 'code', name: 'Meridian Code', provider: 'other', mark: 'knot' },
+  { id: 'mini', name: 'Atlas Mini', provider: 'other', mark: 'burst' },
+  { id: 'long', name: 'Northwind Long', provider: 'other', mark: 'wave' },
 ]
 
-/** Four sample subtasks with scripted tool calls. Players, halls and numbers are fictional. */
+/** Four sample subtasks with scripted tool calls. */
 export const samplePlan: OrchestratorSubtask[] = [
-  { id: 'pairings', title: 'Draw round 6 pairings', instruction: 'Pair the remaining players by score group and avoid repeat pairings', script: { tools: [{ kind: 'search', target: 'round 5 results by score group', result: '9 score groups', at: 0, took: 1500 }, { kind: 'read', target: 'repeat pairings table', at: 1500, took: 1500 }], output: 'Nine score groups and 29 boards, with no repeat pairings in the top four groups', outputAt: 2400, total: 5200, tokens: 14200, cost: 0.034 } },
-  { id: 'halls', title: 'Check hall capacity', instruction: 'Check that the east and west halls can seat 29 boards with spacing', script: { tools: [{ kind: 'search', target: 'hall bookings for round 6', at: 0, took: 2000 }, { kind: 'fetch', target: 'east hall floor plan', at: 2000, took: 1400 }], output: 'The east hall seats 20 boards and the west hall seats 12, which leaves three spare', outputAt: 2200, total: 5000, tokens: 19800, cost: 0.002 } },
-  { id: 'notices', title: 'Draft player notices', instruction: 'Draft notices for players who have a bye or a colour change', script: { tools: [{ kind: 'fetch', target: 'notice template library', at: 0, took: 3800 }], output: 'Two byes and 11 colour changes need a personal notice', outputAt: 3000, total: 5200, tokens: 12600, cost: 0.006, failAt: 2200, failMessage: 'The notice template library timed out', retryMs: 2000 } },
-  { id: 'prizes', title: 'Check prize eligibility', instruction: 'List players who are still eligible for the junior and senior prizes', script: { tools: [{ kind: 'fetch', target: 'federation age records', at: 0, took: 2600 }, { kind: 'read', target: 'prize rules table', at: 2600, took: 1600 }], output: 'Seven juniors and nine seniors are still eligible, and two are within half a point of the lead', outputAt: 2600, total: 5400, tokens: 8400, cost: 0.005 } },
+  { id: 'errors', title: 'Group the new errors', instruction: 'Group checkout errors logged since release 4.12', script: { tools: [{ kind: 'search', target: 'checkout errors since 4.12', result: '412 events', at: 0, took: 1500 }, { kind: 'read', target: 'error samples', at: 1500, took: 1500 }], output: '96% of 412 errors are one timeout in the payment client', outputAt: 2400, total: 5200, tokens: 14200, cost: 0.034 } },
+  { id: 'diff', title: 'Review the release diff', instruction: 'Read what changed in the payments code', script: { tools: [{ kind: 'read', target: 'payments/client.ts', at: 0, took: 2000 }, { kind: 'search', target: 'timeout settings', at: 2000, took: 1400 }], output: 'The payment client timeout dropped from 30 s to 3 s', outputAt: 2600, total: 6200, tokens: 19800, cost: 0.062 } },
+  { id: 'latency', title: 'Check payment latency', instruction: 'Compare payment latency before and after the release', script: { tools: [{ kind: 'fetch', target: 'payments p95 dashboard', at: 0, took: 3800 }], output: 'p95 latency is 4.1 s, unchanged since last month', outputAt: 3000, total: 4600, tokens: 8600, cost: 0.006, failAt: 2200, failMessage: 'The metrics API timed out', retryMs: 2000 } },
+  { id: 'tickets', title: 'Read support tickets', instruction: 'Read the checkout tickets opened this week', script: { tools: [{ kind: 'search', target: 'tickets tagged checkout', result: '11 tickets', at: 0, took: 2600 }, { kind: 'read', target: 'ticket threads', at: 2600, took: 1600 }], output: '11 tickets report a long spinner, then “Payment failed”', outputAt: 2600, total: 5400, tokens: 12400, cost: 0.012 } },
 ]
 
-const summaryText = 'Round 6 can start on time. The draw has 29 boards across the east and west halls, with two byes and 11 colour changes to announce. Seven juniors and nine seniors remain in the prize race. The notice template library timed out once, so the notices were drafted on the second try. These figures are sample data.'
+const summaryText = 'Release 4.12 lowered the payment client timeout from 30 s to 3 s. Payment latency has not changed (p95 4.1 s), so most slow payments now fail. Restore the 30 s timeout and add one retry. Figures are sample data.'
 
 const fallbackScript = (title: string): LaneScript => ({ tools: [{ kind: 'read', target: title, at: 0, took: 2000 }], output: `Finished ${title.toLowerCase()}`, outputAt: 2000, total: 4000, tokens: 6000, cost: 0.004 })
 
-const toolLabel: Record<ToolKind, string> = { search: 'Search records', fetch: 'Look up booking', read: 'Read sheet', write: 'Write note' }
+const toolLabel: Record<ToolKind, string> = { search: 'Searching', fetch: 'Looking up', read: 'Reading', write: 'Writing' }
 
 type LaneStatus = 'planned' | 'queued' | 'running' | 'failed' | 'done' | 'stopped'
-interface Lane { status: LaneStatus; lt: number; elapsed: number; retryLeft: number; failedOnce: boolean }
+interface Lane { status: LaneStatus; lt: number; elapsed: number; retryLeft: number; failedOnce: boolean; startedAt?: number }
 type Phase = 'idle' | 'planning' | 'working' | 'summarizing' | 'done' | 'stopped'
-interface RunState { phase: Phase; t: number; planShown: number; lanes: Lane[]; summaryLen: number; wall: number }
+interface RunState { phase: Phase; t: number; planShown: number; lanes: Lane[]; summaryLen: number; wall: number; workStart: number }
 
 const TICK = 100
 const PLAN_STEP = 350
 const freshLane = (): Lane => ({ status: 'planned', lt: 0, elapsed: 0, retryLeft: 0, failedOnce: false })
-const initialRun = (n: number, phase: Phase): RunState => ({ phase, t: 0, planShown: phase === 'idle' ? n : 0, lanes: Array.from({ length: n }, freshLane), summaryLen: 0, wall: 0 })
+const initialRun = (n: number, phase: Phase): RunState => ({ phase, t: 0, planShown: phase === 'idle' ? n : 0, lanes: Array.from({ length: n }, freshLane), summaryLen: 0, wall: 0, workStart: 0 })
 
 function release(lanes: Lane[], concurrency: number): Lane[] {
   let active = lanes.filter((l) => l.status === 'running' || l.status === 'failed').length
@@ -110,6 +116,8 @@ function release(lanes: Lane[], concurrency: number): Lane[] {
     return l
   })
 }
+/** Notes when each running lane first started, so its bar can be placed on the shared time axis. */
+const stamp = (lanes: Lane[], t: number) => lanes.map((l) => (l.status === 'running' && l.startedAt === undefined ? { ...l, startedAt: t } : l))
 
 function step(r: RunState, scripts: LaneScript[], concurrency: number, summaryLength: number): RunState {
   const n = scripts.length
@@ -117,7 +125,7 @@ function step(r: RunState, scripts: LaneScript[], concurrency: number, summaryLe
     const t = r.t + TICK
     const planShown = Math.min(n, Math.floor(t / PLAN_STEP))
     if (planShown >= n && t >= n * PLAN_STEP + PLAN_STEP) {
-      return { ...r, t, planShown, phase: 'working', lanes: release(r.lanes.map((l) => ({ ...l, status: 'queued' as const })), concurrency) }
+      return { ...r, t, planShown, phase: 'working', workStart: t, lanes: stamp(release(r.lanes.map((l) => ({ ...l, status: 'queued' as const })), concurrency), t) }
     }
     return { ...r, t, planShown }
   }
@@ -138,20 +146,26 @@ function step(r: RunState, scripts: LaneScript[], concurrency: number, summaryLe
       }
       return l
     })
-    lanes = release(lanes, concurrency)
+    lanes = stamp(release(lanes, concurrency), t)
     if (lanes.every((l) => l.status === 'done')) return { ...r, t, lanes, phase: 'summarizing', wall: t }
     return { ...r, t, lanes }
   }
   if (r.phase === 'summarizing') {
     const summaryLen = Math.min(summaryLength, r.summaryLen + 8)
-    return { ...r, t: r.t + TICK, summaryLen, phase: summaryLen >= summaryLength ? 'done' : 'summarizing', wall: r.wall }
+    return { ...r, t: r.t + TICK, summaryLen, phase: summaryLen >= summaryLength ? 'done' : 'summarizing' }
   }
   return r
 }
 
-const secs = (ms: number) => `${(ms / 1000).toFixed(1)}s`
-const kTokens = (n: number) => (n < 1000 ? String(n) : `${(n / 1000).toFixed(1)}k`)
-const dollars = (n: number) => `$${n.toFixed(3)}`
+const lengthOf = (sc: LaneScript) => sc.total + (sc.failAt !== undefined ? (sc.retryMs ?? 2000) : 0)
+/** How long the lanes should take at this limit, so the time axis holds still while they grow. */
+function estimate(scripts: LaneScript[], limit: number) {
+  const slots = Array.from({ length: limit }, () => 0)
+  for (const sc of scripts) slots[slots.indexOf(Math.min(...slots))] += lengthOf(sc)
+  return Math.max(...slots)
+}
+
+const secs = (ms: number) => `${(ms / 1000).toFixed(1)} s`
 const ease = (x: number) => 1 - (1 - Math.min(1, Math.max(0, x))) ** 2
 
 function laneView(sc: LaneScript, l: Lane) {
@@ -160,25 +174,11 @@ function laneView(sc: LaneScript, l: Lane) {
   const tool = shown[shown.length - 1] ?? sc.tools[0]
   const span = Math.max(1, sc.total - 300 - sc.outputAt)
   const chars = l.lt < sc.outputAt ? 0 : l.status === 'done' ? sc.output.length : Math.min(sc.output.length, Math.floor(((l.lt - sc.outputAt) / span) * sc.output.length))
-  const fill = l.status === 'done' ? 1 : Math.min(1, l.lt / sc.total)
-  return { tokens: Math.round(sc.tokens * progress), cost: sc.cost * progress, tool, shown, text: sc.output.slice(0, chars), fill }
+  return { tokens: Math.round(sc.tokens * progress), cost: sc.cost * progress, tool, shown, text: sc.output.slice(0, chars) }
 }
 
-function Art({ svg, className }: { svg: string; className?: string }) {
-  return <span className={className} aria-hidden="true" dangerouslySetInnerHTML={{ __html: svg }} />
-}
-
-function Reveal({ open, id, children }: { open: boolean; id: string; children: ReactNode }) {
-  const reduced = useReducedMotion()
-  return (
-    <AnimatePresence initial={false}>
-      {open && (
-        <motion.div id={id} className={s.reveal} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={reduced ? transitions.instant : transitions.collapse}>
-          {children}
-        </motion.div>
-      )}
-    </AnimatePresence>
-  )
+function ToolGlyph({ kind }: { kind: ToolKind }) {
+  return <span className={s.glyph} aria-hidden="true" dangerouslySetInnerHTML={{ __html: toolGlyph(kind) }} />
 }
 
 export interface OrchestrationProps {
@@ -186,15 +186,15 @@ export interface OrchestrationProps {
   goal?: string
   /** Subtasks the lead plans, in order. */
   plan?: OrchestratorSubtask[]
-  /** Worker tracks in order. A subtask lands on the worker named by its workerId, or on the next one. */
+  /** Workers in order. A subtask lands on the worker named by its workerId, or on the next one. */
   workers?: OrchestratorWorker[]
-  /** The lead agent shown beside the plan and on the summary. */
+  /** The lead agent that plans and merges. */
   lead?: { name: string; provider: Provider }
   /** Controlled concurrency limit from 1 to 4. Leave it out to let the control own the value. */
   concurrency?: number
   /** Starting limit when uncontrolled. */
   defaultConcurrency?: number
-  /** Called when someone picks a new limit. Raising it mid run releases queued tracks at once. */
+  /** Called when someone picks a new limit. Raising it mid run releases queued workers at once. */
   onConcurrencyChange?: (value: number) => void
   /** Starts the first run on mount. Never starts on its own with reduced motion. */
   autoStart?: boolean
@@ -204,22 +204,19 @@ export interface OrchestrationProps {
   className?: string
 }
 
-/** A lead agent splits a tournament task into a plan, hands the pieces to parallel worker tracks and merges what comes back. Simulated with sample data. */
-export function Orchestration({ goal = 'Prepare round 6 of the Harbour City Open', plan = samplePlan, workers = sampleWorkers, lead = { name: 'Atlas 5 Chief', provider: 'other' }, concurrency: controlled, defaultConcurrency, onConcurrencyChange, autoStart = true, onComplete, className }: OrchestrationProps) {
+/** A lead agent splits a goal into a plan, runs workers in parallel on one shared time axis and merges what comes back. Simulated with sample data. */
+export function Orchestration({ goal = 'Find why checkout errors rose after release 4.12', plan = samplePlan, workers = sampleWorkers, lead = { name: 'Atlas Large', provider: 'other' }, concurrency: controlled, defaultConcurrency, onConcurrencyChange, autoStart = true, onComplete, className }: OrchestrationProps) {
   const reduced = useReducedMotion()
   const uid = useId()
-  const lanesCount = plan.length
-  const maxC = Math.min(4, Math.max(1, lanesCount))
+  const count = plan.length
+  const maxC = Math.min(4, Math.max(1, count))
   const [own, setOwn] = useState(Math.min(defaultConcurrency ?? maxC, maxC))
   const limit = Math.min(maxC, Math.max(1, controlled ?? own))
   const scripts = plan.map((p) => p.script ?? fallbackScript(p.title))
-  const [run, setRun] = useState<RunState>(() => initialRun(lanesCount, autoStart && !reduced ? 'planning' : 'idle'))
+  const [run, setRun] = useState<RunState>(() => initialRun(count, autoStart && !reduced ? 'planning' : 'idle'))
   const [open, setOpen] = useState<string | null>(null)
-  const [copied, setCopied] = useState(false)
   const [note, setNote] = useState('')
   const completed = useRef(false)
-  const timer = useRef<number | undefined>(undefined)
-  useEffect(() => () => window.clearTimeout(timer.current), [])
 
   const running = run.phase === 'planning' || run.phase === 'working' || run.phase === 'summarizing'
   useInterval(() => setRun((r) => step(r, scripts, limit, summaryText.length)), running ? TICK : null)
@@ -227,197 +224,152 @@ export function Orchestration({ goal = 'Prepare round 6 of the Harbour City Open
   const returned = run.lanes.filter((l) => l.status === 'done').length
   const working = run.lanes.filter((l) => l.status === 'running' || l.status === 'failed').length
   const workerOf = (i: number) => workers.find((w) => w.id === plan[i].workerId) ?? workers[i % workers.length]
-
+  const views = run.lanes.map((l, i) => laneView(scripts[i], l))
   const totals = {
-    tokens: run.lanes.reduce((a, l, i) => a + laneView(scripts[i], l).tokens, 0),
-    cost: run.lanes.reduce((a, l, i) => a + laneView(scripts[i], l).cost, 0),
-    sequential: run.lanes.reduce((a, l) => a + l.elapsed, 0) + PLAN_STEP * lanesCount,
+    tokens: views.reduce((a, v) => a + v.tokens, 0),
+    cost: views.reduce((a, v) => a + v.cost, 0),
+    sequential: run.lanes.reduce((a, l) => a + l.elapsed, 0) + PLAN_STEP * count,
   }
+  const axis = Math.max(estimate(scripts, limit), ...run.lanes.map((l) => (l.startedAt === undefined ? 0 : l.startedAt - run.workStart + l.elapsed)))
+  const speedup = totals.sequential / Math.max(1, run.wall)
 
   useEffect(() => {
     if (run.phase === 'done' && !completed.current) {
       completed.current = true
-      onComplete?.({ summary: summaryText, tokens: totals.tokens, cost: totals.cost, wallMs: run.wall, sequentialMs: totals.sequential, speedup: totals.sequential / Math.max(1, run.wall) })
+      onComplete?.({ summary: summaryText, tokens: totals.tokens, cost: totals.cost, wallMs: run.wall, sequentialMs: totals.sequential, speedup })
     }
   })
-  const statusText = run.phase === 'done' ? `Done. ${kTokens(totals.tokens)} tokens, ${dollars(totals.cost)}. The preview is a simulation.` : run.phase === 'summarizing' ? 'All workers returned. Writing the brief.' : note
 
   const begin = useCallback(() => {
     completed.current = false
-    setCopied(false)
-    setRun(initialRun(lanesCount, 'planning'))
-    setNote('Planning. The preview is a simulation.')
-  }, [lanesCount])
-
+    setRun(initialRun(count, 'planning'))
+    setNote('Planning. The run is a simulation.')
+  }, [count])
   const stop = () => {
     setRun((r) => ({ ...r, phase: 'stopped', lanes: r.lanes.map((l) => (l.status === 'done' ? l : { ...l, status: 'stopped' as const })) }))
     setNote('Stopped')
   }
-
   const pick = (value: number) => {
     setOwn(value)
     onConcurrencyChange?.(value)
     setRun((r) => (r.phase === 'working' ? { ...r, lanes: release(r.lanes, value) } : r))
-    setNote(`Parallel tracks ${value}`)
-  }
-  const copy = () => {
-    void navigator.clipboard?.writeText(summaryText.slice(0, run.summaryLen)).catch(() => undefined)
-    setCopied(true)
-    window.clearTimeout(timer.current)
-    timer.current = window.setTimeout(() => setCopied(false), 1600)
+    setNote(`Up to ${value} workers at once`)
   }
 
-  const pill =
-    run.phase === 'planning' ? <span className={s.pill} data-tone="accent"><Shimmer>Planning</Shimmer></span> :
-    run.phase === 'working' ? <span className={s.pill} data-tone="accent"><LoaderCircle className={s.spin} aria-hidden="true" />{working} working</span> :
-    run.phase === 'summarizing' ? <span className={s.pill} data-tone="accent"><Shimmer>Summarizing</Shimmer></span> :
-    run.phase === 'done' ? <span className={s.pill} data-tone="success"><Check aria-hidden="true" />Done</span> :
-    run.phase === 'stopped' ? <span className={s.pill}>Stopped</span> :
-    <span className={s.pill}>Ready</span>
-
-  const queuePlace = (i: number) => run.lanes.slice(0, i).filter((l) => l.status === 'queued').length + 1
+  const phaseText = run.phase === 'planning' ? 'Planning' : run.phase === 'working' ? `${working} working` : run.phase === 'summarizing' ? 'Merging results' : run.phase === 'done' ? 'Done' : run.phase === 'stopped' ? 'Stopped' : 'Ready to run'
+  const statusText = run.phase === 'done' ? `Done. ${returned} of ${count} returned. The run is a simulation.` : run.phase === 'summarizing' ? 'All workers returned. Merging the results.' : note
+  const grow = { ...collapse, transition: reduced ? transitions.instant : collapse.transition }
 
   return (
     <section className={cx(s.root, className)} data-house aria-labelledby={`${uid}-goal`}>
       <header className={s.head}>
-        <h3 id={`${uid}-goal`} className={s.goal}>{goal}</h3>
-        <div className={s.headTools}>
-          <div className={s.concurrency}>
-            <span className={s.concurrencyLabel} aria-hidden="true">Parallel tracks</span>
-            <SegmentedControl label="Parallel tracks" value={String(limit)} onValueChange={(v) => pick(Number(v))} options={Array.from({ length: maxC }, (_, i) => ({ value: String(i + 1), label: String(i + 1) }))} />
-          </div>
-          <Button type="button" variant="primary" size="sm" className={s.runButton} onClick={running ? stop : begin}>
-            {running ? <Square aria-hidden="true" /> : <Play aria-hidden="true" />}
-            {running ? 'Stop' : run.phase === 'idle' ? 'Run' : 'Run again'}
-          </Button>
+        <div className={s.heading}>
+          <h3 id={`${uid}-goal`} className={s.goal}>{goal}</h3>
+          <p className={s.sub}>{lead.name} plans the work and merges the results. Simulated run.</p>
         </div>
+        <Button type="button" variant={running ? 'secondary' : 'primary'} onClick={running ? stop : begin}>
+          {running ? <Square size={iconSize.sm} aria-hidden="true" fill="currentColor" /> : <Play size={iconSize.sm} aria-hidden="true" />}
+          {running ? 'Stop' : run.phase === 'idle' ? 'Run' : 'Run again'}
+        </Button>
       </header>
 
-      <div className={s.body}>
-        <div className={s.margin}>
-          <div className={s.lead}>
-            <Art svg={pieceFor(lead.name)} className={s.leadGlyph} />
-            <span className={s.leadText}>
-              <span className={s.leadName}>{lead.name}</span>
-              <span className={s.muted}>Coordinator</span>
-            </span>
-          </div>
-          <div className={s.status}>
-            {pill}
-            <span className={s.elapsed}>{secs(run.t)}</span>
-          </div>
-          <h4 className={s.marginTitle}>Plan</h4>
-          <ol className={s.plan} aria-label="Plan">
-            <AnimatePresence initial={false}>
-              {plan.slice(0, run.planShown).map((p) => (
-                <motion.li key={p.id} initial={reduced ? false : { height: 0 }} animate={{ height: 'auto' }} transition={reduced ? transitions.instant : transitions.collapse}>{p.instruction ?? p.title}</motion.li>
-              ))}
-            </AnimatePresence>
-          </ol>
-          {run.planShown === 0 && <Art svg={fanOut} className={s.fanOut} />}
+      <div className={s.bar}>
+        <dl className={s.stats}>
+          <div><dt>Returned</dt><dd><AnimatedCounter value={returned} suffix={`/${count}`} size="sm" /></dd></div>
+          <div><dt>Tokens</dt><dd><AnimatedCounter value={totals.tokens / 1000} decimals={1} suffix="k" size="sm" /></dd></div>
+          <div><dt>Cost</dt><dd><AnimatedCounter value={totals.cost} prefix="$" decimals={3} size="sm" /></dd></div>
+        </dl>
+        <div className={s.limit}>
+          <span className={s.limitLabel} aria-hidden="true">At once</span>
+          <SegmentedControl label="Workers at once" value={String(limit)} onValueChange={(v) => pick(Number(v))} options={Array.from({ length: maxC }, (_, i) => ({ value: String(i + 1), label: String(i + 1) }))} />
         </div>
-
-        <ul className={s.lanes} aria-label="Workers">
-          <GlideHighlight hover="[data-glide-row]" className={s.glide} />
-          {plan.map((p, i) => {
-            const lane = run.lanes[i]
-            const sc = scripts[i]
-            const w = workerOf(i)
-            const v = laneView(sc, lane)
-            const label = toolLabel[v.tool.kind]
-            const isOpen = open === p.id
-            const visible = (run.phase !== 'planning' && run.phase !== 'idle') || run.planShown > i
-            const status =
-              lane.status === 'queued' ? `Queued, place ${queuePlace(i)} in line` :
-              lane.status === 'planned' ? 'Planned' :
-              lane.status === 'stopped' ? 'Stopped' :
-              lane.status === 'done' ? 'Returned' :
-              lane.status === 'failed' ? `Failed, retrying in ${Math.ceil(lane.retryLeft / 1000)}s` :
-              'Working'
-            const showTool = lane.status === 'running' || lane.status === 'failed' || lane.status === 'done'
-            return (
-              <li key={p.id} className={s.lane} data-status={lane.status} data-visible={visible}>
-                {/* reuse-ok: the whole worker lane (name, status, track, output) is one disclosure hit area */}
-                <button type="button" data-glide-row="" className={s.laneButton} aria-expanded={isOpen} aria-controls={`${uid}-${p.id}`} onClick={() => setOpen(isOpen ? null : p.id)}>
-                  <span className={s.laneHead}>
-                    <Art svg={pieceFor(w.name)} className={s.glyph} />
-                    <span className={s.workerName}>{w.name}</span>
-                    <span className={s.chip} data-status={lane.status}>
-                      {lane.status === 'failed' && <AlertCircle aria-hidden="true" />}
-                      {lane.status === 'done' && <Check aria-hidden="true" />}
-                      {status}
-                    </span>
-                    <span className={s.elapsed}>{lane.status === 'planned' || lane.status === 'queued' ? '' : secs(lane.elapsed)}</span>
-                  </span>
-                  <span className={s.laneTitle}>{p.title}</span>
-                  <span className={s.track} aria-hidden="true">
-                    <span className={s.fill} style={{ transform: `scaleX(${v.fill})` }} />
-                    {sc.tools.map((tl) => <span key={tl.target} className={s.marker} style={{ left: `${Math.round((tl.at / sc.total) * 100)}%` }} />)}
-                  </span>
-                  {showTool && (
-                    <span className={s.toolLine}>
-                      <motion.span key={`${lane.status}-${v.tool.target}`} className={s.toolText} initial={reduced ? false : { opacity: 0, y: 2 }} animate={{ opacity: 1, y: 0 }} transition={reduced ? transitions.instant : transitions.enter}>
-                        {lane.status === 'done' ? (
-                          <>{label} · {v.tool.target}</>
-                        ) : lane.status === 'failed' ? (
-                          <span className={s.fail}>{sc.failMessage ?? 'The call failed'}</span>
-                        ) : (
-                          <><Art svg={toolGlyph(v.tool.kind)} className={s.glyph} /><Shimmer>{`${label} · ${v.tool.target}`}</Shimmer></>
-                        )}
-                      </motion.span>
-                    </span>
-                  )}
-                  {lane.status !== 'failed' && v.text && (
-                    <span className={s.output}>{v.text.slice(0, Math.max(0, v.text.length - 26))}<span className={s.fresh}>{v.text.slice(Math.max(0, v.text.length - 26))}</span></span>
-                  )}
-                  <span className={s.usage}>
-                    <span>{kTokens(v.tokens)} tokens <span aria-hidden="true">·</span> {dollars(v.cost)}</span>
-                    <ChevronDown className={s.chev} data-open={isOpen} aria-hidden="true" />
-                  </span>
-                </button>
-                <Reveal open={isOpen} id={`${uid}-${p.id}`}>
-                  <ul className={s.transcript} aria-label={`${p.title} transcript`}>
-                    {v.shown.length ? v.shown.map((tl) => (
-                      <li key={tl.target} className={s.tool}>
-                        <Art svg={toolGlyph(tl.kind)} className={s.glyph} />
-                        <span className={s.toolName}><strong>{toolLabel[tl.kind]}</strong> {tl.target}{tl.result && <span className={s.muted}><br />{tl.result}</span>}</span>
-                        <span className={s.elapsed}>{secs(tl.took)}</span>
-                      </li>
-                    )) : <li className={s.muted}>No tool calls yet.</li>}
-                  </ul>
-                </Reveal>
-              </li>
-            )
-          })}
-        </ul>
       </div>
 
-      <footer className={s.foot}>
-        <div className={s.footHead}>
-          <Art svg={pieceFor(lead.name)} className={s.glyph} />
-          <span className={s.leadName}>Round brief</span>
-          <span className={s.pill} data-tone={returned === lanesCount ? 'success' : undefined}>
-            {returned === lanesCount ? <Check aria-hidden="true" /> : <span className={s.hollow} aria-hidden="true" />}
-            {returned} of {lanesCount} returned
-          </span>
-        </div>
-        <AnimatePresence initial={false}>
-          {run.summaryLen > 0 && (
-            <motion.div className={s.summary} initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={reduced ? transitions.instant : transitions.collapse}>
-              <p className={s.summaryText}>{summaryText.slice(0, run.summaryLen)}</p>
-              {run.phase === 'done' && (
-                <div className={s.totals}>
-                  <span><strong>{kTokens(totals.tokens)}</strong> tokens</span>
-                  <span><strong>{dollars(totals.cost)}</strong></span>
-                  <span><strong>{secs(run.wall)}</strong> wall time</span>
-                  <span><strong>{secs(totals.sequential)}</strong> in sequence</span>
-                  <Button type="button" variant="ghost" size="sm" className={s.copy} onClick={copy} aria-label={`${copied ? 'Copied' : 'Copy'} brief`}>{copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}{copied ? 'Copied' : 'Copy'}</Button>
-                </div>
-              )}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </footer>
+      <div className={s.phase}>
+        <span className={s.phaseText} data-tone={run.phase === 'done' ? 'success' : undefined}>
+          {run.phase === 'done' && <Check size={iconSize.md} aria-hidden="true" />}
+          {running ? <TextShimmer>{phaseText}</TextShimmer> : phaseText}
+        </span>
+        <span className={s.time}>{secs(run.t)}</span>
+      </div>
+
+      <ul className={s.lanes} aria-label="Workers">
+        <GlideHighlight hover="[data-glide-row]" className={s.glide} />
+        {plan.slice(0, run.phase === 'planning' ? run.planShown : count).map((p, i) => {
+          const lane = run.lanes[i]
+          const sc = scripts[i]
+          const w = workerOf(i)
+          const v = views[i]
+          const isOpen = open === p.id
+          const queuePlace = run.lanes.slice(0, i).filter((l) => l.status === 'queued').length + 1
+          const start = lane.startedAt === undefined ? 0 : (lane.startedAt - run.workStart) / axis
+          const failed = sc.failAt !== undefined && lane.failedOnce && lane.startedAt !== undefined
+          return (
+            <motion.li key={p.id} className={s.lane} data-status={lane.status} initial={reduced || run.phase !== 'planning' ? false : enter.initial} animate={enter.animate} transition={reduced ? transitions.instant : enter.transition}>
+              {/* reuse-ok: the whole worker row (name, status, timeline) is one disclosure hit area */}
+              <button type="button" data-glide-row="" className={s.row} aria-expanded={isOpen} aria-controls={`${uid}-${p.id}`} onClick={() => setOpen(isOpen ? null : p.id)}>
+                <span className={s.mark}><ModelMark mark={w.mark} size={iconSize.md} /></span>
+                <span className={s.main}>
+                  <span className={s.title}>{p.title}</span>
+                  <span className={s.worker}>{w.name}</span>
+                </span>
+                <span className={s.side}>
+                  {lane.status === 'done' && (
+                    <svg className={s.tick} viewBox="0 0 24 24" aria-hidden="true">
+                      <motion.path d="M5 13l4 4L19 7" initial={reduced ? false : draw.initial} animate={draw.animate} transition={draw.transition} />
+                    </svg>
+                  )}
+                  <span className={s.time}>{lane.status === 'planned' || lane.status === 'queued' ? '' : secs(lane.elapsed)}</span>
+                  <ChevronDown size={iconSize.md} className={s.chevron} data-open={isOpen || undefined} aria-hidden="true" />
+                </span>
+                <span className={s.line}>
+                  {lane.status === 'planned' && <span className={s.quiet}>{p.instruction ?? 'Planned'}</span>}
+                  {lane.status === 'queued' && <span className={s.quiet}>Waiting, number {queuePlace} in line</span>}
+                  {lane.status === 'stopped' && <span className={s.quiet}>Stopped before returning</span>}
+                  {lane.status === 'failed' && <span className={s.fail}><AlertCircle size={iconSize.sm} aria-hidden="true" />{sc.failMessage ?? 'The call failed'}. Retrying in {Math.ceil(lane.retryLeft / 1000)} s</span>}
+                  {lane.status === 'running' && (v.text ? <span className={s.output}>{v.text}</span> : <span className={s.quiet}><ToolGlyph kind={v.tool.kind} /><TextShimmer>{`${toolLabel[v.tool.kind]} ${v.tool.target}`}</TextShimmer></span>)}
+                  {lane.status === 'done' && <span className={s.output}>{v.text}</span>}
+                </span>
+                <span className={s.track} aria-hidden="true">
+                  <span className={s.fill} style={{ transform: `translateX(${start * 100}%) scaleX(${lane.startedAt === undefined ? 0 : lane.elapsed / axis})` }} />
+                  {failed && <span className={s.gap} style={{ transform: `translateX(${(start + sc.failAt! / axis) * 100}%) scaleX(${Math.max(0, Math.min(sc.retryMs ?? 2000, lane.elapsed - sc.failAt!)) / axis})` }} />}
+                </span>
+              </button>
+              <AnimatePresence initial={false}>
+                {isOpen && (
+                  <motion.div id={`${uid}-${p.id}`} className={s.reveal} {...grow}>
+                    <ul className={s.transcript} aria-label={`${p.title} transcript`}>
+                      {v.shown.length && lane.startedAt !== undefined ? v.shown.map((tl) => (
+                        <li key={tl.target} className={s.tool}>
+                          <ToolGlyph kind={tl.kind} />
+                          <span className={s.toolName}>{toolLabel[tl.kind]} {tl.target}{tl.result && <span className={s.toolResult}>{tl.result}</span>}</span>
+                          <span className={s.time}>{secs(tl.took)}</span>
+                        </li>
+                      )) : <li className={s.toolResult}>No tool calls yet.</li>}
+                    </ul>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.li>
+          )
+        })}
+      </ul>
+
+      <AnimatePresence initial={false}>
+        {run.summaryLen > 0 && (
+          <motion.div className={s.reveal} {...grow}>
+            <div className={s.result}>
+              <div className={s.resultHead}>
+                <ModelMark mark="burst" size={iconSize.md} />
+                <h4 className={s.resultTitle}>Answer</h4>
+                {run.phase === 'done' && <CopyButton value={summaryText} label="Copy answer" iconOnly variant="plain" />}
+              </div>
+              <p className={s.summary}>{summaryText.slice(0, run.summaryLen)}</p>
+              {run.phase === 'done' && <p className={s.speed}>{speedup.toFixed(1)}x faster than one at a time ({secs(run.wall)} against {secs(totals.sequential)})</p>}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
       <span className={s.srOnly} role="status" aria-live="polite">{statusText}</span>
     </section>
   )

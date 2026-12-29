@@ -1,184 +1,178 @@
 'use client'
-import { iconSize } from '../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
-import { Flame, Package, Trash2, X } from 'lucide-react'
-import { useState, type KeyboardEvent, type ReactNode } from 'react'
-import { transitions } from '../../design-system/motion/presets'
+import { Archive, Folder, FolderCheck, Trash2, X } from 'lucide-react'
+import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { Button } from '../../components/actions/button/button'
+import { EmptyState } from '../../components/feedback/empty-state/empty-state'
+import { Checkbox } from '../../components/inputs/checkbox/checkbox'
+import { InlineCounter } from '../../components/kit/kit'
+import { TextMorph } from '../../components/typography/text-morph/text-morph'
+import { collapse, enter, transitions } from '../../design-system/motion/presets'
+import { distance, iconSize } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { cx } from '../../utilities/cx'
-import { Button } from '../../components/actions/button/button'
-import { Checkbox } from '../../components/inputs/checkbox/checkbox'
 import styles from './selection-toolbar.module.css'
 
-/** One bulk action shown as a pill beside the count. The label doubles as the React key, so keep labels unique. */
+/** One bulk action shown after the count. The label doubles as the React key, so keep labels unique. */
 export type SelectionAction = {
   label: string
   icon?: ReactNode
   onClick: () => void
   destructive?: boolean
+  /** Shown but unavailable for the current selection. */
+  disabled?: boolean
 }
 
 export interface SelectionToolbarProps {
   /** Number of selected items. The bar mounts above 0 and leaves at 0. */
   count?: number
-  /** Bulk actions rendered as pills after the count. */
+  /** Bulk actions shown after the count. */
   actions?: SelectionAction[]
-  /** Called by the dismiss button at the start of the bar. Reset your selection here. */
+  /** Called by the dismiss button and by Escape inside the bar. Reset your selection here, and move focus back to the list. */
   onClear?: () => void
   /** Singular noun. An s is added when count is not 1. */
   noun?: string
-  /** Extra class on the bar. */
+  /** Extra class on the bar, usually to position it. */
   className?: string
 }
 
 const noop = () => {}
 const sampleActions: SelectionAction[] = [
-  { label: 'Pack up', icon: <Package size={iconSize.md} aria-hidden />, onClick: noop },
-  { label: 'Re-fire', icon: <Flame size={iconSize.md} aria-hidden />, onClick: noop },
-  { label: 'Discard', icon: <Trash2 size={iconSize.md} aria-hidden />, onClick: noop, destructive: true },
+  { label: 'Archive', icon: <Archive size={iconSize.md} aria-hidden="true" />, onClick: noop },
+  { label: 'Delete', icon: <Trash2 size={iconSize.md} aria-hidden="true" />, onClick: noop, destructive: true },
 ]
 
-/** A bar that takes the place of a panel title while items are chosen. It starts with a dismiss button, then the count, then the bulk actions. */
-export function SelectionToolbar({ count = 2, actions = sampleActions, onClear = noop, noun = 'piece', className }: SelectionToolbarProps) {
+/** A floating bar that appears while items are selected: the rolling count, the bulk actions and a dismiss button. Position it yourself. */
+export function SelectionToolbar({ count = 2, actions = sampleActions, onClear = noop, noun = 'project', className }: SelectionToolbarProps) {
   const reduced = useReducedMotion()
-  const plural = (n: number) => `${noun}${n === 1 ? '' : 's'}`
+  const words = `${noun}${count === 1 ? '' : 's'} selected`
+
+  const onKey = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); onClear(); return }
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+    const buttons = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')]
+    const at = buttons.indexOf(document.activeElement as HTMLButtonElement)
+    if (at === -1) return
+    event.preventDefault()
+    buttons[(at + (event.key === 'ArrowRight' ? 1 : -1) + buttons.length) % buttons.length]?.focus()
+  }
+
   return (
-    <AnimatePresence>
-      {count > 0 && (
-        <motion.div
-          key="bar"
-          role="toolbar"
-          aria-label="Bulk actions for chosen items"
-          data-house=""
-          className={cx(styles.bar, className)}
-          initial={reduced ? false : { opacity: 0, x: -8 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={reduced ? { opacity: 0 } : { opacity: 0, x: -4, transition: transitions.exit }}
-          transition={reduced ? transitions.instant : transitions.spring}
-        >
-          <Button iconOnly size="sm" variant="secondary" aria-label="Clear chosen items" onClick={onClear}>
-            <X size={iconSize.md} aria-hidden />
-          </Button>
-          <span className={styles.visuallyHidden} role="status" aria-live="polite">{count} {plural(count)} chosen</span>
-          <span className={styles.summary} aria-hidden>
-            <span className={styles.count}>
-              <AnimatePresence mode="popLayout" initial={false}>
-                <motion.span
-                  key={count}
-                  className={styles.digit}
-                  initial={reduced ? false : { opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6 }}
-                  transition={reduced ? transitions.instant : transitions.enter}
-                >
-                  {count}
-                </motion.span>
-              </AnimatePresence>
+    <>
+      {/* The live region stays mounted, so the first selection and the last one are both announced. */}
+      <span className={styles.srOnly} role="status" aria-live="polite">{count > 0 ? `${count} ${words}` : ''}</span>
+      <AnimatePresence>
+        {count > 0 && (
+          <motion.div
+            key="bar"
+            role="toolbar"
+            aria-label="Selection actions"
+            data-house=""
+            className={cx(styles.bar, className)}
+            onKeyDown={onKey}
+            initial={reduced ? { opacity: 0 } : { opacity: 0, y: distance.lg }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduced ? { opacity: 0, transition: transitions.instant } : { opacity: 0, y: distance.md, transition: transitions.exit }}
+            transition={reduced ? transitions.instant : transitions.spring}
+          >
+            <span className={styles.summary} aria-hidden="true">
+              <span className={styles.count}><InlineCounter value={count} /></span>
+              <TextMorph>{words}</TextMorph>
             </span>
-            <span className={styles.label}>
-              <span className={styles.sizer}>{noun}s chosen</span>
-              <span className={styles.text}>{plural(count)} chosen</span>
+            <span className={styles.actions}>
+              {actions.map((a) => (
+                <Button key={a.label} size="sm" variant="ghost" className={a.destructive ? styles.destructive : undefined} disabled={a.disabled} onClick={a.onClick}>
+                  {a.icon}
+                  {a.label}
+                </Button>
+              ))}
             </span>
-          </span>
-          <span className={styles.actions}>
-            {actions.map((a) => (
-              <Button key={a.label} size="sm" variant={a.destructive ? 'danger' : 'secondary'} onClick={a.onClick}>
-                {a.icon}
-                {a.label}
-              </Button>
-            ))}
-          </span>
-        </motion.div>
-      )}
-    </AnimatePresence>
+            <Button iconOnly size="sm" variant="ghost" className={styles.clear} aria-label="Clear selection" onClick={onClear}>
+              <X size={iconSize.md} aria-hidden="true" />
+            </Button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   )
 }
 
-type Piece = { id: string; name: string; pour: string; cooled: string }
-const pieces: Piece[] = [
-  { id: 'goblets', name: 'Cobalt goblet set', pour: 'Pour 14', cooled: '3h' },
-  { id: 'weight', name: 'Amber paperweight', pour: 'Pour 14', cooled: '5h' },
-  { id: 'bowl', name: 'Ribbed fruit bowl', pour: 'Pour 12', cooled: '2d' },
-  { id: 'beads', name: 'Torch worked beads', pour: 'Pour 11', cooled: '6d' },
-  { id: 'lamp', name: 'Opal lamp shade', pour: 'Pour 11', cooled: '6d' },
+type Project = { id: string; name: string; edited: string }
+const projects: Project[] = [
+  { id: 'billing', name: 'Billing migration', edited: '2 hours ago' },
+  { id: 'onboarding', name: 'Mobile onboarding', edited: 'Yesterday' },
+  { id: 'sso', name: 'Single sign-on', edited: '3 days ago' },
+  { id: 'search', name: 'Search rewrite', edited: 'Last week' },
+  { id: 'audit', name: 'Audit log export', edited: '2 May' },
 ]
 
-/** The selection toolbar replacing the title of a cooling rack ledger, with two rows chosen. Escape or the dismiss button clears the choice. */
+/** A sample project list with two rows selected. Archive and Delete remove the rows and can be undone. */
 export function SelectionToolbarDemo() {
-  const reduced = useReducedMotion()
-  const [rows, setRows] = useState(pieces)
-  const [selected, setSelected] = useState<string[]>(['goblets', 'weight'])
-  const [note, setNote] = useState('')
+  const id = useId()
+  const [rows, setRows] = useState(projects)
+  const [selected, setSelected] = useState<string[]>(['billing', 'onboarding'])
+  const [undo, setUndo] = useState<{ text: string; rows: Project[]; selected: string[] } | null>(null)
+  const list = useRef<HTMLDivElement>(null)
+
+  const focusList = () => list.current?.querySelector<HTMLElement>('[role="checkbox"]')?.focus({ preventScroll: true })
+  const clear = () => { setSelected([]); focusList() }
   const finish = (verb: string) => {
-    setRows((r) => r.filter((p) => !selected.includes(p.id)))
-    setNote(`${selected.length} ${selected.length === 1 ? 'piece' : 'pieces'} ${verb}`)
+    setUndo({ text: `${selected.length} ${selected.length === 1 ? 'project' : 'projects'} ${verb}`, rows, selected })
+    setRows(rows.filter((p) => !selected.includes(p.id)))
     setSelected([])
   }
-  const toggle = (id: string, on: boolean) => setSelected((s) => (on ? [...s, id] : s.filter((x) => x !== id)))
+  const toggle = (key: string, on: boolean) => { setUndo(null); setSelected((s) => (on ? [...s, key] : s.filter((x) => x !== key))) }
   const all = rows.length > 0 && selected.length === rows.length
-  const onKey = (e: KeyboardEvent) => {
-    if (e.key === 'Escape' && selected.length) setSelected([])
-  }
+
   return (
-    <div className={styles.stage} data-house="">
-      <section className={styles.panel} aria-label="Cooling rack" onKeyDown={onKey}>
-        <header className={styles.head}>
+    <section className={styles.panel} aria-labelledby={`${id}title`} onKeyDown={(e) => { if (e.key === 'Escape' && selected.length) clear() }}>
+      <header className={styles.head}>
+        <Checkbox aria-label="Select all projects" disabled={!rows.length} checked={all ? true : selected.length ? 'indeterminate' : false} onCheckedChange={(v) => { setUndo(null); setSelected(v === true ? rows.map((p) => p.id) : []) }} />
+        <h2 id={`${id}title`} className={styles.title}>Projects</h2>
+        <span className={styles.tally}>{rows.length} in this workspace</span>
+      </header>
+      <div ref={list}>
+        <ul className={styles.list}>
           <AnimatePresence initial={false}>
-            {selected.length === 0 ? (
-              <motion.div
-                key="title"
-                className={styles.headTitle}
-                initial={reduced ? false : { opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0, transition: reduced ? transitions.instant : transitions.exit }}
-                transition={reduced ? transitions.instant : transitions.enter}
-              >
-                <h2 className={styles.title}>Cooling rack</h2>
-                <span className={styles.tally}>{rows.length} {rows.length === 1 ? 'piece' : 'pieces'}</span>
-              </motion.div>
-            ) : null}
-          </AnimatePresence>
-          <SelectionToolbar
-            count={selected.length}
-            noun="piece"
-            className={styles.inline}
-            onClear={() => setSelected([])}
-            actions={[
-              { label: 'Pack up', icon: <Package size={iconSize.md} aria-hidden />, onClick: () => finish('packed for the shop') },
-              { label: 'Re-fire', icon: <Flame size={iconSize.md} aria-hidden />, onClick: () => finish('sent back to the kiln') },
-              { label: 'Discard', icon: <Trash2 size={iconSize.md} aria-hidden />, onClick: () => finish('discarded'), destructive: true },
-            ]}
-          />
-        </header>
-        {rows.length ? (
-          <>
-            <div className={styles.colhead}>
-              <Checkbox aria-label="Select every piece" checked={all ? true : selected.length ? 'indeterminate' : false} onCheckedChange={(v) => setSelected(v === true ? rows.map((p) => p.id) : [])} />
-              <span>Piece</span>
-              <span className={styles.pour}>Batch</span>
-              <span className={styles.cooled}>Cooled</span>
-            </div>
-            <ul className={styles.list} aria-label="Pieces">
-              {rows.map((p) => {
-                const on = selected.includes(p.id)
-                return (
-                  <li key={p.id} className={cx(styles.row, on && styles.rowOn)}>
-                    <label className={styles.rowLabel}>
-                      <Checkbox aria-label={`Select ${p.name}`} checked={on} onCheckedChange={(v) => toggle(p.id, v === true)} />
+            {rows.map((p) => {
+              const on = selected.includes(p.id)
+              return (
+                <motion.li key={p.id} className={styles.item} {...collapse}>
+                  <label className={styles.row} data-selected={on || undefined}>
+                    <Checkbox aria-label={`Select ${p.name}`} checked={on} onCheckedChange={(v) => toggle(p.id, v === true)} />
+                    <span className={styles.glyph} aria-hidden="true">{on ? <FolderCheck size={iconSize.md} /> : <Folder size={iconSize.md} />}</span>
+                    <span className={styles.text}>
                       <span className={styles.name}>{p.name}</span>
-                      <span className={styles.pour}>{p.pour}</span>
-                      <span className={styles.cooled}>{p.cooled} ago</span>
-                    </label>
-                  </li>
-                )
-              })}
-            </ul>
-          </>
-        ) : (
-          <p className={styles.empty}>The rack is clear. Finished pieces appear here after the next pour.</p>
-        )}
-      </section>
-      <p className={styles.note} role="status">{note}</p>
-    </div>
+                      <span className={styles.edited}>{p.edited}</span>
+                    </span>
+                  </label>
+                </motion.li>
+              )
+            })}
+          </AnimatePresence>
+        </ul>
+      </div>
+      {!rows.length && <EmptyState title="No projects left" description="Restore the sample list to try the actions again." action={<Button size="sm" variant="secondary" onClick={() => { setRows(projects); setUndo(null) }}>Restore sample</Button>} />}
+      <div className={styles.dock}>
+        <SelectionToolbar
+          count={selected.length}
+          onClear={clear}
+          actions={[
+            { label: 'Archive', icon: <Archive size={iconSize.md} aria-hidden="true" />, onClick: () => finish('archived') },
+            { label: 'Delete', icon: <Trash2 size={iconSize.md} aria-hidden="true" />, onClick: () => finish('deleted'), destructive: true },
+          ]}
+        />
+        <div role="status">
+          <AnimatePresence>
+            {undo && !selected.length && (
+              <motion.div className={styles.undo} {...enter} exit={{ opacity: 0, transition: transitions.exit }}>
+                <span>{undo.text}</span>
+                <Button size="sm" variant="ghost" onClick={() => { setRows(undo.rows); setSelected(undo.selected); setUndo(null) }}>Undo</Button>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </div>
+    </section>
   )
 }

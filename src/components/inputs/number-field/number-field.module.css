@@ -14,20 +14,21 @@
 .label[data-scrub] { cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 /* A hairline shell. Focus darkens the border only (the library draws no rings); a typed value past a limit tints it with the warning
    role instead, calm rather than alarming. Set --number-field-width to resize the shell. */
-.control { display: flex; align-items: center; width: min(100%, var(--nf-width)); min-height: var(--nf-height); gap: var(--space-0-5); padding: var(--nf-inset); border: var(--border-width) solid var(--field-border); border-radius: var(--radius-control); background: var(--focus-edge) / 0% var(--border-width-thick), var(--field-bg); box-shadow: var(--field-shadow); transition: border-color var(--duration-fast) var(--ease-standard), background-size var(--duration-considered) var(--ease-enter), background-color var(--duration-fast) var(--ease-standard); }
+.control { display: flex; align-items: center; width: min(100%, var(--nf-width)); min-height: var(--nf-height); gap: var(--space-0-5); padding: var(--nf-inset); border: var(--border-width) solid var(--field-border); border-radius: var(--radius-control); background: var(--focus-edge) / 0% var(--border-width-thick), var(--field-bg); box-shadow: var(--field-shadow); transition: var(--transition-field); }
 @media (hover: hover) and (pointer: fine) { .control:hover:not([data-disabled], [data-warn], :focus-within), .field:has(.label[data-scrub]:hover) .control:not(:focus-within) { border-color: var(--field-border-hover); } }
 .control[data-scrubbing], .control:has(input:focus) { border-color: var(--accent-line); background-size: 100% var(--border-width-thick); }
-.control[data-warn], .control[data-warn]:hover { border-color: color-mix(in oklab, var(--warning) 55%, var(--border)); background: color-mix(in oklab, var(--warning) 5%, var(--surface)); }
+.control[data-warn] { border-color: color-mix(in oklab, var(--warning) 55%, var(--border)); background: color-mix(in oklab, var(--warning) 5%, var(--surface)); }
+@media (hover: hover) and (pointer: fine) { .control[data-warn]:hover { border-color: color-mix(in oklab, var(--warning) 55%, var(--border)); background: color-mix(in oklab, var(--warning) 5%, var(--surface)); } }
 .control[data-warn]:has(input:focus) { border-color: color-mix(in oklab, var(--warning) 80%, var(--border)); }
 .control[data-disabled] { opacity: var(--opacity-disabled); background: var(--surface-muted); box-shadow: none; }
 /* Radius steps in by the shell's inset, so the pressed fill sits concentric with the shell. */
-.step { display: grid; width: var(--nf-step); height: var(--nf-step); flex: 0 0 var(--nf-step); place-items: center; border: 0; border-radius: calc(var(--radius-control) - var(--nf-inset) - 1px); padding: 0; background: transparent; color: var(--text-secondary); cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), opacity var(--duration-standard) var(--ease-standard); }
+.step { display: grid; width: var(--nf-step); height: var(--nf-step); flex: 0 0 var(--nf-step); place-items: center; border: 0; border-radius: calc(var(--radius-control) - var(--nf-inset) - var(--space-px)); padding: 0; background: transparent; color: var(--text-secondary); cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), opacity var(--duration-standard) var(--ease-standard); }
 .icon { display: grid; place-items: center; }
 .icon svg { transition: transform var(--duration-spring) var(--ease-spring); }
 @media (hover: hover) and (pointer: fine) { .step:hover:not(:disabled, [aria-disabled="true"]) { background: var(--surface-muted); color: var(--foreground); } }
 /* Quick press, spring release: the fill deepens and the glyph sinks. A held button stays pressed for as long as it repeats. */
 .step:is(:active, [data-pressed]):not(:disabled, [aria-disabled="true"]) { background: color-mix(in oklab, var(--foreground) 10%, var(--surface)); color: var(--foreground); transition: background-color var(--duration-instant) var(--ease-standard), color var(--duration-instant) var(--ease-standard); }
-.step:is(:active, [data-pressed]):not(:disabled, [aria-disabled="true"]) svg { transform: scale(.97); transition: transform var(--duration-instant) var(--ease-standard); }
+.step:is(:active, [data-pressed]):not(:disabled, [aria-disabled="true"]) svg { transform: scale(var(--press-scale)); transition: transform var(--duration-instant) var(--ease-standard); }
 .step:focus-visible { background: var(--surface-muted); color: var(--foreground); }
 /* At a limit the button dims and refuses, but stays in the tab order; the limit hint remains available. */
 .step[aria-disabled="true"] { opacity: var(--opacity-soft); cursor: not-allowed; }
@@ -51,7 +52,7 @@
 .input:disabled { cursor: not-allowed; }
 /* Each digit is a wheel whose window reaches a little past the line box and feathers out, so a turning digit fades at the edge instead of being cut.
    The window clips vertically only: a column opening its width shows its whole digit fading in, never a sliver. */
-.column { --feather: .2em; position: relative; display: inline-block; overflow-x: visible; overflow-y: clip; margin-block: calc(var(--feather) * -1); padding-block: var(--feather); mask-image: linear-gradient(to bottom, transparent, #000 calc(var(--feather) * 1.5), #000 calc(100% - var(--feather) * 1.5), transparent); mask-repeat: repeat-x; mask-clip: no-clip; }
+.column { --feather: .2em; position: relative; display: inline-block; overflow-x: visible; overflow-y: clip; margin-block: calc(var(--feather) * -1); padding-block: var(--feather); mask-image: linear-gradient(to bottom, transparent, var(--static-black) calc(var(--feather) * 1.5), var(--static-black) calc(100% - var(--feather) * 1.5), transparent); mask-repeat: repeat-x; mask-clip: no-clip; }
 .symbol { display: inline-block; overflow-x: clip; white-space: pre; }
 /* The row's space is padding inside the clipped slot, so the height animates from a true zero. */
 .messageSlot { display: block; overflow: hidden; }
@@ -60,8 +61,9 @@
 .words { position: relative; display: block; }
 .wordSlot { position: relative; display: inline-block; vertical-align: top; white-space: pre; }
 .wordSizer { position: absolute; top: 0; left: 0; visibility: hidden; white-space: pre; }
+/* The spring rounds each word slot to CSS pixels and may briefly be narrower than its number. */
 .word { display: inline-block; white-space: pre; }
-.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.srOnly { position: absolute; width: var(--space-px); height: var(--space-px); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* Reduced motion: no travel. The value changes at once and a press at a limit answers with a brief warning tint instead of a strain. */
 @media (prefers-reduced-motion: reduce) {
   .control, .step { transition: opacity var(--duration-instant) linear, border-color var(--duration-instant) linear, background-color var(--duration-instant) linear; }
@@ -69,7 +71,7 @@
   .control[data-strain] .value { color: var(--nf-limit); transition: none; }
 }
 
-:root .control .step { padding: 0; min-height: var(--nf-step); border-radius: max(var(--radius-md), calc(var(--radius-control) - var(--nf-inset) - 1px)); }
+:root .control .step { padding: 0; min-height: var(--nf-step); border-radius: max(var(--radius-md), calc(var(--radius-control) - var(--nf-inset) - var(--space-px))); }
 @media (pointer: coarse), (max-width: 640px) {
   :root .field[data-size] { --nf-step: var(--touch-target); --nf-height: calc(var(--unit) * 13); --nf-width: var(--number-field-width, calc(var(--unit) * 54)); }
   :root .valueWrap { min-height: var(--touch-target); }

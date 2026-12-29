@@ -1,11 +1,12 @@
 'use client'
-import { AnimatePresence, animate, motion, useMotionValue, type Variants } from 'motion/react'
-import { ArrowDown, Heart, Layers, LayoutGrid, Library, List, Orbit, X, type LucideIcon } from 'lucide-react'
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
+import { animate, motion, useMotionValue, type PanInfo } from 'motion/react'
+import { Check, ChevronLeft, ChevronRight, Columns3, Dna, GalleryHorizontal, Heart, Layers, LayoutGrid, List, type LucideIcon } from 'lucide-react'
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { Button } from '../../components/actions/button/button'
+import { InlineCounter } from '../../components/kit/kit'
 import { ToggleGroup } from '../../components/inputs/toggle-group/toggle-group'
-import { fade, pop, transitions } from '../../design-system/motion/presets'
-import { iconSize, duration, stagger } from '../../design-system/tokens/tokens'
+import { transitions } from '../../design-system/motion/presets'
+import { iconSize, spring, stagger } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
 import { clamp, money } from '../../utilities/cx'
@@ -14,464 +15,347 @@ import { MORPH_ITEMS, type MorphItem } from './gallery-layouts-data'
 import s from './gallery-layouts.module.css'
 
 export type { MorphItem } from './gallery-layouts-data'
-/** Layouts. The older names still work: masonry opens as shelves, fan as the pile and carousel as the ring. */
+/** Layouts. The older names still work: shelf opens as masonry, fan as the stack. */
 export type MorphView = 'grid' | 'masonry' | 'list' | 'fan' | 'carousel' | 'helix' | 'shelf' | 'stack'
-type Mode = 'grid' | 'shelf' | 'list' | 'stack' | 'helix'
+type Mode = 'grid' | 'masonry' | 'list' | 'stack' | 'carousel' | 'helix'
 
 export interface GalleryLayoutsProps {
-  /** Goods, makers and yard notes to browse. Goods carry a price and rating, makers carry their craft and notes carry a short text. */
+  /** Cards to browse. Pieces carry a price and rating, makers a role and notes a short text. */
   items?: MorphItem[]
   /** Layout shown first. */
   initialView?: MorphView
-  /** Shop heading at the top of the panel. */
+  /** Heading above the gallery. */
   title?: string
-  /** Name of the collection, shown beside the heading. */
+  /** Line under the heading. */
   collection?: string
-  /** Heading of the saved list under the gallery. */
+  /** Label of the running saved total. */
   summaryTitle?: string
 }
 
-const LEGACY: Record<MorphView, Mode> = { grid: 'grid', shelf: 'shelf', list: 'list', stack: 'stack', helix: 'helix', masonry: 'shelf', fan: 'stack', carousel: 'helix' }
+const ALIAS: Record<MorphView, Mode> = { grid: 'grid', masonry: 'masonry', shelf: 'masonry', list: 'list', stack: 'stack', fan: 'stack', carousel: 'carousel', helix: 'helix' }
 const VIEWS: Array<{ id: Mode; label: string; Icon: LucideIcon }> = [
-  { id: 'grid', label: 'Sheet', Icon: LayoutGrid },
-  { id: 'shelf', label: 'Shelves', Icon: Library },
-  { id: 'list', label: 'Price list', Icon: List },
-  { id: 'stack', label: 'Pile', Icon: Layers },
-  { id: 'helix', label: 'Ring', Icon: Orbit },
+  { id: 'grid', label: 'Grid', Icon: LayoutGrid },
+  { id: 'masonry', label: 'Masonry', Icon: Columns3 },
+  { id: 'list', label: 'List', Icon: List },
+  { id: 'stack', label: 'Stack', Icon: Layers },
+  { id: 'carousel', label: 'Carousel', Icon: GalleryHorizontal },
+  { id: 'helix', label: 'Helix', Icon: Dna },
 ]
-const SHELF_TITLE = { piece: 'Goods', maker: 'Makers', note: 'Yard notes' } as const
-const TONES = ['teal', 'sky', 'orchid', 'violet', 'rose', 'amber'] as const
-const SHELF_HEAD = 24
+/** Height of the caption under a cover. Cards narrower than CAPTION_MIN show the cover alone. */
+const CAPTION = 52
+const CAPTION_MIN = 104
+const PER_TURN = 12
 
-interface Slot { x: number; y: number; w: number; h: number; rot: number; rotY: number; z: number; s: number; o: number; zi: number }
-interface Box { x: number; y: number; w: number; h: number }
-interface Morph { from: Box; to: Box }
-interface Label { y: number; text: string }
-interface Arrangement { slots: Slot[]; height: number; cols: number; labels: Label[]; pad: number }
+interface Slot { x: number; y: number; w: number; h: number; rot: number; rotY: number; z: number; s: number; o: number; zi: number; bare: boolean }
+interface Arrangement { slots: Slot[]; height: number; content: number; cols: number }
 
-const flat = (x: number, y: number, w: number, h: number, i: number): Slot => ({ x, y, w, h, rot: 0, rotY: 0, z: 0, s: 1, o: 1, zi: i })
+const slot = (x: number, y: number, w: number, h: number, extra: Partial<Slot> = {}): Slot => ({ x, y, w, h, rot: 0, rotY: 0, z: 0, s: 1, o: 1, zi: 1, bare: false, ...extra })
 
-/** Where every card goes in a layout. `lead` is the card lifted to the top of the pile. */
-function arrange(view: Mode, items: MorphItem[], W: number, H: number, lead: number | null): Arrangement {
+/** Where every card goes in a layout. */
+function arrange(view: Mode, items: MorphItem[], W: number, active: number): Arrangement {
   const n = items.length
-  const indices = Array.from({ length: n }, (_, i) => i)
-  const cols = W >= 640 ? 6 : W >= 440 ? 5 : W >= 400 ? 4 : 3
-  const gap = W >= 400 ? 12 : 8
-  const pad = W >= 400 ? 24 : 16
-  const size = (W - pad * 2 - (cols - 1) * gap) / cols
-  const base = { cols: 1, labels: [] as Label[], pad }
+  const narrow = W < 440
+  const pad = narrow ? 12 : 20
+  const gap = narrow ? 8 : 12
+  const tall = narrow ? 520 : 620
+  const inner = W - pad * 2
+  const columns = (count: number) => (inner - (count - 1) * gap) / count
+  const fit = (slots: Slot[], content: number, cols: number): Arrangement => ({ slots, content, cols, height: Math.min(content, tall) })
+
   if (view === 'grid') {
-    const rows = Math.ceil(n / cols)
-    const total = rows * size + (rows - 1) * gap
-    return { ...base, cols, slots: indices.map((i) => flat(pad + (i % cols) * (size + gap), pad + Math.floor(i / cols) * (size + gap), size, size, i)), height: Math.max(H, pad * 2 + total) }
+    const cols = W >= 760 ? 6 : W >= 440 ? 4 : 3
+    const w = columns(cols)
+    const bare = w < CAPTION_MIN
+    const h = bare ? w : w + CAPTION
+    const slots = items.map((_, i) => slot(pad + (i % cols) * (w + gap), pad + Math.floor(i / cols) * (h + gap), w, h, { bare }))
+    return fit(slots, pad * 2 + Math.ceil(n / cols) * (h + gap) - gap, cols)
   }
-  if (view === 'shelf') {
-    const slots: Slot[] = []
-    const labels: Label[] = []
-    let y = pad
-    for (const kind of ['piece', 'maker', 'note'] as const) {
-      const mine = indices.filter((i) => items[i].kind === kind)
-      if (!mine.length) continue
-      labels.push({ y, text: SHELF_TITLE[kind] })
-      y += SHELF_HEAD + gap
-      const w = kind === 'note' ? Math.min(size * 1.8, W - pad * 2) : size
-      const h = kind === 'piece' ? size * 1.25 : kind === 'note' ? size * 1.1 : size
-      let x = pad
-      mine.forEach((i) => {
-        if (x + w > W - pad + 0.5 && x > pad) {
-          x = pad
-          y += h + gap
-        }
-        slots[i] = flat(x, y, w, h, i)
-        x += w + gap
-      })
-      y += h + gap * 2
-    }
-    return { ...base, slots, labels, height: Math.max(H, y - gap + pad) }
+  if (view === 'masonry') {
+    const cols = W >= 760 ? 5 : W >= 520 ? 4 : W >= 400 ? 3 : 2
+    const w = columns(cols)
+    const bare = w < CAPTION_MIN
+    const tops: number[] = Array.from({ length: cols }, () => pad)
+    const slots = items.map((item) => {
+      const c = tops.indexOf(Math.min(...tops))
+      const h = Math.round(w * (item.ratio ?? 1)) + (bare ? 0 : CAPTION)
+      const at = slot(pad + c * (w + gap), tops[c], w, h, { bare })
+      tops[c] += h + gap
+      return at
+    })
+    return fit(slots, Math.max(...tops) - gap + pad, cols)
   }
   if (view === 'list') {
-    const w = Math.min(W - pad * 2, 620)
-    const row = 56
-    return { ...base, slots: indices.map((i) => flat((W - w) / 2, pad + i * (row + 6), w, row, i)), height: Math.max(H, pad * 2 + n * (row + 6) - 6) }
+    const cols = W >= 760 ? 2 : 1
+    const w = columns(cols)
+    const rows = Math.ceil(n / cols)
+    const row = 64
+    const slots = items.map((_, i) => slot(pad + Math.floor(i / rows) * (w + gap), pad + (i % rows) * (row + gap), w, row))
+    return fit(slots, pad * 2 + rows * (row + gap) - gap, 1)
   }
+
+  const height = narrow ? 400 : 480
+  const cx = W / 2
   if (view === 'stack') {
-    const w = W < 400 ? 104 : 128
-    const h = Math.round(w * 1.25)
-    return {
-      ...base,
-      slots: indices.map((i) => {
-        const top = lead === i
-        const rot = top ? 0 : (((i * 37) % 17) - 8) * 0.9
-        const dx = top ? 0 : (((i * 53) % 23) - 11) * 4
-        const dy = top ? -18 : (((i * 29) % 19) - 9) * 3
-        return { x: W / 2 - w / 2 + dx, y: (H - h) / 2 + dy, w, h, rot, rotY: 0, z: 0, s: top ? 1.06 : 1, o: 1, zi: top ? 100 : i }
-      }),
-      height: H,
-    }
+    const w = Math.min(240, W * 0.62)
+    const h = Math.min(w + CAPTION, height - 64)
+    const slots = items.map((_, i) => {
+      const depth = (i - active + n) % n
+      const side = i % 2 ? 1 : -1
+      return slot(cx - w / 2 + (depth ? side * (16 + ((i * 7) % 16)) : 0), (height - h) / 2 + Math.min(depth, 4) * 6, w, h, {
+        rot: depth ? side * (4 + ((i * 5) % 6)) : 0,
+        s: 1 - Math.min(depth, 4) * 0.025,
+        o: depth > 4 ? 0 : 1,
+        zi: n - depth,
+      })
+    })
+    return { slots, height, content: height, cols: 1 }
   }
-  const w = W < 400 ? 60 : 76
-  const h = Math.round(w * 1.2)
-  const R = Math.min(W * 0.34, 200)
-  return {
-    ...base,
-    slots: indices.map((i) => {
-      const phi = i * (360 / n)
-      const rad = (phi * Math.PI) / 180
-      return { x: W / 2 + R * Math.sin(rad) - w / 2, y: H / 2 - h / 2 + Math.sin(rad * 2) * H * 0.07, w, h, rot: 0, rotY: phi, z: R * Math.cos(rad), s: 1, o: 1, zi: i }
-    }),
-    height: H,
+  if (view === 'carousel') {
+    const w = Math.min(260, W * 0.62)
+    const h = w + CAPTION
+    const slots = items.map((_, i) => {
+      const d = i - active
+      const near = Math.abs(d)
+      return slot(cx - w / 2 + Math.sign(d) * (near ? w * 0.86 + (near - 1) * w * 0.66 : 0), (height - h) / 2, w, h, {
+        rotY: -Math.sign(d) * 22,
+        s: d ? 0.8 : 1,
+        o: near > 3 ? 0 : 1,
+        zi: n - near,
+      })
+    })
+    return { slots, height, content: height, cols: 1 }
   }
+  const size = narrow ? 64 : 92
+  const radius = Math.min(W * 0.32, 220)
+  const rise = (height - size - 72) / Math.max(1, n - 1)
+  const slots = items.map((_, i) => {
+    const phi = i * (360 / PER_TURN)
+    const rad = (phi * Math.PI) / 180
+    return slot(cx + radius * Math.sin(rad) - size / 2, 56 + i * rise, size, size, { rotY: phi, z: radius * Math.cos(rad), bare: true })
+  })
+  return { slots, height: height + 40, content: height + 40, cols: 1 }
 }
 
-const sheetVariants: Variants = {
-  from: (c: Morph) => ({ x: c.from.x, y: c.from.y, width: c.from.w, height: c.from.h }),
-  open: (c: Morph) => ({ x: c.to.x, y: c.to.y, width: c.to.w, height: c.to.h }),
-}
-
-const subOf = (item: MorphItem) => (item.kind === 'piece' ? `by ${item.by}` : item.by)
-const priceOf = (item: MorphItem) => (item.kind === 'piece' ? money(item.price ?? 0) : '')
-const labelOf = (item: MorphItem) =>
-  item.kind === 'piece' ? `${item.name}, by ${item.by}, ${money(item.price ?? 0)}` : item.kind === 'maker' ? `${item.name}, ${item.by.toLowerCase()} maker` : `${item.note ?? ''} ${item.name}, ${item.by}, yard note`
-
-/** A chandlery catalogue that regroups into a contact sheet, shelves, a price list, a loose pile and a turning ring. A tab strip picks the layout, each card opens into a panel, and anything you add collects in a refit list underneath. */
-export function GalleryLayouts({ items = MORPH_ITEMS, initialView = 'grid', title = 'Kelp Row chandlery', collection = 'Autumn refit list', summaryTitle = 'Refit list' }: GalleryLayoutsProps) {
+/** One set of cards that flies between a grid, masonry, list, stack, carousel and helix. The chosen card stays chosen across layouts, with its details and a save action underneath. */
+export function GalleryLayouts({ items = MORPH_ITEMS, initialView = 'grid', title = 'Template library', collection = 'Sample templates made by the community', summaryTitle = 'Saved' }: GalleryLayoutsProps) {
   const id = useId()
   const reduced = useReducedMotion()
   const later = useTimeout()
   const n = items.length
-  const [view, setView] = useState<Mode>(LEGACY[initialView])
-  const [hot, setHot] = useState<number | null>(null)
+  const [view, setView] = useState<Mode>(ALIAS[initialView])
   const [active, setActive] = useState(0)
   const [wave, setWave] = useState<number | null>(null)
-  const [size, setSize] = useState({ w: 648, h: 480 })
-  const [open, setOpen] = useState<number | null>(null)
-  const [morph, setMorph] = useState<Morph | null>(null)
-  const [dimmed, setDimmed] = useState<number | null>(null)
+  const [width, setWidth] = useState(880)
   const [saved, setSaved] = useState<Set<string>>(() => new Set())
-  const [moreBelow, setMoreBelow] = useState(false)
+  const [atEnd, setAtEnd] = useState(false)
   const [status, setStatus] = useState('')
   const stage = useRef<HTMLDivElement>(null)
-  const wrap = useRef<HTMLDivElement>(null)
   const cards = useRef<Array<HTMLButtonElement | null>>([])
-  const closeBtn = useRef<HTMLButtonElement>(null)
-  const drag = useRef({ x: 0, moved: 0, on: false })
-  const live = useRef({ view, size, paused: false })
+  const panned = useRef(false)
+  const hovering = useRef(false)
+  const from = useRef(0)
   const spin = useMotionValue(0)
-
-  useEffect(() => {
-    live.current = { view, size, paused: hot !== null || open !== null || drag.current.on }
-  }, [view, size, hot, open])
+  const dragX = useMotionValue(0)
 
   useEffect(() => {
     const el = stage.current
     if (!el) return
-    const measure = () => setSize({ w: el.clientWidth || 648, h: el.clientHeight || 480 })
+    const measure = () => setWidth(el.clientWidth || 880)
     measure()
     const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)
     ro?.observe(el)
     return () => ro?.disconnect()
   }, [])
 
-  // Shift or sideways wheel turns the ring.
-  useEffect(() => {
-    const el = stage.current
-    if (!el) return
-    const onWheel = (e: WheelEvent) => {
-      if (live.current.view !== 'helix') return
-      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.shiftKey ? e.deltaY : 0
-      if (!delta) return
-      e.preventDefault()
-      spin.set(spin.get() - delta * 0.2)
-    }
-    el.addEventListener('wheel', onWheel, { passive: false })
-    return () => el.removeEventListener('wheel', onWheel)
-  }, [spin])
+  const { slots, height, content, cols } = useMemo(() => arrange(view, items, width, active), [view, items, width, active])
+  const scrolls = content > height + 1
 
-  // The ring drifts on one camera transform; leaving it eases the camera back.
+  // The helix drifts on one camera transform and pauses under the pointer or keyboard.
   useEffect(() => {
     if (view !== 'helix') {
-      const cur = spin.get()
-      if (cur === 0) return
-      spin.set(((((cur + 180) % 360) + 360) % 360) - 180)
-      const a = animate(spin, 0, reduced ? transitions.instant : transitions.layout)
-      return () => a.stop()
+      spin.set(((((spin.get() + 180) % 360) + 360) % 360) - 180)
+      const back = animate(spin, 0, reduced ? transitions.instant : transitions.layout)
+      return () => back.stop()
     }
     if (reduced) return
     let raf = 0
     let last = performance.now()
-    let visible = true
-    const io = typeof IntersectionObserver === 'undefined' || !stage.current ? null : new IntersectionObserver(([e]) => { visible = e.isIntersecting })
-    if (stage.current) io?.observe(stage.current)
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick)
-      if (!visible || document.hidden || live.current.paused) { last = now; return }
-      spin.set(spin.get() - ((now - last) / 1000) * 10)
+      if (!hovering.current && !document.hidden) spin.set(spin.get() - ((now - last) / 1000) * 8)
       last = now
     }
     raf = requestAnimationFrame(tick)
-    return () => { cancelAnimationFrame(raf); io?.disconnect() }
+    return () => cancelAnimationFrame(raf)
   }, [view, reduced, spin])
 
-  const chooseView = (next: Mode, origin = active) => {
+  const measureEnd = () => {
+    const el = stage.current
+    if (el) setAtEnd(el.scrollHeight - el.scrollTop - el.clientHeight < 8)
+  }
+
+  const chooseView = (next: Mode) => {
     if (next === view) return
-    setWave(origin)
-    later(() => setWave(null), 1200)
+    setWave(active)
+    later(() => setWave(null), 900)
+    stage.current?.scrollTo({ top: 0 })
+    setAtEnd(false)
     setView(next)
-    setStatus(`${VIEWS.find((v) => v.id === next)?.label} layout chosen`)
+    setStatus(`${VIEWS.find((v) => v.id === next)?.label} layout`)
   }
 
-  const { slots, height, cols, labels, pad } = useMemo(() => arrange(view, items, size.w, size.h, view === 'stack' ? (hot ?? active) : null), [view, items, size, hot, active])
-
-  // Show a cue while there are cards below the visible part of the frame.
-  const measureScroll = useCallback(() => {
-    const el = stage.current
-    if (!el) return
-    setMoreBelow(el.scrollHeight - el.scrollTop - el.clientHeight > 12)
-  }, [])
-  useEffect(() => {
-    const el = stage.current
-    if (el && (view === 'helix' || view === 'stack') && el.scrollTop) el.scrollTop = 0
-    measureScroll()
-  }, [height, view, size, measureScroll])
-
-  const focusCard = (i: number) => {
-    const next = clamp(i, 0, n - 1)
-    setActive(next)
-    cards.current[next]?.focus()
-  }
-  const cardKey = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
-    const step = view === 'grid' ? cols : 1
-    if (e.key === 'ArrowRight') focusCard(i + 1)
-    else if (e.key === 'ArrowLeft') focusCard(i - 1)
-    else if (e.key === 'ArrowDown') focusCard(i + step)
-    else if (e.key === 'ArrowUp') focusCard(i - step)
-    else if (e.key === 'Home') focusCard(0)
-    else if (e.key === 'End') focusCard(n - 1)
-    else return
-    e.preventDefault()
-  }
-
-  const openCard = (i: number) => {
-    if (drag.current.moved > 6) return
-    const el = cards.current[i]
-    const box = wrap.current?.getBoundingClientRect()
-    if (!el || !box) return
-    const r = el.getBoundingClientRect()
-    const w = Math.min(300, size.w - 32)
-    const h = Math.min(400, size.h - 32)
+  const select = (i: number) => {
     setActive(i)
-    setDimmed(i)
-    setMorph({ from: { x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height }, to: { x: 16, y: 16, w, h } })
-    setOpen(i)
-    setStatus(`${items[i].name} panel opened`)
-  }
-  const close = () => {
-    if (open === null) return
-    const el = cards.current[open]
-    const box = wrap.current?.getBoundingClientRect()
-    if (el && box && morph) {
-      const r = el.getBoundingClientRect()
-      setMorph({ ...morph, from: { x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height } })
+    // Turning the helix brings the chosen card to the front.
+    if (view === 'helix') {
+      const target = -i * (360 / PER_TURN)
+      const turns = Math.round((spin.get() - target) / 360)
+      animate(spin, target + turns * 360, reduced ? transitions.instant : spring.smooth)
     }
-    cards.current[open]?.focus()
-    setOpen(null)
-    setStatus('Panel closed')
   }
-  useEffect(() => { if (open !== null) closeBtn.current?.focus() }, [open])
-
-  // Drag turns the ring.
-  const down = (e: ReactPointerEvent<HTMLDivElement>) => {
-    drag.current = { x: e.clientX, moved: 0, on: true }
+  const focusCard = (i: number) => {
+    const next = view === 'stack' || view === 'carousel' || view === 'helix' ? (i + n) % n : clamp(i, 0, n - 1)
+    select(next)
+    cards.current[next]?.focus({ preventScroll: view === 'stack' || view === 'carousel' || view === 'helix' })
   }
-  const move = (e: ReactPointerEvent<HTMLDivElement>) => {
-    const d = drag.current
-    if (!d.on || view !== 'helix') return
-    const dx = e.clientX - d.x
-    d.x = e.clientX
-    d.moved += Math.abs(dx)
-    if (d.moved < 6) return
-    if (!e.currentTarget.hasPointerCapture(e.pointerId)) { e.currentTarget.setPointerCapture(e.pointerId); stage.current?.setAttribute('data-dragging', 'true') }
-    spin.set(spin.get() + dx * 0.4)
-  }
-  const up = () => {
-    drag.current.on = false
-    stage.current?.removeAttribute('data-dragging')
-    window.setTimeout(() => { drag.current.moved = 0 }, 0)
+  const key = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
+    const down = view === 'grid' ? cols : 1
+    const next = { ArrowRight: i + 1, ArrowLeft: i - 1, ArrowDown: i + down, ArrowUp: i - down, Home: 0, End: n - 1 }[e.key]
+    if (next === undefined) return
+    e.preventDefault()
+    focusCard(next)
   }
 
-  const opened = open !== null ? items[open] : null
-  const toneOf = (i: number) => ({ '--tone': `var(--tone-${TONES[i % TONES.length]})` }) as CSSProperties
-  const pieces = items.filter((x) => x.kind === 'piece')
+  const browsing = view === 'stack' || view === 'carousel' || view === 'helix'
+  const panStart = () => { panned.current = true; hovering.current = true; from.current = spin.get() }
+  const pan = (_: unknown, info: PanInfo) => {
+    if (view === 'helix') spin.set(from.current + info.offset.x * 0.4)
+    else if (view === 'carousel' || view === 'stack') dragX.set(info.offset.x * (view === 'stack' ? 0.5 : 1))
+  }
+  const panEnd = (_: unknown, info: PanInfo) => {
+    hovering.current = false
+    const throwX = info.offset.x + info.velocity.x * 0.1
+    if (view === 'helix') {
+      if (!reduced) animate(spin, spin.get() + info.velocity.x * 0.08, { ...spring.smooth, velocity: info.velocity.x * 0.4 })
+      return
+    }
+    if (view === 'carousel') select(clamp(active - Math.round(throwX / 220), 0, n - 1))
+    else if (view === 'stack' && Math.abs(throwX) > 80) select((active + (throwX < 0 ? 1 : -1) + n) % n)
+    animate(dragX, 0, reduced ? transitions.instant : { ...spring.smooth, velocity: info.velocity.x })
+  }
+
+  const current = items[Math.min(active, n - 1)]
+  const isSaved = current ? saved.has(current.id) : false
   const savedItems = items.filter((x) => saved.has(x.id))
-  const subtotal = savedItems.reduce((sum, x) => sum + (x.kind === 'piece' ? x.price ?? 0 : 0), 0)
-  const toggleSaved = (item: MorphItem) => {
-    const had = saved.has(item.id)
-    setSaved((prev) => { const next = new Set(prev); if (next.has(item.id)) next.delete(item.id); else next.add(item.id); return next })
-    setStatus(had ? `${item.name} taken off the ${summaryTitle.toLowerCase()}` : `${item.name} added to the ${summaryTitle.toLowerCase()}`)
+  const total = savedItems.reduce((sum, x) => sum + (x.price ?? 0), 0)
+  const toggleSaved = () => {
+    setSaved((prev) => { const next = new Set(prev); if (next.has(current.id)) next.delete(current.id); else next.add(current.id); return next })
+    setStatus(isSaved ? `${current.name} removed from ${summaryTitle.toLowerCase()}` : `${current.name} added to ${summaryTitle.toLowerCase()}`)
   }
-  const verb = (item: MorphItem, on: boolean) => (item.kind === 'piece' ? (on ? 'On the list' : 'Add to list') : item.kind === 'maker' ? (on ? 'Following' : 'Follow') : on ? 'Pinned' : 'Pin note')
+  const image = (item: MorphItem) => item.picture ?? (item.kind === 'maker' ? v2Avatar(item.name) : undefined)
 
   return (
     <section className={s.root} data-house="" aria-labelledby={`${id}-title`}>
       <header className={s.head}>
-        <h2 id={`${id}-title`} className={s.title}>{title}</h2>
-        <p className={s.sub}>{collection}</p>
-      </header>
-
-      <div className={s.bar}>
-        <ToggleGroup label="Layout" value={view} onValueChange={(v) => chooseView(v as Mode)}>
+        <div className={s.heading}>
+          <h2 id={`${id}-title`} className={s.title}>{title}</h2>
+          <p className={s.sub}>{collection}</p>
+        </div>
+        <ToggleGroup label="Layout" value={view} onValueChange={(v) => v && chooseView(v as Mode)}>
           {VIEWS.map(({ id: v, label, Icon }) => (
-            <ToggleGroup.Item key={v} value={v} label={label} onFocus={() => chooseView(v)}>
+            <ToggleGroup.Item key={v} value={v} label={label}>
               <Icon size={iconSize.md} aria-hidden="true" />
               <span className={s.optLabel}>{label}</span>
             </ToggleGroup.Item>
           ))}
         </ToggleGroup>
-        <p className={s.hint}>Enter opens a card. Arrow keys step between cards.</p>
-      </div>
+      </header>
 
-      <div ref={wrap} className={s.wrap} onKeyDown={(e) => { if (e.key === 'Escape' && open !== null) { e.stopPropagation(); close() } }}>
-        <div
-          ref={stage}
-          className={s.stage}
-          data-view={view}
-          role="group"
-          aria-roledescription="gallery"
-          aria-label={`${n} cards shown as ${VIEWS.find((v) => v.id === view)?.label.toLowerCase()}. Arrow keys step between cards, Enter opens a card.`}
-          inert={open !== null ? true : undefined}
-          onPointerDown={down}
-          onPointerMove={move}
-          onPointerUp={up}
-          onPointerCancel={up}
-          onScroll={measureScroll}
-        >
-          <motion.div className={s.ring} style={{ height, rotateY: spin }}>
-            <AnimatePresence initial={false}>
-              {view === 'shelf' && labels.map((l) => (
-                <motion.h3 key={l.text} className={s.shelfLabel} style={{ top: l.y, left: pad, width: size.w - pad * 2, height: SHELF_HEAD }} {...(reduced ? {} : fade)}>{l.text}</motion.h3>
-              ))}
-            </AnimatePresence>
-            {items.map((item, i) => {
-              const t = slots[i]
-              const delay = wave === null || reduced ? 0 : Math.min(Math.abs(i - wave), 12) * stagger.item
-              return (
-                <motion.button
-                  key={item.id}
-                  ref={(el) => { cards.current[i] = el }}
-                  type="button"
-                  className={s.card}
-                  data-kind={item.kind}
-                  data-view={view}
-                  data-art={!!item.picture}
-                  data-dim={dimmed === i}
-                  tabIndex={active === i ? 0 : -1}
-                  aria-label={labelOf(item)}
-                  initial={false}
-                  animate={{ x: t.x, y: t.y, z: t.z, width: t.w, height: t.h, rotate: t.rot, rotateY: t.rotY, scale: t.s, opacity: t.o }}
-                  transition={reduced ? transitions.instant : { ...transitions.layout, delay }}
-                  style={{ zIndex: t.zi, pointerEvents: t.o === 0 ? 'none' : undefined, ...toneOf(i) }}
-                  onClick={() => openCard(i)}
-                  onKeyDown={(e) => cardKey(e, i)}
-                  onFocus={() => { setActive(i); setHot(i) }}
-                  onBlur={() => setHot(null)}
-                  onPointerEnter={() => setHot(i)}
-                  onPointerLeave={() => setHot(null)}
-                >
-                  {item.picture ? <img className={s.vis} src={item.picture} alt="" draggable={false} /> : item.kind === 'maker' ? <img className={s.vis} src={v2Avatar(item.name)} alt="" draggable={false} /> : item.kind === 'piece' ? <span className={s.swatch} aria-hidden="true" /> : null}
-                  {item.kind === 'note' && <span className={s.noteText} aria-hidden="true">{item.note}</span>}{' '}
-                  <span className={s.meta} aria-hidden="true">
-                    <span className={s.name}>{item.name}</span>{' '}
-                    <span className={s.subline}>{subOf(item)}</span>{' '}
-                    <span className={s.price}>{priceOf(item)}</span>
-                  </span>
-                </motion.button>
-              )
-            })}
-          </motion.div>
+      <motion.div
+        ref={stage}
+        className={s.stage}
+        data-view={view}
+        data-fade={scrolls && !atEnd ? '' : undefined}
+        role="group"
+        aria-roledescription="gallery"
+        aria-label={`${n} cards as ${view}. Arrow keys move between cards.`}
+        initial={false}
+        animate={{ height }}
+        transition={reduced ? transitions.instant : transitions.layout}
+        onScroll={measureEnd}
+        onPointerDown={() => { panned.current = false }}
+        onPointerEnter={() => { hovering.current = true }}
+        onPointerLeave={() => { hovering.current = false }}
+        onPanStart={browsing ? panStart : undefined}
+        onPan={browsing ? pan : undefined}
+        onPanEnd={browsing ? panEnd : undefined}
+      >
+        <motion.div className={s.ring} style={{ height: content, rotateY: spin, x: dragX }}>
+          {items.map((item, i) => {
+            const t = slots[i]
+            const delay = wave === null || reduced ? 0 : Math.min(Math.abs(i - wave), 10) * stagger.item
+            const picture = image(item)
+            return (
+              // reuse-ok: each card is a positioned artwork tile that flies between layouts.
+              <motion.button
+                key={item.id}
+                ref={(el) => { cards.current[i] = el }}
+                type="button"
+                className={s.card}
+                data-view={view}
+                data-bare={t.bare || undefined}
+                data-selected={i === active || undefined}
+                tabIndex={active === i ? 0 : -1}
+                aria-current={i === active || undefined}
+                aria-hidden={t.o === 0 || undefined}
+                initial={false}
+                animate={{ x: t.x, y: t.y, z: t.z, width: t.w, height: t.h, rotate: t.rot, rotateY: t.rotY, scale: t.s, opacity: t.o }}
+                transition={reduced ? transitions.instant : { ...transitions.layout, delay }}
+                style={{ zIndex: t.zi, pointerEvents: t.o === 0 ? 'none' : undefined }}
+                onClick={() => {
+                  if (panned.current) return
+                  if (view === 'stack' && i === active) select((active + 1) % n)
+                  else select(i)
+                }}
+                onKeyDown={(e) => key(e, i)}
+              >
+                <span className={s.cover}>
+                  {picture ? <img src={picture} alt="" draggable={false} data-maker={item.kind === 'maker' || undefined} /> : <span className={s.noteText}>{item.note}</span>}
+                </span>
+                <span className={s.meta}>
+                  <span className={s.name}>{item.name}</span>{' '}
+                  <span className={s.by}>{item.by}</span>{' '}
+                  {item.price !== undefined && <span className={s.price}>{money(item.price)}</span>}
+                </span>
+              </motion.button>
+            )
+          })}
+        </motion.div>
+      </motion.div>
+
+      {current && (
+        <div className={s.detail}>
+          {browsing && (
+            <div className={s.steps}>
+              <Button type="button" variant="secondary" iconOnly aria-label="Previous card" onClick={() => select((active - 1 + n) % n)}><ChevronLeft size={iconSize.md} aria-hidden="true" /></Button>
+              <Button type="button" variant="secondary" iconOnly aria-label="Next card" onClick={() => select((active + 1) % n)}><ChevronRight size={iconSize.md} aria-hidden="true" /></Button>
+            </div>
+          )}
+          <div className={s.about} key={current.id}>
+            <h3 className={s.aboutName}>{current.name}</h3>
+            <p className={s.aboutBy}>{current.kind === 'piece' ? `By ${current.by}` : current.by}{current.rating !== undefined && `, rated ${current.rating.toFixed(1)} of 5`}</p>
+          </div>
+          {current.price !== undefined && <span className={s.aboutPrice}><InlineCounter value={current.price} prefix="$" label="Price" /></span>}
+          <Button type="button" variant={isSaved ? 'soft' : 'primary'} aria-pressed={isSaved} onClick={toggleSaved}>
+            {isSaved ? <Check size={iconSize.md} aria-hidden="true" /> : <Heart size={iconSize.md} aria-hidden="true" />}
+            {isSaved ? 'Saved' : 'Save'}
+          </Button>
         </div>
-
-        <AnimatePresence initial={false}>
-          {moreBelow && open === null && (
-            <motion.div key="more" className={s.more} {...(reduced ? {} : fade)}>
-              <Button type="button" variant="secondary" size="sm" onClick={() => stage.current?.scrollBy({ top: Math.max(120, size.h * 0.7), behavior: reduced ? 'auto' : 'smooth' })}>
-                <ArrowDown size={iconSize.sm} aria-hidden="true" />
-                More below
-              </Button>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        <AnimatePresence custom={morph ?? undefined} onExitComplete={() => setDimmed(null)}>
-          {open !== null && opened && morph && (
-            <motion.div key="scrim" className={s.scrim} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.enter} onClick={close} />
-          )}
-          {open !== null && opened && morph && (
-            <motion.div
-              key="sheet"
-              className={s.sheet}
-              data-house=""
-              // reuse-ok: the panel grows out of the clicked card inside this block; Dialog portals to the page with its own entrance and would lose the morph.
-              role="dialog"
-              aria-modal="true"
-              aria-label={opened.name}
-              custom={morph}
-              variants={sheetVariants}
-              initial="from"
-              animate="open"
-              exit="from"
-              transition={reduced ? transitions.instant : transitions.layout}
-              style={toneOf(open)}
-            >
-              <Button ref={closeBtn} type="button" variant="secondary" size="sm" iconOnly className={s.close} aria-label="Close" onClick={close}><X size={iconSize.md} aria-hidden="true" /></Button>
-              <div className={s.hero} data-kind={opened.kind} data-plain={!opened.picture && opened.kind !== 'maker'}>
-                {opened.picture || opened.kind === 'maker' ? <img src={opened.picture ?? v2Avatar(opened.name)} alt="" /> : <span className={s.heroText}>{opened.kind === 'note' ? opened.note : opened.name}</span>}
-              </div>
-              <motion.div className={s.body} initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { ...transitions.enter, delay: reduced ? 0 : duration.exit } }} exit={{ opacity: 0, transition: transitions.instant }}>
-                <h3 className={s.sheetTitle}>{opened.name}</h3>
-                <p className={s.facts}>
-                  {opened.kind === 'piece' ? (
-                    <><b>{money(opened.price ?? 0)}</b><span>made by {opened.by}</span><span>{opened.rating?.toFixed(1)} out of 5 from buyers</span></>
-                  ) : opened.kind === 'maker' ? (
-                    <><span>{opened.by}</span><span>{pieces.filter((p) => p.by === opened.name).length} goods in this list</span></>
-                  ) : (
-                    <span>{opened.by}</span>
-                  )}
-                </p>
-                <div className={s.actions}>
-                  <Button type="button" variant={saved.has(opened.id) ? 'soft' : 'secondary'} aria-pressed={saved.has(opened.id)} onClick={() => toggleSaved(opened)}>
-                    <Heart size={iconSize.md} aria-hidden="true" fill={saved.has(opened.id) ? 'currentColor' : 'none'} />
-                    {verb(opened, saved.has(opened.id))}
-                  </Button>
-                </div>
-              </motion.div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-
-      <footer className={s.list}>
-        <h3 className={s.listTitle}>{summaryTitle}</h3>
-        <div className={s.listBody}>
-          {savedItems.length === 0 ? (
-            <p className={s.empty}>Nothing saved yet. Open a card and add it here.</p>
-          ) : (
-            <ul className={s.chips}>
-              <AnimatePresence initial={false} mode="popLayout">
-                {savedItems.map((x) => (
-                  <motion.li key={x.id} layout={reduced ? false : 'position'} {...(reduced ? {} : pop)}>
-                    <Button type="button" variant="secondary" size="xs" aria-label={`Remove ${x.name}`} onClick={() => toggleSaved(x)}>
-                      {x.name}
-                      <X size={iconSize.xs} aria-hidden="true" />
-                    </Button>
-                  </motion.li>
-                ))}
-              </AnimatePresence>
-            </ul>
-          )}
-          {subtotal > 0 && <p className={s.subtotal}>Goods on the list: {money(subtotal)}</p>}
-        </div>
-      </footer>
-      <span className={s.srOnly} role="status" aria-live="polite">{status}</span>
+      )}
+      <p className={s.total} data-empty={!savedItems.length || undefined}>
+        {savedItems.length ? `${summaryTitle}: ${savedItems.length} ${savedItems.length === 1 ? 'card' : 'cards'}, ${money(total)} in total` : 'Choose a card, then save it for later.'}
+      </p>
+      <span className={s.srOnly} role="status">{status}</span>
     </section>
   )
 }

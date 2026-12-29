@@ -1,0 +1,213 @@
+{
+  "batch": "W3-blocks-billing",
+  "requests": [
+    "src/registry/use-cases.json: reword entries that still describe the old sample scenarios. usage-forecast (fuel and supplies -> metered API calls, storage and seats), wallet-overview (job float, ledger -> main and reserve balances, recent activity), order-summary (duty and tax -> sales tax), subscription-checkout (membership tier, extras -> plan, add-ons). Then run npm run skills.",
+    "Delete the now unused files src/blocks/billing/{budget-variance,cancel-flow,order-summary,pricing-calculator,seat-manager,spend-alert,subscription-checkout}-art.ts and regenerate src/registry/inventory.json and the registry.",
+    "Behaviour change to note in release notes: SeatManager autoPlay now defaults to false, and default sample values changed (plans, currencies, spend alert markers)."
+  ],
+  "items": [
+    {
+      "name": "billing-overview",
+      "catalog": [
+        "billing-overview"
+      ],
+      "status": "verified",
+      "gaps": "Whimsical nursery data, grid-cell admin chrome with grey bands, tiny text, squeezed rows at 320px, plan picker not opening in place",
+      "changes": "Rebuilt as one soft surface: plan summary opens in place into BillingToggle + RadioCards with prorated due today and loading/success confirm; Progress usage meters with near-limit tone; card update form with inline errors; invoice list with pay states and sample download",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction"
+      ]
+    },
+    {
+      "name": "budget-variance",
+      "catalog": [
+        "budget-variance"
+      ],
+      "status": "verified",
+      "gaps": "Lifeboat station sample data, grey head and footer bands, diverging swing bars that did not show budget against actual, small faint text, truncated names at 320px",
+      "changes": "One soft surface with total headline, aligned bullet charts (actual bar, budget tick, tolerance band, overrun in danger) that spring on period switch, glide highlight rows, line items expanding with mini bullets; added currency prop; software company sample data. budget-variance-art.ts is now unused",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "cancel-flow",
+      "catalog": [
+        "cancel-flow"
+      ],
+      "status": "verified",
+      "gaps": "Ice rink season pass data, side rail with decorative rink drawing, grey header band, two-column reason tiles with empty space, custom spinbutton",
+      "changes": "Single soft surface: three filling step bars, reason rows with elastic selection and glide highlight, offer panel with rolling price, pause via QuantityStepper, HoldToConfirm, success states, animated height and step slide, focus moves to step heading. cancel-flow-art.ts is now unused",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "order-summary",
+      "catalog": [
+        "checkout-summary"
+      ],
+      "status": "verified",
+      "gaps": "Tea parcel data, grey header and footer bands, two-column grid cut by hairlines, dotted leaders, hand built promo field and pay states",
+      "changes": "Single compact card composing PromoCode (code becomes chip), collapsing discount line, rolling total, full width Button with loading/success/error status; software plan sample data with the same totals the test asserts. order-summary-art.ts is now unused",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "interaction"
+      ]
+    },
+    {
+      "name": "pricing-calculator",
+      "catalog": [
+        "pricing-calculator"
+      ],
+      "status": "verified",
+      "gaps": "Puppet workshop data, admin ledger with side column, text crushed into one word per line at 320px, no plan cards",
+      "changes": "Rebuilt as BillingToggle + large seat Slider + three plan cards with rolling prices, elastic selection, travelling Recommended badge, over-capacity action, rolling total and trial button with loading/success. Narrow layout stacks and shows features for the selected plan only. pricing-calculator-art.ts is now unused",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "seat-manager",
+      "catalog": [
+        "seat-manager"
+      ],
+      "status": "verified",
+      "gaps": "Pantry volunteer data, grey bands, invite cards as boxes inside boxes, hand built stepper and digit roller, autoplay loop on by default",
+      "changes": "One surface: AvatarGroup, transform-only seat bar with legend, QuantityStepper, rolling prorated figures, single Button through confirm/loading/success/error, invite rows with Resend (loading/Sent) and Revoke with Undo. autoPlay now defaults to false; seat-manager-art.ts is now unused",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "interaction"
+      ]
+    },
+    {
+      "name": "spend-alert",
+      "catalog": [
+        "spend-alert"
+      ],
+      "status": "verified",
+      "gaps": "Tramway sample data, hairline sections and grey bands, threshold as a row of step tiles instead of on the spend bar, table for three channels",
+      "changes": "Threshold is dragged on the live spend and forecast bar (keyboard slider too) with presets; status badge, budget field, channel switches, collapsible chat preview, hard stop, Button statuses for test and save. Default markers now 50/80/100. spend-alert-art.ts is now unused",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "subscription-checkout",
+      "catalog": [
+        "checkout-live"
+      ],
+      "status": "verified",
+      "gaps": "Rowing club data and decorative lane art, very heavy two-panel layout with hand built radio tiles, seat input and coupon, grey head bands",
+      "changes": "Recomposed from BillingToggle, RadioCards, QuantityStepper, Checkbox, Input, Select, PromoCode and Button statuses; sticky summary that recomputes, moves to centre and unfolds into a receipt; inline errors focus the first invalid field. Sample software plans. subscription-checkout-art.ts is now unused",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "usage-billing",
+      "catalog": [
+        "usage-billing"
+      ],
+      "status": "verified",
+      "gaps": "Rowing club data, admin margin-column layout with hairlines, segmented tick gauges, tiny text, table",
+      "changes": "One surface: headline spend with projected line chart and gliding cursor, meters with used and projected bars, plan block that opens into a confirm step with Button statuses, spend alerts, invoice list with download states. Infrastructure sample data in USD",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "usage-forecast",
+      "catalog": [
+        "usage-forecast"
+      ],
+      "status": "verified",
+      "gaps": "Canal boat hire sample data, horizontal tank gauge and daily bars instead of a forecast chart, side ledger with grey bands, small labels",
+      "changes": "Billing period line chart with forecast cone, over budget segments in danger, draggable keyboard budget line that dates the crossing, day inspector, three stats, alert toggle chips; metric switch morphs the paths. Sample SaaS data",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "keyboard",
+        "reduced-motion",
+        "interaction"
+      ]
+    },
+    {
+      "name": "wallet-overview",
+      "catalog": [
+        "wallet-card"
+      ],
+      "status": "verified",
+      "gaps": "Solar installer data, admin ledger table with grey bands and side column, bar strip, squeezed text at 320px",
+      "changes": "Compact account card: Main/Reserve switch, balance and change in the library Sparkline with scrubbing, range, Send/Deposit/Swap/Buy tiles opening a MoneyInput form with error state, success line, recent activity with search, hide balance, demo credit",
+      "checked": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "dark",
+        "compact",
+        "reduced-motion",
+        "interaction"
+      ]
+    }
+  ]
+}

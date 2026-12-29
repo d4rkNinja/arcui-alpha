@@ -1,12 +1,17 @@
 'use client'
-import { iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, animate, motion } from 'motion/react'
 import { AlertCircle } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
-import { draw, shake, transitions } from '../../../design-system/motion/presets'
+import { fade, shake, transitions } from '../../../design-system/motion/presets'
+import { iconSize } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { cx } from '../../../utilities/cx'
+import { Button } from '../../actions/button/button'
+import { AnimatedCounter } from '../../data-display/animated-counter/animated-counter'
+import { Input } from '../../inputs/input/input'
+import { Switch } from '../../inputs/switch/switch'
+import { Mark } from '../../kit/kit'
 import s from './unsaved-bar.module.css'
 
 type Phase = 'idle' | 'saving' | 'saved' | 'error'
@@ -20,6 +25,8 @@ export interface UnsavedBarProps {
   onDiscard?: () => void
   /** The text beside the buttons. */
   message?: string
+  /** How many fields changed. Above 0, a rolling count replaces the message. Defaults to 0. */
+  changes?: number
   /** Label of the save button. */
   saveLabel?: string
   /** Label of the discard button. */
@@ -34,9 +41,9 @@ export interface UnsavedBarProps {
   style?: CSSProperties
 }
 
-/** A bar that rises from the bottom of its container while a form has unsaved changes, with Discard and Save. */
+/** A floating bar that rises while a form has unsaved changes. It saves or discards, keeps a failure in view with its reason, and shrinks to a confirmation before leaving. */
 export function UnsavedBar({
-  dirty = true, onSave, onDiscard, message = 'Unsaved changes', saveLabel = 'Save', discardLabel = 'Discard', savedDuration = 900, shortcut = true, className, style,
+  dirty = true, onSave, onDiscard, message = 'Unsaved changes', changes = 0, saveLabel = 'Save', discardLabel = 'Discard', savedDuration = 900, shortcut = true, className, style,
 }: UnsavedBarProps) {
   const reduced = useReducedMotion()
   const [phase, setPhase] = useState<Phase>('idle')
@@ -106,8 +113,8 @@ export function UnsavedBar({
     return () => window.removeEventListener('keydown', onKey)
   }, [shortcut, visible])
 
-  const working = phase === 'saving' || phase === 'saved'
-  const text = phase === 'error' ? `Couldn't save. ${reason}` : message
+  const saved = phase === 'saved'
+  const failed = phase === 'error'
 
   return (
     <div className={cx(s.root, className)} style={style}>
@@ -117,40 +124,41 @@ export function UnsavedBar({
             className={s.slot}
             initial={reduced ? { opacity: 0 } : { opacity: 0, y: 32 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={reduced ? { opacity: 0 } : { opacity: 0, y: 32 }}
-            transition={reduced ? { duration: 0 } : transitions.spring}
+            exit={reduced ? { opacity: 0 } : { opacity: 0, y: 32, transition: transitions.exit }}
+            transition={reduced ? transitions.instant : transitions.spring}
           >
-            <div ref={bar} className={cx(s.bar, phase === 'error' && s.barError)} role="group" aria-label="Unsaved changes">
-              <p className={s.message} role={phase === 'error' ? 'alert' : 'status'}>
-                {phase === 'error' && <AlertCircle className={s.alertIcon} size={iconSize.md} aria-hidden />}
-                <span>{text}</span>
-              </p>
-              <div className={s.actions}>
-                <button type="button" className={s.discard} onClick={discard} disabled={working}>
-                  {discardLabel}
-                </button>
-                <button type="button" className={s.save} onClick={() => void save()} disabled={working} aria-busy={phase === 'saving'}>
-                  <AnimatePresence mode="popLayout" initial={false}>
-                    {phase === 'saving' ? (
-                      <motion.span key="saving" className={s.face} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.instant}>
-                        <span className={s.spinner} aria-hidden />
-                        Saving
-                      </motion.span>
-                    ) : phase === 'saved' ? (
-                      <motion.span key="saved" className={s.face} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.instant}>
-                        <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                          <motion.path d="M3.5 8.5l3 3 6-7" {...(reduced ? { initial: false } : draw)} />
-                        </svg>
-                        Saved
-                      </motion.span>
-                    ) : (
-                      <motion.span key="idle" className={s.face} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.instant}>
-                        {phase === 'error' ? 'Try again' : saveLabel}
-                      </motion.span>
-                    )}
-                  </AnimatePresence>
-                </button>
-              </div>
+            <div ref={bar} className={s.shake}>
+              <motion.div layout={!reduced} transition={transitions.morph} className={cx(s.bar, failed && s.barError, saved && s.barSaved)} role="group" aria-label="Unsaved changes">
+                <AnimatePresence mode="popLayout" initial={false}>
+                  {saved ? (
+                    <motion.p key="saved" layout={reduced ? false : 'position'} className={s.done} role="status" {...fade}>
+                      <Mark size="var(--icon-md)" />
+                      Changes saved
+                    </motion.p>
+                  ) : (
+                    <motion.div key="form" layout={reduced ? false : 'position'} className={s.body} {...fade}>
+                      <p className={s.message} role={failed ? 'alert' : 'status'}>
+                        {failed
+                          ? <AlertCircle className={s.alertIcon} size={iconSize.md} aria-hidden="true" />
+                          : <span className={s.dot} aria-hidden="true" />}
+                        <span>
+                          {failed ? `Couldn't save. ${reason}` : changes > 0 ? (
+                            <span className={s.count}>
+                              <AnimatedCounter value={changes} transition={reduced ? { duration: 0 } : transitions.number} /> unsaved {changes === 1 ? 'change' : 'changes'}
+                            </span>
+                          ) : message}
+                        </span>
+                      </p>
+                      <div className={s.actions}>
+                        <Button variant="ghost" size="sm" onClick={discard} disabled={phase === 'saving'}>{discardLabel}</Button>
+                        <Button size="sm" className={s.save} status={phase === 'saving' ? 'loading' : 'idle'} onClick={() => void save()}>
+                          {failed ? 'Try again' : saveLabel}
+                        </Button>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </motion.div>
             </div>
           </motion.div>
         )}
@@ -159,13 +167,14 @@ export function UnsavedBar({
   )
 }
 
-/** A small settings form that makes the bar rise when it is edited. */
+const profile = { name: 'Amara Okafor', email: 'amara@northwind.example', digest: true, mentions: false }
+
+/** A profile form that starts with one edit, so the bar is up. A switch makes the next save fail. */
 export function UnsavedBarDemo() {
-  const base = { name: 'Avery Stone', email: 'avery@example.com', digest: true }
-  const [saved, setSaved] = useState(base)
-  const [draft, setDraft] = useState({ ...base, name: 'Avery J. Stone' })
+  const [saved, setSaved] = useState(profile)
+  const [draft, setDraft] = useState({ ...profile, name: 'Amara N. Okafor' })
   const [failNext, setFailNext] = useState(false)
-  const dirty = draft.name !== saved.name || draft.email !== saved.email || draft.digest !== saved.digest
+  const changes = (Object.keys(saved) as Array<keyof typeof profile>).filter((key) => draft[key] !== saved[key]).length
   const later = useTimeout()
 
   const onSave = () =>
@@ -173,7 +182,7 @@ export function UnsavedBarDemo() {
       later(() => {
         if (failNext) {
           setFailNext(false)
-          reject(new Error('The server did not respond. Your edits are still here.'))
+          reject(new Error('The server did not respond.'))
           return
         }
         setSaved(draft)
@@ -182,27 +191,22 @@ export function UnsavedBarDemo() {
     })
 
   return (
-    <div className={s.demo}>
-      <form className={s.form} onSubmit={(e) => e.preventDefault()} aria-label="Profile settings">
-        <h3 className={s.formTitle}>Profile</h3>
-        <label className={s.field}>
-          <span className={s.label}>Display name</span>
-          <input className={s.input} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
-        </label>
-        <label className={s.field}>
-          <span className={s.label}>Email</span>
-          <input className={s.input} type="email" value={draft.email} onChange={(e) => setDraft({ ...draft, email: e.target.value })} />
-        </label>
-        <label className={s.check}>
-          <input type="checkbox" checked={draft.digest} onChange={(e) => setDraft({ ...draft, digest: e.target.checked })} />
-          <span>Send me a weekly digest</span>
-        </label>
-        <label className={s.check}>
-          <input type="checkbox" checked={failNext} onChange={(e) => setFailNext(e.target.checked)} />
-          <span>Make the next save fail (demo)</span>
-        </label>
-      </form>
-      <UnsavedBar dirty={dirty} onSave={onSave} onDiscard={() => setDraft(saved)} />
+    <div className={s.demo} data-house="">
+      <div className={s.card}>
+        <form className={s.form} onSubmit={(e) => e.preventDefault()} aria-label="Profile settings">
+          <div>
+            <h3 className={s.formTitle}>Profile</h3>
+            <p className={s.formNote}>How teammates see you in this workspace.</p>
+          </div>
+          <Input label="Display name" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
+          <Input label="Email" type="email" value={draft.email} onChange={(e) => setDraft({ ...draft, email: e.target.value })} />
+          <Switch label="Weekly digest" labelPosition="start" checked={draft.digest} onCheckedChange={(digest) => setDraft({ ...draft, digest })} />
+          <Switch label="Email me on mentions" labelPosition="start" checked={draft.mentions} onCheckedChange={(mentions) => setDraft({ ...draft, mentions })} />
+        </form>
+        <UnsavedBar dirty={changes > 0} changes={changes} onSave={onSave} onDiscard={() => setDraft(saved)} />
+      </div>
+      <Switch label="Fail the next save" checked={failNext} onCheckedChange={setFailNext} />
+      <p className={s.sample}>Sample profile. Saving is simulated.</p>
     </div>
   )
 }

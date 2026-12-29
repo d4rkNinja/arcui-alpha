@@ -1,0 +1,276 @@
+{
+ "batch": "W2-charts-a",
+ "requests": [
+  "Regenerate the registry/inventory: deleted area-chart, candlestick-chart, comparison-chart, heatmap-chart, horizon-chart and network-graph *-demo.module.css and query-chart-art.ts; added comparison-chart.module.css.",
+  "src/templates/productivity-workspace.tsx wraps GoalRings in <Panel title=\"Today\">; GoalRings is its own titled card, so drop the Panel there to avoid a card inside a card.",
+  "Review src/registry/use-cases.json and regenerate skill references: several items gained optional props and their default sample data and titles changed."
+ ],
+ "items": [
+  {
+   "name": "area-chart",
+   "catalog": [
+    "area-chart"
+   ],
+   "status": "verified",
+   "gaps": "Small panel with 'Growth' title, faint sub line, headline without change, instruction footer and a long disclaimer; only a metric switch.",
+   "changes": "Demo rebuilt on the shared chart card: title, 12 weeks / 12 months / 3 years range switch that morphs the stacked fills, 32px total with change chip that follows the crosshair, loading and empty states.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "candlestick-chart",
+   "catalog": [
+    "candlestick-chart"
+   ],
+   "status": "verified",
+   "gaps": "Report panel with boxed OHLC cells, small headline, instruction footer and disclaimer; ranges redrew without motion.",
+   "changes": "The component is now the shared chart card: 32px price with change chip, unboxed OHLC and volume row, candles that slide and rescale between ranges, gliding crosshair with price and date tags, Home/End keys, spoken keyboard readout, dated sample data, loading and empty states.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "chord-chart",
+   "catalog": [
+    "chord-diagram"
+   ],
+   "status": "verified",
+   "gaps": "Invented depot data, small title, no headline, floating group tooltip covering the ring, thin hover states.",
+   "changes": "Shared chart card with 7/30/90 day switch that morphs arcs and ribbons, 32px total with change chip that reads the isolated team or link, support handoff sample data, loading and empty states, ChordChartDemo. New optional dataset field previous and prop goodDirection.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "commit-graph",
+   "catalog": [
+    "commit-graph"
+   ],
+   "status": "verified",
+   "gaps": "Invented clock-museum data, renamed git terms (Join, Replay, Fold), small header, grey detail box under the graph, custom switch.",
+   "changes": "Shared chart card with the library SegmentedControl (Open, Merge, Rebase, Squash), a +/- lines headline that reads the hovered or selected commit (replaces the grey box), realistic repository data, in-card loading and empty states, CommitGraphDemo.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "comparison-chart",
+   "catalog": [
+    "comparison-chart"
+   ],
+   "status": "verified",
+   "gaps": "Invented canteen data, two stacked generic charts with misaligned axes, small headline, instruction footer and disclaimer.",
+   "changes": "One purpose-built card: total with change chip, solid against dashed lines and a green/red difference strip on one shared axis, Monthly / Running total / Indexed switch that morphs, crosshair, tooltip, legend filtering, keyboard, loading and empty states. New optional props title, detail, prefix, goodDirection.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "funnel-chart",
+   "catalog": [
+    "funnel-chart"
+   ],
+   "status": "verified",
+   "gaps": "Invented concert data, small headline with no change, faint band, separate segment and Split controls, floating tooltip over the band.",
+   "changes": "Shared chart card with one All/Desktop/Mobile/Split switch, 32px conversion rate with point change that reads the step in focus (replaces the tooltip), stronger band, danger-toned losses and lost dots, signup funnel data, loading and empty states, FunnelChartDemo. New optional props detail and previous.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "goal-rings",
+   "catalog": [
+    "goal-rings"
+   ],
+   "status": "verified",
+   "gaps": "Invented cable-car depot data, small header, percentage only inside the dial, custom add and reset buttons.",
+   "changes": "Shared chart card with a 32px daily score and point change (reads the isolated metric), team goals data, closed-count dial centre, closed metrics fill their badge with a popping tick, library buttons, loading and empty states, GoalRingsDemo.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "heatmap-chart",
+   "catalog": [
+    "heatmap-chart"
+   ],
+   "status": "verified",
+   "gaps": "Invented reading-room data, small headline, instruction footer and disclaimer, small cells.",
+   "changes": "Shared chart card with This week / Last week / 4 week average switch that recolours cells, 32px total with change chip that reads the focused cell (replaces the tooltip), larger rounded cells, bigger intensity filter, screen reader table, loading and empty states, support ticket data. New optional props datasets, detail, unit, goodDirection.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "horizon-chart",
+   "catalog": [
+    "horizon-chart"
+   ],
+   "status": "verified",
+   "gaps": "Six thin rows, no headline or time axis or band key, two switches crowding the top, instruction footer and disclaimer.",
+   "changes": "Shared chart card with 2/3/4 band switch that folds on a spring, 32px average CPU with change that follows the crosshair, nine services, sort by name/peak/latest with rows that slide, time axis, band key, keyboard readout, loading and empty states. New optional props detail, suffix, goodDirection.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "job-monitor",
+   "catalog": [
+    "job-monitor"
+   ],
+   "status": "verified",
+   "gaps": "Invented printing-press theme (spoilage, forms, bindery), heavy panel with grey stat boxes, four separate progress rows, custom buttons, small headline.",
+   "changes": "Model fine-tune run on the shared chart card: status pill, rolling training loss with change, train and validation lines with inspectable crosshair, segmented epoch bar, unboxed figures, hairline run log, library buttons with deploy loading/success states, out-of-memory and checkpoint recovery, loading state. Art marks redrawn; public props and exports unchanged.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "model-benchmark",
+   "catalog": [
+    "model-benchmark"
+   ],
+   "status": "verified",
+   "gaps": "Invented sailing-school prompts and model names, grey boxes per model, tick-mark tracks, custom buttons, no headline.",
+   "changes": "Shared chart card with a Refund / Release note / Incident prompt switch, 32px fastest-answer time, hairline rows, cleaner shared-clock tracks, library Button and Switch, support sample data, loading and empty states, ModelBenchmarkDemo. New optional prop title; style now applies to the board of answers.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "network-graph",
+   "catalog": [
+    "network-graph"
+   ],
+   "status": "verified",
+   "gaps": "Graph on a grey board with tiny dots and faint labels, no headline, instruction footer and disclaimer.",
+   "changes": "Labelled pill nodes with drawn links, 32px traffic headline with change that reads the focused node, legend that hides a layer, neighbour chips, drag without accidental selection, window switch in the card demo. The component stays card-free so the security dashboard panel is unaffected. New optional props groups, unit, previous and node value.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "proportion-bar",
+   "catalog": [
+    "proportion-bar"
+   ],
+   "status": "verified",
+   "gaps": "Invented language-club data, small headline with no change, washed-out two-tone segments, demo without loading or empty.",
+   "changes": "Shared chart card with Month/Quarter/Year switch, 32px revenue total with change that reads the focused share, solid segments, hairline share rows with filtering, revenue-by-plan data, loading and empty states. New optional props previous and emptyLabel; unit now defaults to none.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction",
+    "reduced-motion"
+   ]
+  },
+  {
+   "name": "query-chart",
+   "catalog": [
+    "query-chart"
+   ],
+   "status": "verified",
+   "gaps": "Invented night-train data, heavy own chrome (progress pills, grey panels, side log with a head band, train drawing), no headline, composer at the foot.",
+   "changes": "Shared chart card: question field, one query status line with expandable highlighted SQL, 32px revenue total with change, unboxed per-plan charts with lines/columns/table switch using ElasticIndicator, skeleton while running, error and empty states with library buttons, billing sample data, QueryChartDemo. New optional prop title and result field previousTotal. query-chart-art.ts removed.",
+   "checked": [
+    "desktop",
+    "tablet",
+    "mobile",
+    "dark",
+    "compact",
+    "keyboard",
+    "interaction",
+    "reduced-motion"
+   ]
+  }
+ ]
+}

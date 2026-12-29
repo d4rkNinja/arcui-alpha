@@ -47,25 +47,27 @@
 .preview {
   display: flex; flex-direction: column; justify-content: safe center; align-items: center;
   min-height: 100vh; padding: var(--space-12) var(--space-6); min-width: 0;
-  background:
-    radial-gradient(color-mix(in oklab, var(--foreground) 8%, transparent) var(--border-width), transparent calc(var(--border-width) + .5px)) 0 0 / var(--space-5) var(--space-5),
-    var(--surface-muted);
+  background: var(--surface-sunken);
 }
 @media (max-width: 359px) { .preview { padding-inline: var(--space-2); } }
 /* Inside the item page frame the surface hugs its demo; standalone it fills the window. */
 [data-framed] .preview { min-height: 0; }
 .preview[data-kind="template"] { justify-content: flex-start; padding: var(--space-2); background: var(--background); }
+.preview[data-category="screens"] { justify-content: flex-start; padding: var(--space-2); background: var(--background); }
 .preview[data-embed] { padding: var(--space-6) var(--space-4); }
 .preview[data-kind="block"] { padding-inline: var(--space-4); }
 
 .stage { display: flex; flex-direction: column; gap: var(--space-3); width: 100%; min-width: 0; max-width: calc(var(--unit) * 168); }
 .stage > * { min-width: 0; margin-block: 0; }
+/* Charts and blocks are wide artefacts; give them room so a year of data or a split layout is not squeezed. */
+.preview[data-kind="chart"] .stage { max-width: calc(var(--unit) * 232); }
 /* A scene arrives once. `backwards` fill leaves nothing behind, so the demo's own transforms and fixed children are untouched. */
 .preview:not([data-kind="template"]) .stage > * { animation: scene-in var(--duration-considered) var(--ease-enter) backwards; }
 .preview:not([data-kind="template"]) .stage > :nth-child(n + 2) { animation-delay: var(--delay-follow); }
 @keyframes scene-in { from { opacity: 0; translate: 0 var(--distance-md); } }
 @media (prefers-reduced-motion: reduce) { .preview .stage > * { animation: none; } }
-.preview[data-kind="block"] .stage { max-width: calc(var(--unit) * 224); }
+.preview[data-kind="block"] .stage { max-width: calc(var(--unit) * 232); }
+.preview[data-category="screens"] .stage { max-width: none; }
 .preview[data-kind="template"] .stage { max-width: none; }
 .preview[data-embed] .stage { max-width: none; }
 

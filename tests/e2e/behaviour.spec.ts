@@ -38,7 +38,7 @@ test('global search, viewport switching, appearance and source copy work', async
 
 test('a single token change propagates to components', async ({ page }) => {
   await ready(page, 'preview/button')
-  const button = page.getByRole('button', { name: 'Publish report' })
+  const button = page.getByRole('button', { name: 'Upload file' })
   const before = await button.evaluate((el) => getComputedStyle(el).borderRadius)
   await page.evaluate(() => document.documentElement.style.setProperty('--radius-control', '2px'))
   await page.evaluate(() => document.documentElement.style.setProperty('--radius-pill', '2px'))
@@ -65,7 +65,7 @@ test('density and accent themes change rendered values', async ({ page }) => {
 
 test('overlays stay on screen and stack above content', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
-  for (const [item, trigger, role] of [['dialog', 'Open dialog', 'dialog'], ['drawer', 'Open drawer', 'dialog'], ['popover', 'Open popover', 'dialog'], ['dropdown-menu', 'Actions', 'menu'], ['inline-confirm', 'Close club', 'dialog']] as const) {
+  for (const [item, trigger, role] of [['dialog', 'Open dialog', 'dialog'], ['drawer', 'Open drawer', 'dialog'], ['popover', 'Open popover', 'dialog'], ['dropdown-menu', 'Actions', 'menu'], ['inline-confirm', 'Delete', 'dialog']] as const) {
     await page.goto('about:blank')
     await ready(page, `preview/${item}`)
     await page.getByRole('button', { name: trigger }).first().click()

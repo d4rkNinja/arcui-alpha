@@ -1,8 +1,8 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowUp, Check, ChevronDown, ClipboardCopy, Frown, Lightbulb, PenLine, Share2, Smile, Square } from 'lucide-react'
+import { ArrowRight, ArrowUp, Check, ChevronDown, ChevronLeft, ChevronRight, Copy, Link2, RotateCcw, Square, ThumbsDown, ThumbsUp } from 'lucide-react'
 import { Fragment, useId, useMemo, useRef, useState, type ReactNode } from 'react'
-import { collapse as collapseMotion, transitions } from '../../design-system/motion/presets'
+import { collapse as collapseMotion } from '../../design-system/motion/presets'
 import { iconSize, duration, easing } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval, useTimeout } from '../../hooks/use-timers'
@@ -43,44 +43,44 @@ interface Version {
 }
 
 export const answerSources: AnswerSource[] = [
-  { id: 'brix', title: 'Sugar readings by week', site: 'Thornapple harvest log', snippet: 'Sugar passed 14 Brix on the south slope in the third week of September.' },
-  { id: 'starch', title: 'Starch test photographs', site: 'Wickham Growers Circle', snippet: 'An iodine starch score of 6 or higher means the fruit is ready to press.' },
-  { id: 'pips', title: 'Pip colour and stalk release', site: 'Orchard field notes', snippet: 'Brown pips and a stalk that parts with a light lift are the plainest signs.' },
-  { id: 'weather', title: 'Valley weather outlook', site: 'Dunmore Weather Desk', snippet: 'Two dry weeks are forecast from the 28th, then rain.' },
-  { id: 'sweating', title: 'Resting fruit before pressing', site: 'Millstream Cider Cellar', snippet: 'A week in crates softens the fruit and lifts its sugar.' },
-  { id: 'windfall', title: 'Windfalls and bruising', site: 'Hobbs Lane Co-op', snippet: 'Pick windfalls within two days or they spoil the batch.' },
-  { id: 'labour', title: 'Booking pickers', site: 'Thornapple Press House', snippet: 'Book pickers ten days before the first pick.' },
-  { id: 'notes', title: 'Sample source', site: 'Press house wiki', snippet: 'Sample source. Replace it with your own.' },
+  { id: 'rfc', title: 'RFC: usage-based billing', site: 'Engineering docs', snippet: 'Meter events for a full cycle before any invoice uses them.' },
+  { id: 'finance', title: 'Finance review, March', site: 'Meeting notes', snippet: 'Customers want to see an estimate before the first charge lands.' },
+  { id: 'support', title: 'Billing questions, last 90 days', site: 'Support inbox', snippet: 'Surprise totals are the most common billing complaint.' },
+  { id: 'metering', title: 'Metering service guide', site: 'Developer portal', snippet: 'Usage events are idempotent and can be replayed for 35 days.' },
+  { id: 'interviews', title: 'Pricing interviews', site: 'Research library', snippet: 'Teams accept usage pricing when they can trial it next to their plan.' },
+  { id: 'changelog', title: 'Invoice format changes', site: 'Changelog', snippet: 'Line items now carry a unit, a quantity and a unit price.' },
+  { id: 'checklist', title: 'Launch checklist', site: 'Project board', snippet: 'Alert each workspace at 80 percent of its budget.' },
+  { id: 'faq', title: 'Customer FAQ draft', site: 'Shared drive', snippet: 'Sample source. Replace it with your own.' },
 ]
-const reasoning = 'The question is about timing. The sources agree on three signs: sugar above 14 Brix, an iodine starch score of 6 or higher, and brown pips. They also say to check the weather before fixing a date.'
+const reasoning = 'The question is about rollout order. The RFC and the metering guide both want measurement before charging. Support and finance notes show surprise totals are the main risk, so an estimate and a budget alert come before the first invoice.'
 const base: AnswerUnit[] = [
-  { kind: 'p', text: 'Pick when the fruit is ready, not on a fixed date. Test a sample every three days from mid September. [3]' },
-  { kind: 'li', text: '**Measure sugar** on a pressed sample. Aim for above 14 Brix. [1]' },
-  { kind: 'li', text: '**Test starch** with iodine and wait for a score of 6 or higher. [2]' },
-  { kind: 'li', text: '**Plan around the weather** and book pickers ten days ahead. [4] [7]' },
+  { kind: 'p', text: 'Run usage billing beside the current plans for one full cycle before you charge anyone. [5]' },
+  { kind: 'li', text: '**Meter first.** Record every workspace and compare the totals with today\'s invoices. [4] [1]' },
+  { kind: 'li', text: '**Show the estimate** on the billing page before the first charge. [2] [3]' },
+  { kind: 'li', text: '**Set a budget alert** at 80 percent so nobody is surprised. [7]' },
 ]
 const concise: AnswerUnit[] = [
-  { kind: 'p', text: 'Pick when three signs agree. [3]' },
-  { kind: 'li', text: '**Sugar** above 14 Brix. [1]' },
-  { kind: 'li', text: '**Starch** at 6 or higher. [2]' },
+  { kind: 'p', text: 'Measure for one cycle, then charge. [5]' },
+  { kind: 'li', text: '**Meter** before invoicing. [1]' },
+  { kind: 'li', text: '**Warn** at 80 percent of budget. [7]' },
 ]
 const detailed: AnswerUnit[] = [
   ...base,
-  { kind: 'li', text: '**Rest the fruit** in crates for a week before pressing. [5]' },
-  { kind: 'li', text: '**Pick windfalls** within two days so they do not spoil the batch. [6]' },
+  { kind: 'li', text: '**Replay late events** within the 35 day window before closing an invoice. [4]' },
+  { kind: 'li', text: '**Update line items** so each one shows quantity and unit price. [6]' },
 ]
 const generic: AnswerUnit[] = [
   { kind: 'p', text: 'This is a sample answer. Connect your own model to replace it. [8]' },
-  { kind: 'li', text: '**Start small** and test a few trees before the whole orchard. [3]' },
+  { kind: 'li', text: '**Start small** with a few workspaces before everyone. [5]' },
 ]
-export const answerFollowUps = ['How long should the fruit rest before pressing?', 'What should we do with windfalls?', 'How many pickers do we need for ten tonnes?']
-export const answerModels = ['Pomona 5', 'Russet 5', 'Codlin 5', 'Medlar 5.1']
+export const answerFollowUps = ['How do we price the first usage tier?', 'What should the estimate show on day one?', 'Which workspaces should pilot it first?']
+export const answerModels = ['Atlas Large', 'Atlas Mini', 'Atlas Reason', 'Beacon 2']
 const unitsFor = (mode: Mode, asked: string, original: string): AnswerUnit[] => (asked !== original ? generic : mode === 'concise' ? concise : mode === 'detailed' ? detailed : base)
 const wordsOf = (u: AnswerUnit) => u.text.split(/(\s+)/).filter(Boolean)
 const toneOf = (n: number) => `var(--series-${((n - 1) % 4) + 1})`
-const kindOf = (model: string) => (model.startsWith('Medlar') ? 'seed' : 'leaf')
+const kindOf = (model: string) => (model.includes('Mini') ? 'seed' : 'leaf')
 
-/** Sentence text with bold and citation chips. A citation shows its source card on hover or focus. */
+/** Sentence text with bold and citation chips. A citation lights the sentence it supports. */
 function Inline({ text, sources, onLight, lit }: { text: string; sources: AnswerSource[]; onLight: (n: number | null) => void; lit: number | null }) {
   return (
     <>
@@ -91,9 +91,9 @@ function Inline({ text, sources, onLight, lit }: { text: string; sources: Answer
           const src = sources[n - 1]
           if (!src) return null
           return (
-            <Tooltip key={i} content={<span className={s.cardBody}><b>{src.title}</b><span>{src.site}</span></span>}>
+            <Tooltip key={i} content={<span className={s.tip}><b>{src.title}</b><span>{src.snippet ?? src.site}</span></span>}>
               {/* reuse-ok: a citation chip inside running text; Button heights would break the line */}
-              <button type="button" className={s.cite} data-lit={lit === n || undefined} style={{ ['--tone' as string]: toneOf(n) }} aria-label={`Source ${n}: ${src.title}, ${src.site}`} onMouseEnter={() => onLight(n)} onMouseLeave={() => onLight(null)} onFocus={() => onLight(n)} onBlur={() => onLight(null)}>
+              <button type="button" className={s.cite} data-lit={lit === n || undefined} aria-label={`Source ${n}: ${src.title}, ${src.site}`} onMouseEnter={() => onLight(n)} onMouseLeave={() => onLight(null)} onFocus={() => onLight(n)} onBlur={() => onLight(null)}>
                 {n}
               </button>
             </Tooltip>
@@ -135,8 +135,8 @@ export interface AnswerCardProps {
   className?: string
 }
 
-/** One AI answer laid out as a page with a sources index on the left: the answer comes first, then a labelled action strip, a colophon with model facts, the reasoning, and a composer that opens a list of ideas. Sample content. */
-export function AnswerCard({ question: initialQuestion = 'When should we start picking the Kingston Black apples?', sources = answerSources, thinking = reasoning, followUps = answerFollowUps, onFeedback, onFollowUp, onShare, className }: AnswerCardProps) {
+/** One AI answer set like a clean article: thinking time, sources, a cited answer whose citations light the sentence they support, reply actions, related questions and a follow-up field. Sample content. */
+export function AnswerCard({ question: initialQuestion = 'How should we roll out usage-based billing?', sources = answerSources, thinking = reasoning, followUps = answerFollowUps, onFeedback, onFollowUp, onShare, className }: AnswerCardProps) {
   const reduce = useReducedMotion()
   const later = useTimeout()
   const uid = useId()
@@ -150,9 +150,8 @@ export function AnswerCard({ question: initialQuestion = 'When should we start p
   const [count, setCount] = useState(0)
   const [pending, setPending] = useState<{ mode: Mode; model: string }>({ mode: 'answer', model: answerModels[0] })
   const [openReason, setOpenReason] = useState(false)
-  const [openSources, setOpenSources] = useState(true)
-  const [openIdeas, setOpenIdeas] = useState(false)
-  const [lit, setLit] = useState<number | null>(null)
+  const [openSources, setOpenSources] = useState(false)
+    const [lit, setLit] = useState<number | null>(null)
   const [feedback, setFeedback] = useState<'up' | 'down' | null>(null)
   const [copied, setCopied] = useState<'copy' | 'share' | null>(null)
   const [draft, setDraft] = useState('')
@@ -222,7 +221,6 @@ export function AnswerCard({ question: initialQuestion = 'When should we start p
   const sendFollow = (q: string) => {
     if (!q.trim()) return
     onFollowUp?.(q)
-    setOpenIdeas(false)
     ask(q)
     later(() => heading.current?.focus(), 50)
   }
@@ -246,173 +244,152 @@ export function AnswerCard({ question: initialQuestion = 'When should we start p
     else grouped.push({ kind: 'p', items: [r] })
   })
   const thoughtFor = shownVersion?.thought ?? 6
-  const meta = shownVersion ?? null
+
+  const collapse = reduce ? {} : { ...collapseMotion }
 
   return (
     <section data-house className={cx(s.root, className)} aria-label={question} aria-busy={streaming}>
-      <header className={s.head}>
-        <h2 ref={heading} tabIndex={-1} className={s.question}>{question}</h2>
-      </header>
+      <h2 ref={heading} tabIndex={-1} className={s.question}>{question}</h2>
 
-      <div className={s.body}>
-        <aside className={s.margin} aria-label="Sources">
-          <h3 className={s.blockHead}>
-            {/* reuse-ok: the whole section header is one disclosure hit area */}
-            <button type="button" className={s.headBtn} aria-expanded={openSources} aria-controls={`${uid}-sources`} onClick={() => setOpenSources(!openSources)}>
-              <span>Sources</span>
-              <span className={s.badge}>{sources.length}</span>
-              <ChevronDown size={iconSize.sm} aria-hidden className={s.chev} data-open={openSources || undefined} />
-            </button>
-          </h3>
-          <AnimatePresence initial={false}>
-            {openSources && (
-              <motion.ol id={`${uid}-sources`} className={s.sources} {...(reduce ? {} : collapseMotion)} exit={reduce ? undefined : collapseMotion.exit}>
-                {sources.map((src, i) => (
-                  <li key={src.id} className={s.srcRow} data-lit={lit === i + 1 || undefined}>
-                    <span className={s.mark} style={{ ['--tone' as string]: toneOf(i + 1) }} aria-hidden>{i + 1}</span>
-                    <span className={s.srcText}><b>{src.title}</b><span>{src.site}</span></span>
-                  </li>
-                ))}
-              </motion.ol>
-            )}
-          </AnimatePresence>
-        </aside>
-
-        <div className={s.main}>
-          <article className={s.paper}>
-            <motion.div className={s.answer} layout={!reduce} transition={transitions.spring}>
-              {streaming && phase === 'thinking' ? (
-                <div className={s.skeleton} aria-hidden><span /><span /><span /></div>
-              ) : (
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.div key={`${idx}-${pending.mode}-${question}-${shownVersion ? 'v' : 's'}`} initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduce ? duration.instant * 0 : duration.fast, ease: easing.enter }}>
-                    {grouped.map((g, gi) =>
-                      g.kind === 'p' ? (
-                        <p key={gi} className={s.p} data-lit={g.items[0].text.includes(`[${lit}]`) || undefined}>
-                          <Inline text={g.items[0].text} sources={sources} onLight={setLit} lit={lit} />
-                        </p>
-                      ) : (
-                        <ol key={gi} className={s.ul}>
-                          {g.items.map((r) => (
-                            <li key={r.key} data-lit={(lit !== null && r.text.includes(`[${lit}]`)) || undefined}>
-                              <Inline text={r.text} sources={sources} onLight={setLit} lit={lit} />
-                            </li>
-                          ))}
-                        </ol>
-                      ),
-                    )}
-                  </motion.div>
-                </AnimatePresence>
-              )}
-            </motion.div>
-
-            {phase === 'stopped' && <p className={s.note}>Stopped before it finished. <Button type="button" variant="ghost" size="xs" className={s.link} onClick={() => regenerate('retry')}>Try again</Button></p>}
-
-            <div className={s.actions} role="group" aria-label="Reply actions">
-              <Button type="button" variant="ghost" size="sm" className={s.act} aria-label="Share link" disabled={streaming} onClick={doShare}>
-                <Morph id={copied === 'share' ? 'ok' : 'ln'}>{copied === 'share' ? <Check size={iconSize.md} aria-hidden /> : <Share2 size={iconSize.md} aria-hidden />}</Morph>
-                <span>Share link</span>
-              </Button>
-              <ActionMenu
-                trigger={<Button type="button" variant="ghost" size="sm" className={s.act} aria-label="Rewrite" disabled={streaming}><PenLine size={iconSize.md} aria-hidden /><span>Rewrite</span></Button>}
-                announce={false}
-                actions={[
-                  ...([['retry', 'Same again'], ['concise', 'Shorter'], ['detailed', 'Longer']] as const).map(([m, label]) => ({ id: m, label, run: () => { setDir(1); regenerate(m) } })),
-                  ...answerModels.map((m) => ({ id: m, label: m, group: 'Switch model', icon: m === model ? <Check size={iconSize.md} aria-hidden /> : undefined, description: m === model ? 'Current' : undefined, run: () => { setDir(1); regenerate('model', m) } })),
-                ]}
-              />
-              <Button type="button" variant="ghost" size="sm" className={s.act} aria-label="Copy text" disabled={streaming} onClick={doCopy}>
-                <Morph id={copied === 'copy' ? 'ok' : 'cp'}>{copied === 'copy' ? <Check size={iconSize.md} aria-hidden /> : <ClipboardCopy size={iconSize.md} aria-hidden />}</Morph>
-                <span>Copy text</span>
-              </Button>
-              <span className={s.rate}>
-                <span className={s.rateLabel} aria-hidden>Useful?</span>
-                <Button type="button" variant="ghost" size="sm" iconOnly className={s.icon} aria-label="Mark as useful" aria-pressed={feedback === 'up'} disabled={streaming} onClick={() => rate('up')}>
-                  <Smile size={iconSize.md} aria-hidden />
-                </Button>
-                <ActionMenu
-                  align="end"
-                  announce={false}
-                  trigger={
-                    <Button type="button" variant="ghost" size="sm" iconOnly className={s.icon} aria-label="Mark as not useful" aria-pressed={feedback === 'down'} disabled={streaming}>
-                      <Frown size={iconSize.md} aria-hidden />
-                    </Button>
-                  }
-                  actions={['Wrong facts', 'Not useful', 'Too long', 'Something else'].map((r) => ({ id: r, label: r, group: 'What went wrong?', run: () => rate('down', r) }))}
-                />
-              </span>
-            </div>
-
-            <dl className={s.colophon}>
-              <div><dt>Model</dt><dd><ModelGlyph kind={kindOf(model)} size={14} />{model}</dd></div>
-              <div><dt>Length</dt><dd>{meta ? `${meta.tokens} tokens` : 'Counting'}</dd></div>
-              <div><dt>Took</dt><dd>{meta ? `${meta.seconds.toFixed(1)}s` : 'Running'}</dd></div>
-              {versions.length > 1 && !streaming && (
-                <div>
-                  <dt>Version</dt>
-                  <dd className={s.versions}>
-                    <Button type="button" variant="ghost" size="xs" iconOnly aria-label="Previous version" disabled={idx === 0} onClick={() => { setDir(-1); setIdx(idx - 1) }}>‹</Button>
-                    <span className={s.vnum} aria-label={`Version ${idx + 1} of ${versions.length}`}>
-                      <AnimatePresence mode="popLayout" initial={false}>
-                        <motion.span key={idx} initial={reduce ? false : { opacity: 0, y: 6 * dir }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 * dir }} transition={reduce ? { duration: duration.instant * 0 } : { duration: duration.fast, ease: easing.enter }}>{idx + 1}</motion.span>
-                      </AnimatePresence>
-                      /{versions.length}
-                    </span>
-                    <Button type="button" variant="ghost" size="xs" iconOnly aria-label="Next version" disabled={idx >= versions.length - 1} onClick={() => { setDir(1); setIdx(idx + 1) }}>›</Button>
-                  </dd>
-                </div>
-              )}
-            </dl>
-          </article>
-
-          <div className={s.reasonWrap}>
-            {/* reuse-ok: a full width disclosure row, the whole row is one hit area */}
-            <button type="button" className={s.rowBtn} aria-expanded={openReason} aria-controls={`${uid}-reason`} onClick={() => setOpenReason(!openReason)}>
-              <Morph id={phase === 'thinking' ? 'think' : 'done'}>
-                {phase === 'thinking' ? <span className={s.shimmer}>Reading the sources</span> : `How it was worked out, ${thoughtFor}s`}
-              </Morph>
-              <ChevronDown size={iconSize.sm} aria-hidden className={s.chev} data-open={openReason || undefined} />
-            </button>
-            <AnimatePresence initial={false}>
-              {openReason && (
-                <motion.div id={`${uid}-reason`} className={s.panel} {...(reduce ? {} : collapseMotion)} exit={reduce ? undefined : collapseMotion.exit}>
-                  <p className={s.reasonText}>{thinking}</p>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-        </div>
+      <div className={s.context}>
+        {/* reuse-ok: a quiet inline disclosure for the reasoning */}
+        <button type="button" className={s.toggle} aria-expanded={openReason} aria-controls={`${uid}-reason`} onClick={() => setOpenReason(!openReason)}>
+          {phase === 'thinking' ? <span className={s.shimmer}>Reading {sources.length} sources</span> : <span>Thought for {thoughtFor}s</span>}
+          <ChevronDown size={iconSize.sm} aria-hidden className={s.chev} data-open={openReason || undefined} />
+        </button>
+        {/* reuse-ok: the stacked source marks and count are one disclosure target */}
+        <button type="button" className={s.toggle} aria-expanded={openSources} aria-controls={`${uid}-sources`} onClick={() => setOpenSources(!openSources)}>
+          <span className={s.stack} aria-hidden>
+            {sources.slice(0, 4).map((src, i) => <i key={src.id} className={s.mark} style={{ ['--tone' as string]: toneOf(i + 1) }}>{src.site.charAt(0)}</i>)}
+          </span>
+          <span>{sources.length} sources</span>
+          <ChevronDown size={iconSize.sm} aria-hidden className={s.chev} data-open={openSources || undefined} />
+        </button>
       </div>
-
-      <div className={s.foot}>
-        <AnimatePresence initial={false}>
-          {openIdeas && (
-            <motion.ul id={`${uid}-ideas`} className={s.related} {...(reduce ? {} : collapseMotion)} exit={reduce ? undefined : collapseMotion.exit}>
-              <GlideHighlight hover="[data-glide-row]" className={s.glide} />
-              {followUps.map((q) => (
-                <li key={q}>
-                  {/* reuse-ok: the whole suggestion row is one hit area and long questions wrap */}
-                  <button type="button" data-glide-row="" className={s.relatedBtn} disabled={streaming} onClick={() => sendFollow(q)}>
-                    <span>{q}</span>
-                  </button>
+      <AnimatePresence initial={false}>
+        {openReason && (
+          <motion.div id={`${uid}-reason`} className={s.clip} {...collapse}>
+            <p className={s.reasonText}>{thinking}</p>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      <AnimatePresence initial={false}>
+        {openSources && (
+          <motion.div id={`${uid}-sources`} className={s.clip} {...collapse}>
+            <ol className={s.sources} aria-label="Sources">
+              {sources.map((src, i) => (
+                <li key={src.id} className={s.source} data-lit={lit === i + 1 || undefined} onMouseEnter={() => setLit(i + 1)} onMouseLeave={() => setLit(null)}>
+                  <span className={s.mark} style={{ ['--tone' as string]: toneOf(i + 1) }} aria-hidden>{i + 1}</span>
+                  <span className={s.srcText}><b>{src.title}</b><span>{src.site}</span></span>
                 </li>
               ))}
-            </motion.ul>
-          )}
-        </AnimatePresence>
-        <form className={s.composerWrap} onSubmit={(e) => { e.preventDefault(); if (streaming) { setPhase('stopped'); setLive('Answer stopped'); return } sendFollow(draft); setDraft('') }}>
-          <Button type="button" variant="ghost" size="sm" className={s.ideas} aria-expanded={openIdeas} aria-controls={`${uid}-ideas`} aria-label="Ideas" onClick={() => setOpenIdeas(!openIdeas)}>
-            <Lightbulb size={iconSize.md} aria-hidden />
-            <span className={s.ideasLabel}>Ideas</span>
-          </Button>
-          <InputGroup className={s.input}>
-            <InputGroupInput ref={composer} aria-label="Ask a follow-up question" placeholder="Ask about the harvest" value={draft} onChange={(e) => setDraft(e.target.value)} />
-          </InputGroup>
-          <Button variant="primary" size="sm" iconOnly type="submit" className={s.send} aria-label={streaming ? 'Stop' : 'Send'} disabled={!streaming && !draft.trim()}>
-            <Morph id={streaming ? 's' : 'a'}>{streaming ? <Square size={iconSize.xs} fill="currentColor" aria-hidden /> : <ArrowUp size={iconSize.md} aria-hidden />}</Morph>
-          </Button>
-        </form>
+            </ol>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <div className={s.answer}>
+        {phase === 'thinking' ? (
+          <div className={s.skeleton} aria-hidden><span /><span /><span /><span /></div>
+        ) : (
+          <motion.div key={`${idx}-${pending.mode}-${question}`} initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: reduce ? 0 : duration.fast, ease: easing.enter }}>
+            {grouped.map((g, gi) =>
+              g.kind === 'p' ? (
+                <p key={gi} className={s.p}>
+                  <span className={s.sentence} data-lit={(lit !== null && g.items[0].text.includes(`[${lit}]`)) || undefined}>
+                    <Inline text={g.items[0].text} sources={sources} onLight={setLit} lit={lit} />
+                  </span>
+                </p>
+              ) : (
+                <ul key={gi} className={s.ul}>
+                  {g.items.map((r) => (
+                    <li key={r.key}>
+                      <span className={s.sentence} data-lit={(lit !== null && r.text.includes(`[${lit}]`)) || undefined}>
+                        <Inline text={r.text} sources={sources} onLight={setLit} lit={lit} />
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ),
+            )}
+          </motion.div>
+        )}
       </div>
+
+      {phase === 'stopped' && <p className={s.note}>Stopped before it finished. <Button type="button" variant="ghost" size="xs" onClick={() => regenerate('retry')}>Try again</Button></p>}
+
+      <div className={s.replyBar}>
+        <div className={s.actions} role="group" aria-label="Reply actions">
+          <Tooltip content={copied === 'copy' ? 'Copied' : 'Copy'}>
+            <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Copy text" disabled={streaming} onClick={doCopy}>
+              <Morph id={copied === 'copy' ? 'ok' : 'cp'}>{copied === 'copy' ? <Check size={iconSize.md} aria-hidden /> : <Copy size={iconSize.md} aria-hidden />}</Morph>
+            </Button>
+          </Tooltip>
+          <ActionMenu
+            trigger={<Button type="button" variant="ghost" size="sm" iconOnly aria-label="Rewrite" disabled={streaming}><RotateCcw size={iconSize.md} aria-hidden /></Button>}
+            announce={false}
+            actions={[
+              ...([['retry', 'Try again'], ['concise', 'Shorter'], ['detailed', 'Longer']] as const).map(([m, label]) => ({ id: m, label, run: () => { setDir(1); regenerate(m) } })),
+              ...answerModels.map((m) => ({ id: m, label: m, group: 'Switch model', icon: m === model ? <Check size={iconSize.md} aria-hidden /> : undefined, description: m === model ? 'Current' : undefined, run: () => { setDir(1); regenerate('model', m) } })),
+            ]}
+          />
+          <Button type="button" variant="ghost" size="sm" iconOnly className={s.vote} aria-label="Mark as useful" aria-pressed={feedback === 'up'} disabled={streaming} onClick={() => rate('up')}>
+            <ThumbsUp size={iconSize.md} aria-hidden />
+          </Button>
+          <ActionMenu
+            announce={false}
+            trigger={<Button type="button" variant="ghost" size="sm" iconOnly className={s.vote} aria-label="Mark as not useful" aria-pressed={feedback === 'down'} disabled={streaming}><ThumbsDown size={iconSize.md} aria-hidden /></Button>}
+            actions={['Wrong facts', 'Not useful', 'Too long', 'Something else'].map((r) => ({ id: r, label: r, group: 'What went wrong?', run: () => rate('down', r) }))}
+          />
+          <Tooltip content={copied === 'share' ? 'Link copied' : 'Share'}>
+            <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Share link" disabled={streaming} onClick={doShare}>
+              <Morph id={copied === 'share' ? 'ok' : 'ln'}>{copied === 'share' ? <Check size={iconSize.md} aria-hidden /> : <Link2 size={iconSize.md} aria-hidden />}</Morph>
+            </Button>
+          </Tooltip>
+          {versions.length > 1 && !streaming && (
+            <span className={s.versions}>
+              <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Previous version" disabled={idx === 0} onClick={() => { setDir(-1); setIdx(idx - 1) }}><ChevronLeft size={iconSize.md} aria-hidden /></Button>
+              <span className={s.vnum} aria-label={`Version ${idx + 1} of ${versions.length}`}>
+                <AnimatePresence mode="popLayout" initial={false}>
+                  <motion.span key={idx} initial={reduce ? false : { opacity: 0, y: 6 * dir }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 * dir }} transition={{ duration: reduce ? 0 : duration.fast, ease: easing.enter }}>{idx + 1}</motion.span>
+                </AnimatePresence>
+                /{versions.length}
+              </span>
+              <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Next version" disabled={idx >= versions.length - 1} onClick={() => { setDir(1); setIdx(idx + 1) }}><ChevronRight size={iconSize.md} aria-hidden /></Button>
+            </span>
+          )}
+        </div>
+        <p className={s.meta}>
+          <span className={s.model}><ModelGlyph kind={kindOf(model)} size={14} />{model}</span>
+          <span>{shownVersion ? `${shownVersion.tokens} tokens` : 'Writing'}</span>
+          {shownVersion && <span>{shownVersion.seconds.toFixed(1)}s</span>}
+        </p>
+      </div>
+
+      <div className={s.related}>
+        <h3 className={s.relatedTitle}>Related</h3>
+        <ul>
+          <GlideHighlight hover="[data-glide-row]" className={s.glide} />
+          {followUps.map((q) => (
+            <li key={q}>
+              {/* reuse-ok: the whole suggestion row is one hit area and long questions wrap */}
+              <button type="button" data-glide-row="" className={s.relatedBtn} disabled={streaming} onClick={() => sendFollow(q)}>
+                <span>{q}</span>
+                <ArrowRight size={iconSize.md} aria-hidden />
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <form className={s.composer} onSubmit={(e) => { e.preventDefault(); if (streaming) { setPhase('stopped'); setLive('Answer stopped'); return } sendFollow(draft); setDraft('') }}>
+        <InputGroup className={s.input}>
+          <InputGroupInput ref={composer} aria-label="Ask a follow-up question" placeholder="Ask a follow-up" value={draft} onChange={(e) => setDraft(e.target.value)} />
+        </InputGroup>
+        <Button variant="primary" iconOnly type="submit" className={s.send} aria-label={streaming ? 'Stop' : 'Send'} disabled={!streaming && !draft.trim()}>
+          <Morph id={streaming ? 's' : 'a'}>{streaming ? <Square size={iconSize.xs} fill="currentColor" aria-hidden /> : <ArrowUp size={iconSize.md} aria-hidden />}</Morph>
+        </Button>
+      </form>
       <p className={s.sr} role="status" aria-live="polite">{live}</p>
     </section>
   )

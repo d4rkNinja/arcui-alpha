@@ -2,7 +2,7 @@
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
 import { useId, useRef, useState } from "react";
-import type { KeyboardEvent, MouseEvent, PointerEvent } from "react";
+import type { CSSProperties, KeyboardEvent, MouseEvent, PointerEvent } from "react";
 import { StarIcon } from "@hugeicons/core-free-icons";
 import { Icon as Glyph } from "../../../utilities/arc/icons";
 import { AnimatePresence, motion } from "motion/react";
@@ -47,13 +47,13 @@ function FadeText({ text, reduced }: { text: string; reduced: boolean }) {
 
 const clip = (fraction: number) => `inset(0 ${Math.min(100, Math.max(0, (1 - fraction) * 100))}% 0 0)`;
 
-function StarGlyph({ fill, kept, pressed, reduced }: { fill: number; kept: number; pressed: boolean; reduced: boolean }) {
+function StarGlyph({ fill, kept, pressed, reduced, pop, order }: { fill: number; kept: number; pressed: boolean; reduced: boolean; /** A committed choice makes the filled stars hop in order. */ pop: boolean; order: number }) {
   const transition = { duration: reduced ? 0 : motionTokens.duration.instant };
-  return <motion.span className={styles.lift} initial={false} animate={{ scale: pressed && !reduced ? .97 : 1 }} transition={transition} aria-hidden="true">
+  return <span className={styles.hop} data-pop={pop || undefined} style={{ "--i": order } as CSSProperties}><motion.span className={styles.lift} initial={false} animate={{ scale: pressed && !reduced ? .97 : 1 }} transition={transition} aria-hidden="true">
     <span className={styles.base}><Glyph icon={StarIcon} /></span>
     <motion.span className={styles.kept} initial={false} animate={{ clipPath: clip(kept) }} transition={transition}><Glyph icon={StarIcon} /></motion.span>
     <motion.span className={styles.fill} initial={false} animate={{ clipPath: clip(fill) }} transition={transition}><Glyph icon={StarIcon} /></motion.span>
-  </motion.span>;
+  </motion.span></span>;
 }
 
 type Gesture = { start: number; last: number; scrub: boolean; touch: boolean };
@@ -69,6 +69,8 @@ export function Rating({ label, value, defaultValue = 0, onChange, max = 5, read
   const [preview, setPreview] = useState<number | null>(null);
   const [pressed, setPressed] = useState<number | null>(null);
   const [announcement, setAnnouncement] = useState("");
+  /** Counts pointer commits; a new count replays the hop. Keyboard changes stay still. */
+  const [pops, setPops] = useState(0);
   const currentValue = normalize(value ?? internalValue);
   const displayValue = preview ?? currentValue;
   const cells = useRef<(HTMLSpanElement | null)[]>([]);
@@ -86,7 +88,7 @@ export function Rating({ label, value, defaultValue = 0, onChange, max = 5, read
   const spokenFor = (next: number) => [wordFor(next), `${next} of ${max} stars`].filter(Boolean).join(", ");
   const steps = Array.from({ length: Math.round(max / step) }, (_, index) => (index + 1) * step);
 
-  const commit = (next: number, { toggle = false, announce = true } = {}) => {
+  const commit = (next: number, { toggle = false, announce = true, pointer = false } = {}) => {
     if (!interactive) return;
     let chosen = normalize(next);
     if (toggle && allowClear && chosen === currentValue) chosen = 0;
@@ -95,6 +97,7 @@ export function Rating({ label, value, defaultValue = 0, onChange, max = 5, read
     setPreview(null);
     if (announce) setAnnouncement(chosen === 0 ? "Rating cleared" : spokenFor(chosen));
     if (chosen === currentValue) return;
+    if (pointer) setPops(count => count + 1);
     setInternalValue(chosen);
     onChange?.(chosen);
   };
@@ -144,7 +147,7 @@ export function Rating({ label, value, defaultValue = 0, onChange, max = 5, read
       const at = valueAt(event.clientX);
       // The browser may still send a click for this press; the pointer already made the choice.
       suppressClickUntil.current = event.timeStamp + 500;
-      commit(at, { toggle: !active.scrub });
+      commit(at, { toggle: !active.scrub, pointer: true });
       heldAt.current = active.touch ? null : at;
       // A drag that began on another star leaves focus behind; keep it on the checked radio.
       if (active.scrub && group.current?.contains(document.activeElement)) radios.current[Math.max(0, Math.round(normalize(at) / step) - 1)]?.focus({ preventScroll: true });
@@ -160,7 +163,7 @@ export function Rating({ label, value, defaultValue = 0, onChange, max = 5, read
   };
   const onClick = (event: MouseEvent<HTMLButtonElement>, next: number) => {
     if (event.detail > 0 && event.timeStamp < suppressClickUntil.current) return;
-    commit(next, { toggle: true });
+    commit(next, { toggle: true, pointer: event.detail > 0 });
   };
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>, own: number) => {
     const moves: Record<string, number> = { ArrowRight: currentValue + step, ArrowUp: currentValue + step, ArrowLeft: currentValue - step, ArrowDown: currentValue - step, Home: step, End: max };
@@ -213,6 +216,9 @@ export function Rating({ label, value, defaultValue = 0, onChange, max = 5, read
           const fill = Math.max(0, Math.min(1, displayValue - index));
           return <span key={`${generatedId}-${index}`} ref={node => { cells.current[index] = node; }} className={styles.cell}>
             <StarGlyph
+              key={`glyph-${pops}`}
+              pop={pops > 0 && index < currentValue}
+              order={index}
               fill={fill}
               kept={Math.max(0, Math.min(1, currentValue - index))}
               pressed={pressed === index}

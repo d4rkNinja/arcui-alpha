@@ -7,7 +7,7 @@ import { useLayoutEffect, useRef, useState, type FocusEvent, type KeyboardEvent 
 import { GlideHighlight } from '../../../design-system/motion/indicator'
 import { cx } from '../../../utilities/cx'
 import { Button } from '../button/button'
-import { Slider } from '../../inputs/slider/slider'
+import SegmentedControl from '../../inputs/segmented-control/segmented-control'
 import { ActionConfirm, ActionStateIcon, ActionStatusLine, sampleActions, ShortcutKeys, useActions, useIsMac, type Action, type ActionsController } from '../action-system/action-system'
 import { ActionMenu } from '../action-menu/action-menu'
 import s from './action-toolbar.module.css'
@@ -174,35 +174,37 @@ export function ActionToolbar({ actions = sampleActions, controller, shortcuts =
         <AnimatePresence initial={false}>
           {asking && <ActionConfirm key={asking.id} message={asking.confirm} confirmLabel={asking.label} tone={asking.tone} onConfirm={() => void ctl.confirm()} onCancel={ctl.cancel} />}
         </AnimatePresence>
-        <ActionStatusLine controller={ctl} />
+        <ActionStatusLine controller={ctl} placeholder="No recent actions" className={s.status} />
       </div>
     </Tooltip.Provider>
   )
 }
 
-/** The toolbar in a document workspace, with a width slider so the move into the More menu can be seen. */
+const WIDTHS = [
+  { value: 'wide', label: 'Wide', units: 160 },
+  { value: 'medium', label: 'Medium', units: 116 },
+  { value: 'narrow', label: 'Narrow', units: 76 },
+]
+
+/** The toolbar over a sample document, with the window width switchable so the move into the More menu can be seen. */
 export function ActionToolbarDemo() {
-  const [width, setWidth] = useState(560)
+  const [width, setWidth] = useState('wide')
+  const units = WIDTHS.find((w) => w.value === width)?.units ?? 160
   return (
     <div className={s.demo}>
-      <div className={s.demoControl}>
-        <Slider label="Preview width" min={240} max={680} step={10} value={width} onValueChange={setWidth} format={(value) => `${value}px`} />
-      </div>
-      <section className={s.demoWindow} style={{ width: `min(100%, ${width}px)` }} aria-label="Document workspace preview">
-        <header className={s.demoWindowBar}>
-          <strong>Harbour survey</strong>
-          <span>Sample document</span>
+      <section className={s.demoWindow} style={{ width: `min(100%, calc(var(--unit) * ${units}))` }} aria-label="Sample document">
+        <header className={s.demoHead}>
+          <h3>Q4 launch plan</h3>
+          <p>Sample document, edited 12 minutes ago</p>
         </header>
-        <div className={s.demoToolbarBand}>
-          <ActionToolbar />
-        </div>
-        <div className={s.demoPage} aria-hidden="true">
-          <span className={s.demoDocTitle} />
-          <span className={s.demoLine} />
-          <span className={s.demoLine} />
-          <span className={s.demoLine} />
+        <ActionToolbar />
+        <div className={s.demoPage}>
+          <h4>Goals for the release</h4>
+          <p>Ship usage-based billing to all teams by 18 November, with invoices that match the in-app meter.</p>
+          <p>Priya owns the migration. Jonas reviews the pricing page before it goes live.</p>
         </div>
       </section>
+      <SegmentedControl label="Window width" options={WIDTHS} value={width} onValueChange={setWidth} />
     </div>
   )
 }

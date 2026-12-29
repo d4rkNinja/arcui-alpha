@@ -44,12 +44,13 @@ export function Contributions({ days }: { days: { date: string; count: number }[
 | `className` | `string` |  |  |
 | `loading` | `boolean` | `false` | Show a skeleton in the shape of the chart while data arrives. |
 | `emptyLabel` | `string` | `'No activity recorded'` | Message when there is nothing to draw. |
+| `previousTotal` | `number` |  | The total of the range before this one. Shows the change beside the total. |
 
 ## Composition
 
 A chart card: title, the headline number, the chart, then a legend people can toggle. Keep the period control in the header.
 
-Built from: `animated-counter`.
+Built from: `animated-counter`, `sparkline`.
 
 ## Tokens
 
@@ -76,6 +77,7 @@ Follows the density mode through `--space-3`, `--space-4`.
 ## Responsive
 
 - Adapts to its container width.
+- Grows targets to 44px on touch screens.
 
 ## Anti-patterns
 

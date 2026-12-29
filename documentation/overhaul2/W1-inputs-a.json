@@ -1,0 +1,112 @@
+{
+  "batch": "W1-inputs-a",
+  "requests": [
+    "Run `npm run registry` and `npm run skills` so the new props (below) reach the registry and the catalogue references."
+  ],
+  "items": [
+    {
+      "name": "billing-toggle",
+      "catalog": ["billing-toggle"],
+      "status": "verified",
+      "gaps": "Click only, no gesture. Demo was small, had a generic plan list and repeated the yearly total on every row.",
+      "changes": "Drag across the track to scrub options, with a slop threshold so taps stay taps. New demo: radio plan rows with one travelling selection, a rolling yearly total with the saving, one action with loading and success.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "calendar",
+      "catalog": ["calendar"],
+      "status": "verified",
+      "gaps": "No swipe between months, no way to show which days hold something, demo only echoed the picked date.",
+      "changes": "Horizontal swipe or flick turns the month, with resistance at min and max. New props markedDates and markedLabel draw dots and extend the day's accessible name. Demo shows the picked day's agenda, expanding and collapsing.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "checkbox",
+      "catalog": ["checkbox"],
+      "status": "verified",
+      "gaps": "Only the square and label toggled; errors appeared with no height transition. Demo had filler rows.",
+      "changes": "Description text toggles too. An error expands into place and shakes the square once. Demo: export dialog with record counts, a rolling total, required consent and a status button.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "chip-group",
+      "catalog": ["chip-group"],
+      "status": "verified",
+      "gaps": "No result counts on facets. Demo was a design reading list close to the reference's.",
+      "changes": "New ChipOption.count. Demo filters a support ticket queue with a rolling match count; titles wrap on phones.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "color-picker",
+      "catalog": ["color-picker"],
+      "status": "verified",
+      "gaps": "Contrast could only be read against one background. The panel could end below a short screen. Demo preview was a paragraph in a grey box and defaulted to a blue accent.",
+      "changes": "The Aa sample is now a button that checks against the opposite background, with the label naming it. Opening scrolls the panel into view. Demo: a client portal preview in the picked accent, pine by default.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "combobox",
+      "catalog": ["combobox"],
+      "status": "verified",
+      "gaps": "Options were single lines, typing highlighted nothing so Enter did nothing, and there was no way to add a missing value.",
+      "changes": "New option description (searched too), new onCreate and createLabel for a create row, first match highlighted while typing. Demo assigns a ticket and can invite someone.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "date-picker",
+      "catalog": ["date-picker"],
+      "status": "verified",
+      "gaps": "With presets the popover flipped above the field and ran off the top of the page (top -183px at 320 wide), where it could not be scrolled to.",
+      "changes": "Flips above only when it fits there whole, and scrolls into view after opening. New showRelative tag such as 'In 3 days'. Demo: a task due date with presets.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "date-range-picker",
+      "catalog": ["date-range-picker"],
+      "status": "verified",
+      "gaps": "A range needed two clicks. Demo showed three grey stat boxes.",
+      "changes": "Press and drag across days with mouse or pen selects a range; touch and keyboard keep two-step picking. Demo drives the library BarChart, which morphs between ranges and groups long ones by week or calendar month.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "elastic-slider",
+      "catalog": ["elastic-slider"],
+      "status": "verified",
+      "gaps": "check-item reported page overflow from the travelling layers, and near the minimum the value tag sat on top of the label.",
+      "changes": "Layers are clipped with room for the tag; the label fades while the tag covers it. Demo: call audio with a volume icon that follows the level and labelled speed detents.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "expanding-search",
+      "catalog": ["expanding-search"],
+      "status": "verified",
+      "gaps": "No way to open it from the keyboard without tabbing to it, no visible way back, and the focus edge on the round button read as a stray underline.",
+      "changes": "New shortcut prop (opens without motion), an Esc hint while the field is empty, a focus ring on the collapsed button. Demo: a document library that marks what was opened.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "file-dropzone",
+      "catalog": ["file-dropzone"],
+      "status": "verified",
+      "gaps": "No total or way to clear the list; a wrapped failure left a dangling separator on phones; the demo nested the dropzone in a card.",
+      "changes": "New showSummary with count, size and Clear all. Failure text takes its own line on narrow lists. Demo drops the outer card.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "form-field",
+      "catalog": ["form-field"],
+      "status": "verified",
+      "gaps": "No state for an async check such as availability.",
+      "changes": "New validating and validatingText show a spinner on the reserved message line. Demo: create a workspace with checking, taken, available, invalid and created states.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    },
+    {
+      "name": "input-group",
+      "catalog": ["input-group"],
+      "status": "verified",
+      "gaps": "Inline buttons were 30px touch targets. The demo file held mangled characters (euro, pound and mask dots) and filtered sections popped in and out.",
+      "changes": "44px hit area on touch without changing the drawn size. Demo rewritten as workspace settings with collapsing filtered sections, a right-aligned save and our own sample data.",
+      "checked": ["desktop", "tablet", "mobile", "dark", "compact", "keyboard", "reduced-motion", "interaction"]
+    }
+  ]
+}

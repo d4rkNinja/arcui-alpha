@@ -142,8 +142,8 @@ export function DotField({ src, progress, mode, band, pitch }: DotFieldProps) {
             const d2 = (nx - mx) ** 2 + (ny - my) ** 2
             wave = Math.exp(-d2 * 9) * (L.reduced ? 0.35 : 0.6 + 0.4 * Math.sin(t * 1.6 - d2 * 14))
           }
-          const r = Math.min(0.5, 0.13 + 0.26 * wave * (1 - 0.7 * grow)) * pitchPx
-          ctx.globalAlpha = (L.mode === 'idle' ? 0.4 : 0.25 + 0.5 * wave) * (1 - colour) * fade
+          const r = Math.min(0.5, 0.14 + 0.32 * wave * (1 - 0.7 * grow)) * pitchPx
+          ctx.globalAlpha = (L.mode === 'idle' ? 0.4 : 0.3 + 0.65 * wave) * (1 - colour) * fade
           if (ctx.globalAlpha <= 0.01) continue
           ctx.beginPath()
           ctx.arc((i + 0.5) * pitchPx, (j + 0.5) * pitchPx, r, 0, Math.PI * 2)

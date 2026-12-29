@@ -41,8 +41,8 @@ const pressVariants: Variants = {
     const width = node?.offsetWidth ?? 0;
     // A theme can set the press depth with --press-scale / --press-scale-icon (the v2 layer presses lighter); without them the defaults apply.
     const styles = node ? getComputedStyle(node) : null;
-    const base = parseFloat(styles?.getPropertyValue("--press-scale") ?? "") || .97;
-    const icon = parseFloat(styles?.getPropertyValue("--press-scale-icon") ?? "") || .96;
+    const base = parseFloat(styles?.getPropertyValue("--press-scale") ?? "") || motionTokens.press.scale;
+    const icon = parseFloat(styles?.getPropertyValue("--press-scale-icon") ?? "") || motionTokens.press.icon;
     return { scale: width > 220 ? 1 - (1 - base) / 2 : width && width <= 48 ? icon : base, transition: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] } };
   },
 };

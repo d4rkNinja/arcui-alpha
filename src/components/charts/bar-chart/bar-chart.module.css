@@ -6,7 +6,8 @@
 .kind, .when { display: block; min-height: calc(1em * var(--leading-body)); font-size: var(--text-sm); line-height: var(--leading-body); }
 .kind { color: var(--text-secondary); }
 .when { color: var(--text-muted); }
-.value { display: flex; min-width: 0; align-items: baseline; gap: var(--space-2); font-family: var(--font-display); font-size: var(--text-3xl); font-weight: var(--weight-medium); letter-spacing: var(--tracking-display); line-height: var(--leading-display); font-variant-numeric: tabular-nums; }
+.value { display: flex; min-width: 0; align-items: baseline; gap: var(--space-2); font-family: var(--font-display); font-size: var(--text-4xl); font-weight: var(--weight-medium); letter-spacing: var(--tracking-display); line-height: var(--leading-display); font-variant-numeric: tabular-nums; }
+.delta { align-self: center; margin-inline-start: var(--space-1); font-family: var(--font-body); letter-spacing: var(--tracking-body); line-height: var(--leading-none); }
 .unit { color: var(--text-secondary); font-family: var(--font-body); font-size: var(--text-base); font-weight: var(--weight-regular); letter-spacing: var(--tracking-body); }
 .swap { position: relative; display: block; min-width: 0; }
 .swapText { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -19,10 +20,10 @@
 .chart { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--unit) * 13); grid-template-rows: auto calc(var(--unit) * 6.5); min-width: 0; }
 .plot { position: relative; grid-area: 1 / 1; min-width: 0; }
 .svg { display: block; overflow: hidden; }
-.grid { stroke: var(--border-subtle); stroke-width: 1; shape-rendering: crispEdges; }
-.baseline { stroke: var(--border-strong); stroke-width: 1; shape-rendering: crispEdges; }
-.cursor { stroke: var(--border-strong); stroke-width: 1; shape-rendering: crispEdges; }
-.mean { stroke: var(--text-secondary); stroke-width: 1; stroke-dasharray: 3 3; shape-rendering: crispEdges; }
+.grid { stroke: var(--border-subtle); stroke-width: var(--border-width); shape-rendering: crispEdges; }
+.baseline { stroke: var(--border-strong); stroke-width: var(--border-width); shape-rendering: crispEdges; }
+.cursor { stroke: var(--border-strong); stroke-width: var(--border-width); shape-rendering: crispEdges; }
+.mean { stroke: var(--text-secondary); stroke-width: var(--border-width); stroke-dasharray: 3 3; shape-rendering: crispEdges; }
 /* Bars rest in the full accent; while scrubbing, the chosen one keeps it and its neighbours step back. */
 .bar { fill: var(--accent); transition: fill var(--duration-fast) var(--ease-standard); }
 .chart[data-scrubbing] .bar { fill: color-mix(in oklab, var(--accent) 24%, var(--surface)); }

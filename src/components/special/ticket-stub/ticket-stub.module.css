@@ -1,51 +1,68 @@
 .demo {
   display: grid;
-  justify-items: start;
-  gap: var(--space-8);
+  gap: var(--space-4);
   width: 100%;
-  max-width: calc(var(--unit) * 100);
+  max-width: calc(var(--unit) * 110);
   margin-inline: auto;
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
 }
 
 .root {
   --paper: var(--ticket-paper, var(--surface-raised));
+  --notch: var(--space-3);
+  container-type: inline-size;
   position: relative;
   display: flex;
-  flex-direction: column;
   width: 100%;
-  max-width: calc(var(--unit) * 100);
+  max-width: calc(var(--unit) * 110);
   margin-inline: auto;
+  filter: drop-shadow(0 var(--space-0-5) var(--space-1) color-mix(in oklab, var(--scrim) 25%, transparent)) drop-shadow(0 var(--space-3) var(--space-6) color-mix(in oklab, var(--scrim) 25%, transparent));
+}
+
+.root:focus {
+  outline: none;
 }
 
 .body {
-  position: relative;
-  z-index: calc(var(--z-raised) + 1);
   flex: 1 1 auto;
   min-width: 0;
-  overflow: hidden;
   background: var(--paper);
   color: var(--foreground);
-  border: var(--frame-border);
-  border-bottom: 0;
-  border-radius: var(--frame-radius) var(--frame-radius) 0 0;
+  border-radius: var(--radius-surface) 0 0 var(--radius-surface);
+  mask-image: radial-gradient(circle at 100% 0, transparent var(--notch), var(--static-black) var(--notch)), radial-gradient(circle at 100% 100%, transparent var(--notch), var(--static-black) var(--notch));
+  mask-size: 100% 51%;
+  mask-repeat: no-repeat;
+  mask-position: top, bottom;
 }
 
-.root[data-torn] .body {
-  border-bottom: var(--frame-border);
-  border-radius: var(--frame-radius);
+.slot {
+  position: relative;
+  flex: 0 0 var(--stub-w, calc(var(--unit) * 26));
+}
+
+.stub,
+.flap {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  background: var(--accent);
+  color: var(--accent-foreground);
+  border-radius: 0 var(--radius-surface) var(--radius-surface) 0;
+  mask-image: radial-gradient(circle at 0 0, transparent var(--notch), var(--static-black) var(--notch)), radial-gradient(circle at 0 100%, transparent var(--notch), var(--static-black) var(--notch));
+  mask-size: 100% 51%;
+  mask-repeat: no-repeat;
+  mask-position: top, bottom;
 }
 
 .stub {
-  z-index: var(--z-raised);
-  flex: 0 0 auto;
-  min-height: var(--stub-h, calc(var(--unit) * 22));
-  display: flex;
-  box-sizing: border-box;
-  background: var(--surface-muted);
-  color: var(--foreground);
-  border: var(--frame-border);
-  border-top: 0;
-  border-radius: 0 0 var(--frame-radius) var(--frame-radius);
   cursor: grab;
   touch-action: none;
   user-select: none;
@@ -56,57 +73,61 @@
   cursor: grabbing;
 }
 
-.perf {
+/* The mask clips anything outside the stub, so the system focus ring is pulled inside and drawn light. */
+.stub {
+  --focus-outline: var(--accent-foreground);
+  --focus-outline-offset: calc(var(--space-2) * -1);
+}
+
+/* The perforation: a column of punched holes on the tear line. */
+.stub::before,
+.flap::before {
+  content: '';
   position: absolute;
-  inset: 0 var(--space-3) auto;
-  height: calc(var(--unit) * 0.5);
-  background: repeating-linear-gradient(90deg, var(--border-strong) 0 8px, transparent 8px 12px);
+  inset: var(--notch) auto var(--notch) calc(var(--space-1) * -0.5);
+  width: var(--space-1);
+  background: radial-gradient(circle, var(--paper) 45%, transparent 50%) top / var(--space-1) var(--space-2) repeat-y;
   pointer-events: none;
+}
+
+.flap {
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--accent), var(--accent) 60%, var(--accent-hover));
 }
 
 .stubContent {
   display: grid;
   align-content: center;
-  width: 100%;
-  padding: var(--space-4);
+  justify-items: center;
+  min-width: 0;
+  padding: var(--space-4) var(--space-3);
+  text-align: center;
 }
 
 .sampleStub {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-areas: 'seat number' 'hint hint';
-  align-items: baseline;
-  gap: var(--space-1) var(--space-4);
-  text-align: left;
+  justify-items: center;
+  gap: var(--space-4);
 }
 
 .hint {
-  grid-area: hint;
-  color: var(--text-secondary);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-regular);
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
 }
 
 .seat {
-  grid-area: seat;
-  color: var(--text-secondary);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-regular);
-  line-height: var(--leading-snug);
-}
-
-.number {
-  grid-area: number;
   font-size: var(--text-xl);
   font-weight: var(--weight-medium);
-  line-height: var(--leading-tight);
+  line-height: var(--leading-snug);
   font-variant-numeric: tabular-nums;
 }
 
 .sample {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-6);
 }
 
 .band {
@@ -114,48 +135,67 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-1) var(--space-3);
-  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
-  background: var(--frame-head);
-  border-bottom: var(--frame-border);
+  gap: var(--space-2);
+}
+
+.mark {
+  color: var(--link-accent);
+}
+
+.when {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.heading {
+  display: grid;
+  gap: var(--space-1);
 }
 
 .title {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0;
-  color: var(--accent-strong);
-  font-size: var(--text-base);
+  font-size: var(--text-2xl);
   font-weight: var(--weight-medium);
+  line-height: var(--leading-tight);
+  text-wrap: balance;
+}
+
+.place {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
 }
 
 .ledger {
-  flex: 1;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-8);
   margin: 0;
-  padding: var(--space-3) var(--space-4) var(--space-4);
-  gap: var(--space-3) var(--space-4);
+  padding-top: var(--space-4);
+  border-top: var(--border-width) dashed var(--border-strong);
 }
 
 .ledger > div {
   display: grid;
-  gap: var(--space-1);
+  gap: var(--space-0-5);
   min-width: 0;
 }
 
 .ledger dt {
-  color: var(--text-secondary);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-regular);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
 }
 
 .ledger dd {
   margin: 0;
-  font-size: var(--text-sm);
-  font-weight: var(--weight-regular);
-  overflow-wrap: anywhere;
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+}
+
+@container (max-width: 340px) {
+  .slot { flex-basis: calc(var(--unit) * 22); }
+  .sample { padding: var(--space-4); }
+  .title { font-size: var(--text-xl); }
+  .ledger { gap: var(--space-2) var(--space-5); }
 }
 
 .visuallyHidden {
@@ -167,8 +207,3 @@
   white-space: nowrap;
 }
 
-@media (max-width: 420px) {
-  .ledger {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}

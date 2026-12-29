@@ -1,11 +1,11 @@
 'use client'
 import { iconSize, zIndex } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, LayoutGroup, motion, type PanInfo } from 'motion/react'
-import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { ChevronLeft, ChevronRight, Plus, TriangleAlert } from 'lucide-react'
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { dragging, pop, transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
-import { kit, Announce, InlineCounter, Pill } from '../../kit/kit'
+import { kit, Announce, InlineCounter } from '../../kit/kit'
 import { Button } from '../../actions/button/button'
 import { v2Avatar } from '../../../utilities/arc/v2-avatars'
 import { cx } from '../../../utilities/cx'
@@ -14,14 +14,18 @@ import s from './kanban.module.css'
 export type Card = { id: string; title: string; column: string; tag?: string; /** Who is on it. Shows their avatar. */ assignee?: string }
 const defaultColumns = ['To do', 'In progress', 'Done']
 const sample: Card[] = [
-  { id: '1', title: 'Define tokens', column: 'Done', tag: 'Design', assignee: 'Ava Mitchell' },
-  { id: '2', title: 'Build chart core', column: 'In progress', tag: 'Code', assignee: 'Daniel Kim' },
+  { id: '1', title: 'Add single sign-on for Okta', column: 'Done', tag: 'Auth', assignee: 'Ava Mitchell' },
+  { id: '2', title: 'Fix invoice PDF totals', column: 'In progress', tag: 'Billing', assignee: 'Daniel Kim' },
   { id: '3', title: 'Write docs', column: 'To do', tag: 'Docs', assignee: 'Emma Collins' },
-  { id: '4', title: 'Audit focus order', column: 'To do', tag: 'A11y' },
+  { id: '4', title: 'Rate limit the public API', column: 'To do', tag: 'API' },
 ]
+const tagTones = ['var(--tone-teal)', 'var(--tone-violet)', 'var(--tone-amber)', 'var(--tone-sky)']
+const toneOf = (tag: string) => tagTones[[...tag].reduce((a, c) => a + c.charCodeAt(0), 0) % tagTones.length]
+
+type Target = { column: string; /** Card the dragged one lands before. Null means the end of the lane. */ before: string | null }
 
 /**
- * Board with drag between lanes, arrow buttons for keyboard users, a quick add in every lane and optional work-in-progress limits.
+ * Board with drag between and within lanes, arrow buttons for keyboard and touch, a quick add in every lane and optional work-in-progress limits.
  */
 export function Kanban({ columns = defaultColumns, cards: initial = sample, onMove, addable = true, onAdd, limits }: {
   columns?: string[]
@@ -36,45 +40,80 @@ export function Kanban({ columns = defaultColumns, cards: initial = sample, onMo
   const reduced = useReducedMotion()
   const [cards, setCards] = useState(initial)
   const [note, setNote] = useState('')
-  const [over, setOver] = useState<string | null>(null)
+  const [target, setTarget] = useState<Target | null>(null)
   const [held, setHeld] = useState<string | null>(null)
   const [adding, setAdding] = useState<string | null>(null)
   const [draft, setDraft] = useState('')
+  const [canDrag, setCanDrag] = useState(true)
   const lanes = useRef<Record<string, HTMLElement | null>>({})
   const board = useRef<HTMLDivElement>(null)
   const added = useRef(0)
-  const refocus = useRef<{ id: string; direction: -1 | 1 } | null>(null)
+  const refocus = useRef<{ id: string; column: string; direction: -1 | 1 } | null>(null)
+
+  // On touch a finger on a card has to scroll the page, so the arrows move cards there instead.
+  useEffect(() => {
+    setCanDrag(!window.matchMedia?.('(pointer: coarse)').matches)
+  }, [])
 
   // A card that changes lane remounts, which would drop keyboard focus. Put it back on the same control.
   useEffect(() => {
-    const target = refocus.current
-    if (!target) return
+    const wanted = refocus.current
+    if (!wanted) return
     refocus.current = null
-    const find = (direction: -1 | 1) => board.current?.querySelector<HTMLButtonElement>(`[data-move="${direction}"][data-card="${CSS.escape(target.id)}"]:not(:disabled)`)
-    ;(find(target.direction) ?? find(target.direction === 1 ? -1 : 1))?.focus({ preventScroll: true })
+    // Look in the destination lane: the leaving copy of the card is still in the old one.
+    const find = (direction: -1 | 1) => lanes.current[wanted.column]?.querySelector<HTMLButtonElement>(`[data-move="${direction}"][data-card="${CSS.escape(wanted.id)}"]:not(:disabled)`)
+    ;(find(wanted.direction) ?? find(wanted.direction === 1 ? -1 : 1))?.focus({ preventScroll: true })
   }, [cards])
 
-  const move = (id: string, column: string) => {
-    setCards((c) => [...c.filter((x) => x.id !== id), { ...c.find((x) => x.id === id)!, column }])
-    setNote(`Moved ${cards.find((x) => x.id === id)?.title} to ${column}`)
-    onMove?.(id, column)
+  const move = (id: string, column: string, before: string | null = null) => {
+    const card = cards.find((x) => x.id === id)
+    if (!card) return
+    const rest = cards.filter((x) => x.id !== id)
+    const at = before === null ? rest.length : rest.findIndex((x) => x.id === before)
+    rest.splice(at < 0 ? rest.length : at, 0, { ...card, column })
+    setCards(rest)
+    if (card.column !== column) {
+      setNote(`Moved ${card.title} to ${column}`)
+      onMove?.(id, column)
+    } else {
+      const lane = rest.filter((x) => x.column === column)
+      setNote(`Moved ${card.title} to position ${lane.findIndex((x) => x.id === id) + 1} of ${lane.length}`)
+    }
   }
   const step = (id: string, from: number, direction: -1 | 1) => {
-    refocus.current = { id, direction }
+    refocus.current = { id, column: columns[from + direction]!, direction }
     move(id, columns[from + direction]!)
   }
-  const laneAt = (info: PanInfo) => columns.find((c) => {
-    const r = lanes.current[c]?.getBoundingClientRect()
+  const reorder = (event: KeyboardEvent, card: Card) => {
+    if (!event.altKey || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) return
+    event.preventDefault()
+    const lane = cards.filter((x) => x.column === card.column)
+    const to = lane.findIndex((x) => x.id === card.id) + (event.key === 'ArrowUp' ? -1 : 1)
+    if (to < 0 || to >= lane.length) return
+    move(card.id, card.column, event.key === 'ArrowUp' ? lane[to]!.id : (lane[to + 1]?.id ?? null))
+  }
+  const targetAt = (id: string, info: PanInfo): Target | null => {
     // Pointer positions are in page coordinates; the rects are relative to the viewport.
     const x = info.point.x - window.scrollX
     const y = info.point.y - window.scrollY
-    return r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom
-  })
+    const column = columns.find((c) => {
+      const r = lanes.current[c]?.getBoundingClientRect()
+      return r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom
+    })
+    if (!column) return null
+    const next = [...(lanes.current[column]?.querySelectorAll<HTMLElement>('[data-id]') ?? [])]
+      .filter((el) => el.dataset.id !== id)
+      .find((el) => { const r = el.getBoundingClientRect(); return y < r.top + r.height / 2 })
+    return { column, before: next?.dataset.id ?? null }
+  }
   const drop = (card: Card, info: PanInfo) => {
-    const target = laneAt(info)
-    setOver(null)
+    const to = targetAt(card.id, info)
+    setTarget(null)
     setHeld(null)
-    if (target && target !== card.column) move(card.id, target)
+    if (!to) return
+    const lane = cards.filter((x) => x.column === card.column)
+    const current = lane[lane.findIndex((x) => x.id === card.id) + 1]?.id ?? null
+    if (to.column !== card.column || to.before !== current) move(card.id, to.column, to.before)
   }
   const add = (event: FormEvent, column: string) => {
     event.preventDefault()
@@ -92,44 +131,52 @@ export function Kanban({ columns = defaultColumns, cards: initial = sample, onMo
     requestAnimationFrame(() => lanes.current[column]?.querySelector<HTMLButtonElement>('[data-add]')?.focus())
   }
 
+  const slot = (key: string, column: string) => (
+    <motion.li key={key} layout={!reduced} transition={transitions.layout} className={s.slot} aria-hidden="true">Move to {column}</motion.li>
+  )
+
   return (
     <LayoutGroup>
-      <div ref={board} className={s.board}>
+      <div ref={board} className={s.board} data-dragging={held !== null || undefined}>
         {columns.map((column, ci) => {
           const inLane = cards.filter((c) => c.column === column)
           const limit = limits?.[column]
           const exceeded = limit !== undefined && inLane.length > limit
-          const incoming = held !== null && over === column && cards.find((c) => c.id === held)?.column !== column
+          const incoming = held !== null && target?.column === column
           return (
-            <section key={column} ref={(n) => { lanes.current[column] = n }} className={s.lane} aria-label={column} data-stage={ci === 0 ? 'start' : ci === columns.length - 1 ? 'end' : 'middle'} data-over={incoming || undefined} data-exceeded={exceeded || undefined}>
+            <section key={column} ref={(n) => { lanes.current[column] = n }} className={s.lane} aria-label={column} data-over={incoming || undefined} data-exceeded={exceeded || undefined}>
               <header className={s.head}>
-                <span className={s.stage} aria-hidden="true" />
+                <span className={s.stage} data-stage={ci === 0 ? 'start' : ci === columns.length - 1 ? 'end' : 'middle'} aria-hidden="true" />
                 <h4 className={s.title}>{column}</h4>
-                <Pill tone={exceeded ? 'warning' : 'neutral'}>
+                <span className={s.count}>
                   <InlineCounter value={inLane.length} />
                   {limit !== undefined && <span aria-label={`, limit ${limit}`}>/ {limit}</span>}
-                </Pill>
+                </span>
               </header>
+              {exceeded && <p className={s.warning}><TriangleAlert size={iconSize.sm} aria-hidden="true" />Over the limit of {limit}</p>}
               <ul className={s.cards}>
-                <AnimatePresence initial={false}>
-                  {inLane.map((card) => (
-                    <motion.li key={card.id} layout={!reduced} layoutId={reduced ? undefined : `card-${card.id}`} {...(reduced ? {} : pop)} transition={transitions.layout}
-                      drag dragSnapToOrigin whileDrag={{ ...(reduced ? {} : dragging), zIndex: Number(zIndex.dropdown) }}
-                      onDragStart={() => setHeld(card.id)} onDrag={(_: unknown, i: PanInfo) => setOver(laneAt(i) ?? null)} onDragEnd={(_: unknown, i: PanInfo) => drop(card, i)}
+                <AnimatePresence initial={false} mode="popLayout">
+                  {inLane.flatMap((card) => [
+                    incoming && target?.before === card.id && slot('slot', column),
+                    <motion.li key={card.id} data-id={card.id} layout={!reduced} layoutId={reduced ? undefined : `card-${card.id}`} {...(reduced ? {} : pop)} transition={transitions.layout}
+                      drag={canDrag} dragSnapToOrigin whileDrag={{ ...(reduced ? {} : dragging), zIndex: Number(zIndex.dropdown) }}
+                      onDragStart={() => setHeld(card.id)} onDrag={(_: unknown, i: PanInfo) => setTarget(targetAt(card.id, i))} onDragEnd={(_: unknown, i: PanInfo) => drop(card, i)}
+                      onKeyDown={(e: KeyboardEvent) => reorder(e, card)}
                       className={s.card} data-held={held === card.id || undefined}>
                       <span className={s.name}>{card.title}</span>
                       <div className={s.foot}>
-                        {card.tag && <Pill tone="accent">{card.tag}</Pill>}
-                        {card.assignee && <img className={s.face} src={v2Avatar(card.assignee)} alt={`Assigned to ${card.assignee}`} title={card.assignee} draggable={false} />}
+                        {card.tag && <span className={s.tag}><i style={{ background: toneOf(card.tag) }} aria-hidden="true" />{card.tag}</span>}
                         <span className={s.moves}>
-                          <Button size="xs" iconOnly variant="ghost" data-move="-1" data-card={card.id} aria-label={`Move ${card.title} left`} disabled={ci === 0} onClick={() => step(card.id, ci, -1)}><ChevronLeft size={iconSize.sm} /></Button>
-                          <Button size="xs" iconOnly variant="ghost" data-move="1" data-card={card.id} aria-label={`Move ${card.title} right`} disabled={ci === columns.length - 1} onClick={() => step(card.id, ci, 1)}><ChevronRight size={iconSize.sm} /></Button>
+                          <Button size="xs" iconOnly variant="ghost" data-move="-1" data-card={card.id} aria-label={`Move ${card.title} left`} aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" disabled={ci === 0} onClick={() => step(card.id, ci, -1)}><ChevronLeft size={iconSize.sm} /></Button>
+                          <Button size="xs" iconOnly variant="ghost" data-move="1" data-card={card.id} aria-label={`Move ${card.title} right`} aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" disabled={ci === columns.length - 1} onClick={() => step(card.id, ci, 1)}><ChevronRight size={iconSize.sm} /></Button>
                         </span>
+                        {card.assignee && <img className={s.face} src={v2Avatar(card.assignee)} alt={`Assigned to ${card.assignee}`} title={card.assignee} draggable={false} />}
                       </div>
-                    </motion.li>
-                  ))}
+                    </motion.li>,
+                  ])}
+                  {incoming && target?.before === null && slot('slot', column)}
                 </AnimatePresence>
-                {(incoming || (inLane.length === 0 && adding !== column)) && <li className={s.slot} aria-hidden={incoming || undefined}>{incoming ? `Move to ${column}` : 'No cards'}</li>}
+                {inLane.length === 0 && !incoming && adding !== column && <li className={s.slot}>No cards yet</li>}
               </ul>
               {addable && (adding === column ? (
                 <form className={s.composer} onSubmit={(e) => add(e, column)}>

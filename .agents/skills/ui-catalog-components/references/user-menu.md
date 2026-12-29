@@ -77,6 +77,7 @@ export function TopBarAccount({ user }: { user: { name: string; email: string } 
 `dialog` for a decision (with `icon`, `tone` and `footer`), `drawer` for side work, `popover` for small controls, `dropdown-menu` for actions, `tooltip` for a short name. Overlays return focus to their trigger.
 
 Built from: `button`.
+Used by: `gantt-timeline`, `month-calendar`, `week-calendar`.
 
 ## Tokens
 
@@ -84,7 +85,7 @@ Built from: `button`.
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--menu-item-height`, `--radius-panel`, `--radius-surface`, `--space-3`, `--space-6`.
+Follows the density mode through `--control-height-md`, `--menu-item-height`, `--radius-panel`, `--radius-surface`, `--space-3`, `--space-4`, `--space-6`.
 
 ## Motion
 

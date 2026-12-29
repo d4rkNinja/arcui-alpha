@@ -162,6 +162,9 @@ export function parseColor(input: string, hue = 0): Hsva | null {
   return null;
 }
 
+const WHITE = "#FFFFFF", BLACK = "#000000"; // token-ok: the two reference backdrops contrast is measured against, data
+const toLuminance = (c: Rgba) => .2126 * toLinear(c.r) + .7152 * toLinear(c.g) + .0722 * toLinear(c.b);
+
 /** WCAG contrast of a color, composited over the background, against that background. */
 function contrast(hsva: Hsva, background: Rgba) {
   const fg = hsvToRgb(hsva);
@@ -300,8 +303,14 @@ export function ColorPicker({
   const css = `rgb(${byte(rgb.r)} ${byte(rgb.g)} ${byte(rgb.b)} / ${round(hsva.a, 3)})`; // token-ok: the picked colour, data
   const opaque = `rgb(${byte(rgb.r)} ${byte(rgb.g)} ${byte(rgb.b)})`; // token-ok: the picked colour, data
   const pure = `hsl(${hsva.h} 100% 50%)`; // token-ok: the picked hue, data
-  const bg = parseColor(background);
+  /** The "Aa" sample flips the backdrop to the other end of the scale, so one color can be checked on light and dark. */
+  const [flipped, setFlipped] = useState(false);
+  const own = parseColor(background);
+  const lightOwn = !own || toLuminance(hsvToRgb(own)) > .18;
+  const backdrop = flipped ? (lightOwn ? BLACK : WHITE) : background;
+  const bg = parseColor(backdrop);
   const ratio = contrast(hsva, bg ? hsvToRgb(bg) : { r: 1, g: 1, b: 1, a: 1 });
+  const backdropName = backdrop.toUpperCase() === WHITE ? "on white" : backdrop.toUpperCase() === BLACK ? "on black" : "contrast";
   const text = format(hsva, kind);
 
   function commit(next: Hsva) {
@@ -346,7 +355,11 @@ export function ColorPicker({
   }, [fade, open, progress, reduced, shown]);
 
   useEffect(() => {
-    if (open) requestAnimationFrame(() => areaThumb.current?.focus({ preventScroll: true }));
+    if (open) requestAnimationFrame(() => {
+      areaThumb.current?.focus({ preventScroll: true });
+      // On a short screen the panel can end below the fold, so scroll just enough to reach its swatches.
+      panelRef.current?.scrollIntoView?.({ block: "nearest" });
+    });
   }, [open]);
 
   function show() { openNow.current = true; setShown(true); setOpen(true); }
@@ -450,7 +463,7 @@ export function ColorPicker({
   const grade = level(ratio);
   const hidden = reduced ? { opacity: 0 } : { opacity: 0, y: "0.3em", filter: `blur(${blur.subtle}px)` };
   const swatchTab = swatches.some(entry => entry.id === focusSwatch) ? focusSwatch : swatches[0]?.id;
-  const style = { "--picker-color": css, "--picker-opaque": opaque, "--picker-hue": pure, "--picker-bg": background } as CSSProperties;
+  const style = { "--picker-color": css, "--picker-opaque": opaque, "--picker-hue": pure, "--picker-bg": backdrop } as CSSProperties;
 
   return <div ref={rootRef} className={[styles.root, className].filter(Boolean).join(" ")} style={style}>
     <Button variant="secondary" ref={triggerRef} type="button" className={styles.trigger} aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? `${uid}-panel` : undefined}
@@ -508,9 +521,9 @@ export function ColorPicker({
           <p id={`${uid}-error`} className={styles.error} aria-live="polite">{invalid ? "Enter a hex, RGB, HSL, or OKLCH color" : ""}</p>
 
           <div className={styles.contrast}>
-            <span className={styles.sample} aria-hidden="true">Aa</span>
+            <Button variant="ghost" size="sm" type="button" className={styles.sample} aria-pressed={flipped} aria-label={`Check against a ${lightOwn ? "dark" : "light"} background`} onClick={() => setFlipped(value => !value)}>Aa</Button>
             <span className={styles.ratio}><motion.span>{ratioText}</motion.span>:1</span>
-            <span className={styles.against}>contrast</span>
+            <span className={styles.against}><SwapText text={backdropName} reduced={reduced} /></span>
             <span className={`${styles.grade} v2-badge`} data-tone={grade === "Fails" ? "red" : grade === "AA large" ? "amber" : "green"}>
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.span key={grade} initial={hidden} animate={{ opacity: 1, y: "0em", filter: "blur(0px)" }}

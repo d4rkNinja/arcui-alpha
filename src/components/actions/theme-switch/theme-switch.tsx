@@ -3,11 +3,12 @@
 
 import { useEffect, useState } from "react";
 import { ContrastIcon, EclipseIcon, Moon02Icon, MoonEclipseIcon, MoonStarIcon, MoonsetIcon, Sun03Icon, SunriseIcon } from "@hugeicons/core-free-icons";
-import { ElasticIndicator } from "../../../design-system/motion/indicator";
 import { iconSize } from "../../../design-system/tokens/tokens";
 import { Icon as Glyph } from "../../../utilities/arc/icons";
 import { Button } from "../button/button";
 import styles from "./theme-switch.module.css";
+
+export { runThemeTransition } from "./theme-switch-transition";
 
 export type ThemeSwitchVariant = "reveal" | "eclipse" | "split" | "rise";
 export type Theme = "light" | "dark";
@@ -15,9 +16,15 @@ export type Theme = "light" | "dark";
 export interface ThemeSwitchProps {
   theme: Theme;
   variant?: ThemeSwitchVariant;
+  /** Called with the next theme. Wrap the update in `runThemeTransition(update, variant, trigger)` for the matching page transition. */
   onThemeChange: (next: Theme, variant: ThemeSwitchVariant, trigger: HTMLElement) => void;
+  /** Accessible name. Defaults to "Switch to dark mode" or "Switch to light mode". */
   label?: string;
+  /** Visible text beside the icon. Ignored when `iconOnly` is set. */
+  text?: string;
   iconOnly?: boolean;
+  /** Button height. */
+  size?: "sm" | "md" | "lg";
 }
 
 /** A stored preference usually reaches the theme prop just after hydration. That correction swaps the icon in place;
@@ -39,40 +46,31 @@ const faces = {
   rise: [SunriseIcon, MoonsetIcon],
 } as const;
 
-/** Switches between light and dark. The labelled form shows both faces with a thumb that travels to the current one. */
-export function ThemeSwitch({ theme, variant = "reveal", onThemeChange, label, iconOnly = false }: ThemeSwitchProps) {
+/** Switches between light and dark. The icon trades faces in the direction of the page transition it names. */
+export function ThemeSwitch({ theme, variant = "reveal", onThemeChange, label, text = "Switch theme", iconOnly = false, size = "md" }: ThemeSwitchProps) {
   const settled = useSettled();
   const [Sun, Moon] = faces[variant];
   const next = theme === "light" ? "dark" : "light";
-  const classes = [styles.themeSwitch, styles[variant], iconOnly ? styles.iconOnly : "", settled ? styles.settled : ""].filter(Boolean).join(" ");
+  const classes = [styles.themeSwitch, styles[variant], iconOnly ? "" : styles.labelled, settled ? styles.settled : ""].filter(Boolean).join(" ");
 
   return (
     <Button
       type="button"
-      size={iconOnly ? "md" : "sm"}
+      size={size}
       variant="secondary"
       iconOnly={iconOnly}
       className={classes}
       data-mode={theme}
-      aria-label={label ?? `Switch to ${next} mode`}
+      // A visible text is the name, so speech control users can say what they read; the pressed state carries the mode.
+      aria-label={label ?? (iconOnly ? `Switch to ${next} mode` : undefined)}
       aria-pressed={theme === "dark"}
       onClick={event => onThemeChange(next, variant, event.currentTarget)}
     >
-      {iconOnly ? (
-        <span className={styles.iconWrap}>
-          <span className={styles.sun}><Glyph icon={Sun} /></span>
-          <span className={styles.moon}><Glyph icon={Moon} /></span>
-        </span>
-      ) : (
-        <>
-          <span className={styles.track} aria-hidden="true">
-            <ElasticIndicator selector="[data-active]" instant={!settled} className={styles.thumb} />
-            <span className={styles.stop} data-active={theme === "light" || undefined}><span className={styles.sun}><Glyph icon={Sun} size={iconSize.sm} /></span></span>
-            <span className={styles.stop} data-active={theme === "dark" || undefined}><span className={styles.moon}><Glyph icon={Moon} size={iconSize.sm} /></span></span>
-          </span>
-          <span className={styles.label}>Switch theme</span>
-        </>
-      )}
+      <span className={styles.iconWrap}>
+        <span className={styles.sun}><Glyph icon={Sun} size={iconSize.lg} /></span>
+        <span className={styles.moon}><Glyph icon={Moon} size={iconSize.lg} /></span>
+      </span>
+      {!iconOnly && <span className={styles.label}>{text}</span>}
     </Button>
   );
 }
