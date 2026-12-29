@@ -1,4 +1,5 @@
 'use client'
+import { MobileTabBar, liquidPanelId, liquidTabId, type TabItem } from '../../components/navigation/mobile-tab-bar/mobile-tab-bar'
 import { AnimatePresence, motion } from 'motion/react'
 import { ChevronDown, ChevronLeft, Menu, Moon, PanelLeft, Sun, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
@@ -10,6 +11,7 @@ import { Drawer, DrawerContent, useDrawerItem } from '../../components/overlays/
 import { Tooltip } from '../../components/overlays/tooltip/tooltip'
 import { GlideHighlight } from '../../design-system/motion/indicator'
 import { collapse, enter, fade, sheet, swap, transitions } from '../../design-system/motion/presets'
+import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useOptionalTheme } from '../../design-system/themes/theme-provider'
 import { iconSize } from '../../design-system/tokens/tokens'
 import { ShellContext } from './app-shell-context'
@@ -100,6 +102,12 @@ export type AppShellProps = {
   workspace?: string
   /** Called once a workspace switch has finished. */
   onWorkspaceChange?: (id: string) => void
+  /** Supply a complete navigation surface for both the desktop frame and the phone drawer. */
+  renderSidebar?: (state: { rail: boolean; inSheet: boolean; setRail: (next: boolean) => void; go: (page: string) => void }) => ReactNode
+  /** Frame treatment for a custom sidebar. */
+  sidebarLayout?: 'docked' | 'inset' | 'floating'
+  /** Compact navigation for narrow custom shells. Values correspond to page ids. */
+  mobileTabs?: { id: string; items: TabItem[] }
   /** A slot under the brand, usually a ShellSearch. It can read useShell() to draw an icon-only form. */
   search?: ReactNode
   /** A detail panel that slides over the page from the right. Null or left out closes it. */
@@ -147,7 +155,7 @@ const highlight = {
 function Frame({
   brand = 'Northline', items = [], actions, initial, footer, defaultRail = false, rail: railProp, onRailChange, page, onPageChange,
   tab: tabProp, onTabChange, collapsibleSections = true, workspaces, workspace, onWorkspaceChange, search, panel, onPanelClose,
-  themeToggle = true, height = 'page', className, breadcrumbs = false, railFooter,
+  themeToggle = true, height = 'page', className, breadcrumbs = false, railFooter, renderSidebar, mobileTabs, sidebarLayout = 'docked',
 }: AppShellProps) {
   const [pageState, setPageState] = useState(initial ?? items[0]?.id)
   const [tabs, setTabs] = useState<Record<string, string>>({})
@@ -161,6 +169,8 @@ function Frame({
   const root = useRef<HTMLDivElement>(null)
   const panelRef = useRef<HTMLElement>(null)
   const theme = useOptionalTheme()
+  const reduced = useReducedMotion()
+  const menuButton = useRef<HTMLButtonElement>(null)
   const dark = theme ? theme.resolved === 'dark' : localDark
   const rail = railProp ?? railState
   const all = items.flatMap((i) => [i, ...(i.children ?? [])])
@@ -175,6 +185,8 @@ function Frame({
   const activeWorkspace = workspaces?.find((w) => w.id === workspaceId) ?? workspaces?.[0]
   const open = Boolean(panel)
   const shownPanel = useDrawerItem(panel)
+  const bar = narrow && renderSidebar && mobileTabs
+  if (sheetOpen && (open || !narrow)) setSheetOpen(false)
 
   const setRail = (next: boolean) => { setRailState(next); onRailChange?.(next) }
   const toggleTheme = () => (theme ? theme.set({ appearance: dark ? 'light' : 'dark' }) : setLocalDark(!dark))
@@ -291,6 +303,7 @@ function Frame({
 
   const sidebar = (inSheet: boolean) => {
     const slim = rail && !inSheet
+    if (renderSidebar) return renderSidebar({ rail: slim, inSheet, setRail: inSheet ? () => setSheetOpen(false) : setRail, go })
     return (
       <ShellContext.Provider value={{ rail: slim, inSheet, closeSheet: () => setSheetOpen(false) }}>
         {(!inSheet || workspaces || search) && <div className={shell.head}>
@@ -319,6 +332,62 @@ function Frame({
 
   const panelKey = shownPanel?.id ?? shownPanel?.title
   const slide = sheet('right')
+  const pageCanvas = (
+    <Tabs className={shell.main} value={currentTab} onValueChange={(next) => { setTabs((all) => ({ ...all, [current.id]: next })); onTabChange?.(next, current.id) }}>
+      <header className={shell.header}>
+        <div className={shell.bar}>
+          <div className={shell.lead}>
+            <span className={shell.mobile}><Button ref={menuButton} iconOnly variant="ghost" size="sm" aria-label="Open menu" aria-expanded={sheetOpen} aria-haspopup="dialog" onClick={() => setSheetOpen(true)}><Menu size={iconSize.lg} aria-hidden="true" /></Button></span>
+            {!renderSidebar && <span className={shell.wide}><Button iconOnly variant="ghost" size="sm" aria-label="Collapse sidebar" aria-pressed={rail} onClick={() => setRail(!rail)}><PanelLeft size={iconSize.md} aria-hidden="true" /></Button></span>}
+          </div>
+          <div className={shell.heading}>
+            {current.back && (
+              <span className={shell.back}>
+                <Button variant="ghost" size="sm" onClick={current.back.onClick}><ChevronLeft size={iconSize.md} aria-hidden="true" /> {current.back.label}</Button>
+              </span>
+            )}
+            {breadcrumbs && (
+              <span className={shell.trail}>
+                <Breadcrumb items={[{ label: activeWorkspace?.name ?? brand, onClick: () => go(all[0].id) }, ...(parent ? [{ label: parent.label, onClick: () => go(parent.children![0].id) }] : []), { label: title }]} />
+              </span>
+            )}
+            <h2 className={breadcrumbs ? `${shell.title} ${shell.trailed}` : shell.title}>
+              <AnimatePresence mode="popLayout" initial={false}>
+                <motion.span key={current.id} {...swap(1)}>{title}</motion.span>
+              </AnimatePresence>
+            </h2>
+          </div>
+          {current.actions && <div className={shell.pageActions}>{current.actions}</div>}
+          <div className={shell.actions}>
+            {actions}
+            {themeToggle && (
+              <Button iconOnly variant="ghost" size="sm" aria-label={dark ? 'Use light theme' : 'Use dark theme'} onClick={toggleTheme}>
+                <AnimatePresence mode="popLayout" initial={false}>
+                  <motion.span key={dark ? 'sun' : 'moon'} className={shell.themeIcon} {...swap(dark ? -1 : 1)}>{dark ? <Sun size={iconSize.md} aria-hidden="true" /> : <Moon size={iconSize.md} aria-hidden="true" />}</motion.span>
+                </AnimatePresence>
+              </Button>
+            )}
+          </div>
+        </div>
+        {current.tabs && (
+          <div className={shell.tabs}>
+            <TabsList key={current.id} variant="line" aria-label={`${title} views`}>
+              {current.tabs.map((t) => <TabsTrigger key={t.id} value={t.id} count={t.count}>{t.label}</TabsTrigger>)}
+            </TabsList>
+          </div>
+        )}
+      </header>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div key={current.id} className={shell.region} data-page-content data-flush={current.flush || undefined} {...(reduced ? {} : enter)}>
+          <div className={shell.content} {...(bar ? { role: "tabpanel", id: liquidPanelId(bar.id, current.id), "aria-labelledby": liquidTabId(bar.id, current.id) } : {})}>
+            {current.description && <p className={shell.description}>{current.description}</p>}
+            {current.content}
+            {current.tabs?.map((t) => <TabsContent key={t.id} value={t.id} className={shell.tabPanel}>{t.content}</TabsContent>)}
+          </div>
+        </motion.div>
+      </AnimatePresence>
+    </Tabs>
+  )
 
   return (
     <div
@@ -327,65 +396,24 @@ function Frame({
       data-theme={!theme && localDark ? 'dark' : undefined}
       data-rail={rail || undefined}
       data-height={height}
+      data-sidebar-layout={renderSidebar ? sidebarLayout : undefined}
       onKeyDown={(e) => { if (e.key === 'Escape' && open && !narrow && !e.defaultPrevented) onPanelClose?.() }}
     >
-      <aside className={shell.side}>
-        <div className={shell.sideInner}>{sidebar(false)}</div>
-      </aside>
-      <Tabs className={shell.main} value={currentTab} onValueChange={(next) => { setTabs((all) => ({ ...all, [current.id]: next })); onTabChange?.(next, current.id) }}>
-        <header className={shell.header}>
-          <div className={shell.bar}>
-            <div className={shell.lead}>
-              <span className={shell.mobile}><Button iconOnly variant="ghost" size="sm" aria-label="Open menu" aria-expanded={sheetOpen} aria-haspopup="dialog" onClick={() => setSheetOpen(true)}><Menu size={iconSize.lg} aria-hidden="true" /></Button></span>
-              <span className={shell.wide}><Button iconOnly variant="ghost" size="sm" aria-label="Collapse sidebar" aria-pressed={rail} onClick={() => setRail(!rail)}><PanelLeft size={iconSize.md} aria-hidden="true" /></Button></span>
-            </div>
-            <div className={shell.heading}>
-              {current.back && (
-                <span className={shell.back}>
-                  <Button variant="ghost" size="sm" onClick={current.back.onClick}><ChevronLeft size={iconSize.md} aria-hidden="true" /> {current.back.label}</Button>
-                </span>
-              )}
-              {breadcrumbs && (
-                <span className={shell.trail}>
-                  <Breadcrumb items={[{ label: activeWorkspace?.name ?? brand, onClick: () => go(all[0].id) }, ...(parent ? [{ label: parent.label, onClick: () => go(parent.children![0].id) }] : []), { label: title }]} />
-                </span>
-              )}
-              <h2 className={breadcrumbs ? `${shell.title} ${shell.trailed}` : shell.title}>
-                <AnimatePresence mode="popLayout" initial={false}>
-                  <motion.span key={current.id} {...swap(1)}>{title}</motion.span>
-                </AnimatePresence>
-              </h2>
-            </div>
-            {current.actions && <div className={shell.pageActions}>{current.actions}</div>}
-            <div className={shell.actions}>
-              {actions}
-              {themeToggle && (
-                <Button iconOnly variant="ghost" size="sm" aria-label={dark ? 'Use light theme' : 'Use dark theme'} onClick={toggleTheme}>
-                  <AnimatePresence mode="popLayout" initial={false}>
-                    <motion.span key={dark ? 'sun' : 'moon'} className={shell.themeIcon} {...swap(dark ? -1 : 1)}>{dark ? <Sun size={iconSize.md} aria-hidden="true" /> : <Moon size={iconSize.md} aria-hidden="true" />}</motion.span>
-                  </AnimatePresence>
-                </Button>
-              )}
-            </div>
-          </div>
-          {current.tabs && (
-            <div className={shell.tabs}>
-              <TabsList key={current.id} variant="line" aria-label={`${title} views`}>
-                {current.tabs.map((t) => <TabsTrigger key={t.id} value={t.id} count={t.count}>{t.label}</TabsTrigger>)}
-              </TabsList>
-            </div>
-          )}
-        </header>
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div key={current.id} className={shell.region} data-page-content data-flush={current.flush || undefined} {...enter}>
-            <div className={shell.content}>
-              {current.description && <p className={shell.description}>{current.description}</p>}
-              {current.content}
-              {current.tabs?.map((t) => <TabsContent key={t.id} value={t.id} className={shell.tabPanel}>{t.content}</TabsContent>)}
-            </div>
-          </motion.div>
-        </AnimatePresence>
-      </Tabs>
+      {renderSidebar ? (
+        <motion.div className={shell.side} layout={reduced ? false : 'position'} transition={transitions.layout}>{sidebar(false)}</motion.div>
+      ) : (
+        <aside className={shell.side}>
+          <div className={shell.sideInner}>{sidebar(false)}</div>
+        </aside>
+      )}
+      {renderSidebar ? (
+        <motion.div className={shell.canvas} layout={reduced ? false : 'position'} transition={transitions.layout}>
+          {pageCanvas}
+          {bar && <div className={shell.bottom}>
+            <MobileTabBar {...bar} value={current.id} onChange={go} labels="none" label="Pages" />
+          </div>}
+        </motion.div>
+      ) : pageCanvas}
 
       <AnimatePresence>
         {panel && !narrow && (
@@ -412,7 +440,8 @@ function Frame({
         )}
       </Drawer>
       <Drawer open={sheetOpen} onOpenChange={setSheetOpen}>
-        <DrawerContent side="left" size="sm" title={`${brand} menu`} className={shell.drawer} aria-describedby={undefined}>
+        <DrawerContent side="left" size="sm" title={`${brand} menu`} className={shell.drawer} aria-describedby={undefined}
+          onCloseAutoFocus={event => { event.preventDefault(); if (!open) menuButton.current?.focus({ preventScroll: true }) }}>
           {sidebar(true)}
         </DrawerContent>
       </Drawer>

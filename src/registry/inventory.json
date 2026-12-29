@@ -6,8 +6,8 @@
   "pro": 211,
   "uncovered": [],
   "notCovered": [],
-  "extraItems": 49,
-  "distinctItems": 397,
+  "extraItems": 51,
+  "distinctItems": 399,
   "responsivePass": true,
   "accessibilityPass": true,
   "withDedicatedAssertions": 50,
@@ -9393,7 +9393,7 @@
       "utils"
      ]
     },
-    "registry": "generated, resolution checked"
+    "registry": "install verified in clean projects"
    }
   },
   {
@@ -26062,6 +26062,73 @@
    "registry": "generated, resolution checked"
   },
   {
+   "localName": "sidebar",
+   "kind": "component",
+   "category": "navigation",
+   "path": [
+    "src/components/navigation/sidebar/sidebar-art.ts",
+    "src/components/navigation/sidebar/sidebar-data.ts",
+    "src/components/navigation/sidebar/sidebar-panels.tsx",
+    "src/components/navigation/sidebar/sidebar.module.css",
+    "src/components/navigation/sidebar/sidebar.tsx"
+   ],
+   "origin": "original (MIT)",
+   "license": "MIT",
+   "status": "implemented (original)",
+   "variants": {
+    "own": [],
+    "showcase": false,
+    "global": [
+     "light",
+     "dark",
+     "system",
+     "8 accents",
+     "3 densities",
+     "4 brand shapes",
+     "reduced motion"
+    ]
+   },
+   "animation": "own motion (Motion for React)",
+   "responsive": {
+    "widths": [
+     320,
+     375,
+     768,
+     1024,
+     1440
+    ],
+    "passed": true
+   },
+   "accessibility": {
+    "axeLightAndDark": true,
+    "consoleClean": true
+   },
+   "documentation": "docs page with preview, props, usage, source and guidance",
+   "tests": [
+    "render (vitest)",
+    "browser sweep",
+    "browser interaction smoke"
+   ],
+   "dependencies": {
+    "npm": [
+     "lucide-react",
+     "motion"
+    ],
+    "registry": [
+     "button",
+     "foundation",
+     "input",
+     "kit",
+     "motion",
+     "search-field",
+     "segmented-control",
+     "select",
+     "switch"
+    ]
+   },
+   "registry": "generated, resolution checked"
+  },
+  {
    "localName": "step-rail",
    "kind": "component",
    "category": "navigation",
@@ -26443,6 +26510,7 @@
      "drawer",
      "foundation",
      "kbd",
+     "mobile-tab-bar",
      "motion",
      "tabs",
      "theme-provider",
@@ -26451,6 +26519,75 @@
     ]
    },
    "registry": "install verified in clean projects"
+  },
+  {
+   "localName": "sidebar-shell",
+   "kind": "block",
+   "category": "navigation",
+   "path": [
+    "src/blocks/navigation/sidebar-shell-data.ts",
+    "src/blocks/navigation/sidebar-shell.module.css",
+    "src/blocks/navigation/sidebar-shell.tsx"
+   ],
+   "origin": "original (MIT)",
+   "license": "MIT",
+   "status": "implemented (original)",
+   "variants": {
+    "own": [
+     "docked",
+     "inset",
+     "floating",
+     "rail"
+    ],
+    "showcase": false,
+    "global": [
+     "light",
+     "dark",
+     "system",
+     "8 accents",
+     "3 densities",
+     "4 brand shapes",
+     "reduced motion"
+    ]
+   },
+   "animation": "own motion (Motion for React)",
+   "responsive": {
+    "widths": [
+     320,
+     375,
+     768,
+     1024,
+     1440
+    ],
+    "passed": true
+   },
+   "accessibility": {
+    "axeLightAndDark": true,
+    "consoleClean": true
+   },
+   "documentation": "docs page with preview, props, usage, source and guidance",
+   "tests": [
+    "render (vitest)",
+    "browser sweep",
+    "browser interaction smoke"
+   ],
+   "dependencies": {
+    "npm": [
+     "lucide-react",
+     "motion"
+    ],
+    "registry": [
+     "animated-counter",
+     "app-shell",
+     "button",
+     "foundation",
+     "motion",
+     "segmented-control",
+     "select",
+     "sidebar"
+    ]
+   },
+   "registry": "generated, resolution checked"
   },
   {
    "localName": "admin-dashboard",

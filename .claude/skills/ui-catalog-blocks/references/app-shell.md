@@ -42,6 +42,9 @@ import { AppShell } from './components/ui-system/blocks/navigation/app-shell'
 | `workspaces` | `Workspace[]` |  | Shows a workspace switcher in place of the brand. |
 | `workspace` | `string` |  | The active workspace id. Pair with onWorkspaceChange. |
 | `onWorkspaceChange` | `(id: string) => void` |  | Called once a workspace switch has finished. |
+| `renderSidebar` | `(state: { rail: boolean; inSheet: boolean; setRail: (next: boolean) => void; go: (page: string) => void }) => ReactNode` |  | Supply a complete navigation surface for both the desktop frame and the phone drawer. |
+| `sidebarLayout` | `'docked' \| 'inset' \| 'floating'` |  | Frame treatment for a custom sidebar. |
+| `mobileTabs` | `{ id: string; items: TabItem[] }` |  | Compact navigation for narrow custom shells. Values correspond to page ids. |
 | `search` | `ReactNode` |  | A slot under the brand, usually a ShellSearch. It can read useShell() to draw an icon-only form. |
 | `panel` | `ShellPanel \| null` |  | A detail panel that slides over the page from the right. Null or left out closes it. |
 | `onPanelClose` | `() => void` |  | Called when the panel asks to close, by its button, Escape or a page change. |
@@ -55,12 +58,12 @@ import { AppShell } from './components/ui-system/blocks/navigation/app-shell'
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `animated-counter`, `avatar`, `breadcrumb`, `button`, `command-palette`, `copy-button`, `drawer`, `kbd`, `tabs`, `tooltip`, `workspace-switcher`.
-Used by: `crm-contacts`, `docs-sidebar`, `docs-site`, `gantt-timeline`, `help-center`, `inbox-triage`, `invoice-studio`, `kanban-board`, `mail-sidebar`, `market-terminal`, `metrics-dashboard`, `month-calendar` and 7 more.
+Built from: `animated-counter`, `avatar`, `breadcrumb`, `button`, `command-palette`, `copy-button`, `drawer`, `kbd`, `mobile-tab-bar`, `tabs`, `tooltip`, `workspace-switcher`.
+Used by: `crm-contacts`, `docs-sidebar`, `docs-site`, `gantt-timeline`, `help-center`, `inbox-triage`, `invoice-studio`, `kanban-board`, `mail-sidebar`, `market-terminal`, `metrics-dashboard`, `month-calendar` and 8 more.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-strong`, `--card-gap`, `--card-pad`, `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--foreground`, `--nav-item-height`, `--radius-control`, `--radius-panel`, `--ring`, `--ring-strong`, `--row-height`, `--shadow-floating`, `--success`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--accent-foreground`, `--accent-strong`, `--card-gap`, `--card-pad`, `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--foreground`, `--nav-item-height`, `--radius-control`, `--radius-panel`, `--ring`, `--ring-strong`, `--row-height`, `--shadow-floating`, `--shadow-raised`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
@@ -71,6 +74,7 @@ Follows the density mode through `--card-pad`, `--control-height-lg`, `--control
 - A `GlideHighlight` follows the pointer and keyboard between rows.
 - Presets: `collapse`, `enter`, `fade`, `sheet`, `swap`, `transitions`.
 - Entrances and exits are animated and can be interrupted.
+- Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 

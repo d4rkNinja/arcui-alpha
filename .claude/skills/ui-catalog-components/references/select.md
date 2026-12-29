@@ -56,7 +56,7 @@ export function RegionSelect() {
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
-Used by: `alert-rules`, `chat-workspace`, `crm-contacts`, `env-variables`, `gantt-timeline`, `help-center`, `import-wizard`, `inline-translate`, `invite-people`, `invoice-studio`, `kanban-board`, `knowledge-base` and 11 more.
+Used by: `alert-rules`, `chat-workspace`, `crm-contacts`, `env-variables`, `gantt-timeline`, `help-center`, `import-wizard`, `inline-translate`, `invite-people`, `invoice-studio`, `kanban-board`, `knowledge-base` and 13 more.
 
 ## Tokens
 

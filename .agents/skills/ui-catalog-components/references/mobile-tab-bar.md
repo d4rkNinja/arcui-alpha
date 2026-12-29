@@ -40,6 +40,7 @@ import { MobileTabBar } from './components/ui-system/components/navigation/mobil
 One primary navigation per screen. Mark the current place with `aria-current`; the travelling indicator follows it. Pair with `page-header` for the title and the primary action.
 
 Built from: `button`, `segmented-control`.
+Used by: `app-shell`.
 
 ## Tokens
 

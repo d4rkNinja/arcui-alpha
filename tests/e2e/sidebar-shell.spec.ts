@@ -1,0 +1,48 @@
+import { expect, test } from '@playwright/test'
+
+test('sidebar layouts keep the current page, view and saved records', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('./#/preview/sidebar-shell?theme=light')
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  await button('Save South elevation').click()
+  await button('Saved 2').click()
+  await expect(page.locator('[data-record]')).toHaveCount(2)
+  await button('Grid view').click()
+  for (const layout of ['Floating', 'Rail', 'Docked', 'Inset']) {
+    await button(layout).click()
+    await expect(button(layout === 'Rail' ? 'Expand sidebar' : 'Collapse sidebar')).toBeVisible()
+    await expect(button('List view')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Saved' })).toBeVisible()
+    await expect(button('Save South elevation')).toHaveAttribute('aria-pressed', 'true')
+  }
+  await page.getByRole('button', { name: /^Open South elevation/ }).click()
+  await expect(button('Close panel')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('button', { name: /^Open South elevation/ })).toBeFocused()
+  await page.getByRole('combobox', { name: 'Sample workspace' }).click()
+  await page.getByRole('option').nth(1).click()
+  await expect(page.getByRole('combobox', { name: 'Period' })).toBeVisible()
+})
+
+test.describe('phone navigation', () => {
+  test.use({ viewport: { width: 320, height: 760 }, hasTouch: true, reducedMotion: 'reduce' })
+  test('rail tabs and drawer navigate the same workspace', async ({ page }) => {
+    await page.goto('./#/preview/sidebar-shell?theme=light')
+    const menu = page.getByRole('button', { name: 'Open menu' })
+    await page.getByRole('button', { name: 'Rail', exact: true }).tap()
+    await page.getByRole('tab', { name: 'Saved' }).tap()
+    await expect(page.getByRole('tabpanel', { name: 'Saved' })).toBeVisible()
+    await page.keyboard.press('ArrowRight')
+    await expect(page.getByRole('tabpanel', { name: 'Recent' })).toBeVisible()
+    await menu.tap()
+    await page.getByRole('dialog').getByRole('button', { name: 'Drawings 4' }).tap()
+    await expect(page.getByRole('tab', { name: 'Drawings' })).toHaveAttribute('aria-selected', 'true')
+    await expect(menu).toBeFocused()
+    await menu.tap()
+    await page.getByRole('dialog').getByRole('button', { name: 'Ground floor' }).tap()
+    await expect(page.getByRole('dialog', { name: 'Ground floor' })).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+  })
+})

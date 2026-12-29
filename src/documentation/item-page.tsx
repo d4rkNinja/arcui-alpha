@@ -111,7 +111,11 @@ function ItemView({ item, saved, toggle }: { item: Item } & SavedProps) {
   }, [item.name, item.path])
   const importPath = `@/components/ui-system/${item.path.replace('../', '').replace('.tsx', '')}`
   const usage = `import { ${component} } from '${importPath}'\n\nexport function Example() {\n  return <${component}${props.filter((p) => !p.optional).map((p) => ` ${p.name}={${p.name}}`).join('')} />\n}`
-  const related = items.filter((i) => i.category === item.category && i.kind === item.kind && i.name !== item.name).slice(0, 6)
+  const companion = item.name === 'sidebar' ? 'sidebar-shell' : item.name === 'sidebar-shell' ? 'sidebar' : undefined
+  const related = [
+    ...items.filter(i => i.name === companion),
+    ...items.filter(i => i.category === item.category && i.kind === item.kind && i.name !== item.name),
+  ].slice(0, 6)
 
   return (
     <>

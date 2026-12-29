@@ -112,3 +112,31 @@ button.group:hover { color: var(--foreground); }
 }
 @media (pointer: coarse) { .link, button.group, .tile { min-height: var(--touch-target); } }
 @media (prefers-reduced-motion: reduce) { .link, .icon, .group svg, .caret { transition: none; } }
+
+/* Custom navigation supplies its own brand, fold button and scroll container. */
+.canvas { display: flex; flex: 1 1 0; min-width: 0; flex-direction: column; background: var(--surface); }
+.shell[data-sidebar-layout] .side { width: clamp(var(--width-sidebar), 32cqi, var(--width-popover)); background: transparent; border: 0; }
+.shell[data-sidebar-layout][data-rail] .side { width: var(--width-rail); }
+.shell[data-sidebar-layout] .lead:empty { display: none; }
+.shell[data-sidebar-layout] .header { position: relative; }
+.shell[data-sidebar-layout] .content { padding: clamp(var(--space-3), 3cqi, var(--space-8)); }
+@container (min-width: 700px) {
+  .shell[data-sidebar-layout] .lead { display: none; }
+  .shell[data-sidebar-layout="docked"] .side { border-inline-end: var(--border-width) solid var(--border); }
+  .shell[data-sidebar-layout="inset"] .canvas { margin: var(--space-2) var(--space-2) var(--space-2) 0; }
+  .shell[data-sidebar-layout="floating"] .canvas { margin: var(--space-3) var(--space-3) var(--space-3) 0; }
+  .shell[data-sidebar-layout="floating"] .side { margin: var(--space-3); }
+  .shell:is([data-sidebar-layout="inset"], [data-sidebar-layout="floating"]) .canvas {
+    border-radius: var(--radius-panel); overflow: clip;
+    box-shadow: 0 0 0 var(--border-width) var(--ring), var(--shadow-resting);
+  }
+}
+
+.bottom { flex: none; padding: var(--space-2); }
+@container (max-width: 699px) {
+  .shell:is([data-sidebar-layout="inset"], [data-sidebar-layout="floating"]) .canvas {
+    margin: var(--space-1); border-radius: var(--radius-panel); overflow: clip;
+    box-shadow: 0 0 0 var(--border-width) var(--ring), var(--shadow-resting);
+  }
+  .shell[data-sidebar-layout="floating"] .canvas { margin: var(--space-2); box-shadow: var(--shadow-raised); }
+}

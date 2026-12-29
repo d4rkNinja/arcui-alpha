@@ -137,6 +137,7 @@ Once you have chosen an item, read `references/<id>.md` in this folder for its e
 - `page-header`: The top of a project, repository, or record page with breadcrumbs, status, people, and tabs. Detail pages with long content where the header should fold into a compact bar as people scroll. Avoid: Use tabs and breadcrumb on their own when the page only needs navigation, not status and people. Use workspace-sidebar for app-level navigation between sections.
 - `selection-toolbar`: Selected rows need batch actions in a floating bar that you position yourself. Avoid: Escape calls `onClear`; use `action-toolbar` for actions that are always visible.
 - `sidebar-rail`: An app needs a frame whose left sidebar folds to a rail, with nested pages, a breadcrumb and a phone sheet. Avoid: Use `app-shell` for tabs, a detail panel or a full height screen.
+- `sidebar-shell`: Build an application with a docked, inset, floating or compact sidebar, an animated page area and a detail inspector that becomes a drawer on phones. Avoid: Use sidebar on its own for a single navigation panel, or app-shell for grouped nested navigation and page tabs.
 - `workspace-sidebar`: A product sidebar needs a workspace switcher, live search, reorderable favorites, inline new project and an account row. Avoid: It folds to a rail with the [ key; use `docs-sidebar` for documentation.
 
 ## Notifications blocks
