@@ -459,6 +459,10 @@
   "use": "A profile page needs a cover, identity, facts, counts, activity and project tabs and an edit sheet.",
   "avoid": "Use `hover-card` for a short preview of a person."
  },
+ "memory-review": {
+  "use": "Choose which remembered preferences to include in the next reply.",
+  "avoid": "Selection is local. Connect onSelection to your app to persist it."
+ },
  "metric-explorer": {
   "use": "Owners need to pick one of four headline measures and scrub its history against the period before, over 30 days to 12 months.",
   "avoid": "The measures and series are built in with no data prop; for your own figures use `kpi-drilldown` or `line-chart`."
@@ -607,6 +611,10 @@
   "use": "A team needs to edit prompt templates with variables, compare versions against test items and promote one to production.",
   "avoid": "Runs are simulated and ignore your template text; to score versions across many cases use `eval-suite`."
  },
+ "prompt-variables": {
+  "use": "Fill reusable prompt fields and copy the completed instructions.",
+  "avoid": "Use prompt-composer to send a chat message."
+ },
  "proportion-bar": {
   "use": "A panel must show how one total splits into a few shares, such as seats by language, with exact values listed beside it.",
   "avoid": "For splits across several periods use `stacked-bar-chart`; for a ring or unit grid use `donut-chart` or `waffle-chart`."
@@ -686,6 +694,10 @@
  "request-path": {
   "use": "A teaching page needs to explain how a domain name lookup travels between servers and why asking again is faster.",
   "avoid": "An animation that resolves nothing; for real request spans use `trace-waterfall`, for DNS record setup use `domain-verify`."
+ },
+ "response-versions": {
+  "use": "Browse and copy alternative drafts of one reply.",
+  "avoid": "Use model-compare for a blind comparison between models."
  },
  "revenue-explorer": {
   "use": "Treasurers need to see new, raised and lapsed recurring pledges over time, zoom into a range and compare it with earlier months.",

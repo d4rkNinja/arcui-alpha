@@ -80,6 +80,12 @@ Once you have chosen an item, read `references/<id>.md` in this folder for its e
 - `theme-switch`: A single light and dark toggle in an app or marketing top bar. Pages that want to run their own view transition from the button's position. Avoid: Use user-menu when theme choice, including system, belongs inside an account menu. Use theme-switch-rise for quiet product chrome, or theme-switch-split for a dramatic showcase change.
 - `undo-history`: An editor needs undo and redo with a clickable list of labelled changes, with state held by its useHistory hook. Avoid: For undoing removal of list rows use `undoable-list`; for a read-only event log use `timeline`.
 
+## AI components
+
+- `memory-review`: Choose which remembered preferences to include in the next reply. Avoid: Selection is local. Connect onSelection to your app to persist it.
+- `prompt-variables`: Fill reusable prompt fields and copy the completed instructions. Avoid: Use prompt-composer to send a chat message.
+- `response-versions`: Browse and copy alternative drafts of one reply. Avoid: Use model-compare for a blind comparison between models.
+
 ## Data display components
 
 - `agent-handoffs`: Show how one job moved between a few agents or tools, in order, after the run or while explaining it. Avoid: Past about six agents the names get too close; for work running at the same time use `run-timeline`.

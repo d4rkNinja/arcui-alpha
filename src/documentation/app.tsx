@@ -1,5 +1,5 @@
 import { Moon, Sun } from 'lucide-react'
-import { useEffect, useState, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { ElasticIndicator, GlideHighlight } from '../design-system/motion/indicator'
 import { defaultDensity, iconSize, type Density } from '../design-system/tokens/tokens'
 import { useTheme } from '../design-system/themes/theme-provider'
@@ -7,13 +7,13 @@ import { Button } from '../components/actions/button/button'
 import SegmentedControl from '../components/inputs/segmented-control/segmented-control'
 import { SearchField } from '../components/inputs/search-field/search-field'
 import { items } from '../examples/catalog'
-import { ItemPage } from './item-page'
+import { Library } from './library'
 import { AiIntegration, Animation, Changelog, DesignSystem, GettingStarted, Installation, Listing, Overview, Themes } from './pages'
 import { Preview } from './preview'
 import { useRoute } from './router'
 import s from './docs.module.css'
 
-const sections = [['', 'Overview'], ['getting-started', 'Getting started'], ['design-system', 'Design system'], ['themes', 'Themes'], ['animation', 'Animation system'], ['components', 'Components'], ['animated', 'Animated components'], ['charts', 'Charts'], ['blocks', 'Blocks'], ['templates', 'Templates'], ['installation', 'Installation guides'], ['ai', 'AI integration'], ['changelog', 'Changelog']]
+const sections = [['', 'Overview'], ['getting-started', 'Getting started'], ['design-system', 'Design system'], ['themes', 'Themes'], ['animation', 'Animation system'], ['components', 'Components'], ['ai-library', 'AI components'], ['animated', 'Animated components'], ['charts', 'Charts'], ['blocks', 'Blocks'], ['templates', 'Templates'], ['installation', 'Installation guides'], ['ai', 'AI integration'], ['changelog', 'Changelog']]
 
 function Search() {
   const [query, setQuery] = useState('')
@@ -37,14 +37,14 @@ function Search() {
   )
 }
 
-function Content({ page, name }: { page: string; name: string }) {
+function Content({ page }: { page: string }) {
   switch (page) {
-    case 'item': return <ItemPage name={name} />
     case 'getting-started': return <GettingStarted />
     case 'design-system': return <DesignSystem />
     case 'themes': return <Themes />
     case 'animation': return <Animation />
     case 'components': return <Listing key={page} title="Components" lead="Atomic and composed components." kinds={['component']} />
+    case 'ai-library': return <Listing title="AI components" lead="Explore prompts, responses and agent workflows." kinds={['component', 'block']} ai />
     case 'animated': return <Listing key={page} title="Animated components" lead="Items where motion is the main feature." kinds={['component']} animated />
     case 'charts': return <Listing key={page} title="Charts" lead="Interactive charts with smooth data transitions." kinds={['chart']} />
     case 'blocks': return <Listing key={page} title="Blocks" lead="Working feature sections." kinds={['block']} />
@@ -59,27 +59,36 @@ function Content({ page, name }: { page: string; name: string }) {
 export function App() {
   const { segments, query } = useRoute()
   const theme = useTheme()
+  const nav = useRef<HTMLElement>(null)
   const [page = '', name = ''] = segments
   useEffect(() => {
-    if (page !== 'preview') window.scrollTo(0, 0)
+    if (page === 'preview') return
+    window.scrollTo(0, 0)
+    const menu = nav.current
+    const current = menu?.querySelector<HTMLElement>('[aria-current="page"]')
+    if (menu && current && menu.scrollWidth > menu.clientWidth) {
+      menu.scrollLeft = current.offsetLeft - (menu.clientWidth - current.offsetWidth) / 2
+    }
   }, [page, name])
   if (page === 'preview') return <Preview name={name} view={query.get('view')} />
+  const themeToggle = <Button iconOnly variant="ghost" aria-label={theme.resolved === 'dark' ? 'Use light theme' : 'Use dark theme'} onClick={() => theme.set({ appearance: theme.resolved === 'dark' ? 'light' : 'dark' })}><span className={s.themeIcon} key={theme.resolved}>{theme.resolved === 'dark' ? <Sun size={iconSize.md} /> : <Moon size={iconSize.md} />}</span></Button>
+  if (page === 'item') return <Library name={name} tools={<><Search />{themeToggle}</>} />
   return (
     <div className={s.layout}>
       <header className={s.header}>
         <a className={s.brand} href="#/">UI System</a>
         <Search />
         <SegmentedControl className={s.density} label="Density" value={theme.density} onValueChange={(v) => theme.set({ density: v as Density })} options={(['compact', defaultDensity, 'comfortable'] as const).map((value) => ({ value, label: value[0].toUpperCase() + value.slice(1) }))} />
-        <Button iconOnly variant="ghost" aria-label={theme.resolved === 'dark' ? 'Use light theme' : 'Use dark theme'} onClick={() => theme.set({ appearance: theme.resolved === 'dark' ? 'light' : 'dark' })}>{theme.resolved === 'dark' ? <Sun size={iconSize.md} /> : <Moon size={iconSize.md} />}</Button>
+        {themeToggle}
       </header>
-      <nav className={s.side} aria-label="Documentation">
+      <nav ref={nav} className={s.side} aria-label="Documentation">
         <GlideHighlight selector="a:focus-visible" hover="a" className={s.navHighlight} />
         <ElasticIndicator selector='a[aria-current="page"]' className={s.navPill} />
         {sections.map(([path, label]) => (
           <a key={path} className={s.navLink} href={`#/${path}`} aria-current={page === path ? 'page' : undefined}>{label}</a>
         ))}
       </nav>
-      <main className={s.main}><Content page={page} name={name} /></main>
+      <main className={s.main}><Content page={page} /></main>
     </div>
   )
 }

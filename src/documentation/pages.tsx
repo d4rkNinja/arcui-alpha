@@ -1,7 +1,9 @@
+import { RotateCcw } from 'lucide-react'
 import { Suspense, useEffect, useRef, useState } from 'react'
-import { motion } from 'motion/react'
+import { useReducedMotion } from '../hooks/use-reduced-motion'
+import { AnimatePresence, motion } from 'motion/react'
 import { ElasticIndicator, GlideHighlight } from '../design-system/motion/indicator'
-import { enter, item as rise, press, lift, pop, collapse, shake, success, draw, staggered, transitions } from '../design-system/motion/presets'
+import { cascade, page, enter, item as rise, press, lift, pop, collapse, shake, success, draw, staggered, transitions } from '../design-system/motion/presets'
 import * as tokens from '../design-system/tokens/tokens'
 import { useTheme } from '../design-system/themes/theme-provider'
 import { Button } from '../components/actions/button/button'
@@ -53,7 +55,7 @@ function HeroPanel() {
             <TabsTrigger value="usage">Usage</TabsTrigger>
             <TabsTrigger value="activity">Activity</TabsTrigger>
           </TabsList>
-          <span style={{ marginInlineStart: 'auto', display: 'inline-flex' }}><StatusDot status="online" label="Live" pulse size="sm" /></span>
+          <span style={{ marginInlineStart: 'auto', display: 'inline-flex' }}><StatusDot status="online" label="Sample" size="sm" /></span>
         </div>
         <div className={s.heroPanelBody}>
           {Object.entries(series).map(([key, data]) => (
@@ -62,7 +64,7 @@ function HeroPanel() {
                 label={key === 'revenue' ? 'Monthly revenue' : key === 'usage' ? 'Active people' : 'Sessions today'}
                 value={data.value}
                 prefix={key === 'revenue' ? '$' : undefined}
-                context="Sample data, last 8 weeks"
+                context="Last 8 weeks"
                 change={data.change}
                 trend={data.trend}
                 trendLabels={weeks}
@@ -72,8 +74,7 @@ function HeroPanel() {
           ))}
         </div>
         <div className={s.heroPanelFoot}>
-          <Button size="sm" status={status} successLabel="Published" onClick={publish}>Publish report</Button>
-          <Button size="sm" variant="secondary">Share</Button>
+          <Button size="sm" status={status} successLabel="Simulated" onClick={publish}>Simulate publish</Button>
           <span style={{ marginInlineStart: 'auto', display: 'inline-flex' }}><Switch label="Alerts" checked={alerts} onCheckedChange={setAlerts} /></span>
         </div>
       </div>
@@ -112,25 +113,27 @@ function Thumb({ item }: { item: Item }) {
 }
 
 export function Overview() {
+  const reduced = useReducedMotion()
+  const arrive = (index: number) => reduced ? {} : { ...enter, transition: cascade(index, 3) }
   const featured = ['button', 'line-chart', 'dialog', 'kanban', 'command-palette', 'sortable-data-table', 'morph-select', 'animated-counter'].map((n) => findItem(n)).filter((i): i is Item => !!i)
   return (
-    <motion.div className={s.page} {...enter}>
+    <div className={s.page}>
       <div className={s.hero}>
         <div className={s.heroCopy}>
-          <h1>One system for every interface</h1>
-          <p className={s.lead}>Components, charts, blocks and templates that share one token file and one motion engine. Install one item or a whole application.</p>
-          <ul className={s.heroStats}>
+          <motion.h1 {...arrive(0)}>One system for every interface</motion.h1>
+          <motion.p {...arrive(1)} className={s.lead}>Components, charts, blocks and templates that share one token file and one motion engine. Install one item or a whole application.</motion.p>
+          <motion.ul {...arrive(2)} className={s.heroStats}>
             <li><strong>{count('component')}</strong> components</li>
             <li><strong>{count('chart')}</strong> charts</li>
             <li><strong>{count('block')}</strong> blocks</li>
             <li><strong>{count('template')}</strong> templates</li>
-          </ul>
-          <div className={s.heroActions}>
+          </motion.ul>
+          <motion.div {...arrive(3)} className={s.heroActions}>
             <Button onClick={() => { window.location.hash = '#/getting-started' }}>Get started</Button>
             <Button variant="secondary" onClick={() => { window.location.hash = '#/components' }}>Browse components</Button>
-          </div>
+          </motion.div>
         </div>
-        <HeroPanel />
+        <motion.div {...arrive(2)}><HeroPanel /></motion.div>
       </div>
       <section>
         <h2 className={s.h2}>Everything renders live</h2>
@@ -146,7 +149,7 @@ export function Overview() {
           </li>
         ))}
       </ul>
-    </motion.div>
+    </div>
   )
 }
 
@@ -260,28 +263,62 @@ export function Themes() {
 }
 
 export function Animation() {
+  const reduced = useReducedMotion()
   const [run, setRun] = useState(0)
+  const [replays, setReplays] = useState<Record<string, number>>({})
+  const replayable = ['enter', 'pop', 'staggered', 'success', 'shake', 'draw']
   const [open, setOpen] = useState(true)
   const [tab, setTab] = useState('Day')
+  const [wide, setWide] = useState(false)
+  const [step, setStep] = useState(0)
   const demos: [string, string, React.ReactNode][] = [
-    ['press', 'Instant feedback and button press', <motion.button key="p" type="button" className={s.chip} {...press}>Press me</motion.button>],
-    ['lift', 'Hover lift for cards', <motion.div key="l" className={s.card} {...lift}>Hover me</motion.div>],
-    ['enter', 'Smooth entrance and exit', <motion.div key="e" className={s.card} {...enter}>Entrance</motion.div>],
-    ['pop', 'Overlay and menu pop', <motion.div key="o" className={s.card} {...pop}>Pop</motion.div>],
-    ['staggered', 'Staggered entrance', <motion.ul key="s" className={s.chips} {...staggered} style={{ padding: 0, listStyle: 'none' }}>{['One', 'Two', 'Three'].map((x) => <motion.li key={x} variants={rise} className={s.chip}>{x}</motion.li>)}</motion.ul>],
-    ['collapse', 'Expand and collapse', <div key="c"><Button type="button" variant="secondary" size="sm" aria-expanded={open} onClick={() => setOpen(!open)}>Toggle</Button>{open && <motion.div {...collapse} style={{ overflow: 'hidden' }}><p>Revealed content.</p></motion.div>}</div>],
-    ['success', 'Success feedback', <motion.div key="ok" className={s.card} {...success}>Saved</motion.div>],
-    ['shake', 'Error feedback', <motion.div key="no" className={s.card} {...shake}>Check this field</motion.div>],
-    ['draw', 'Drawn confirmation and chart lines', <svg key="d" viewBox="0 0 24 24" width="48" aria-hidden="true"><motion.path d="M5 13l4 4L19 7" fill="none" stroke="var(--success)" strokeWidth="2" {...draw} /></svg>],
-    ['layout', 'Shared layout and morphing', <motion.div key="m" layout transition={transitions.layout} className={s.card} style={{ width: run % 2 ? '100%' : '50%' }}>Morph</motion.div>],
+    ['page', 'Move between steps', <div key="steps" className={s.stepDemo}>
+      <div className={s.stepValue} aria-live="polite">
+        <AnimatePresence initial={false} mode="popLayout" custom={step ? 1 : -1}>
+          <motion.div
+            key={step}
+            {...(reduced ? {} : page(step ? 1 : -1))}
+            variants={{ leaving: (direction: number) => page(direction).exit }}
+            exit={reduced ? undefined : 'leaving'}
+          >{step ? '2. Review' : '1. Details'}</motion.div>
+        </AnimatePresence>
+      </div>
+      <Button size="sm" variant="secondary" onClick={() => setStep(step ? 0 : 1)}>{step ? 'Back' : 'Next'}</Button>
+    </div>],
+    ['press', 'Instant feedback and button press', <motion.button key="p" type="button" className={s.chip} {...(reduced ? {} : press)}>Press me</motion.button>],
+    ['lift', 'Hover lift for cards', <motion.div key="l" className={s.card} {...(reduced ? {} : lift)}>Hover me</motion.div>],
+    ['enter', 'Smooth entrance and exit', <motion.div key="e" className={s.card} {...(reduced ? {} : enter)}>Entrance</motion.div>],
+    ['pop', 'Overlay and menu pop', <motion.div key="o" className={s.card} {...(reduced ? {} : pop)}>Pop</motion.div>],
+    ['staggered', 'Staggered entrance', <motion.ul key="s" className={s.chips} {...(reduced ? {} : staggered)} style={{ padding: 0, listStyle: 'none' }}>{['One', 'Two', 'Three'].map((x) => <motion.li key={x} variants={rise} className={s.chip}>{x}</motion.li>)}</motion.ul>],
+    ['collapse', 'Expand and collapse', <div key="c"><Button type="button" variant="secondary" size="sm" aria-expanded={open} onClick={() => setOpen(!open)}>Toggle</Button><AnimatePresence>{open && <motion.div key="details" {...(reduced ? {} : collapse)} style={{ overflow: 'hidden' }}><p>Revealed content.</p></motion.div>}</AnimatePresence></div>],
+    ['success', 'Success feedback', <motion.div key="ok" className={s.card} {...(reduced ? {} : success)}>Saved</motion.div>],
+    ['shake', 'Error feedback', <motion.div key="no" className={s.card} {...(reduced ? {} : shake)}>Check this field</motion.div>],
+    ['draw', 'Drawn confirmation and chart lines', <svg key="d" viewBox="0 0 24 24" width="48" aria-hidden="true"><motion.path d="M5 13l4 4L19 7" fill="none" stroke="var(--success)" strokeWidth="2" {...(reduced ? {} : draw)} /></svg>],
+    ['layout', 'Resize the panel', <div key="m"><Button size="sm" variant="secondary" onClick={() => setWide(!wide)}>Resize</Button><motion.div layout={!reduced} transition={transitions.layout} className={s.card} style={{ height: 'auto', marginTop: 'var(--space-2)', width: wide ? '100%' : '50%' }}>Morph</motion.div></div>],
     // reuse-ok: these demos show the motion primitives on plain elements
     ['elastic indicator', 'The selected item: the leading edge arrives first', <div key="ei" className={s.tabsDemo}><ElasticIndicator selector='[aria-pressed="true"]' className={s.tabsPill} />{['Day', 'Week', 'Quarter'].map((x) => <button key={x} type="button" aria-pressed={tab === x} onClick={() => setTab(x)}>{x}</button>)}</div>],
-    ['glide highlight', 'The row under the pointer or keyboard', <ul key="gh" className={s.rows}><GlideHighlight hover="li" className={s.navHighlight} />{['Overview', 'Invoices', 'Settings'].map((x) => <li key={x}>{x}</li>)}</ul>],
+    ['glide highlight', 'The row under the pointer or keyboard', <ul key="gh" className={s.rows}><GlideHighlight selector="li:focus-visible" hover="li" className={s.navHighlight} />{['Overview', 'Invoices', 'Settings'].map((x) => <li tabIndex={0} key={x}>{x}</li>)}</ul>],
   ]
   return (
-    <Page title="Animation system" lead="One engine in src/design-system/motion. Every item spreads these presets, so timing and direction match everywhere.">
-      <div><Button onClick={() => setRun(run + 1)}>Replay all</Button></div>
-      <div className={s.cols}>{demos.map(([name, label, demo]) => <section key={name}><h2 className={s.h2}>{name}</h2><p className={s.muted}>{label}</p><div key={run}>{demo}</div></section>)}</div>
+    <Page title="Animation system" lead="Try the motion presets used across the library. Replay a single example or run them together.">
+      <div><Button onClick={() => { setRun(run + 1); setWide(!wide); setStep(step ? 0 : 1) }}>Replay all</Button></div>
+      <div className={`${s.cols} ${s.motionGrid}`}>
+        {demos.map(([name, label, demo]) => (
+          <section key={name}>
+            <header className={s.demoHead}>
+              <h2 className={s.h2}>{name}</h2>
+              {replayable.includes(name) && !reduced && (
+                <Button iconOnly variant="ghost" size="sm" aria-label={`Replay ${name}`}
+                  onClick={() => setReplays(previous => ({ ...previous, [name]: (previous[name] ?? 0) + 1 }))}>
+                  <RotateCcw size={tokens.iconSize.md} />
+                </Button>
+              )}
+            </header>
+            <p className={s.muted}>{label}</p>
+            <div key={replayable.includes(name) ? `${run}-${replays[name] ?? 0}` : name}>{demo}</div>
+          </section>
+        ))}
+      </div>
       <h2 className={s.h2}>Durations, delays, distances and scales</h2>
       {/* reuse-ok: a static token reference table with no sorting or selection */}
       <div className={s.cols}>{([['Duration (s)', tokens.duration], ['Delay (s)', tokens.delay], ['Distance (px)', tokens.distance], ['Scale', tokens.scale]] as const).map(([title, values]) => <div key={title} className={s.tableWrap}><table className={s.table}><thead><tr><th>{title}</th><th>Value</th></tr></thead><tbody>{Object.entries(values).map(([k, v]) => <tr key={k}><td><code>{k}</code></td><td><code>{v}</code></td></tr>)}</tbody></table></div>)}</div>
@@ -292,17 +329,17 @@ export function Animation() {
   )
 }
 
-export function Listing({ title, lead, kinds, animated }: { title: string; lead: string; kinds: Kind[]; animated?: boolean }) {
+export function Listing({ title, lead, kinds, animated, ai }: { title: string; lead: string; kinds: Kind[]; animated?: boolean; ai?: boolean }) {
   const [category, setCategory] = useState('all')
   const [origin, setOrigin] = useState('all')
   const [query, setQuery] = useState('')
-  const pool = items.filter((i) => kinds.includes(i.kind) && (!animated || i.category === 'motion' || i.category === 'typography' || i.category === 'special'))
+  const pool = items.filter((i) => kinds.includes(i.kind) && (!ai || i.category === 'ai') && (!animated || i.category === 'motion' || i.category === 'typography' || i.category === 'special'))
   const categories = ['all', ...new Set(pool.map((i) => i.category))].sort()
   const shown = pool.filter((i: Item) => (category === 'all' || i.category === category) && (origin === 'all' || i.origin === origin) && `${i.title} ${i.name}`.toLowerCase().includes(query.toLowerCase()))
   return (
     <Page title={title} lead={lead}>
       <SearchField label={`Filter ${title.toLowerCase()}`} placeholder={`Filter ${pool.length} items`} value={query} onValueChange={setQuery} resultCount={shown.length} />
-      <ChipGroup label="Category" multiple={false} value={[category]} onValueChange={(v) => setCategory(v[0] ?? 'all')} options={categories.map((c) => ({ value: c, label: c }))} />
+      {!ai && <ChipGroup label="Category" multiple={false} value={[category]} onValueChange={(v) => setCategory(v[0] ?? 'all')} options={categories.map((c) => ({ value: c, label: c }))} />}
       <div><SegmentedControl label="Origin" value={origin} onValueChange={setOrigin} options={[{ value: 'all', label: 'All sources' }, { value: 'arc', label: 'Arc (MIT)' }, { value: 'original', label: 'Original' }]} /></div>
       <p className={s.muted} role="status">{shown.length} shown</p>
       <ul className={s.previewGrid}>

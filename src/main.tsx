@@ -66,7 +66,7 @@ async function boot() {
   const { App } = await import('./documentation/app')
   root.render(
     <StrictMode>
-      <ThemeProvider storageKey={undefined}>
+      <ThemeProvider initial={{ appearance: 'dark', accent: 'blue' }}>
         <App />
       </ThemeProvider>
     </StrictMode>,

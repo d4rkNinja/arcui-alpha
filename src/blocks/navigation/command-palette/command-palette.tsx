@@ -200,7 +200,8 @@ export function CommandPalette({ items, placeholder = "Search commands", onSelec
     animate(highlightHeight, node.offsetHeight, move);
     animate(highlightOpacity, 1, { duration: reduced ? 0 : motionTokens.duration.instant });
     highlightShown.current = true;
-    node.scrollIntoView({ block: "nearest" });
+    // Inert catalogue previews must never scroll the surrounding page.
+    if (!node.closest("[inert]")) node.scrollIntoView({ block: "nearest" });
   }, [activeDomId, filtered, reduced, highlightY, highlightHeight, highlightOpacity]);
 
   function reset() {

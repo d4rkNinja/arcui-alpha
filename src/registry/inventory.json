@@ -6,8 +6,8 @@
   "pro": 211,
   "uncovered": [],
   "notCovered": [],
-  "extraItems": 46,
-  "distinctItems": 394,
+  "extraItems": 49,
+  "distinctItems": 397,
   "responsivePass": true,
   "accessibilityPass": true,
   "withDedicatedAssertions": 50,
@@ -24492,6 +24492,174 @@
      "motion",
      "slider",
      "utils"
+    ]
+   },
+   "registry": "generated, resolution checked"
+  },
+  {
+   "localName": "memory-review",
+   "kind": "component",
+   "category": "ai",
+   "path": [
+    "src/components/ai/memory-review/memory-review.tsx"
+   ],
+   "origin": "original (MIT)",
+   "license": "MIT",
+   "status": "implemented (original)",
+   "variants": {
+    "own": [],
+    "showcase": false,
+    "global": [
+     "light",
+     "dark",
+     "system",
+     "8 accents",
+     "3 densities",
+     "4 brand shapes",
+     "reduced motion"
+    ]
+   },
+   "animation": "through button, switch",
+   "responsive": {
+    "widths": [
+     320,
+     375,
+     768,
+     1024,
+     1440
+    ],
+    "passed": true
+   },
+   "accessibility": {
+    "axeLightAndDark": true,
+    "consoleClean": true
+   },
+   "documentation": "docs page with preview, props, usage, source and guidance",
+   "tests": [
+    "render (vitest)",
+    "browser sweep",
+    "browser interaction smoke"
+   ],
+   "dependencies": {
+    "npm": [],
+    "registry": [
+     "button",
+     "kit",
+     "switch"
+    ]
+   },
+   "registry": "generated, resolution checked"
+  },
+  {
+   "localName": "prompt-variables",
+   "kind": "component",
+   "category": "ai",
+   "path": [
+    "src/components/ai/prompt-variables/prompt-variables.tsx"
+   ],
+   "origin": "original (MIT)",
+   "license": "MIT",
+   "status": "implemented (original)",
+   "variants": {
+    "own": [],
+    "showcase": false,
+    "global": [
+     "light",
+     "dark",
+     "system",
+     "8 accents",
+     "3 densities",
+     "4 brand shapes",
+     "reduced motion"
+    ]
+   },
+   "animation": "through copy-button, input",
+   "responsive": {
+    "widths": [
+     320,
+     375,
+     768,
+     1024,
+     1440
+    ],
+    "passed": true
+   },
+   "accessibility": {
+    "axeLightAndDark": true,
+    "consoleClean": true
+   },
+   "documentation": "docs page with preview, props, usage, source and guidance",
+   "tests": [
+    "render (vitest)",
+    "browser sweep",
+    "browser interaction smoke"
+   ],
+   "dependencies": {
+    "npm": [
+     "lucide-react"
+    ],
+    "registry": [
+     "copy-button",
+     "foundation",
+     "input",
+     "kit"
+    ]
+   },
+   "registry": "generated, resolution checked"
+  },
+  {
+   "localName": "response-versions",
+   "kind": "component",
+   "category": "ai",
+   "path": [
+    "src/components/ai/response-versions/response-versions.tsx"
+   ],
+   "origin": "original (MIT)",
+   "license": "MIT",
+   "status": "implemented (original)",
+   "variants": {
+    "own": [],
+    "showcase": false,
+    "global": [
+     "light",
+     "dark",
+     "system",
+     "8 accents",
+     "3 densities",
+     "4 brand shapes",
+     "reduced motion"
+    ]
+   },
+   "animation": "through button, copy-button",
+   "responsive": {
+    "widths": [
+     320,
+     375,
+     768,
+     1024,
+     1440
+    ],
+    "passed": true
+   },
+   "accessibility": {
+    "axeLightAndDark": true,
+    "consoleClean": true
+   },
+   "documentation": "docs page with preview, props, usage, source and guidance",
+   "tests": [
+    "render (vitest)",
+    "browser sweep",
+    "browser interaction smoke"
+   ],
+   "dependencies": {
+    "npm": [
+     "lucide-react"
+    ],
+    "registry": [
+     "button",
+     "copy-button",
+     "foundation",
+     "kit"
     ]
    },
    "registry": "generated, resolution checked"

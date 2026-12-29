@@ -1,0 +1,42 @@
+import { expect, test } from '@playwright/test'
+
+test('library keeps the live draft when reading source and saves the page locally', async ({ page }) => {
+  await page.goto('/#/item/prompt-variables')
+  const preview = page.frameLocator('iframe')
+  await preview.getByLabel('topic').fill('the roadmap')
+  await expect(preview.getByText(/Summarize the roadmap/)).toBeVisible()
+  await page.getByText('Code', { exact: true }).first().click()
+  await expect(page.locator('iframe')).toBeHidden()
+  await page.getByText('Preview', { exact: true }).first().click()
+  await expect(preview.getByLabel('topic')).toHaveValue('the roadmap')
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Saved', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: 'Mobile preview' }).click()
+  await expect(page.locator('iframe')).toHaveCSS('width', '375px')
+})
+
+test('phone library filters items and opens a memory selection', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 })
+  await page.goto('/#/item/button')
+  await page.getByRole('button', { name: 'Toggle library' }).click()
+  await page.getByLabel('Filter library').fill('memory review')
+  await page.getByRole('link', { name: 'Memory Review' }).click()
+  const preview = page.frameLocator('iframe')
+  await preview.getByRole('button', { name: 'Exclude all' }).click()
+  await expect(preview.getByRole('status')).toContainText('0 of 3')
+  expect(await preview.locator('body').evaluate(body => body.scrollWidth <= window.innerWidth)).toBe(true)
+  await preview.getByRole('switch').first().press('Space')
+  await expect(preview.getByRole('status')).toContainText('1 of 3')
+  await page.getByRole('button', { name: 'Preview settings' }).click()
+  await expect(page.getByText('Reduced motion', { exact: true })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+})
+
+test('response versions allow switching drafts in both directions', async ({ page }) => {
+  await page.goto('/#/preview/response-versions')
+  await page.getByRole('button', { name: 'Next draft' }).click()
+  await expect(page.getByText(/The release is now/)).toBeVisible()
+  await page.getByRole('button', { name: 'Previous draft' }).press('Enter')
+  await expect(page.getByText(/We moved the release/)).toBeVisible()
+})
