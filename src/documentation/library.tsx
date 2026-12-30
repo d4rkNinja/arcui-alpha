@@ -5,17 +5,17 @@ import { Button } from '../components/actions/button/button'
 import { SearchField } from '../components/inputs/search-field/search-field'
 import { GlideHighlight } from '../design-system/motion/indicator'
 import { iconSize } from '../design-system/tokens/tokens'
-import { items, type Item } from '../examples/catalog'
+import { items, searchText, type Item } from '../examples/catalog'
 import { ItemPage } from './item-page'
 import s from './docs.module.css'
 
 const savedKey = 'ui-system-saved-items'
 const groups = [
-  { title: 'Components', icon: Component, entries: items.filter(i => i.kind === 'component' && i.category !== 'ai') },
-  { title: 'Blocks', icon: Boxes, entries: items.filter(i => i.kind === 'block' && !['screens', 'ai'].includes(i.category)) },
+  { title: 'Components', icon: Component, entries: items.filter(i => i.kind === 'component' && !i.ai) },
+  { title: 'Blocks', icon: Boxes, entries: items.filter(i => i.kind === 'block' && i.category !== 'screens' && !i.ai) },
   { title: 'Screens', icon: PanelsTopLeft, entries: items.filter(i => i.category === 'screens') },
-  { title: 'AI', icon: Sparkles, entries: items.filter(i => i.category === 'ai') },
-  { title: 'Charts', icon: ChartNoAxesCombined, entries: items.filter(i => i.kind === 'chart') },
+  { title: 'AI', icon: Sparkles, entries: items.filter(i => i.ai) },
+  { title: 'Charts', icon: ChartNoAxesCombined, entries: items.filter(i => i.kind === 'chart' && !i.ai) },
   { title: 'Templates', icon: LayoutTemplate, entries: items.filter(i => i.kind === 'template') },
 ]
 
@@ -23,7 +23,7 @@ function LibraryNav({ name, saved, close }: { name: string; saved: string[]; clo
   const [filter, setFilter] = useState('')
   const nav = useRef<HTMLDivElement>(null)
   const query = filter.trim().toLowerCase()
-  const results = items.filter(i => (i.title + ' ' + i.category).toLowerCase().includes(query))
+  const results = items.filter(i => searchText(i).includes(query))
   useEffect(() => {
     const pane = nav.current
     if (!pane) return

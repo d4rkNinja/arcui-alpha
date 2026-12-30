@@ -16,7 +16,7 @@ import { CodeBlock } from '../components/data-display/code-block/code-block'
 import { MetricCard } from '../components/data-display/metric-card/metric-card'
 import { StatusDot } from '../components/data-display/status-dot/status-dot'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/disclosure/tabs/tabs'
-import { findItem, items, type Item, type Kind } from '../examples/catalog'
+import { findItem, items, searchText, type Item, type Kind } from '../examples/catalog'
 import changelog from '../../CHANGELOG.md?raw'
 import { installCommand, REGISTRY_URL } from './item-page'
 import s from './docs.module.css'
@@ -333,9 +333,9 @@ export function Listing({ title, lead, kinds, animated, ai }: { title: string; l
   const [category, setCategory] = useState('all')
   const [origin, setOrigin] = useState('all')
   const [query, setQuery] = useState('')
-  const pool = items.filter((i) => kinds.includes(i.kind) && (!ai || i.category === 'ai') && (!animated || i.category === 'motion' || i.category === 'typography' || i.category === 'special'))
+  const pool = items.filter((i) => kinds.includes(i.kind) && (!ai || i.ai) && (!animated || i.category === 'motion' || i.category === 'typography' || i.category === 'special'))
   const categories = ['all', ...new Set(pool.map((i) => i.category))].sort()
-  const shown = pool.filter((i: Item) => (category === 'all' || i.category === category) && (origin === 'all' || i.origin === origin) && `${i.title} ${i.name}`.toLowerCase().includes(query.toLowerCase()))
+  const shown = pool.filter((i: Item) => (category === 'all' || i.category === category) && (origin === 'all' || i.origin === origin) && searchText(i).includes(query.trim().toLowerCase()))
   return (
     <Page title={title} lead={lead}>
       <SearchField label={`Filter ${title.toLowerCase()}`} placeholder={`Filter ${pool.length} items`} value={query} onValueChange={setQuery} resultCount={shown.length} />
@@ -347,7 +347,7 @@ export function Listing({ title, lead, kinds, animated, ai }: { title: string; l
           <li key={i.name}>
             <a className={s.previewCard} href={`#/item/${i.name}`}>
               <Thumb item={i} />
-              <span className={s.previewMeta}><strong>{i.title}</strong><span>{i.category}{i.description ? ` · ${i.description}` : ''}</span></span>
+              <span className={s.previewMeta}><strong>{i.title}</strong><span>{i.category}{i.aka.length ? `, Arc: ${i.aka[0]}` : ''}{i.description ? ` · ${i.description}` : ''}</span></span>
             </a>
           </li>
         ))}

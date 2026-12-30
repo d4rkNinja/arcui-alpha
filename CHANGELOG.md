@@ -2,6 +2,11 @@
 
 This project follows [Semantic Versioning](https://semver.org).
 
+## 2.1.1
+
+- The docs AI section now lists every agent and AI item, including those filed under data display, charts, inputs and special.
+- Docs search accepts Arc's names. "Agent status" finds Agent Pill and "Tool call" finds Tool Step.
+
 ## 2.1.0
 
 - Design Sync Card, Product Showcase Card and Weather Forecast Card expand in place. Try a calendar download, sample cart or temperature switch from the expanded views.

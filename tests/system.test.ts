@@ -88,6 +88,15 @@ describe('registry', () => {
   })
 })
 
+describe('AI section', () => {
+  it('only lists items that exist, so a rename cannot silently drop one from the section', () => {
+    const names = JSON.parse(readFileSync('src/registry/ai-items.json', 'utf8')) as string[]
+    const items = buildItems()
+    expect(names.filter((n) => !items.has(n))).toEqual([])
+    expect(new Set(names).size).toBe(names.length)
+  })
+})
+
 describe('catalogue skills', () => {
   it('ships a self-contained skills.sh entry with every guide, script and reference', () => {
     const files = standaloneSkill(skills())

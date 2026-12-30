@@ -3,6 +3,8 @@
  * original items render their exported component (or `<Name>Demo`) with built in sample data.
  */
 import { createElement, lazy, type ComponentType } from 'react'
+import aiItems from '../registry/ai-items.json'
+import alternatives from '../registry/alternatives.json'
 import arcFree from '../registry/arc-free.json'
 
 export type Kind = 'component' | 'chart' | 'block' | 'template'
@@ -15,6 +17,10 @@ export type Item = {
   description: string
   path: string
   Demo: ComponentType
+  /** Listed in the AI section, whichever folder it lives in. */
+  ai: boolean
+  /** Names the Arc catalogue uses for the same job, so search finds them. */
+  aka: string[]
 }
 
 const modules = import.meta.glob<Record<string, ComponentType>>(['../components/*/*/*.tsx', '../blocks/**/*.tsx', '../templates/*.tsx'])
@@ -25,7 +31,9 @@ const human = (s: string) => pascal(s).replace(/([a-z])([A-Z])/g, '$1 $2').repla
 const helpers = ['core', 'kit', 'template-shell']
 const arcNames = new Set(arcFree.map((i) => i.name))
 
-const vendored: Item[] = arcFree.map((i) => {
+type Entry = Omit<Item, 'ai' | 'aka'>
+
+const vendored: Entry[] = arcFree.map((i) => {
   const file = i.files.find((f) => f.endsWith(`/${i.name}.tsx`)) ?? i.files.find((f) => f.endsWith('.tsx'))!
   return {
     name: i.name,
@@ -42,7 +50,7 @@ const vendored: Item[] = arcFree.map((i) => {
   }
 })
 
-const original: Item[] = Object.entries(modules).flatMap(([path, load]) => {
+const original: Entry[] = Object.entries(modules).flatMap(([path, load]) => {
   const parts = path.split('/')
   const name = parts[parts.length - 1].replace('.tsx', '')
   const root = parts[1]
@@ -71,5 +79,16 @@ const original: Item[] = Object.entries(modules).flatMap(([path, load]) => {
   }]
 })
 
-export const items: Item[] = [...vendored, ...original].sort((a, b) => a.title.localeCompare(b.title))
+const sentence = (name: string) => name.replaceAll('-', ' ').replace(/\b(ai|llm|pii|dns|mcp|mrr|kpi|api)\b/g, (w) => w.toUpperCase()).replace(/^\w/, (c) => c.toUpperCase())
+const aiNames = new Set(aiItems)
+
+export const items: Item[] = [...vendored, ...original]
+  .map((i) => ({
+    ...i,
+    ai: i.category === 'ai' || aiNames.has(i.name),
+    aka: Object.entries(alternatives).filter(([arc, local]) => local === i.name && arc !== i.name).map(([arc]) => sentence(arc)),
+  }))
+  .sort((a, b) => a.title.localeCompare(b.title))
+/** Lower case text that every docs search matches against. */
+export const searchText = (i: Item) => [i.title, i.name, i.category, ...i.aka, ...i.aka.map((a) => a.replaceAll(' ', '-'))].join(' ').toLowerCase()
 export const findItem = (name: string) => items.find((i) => i.name === name)

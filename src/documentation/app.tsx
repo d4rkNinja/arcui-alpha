@@ -6,7 +6,7 @@ import { useTheme } from '../design-system/themes/theme-provider'
 import { Button } from '../components/actions/button/button'
 import SegmentedControl from '../components/inputs/segmented-control/segmented-control'
 import { SearchField } from '../components/inputs/search-field/search-field'
-import { items } from '../examples/catalog'
+import { items, searchText } from '../examples/catalog'
 import { Library } from './library'
 import { AiIntegration, Animation, Changelog, DesignSystem, GettingStarted, Installation, Listing, Overview, Themes } from './pages'
 import { Preview } from './preview'
@@ -18,7 +18,7 @@ const sections = [['', 'Overview'], ['getting-started', 'Getting started'], ['de
 function Search() {
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
-  const hits = query.trim() ? items.filter((i) => `${i.title} ${i.name} ${i.category}`.toLowerCase().includes(query.toLowerCase())).slice(0, 12) : []
+  const hits = query.trim() ? items.filter((i) => searchText(i).includes(query.trim().toLowerCase())).slice(0, 12) : []
   const go = (name: string) => { setQuery(''); window.location.hash = `#/item/${name}` }
   const key = (e: KeyboardEvent) => {
     if (e.key === 'Escape') setQuery('')
@@ -31,7 +31,7 @@ function Search() {
       <SearchField label="Search every item" role="combobox" aria-expanded={hits.length > 0} aria-controls="search-results" aria-activedescendant={hits[active] ? `hit-${active}` : undefined} placeholder={`Search ${items.length} items`} value={query} onValueChange={(v) => { setQuery(v); setActive(0) }} onKeyDown={key} />
       <ul id="search-results" role="listbox" aria-label="Search results" className={s.results} hidden={!hits.length}>
         <GlideHighlight selector='[aria-selected="true"]' className={s.navHighlight} />
-        {hits.map((h, i) => <li key={h.name} id={`hit-${i}`} role="option" aria-selected={i === active} className={s.hit} onPointerEnter={() => setActive(i)} onClick={() => go(h.name)}>{h.title} <span className={s.muted}>{h.kind}</span></li>)}
+        {hits.map((h, i) => <li key={h.name} id={`hit-${i}`} role="option" aria-selected={i === active} className={s.hit} onPointerEnter={() => setActive(i)} onClick={() => go(h.name)}>{h.title} <span className={s.muted}>{h.aka.length ? `${h.aka[0]}, ${h.kind}` : h.kind}</span></li>)}
       </ul>
     </div>
   )
@@ -44,7 +44,7 @@ function Content({ page }: { page: string }) {
     case 'themes': return <Themes />
     case 'animation': return <Animation />
     case 'components': return <Listing key={page} title="Components" lead="Atomic and composed components." kinds={['component']} />
-    case 'ai-library': return <Listing title="AI components" lead="Explore prompts, responses and agent workflows." kinds={['component', 'block']} ai />
+    case 'ai-library': return <Listing title="AI components" lead="Explore prompts, responses and agent workflows." kinds={['component', 'block', 'chart']} ai />
     case 'animated': return <Listing key={page} title="Animated components" lead="Items where motion is the main feature." kinds={['component']} animated />
     case 'charts': return <Listing key={page} title="Charts" lead="Interactive charts with smooth data transitions." kinds={['chart']} />
     case 'blocks': return <Listing key={page} title="Blocks" lead="Working feature sections." kinds={['block']} />
