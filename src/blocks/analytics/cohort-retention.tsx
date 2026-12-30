@@ -255,6 +255,7 @@ export function CohortRetention({ title = 'Cohort retention', description = 'Wor
       </div>
 
       <div className={s.sr}>
+      {/* reuse-ok: Screen readers get a static data table for the visual heat map. */}
       <table>
         <caption>Percent of workspaces active by signup month and months since signup</caption>
         <thead><tr><th scope="col">Cohort</th>{Array.from({ length: MONTHS }, (_, c) => <th key={c} scope="col">Month {c + 1}</th>)}</tr></thead>

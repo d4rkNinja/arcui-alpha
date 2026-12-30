@@ -18,10 +18,10 @@
 .legend { display: flex; align-items: flex-start; gap: var(--space-2); padding-top: var(--space-1); padding-bottom: var(--space-3); color: var(--text-secondary); transition: opacity var(--duration-fast) var(--ease-standard); }
 .legend[data-hidden] { opacity: 0; visibility: hidden; }
 .swatches { display: flex; gap: var(--border-width-medium); padding-top: var(--space-1-5, var(--space-2)); }
-.swatch { position: relative; width: var(--space-6); height: var(--space-2); border-radius: var(--radius-xs); background: color-mix(in oklab, var(--accent) 9%, var(--surface)); }
+.swatch { position: relative; width: var(--space-6); height: var(--space-2); border-radius: var(--radius-xs); background: var(--accent-soft); }
 .swatch[data-level='1'] { background: color-mix(in oklab, var(--accent) 18%, var(--surface)); }
 .swatch[data-level='2'] { background: color-mix(in oklab, var(--accent) 30%, var(--surface)); }
-.swatch[data-level='3'] { background: color-mix(in oklab, var(--accent) 45%, var(--surface)); }
+.swatch[data-level='3'] { background: var(--accent-line); }
 .swatch[data-level='4'] { background: color-mix(in oklab, var(--accent) 100%, var(--surface)); }
 .swatch[data-level='5'] { background: var(--accent-strong); }
 .swatch i { position: absolute; top: var(--space-3); left: 0; translate: -50% 0; font-size: var(--text-xs); font-style: normal; }
@@ -37,10 +37,10 @@
 .rowLabel[data-active], .monthText[data-active] { fill: var(--foreground); font-weight: var(--weight-medium); }
 .gridLine { stroke: var(--border-subtle); stroke-width: var(--border-width); }
 .cell { fill: var(--accent); stroke: transparent; stroke-width: var(--border-width-thick); transition: fill var(--duration-considered) var(--ease-standard), opacity var(--duration-fast) var(--ease-standard); }
-.cell[data-level='0'] { fill: color-mix(in oklab, var(--accent) 9%, var(--surface)); }
+.cell[data-level='0'] { fill: var(--accent-soft); }
 .cell[data-level='1'] { fill: color-mix(in oklab, var(--accent) 18%, var(--surface)); }
 .cell[data-level='2'] { fill: color-mix(in oklab, var(--accent) 30%, var(--surface)); }
-.cell[data-level='3'] { fill: color-mix(in oklab, var(--accent) 45%, var(--surface)); }
+.cell[data-level='3'] { fill: var(--accent-line); }
 .cell[data-level='4'] { fill: var(--accent); }
 .cell[data-level='5'] { fill: var(--accent-strong); }
 .cell[data-dim] { opacity: var(--opacity-faint); }

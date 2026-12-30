@@ -62,7 +62,7 @@ Used by: `billing-overview`, `multi-step-form`, `onboarding-survey`, `settings-s
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--border-strong`, `--check-size`, `--danger`, `--field-bg`, `--field-border-hover`, `--foreground`, `--radius-panel`, `--shadow-control-hover`, `--shadow-resting`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-soft`, `--border-strong`, `--card-edge`, `--card-shadow`, `--check-size`, `--danger`, `--field-bg`, `--field-border-hover`, `--foreground`, `--radius-panel`, `--shadow-control-hover`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 

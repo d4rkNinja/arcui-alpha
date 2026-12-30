@@ -25,6 +25,17 @@ test('nested density resolves type locally and preserves touch and reduced motio
 })
 
 for (const density of ['compact', 'default', 'comfortable']) {
+  test(`donut total fits the hole at phone widths (${density})`, async ({ page }) => {
+    await page.goto(`/#/preview/donut-chart?density=${density}&motion=reduced`)
+    const total = page.getByText('$17,180', { exact: true }).first().locator('..')
+    await expect(total).toBeVisible()
+    await page.evaluate(() => document.fonts.ready)
+    for (const width of [320, 375]) {
+      await page.setViewportSize({ width, height: 800 })
+      await expect.poll(() => total.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
+    }
+  })
+
   test(`query chart keeps its plot and actions inside the card at 320px (${density})`, async ({ page }) => {
     await page.goto(`/#/preview/query-chart?density=${density}&motion=reduced`)
     await expect(page.locator('html')).toHaveAttribute('data-density', density)

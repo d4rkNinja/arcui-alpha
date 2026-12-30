@@ -141,6 +141,7 @@ export function SupportWidget({ onSend, onOpenChange, defaultOpen = true, articl
             id={`${uid}-panel`}
             data-house=""
             className={s.panel}
+            // reuse-ok: The floating help panel stays nonmodal so the page remains usable.
             role="dialog"
             aria-label={view.name === 'chat' ? 'Conversation' : 'Help'}
             tabIndex={-1}

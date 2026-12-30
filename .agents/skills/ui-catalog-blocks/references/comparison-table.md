@@ -49,7 +49,7 @@ Built from: `button`, `segmented-control`, `switch`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-strong`, `--control-height-sm`, `--foreground`, `--radius-control`, `--radius-panel`, `--success`, `--surface`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--accent-soft`, `--accent-strong`, `--accent-wash`, `--control-height-sm`, `--foreground`, `--radius-control`, `--radius-panel`, `--success`, `--text-muted`, `--text-secondary`
 
 ## Density
 

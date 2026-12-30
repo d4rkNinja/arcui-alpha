@@ -32,7 +32,7 @@
 .ring circle { fill: none; stroke: var(--accent); stroke-width: var(--border-width-medium); stroke-linecap: round; transition: stroke-dashoffset var(--duration-considered) linear; }
 .spin { animation: spin var(--loop-spin) linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
-.error { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-3); padding: var(--space-3); border-radius: var(--radius-control); background: color-mix(in oklab, var(--danger) var(--v2-tint), var(--surface)); color: color-mix(in oklab, var(--danger) 80%, var(--foreground)); font-size: var(--text-sm); }
+.error { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-3); padding: var(--space-3); border-radius: var(--radius-control); background: color-mix(in oklab, var(--danger) var(--v2-tint), var(--surface)); color: var(--danger-text); font-size: var(--text-sm); }
 .error svg { flex: none; }
 
 .rows { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
@@ -51,9 +51,9 @@
 .cell { position: relative; display: inline-block; }
 .cellIn { display: inline-block; }
 .state { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--text-sm); font-weight: var(--weight-medium); white-space: nowrap; }
-.state[data-health='operational'] { color: color-mix(in oklab, var(--success) 80%, var(--foreground)); }
-.state[data-health='degraded'] { color: color-mix(in oklab, var(--warning) 80%, var(--foreground)); }
-.state[data-health='outage'] { color: color-mix(in oklab, var(--danger) 85%, var(--foreground)); }
+.state[data-health='operational'] { color: var(--success-text); }
+.state[data-health='degraded'] { color: var(--warning-text); }
+.state[data-health='outage'] { color: var(--danger-text); }
 .latency { display: inline-flex; font-size: var(--text-sm); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .latency > span { color: inherit; font-family: var(--font-body); font-size: inherit; font-weight: var(--weight-regular); letter-spacing: normal; line-height: var(--leading-snug); }
 .latency span { white-space: pre; }

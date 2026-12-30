@@ -3,7 +3,7 @@ import { animate, motion, useMotionValue } from 'motion/react'
 import { AlertCircle, RotateCw } from 'lucide-react'
 import { createContext, useContext, useLayoutEffect, useRef, useState, type CSSProperties, type ElementType, type ReactNode } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
-import { iconSize, duration, easing, stagger as staggers } from '../../../design-system/tokens/tokens'
+import { blur, iconSize, duration, easing, stagger as staggers } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { AnimatedCounter } from '../../data-display/animated-counter/animated-counter'
@@ -156,7 +156,7 @@ export function MorphBlock({ children, width = '100%', height, radius = 'var(--f
             ref={content}
             className={styles.content}
             style={{ width: fit }}
-            initial={skipIntro ? false : reduced ? { opacity: 0 } : { opacity: 0, filter: 'blur(4px)' }}
+            initial={skipIntro ? false : reduced ? { opacity: 0 } : { opacity: 0, filter: `blur(${blur.soft}px)` }}
             animate={{ opacity: 1, filter: 'blur(0px)' }}
             transition={reduced ? { duration: duration.fast, delay } : rest}
           >

@@ -12,7 +12,7 @@
 /* Resting cards sit flat on their borders; a card in the hand or in flight floats and casts a shadow. */
 .card::before { position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--shadow-floating); content: ""; opacity: 0; pointer-events: none; transition: opacity var(--duration-fast) var(--ease-standard); }
 .card[data-dragging]::before, .card[data-flying]::before { opacity: 1; }
-.face { position: relative; height: 100%; overflow: hidden; border: var(--border-width) solid var(--border); border-radius: inherit; background: var(--surface); color: var(--foreground); box-shadow: var(--shadow-resting); }
+.face { position: relative; height: 100%; overflow: hidden; border: var(--border-width) solid var(--card-edge); border-radius: inherit; background: var(--surface); color: var(--foreground); box-shadow: var(--card-shadow); }
 .shade { position: absolute; inset: 0; background: color-mix(in oklab, var(--static-black) 3.5%, transparent); pointer-events: none; }
 :global(:root[data-theme="dark"]) .shade { background: color-mix(in oklab, var(--static-black) 22%, transparent); }
 

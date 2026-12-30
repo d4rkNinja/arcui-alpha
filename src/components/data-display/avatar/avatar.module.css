@@ -37,7 +37,7 @@
 /* Set only while a photo is still downloading after mount, so cached photos never fade. */
 .avatar img[data-loading] {
   opacity: 0;
-  filter: blur(4px);
+  filter: blur(var(--blur-soft));
   transition: none;
 }
 

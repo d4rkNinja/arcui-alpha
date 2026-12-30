@@ -51,7 +51,7 @@ Used by: `agent-session`, `app-shell`, `code-review`, `crm-contacts`, `market-te
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--accent-strong`, `--chip-radius`, `--control-height-sm`, `--foreground`, `--indicator-radius`, `--radius-control`, `--ring`, `--row-height`, `--shadow-control`, `--surface-muted`, `--surface-selected`, `--tab-height`, `--tab-pad-x`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-soft`, `--accent-strong`, `--chip-radius`, `--control-height-sm`, `--foreground`, `--indicator-radius`, `--radius-control`, `--ring`, `--row-height`, `--surface-muted`, `--surface-selected`, `--tab-height`, `--tab-pad-x`, `--text-muted`, `--text-secondary`
 
 ## Density
 

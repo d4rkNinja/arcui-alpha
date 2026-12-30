@@ -45,7 +45,7 @@ Used by: `agent-session`, `assistant-panel`, `chat-workspace`, `document-extract
 
 ## Tokens
 
-`--accent-line`, `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--danger`, `--field-bg`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--series-1`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent-line`, `--card-edge`, `--card-shadow`, `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--danger`, `--field-bg`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--series-1`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 

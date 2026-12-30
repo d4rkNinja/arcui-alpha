@@ -3,9 +3,9 @@
 .full { width: 100%; }
 .folded { display: flex; justify-content: center; width: 100%; }
 :where(.pill, .card, .banner)[data-tone='accent'] { --tone: var(--accent); --tone-text: var(--accent-strong); }
-:where(.pill, .card, .banner)[data-tone='warning'] { --tone: var(--warning); --tone-text: color-mix(in oklab, var(--warning) 70%, var(--foreground)); }
-:where(.pill, .card, .banner)[data-tone='danger'] { --tone: var(--danger); --tone-text: color-mix(in oklab, var(--danger) 80%, var(--foreground)); }
-:where(.pill, .card, .banner)[data-tone='success'] { --tone: var(--success); --tone-text: color-mix(in oklab, var(--success) 70%, var(--foreground)); }
+:where(.pill, .card, .banner)[data-tone='warning'] { --tone: var(--warning); --tone-text: var(--warning-text); }
+:where(.pill, .card, .banner)[data-tone='danger'] { --tone: var(--danger); --tone-text: var(--danger-text); }
+:where(.pill, .card, .banner)[data-tone='success'] { --tone: var(--success); --tone-text: var(--success-text); }
 
 .banner, .card { box-sizing: border-box; width: 100%; border: var(--border-width) solid var(--ring); border-radius: var(--radius-surface); background: var(--surface); box-shadow: var(--shadow-resting); }
 .banner { container-type: inline-size; display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); }

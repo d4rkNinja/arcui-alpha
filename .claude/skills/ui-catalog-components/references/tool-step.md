@@ -46,7 +46,7 @@ Built from: `button`, `text-morph`.
 
 ## Tokens
 
-`--accent`, `--chip-radius`, `--control-height-lg`, `--control-height-sm`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--ring-strong`, `--shadow-raised`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--chip-radius`, `--control-height-lg`, `--control-height-sm`, `--danger`, `--danger-text`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--ring-strong`, `--shadow-raised`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 

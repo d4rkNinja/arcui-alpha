@@ -1,5 +1,5 @@
 .scene { display: flex; width: 100%; max-width: calc(var(--unit) * 120); min-width: 0; flex-direction: column; align-items: center; gap: var(--space-3); margin-inline: auto; }
-.card { width: 100%; box-sizing: border-box; padding: var(--space-3); border: var(--border-width) solid var(--border); border-radius: var(--radius-surface); background: var(--surface); box-shadow: var(--shadow-resting); }
+.card { width: 100%; box-sizing: border-box; padding: var(--space-3); border: var(--border-width) solid var(--card-edge); border-radius: var(--radius-surface); background: var(--surface); box-shadow: var(--card-shadow); }
 .head { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3) var(--space-4); }
 .who { min-width: 0; flex: 1; }
 .title { margin: 0; font-size: var(--text-base); font-weight: var(--weight-medium); line-height: var(--leading-snug); text-wrap: balance; }

@@ -54,7 +54,7 @@ Built from: `avatar-group`, `badge`, `button`, `quantity-stepper`.
 
 ## Tokens
 
-`--accent`, `--card-pad`, `--danger`, `--foreground`, `--radius-surface`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--accent-line`, `--card-pad`, `--danger`, `--foreground`, `--radius-surface`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 

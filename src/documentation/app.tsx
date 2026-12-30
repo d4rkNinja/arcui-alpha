@@ -1,4 +1,4 @@
-import { Moon, Sun } from 'lucide-react'
+import { Layers, Moon, Sun } from 'lucide-react'
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { ElasticIndicator, GlideHighlight } from '../design-system/motion/indicator'
 import { defaultDensity, iconSize, type Density } from '../design-system/tokens/tokens'
@@ -76,7 +76,7 @@ export function App() {
   return (
     <div className={s.layout}>
       <header className={s.header}>
-        <a className={s.brand} href="#/">UI System</a>
+        <a className={s.brand} href="#/"><Layers size={iconSize.lg} aria-hidden />UI System</a>
         <Search />
         <SegmentedControl className={s.density} label="Density" value={theme.density} onValueChange={(v) => theme.set({ density: v as Density })} options={(['compact', defaultDensity, 'comfortable'] as const).map((value) => ({ value, label: value[0].toUpperCase() + value.slice(1) }))} />
         {themeToggle}

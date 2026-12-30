@@ -151,6 +151,7 @@ export function OnboardingCard({ onDone, onSkip, steps = sampleSteps, doneTitle 
             <div className={styles.dots} role="group" aria-label="Steps" onKeyDown={keys}>
               <ElasticIndicator selector='[aria-current="step"] span' className={styles.pill} />
               {steps.map((s, i) => (
+                // reuse-ok: Each step dot owns a larger hit area around the moving indicator.
                 <button key={s.title} type="button" className={styles.dot} aria-label={`Step ${i + 1} of ${steps.length}: ${s.title}`} aria-current={i === at ? 'step' : undefined} tabIndex={i === at ? 0 : -1} onClick={() => go(i)}>
                   <span />
                 </button>

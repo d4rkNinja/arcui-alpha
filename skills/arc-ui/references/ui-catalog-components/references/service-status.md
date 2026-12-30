@@ -48,7 +48,7 @@ Built from: `animated-counter`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--border-strong`, `--card-pad`, `--control-height-lg`, `--control-height-md`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--shadow-floating`, `--shadow-raised`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--accent-soft`, `--border-strong`, `--card-pad`, `--control-height-lg`, `--control-height-md`, `--danger`, `--danger-text`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--shadow-floating`, `--shadow-raised`, `--success`, `--success-text`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`, `--warning-text`
 
 ## Density
 

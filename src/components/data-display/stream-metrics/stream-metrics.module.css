@@ -17,10 +17,10 @@
 .name { flex: 1; min-width: calc(var(--unit) * 28); overflow: hidden; margin: 0; font-size: var(--text-lg); font-weight: var(--weight-medium); text-overflow: ellipsis; white-space: nowrap; }
 .chip { display: inline-flex; flex: none; align-items: center; min-height: var(--chip-height); padding-inline: var(--space-2-5); border-radius: var(--chip-radius); font-size: var(--text-sm); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
 .chipInner { display: inline-flex; align-items: center; gap: var(--space-1-5); }
-.done { color: color-mix(in oklab, var(--success) 75%, var(--foreground)); background: color-mix(in oklab, var(--success) var(--v2-tint), var(--surface)); }
+.done { color: var(--success-text); background: color-mix(in oklab, var(--success) var(--v2-tint), var(--surface)); }
 .waiting, .streaming { color: color-mix(in oklab, var(--accent) 85%, var(--foreground)); background: var(--accent-soft); }
 .stopped, .idle { color: var(--text-secondary); background: var(--surface-muted); }
-.error { color: color-mix(in oklab, var(--danger) 80%, var(--foreground)); background: color-mix(in oklab, var(--danger) var(--v2-tint), var(--surface)); }
+.error { color: var(--danger-text); background: color-mix(in oklab, var(--danger) var(--v2-tint), var(--surface)); }
 .spin { animation: spin var(--loop-spin) linear infinite; }
 @keyframes spin { to { rotate: 1turn; } }
 
@@ -75,7 +75,7 @@
 .table tfoot th, .table tfoot td { border-top: var(--border-width) solid var(--border); font-weight: var(--weight-medium); }
 .table .r { padding-inline-start: var(--space-3); text-align: right; }
 .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); font-size: var(--text-sm); }
-.errorRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-control); background: color-mix(in oklab, var(--danger) var(--v2-tint), var(--surface)); color: color-mix(in oklab, var(--danger) 80%, var(--foreground)); font-size: var(--text-sm); }
+.errorRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-control); background: color-mix(in oklab, var(--danger) var(--v2-tint), var(--surface)); color: var(--danger-text); font-size: var(--text-sm); }
 .sr { position: absolute; width: var(--border-width); height: var(--border-width); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .inlineRoot { font-size: var(--text-sm); color: var(--text-secondary); }

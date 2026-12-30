@@ -9,7 +9,7 @@
 .coin[data-status='approval'] { color: var(--accent); }
 .headLabel { flex: 1; min-width: 0; font-weight: var(--weight-medium); }
 .attention { font-size: var(--text-sm); color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.attention[data-tone='danger'] { color: color-mix(in oklab, var(--danger) 85%, var(--foreground)); }
+.attention[data-tone='danger'] { color: var(--danger-text); }
 .attention[data-tone='ask'] { color: var(--link-accent); }
 
 .listBox { position: relative; isolation: isolate; }
@@ -26,7 +26,7 @@
 .text { display: grid; flex: 1; min-width: 0; }
 .title { overflow-wrap: anywhere; }
 .message { font-size: var(--text-sm); color: var(--text-muted); overflow-wrap: anywhere; }
-.call[data-status='error'] .message { color: color-mix(in oklab, var(--danger) 85%, var(--foreground)); }
+.call[data-status='error'] .message { color: var(--danger-text); }
 .aside { display: flex; flex: none; align-items: center; }
 .meta { font-size: var(--text-sm); color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .actions { display: inline-flex; gap: var(--space-1); pointer-events: auto; }

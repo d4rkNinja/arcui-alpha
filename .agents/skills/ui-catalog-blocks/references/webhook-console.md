@@ -40,7 +40,7 @@ Used by: `developer-platform`.
 
 ## Tokens
 
-`--accent`, `--accent-strong`, `--card-pad`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--shadow-resting`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent-line`, `--accent-strong`, `--card-edge`, `--card-pad`, `--card-shadow`, `--danger`, `--danger-text`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 

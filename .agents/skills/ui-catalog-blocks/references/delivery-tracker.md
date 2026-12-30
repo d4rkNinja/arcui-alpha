@@ -38,7 +38,7 @@ Used by: `commerce-platform`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-soft`, `--border-strong`, `--card-pad`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--shadow-control`, `--shadow-resting`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--accent-soft`, `--border-strong`, `--card-edge`, `--card-pad`, `--card-shadow`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--shadow-control`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 

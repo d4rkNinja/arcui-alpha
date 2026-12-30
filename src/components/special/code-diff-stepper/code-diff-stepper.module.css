@@ -120,7 +120,7 @@
 }
 
 .str {
-  color: color-mix(in oklab, var(--success) 70%, var(--foreground));
+  color: var(--success-text);
 }
 
 .num2 {

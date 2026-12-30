@@ -1,7 +1,7 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. Restyled: one soft card whose header carries its own progress. */
 /* The track centers the card and measures the room it may grow into. */
 .track { display: flex; width: 100%; min-width: 0; justify-content: center; }
-.card { box-sizing: border-box; width: 100%; max-width: var(--expandable-card-width, 100%); overflow: clip; border: var(--border-width) solid var(--border); border-radius: var(--radius-panel); background: var(--surface); box-shadow: var(--shadow-resting); transition: box-shadow var(--duration-standard) var(--ease-standard); }
+.card { box-sizing: border-box; width: 100%; max-width: var(--expandable-card-width, 100%); overflow: clip; border: var(--border-width) solid var(--card-edge); border-radius: var(--radius-panel); background: var(--surface); box-shadow: var(--card-shadow); transition: box-shadow var(--duration-standard) var(--ease-standard); }
 .card[data-expanded="true"] { max-width: var(--expandable-card-expanded-width, var(--expandable-card-width, 100%)); box-shadow: var(--shadow-raised); }
 /* Once measured, the width is animated in px, so the CSS cap steps aside and never clamps the morph. */
 .card[data-measured] { max-width: 100%; }

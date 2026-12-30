@@ -50,7 +50,7 @@ Built from: `button`, `switch`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--border-strong`, `--danger`, `--foreground`, `--radius-panel`, `--radius-surface`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-soft`, `--border-strong`, `--card-edge`, `--card-shadow`, `--danger`, `--foreground`, `--radius-panel`, `--radius-surface`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 

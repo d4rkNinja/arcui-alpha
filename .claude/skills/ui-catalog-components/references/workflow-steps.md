@@ -48,7 +48,7 @@ Built from: `button`, `segmented-control`.
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--accent-soft`, `--border-strong`, `--card-pad`, `--chip-radius`, `--control-height-lg`, `--control-height-sm`, `--danger`, `--field-bg`, `--field-border`, `--field-height`, `--foreground`, `--indicator-radius`, `--menu-item-height`, `--menu-item-radius`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--ring-strong`, `--shadow-control`, `--shadow-raised`, `--success`, `--surface`, `--surface-muted`, `--surface-selected`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-line`, `--accent-soft`, `--border-strong`, `--card-pad`, `--chip-radius`, `--control-height-lg`, `--control-height-sm`, `--danger`, `--danger-text`, `--field-bg`, `--field-border`, `--field-height`, `--foreground`, `--indicator-radius`, `--menu-item-height`, `--menu-item-radius`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--ring-strong`, `--shadow-control`, `--shadow-raised`, `--success`, `--surface`, `--surface-muted`, `--surface-selected`, `--text-muted`, `--text-secondary`
 
 ## Density
 

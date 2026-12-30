@@ -62,7 +62,7 @@ Used by: `account-clusters`, `account-health`, `action-toolbar`, `activity-feed`
 
 ## Tokens
 
-`--control-height-lg`, `--foreground`, `--indicator-radius`, `--radius-control`, `--ring`, `--shadow-control`, `--surface-muted`, `--surface-selected`, `--tab-height`, `--tab-pad-x`, `--text-muted`, `--text-secondary`
+`--control-height-lg`, `--foreground`, `--indicator-radius`, `--radius-control`, `--surface-muted`, `--surface-selected`, `--tab-height`, `--tab-pad-x`, `--text-muted`, `--text-secondary`
 
 ## Density
 

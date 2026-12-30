@@ -28,7 +28,7 @@ Built from: `animated-counter`, `button`, `segmented-control`, `switch`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--foreground`, `--radius-panel`, `--radius-surface`, `--row-height`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-soft`, `--card-edge`, `--card-shadow`, `--foreground`, `--radius-panel`, `--radius-surface`, `--row-height`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 

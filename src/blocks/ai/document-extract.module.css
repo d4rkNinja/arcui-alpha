@@ -1,4 +1,4 @@
-.root { container-type: inline-size; display: flex; flex-direction: column; width: 100%; max-width: calc(var(--unit) * 260); min-width: 0; margin-inline: auto; overflow: hidden; border: var(--border-width) solid var(--border); border-radius: var(--radius-surface); background: var(--surface); box-shadow: var(--shadow-resting); color: var(--foreground); font: var(--weight-regular) var(--text-sm) / var(--leading-body) var(--font-body); text-align: start; }
+.root { container-type: inline-size; display: flex; flex-direction: column; width: 100%; max-width: calc(var(--unit) * 260); min-width: 0; margin-inline: auto; overflow: hidden; border: var(--border-width) solid var(--card-edge); border-radius: var(--radius-surface); background: var(--surface); box-shadow: var(--card-shadow); color: var(--foreground); font: var(--weight-regular) var(--text-sm) / var(--leading-body) var(--font-body); text-align: start; }
 
 .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-4) var(--space-5); border-bottom: var(--border-width) solid var(--border); }
 .titles { min-width: 0; }

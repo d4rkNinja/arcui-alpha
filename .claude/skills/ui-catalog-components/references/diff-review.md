@@ -53,7 +53,7 @@ Built from: `button`, `segmented-control`.
 
 ## Tokens
 
-`--accent`, `--border-strong`, `--danger`, `--foreground`, `--radius-panel`, `--radius-surface`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--border-strong`, `--card-edge`, `--card-shadow`, `--danger`, `--foreground`, `--radius-panel`, `--radius-surface`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 

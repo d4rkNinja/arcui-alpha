@@ -1,5 +1,5 @@
 /* Shared layout and surface styles for original items. Tokens only. */
-.panel { box-sizing: border-box; display: flex; flex-direction: column; gap: var(--card-gap); width: 100%; min-width: 0; padding: var(--card-pad); border: var(--border-width) solid var(--border); border-radius: var(--radius-panel); background: var(--surface); color: var(--foreground); font: var(--weight-regular) var(--text-sm) / var(--leading-body) var(--font-body); box-shadow: var(--shadow-resting); }
+.panel { box-sizing: border-box; display: flex; flex-direction: column; gap: var(--card-gap); width: 100%; min-width: 0; padding: var(--card-pad); border: var(--border-width) solid var(--card-edge); border-radius: var(--radius-panel); background: var(--surface); color: var(--foreground); font: var(--weight-regular) var(--text-sm) / var(--leading-body) var(--font-body); box-shadow: var(--card-shadow); }
 .stack { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
 .row { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
 .wrap { flex-wrap: wrap; }

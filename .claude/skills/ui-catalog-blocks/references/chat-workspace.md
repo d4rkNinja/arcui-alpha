@@ -41,7 +41,7 @@ Used by: `ai-app`.
 
 ## Tokens
 
-`--accent-line`, `--accent-soft`, `--border-strong`, `--control-height-lg`, `--control-height-md`, `--field-bg`, `--field-border`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--shadow-floating`, `--shadow-resting`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent-line`, `--accent-soft`, `--border-strong`, `--card-edge`, `--card-shadow`, `--control-height-lg`, `--control-height-md`, `--field-bg`, `--field-border`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--shadow-floating`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 

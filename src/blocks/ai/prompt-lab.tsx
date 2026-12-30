@@ -277,6 +277,7 @@ export function PromptLab({ name = 'Support reply', versions = sampleVersions, p
             value: v.id,
             label: v.label,
             accessory: prod === v.id ? (
+              // reuse-ok: The production marker travels independently of the selected version.
               <motion.span layoutId={`${uid}-live`} transition={reduce ? transitions.instant : transitions.spring} className={s.live}><span className={s.sr}>, in production</span></motion.span>
             ) : undefined,
           }))}

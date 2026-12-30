@@ -20,8 +20,8 @@ export const neutral = {
   200: '#ebecee',
   300: '#dcdde1',
   400: '#a1a1aa',
-  500: '#6a6a73',
-  600: '#52555c',
+  500: '#62656e',
+  600: '#50545c',
   700: '#3f4046',
   800: '#27272a',
   850: '#202022',
@@ -82,9 +82,9 @@ export const color = {
     'v2-edge': '16%',
     scrim: ink(0.2),
     /* Frosted glass. Level 3 is for panels that sit on the page, level 4 for surfaces that float over it. */
-    'glass-frosted-opacity': '86%',
-    'glass-floating-opacity': '80%',
-    'glass-saturation': '1.6',
+    'glass-frosted-opacity': '89%',
+    'glass-floating-opacity': '83%',
+    'glass-saturation': '1.14',
     'arc-gradient-from': 'oklch(91% .03 300)',
     'arc-gradient-to': 'oklch(93% .03 65)',
     'arc-gradient-foreground': 'oklch(22% .008 300)',
@@ -108,8 +108,8 @@ export const color = {
     'shadow-accent-hover': `inset 0 1px 0 ${light(0.26)}, inset 0 -1px 0 ${shade(0.12)}, 0 4px 12px -4px ${ink(0.22)}`,
     'shadow-resting': `0 0 0 .5px ${ink(0.025)}, 0 1px 2px ${ink(0.035)}, 0 2px 8px -4px ${ink(0.04)}`,
     'shadow-raised': `0 0 0 1px ${ink(0.035)}, 0 1px 2px ${ink(0.035)}, 0 4px 10px -4px ${ink(0.06)}, 0 14px 28px -12px ${ink(0.1)}`,
-    'shadow-floating': `inset 0 1px 0 ${light(0.7)}, 0 0 0 1px ${ink(0.06)}, 0 2px 4px -2px ${ink(0.05)}, 0 8px 16px -8px ${ink(0.08)}, 0 24px 48px -16px ${ink(0.16)}`,
-    'shadow-modal': `inset 0 1px 0 ${light(0.7)}, 0 0 0 1px ${ink(0.06)}, 0 4px 8px -4px ${ink(0.07)}, 0 16px 32px -16px ${ink(0.12)}, 0 48px 96px -24px ${ink(0.22)}`,
+    'shadow-floating': `inset 0 1px 0 ${light(0.7)}, 0 0 0 1px ${ink(0.06)}, 0 2px 4px -2px ${ink(0.05)}, 0 8px 16px -8px ${ink(0.08)}, 0 22px 44px -16px ${ink(0.135)}`,
+    'shadow-modal': `inset 0 1px 0 ${light(0.7)}, 0 0 0 1px ${ink(0.06)}, 0 4px 8px -4px ${ink(0.07)}, 0 16px 32px -16px ${ink(0.12)}, 0 40px 88px -24px ${ink(0.18)}`,
   },
   dark: {
     background: neutral[950],
@@ -122,10 +122,10 @@ export const color = {
     foreground: '#f4f4f5',
     'foreground-inverse': neutral[900],
     'text-secondary': '#bdbdc5',
-    'text-muted': '#9e9ea7',
-    border: light(0.085),
-    'border-subtle': light(0.06),
-    'border-strong': light(0.13),
+    'text-muted': '#a7a7b0',
+    border: light(0.105),
+    'border-subtle': light(0.07),
+    'border-strong': light(0.17),
     'control-track': '#35353a',
     'control-track-hover': '#404046',
     'control-thumb': '#f7f7f8',
@@ -151,9 +151,9 @@ export const color = {
     'v2-tint': '11%',
     'v2-edge': '22%',
     scrim: shade(0.52),
-    'glass-frosted-opacity': '82%',
-    'glass-floating-opacity': '76%',
-    'glass-saturation': '1.4',
+    'glass-frosted-opacity': '89%',
+    'glass-floating-opacity': '84%',
+    'glass-saturation': '1.08',
     'arc-gradient-from': 'oklch(37% .035 300)',
     'arc-gradient-to': 'oklch(39% .032 60)',
     'arc-gradient-foreground': 'oklch(96% .004 300)',
@@ -176,8 +176,8 @@ export const color = {
     'shadow-accent-hover': `inset 0 1px 0 ${light(0.32)}, inset 0 -1px 0 ${shade(0.18)}, 0 4px 14px -4px ${shade(0.48)}`,
     'shadow-resting': `inset 0 1px 0 ${light(0.03)}, 0 1px 2px ${shade(0.24)}, 0 2px 8px -4px ${shade(0.24)}`,
     'shadow-raised': `inset 0 1px 0 ${light(0.045)}, 0 0 0 1px ${light(0.03)}, 0 2px 4px -2px ${shade(0.3)}, 0 14px 28px -12px ${shade(0.46)}`,
-    'shadow-floating': `inset 0 1px 0 ${light(0.065)}, 0 0 0 1px ${light(0.07)}, 0 4px 8px -4px ${shade(0.3)}, 0 24px 48px -16px ${shade(0.58)}`,
-    'shadow-modal': `inset 0 1px 0 ${light(0.07)}, 0 0 0 1px ${light(0.075)}, 0 16px 32px -16px ${shade(0.5)}, 0 48px 96px -24px ${shade(0.68)}`,
+    'shadow-floating': `inset 0 1px 0 ${light(0.065)}, 0 0 0 1px ${light(0.07)}, 0 4px 8px -4px ${shade(0.3)}, 0 12px 24px -12px ${shade(0.32)}, 0 28px 56px -20px ${shade(0.42)}`,
+    'shadow-modal': `inset 0 1px 0 ${light(0.07)}, 0 0 0 1px ${light(0.075)}, 0 16px 32px -16px ${shade(0.5)}, 0 40px 88px -24px ${shade(0.54)}`,
   },
 } as const
 
@@ -193,7 +193,11 @@ export const aliases = {
   'focus-ring': 'transparent',
   'copy-done': 'var(--foreground)',
   'arc-gradient': 'linear-gradient(100deg, var(--arc-gradient-from), var(--arc-gradient-to))',
-  /* Materials. Use the pair together: background: var(--material-floating); backdrop-filter: var(--material-floating-filter). */
+  'material-scrim-filter': 'blur(var(--blur-backdrop)) saturate(.9)',
+  'success-text': 'color-mix(in oklab, var(--success) 70%, var(--foreground))',
+  'warning-text': 'color-mix(in oklab, var(--warning) 70%, var(--foreground))',
+  'danger-text': 'color-mix(in oklab, var(--danger) 76%, var(--foreground))',
+  /* Pair the material background with its filter on the same layer. */
   'material-frosted': 'color-mix(in oklab, var(--surface-raised) var(--glass-frosted-opacity), transparent)',
   'material-frosted-filter': 'blur(var(--blur-frosted)) saturate(var(--glass-saturation))',
   'material-floating': 'color-mix(in oklab, var(--surface-raised) var(--glass-floating-opacity), transparent)',
@@ -207,6 +211,7 @@ export const aliases = {
 /** Values derived from the active accent. Re-declared at every theme and accent scope so nested scopes recolour. */
 export const accentDerived = {
   'control-on-subtle': 'color-mix(in oklab, var(--control-on) 10%, transparent)',
+  'accent-wash': 'color-mix(in oklab, var(--accent) 6%, var(--surface))',
   'accent-soft': 'color-mix(in oklab, var(--accent) var(--accent-soft-mix), var(--surface))',
   'accent-soft-hover': 'color-mix(in oklab, var(--accent) var(--accent-soft-mix-hover), var(--surface))',
   'accent-soft-lit': 'linear-gradient(180deg, color-mix(in oklab, var(--accent) calc(var(--accent-soft-mix) - 3%), var(--surface)), color-mix(in oklab, var(--accent) calc(var(--accent-soft-mix) + 2%), var(--surface)))',
@@ -283,7 +288,7 @@ export const unit = '.25rem'
  */
 export const radius = {
   '2xs': '.125rem', xs: '.25rem', sm: '.375rem', md: '.5rem', lg: '.75rem', xl: '1rem', '2xl': '1.25rem', '3xl': '1.5rem', '4xl': '1.75rem',
-  control: '.625rem', panel: '1rem', surface: '1.25rem', pill: '9999px',
+  control: '.5rem', panel: '.875rem', surface: '1rem', pill: '9999px',
 } as const
 export const controlHeight = { xs: '1.75rem', sm: '2rem', md: '2.25rem', lg: '2.75rem', xl: '3rem' } as const
 export const size = {
@@ -298,8 +303,8 @@ export const size = {
 export const iconSize = { xs: 12, sm: 14, md: 16, lg: 20, xl: 24 } as const
 export const borderWidth = { 'border-width': '1px', 'border-width-medium': '1.5px', 'border-width-thick': '2px', 'border-width-heavy': '3px' } as const
 export const fontFamily = {
-  display: 'var(--font-geist, "Geist Variable"), sans-serif',
-  body: 'var(--font-inter, "Inter Variable"), sans-serif',
+  display: 'var(--font-geist, var(--font-inter, "Inter Variable")), system-ui, sans-serif',
+  body: 'var(--font-inter, "Inter Variable"), system-ui, sans-serif',
   mono: 'ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace',
   emoji: '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji"',
 } as const
@@ -309,7 +314,7 @@ export const fontSize = {
   '3xs': '.625rem', '2xs': '.6875rem', xs: '.75rem', sm: '.8125rem', base: '.875rem', lg: '.9375rem', xl: '1.125rem',
   '2xl': '1.25rem', '3xl': '1.5rem', '4xl': '2rem', '5xl': '2.5rem',
 } as const
-export const tracking = { display: '-.032em', tight: '-.022em', snug: '-.012em', body: '-.005em', wide: '.05em', wider: '.08em' } as const
+export const tracking = { display: '-.036em', tight: '-.024em', snug: '-.014em', body: '-.008em', wide: '.05em', wider: '.08em' } as const
 export const leading = { none: '1', display: '1.1', tight: '1.25', snug: '1.35', body: '1.45', relaxed: '1.6', loose: '1.75' } as const
 /** Preserve the line metrics of the public v2 type classes independently of density. */
 export const typeMetrics = {
@@ -319,8 +324,13 @@ export const typeMetrics = {
 export const lineBox = { xs: '1rem', sm: '1.25rem', md: '1.5rem', lg: '1.75rem', xl: '2rem' } as const
 /** Pure black and white, identical in every theme: masks, QR codes and edges drawn over media. */
 export const staticColor = { white: neutral[0], black: neutral[1000] } as const
+/** Stable local sample portraits, independent of the page theme like uploaded photos. */
+export const portrait = {
+  light: '46% 86%', mid: '38% 66%', shade: '32% 46%', rim: '28% 34%',
+  reflected: '38% 78%', reflectionOpacity: 0.18, highlightOpacity: 0.22,
+} as const
 export const opacity = { wash: '.08', faint: '.16', soft: '.32', disabled: '.48', muted: '.64', strong: '.84', near: '.92' } as const
-export const zIndex = { base: '0', raised: '1', sticky: '10', header: '20', dropdown: '40', overlay: '50', modal: '60', toast: '70', tooltip: '80' } as const
+export const zIndex = { base: '0', raised: '1', sticky: '10', header: '20', dropdown: '40', overlay: '50', modal: '60', toast: '70', tooltip: '80', 'portal-select': '1000' } as const
 export const breakpoint = { xs: 320, sm: 375, md: 768, lg: 1024, xl: 1440 } as const
 export const accessibility = { 'focus-outline-width': '2px', 'focus-outline-offset': '2px', 'min-target': '2.75rem', 'min-contrast-text': '4.5' } as const
 
@@ -340,21 +350,23 @@ export const component = {
   'v2-text-caption': 'var(--text-xs)',
   'v2-text-numeric': 'var(--text-base)',
   'button-height': 'var(--control-height-md)',
-  'button-pad-x': 'var(--space-8)',
+  'button-pad-x': 'var(--space-3-5)',
   'button-gap': 'var(--space-2)',
   'field-height': 'var(--control-height-md)',
   'field-pad-x': 'var(--space-3)',
   'field-gap': 'var(--space-2)',
   'field-bg': 'var(--surface)',
   /* A field is a shallow well: the inverse of the raised buttons beside it. */
-  'field-shadow': 'inset 0 1px 2px var(--highlight)',
+  'field-shadow': 'inset 0 1px 2px var(--highlight), 0 1px 0 var(--edge-light)',
   'field-border': 'var(--border-strong)',
-  'field-border-hover': 'color-mix(in oklab, var(--text-muted) 55%, var(--border-strong))',
+  'field-border-hover': 'color-mix(in oklab, var(--text-muted) 38%, var(--border-strong))',
   'menu-pad': 'var(--space-1)',
   'menu-item-height': 'var(--control-height-sm)',
   'menu-item-pad-x': 'var(--space-3)',
   /* Concentric with the menu: outer radius minus the padding around the item. */
   'menu-item-radius': 'max(var(--radius-xs), calc(var(--radius-panel) - var(--menu-pad)))',
+  'track-shadow': 'inset 0 0 0 var(--border-width) var(--border-subtle), inset 0 1px 2px var(--highlight)',
+  'selection-shadow': '0 0 0 var(--border-width) var(--border-subtle), var(--shadow-control)',
   'tab-height': 'var(--control-height-sm)',
   'tab-pad-x': 'var(--space-3)',
   'indicator-radius': 'max(var(--radius-xs), calc(var(--radius-control) - var(--space-0-5)))',
@@ -363,6 +375,8 @@ export const component = {
   'table-row-height': '2.5rem',
   'table-head-height': '2.125rem',
   'table-cell-pad-x': 'var(--space-3)',
+  'card-edge': 'var(--border)',
+  'card-shadow': 'var(--shadow-resting)',
   'card-pad': 'clamp(var(--space-4), 4vw, var(--space-8))',
   'card-gap': 'var(--space-4)',
   'dialog-pad': 'clamp(var(--space-4), 4vw, var(--space-8))',
@@ -386,7 +400,7 @@ export const defaultDensity: Density = 'default'
 export const density: Record<Density, Record<string, string>> = {
   compact: {
     'control-height-xs': '1.5rem', 'control-height-sm': '1.75rem', 'control-height-md': '2rem', 'control-height-lg': '2.25rem', 'control-height-xl': '2.5rem',
-    'radius-control': '.5rem', 'radius-panel': '.75rem', 'radius-surface': '1rem',
+    'radius-control': '.375rem', 'radius-panel': '.75rem', 'radius-surface': '1rem',
     'space-3': '.75rem', 'space-3-5': '.75rem', 'space-4': '.75rem', 'space-5': '1rem', 'space-6': '1rem', 'space-7': '1rem', 'space-8': '1.25rem', 'space-9': '1.5rem', 'space-10': '1.5rem', 'space-11': '1.75rem', 'space-12': '2rem', 'space-14': '2.5rem', 'space-16': '2.5rem', 'space-20': '3rem', 'space-24': '3.5rem',
     'table-row-height': '2rem', 'table-head-height': '1.875rem', 'chip-height': '1.25rem', 'switch-width': '1.75rem', 'switch-height': '1rem', 'slider-thumb': '.875rem',
   },
@@ -394,7 +408,7 @@ export const density: Record<Density, Record<string, string>> = {
   comfortable: {
     'text-sm': '.875rem', 'text-base': '.9375rem', 'text-lg': '1.0625rem', 'text-xl': '1.25rem', 'text-2xl': '1.5rem', 'text-3xl': '1.875rem', 'text-4xl': '2.5rem', 'text-5xl': '3.25rem',
     'control-height-xs': '2rem', 'control-height-sm': '2.25rem', 'control-height-md': '2.75rem', 'control-height-lg': '3rem', 'control-height-xl': '3.5rem',
-    'radius-control': '.75rem', 'radius-panel': '1rem', 'radius-surface': '1.375rem',
+    'radius-control': '.625rem', 'radius-panel': '1rem', 'radius-surface': '1.25rem',
     'space-3': '1rem', 'space-3-5': '1rem', 'space-4': '1.25rem', 'space-5': '1.25rem', 'space-6': '1.5rem', 'space-7': '1.5rem', 'space-8': '1.75rem', 'space-9': '2rem', 'space-10': '2.25rem', 'space-11': '2.5rem', 'space-12': '3rem', 'space-14': '3.25rem', 'space-16': '3.5rem', 'space-20': '4rem', 'space-24': '4.5rem',
     'table-row-height': '3rem', 'table-head-height': '2.5rem', 'chip-height': '1.625rem', 'switch-width': '2.375rem', 'switch-height': '1.375rem', 'check-size': '1.125rem', 'slider-thumb': '1.125rem',
   },
@@ -423,7 +437,7 @@ export const delay = { none: 0, follow: 0.04, intent: 0.12, tooltip: 0.35 } as c
 /** How far things travel when they enter, in pixels. */
 export const distance = { nudge: 2, sm: 4, md: 8, lg: 16, xl: 24 } as const
 /** Scale endpoints. Nothing ever enters from scale 0. */
-export const scale = { press: 0.97, 'press-wide': 0.985, 'press-icon': 0.94, enter: 0.98, exit: 0.985, drag: 1.03 } as const
+export const scale = { press: 0.978, 'press-wide': 0.985, 'press-icon': 0.955, enter: 0.98, exit: 0.985, drag: 1.03 } as const
 /** Periods for looping CSS animations. Kept out of `duration` because reduced motion zeroes those, and a loop needs its own branch. */
 export const loop = { spin: 0.7, pulse: 1.4, shimmer: 1.8, breathe: 2.4, drift: 40 } as const
 export const easing = {
@@ -469,13 +483,20 @@ export const spring = {
   /** The front edge of an elastic indicator: it arrives first. */
   lead: { type: 'spring', stiffness: 700, damping: 50 },
   /** The back edge of an elastic indicator: it catches up, so the pill stretches and settles. */
-  trail: { type: 'spring', stiffness: 320, damping: 34 },
+  trail: { type: 'spring', stiffness: 360, damping: 37 },
   /** A highlight following the pointer or the arrow keys between rows. */
-  glide: { type: 'spring', stiffness: 900, damping: 62 },
+  glide: { type: 'spring', stiffness: 960, damping: 62 },
 } as const
-export const stagger = { char: 0.016, word: 0.04, line: 0.08, item: 0.035 } as const
+/** Compatibility timings for first-generation Motion consumers. */
+export const legacySpring = {
+  ...spring,
+  snappy: { ...spring.snappy, visualDuration: duration.standard },
+  smooth: { ...spring.smooth, visualDuration: duration.considered },
+  morph: { ...spring.morph, visualDuration: duration.considered },
+} as const
+export const stagger = { char: 0.016, word: 0.04, line: 0.08, item: 0.026 } as const
 /** `enter` and `exit` are the signature focus pull. `frosted` and `floating` are the two glass depths. */
-export const blur = { subtle: 2, soft: 4, text: 8, backdrop: 8, enter: 6, exit: 4, frosted: 16, floating: 24 } as const
+export const blur = { subtle: 2, glyph: 3, soft: 4, lens: 5, image: 12, cast: 22, text: 8, backdrop: 8, enter: 6, exit: 4, frosted: 16, floating: 24 } as const
 
 /* ────────────────────────────────  CHART SERIES  ──────────────────────────────── */
 
@@ -490,6 +511,6 @@ const series = (base: number, steps: { offset: string; c: number; turn: number }
   ...steps.map((s) => `oklch(from var(--accent) clamp(${range.replace('x', `l * ${chroma} + ${base} * (1 - ${chroma})${s.offset}`)}) ${s.c} ${hue(s.turn)})`),
 ]
 export const seriesFromAccent = {
-  light: series(0.55, [{ offset: ' - 0.06', c: 0.19, turn: 118 }, { offset: ' + 0.14', c: 0.15, turn: 242 }, { offset: '', c: 0.19, turn: 68 }], '.45, x, .76'),
-  dark: series(0.76, [{ offset: ' - 0.14', c: 0.2, turn: 128 }, { offset: ' + 0.02', c: 0.17, turn: 232 }, { offset: ' - 0.08', c: 0.17, turn: 74 }], '.485, x, .78'),
+  light: series(0.55, [{ offset: ' - 0.06', c: 0.145, turn: 118 }, { offset: ' + 0.14', c: 0.15, turn: 242 }, { offset: '', c: 0.15, turn: 68 }], '.45, x, .76'),
+  dark: series(0.76, [{ offset: ' - 0.14', c: 0.155, turn: 128 }, { offset: ' + 0.02', c: 0.135, turn: 232 }, { offset: ' - 0.08', c: 0.135, turn: 74 }], '.485, x, .78'),
 }

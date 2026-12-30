@@ -42,7 +42,7 @@ Used by: `crm-app`, `productivity-workspace`.
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--accent-soft`, `--border-strong`, `--control-height-lg`, `--control-height-sm`, `--foreground`, `--radius-surface`, `--shadow-floating`, `--shadow-raised`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--accent-line`, `--accent-soft`, `--border-strong`, `--control-height-lg`, `--control-height-sm`, `--foreground`, `--radius-surface`, `--shadow-floating`, `--shadow-raised`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning-text`
 
 ## Density
 

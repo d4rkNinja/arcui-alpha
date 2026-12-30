@@ -42,7 +42,7 @@ Built from: `button`, `kbd`, `text-shimmer`.
 
 ## Tokens
 
-`--accent`, `--control-height-lg`, `--control-height-md`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--shadow-floating`, `--shadow-resting`, `--success`, `--surface`, `--text-muted`, `--text-secondary`
+`--accent`, `--card-edge`, `--card-shadow`, `--control-height-lg`, `--control-height-md`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--shadow-floating`, `--success`, `--surface`, `--text-muted`, `--text-secondary`
 
 ## Density
 

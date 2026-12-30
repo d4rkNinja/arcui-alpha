@@ -65,7 +65,7 @@ Built from: `button`, `switch`.
 
 ## Tokens
 
-`--accent-line`, `--accent-soft`, `--control-height-lg`, `--control-height-sm`, `--danger`, `--foreground`, `--indicator-radius`, `--menu-item-radius`, `--radius-control`, `--radius-surface`, `--ring`, `--row-height`, `--shadow-control`, `--shadow-floating`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--surface-selected`, `--text-muted`, `--text-secondary`
+`--accent-line`, `--accent-soft`, `--card-edge`, `--card-shadow`, `--control-height-lg`, `--control-height-sm`, `--danger`, `--foreground`, `--indicator-radius`, `--menu-item-radius`, `--radius-control`, `--radius-surface`, `--ring`, `--row-height`, `--shadow-control`, `--shadow-floating`, `--success`, `--surface`, `--surface-muted`, `--surface-selected`, `--text-muted`, `--text-secondary`
 
 ## Density
 

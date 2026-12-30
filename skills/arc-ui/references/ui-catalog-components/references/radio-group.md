@@ -54,7 +54,7 @@ Stack fields with `--space-4`. Every field has a visible label. Put help in `des
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--accent-soft`, `--check-size`, `--danger`, `--field-bg`, `--field-border-hover`, `--field-gap`, `--field-shadow`, `--foreground`, `--radius-panel`, `--row-height`, `--shadow-accent`, `--shadow-resting`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-line`, `--accent-soft`, `--card-edge`, `--card-shadow`, `--check-size`, `--danger`, `--field-bg`, `--field-border-hover`, `--field-gap`, `--field-shadow`, `--foreground`, `--radius-panel`, `--row-height`, `--shadow-accent`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 

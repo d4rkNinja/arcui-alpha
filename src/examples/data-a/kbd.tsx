@@ -57,6 +57,7 @@ export function KbdDemo() {
           <GlideHighlight hover="li" className={s.glide} />
           {actions.map((action) => (
             <li key={action.id}>
+              {/* reuse-ok: The entire shortcut row is a single hit area under GlideHighlight. */}
               <button type="button" className={s.action} onClick={() => click(action)}>
                 <action.icon size={iconSize.md} aria-hidden="true" />
                 <span className={s.label}>{action.label}</span>

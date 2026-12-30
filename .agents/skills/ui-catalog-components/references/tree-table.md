@@ -79,7 +79,7 @@ Built from: `button`, `checkbox`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--accent-soft-hover`, `--border-strong`, `--control-height-xs`, `--danger`, `--foreground`, `--radius-control`, `--radius-surface`, `--shadow-resting`, `--surface`, `--surface-muted`, `--table-head-height`, `--table-row-height`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-soft`, `--accent-soft-hover`, `--border-strong`, `--card-edge`, `--card-shadow`, `--control-height-xs`, `--danger`, `--foreground`, `--radius-control`, `--radius-surface`, `--surface`, `--surface-muted`, `--table-head-height`, `--table-row-height`, `--text-muted`, `--text-secondary`
 
 ## Density
 

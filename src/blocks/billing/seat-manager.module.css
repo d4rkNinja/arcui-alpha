@@ -31,7 +31,7 @@
 .legend li { display: inline-flex; align-items: center; gap: var(--space-2); }
 .swatch { width: var(--space-2); height: var(--space-2); border-radius: var(--radius-pill); }
 :where(.layer, .swatch)[data-kind="member"] { background: var(--accent); }
-:where(.layer, .swatch)[data-kind="invited"] { background: color-mix(in oklab, var(--accent) 45%, var(--surface)); }
+:where(.layer, .swatch)[data-kind="invited"] { background: var(--accent-line); }
 :where(.layer, .swatch)[data-kind="open"] { background: color-mix(in oklab, var(--foreground) 14%, var(--surface)); }
 :where(.layer, .swatch)[data-kind="adding"] { background: var(--warning); }
 :where(.layer, .swatch)[data-kind="removing"] { background: color-mix(in oklab, var(--danger) 35%, var(--surface)); }

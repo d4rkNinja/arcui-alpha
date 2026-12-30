@@ -50,7 +50,7 @@ Used by: `area-chart`, `candlestick-chart`, `chord-chart`, `commit-graph`, `comp
 
 ## Tokens
 
-`--accent`, `--border-strong`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--border-strong`, `--card-edge`, `--card-shadow`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 

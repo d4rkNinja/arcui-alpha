@@ -42,7 +42,7 @@ Built from: `animated-counter`, `button`, `checkbox`, `progress`, `switch`.
 
 ## Tokens
 
-`--card-pad`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--shadow-resting`, `--success`, `--surface`, `--text-muted`, `--text-secondary`
+`--card-edge`, `--card-pad`, `--card-shadow`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--success`, `--surface`, `--text-muted`, `--text-secondary`
 
 ## Density
 

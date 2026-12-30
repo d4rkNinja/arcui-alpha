@@ -188,7 +188,7 @@ describe('cli', () => {
       const file = path.join(dir, 'components/ui-system/components/actions/button/button.tsx')
       const system = path.join(dir, 'components/ui-system/design-system')
       const source = path.join(system, 'tokens/tokens.ts')
-      writeFileSync(source, readFileSync(source, 'utf8').replace("control: '.625rem'", "control: '3px'"))
+      writeFileSync(source, readFileSync(source, 'utf8').replace(`control: '${tokens.radius.control}'`, "control: '3px'"))
       run('tokens')
       expect(readFileSync(path.join(system, 'tokens/tokens.css'), 'utf8')).toContain('--radius-control: 3px;')
       writeFileSync(file, '// mine')

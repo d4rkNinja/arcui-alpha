@@ -5,9 +5,9 @@
   margin-inline: auto;
   background: var(--surface);
   color: var(--foreground);
-  border: var(--border-width) solid var(--border);
+  border: var(--border-width) solid var(--card-edge);
   border-radius: var(--radius-surface);
-  box-shadow: var(--shadow-resting);
+  box-shadow: var(--card-shadow);
   font-size: var(--text-sm);
 }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -59,10 +59,10 @@
 .failed::before { content: ''; width: var(--space-2); height: var(--space-2); border-radius: var(--radius-xs); background: var(--danger); }
 .bars { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: var(--space-0-5); height: var(--space-16); border-radius: var(--radius-sm); touch-action: pan-y; cursor: crosshair; }
 .slot { display: flex; align-items: flex-end; min-width: 0; }
-.column { width: 100%; border-radius: var(--radius-xs) var(--radius-xs) 0 0; background: color-mix(in oklab, var(--accent) 45%, var(--surface)); transform-origin: bottom; transition: background-color var(--duration-fast) var(--ease-standard); animation: rise var(--duration-considered) var(--ease-enter) backwards; }
+.column { width: 100%; border-radius: var(--radius-xs) var(--radius-xs) 0 0; background: var(--accent-line); transform-origin: bottom; transition: background-color var(--duration-fast) var(--ease-standard); animation: rise var(--duration-considered) var(--ease-enter) backwards; }
 .slot[data-fail] .column { background: var(--danger); }
 .slot[data-active] .column { background: var(--accent-strong); }
-.slot[data-active][data-fail] .column { background: color-mix(in oklab, var(--danger) 70%, var(--foreground)); }
+.slot[data-active][data-fail] .column { background: var(--danger-text); }
 .axis { display: flex; justify-content: space-between; margin: var(--space-2) 0 0; font-size: var(--text-xs); color: var(--text-muted); }
 @keyframes rise { from { transform: scaleY(0.2); opacity: 0; } }
 

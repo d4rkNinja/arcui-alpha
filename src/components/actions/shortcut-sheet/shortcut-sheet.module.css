@@ -2,7 +2,7 @@
 .hint { min-width: var(--icon-md); padding-inline: var(--space-1); border-radius: var(--radius-xs); background: color-mix(in oklab, currentColor 9%, transparent); color: var(--text-muted); font: var(--weight-regular) var(--text-2xs) / var(--line-xs) var(--font-body); text-align: center; }
 
 /* Both layers fade and rise with transitions, so closing mid-open reverses from where they are. The no-op keyframe tells Radix to wait for the exit. */
-.overlay { position: fixed; inset: 0; z-index: var(--z-overlay); background: var(--scrim); -webkit-backdrop-filter: blur(var(--blur-backdrop)); backdrop-filter: blur(var(--blur-backdrop)); transition: opacity var(--duration-standard) var(--ease-enter); }
+.overlay { position: fixed; inset: 0; z-index: var(--z-overlay); background: var(--scrim); -webkit-backdrop-filter: var(--material-scrim-filter); backdrop-filter: var(--material-scrim-filter); transition: opacity var(--duration-standard) var(--ease-enter); }
 @starting-style {
   .overlay[data-state='open'] { opacity: 0; }
 }

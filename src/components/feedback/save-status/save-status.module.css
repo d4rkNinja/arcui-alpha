@@ -1,6 +1,6 @@
 .root { display: inline-flex; flex: none; box-sizing: content-box; max-width: 100%; overflow: hidden; border-radius: var(--radius-control); background: var(--surface-muted); color: var(--text-secondary); font-family: var(--font-body); font-size: var(--text-sm); line-height: var(--leading-snug); white-space: nowrap; transition: background-color var(--duration-standard) var(--ease-standard), color var(--duration-standard) var(--ease-standard); }
-.root[data-state='offline'] { background: color-mix(in oklab, var(--warning) var(--v2-tint), var(--surface)); color: color-mix(in oklab, var(--warning) 70%, var(--foreground)); }
-.root[data-state='error'] { background: color-mix(in oklab, var(--danger) var(--v2-tint), var(--surface)); color: color-mix(in oklab, var(--danger) 80%, var(--foreground)); }
+.root[data-state='offline'] { background: color-mix(in oklab, var(--warning) var(--v2-tint), var(--surface)); color: var(--warning-text); }
+.root[data-state='error'] { background: color-mix(in oklab, var(--danger) var(--v2-tint), var(--surface)); color: var(--danger-text); }
 .root:focus { outline: none; }
 .root:focus-visible { outline: var(--border-width-thick) solid var(--accent); outline-offset: var(--border-width-thick); }
 .inner { position: relative; display: inline-flex; flex: none; align-items: center; gap: var(--space-2); height: var(--control-height-md); padding-inline: var(--space-3); }

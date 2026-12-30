@@ -1,13 +1,13 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. */
 /* One bordered surface. The header pins while the body scrolls; every row shares one grid template so columns line up through the tree. */
 .root {
-  box-shadow: var(--shadow-resting);
+  box-shadow: var(--card-shadow);
   position: relative;
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
   overflow: hidden;
-  border: var(--border-width) solid var(--border);
+  border: var(--border-width) solid var(--card-edge);
   border-radius: var(--radius-surface);
   background: var(--surface);
   color: var(--foreground);

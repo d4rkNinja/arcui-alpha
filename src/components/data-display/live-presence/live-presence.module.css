@@ -269,10 +269,10 @@
   justify-content: space-between;
   gap: var(--space-4) var(--space-5);
   padding: var(--space-6);
-  border: var(--border-width) solid var(--border);
+  border: var(--border-width) solid var(--card-edge);
   border-radius: var(--radius-surface);
   background: var(--surface);
-  box-shadow: var(--shadow-resting);
+  box-shadow: var(--card-shadow);
 }
 
 .main { min-width: 0; }

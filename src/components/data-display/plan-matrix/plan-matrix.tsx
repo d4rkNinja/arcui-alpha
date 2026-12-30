@@ -90,7 +90,7 @@ function Cell({ value, reduced }: { value: PlanMatrixValue | undefined; reduced:
     return (
       <span className={styles.text}>
         <AnimatePresence mode="popLayout" initial={false}>
-          <motion.span key={value} initial={reduced ? { opacity: 0 } : { opacity: 0, y: 6, filter: "blur(2px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, transition: { duration: duration.fast } }} transition={{ duration: duration.standard, ease: [...ease.enter] }}>
+          <motion.span key={value} initial={reduced ? { opacity: 0 } : { opacity: 0, y: motionTokens.distance.sm, filter: `blur(${motionTokens.blur.subtle}px)` }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, transition: { duration: duration.fast } }} transition={{ duration: duration.standard, ease: [...ease.enter] }}>
             {value}
           </motion.span>
         </AnimatePresence>

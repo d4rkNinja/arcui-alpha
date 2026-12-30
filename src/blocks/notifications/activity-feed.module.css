@@ -1,4 +1,4 @@
-.root { container-type: inline-size; min-width: 0; width: 100%; max-width: calc(var(--unit) * 160); margin-inline: auto; border: var(--border-width) solid var(--border); border-radius: var(--radius-surface); box-shadow: var(--shadow-resting); background: var(--surface); color: var(--foreground); font: var(--weight-regular) var(--text-sm) / var(--leading-body) var(--font-body); overflow: hidden; }
+.root { container-type: inline-size; min-width: 0; width: 100%; max-width: calc(var(--unit) * 160); margin-inline: auto; border: var(--border-width) solid var(--card-edge); border-radius: var(--radius-surface); box-shadow: var(--card-shadow); background: var(--surface); color: var(--foreground); font: var(--weight-regular) var(--text-sm) / var(--leading-body) var(--font-body); overflow: hidden; }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }
 .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--card-pad) var(--card-pad) var(--space-3); }
 .headText { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
@@ -37,8 +37,8 @@
 .detailInner { padding: 0 var(--space-3) var(--space-3) calc(var(--space-6) + var(--avatar-size)); }
 .quote { margin: 0; padding: var(--space-3); background: var(--surface-muted); border-radius: var(--radius-control); color: var(--text-secondary); }
 .diff { margin: 0; padding: var(--space-3); border-radius: var(--radius-control); background: var(--surface-muted); font: var(--weight-regular) var(--text-xs) / var(--leading-body) var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
-.diff [data-sign='+'] { color: color-mix(in oklab, var(--success) 70%, var(--foreground)); }
-.diff [data-sign='-'] { color: color-mix(in oklab, var(--danger) 70%, var(--foreground)); }
+.diff [data-sign='+'] { color: var(--success-text); }
+.diff [data-sign='-'] { color: var(--danger-text); }
 .deploy { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2) var(--space-4); margin: 0; padding: var(--space-3); border-radius: var(--radius-control); background: var(--surface-muted); }
 .deploy dt { color: var(--text-muted); font-size: var(--text-xs); }
 .deploy dd { margin: 0; overflow-wrap: anywhere; }

@@ -6,10 +6,10 @@
   max-inline-size: calc(var(--unit) * 144);
   margin-inline: auto;
   padding: var(--space-4) var(--space-3) var(--space-3);
-  border: var(--border-width) solid var(--border);
+  border: var(--border-width) solid var(--card-edge);
   border-radius: var(--radius-surface);
   background: var(--surface);
-  box-shadow: var(--shadow-resting);
+  box-shadow: var(--card-shadow);
   color: var(--foreground);
   font-family: var(--font-body);
   text-align: start;

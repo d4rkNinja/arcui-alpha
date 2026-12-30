@@ -1,5 +1,5 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. One layer: a sunken row whose single pressed fill travels elastically. */
-.group { --tg-h: var(--control-height-md); --tg-gap: var(--space-0-5); --tg-pad: calc(var(--unit) * 0.75); --tg-radius: max(calc(var(--unit) * 2), calc(var(--radius-control) - var(--tg-pad) - var(--border-width))); --tg-fill: var(--surface-selected); position: relative; isolation: isolate; display: inline-flex; max-width: 100%; align-items: center; gap: var(--tg-gap); padding: var(--tg-pad); border: var(--border-width) solid transparent; border-radius: var(--radius-control); background: var(--surface-muted); box-shadow: inset 0 0 0 var(--border-width) var(--ring); }
+.group { --tg-h: var(--control-height-md); --tg-gap: var(--space-0-5); --tg-pad: calc(var(--unit) * 0.75); --tg-radius: max(var(--radius-2xs), calc(var(--radius-control) - var(--tg-pad) - var(--border-width))); --tg-fill: var(--surface-selected); position: relative; isolation: isolate; display: inline-flex; max-width: 100%; align-items: center; gap: var(--tg-gap); padding: var(--tg-pad); border: var(--border-width) solid transparent; border-radius: var(--radius-control); background: var(--surface-muted); box-shadow: var(--track-shadow); }
 .sm { --tg-h: var(--control-height-sm); }
 .md { --tg-h: var(--control-height-md); }
 .lg { --tg-h: var(--control-height-lg); --tg-pad: var(--space-1); --tg-radius: var(--radius-control); }
@@ -27,7 +27,7 @@
 .item:active:not(:disabled) .content { transform: scale(var(--press-scale)); transition-duration: var(--duration-fast); transition-timing-function: var(--ease-standard); }
 
 /* Single: the shared elastic indicator is the fill. Multiple: every option owns a fill that fades and settles in place. */
-.fill { position: absolute; z-index: 0; border-radius: var(--tg-radius); background: var(--tg-fill); box-shadow: var(--shadow-control); pointer-events: none; }
+.fill { position: absolute; z-index: 0; border-radius: var(--tg-radius); background: var(--tg-fill); box-shadow: var(--selection-shadow); pointer-events: none; }
 .group[data-type="multiple"] .fill { inset: 0; opacity: 0; transform: scale(.86); transition: opacity var(--duration-fast) var(--ease-standard), transform var(--duration-spring) var(--ease-spring), right var(--duration-standard) var(--ease-standard), left var(--duration-standard) var(--ease-standard), border-radius var(--duration-standard) var(--ease-standard); } /* motion-ok: neighbouring fills close a two pixel gap on a tiny absolute layer */
 .group[data-type="multiple"] .item[data-state="on"] .fill { opacity: 1; transform: none; }
 /* Neighbours that are both on join into one shape across the gap. */

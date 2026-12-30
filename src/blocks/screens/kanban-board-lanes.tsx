@@ -254,7 +254,7 @@ export function BoardColumns({ issues, all, lanes, today, openId, onOpen, onMove
         <ul className={s.cards} aria-label={name}>
           {list.flatMap((issue) => [
             incoming && spot.before === issue.id ? slot : null,
-            <motion.li key={issue.id} layoutId={reduced ? undefined : `issue-${issue.id}`} layout={reduced ? false : 'position'} transition={move}> {/* motion-ok: the card itself flies between columns and lanes, it is not a selection pill */}
+            <motion.li key={issue.id} layoutId={reduced ? undefined : `issue-${issue.id}`} layout={reduced ? false : 'position'} transition={move}> {/* reuse-ok: The issue card moves between lanes and retains its own layout identity. motion-ok: the card itself flies between columns and lanes, it is not a selection pill */}
               {/* reuse-ok: the whole card is one drag handle and open target with a multi-line layout */}
               <button
                 type="button"

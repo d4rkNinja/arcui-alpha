@@ -1,4 +1,4 @@
-.panel { width: 100%; box-sizing: border-box; border: var(--border-width) solid var(--border); border-radius: var(--radius-surface); background: var(--surface); color: var(--foreground); box-shadow: var(--shadow-resting); overflow: hidden; font-size: var(--text-sm); }
+.panel { width: 100%; box-sizing: border-box; border: var(--border-width) solid var(--card-edge); border-radius: var(--radius-surface); background: var(--surface); color: var(--foreground); box-shadow: var(--card-shadow); overflow: hidden; font-size: var(--text-sm); }
 /* The selection bar lays over the header, so choosing a row never pushes the table down. */
 .band { position: relative; }
 .head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-3); min-height: var(--toolbar-height); padding: var(--space-4) var(--space-4) var(--space-2) var(--table-cell-pad-x); }

@@ -1,6 +1,6 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. */
 /* One surface. The two plans are soft tiles and the features read down the same three columns, a hairline between rows. */
-.comparison { container: plans / inline-size; box-sizing: border-box; width: min(100%, calc(var(--unit) * 240)); min-width: 0; margin-inline: auto; border: var(--border-width) solid var(--border); border-radius: var(--radius-surface); background: var(--surface); box-shadow: var(--shadow-resting); color: var(--foreground); font-family: var(--font-body); font-size: var(--text-sm); letter-spacing: var(--tracking-body); line-height: var(--leading-body); }
+.comparison { container: plans / inline-size; box-sizing: border-box; width: min(100%, calc(var(--unit) * 240)); min-width: 0; margin-inline: auto; border: var(--border-width) solid var(--card-edge); border-radius: var(--radius-surface); background: var(--surface); box-shadow: var(--card-shadow); color: var(--foreground); font-family: var(--font-body); font-size: var(--text-sm); letter-spacing: var(--tracking-body); line-height: var(--leading-body); }
 .comparison *, .comparison *::before, .comparison *::after { box-sizing: border-box; }
 .comparison h2, .comparison h3, .comparison p { margin: 0; }
 

@@ -1,6 +1,6 @@
 .root { position: relative; width: min(calc(var(--unit) * 80), 100%); aspect-ratio: 5 / 7; margin-inline: auto; }
 .perspective { position: absolute; inset: 0; perspective: 900px; }
-.shadow { position: absolute; inset: var(--space-4) var(--space-4) calc(var(--space-4) * -1); border-radius: var(--radius-surface); background: color-mix(in oklab, var(--foreground) 24%, transparent); filter: blur(22px); opacity: 0; pointer-events: none; transition: opacity var(--duration-standard) var(--ease-standard); }
+.shadow { position: absolute; inset: var(--space-4) var(--space-4) calc(var(--space-4) * -1); border-radius: var(--radius-surface); background: color-mix(in oklab, var(--foreground) 24%, transparent); filter: blur(var(--blur-cast)); opacity: 0; pointer-events: none; transition: opacity var(--duration-standard) var(--ease-standard); }
 .root:focus-within .shadow { opacity: var(--opacity-disabled); }
 @media (hover: hover) and (pointer: fine) { .root:hover .shadow { opacity: var(--opacity-disabled); } }
 .card { position: absolute; inset: 0; transform-style: preserve-3d; border-radius: var(--radius-surface); outline-offset: var(--space-1); }

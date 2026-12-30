@@ -18,6 +18,8 @@ rule below is backed by a token in `src/design-system/tokens/tokens.ts`.
   inks, so they hold on any surface. Never use one as an opaque fill or a cutout ring; use a surface token.
 - Chips, tags and badges take `--chip-radius`. Full pills are for things that are round by nature.
 - Weights are 400 and 500. `--weight-semibold` is for page titles and display type only.
+- Inter carries both interface and display text. Set `--font-inter` for a project face. An explicit `--font-geist` still overrides the display face. Use `--font-mono` for code and tabular figures for changing values.
+- For short status labels, use `--success-text`, `--warning-text` or `--danger-text`. Reserve the unmodified semantic colour for marks and feedback.
 - Icon sizes: `iconSize.xs|sm|md|lg|xl` in TSX, `--icon-*` in CSS.
 - `npm run check:tokens` rejects literals. `token-ok: reason` marks data or artwork.
 
@@ -28,8 +30,8 @@ rule below is backed by a token in `src/design-system/tokens/tokens.ts`.
 | Raised control (button, chip, stepper key) | `--surface`, 1px `--ring`, `--shadow-control`; hover `--shadow-control-hover`; pressed `--shadow-pressed` |
 | Accent control | `--accent`, `--shadow-accent`; hover `--accent-hover`; pressed `--accent-strong` |
 | Field (anything you type or pick into) | the field recipe below |
-| Sunken track (tabs, segments, toolbar groups) | `--surface-muted`, inset `--ring`; selected item is `--surface-selected` |
-| Card | `--surface`, `--shadow-resting` or 1px `--border`, `--radius-panel`, `--card-pad` |
+| Sunken track (tabs, segments, toolbar groups) | `--surface-muted` with `--track-shadow`. The moving selection uses `--surface-selected` with `--selection-shadow` |
+| Card | `--surface`, `--card-edge`, `--card-shadow`, `--radius-panel`, `--card-pad` |
 | Menu, popover | floating glass, `--shadow-floating`, `--radius-panel`, `--menu-pad` |
 | Dialog, sheet | frosted glass, `--shadow-modal`, `--radius-surface`, actions in the padding with no tinted footer |
 
@@ -47,6 +49,9 @@ Permanent content is solid. Glass is for what floats over it, and it should be n
 Always set the pair, with `-webkit-backdrop-filter`. Both resolve to a solid surface where backdrop filtering is missing or
 the person asks for reduced transparency. An ancestor with a `filter` or an opacity below 1 stops a child's glass from seeing
 the page, so clear filters once an entrance has settled.
+
+Use `--material-scrim-filter` on the backdrop behind a modal. Reduced transparency turns off diffusion on both the backdrop
+and the panel. Test that preference independently of reduced motion. A floating panel must remain readable in either setting.
 
 ### Field recipe
 
@@ -75,6 +80,7 @@ tightens large gaps; type size and small gaps stay, so nothing gets cramped. Tou
 | Attention moves (menu, listbox, command list, nav rows) | `<GlideHighlight />` (with `hover="…"` for plain lists) |
 | A value replaces another | `swap(direction)`; numbers use `AnimatedCounter` |
 | A surface opens | `popover(side)`, `dialog`, `sheet(side)` |
+| A Radix menu changes state | `--transition-popover` and `--transition-popover-exit` with the trigger origin. Match the presence animation to `--duration-exit` so the menu can reverse mid-transition |
 | Content appears | `enter`, `reveal`, `list` + `item`, `cascade(index)` |
 | A custom focus pull | `defocus(px)` with `transitionEnd: { filter: 'none' }`; CSS `--blur-enter`, `--blur-exit` |
 | Outcome | `success`, `shake`, a drawn check (`draw`) |

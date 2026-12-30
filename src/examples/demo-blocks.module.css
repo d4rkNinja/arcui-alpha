@@ -13,13 +13,13 @@
 .paletteStage { min-height: calc(var(--unit) * 143); }
 
 /* A product page under the bell, tall enough for the panel to open over it. */
-.bellStage { display: flex; min-height: calc(var(--unit) * 150); flex-direction: column; border: var(--border-width) solid var(--border); border-radius: var(--radius-surface); background: var(--surface); box-shadow: var(--shadow-resting); }
+.bellStage { display: flex; min-height: calc(var(--unit) * 150); flex-direction: column; border: var(--border-width) solid var(--card-edge); border-radius: var(--radius-surface); background: var(--surface); box-shadow: var(--card-shadow); }
 .bellBar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-4) var(--space-6) var(--space-4); border-bottom: var(--border-width) solid var(--border-subtle); font: var(--weight-medium) var(--text-lg) / var(--leading-tight) var(--font-display); }
 .bellPage { margin: 0; padding: var(--space-3) var(--space-6); list-style: none; }
 .bellPage li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-4); padding-block: var(--space-4); font-size: var(--text-sm); }
 .bellPage small { color: var(--text-muted); font-size: var(--text-sm); }
 
-.verifyCard { display: grid; justify-items: center; gap: var(--space-4); padding: var(--space-8); border: var(--border-width) solid var(--border); border-radius: var(--radius-surface); background: var(--surface); text-align: center; box-shadow: var(--shadow-resting); }
+.verifyCard { display: grid; justify-items: center; gap: var(--space-4); padding: var(--space-8); border: var(--border-width) solid var(--card-edge); border-radius: var(--radius-surface); background: var(--surface); text-align: center; box-shadow: var(--card-shadow); }
 .verifyCard h2 { margin: 0; font: var(--weight-medium) var(--text-2xl) / var(--leading-tight) var(--font-display); letter-spacing: var(--tracking-tight); }
 .verifyCard > p { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); text-wrap: balance; }
 .wide { width: 100%; }

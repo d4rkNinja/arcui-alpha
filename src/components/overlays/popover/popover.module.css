@@ -1,7 +1,7 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. Restyled: the floating sheet of the menus, with an optional heading and actions on the same surface. */
 /* Press feedback on the anchor stays in color. Radix measures the trigger when the panel opens, so a scaled trigger would move the panel. */
 .anchor:active:not(:disabled) { transform: none; scale: none; }
-.content { --popover-x: 0px; --popover-y: calc(-1 * var(--distance-sm)); --popover-pad: var(--space-4); z-index: var(--z-tooltip); min-width: calc(var(--unit) * 48); max-width: min(calc(var(--unit) * 88), calc(100vw - var(--space-5))); max-height: var(--radix-popover-content-available-height); overflow-y: auto; padding: var(--popover-pad); border-radius: var(--radius-panel); background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); color: var(--foreground); box-shadow: var(--shadow-floating); font-size: var(--text-sm); line-height: var(--leading-body); overflow-wrap: anywhere; transform-origin: var(--radix-popover-content-transform-origin); transition: opacity var(--duration-fast) var(--ease-enter), transform var(--duration-standard) var(--ease-enter), filter var(--duration-standard) var(--ease-enter); }
+.content { --popover-x: 0px; --popover-y: calc(-1 * var(--distance-sm)); --popover-pad: var(--space-4); z-index: var(--z-tooltip); min-width: calc(var(--unit) * 48); max-width: min(calc(var(--unit) * 88), calc(100vw - var(--space-5))); max-height: var(--radix-popover-content-available-height); overflow-y: auto; padding: var(--popover-pad); border-radius: var(--radius-panel); background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); color: var(--foreground); box-shadow: var(--shadow-floating); font-size: var(--text-sm); line-height: var(--leading-body); overflow-wrap: anywhere; transform-origin: var(--radix-popover-content-transform-origin); transition: var(--transition-popover); }
 /* The panel starts a few pixels toward its trigger and grows from it; it leaves faster than it arrives.
    Transitions instead of keyframes, so a close that interrupts the open, or a reopen during the close, reverses from where the panel is. */
 .content[data-side="top"] { --popover-y: var(--distance-sm); }
@@ -11,7 +11,7 @@
   .content[data-state="open"] { opacity: 0; transform: translate(var(--popover-x), var(--popover-y)) scale(var(--scale-enter)); filter: blur(var(--blur-enter)); }
 }
 /* Radix unmounts when the exit animation ends, so a no-op keyframe times the exit while the transition does the visual work. */
-.content[data-state="closed"] { opacity: 0; transform: translate(var(--popover-x), var(--popover-y)) scale(var(--scale-press-wide)); transition: opacity var(--duration-instant) var(--ease-standard), transform var(--duration-instant) var(--ease-standard), filter var(--duration-instant) var(--ease-standard); animation: popover-exit var(--duration-instant) linear both; pointer-events: none; filter: blur(var(--blur-exit)); }
+.content[data-state="closed"] { opacity: 0; transform: translate(var(--popover-x), var(--popover-y)) scale(var(--scale-exit)); transition: var(--transition-popover-exit); animation: popover-exit var(--duration-exit) linear both; pointer-events: none; filter: blur(var(--blur-exit)); }
 .content:focus { outline: none; }
 
 .header { display: flex; align-items: flex-start; gap: var(--space-3); margin-bottom: var(--space-3); }

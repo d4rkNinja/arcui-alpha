@@ -21,7 +21,7 @@
 .tileValue { display: none; font-size: var(--text-3xs); }
 .tile[data-bin="0"], .step i[data-bin="0"] { background: color-mix(in oklab, var(--accent) 12%, var(--surface)); }
 .tile[data-bin="1"], .step i[data-bin="1"] { background: color-mix(in oklab, var(--accent) 27%, var(--surface)); }
-.tile[data-bin="2"], .step i[data-bin="2"] { background: color-mix(in oklab, var(--accent) 45%, var(--surface)); }
+.tile[data-bin="2"], .step i[data-bin="2"] { background: var(--accent-line); }
 .tile[data-bin="3"], .step i[data-bin="3"] { background: var(--accent); }
 .tile[data-bin="4"], .step i[data-bin="4"] { background: var(--accent-strong); }
 .tile[data-bin="3"], .tile[data-bin="4"] { color: var(--accent-foreground); }

@@ -1,5 +1,5 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. */
-.card { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; border: var(--border-width) solid var(--border); border-radius: var(--radius-surface); padding: var(--card-pad); background: var(--surface); color: var(--foreground); box-shadow: var(--shadow-resting); container-type: inline-size; }
+.card { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; border: var(--border-width) solid var(--card-edge); border-radius: var(--radius-surface); padding: var(--card-pad); background: var(--surface); color: var(--foreground); box-shadow: var(--card-shadow); container-type: inline-size; }
 .top { display: flex; align-items: center; gap: var(--space-2); min-width: 0; margin-bottom: var(--space-2); }
 .icon { display: grid; flex: none; place-items: center; width: var(--control-height-sm); height: var(--control-height-sm); border-radius: max(var(--radius-sm), calc(var(--radius-panel) - var(--space-2))); background: var(--surface-muted); box-shadow: inset 0 0 0 var(--border-width) var(--ring); color: var(--text-secondary); }
 .icon > svg { width: var(--icon-md); height: var(--icon-md); }

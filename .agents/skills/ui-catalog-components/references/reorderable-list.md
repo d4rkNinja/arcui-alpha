@@ -46,7 +46,7 @@ Used by: `help-center`, `market-terminal`, `product-listing`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-line`, `--border-strong`, `--chip-height`, `--chip-radius`, `--control-height-md`, `--foreground`, `--radius-panel`, `--ring`, `--row-height`, `--shadow-accent`, `--shadow-floating`, `--shadow-resting`, `--surface`, `--surface-muted`, `--text-muted`
+`--accent`, `--accent-foreground`, `--accent-line`, `--accent-wash`, `--border-strong`, `--card-edge`, `--card-shadow`, `--chip-height`, `--chip-radius`, `--control-height-md`, `--foreground`, `--radius-panel`, `--ring`, `--row-height`, `--shadow-accent`, `--shadow-floating`, `--surface`, `--surface-muted`, `--text-muted`
 
 ## Density
 

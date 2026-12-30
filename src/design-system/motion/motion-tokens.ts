@@ -1,15 +1,10 @@
 /** Motion constants derived from the single token source. Arc-compatible API for vendored items. */
-import { blur, delay, distance, duration, durationV1, easing, scale, spring, stagger } from '../tokens/tokens'
+import { blur, delay, distance, duration, durationV1, easing, legacySpring, scale, spring, stagger } from '../tokens/tokens'
 
 export const motionTokens = {
   duration: durationV1,
   ease: easing,
-  spring: {
-    ...spring,
-    snappy: { ...spring.snappy, visualDuration: 0.2 },
-    smooth: { ...spring.smooth, visualDuration: 0.3 },
-    morph: { ...spring.morph, visualDuration: 0.3 },
-  },
+  spring: legacySpring,
   stagger,
   blur,
   delay,

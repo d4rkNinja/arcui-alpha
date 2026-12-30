@@ -44,7 +44,7 @@ Used by: `productivity-workspace`.
 
 ## Tokens
 
-`--accent`, `--card-pad`, `--danger`, `--foreground`, `--radius-panel`, `--radius-surface`, `--ring`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--warning`
+`--accent`, `--card-edge`, `--card-pad`, `--card-shadow`, `--danger`, `--danger-text`, `--foreground`, `--radius-panel`, `--radius-surface`, `--ring`, `--success-text`, `--surface`, `--surface-muted`, `--text-muted`, `--warning`
 
 ## Density
 

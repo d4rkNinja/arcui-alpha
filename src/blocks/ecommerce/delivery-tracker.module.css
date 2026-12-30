@@ -5,9 +5,9 @@
   margin-inline: auto;
   background: var(--surface);
   color: var(--foreground);
-  border: var(--border-width) solid var(--border);
+  border: var(--border-width) solid var(--card-edge);
   border-radius: var(--radius-surface);
-  box-shadow: var(--shadow-resting);
+  box-shadow: var(--card-shadow);
   font-family: var(--font-body);
   font-size: var(--text-sm);
 }

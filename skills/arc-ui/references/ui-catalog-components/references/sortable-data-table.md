@@ -69,7 +69,7 @@ Used by: `crm-contacts`, `gantt-timeline`, `invoice-studio`, `journey-flow`, `ma
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--check-size`, `--control-height-md`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-surface`, `--shadow-resting`, `--surface`, `--surface-muted`, `--table-cell-pad-x`, `--table-head-height`, `--table-row-height`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-soft`, `--card-edge`, `--card-shadow`, `--check-size`, `--control-height-md`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-surface`, `--surface`, `--surface-muted`, `--table-cell-pad-x`, `--table-head-height`, `--table-row-height`, `--text-muted`, `--text-secondary`
 
 ## Density
 

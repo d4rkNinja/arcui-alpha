@@ -1,7 +1,6 @@
 import { StrictMode, Suspense, lazy, useEffect, useReducer } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/inter'
-import '@fontsource-variable/geist'
 import { ThemeProvider, type ThemeState } from './design-system/themes/theme-provider'
 import { defaultAccent, defaultDensity } from './design-system/tokens/tokens'
 import './documentation/global.css'
@@ -66,7 +65,7 @@ async function boot() {
   const { App } = await import('./documentation/app')
   root.render(
     <StrictMode>
-      <ThemeProvider initial={{ appearance: 'dark', accent: 'blue' }}>
+      <ThemeProvider>
         <App />
       </ThemeProvider>
     </StrictMode>,

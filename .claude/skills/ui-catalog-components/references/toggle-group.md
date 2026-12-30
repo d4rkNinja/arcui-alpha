@@ -55,7 +55,7 @@ Used by: `contact-section`, `gallery-layouts`, `goal-tracker`, `layered-showcase
 
 ## Tokens
 
-`--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--foreground`, `--radius-control`, `--radius-panel`, `--ring`, `--shadow-control`, `--surface-muted`, `--surface-selected`, `--text-secondary`
+`--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--foreground`, `--radius-control`, `--radius-panel`, `--surface-muted`, `--surface-selected`, `--text-secondary`
 
 ## Density
 

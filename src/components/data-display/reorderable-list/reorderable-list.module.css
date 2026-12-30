@@ -3,10 +3,10 @@
 .slot { position: relative; list-style: none; }
 /* Reorder.Item writes z-index inline while dragging; a keyboard lift needs the same stacking. */
 .slot[data-lifted] { z-index: var(--z-raised) !important; }
-.row { position: relative; display: flex; box-sizing: border-box; min-width: 0; align-items: center; gap: var(--space-3); min-height: calc(var(--row-height) + var(--space-6)); border: var(--border-width) solid var(--border); border-radius: var(--radius-panel); padding: var(--space-3) var(--space-4) var(--space-3) var(--space-2); background: var(--surface); box-shadow: var(--shadow-resting); color: var(--foreground); user-select: none; transition: border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard), scale var(--duration-standard) var(--ease-spring); }
+.row { position: relative; display: flex; box-sizing: border-box; min-width: 0; align-items: center; gap: var(--space-3); min-height: calc(var(--row-height) + var(--space-6)); border: var(--border-width) solid var(--card-edge); border-radius: var(--radius-panel); padding: var(--space-3) var(--space-4) var(--space-3) var(--space-2); background: var(--surface); box-shadow: var(--card-shadow); color: var(--foreground); user-select: none; transition: border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard), scale var(--duration-standard) var(--ease-spring); }
 /* The lifted shadow lives on its own layer and fades in, so the row never repaints a growing shadow while it moves. */
 .row::after { position: absolute; inset: calc(-1 * var(--border-width)); border-radius: inherit; box-shadow: var(--shadow-floating); content: ""; opacity: 0; pointer-events: none; transition: opacity var(--duration-standard) var(--ease-standard); }
-.slot[data-lifted] .row { border-color: var(--accent-line); background: color-mix(in oklab, var(--accent) 6%, var(--surface)); scale: var(--scale-drag); }
+.slot[data-lifted] .row { border-color: var(--accent-line); background: var(--accent-wash); scale: var(--scale-drag); }
 .slot[data-lifted] .row::after { opacity: 1; transition-duration: var(--duration-fast); }
 @media (hover: hover) and (pointer: fine) {
   .row { cursor: grab; }

@@ -9,7 +9,7 @@
 .description { margin: 0; color: var(--text-secondary); font-size: var(--text-base); line-height: var(--leading-body); text-wrap: pretty; }
 
 .scroller { position: relative; overscroll-behavior: contain; scrollbar-width: thin; }
-.table { --band: color-mix(in oklab, var(--accent) 6%, var(--surface)); --grid: minmax(0, 1.7fr) repeat(var(--columns), minmax(0, 1fr)); display: grid; }
+.table { --band: var(--accent-wash); --grid: minmax(0, 1.7fr) repeat(var(--columns), minmax(0, 1fr)); display: grid; }
 .head { position: sticky; z-index: calc(var(--z-raised) + 2); top: var(--sticky-top, 0); background: var(--background); }
 .headRow, .row, .sectionRow { display: grid; grid-template-columns: var(--grid); }
 .headRow { border-bottom: var(--border-width) solid var(--border); }
@@ -37,7 +37,7 @@
 .cellInner { display: grid; place-items: center; }
 @media (hover: hover) and (pointer: fine) {
   .row:hover > * { background: color-mix(in oklab, var(--foreground) 2.5%, transparent); }
-  .row:hover > .cell[data-own] { background: color-mix(in oklab, var(--accent) 9%, var(--surface)); }
+  .row:hover > .cell[data-own] { background: var(--accent-soft); }
 }
 
 .markWrap { display: inline-grid; justify-items: center; gap: var(--space-0-5); }

@@ -112,6 +112,10 @@ function Thumb({ item }: { item: Item }) {
   )
 }
 
+function categoryLabel(category: string) {
+  return category === 'ai' ? 'AI' : category.charAt(0).toUpperCase() + category.slice(1).replaceAll('-', ' ')
+}
+
 export function Overview() {
   const reduced = useReducedMotion()
   const arrive = (index: number) => reduced ? {} : { ...enter, transition: cascade(index, 3) }
@@ -121,7 +125,7 @@ export function Overview() {
       <div className={s.hero}>
         <div className={s.heroCopy}>
           <motion.h1 {...arrive(0)}>One system <span className={s.heroSoft}>for every interface</span></motion.h1>
-          <motion.p {...arrive(1)} className={s.lead}>Components, charts, blocks and templates that share one token file and one motion engine. Install one item or a whole application.</motion.p>
+          <motion.p {...arrive(1)} className={s.lead}>Build with components, charts and templates that share the same design tokens and motion presets.</motion.p>
           <motion.ul {...arrive(2)} className={s.heroStats}>
             <li><strong>{count('component')}</strong> components</li>
             <li><strong>{count('chart')}</strong> charts</li>
@@ -137,14 +141,14 @@ export function Overview() {
       </div>
       <section>
         <h2 className={s.h2}>Everything renders live</h2>
-        <p className={s.lead}>Every item on this site is the item itself, running on the same tokens and motion you install.</p>
+        <p className={s.lead}>Open a preview to try the interactions, inspect the code and install the component.</p>
       </section>
       <ul className={s.previewGrid}>
         {featured.map((i) => (
           <li key={i.name}>
             <a className={s.previewCard} href={`#/item/${i.name}`}>
               <Thumb item={i} />
-              <span className={s.previewMeta}><strong>{i.title}</strong><span>{i.category}</span></span>
+              <span className={s.previewMeta}><strong>{i.title}</strong><span>{categoryLabel(i.category)}</span></span>
             </a>
           </li>
         ))}
@@ -334,20 +338,29 @@ export function Listing({ title, lead, kinds, animated, ai }: { title: string; l
   const [origin, setOrigin] = useState('all')
   const [query, setQuery] = useState('')
   const pool = items.filter((i) => kinds.includes(i.kind) && (!ai || i.ai) && (!animated || i.category === 'motion' || i.category === 'typography' || i.category === 'special'))
-  const categories = ['all', ...new Set(pool.map((i) => i.category))].sort()
+  const categories = ['all', ...[...new Set(pool.map((i) => i.category))].sort()]
   const shown = pool.filter((i: Item) => (category === 'all' || i.category === category) && (origin === 'all' || i.origin === origin) && searchText(i).includes(query.trim().toLowerCase()))
   return (
     <Page title={title} lead={lead}>
-      <SearchField label={`Filter ${title.toLowerCase()}`} placeholder={`Filter ${pool.length} items`} value={query} onValueChange={setQuery} resultCount={shown.length} />
-      {!ai && <ChipGroup label="Category" multiple={false} value={[category]} onValueChange={(v) => setCategory(v[0] ?? 'all')} options={categories.map((c) => ({ value: c, label: c }))} />}
-      <div><SegmentedControl label="Origin" value={origin} onValueChange={setOrigin} options={[{ value: 'all', label: 'All sources' }, { value: 'arc', label: 'Arc (MIT)' }, { value: 'original', label: 'Original' }]} /></div>
-      <p className={s.muted} role="status">{shown.length} shown</p>
+      <div className={s.catalogFilters}>
+        <SearchField label={`Filter ${title.toLowerCase()}`} placeholder={`Filter ${pool.length} items`} value={query} onValueChange={setQuery} resultCount={shown.length} />
+        {!ai && <ChipGroup label="Category" multiple={false} value={[category]} onValueChange={(v) => setCategory(v[0] ?? 'all')} options={categories.map((c) => ({ value: c, label: categoryLabel(c) }))} />}
+        <div className={s.catalogSummary}>
+          <SegmentedControl label="Origin" value={origin} onValueChange={setOrigin} options={[{ value: 'all', label: 'All sources' }, { value: 'arc', label: 'Arc (MIT)' }, { value: 'original', label: 'Original' }]} />
+          <p className={s.muted} role="status">{shown.length ? `${shown.length} of ${pool.length}` : 'No matches'}</p>
+        </div>
+      </div>
+      {!shown.length && <div><Button variant="secondary" onClick={() => { setQuery(''); setCategory('all'); setOrigin('all') }}>Clear filters</Button></div>}
       <ul className={s.previewGrid}>
         {shown.map((i) => (
           <li key={i.name}>
             <a className={s.previewCard} href={`#/item/${i.name}`}>
               <Thumb item={i} />
-              <span className={s.previewMeta}><strong>{i.title}</strong><span>{i.category}{i.aka.length ? `, Arc: ${i.aka[0]}` : ''}{i.description ? ` · ${i.description}` : ''}</span></span>
+              <span className={s.previewMeta}>
+                <span className={s.previewTitle}><strong>{i.title}</strong><span>{categoryLabel(i.category)}</span></span>
+                {i.description && <span className={s.previewDescription}>{i.description}</span>}
+                {i.aka.length > 0 && <span className={s.previewAlias}>Arc: {i.aka[0]}</span>}
+              </span>
             </a>
           </li>
         ))}

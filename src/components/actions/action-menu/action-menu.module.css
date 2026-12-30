@@ -3,13 +3,13 @@
 .trigger[data-state='open'] .chevron { rotate: 180deg; }
 
 /* The menu grows from the trigger edge. Transitions rather than keyframes, so a close that interrupts the open reverses from where the menu is. */
-.menu { --menu-y: calc(-1 * var(--distance-sm)); z-index: var(--z-modal); box-sizing: border-box; width: max-content; min-width: min(calc(var(--unit) * 52), var(--radix-dropdown-menu-content-available-width)); max-width: min(calc(var(--unit) * 72), var(--radix-dropdown-menu-content-available-width)); max-height: var(--radix-dropdown-menu-content-available-height); overflow-y: auto; overscroll-behavior: contain; border-radius: var(--radius-panel); background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); color: var(--foreground); box-shadow: var(--shadow-floating); transform-origin: var(--radix-dropdown-menu-content-transform-origin); transition: opacity var(--duration-fast) var(--ease-enter), transform var(--duration-standard) var(--ease-enter), filter var(--duration-standard) var(--ease-enter); }
+.menu { --menu-y: calc(-1 * var(--distance-sm)); z-index: var(--z-modal); box-sizing: border-box; width: max-content; min-width: min(calc(var(--unit) * 52), var(--radix-dropdown-menu-content-available-width)); max-width: min(calc(var(--unit) * 72), var(--radix-dropdown-menu-content-available-width)); max-height: var(--radix-dropdown-menu-content-available-height); overflow-y: auto; overscroll-behavior: contain; border-radius: var(--radius-panel); background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); color: var(--foreground); box-shadow: var(--shadow-floating); transform-origin: var(--radix-dropdown-menu-content-transform-origin); transition: var(--transition-popover); }
 .menu[data-side='top'] { --menu-y: var(--distance-sm); }
 @starting-style {
   .menu[data-state='open'] { opacity: 0; transform: translateY(var(--menu-y)) scale(var(--scale-enter)); filter: blur(var(--blur-enter)); }
 }
 /* Radix unmounts when the exit animation ends, so a no-op keyframe times the exit while the transition does the visual work. */
-.menu[data-state='closed'] { opacity: 0; transform: translateY(var(--menu-y)) scale(var(--scale-press-wide)); transition: opacity var(--duration-instant) var(--ease-standard), transform var(--duration-instant) var(--ease-standard), filter var(--duration-instant) var(--ease-standard); animation: action-menu-exit var(--duration-instant) linear both; pointer-events: none; filter: blur(var(--blur-exit)); }
+.menu[data-state='closed'] { opacity: 0; transform: translateY(var(--menu-y)) scale(var(--scale-exit)); transition: var(--transition-popover-exit); animation: action-menu-exit var(--duration-exit) linear both; pointer-events: none; filter: blur(var(--blur-exit)); }
 @keyframes action-menu-exit { to { --menu-exit: 1; } }
 
 .morph { overflow: hidden; }

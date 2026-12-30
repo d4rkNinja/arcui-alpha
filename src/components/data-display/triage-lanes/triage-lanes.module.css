@@ -23,10 +23,10 @@
 .preview { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); overflow-wrap: anywhere; }
 .labels { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-height: var(--control-height-md); margin-top: auto; padding-top: var(--space-3); }
 .label { display: inline-flex; align-items: center; gap: var(--space-1-5); min-height: var(--chip-height); padding: var(--space-0-5) var(--space-2-5); border-radius: var(--chip-radius); background: var(--surface-muted); font-size: var(--text-sm); white-space: nowrap; }
-.label[data-tone='positive'] { background: color-mix(in oklab, var(--success) var(--v2-tint), var(--surface)); color: color-mix(in oklab, var(--success) 70%, var(--foreground)); }
-.label[data-tone='negative'] { background: color-mix(in oklab, var(--danger) var(--v2-tint), var(--surface)); color: color-mix(in oklab, var(--danger) 80%, var(--foreground)); }
+.label[data-tone='positive'] { background: color-mix(in oklab, var(--success) var(--v2-tint), var(--surface)); color: var(--success-text); }
+.label[data-tone='negative'] { background: color-mix(in oklab, var(--danger) var(--v2-tint), var(--surface)); color: var(--danger-text); }
 .label[data-tone='sure'] { background: var(--accent-soft); color: color-mix(in oklab, var(--accent) 80%, var(--foreground)); font-variant-numeric: tabular-nums; }
-.label[data-tone='low'] { background: color-mix(in oklab, var(--warning) var(--v2-tint), var(--surface)); color: color-mix(in oklab, var(--warning) 70%, var(--foreground)); font-variant-numeric: tabular-nums; }
+.label[data-tone='low'] { background: color-mix(in oklab, var(--warning) var(--v2-tint), var(--surface)); color: var(--warning-text); font-variant-numeric: tabular-nums; }
 .meter { width: var(--space-6); height: var(--space-1); overflow: hidden; border-radius: var(--radius-pill); background: color-mix(in oklab, currentColor 22%, transparent); }
 .meter span { display: block; width: 100%; height: 100%; background: currentColor; transform-origin: left; }
 .destination { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--text-sm); font-weight: var(--weight-medium); white-space: nowrap; }
@@ -45,7 +45,7 @@
 .laneHead h4 { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--text-secondary); }
 .count { font-family: var(--font-display); font-size: var(--text-2xl); font-weight: var(--weight-medium); }
 .count > span { font-family: var(--font-display); }
-.lane[data-review] .count { color: color-mix(in oklab, var(--warning) 70%, var(--foreground)); }
+.lane[data-review] .count { color: var(--warning-text); }
 .items { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--unit) * 44)), 1fr)); gap: var(--space-2) var(--space-4); min-width: 0; margin: 0; padding: 0; list-style: none; }
 .item { display: flex; align-items: center; gap: var(--space-2-5); min-width: 0; }
 .text { display: grid; flex: 1; min-width: 0; }

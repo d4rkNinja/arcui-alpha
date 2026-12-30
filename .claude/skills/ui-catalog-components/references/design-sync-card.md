@@ -39,7 +39,7 @@ Built from: `avatar`, `button`, `expandable-card`, `input`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--control-height-md`, `--control-height-sm`, `--foreground`, `--radius-control`, `--radius-panel`, `--ring`, `--row-height`, `--shadow-raised`, `--shadow-resting`, `--success`, `--surface`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-soft`, `--card-edge`, `--card-shadow`, `--control-height-md`, `--control-height-sm`, `--foreground`, `--radius-control`, `--radius-panel`, `--ring`, `--row-height`, `--shadow-raised`, `--success`, `--surface`, `--text-muted`, `--text-secondary`
 
 ## Density
 

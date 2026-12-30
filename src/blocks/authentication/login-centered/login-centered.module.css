@@ -20,7 +20,7 @@
 @container login-centered (max-width: 320px) { .switchPrompt { display: none; } }
 
 .stage { display: grid; min-width: 0; place-items: center; padding: var(--space-8) var(--space-4); }
-.card { width: min(100%, calc(var(--unit) * 105)); min-width: 0; overflow: hidden; border: var(--border-width) solid var(--border); border-radius: var(--radius-surface); background: var(--surface); box-shadow: var(--shadow-resting); }
+.card { width: min(100%, calc(var(--unit) * 105)); min-width: 0; overflow: hidden; border: var(--border-width) solid var(--card-edge); border-radius: var(--radius-surface); background: var(--surface); box-shadow: var(--card-shadow); }
 /* Clips the leaving step while the height glides; steps carry their own padding. */
 .viewport { overflow: hidden; }
 .track { position: relative; }

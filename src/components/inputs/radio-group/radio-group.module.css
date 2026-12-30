@@ -4,7 +4,7 @@
 .description { display: block; margin-bottom: var(--space-2); color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-body); }
 /* Disabled choices stay readable: the surface sinks and only the marks and the frame fade. */
 .group:disabled .options { background: var(--surface-muted); box-shadow: none; }
-.options { position: relative; isolation: isolate; display: grid; gap: var(--space-0-5); border: var(--border-width) solid var(--border); border-radius: var(--radius-panel); padding: var(--space-1); background: var(--surface); box-shadow: var(--shadow-resting); }
+.options { position: relative; isolation: isolate; display: grid; gap: var(--space-0-5); border: var(--border-width) solid var(--card-edge); border-radius: var(--radius-panel); padding: var(--space-1); background: var(--surface); box-shadow: var(--card-shadow); }
 .highlight { z-index: var(--z-raised); border-radius: max(var(--radius-sm), calc(var(--radius-panel) - var(--space-1))); background: var(--highlight); }
 .option { position: relative; display: flex; min-height: var(--row-height); align-items: center; gap: var(--space-3); border-radius: max(var(--radius-sm), calc(var(--radius-panel) - var(--space-1))); padding: var(--space-3); cursor: pointer; overflow-wrap: anywhere; -webkit-tap-highlight-color: transparent; }
 /* A single hairline between rows. It steps aside next to the chosen row, whose frame already separates it. */

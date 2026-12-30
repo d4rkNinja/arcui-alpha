@@ -46,7 +46,7 @@ Used by: `invoice-studio`.
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--border-strong`, `--card-pad`, `--control-height-md`, `--danger`, `--foreground`, `--radius-control`, `--radius-surface`, `--ring`, `--shadow-control`, `--shadow-control-hover`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--accent-line`, `--border-strong`, `--card-pad`, `--control-height-md`, `--danger`, `--danger-text`, `--foreground`, `--radius-control`, `--radius-surface`, `--ring`, `--shadow-control`, `--shadow-control-hover`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`, `--warning-text`
 
 ## Density
 

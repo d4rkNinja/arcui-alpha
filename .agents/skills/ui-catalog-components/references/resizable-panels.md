@@ -63,7 +63,7 @@ export function MailLayout() {
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--border-strong`, `--foreground`, `--shadow-resting`, `--surface`, `--text-secondary`
+`--accent`, `--accent-line`, `--border-strong`, `--card-edge`, `--card-shadow`, `--foreground`, `--surface`, `--text-secondary`
 
 ## Density
 

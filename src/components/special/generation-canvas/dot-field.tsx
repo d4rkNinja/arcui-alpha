@@ -1,6 +1,6 @@
 'use client'
 import { useCallback, useEffect, useRef } from 'react'
-import { staticColor } from '../../../design-system/tokens/tokens'
+import { blur, staticColor } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import styles from './generation-canvas.module.css'
 
@@ -106,7 +106,7 @@ export function DotField({ src, progress, mode, band, pitch }: DotFieldProps) {
       } else {
         const soften = L.reduced || dissolve >= 1
         sharp.style.opacity = String(dissolve)
-        sharp.style.filter = soften ? 'none' : `blur(${(1 - dissolve) * 12}px)`
+        sharp.style.filter = soften ? 'none' : `blur(${(1 - dissolve) * blur.image}px)`
         sharp.style.transform = soften ? 'none' : `scale(${1 + 0.04 * (1 - dissolve)})`
         sharp.style.clipPath = 'none'
       }
@@ -153,7 +153,7 @@ export function DotField({ src, progress, mode, band, pitch }: DotFieldProps) {
       ctx.globalAlpha = 1
       if (L.mode === 'loading' && !L.reduced && colour < 1) {
         // A blurred twin of the wave glows like a lens.
-        ctx.filter = 'blur(5px)'
+        ctx.filter = `blur(${blur.lens}px)`
         ctx.globalAlpha = 0.45 * (1 - colour) * fade
         ctx.drawImage(canvas, 0, 0, canvas.width, canvas.height, 0, 0, w, h)
         ctx.filter = 'none'
