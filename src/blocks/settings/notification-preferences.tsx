@@ -7,7 +7,7 @@ import { Badge } from '../../components/data-display/badge/badge'
 import { Checkbox } from '../../components/inputs/checkbox/checkbox'
 import { Select } from '../../components/inputs/select/select'
 import { Drawer, DrawerClose, DrawerContent } from '../../components/overlays/drawer/drawer'
-import { collapse, fade, pop, transitions } from '../../design-system/motion/presets'
+import { collapse, defocus, fade, pop, transitions } from '../../design-system/motion/presets'
 import { GlideHighlight } from '../../design-system/motion/indicator'
 import { iconSize } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
@@ -272,7 +272,7 @@ export function NotificationPreferences({ title = 'Notifications', description =
                         <Icon size={iconSize.md} aria-hidden="true" />
                         <span>{event.label}</span>
                       </button>
-                      {isMuted && <Badge size="sm" pill>Muted</Badge>}
+                      {isMuted && <Badge size="sm">Muted</Badge>}
                     </span>
                     {channels.map((c) => {
                       const key = cellKey(event.id, c.id)
@@ -343,7 +343,7 @@ export function NotificationPreferences({ title = 'Notifications', description =
       <div className={s.dock}>
         <AnimatePresence>
           {strip && !panel && (
-            <motion.div key="strip" className={s.strip} initial={reduced ? { opacity: 0 } : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: transitions.exit }} transition={reduced ? transitions.instant : transitions.spring}>
+            <motion.div key="strip" className={s.strip} initial={reduced ? { opacity: 0 } : { opacity: 0, y: 12, filter: defocus() }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }} exit={{ opacity: 0, transition: transitions.exit }} transition={reduced ? transitions.instant : transitions.spring}>
               <span>{strip.text}</span>
               <Button type="button" variant="ghost" size="sm" onClick={undo}><span className={s.face}><Undo2 size={iconSize.sm} aria-hidden="true" />Undo</span></Button>
             </motion.div>

@@ -61,7 +61,7 @@ Built from: `button`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--border-strong`, `--control-height-md`, `--foreground`, `--menu-item-radius`, `--menu-pad`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--row-height`, `--shadow-floating`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--accent-foreground`, `--border-strong`, `--control-height-md`, `--foreground`, `--menu-item-radius`, `--menu-pad`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--row-height`, `--shadow-floating`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
@@ -69,7 +69,7 @@ Follows the density mode through `--avatar-size`, `--control-height-md`, `--radi
 
 ## Motion
 
-- Presets: `transitions`.
+- Presets: `defocus`, `transitions`.
 - Entrances and exits are animated and can be interrupted.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.

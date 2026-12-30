@@ -120,7 +120,7 @@ export function Overview() {
     <div className={s.page}>
       <div className={s.hero}>
         <div className={s.heroCopy}>
-          <motion.h1 {...arrive(0)}>One system for every interface</motion.h1>
+          <motion.h1 {...arrive(0)}>One system <span className={s.heroSoft}>for every interface</span></motion.h1>
           <motion.p {...arrive(1)} className={s.lead}>Components, charts, blocks and templates that share one token file and one motion engine. Install one item or a whole application.</motion.p>
           <motion.ul {...arrive(2)} className={s.heroStats}>
             <li><strong>{count('component')}</strong> components</li>

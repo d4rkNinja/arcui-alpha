@@ -134,7 +134,7 @@
 }
 
 .preview { display: grid; width: 100%; justify-items: center; gap: var(--space-4); }
-.frame { width: 100%; overflow: hidden; border: var(--border-width) solid var(--border); border-radius: var(--radius-4xl); background: var(--background); }
+.frame { width: 100%; overflow: hidden; border: var(--border-width) solid var(--border); border-radius: var(--radius-surface); background: var(--background); }
 
 @media (prefers-reduced-motion: reduce) {
   .band .stat, .band .draw, .band .bar, .band .endDot,

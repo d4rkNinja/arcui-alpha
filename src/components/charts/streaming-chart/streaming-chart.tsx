@@ -142,7 +142,7 @@ function domainFor(data: StreamPoint[], view: number, windowMs: number, min?: nu
   let hi = -Infinity
   for (const p of data) if (p.t >= view - windowMs - 1 && p.t <= view + 1) { lo = Math.min(lo, p.value); hi = Math.max(hi, p.value) }
   if (!Number.isFinite(lo)) { lo = 0; hi = 1 }
-  hi = Math.max(hi, valueAt(data, view))
+  if (data.length) hi = Math.max(hi, valueAt(data, view))
   const autoLo = Math.max(0, lo * 0.4)
   const autoHi = hi * 1.35
   return [min ?? autoLo, max ?? Math.max(autoHi, autoLo + 1)]

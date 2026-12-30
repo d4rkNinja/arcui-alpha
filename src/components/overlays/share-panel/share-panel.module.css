@@ -1,6 +1,6 @@
 .root { position: relative; flex: none; display: inline-block; }
 .surface { position: absolute; top: 0; z-index: calc(var(--z-raised) + 3); overflow: hidden; box-sizing: border-box; border: var(--border-width) solid var(--ring); background: var(--surface); color: var(--foreground); border-radius: var(--radius-control); box-shadow: var(--shadow-control); transition: border-radius var(--duration-considered) var(--ease-enter), box-shadow var(--duration-considered) var(--ease-enter); }
-.surface[data-open] { border-radius: var(--radius-surface); background: var(--surface-raised); box-shadow: var(--shadow-floating); }
+.surface[data-open] { border-radius: var(--radius-surface); background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); box-shadow: var(--shadow-floating); }
 .face { position: absolute; top: 0; right: 0; transform-origin: top right; }
 .root[data-align='start'] .face { right: auto; left: 0; transform-origin: top left; }
 .root[data-align='center'] .face { right: auto; left: 50%; translate: -50% 0; transform-origin: top center; }

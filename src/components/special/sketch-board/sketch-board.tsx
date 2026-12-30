@@ -3,7 +3,7 @@ import { animate, AnimatePresence, motion, useMotionValue, useTransform } from '
 import { Check, PencilLine, Shapes, Trash2, Undo2, WandSparkles } from 'lucide-react'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
 import { ElasticIndicator } from '../../../design-system/motion/indicator'
-import { transitions } from '../../../design-system/motion/presets'
+import { defocus, transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { clamp, cx, seeded } from '../../../utilities/cx'
 import s from './sketch-board.module.css'
@@ -470,8 +470,8 @@ export function SketchBoard({
               <motion.div
                 key={toast.id}
                 className={s.toast}
-                initial={reduced ? false : { opacity: 0, y: -8, scale: 0.96 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
+                initial={reduced ? false : { opacity: 0, y: -8, scale: 0.96, filter: defocus() }}
+                animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }}
                 exit={{ opacity: 0, y: reduced ? 0 : -4, transition: reduced ? transitions.instant : transitions.exit }}
                 transition={reduced ? transitions.instant : transitions.press}
               >

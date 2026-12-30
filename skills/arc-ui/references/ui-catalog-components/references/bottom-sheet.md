@@ -60,7 +60,7 @@ Used by: `share-panel`.
 
 ## Tokens
 
-`--border-strong`, `--control-height-sm`, `--foreground`, `--radius-surface`, `--ring`, `--shadow-modal`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--border-strong`, `--control-height-sm`, `--foreground`, `--radius-surface`, `--ring`, `--shadow-modal`, `--text-muted`, `--text-secondary`
 
 ## Density
 

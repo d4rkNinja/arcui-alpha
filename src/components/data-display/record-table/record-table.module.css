@@ -15,7 +15,8 @@
 .scroll:focus-visible { outline: var(--focus-outline-width) solid var(--accent); outline-offset: calc(-1 * var(--focus-outline-width)); }
 .table { width: 100%; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
 .table th, .table td { height: var(--table-row-height); padding: 0 var(--table-cell-pad-x); border-bottom: var(--border-width) solid var(--border-subtle); text-align: start; white-space: nowrap; }
-.table th { position: sticky; top: 0; z-index: var(--z-raised); height: var(--table-head-height); background: var(--surface); border-bottom-color: var(--border); color: var(--text-muted); font-size: var(--text-sm); font-weight: var(--weight-medium); }
+.table th { position: sticky; top: 0; z-index: var(--z-raised); height: var(--table-head-height); background: var(--surface); border-bottom-color: var(--border); color: var(--text-muted); font-size: var(--text-sm); font-weight: var(--weight-regular); }
+.table th[aria-sort="ascending"], .table th[aria-sort="descending"] { font-weight: var(--weight-medium); }
 .table tbody tr:last-child td { border-bottom: 0; }
 .table tbody tr { transition: background-color var(--duration-fast) var(--ease-standard); }
 @media (hover: hover) and (pointer: fine) { .table tbody tr:hover { background: var(--highlight); } }
@@ -25,6 +26,9 @@
 .sortBtn, .openBtn { display: inline-flex; align-items: center; gap: var(--space-1); padding: 0; border: 0; border-radius: var(--radius-xs); background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .sortBtn:focus-visible, .openBtn:focus-visible { outline: var(--focus-outline-width) solid var(--accent); outline-offset: var(--focus-outline-offset); }
 .arrow { display: inline-grid; opacity: 0; transition: opacity var(--duration-fast) var(--ease-standard); }
+/* One arrow that turns over, so a change of direction reads as a change. */
+.arrow > svg { transition: rotate var(--duration-standard) var(--ease-enter); }
+.arrow[data-desc] > svg { rotate: 180deg; }
 .sortBtn:focus-visible .arrow { opacity: var(--opacity-muted); }
 @media (hover: hover) and (pointer: fine) { .sortBtn:hover .arrow { opacity: var(--opacity-muted); } }
 th[aria-sort="ascending"] .sortBtn, th[aria-sort="descending"] .sortBtn { color: var(--link-accent); }
@@ -34,4 +38,4 @@ th[aria-sort="ascending"] .arrow, th[aria-sort="descending"] .arrow { opacity: 1
 .foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) var(--space-3) var(--space-2) var(--table-cell-pad-x); border-top: var(--border-width) solid var(--border); color: var(--text-secondary); font-size: var(--text-sm); }
 @media (max-width: 30rem) { .search { max-width: none; } }
 @media (pointer: coarse) { .search { height: var(--touch-target); } .table th, .table td { height: var(--touch-target); } }
-@media (prefers-reduced-motion: reduce) { .search, .table tbody tr, .arrow { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .search, .table tbody tr, .arrow, .arrow > svg { transition: none; } }

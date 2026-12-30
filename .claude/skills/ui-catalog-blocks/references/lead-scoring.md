@@ -48,7 +48,7 @@ Used by: `crm-app`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--danger`, `--foreground`, `--radius-panel`, `--radius-surface`, `--ring`, `--ring-strong`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--accent-soft`, `--chip-radius`, `--danger`, `--foreground`, `--radius-panel`, `--radius-surface`, `--ring`, `--ring-strong`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 

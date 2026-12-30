@@ -16,11 +16,12 @@
   padding: var(--space-8) var(--space-8) var(--space-6);
   opacity: 0; visibility: hidden;
   translate: 0 var(--distance-sm);
-  transition: opacity var(--duration-instant) var(--ease-standard), translate var(--duration-instant) var(--ease-standard), visibility 0s linear var(--duration-instant);
+  filter: blur(var(--blur-exit));
+  transition: opacity var(--duration-instant) var(--ease-standard), translate var(--duration-instant) var(--ease-standard), filter var(--duration-instant) var(--ease-standard), visibility 0s linear var(--duration-instant);
 }
 .step[data-active] {
-  opacity: 1; visibility: visible; translate: 0 0;
-  transition: opacity var(--duration-standard) var(--ease-enter) var(--duration-instant), translate var(--duration-standard) var(--ease-enter) var(--duration-instant), visibility 0s linear;
+  opacity: 1; visibility: visible; translate: 0 0; filter: none;
+  transition: opacity var(--duration-standard) var(--ease-enter) var(--duration-instant), translate var(--duration-standard) var(--ease-enter) var(--duration-instant), filter var(--duration-standard) var(--ease-enter) var(--duration-instant), visibility 0s linear;
 }
 .title { margin: 0; font-family: var(--font-display); font-size: var(--text-xl); font-weight: var(--weight-medium); line-height: var(--leading-tight); letter-spacing: var(--tracking-tight); }
 .title:focus { outline: none; }

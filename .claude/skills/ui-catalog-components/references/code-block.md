@@ -48,7 +48,7 @@ Used by: `docs-sidebar`, `docs-site`, `file-explorer`, `webhook-console`, `webho
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--border-strong`, `--control-height-sm`, `--foreground`, `--radius-panel`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-soft`, `--border-strong`, `--control-height-sm`, `--foreground`, `--radius-panel`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 

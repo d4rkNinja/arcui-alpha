@@ -3,8 +3,8 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ChevronRight, CircleAlert, Code, Compass, FolderPlus, LayoutList, Megaphone, PenTool, RotateCcw, UploadCloud, User, UserPlus, Users } from 'lucide-react'
 import { Button } from '../../components/actions/button/button'
-import { draw, transitions } from '../../design-system/motion/presets'
-import { iconSize, distance } from '../../design-system/tokens/tokens'
+import { defocus, draw, transitions } from '../../design-system/motion/presets'
+import { blur, iconSize, distance } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
 import { cx } from '../../utilities/cx'
@@ -356,9 +356,9 @@ export function OnboardingSurvey({ questions: questionsProp, defaultAnswers, set
   const progress = phase === 'done' ? 1 : phase === 'setup' ? (questions.length + setupDone / steps.length) / (questions.length + 1) : (q + (selected ? 0.5 : 0)) / (questions.length + 1)
   const stepKey = phase === 'asking' ? `q${q}` : phase
   const enter = {
-    initial: reduced ? false as const : { opacity: 0, x: distance.md },
-    animate: { opacity: 1, x: 0, transition: reduced ? transitions.instant : transitions.enter },
-    exit: { opacity: 0, transition: reduced ? transitions.instant : transitions.exit },
+    initial: reduced ? false as const : { opacity: 0, x: distance.md, filter: defocus(blur.soft) },
+    animate: { opacity: 1, x: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' }, transition: reduced ? transitions.instant : transitions.enter },
+    exit: { opacity: 0, filter: defocus(blur.soft), transition: reduced ? transitions.instant : transitions.exit },
   }
   const titleId = `${baseId}-title`
 

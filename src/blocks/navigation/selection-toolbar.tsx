@@ -7,8 +7,8 @@ import { EmptyState } from '../../components/feedback/empty-state/empty-state'
 import { Checkbox } from '../../components/inputs/checkbox/checkbox'
 import { InlineCounter } from '../../components/kit/kit'
 import { TextMorph } from '../../components/typography/text-morph/text-morph'
-import { collapse, enter, transitions } from '../../design-system/motion/presets'
-import { distance, iconSize } from '../../design-system/tokens/tokens'
+import { collapse, defocus, enter, transitions } from '../../design-system/motion/presets'
+import { blur, distance, iconSize } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { cx } from '../../utilities/cx'
 import styles from './selection-toolbar.module.css'
@@ -70,9 +70,9 @@ export function SelectionToolbar({ count = 2, actions = sampleActions, onClear =
             data-house=""
             className={cx(styles.bar, className)}
             onKeyDown={onKey}
-            initial={reduced ? { opacity: 0 } : { opacity: 0, y: distance.lg }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reduced ? { opacity: 0, transition: transitions.instant } : { opacity: 0, y: distance.md, transition: transitions.exit }}
+            initial={reduced ? { opacity: 0 } : { opacity: 0, y: distance.lg, filter: defocus() }}
+            animate={{ opacity: 1, y: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }}
+            exit={reduced ? { opacity: 0, transition: transitions.instant } : { opacity: 0, y: distance.md, filter: defocus(blur.exit), transition: transitions.exit }}
             transition={reduced ? transitions.instant : transitions.spring}
           >
             <span className={styles.summary} aria-hidden="true">

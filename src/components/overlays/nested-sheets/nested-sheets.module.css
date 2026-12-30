@@ -24,7 +24,7 @@
   max-height: 100%;
   box-sizing: border-box;
   color: var(--foreground);
-  background: var(--surface-raised);
+  background: var(--material-frosted); -webkit-backdrop-filter: var(--material-frosted-filter); backdrop-filter: var(--material-frosted-filter);
   box-shadow: 0 0 0 var(--border-width) var(--ring), var(--shadow-modal);
   pointer-events: auto;
   overflow: hidden;

@@ -31,7 +31,7 @@
 .frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
 @media (hover: hover) and (pointer: fine) { .open:hover .frame { box-shadow: var(--shadow-raised); } }
 .card[data-selected] .frame, .card[data-open] .frame { box-shadow: 0 0 0 var(--border-width-thick) var(--accent); }
-.flag { position: absolute; right: var(--space-2); bottom: var(--space-2); display: flex; border-radius: var(--radius-pill); background: var(--surface); }
+.flag { position: absolute; right: var(--space-2); bottom: var(--space-2); display: flex; border-radius: var(--chip-radius); background: var(--surface); }
 .cardName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-sm); font-weight: var(--weight-medium); }
 .cardFacts { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-0-5) var(--space-2); font-size: var(--text-sm); }
 .price { font-variant-numeric: tabular-nums; }

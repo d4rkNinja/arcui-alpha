@@ -134,7 +134,9 @@
   display: inline-block;
   padding: var(--space-1) var(--space-2-5);
   border-radius: var(--radius-control);
-  background: var(--foreground);
+  background: color-mix(in oklab, var(--foreground) calc(var(--opacity-near) * 100%), transparent);
+  -webkit-backdrop-filter: var(--material-floating-filter);
+  backdrop-filter: var(--material-floating-filter);
   box-shadow: var(--shadow-floating);
   color: var(--background);
   font-size: var(--text-sm);

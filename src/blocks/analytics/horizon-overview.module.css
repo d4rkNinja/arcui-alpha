@@ -43,7 +43,7 @@
 .axisTrack { position: relative; height: var(--space-6); color: var(--text-secondary); font-size: var(--text-xs); }
 .axisTrack span { position: absolute; top: var(--space-1); white-space: nowrap; }
 .axisTrack span:last-of-type { translate: -100% 0; }
-.axisTrack strong { position: absolute; z-index: var(--z-raised); top: 0; padding: var(--space-0-5) var(--space-2); border-radius: var(--radius-pill); background: var(--foreground); color: var(--surface); font-weight: var(--weight-medium); white-space: nowrap; }
+.axisTrack strong { position: absolute; z-index: var(--z-raised); top: 0; padding: var(--space-0-5) var(--space-2); border-radius: var(--chip-radius); background: var(--foreground); color: var(--surface); font-weight: var(--weight-medium); white-space: nowrap; }
 
 .sr { position: absolute; width: var(--border-width); height: var(--border-width); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 

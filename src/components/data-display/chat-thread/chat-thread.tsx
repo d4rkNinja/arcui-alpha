@@ -357,7 +357,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
     add(event.dataTransfer.files);
   };
 
-  const tray = reduced ? { opacity: 0 } : { opacity: 0, scale: .9, filter: `blur(${blur.subtle}px)` };
+  const tray = reduced ? { opacity: 0 } : { opacity: 0, scale: .95, filter: `blur(${blur.subtle}px)` };
 
   return <div className={[styles.composer, className].filter(Boolean).join(" ")} data-dragging={dragging || undefined}
     onDragOver={event => { if (allowAttachments && event.dataTransfer.types.includes("Files")) { event.preventDefault(); setDragging(true); } }}
@@ -567,7 +567,7 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
   const typers = typing.map(id => people.get(id)).filter((entry): entry is ChatParticipant => !!entry && entry.id !== currentUserId);
   const typingLabel = typers.length ? t.typing(typers.map(entry => entry.name)) : "";
 
-  const arrive = (mine: boolean) => reduced ? { opacity: 0 } : { opacity: 0, scale: .92, y: 14, x: mine ? 8 : -8, filter: `blur(${blur.subtle}px)` };
+  const arrive = (mine: boolean) => reduced ? { opacity: 0 } : { opacity: 0, scale: .95, y: 14, x: mine ? 8 : -8, filter: `blur(${blur.subtle}px)` };
 
   return <div className={[styles.root, className].filter(Boolean).join(" ")}>
     <div className={styles.viewport}>
@@ -655,7 +655,7 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
                   </motion.li>;
                 })}
                 {typers.length > 0 && <motion.li key="typing" className={styles.row} data-first data-last aria-hidden="true"
-                  initial={reduced ? { opacity: 0 } : { opacity: 0, scale: .9, y: 8 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={reduced ? { opacity: 0 } : { opacity: 0, scale: .9, transition: { duration: duration.exit, ease: standard } }}
+                  initial={reduced ? { opacity: 0 } : { opacity: 0, scale: .95, y: 8 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={reduced ? { opacity: 0 } : { opacity: 0, scale: .95, transition: { duration: duration.exit, ease: standard } }}
                   transition={reduced ? { duration: duration.fast } : spring.snappy} style={{ transformOrigin: "0 100%" }}>
                   <div className={styles.gutter} />
                   <div className={styles.stack}><div className={styles.line}><span className={styles.face}><Avatar person={typers[0]!} size={28} /></span><div className={`${styles.bubble} ${styles.typing}`}><TypingDots /></div></div></div>
@@ -726,7 +726,7 @@ function ReactionPicker({ open, mine, reactions, reduced, labels, id, onToggle, 
     </Button>
     <AnimatePresence>
       {open && <motion.div id={id} role="group" aria-label={labels.reactions} className={styles.picker} data-mine={mine || undefined} onKeyDown={onKeyDown}
-        initial={reduced ? { opacity: 0 } : { opacity: 0, scale: .9, y: below ? -6 : 6 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={reduced ? { opacity: 0 } : { opacity: 0, scale: .9, y: below ? -4 : 4, transition: { duration: duration.exit, ease: standard } }}
+        initial={reduced ? { opacity: 0 } : { opacity: 0, scale: .95, y: below ? -6 : 6 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={reduced ? { opacity: 0 } : { opacity: 0, scale: .95, y: below ? -4 : 4, transition: { duration: duration.exit, ease: standard } }}
         transition={reduced ? { duration: duration.fast } : POP}>
         {reactions.map((emoji, index) => <motion.button key={emoji} type="button" className={styles.emoji} aria-label={labels.reactWith(emoji)} data-emoji-index={index} tabIndex={index === active ? 0 : -1}
           initial={reduced ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ ...POP }}

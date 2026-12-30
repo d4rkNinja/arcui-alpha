@@ -49,7 +49,7 @@ Built from: `app-shell`, `avatar`, `avatar-group`, `button`, `checkbox`, `date-p
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--accent-soft`, `--danger`, `--field-height`, `--foreground`, `--radius-panel`, `--radius-surface`, `--shadow-control`, `--shadow-control-hover`, `--shadow-floating`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--accent-line`, `--accent-soft`, `--card-radius`, `--chip-radius`, `--danger`, `--field-height`, `--foreground`, `--radius-panel`, `--radius-surface`, `--shadow-control`, `--shadow-control-hover`, `--shadow-floating`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 

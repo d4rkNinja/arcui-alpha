@@ -8,7 +8,7 @@
   background: var(--surface);
   color: var(--foreground);
   border-radius: var(--radius-surface);
-  box-shadow: var(--shadow-raised);
+  box-shadow: var(--shadow-resting);
 }
 .header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4) var(--space-3) var(--space-6); border-bottom: var(--border-width) solid var(--border-subtle); }
 .title { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-medium); }
@@ -60,7 +60,7 @@
 .saveBar { z-index: var(--z-sticky); }
 .scrim { position: absolute; inset: 0; z-index: var(--z-overlay); background: color-mix(in oklab, var(--surface) 62%, transparent); }
 .anchor { position: absolute; top: var(--space-3); inset-inline-end: var(--space-4); z-index: var(--z-modal); display: flex; justify-content: flex-end; width: min(calc(100% - var(--space-8)), calc(var(--unit) * 120)); pointer-events: none; }
-.palette { overflow: hidden; border-radius: var(--radius-panel); background: var(--surface-raised); box-shadow: var(--shadow-modal); pointer-events: auto; }
+.palette { overflow: hidden; border-radius: var(--radius-panel); background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); box-shadow: var(--shadow-modal); pointer-events: auto; }
 /* The inner layout keeps its final width so results are uncovered by the growing edge instead of reflowing. */
 .paletteInner { width: min(calc(100cqw - var(--space-8)), calc(var(--unit) * 120)); }
 .query { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); border-bottom: var(--border-width) solid var(--border-subtle); color: var(--text-secondary); }

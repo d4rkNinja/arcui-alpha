@@ -56,7 +56,7 @@
 .reasoningText { margin: var(--space-1) 0 0; padding-inline-start: var(--space-3); border-inline-start: var(--border-width-thick) solid var(--border-strong); color: var(--text-secondary); }
 .status { display: flex; align-items: center; gap: var(--space-2); margin: 0; color: var(--text-secondary); }
 .tool { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); min-width: 0; }
-.tool .chip { max-width: 100%; border-radius: var(--radius-pill); }
+.tool .chip { max-width: 100%; }
 .sourceList { display: flex; flex-direction: column; margin: 0; padding: var(--space-1); list-style: none; border-radius: var(--radius-panel); background: var(--surface-muted); }
 .sourceList a { display: flex; align-items: center; gap: var(--space-3); min-height: var(--control-height-md); padding: var(--space-1) var(--space-3); border-radius: var(--radius-control); color: inherit; text-decoration: none; }
 .sourceNum { display: grid; place-items: center; flex: none; width: var(--space-5); height: var(--space-5); border-radius: var(--radius-pill); background: var(--surface); font-size: var(--text-xs); }
@@ -86,7 +86,6 @@
 .empty { display: flex; flex-direction: column; gap: var(--space-3); }
 .greeting { margin: 0; font-size: var(--text-xl); font-weight: var(--weight-medium); }
 .suggestions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-.suggestion { border-radius: var(--radius-pill); }
 .jump { position: absolute; bottom: var(--space-3); inset-inline: 0; z-index: var(--z-raised); display: flex; width: fit-content; margin-inline: auto; border-radius: var(--radius-control); box-shadow: var(--shadow-floating); }
 
 .composer { display: flex; flex-direction: column; gap: var(--space-2); box-sizing: border-box; padding: var(--space-2) var(--space-6) var(--space-4); }
@@ -99,7 +98,7 @@
 .send[data-idle] { opacity: var(--opacity-disabled); cursor: default; }
 .sendIcon { display: grid; place-items: center; }
 .files { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block: 0; padding: 0; list-style: none; overflow: hidden; }
-.file { display: inline-flex; align-items: center; gap: var(--space-1); padding-inline: var(--space-3) var(--space-1); border-radius: var(--radius-pill); background: var(--surface-muted); font-size: var(--text-xs); }
+.file { display: inline-flex; align-items: center; gap: var(--space-1); padding-inline: var(--space-3) var(--space-1); border-radius: var(--radius-control); background: var(--surface-muted); font-size: var(--text-xs); }
 
 @media (hover: hover) and (pointer: fine) {
   .railItem:hover { color: var(--foreground); }

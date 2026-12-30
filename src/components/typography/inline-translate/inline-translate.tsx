@@ -2,7 +2,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { CircleAlert, Languages, LoaderCircle, Sparkles } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { swap, transitions } from '../../../design-system/motion/presets'
+import { defocus, swap, transitions } from '../../../design-system/motion/presets'
 import { iconSize } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval, useTimeout } from '../../../hooks/use-timers'
@@ -182,7 +182,7 @@ export function InlineTranslate({
       </header>
 
       <AutoHeight>
-        <motion.p key={revision} className={styles.text} lang={target ?? shown} aria-busy={Boolean(target)} initial={revision && !reduced ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={transitions.enter}>
+        <motion.p key={revision} className={styles.text} lang={target ?? shown} aria-busy={Boolean(target)} initial={revision && !reduced ? { opacity: 0, filter: defocus() } : false} animate={{ opacity: 1, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }} transition={transitions.enter}>
           {body}
         </motion.p>
       </AutoHeight>

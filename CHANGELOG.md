@@ -2,6 +2,18 @@
 
 This project follows [Semantic Versioning](https://semver.org).
 
+## 2.2.0
+
+A calmer visual identity. Props and behaviour are unchanged; sizes and tokens are not.
+
+- Near-monochrome surfaces, see-through hairline borders, softer layered shadows and a quieter pine accent, tuned separately for light and dark.
+- Frosted glass on things that float: menus, popovers, palettes, toasts, chart tooltips, dialogs and sheets. Surfaces stay solid where backdrop filtering is missing or reduced transparency is on.
+- Content now comes into focus as it enters and softens as it leaves. Reduced motion drops the blur. Changing appearance or accent crossfades the page.
+- Controls are more compact: the default height is 36px (was 40px) and large is 44px (was 48px). Comfortable density is 44px (was 48px). Touch screens keep 44px targets.
+- Radius steps `lg` to `4xl` are larger. Chips, tags and badges use the new `--chip-radius`; `Badge` is a softened rectangle unless `pill` is set.
+- New tokens: `--material-frosted`, `--material-floating` and their filters, `--atmosphere-dots`, `--control-height-xl`, `--weight-semibold` for titles, `spring.precise` and `spring.soft`.
+- Fixed: `streaming-chart` threw when switched to its empty state, the date picker wrapped its header, the live presence name tag ran off narrow screens, and record table bulk actions lost their names on phones.
+
 ## 2.1.1
 
 - The docs AI section now lists every agent and AI item, including those filed under data display, charts, inputs and special.

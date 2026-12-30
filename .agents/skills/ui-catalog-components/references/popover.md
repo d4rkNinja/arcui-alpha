@@ -37,7 +37,7 @@ Used by: `add-to-cart`, `agent-approvals`, `agent-pill`, `avatar-group`, `emoji-
 
 ## Tokens
 
-`--accent`, `--foreground`, `--radius-panel`, `--shadow-floating`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent`, `--foreground`, `--radius-panel`, `--shadow-floating`, `--text-muted`, `--text-secondary`
 
 ## Density
 

@@ -20,7 +20,7 @@
 .tagText { fill: var(--foreground-inverse); font-size: var(--text-xs); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
 
 /* ── Tooltip ── the same raised sheet as a menu: title row, concentric value rows. */
-:where(.tooltipSurface) { display: grid; box-sizing: border-box; min-width: min(calc(var(--unit) * 36), 100%); max-width: min(calc(var(--unit) * 64), 100%); padding: var(--menu-pad); border: 0; border-radius: var(--radius-panel); background: var(--surface-raised); box-shadow: var(--shadow-floating); color: var(--foreground); font: var(--weight-regular) var(--text-xs) / var(--leading-body) var(--font-body); letter-spacing: var(--tracking-body); white-space: nowrap; pointer-events: none; }
+:where(.tooltipSurface) { display: grid; box-sizing: border-box; min-width: min(calc(var(--unit) * 36), 100%); max-width: min(calc(var(--unit) * 64), 100%); padding: var(--menu-pad); border: 0; border-radius: var(--radius-panel); background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); box-shadow: var(--shadow-floating); color: var(--foreground); font: var(--weight-regular) var(--text-xs) / var(--leading-body) var(--font-body); letter-spacing: var(--tracking-body); white-space: nowrap; pointer-events: none; }
 /* Charts that lay their own rows out as paragraphs get the menu insets for free. */
 .tooltipSurface > p { margin: 0; padding-inline: var(--menu-item-pad-x); }
 .tooltipSurface > p:first-child { padding-top: var(--space-1); }
@@ -48,7 +48,7 @@
 /* ── Legend ── series toggles. A hidden series keeps its place: its swatch empties and its name steps back. */
 .legend { display: flex; flex-wrap: wrap; gap: var(--space-0-5) var(--space-1); margin: 0 0 0 calc(-1 * var(--space-2)); padding: 0; list-style: none; }
 .legend > li { min-width: 0; max-width: 100%; }
-.key { max-width: 100%; text-align: start; overflow-wrap: anywhere; display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--control-height-xs); padding: 0 var(--space-2); border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--text-xs); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: var(--transition-colors), scale var(--duration-fast) var(--ease-standard); }
+.key { max-width: 100%; text-align: start; overflow-wrap: anywhere; display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--control-height-xs); padding: 0 var(--space-2); border: 0; border-radius: var(--chip-radius); background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--text-xs); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: var(--transition-colors), scale var(--duration-fast) var(--ease-standard); }
 .key:focus-visible { outline: var(--focus-outline-width) solid var(--accent); outline-offset: var(--focus-outline-offset); }
 .key:active:not(:focus-visible) { scale: var(--press-scale); }
 .key[aria-pressed="false"] { color: var(--text-muted); text-decoration: line-through; text-decoration-color: var(--border-strong); }

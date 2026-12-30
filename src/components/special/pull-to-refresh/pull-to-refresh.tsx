@@ -1,9 +1,9 @@
 'use client'
-import { iconSize, spring } from '../../../design-system/tokens/tokens'
+import { blur, iconSize, spring } from '../../../design-system/tokens/tokens'
 import { animate, AnimatePresence, motion, useMotionValue, useTransform } from 'motion/react'
 import { AlertCircle, ArrowDown, Check, Loader2, Receipt, RefreshCw, RotateCcw } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
-import { draw, fade, transitions } from '../../../design-system/motion/presets'
+import { defocus, draw, fade, transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { cx } from '../../../utilities/cx'
@@ -277,7 +277,7 @@ export function PullToRefresh<T = ActivityItem>({
           <h2 className={styles.title}>{title}</h2>
           <div className={styles.subtitleWrap}>
             <AnimatePresence mode="popLayout" initial={false}>
-              <motion.p key={status} className={styles.subtitle} data-error={status === errorLabel || undefined} initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={transitions.enter}>
+              <motion.p key={status} className={styles.subtitle} data-error={status === errorLabel || undefined} initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8, filter: defocus(blur.soft) }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }} exit={{ opacity: 0 }} transition={transitions.enter}>
                 {status}
               </motion.p>
             </AnimatePresence>

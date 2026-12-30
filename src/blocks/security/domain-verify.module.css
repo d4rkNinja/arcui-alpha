@@ -6,7 +6,7 @@
   background: var(--surface);
   color: var(--foreground);
   border-radius: var(--radius-surface);
-  box-shadow: var(--shadow-raised);
+  box-shadow: var(--shadow-resting);
 }
 .title { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-medium); }
 .desc { margin: var(--space-1) 0 0; font-size: var(--text-sm); color: var(--text-secondary); }

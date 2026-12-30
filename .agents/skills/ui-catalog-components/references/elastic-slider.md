@@ -63,7 +63,7 @@ Stack fields with `--space-4`. Every field has a visible label. Put help in `des
 
 ## Tokens
 
-`--accent-soft`, `--control-height-md`, `--foreground`, `--shadow-raised`, `--slider-thumb`, `--slider-track`, `--text-muted`
+`--accent-soft`, `--chip-radius`, `--control-height-md`, `--foreground`, `--shadow-raised`, `--slider-thumb`, `--slider-track`, `--text-muted`
 
 ## Density
 

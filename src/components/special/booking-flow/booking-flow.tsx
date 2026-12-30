@@ -3,8 +3,8 @@ import { animate, AnimatePresence, motion, useMotionValue, type PanInfo, type Va
 import { CalendarDays, Check, Minus, Plus, X } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { ElasticIndicator } from '../../../design-system/motion/indicator'
-import { transitions } from '../../../design-system/motion/presets'
-import { iconSize, stagger } from '../../../design-system/tokens/tokens'
+import { defocus, transitions } from '../../../design-system/motion/presets'
+import { blur, iconSize, stagger } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { clamp, cx } from '../../../utilities/cx'
 import { Button } from '../../actions/button/button'
@@ -92,9 +92,9 @@ function Face({ id, dir, onSize, className, reduced, children }: { id: BookingSt
     return () => observer.disconnect()
   }, [id, onSize])
   const variants: Variants = {
-    enter: (d: number) => (reduced ? { opacity: 0 } : { opacity: 0, x: d * 32 }),
-    center: { opacity: 1, x: 0, transition: { ...transitions.enter, delay: reduced ? 0 : stagger.item } },
-    exit: (d: number) => (reduced ? { opacity: 0 } : { opacity: 0, x: d * -32, transition: transitions.exit }),
+    enter: (d: number) => (reduced ? { opacity: 0 } : { opacity: 0, x: d * 32, filter: defocus(blur.soft) }),
+    center: { opacity: 1, x: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' }, transition: { ...transitions.enter, delay: reduced ? 0 : stagger.item } },
+    exit: (d: number) => (reduced ? { opacity: 0 } : { opacity: 0, x: d * -32, filter: defocus(blur.exit), transition: transitions.exit }),
   }
   return (
     <motion.div className={styles.face} custom={dir} variants={variants} initial="enter" animate="center" exit="exit">

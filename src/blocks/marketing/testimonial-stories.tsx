@@ -4,8 +4,8 @@ import { ArrowLeft, ArrowRight, BookOpen, X } from 'lucide-react'
 import { useId, useRef, useState, type KeyboardEvent } from 'react'
 import { Button } from '../../components/actions/button/button'
 import { ElasticIndicator } from '../../design-system/motion/indicator'
-import { transitions } from '../../design-system/motion/presets'
-import { distance, iconSize } from '../../design-system/tokens/tokens'
+import { defocus, transitions } from '../../design-system/motion/presets'
+import { blur, distance, iconSize } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { cx } from '../../utilities/cx'
 import { sceneArt, type Scene } from './testimonial-stories-art'
@@ -111,8 +111,8 @@ export function TestimonialStories({ items = stories, caption = 'Teams in their 
               <motion.figure
                 key={story.id}
                 className={styles.figure}
-                initial={{ opacity: 0, x: shift }}
-                animate={{ opacity: 1, x: 0 }}
+                initial={{ opacity: 0, x: shift, filter: defocus(blur.soft) }}
+                animate={{ opacity: 1, x: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }}
                 exit={{ opacity: 0, transition: transitions.instant }}
                 transition={reduced ? transitions.instant : transitions.enter}
               >

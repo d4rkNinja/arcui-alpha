@@ -47,11 +47,11 @@ Used by: `marketing-site`, `offices-map`.
 
 ## Tokens
 
-`--accent`, `--border-strong`, `--foreground`, `--surface`, `--text-muted`, `--text-secondary`
+`--accent`, `--border-strong`, `--foreground`, `--radius-surface`, `--surface`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--space-10`, `--space-16`, `--space-24`, `--space-3`, `--space-4`, `--space-7`, `--space-8`.
+Follows the density mode through `--radius-surface`, `--space-10`, `--space-16`, `--space-24`, `--space-3`, `--space-4`, `--space-7`, `--space-8`.
 
 ## Motion
 

@@ -9,8 +9,8 @@
 
 /* Every word sits in one grid cell: invisible sizers hold the longest word's width, the visible word crossfades centered on top. */
 .label { display: inline-grid; min-width: 0; align-items: center; justify-items: start; white-space: nowrap; }
-.word { grid-area: 1 / 1; opacity: 0; transition: opacity var(--duration-fast) var(--ease-standard); }
-.word[data-visible="true"] { opacity: 1; }
+.word { grid-area: 1 / 1; opacity: 0; filter: blur(var(--blur-exit)); transition: opacity var(--duration-fast) var(--ease-standard), filter var(--duration-fast) var(--ease-standard); }
+.word[data-visible="true"] { opacity: 1; filter: none; }
 
 /* The preview is a field: the value in a shallow well, the button concentric inside its end. */
 .field { --copy-field: calc(var(--field-height) + var(--space-2)); display: flex; box-sizing: border-box; width: 100%; min-width: 0; height: var(--copy-field); align-items: center; gap: var(--space-2); padding: 0 var(--space-0-5) 0 var(--field-pad-x); border: var(--border-width) solid var(--field-border); border-radius: var(--radius-control); background: var(--field-bg); box-shadow: var(--field-shadow); transition: border-color var(--duration-fast) var(--ease-standard); }

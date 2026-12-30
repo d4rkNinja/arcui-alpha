@@ -38,7 +38,7 @@ Built from: `button`, `empty-state`, `segmented-control`.
 
 ## Tokens
 
-`--accent-soft`, `--border-strong`, `--card-pad`, `--control-height-md`, `--control-height-sm`, `--foreground`, `--radius-control`, `--shadow-floating`, `--shadow-raised`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent-soft`, `--border-strong`, `--card-pad`, `--control-height-md`, `--control-height-sm`, `--foreground`, `--radius-control`, `--shadow-floating`, `--shadow-raised`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 

@@ -54,7 +54,7 @@ Used by: `crm-contacts`, `gantt-timeline`, `help-center`, `inbox-triage`, `invoi
 
 ## Tokens
 
-`--accent`, `--danger`, `--foreground`, `--radius-panel`, `--shadow-floating`, `--success`, `--surface-raised`, `--text-muted`, `--warning`
+`--accent`, `--danger`, `--foreground`, `--radius-panel`, `--shadow-floating`, `--success`, `--text-muted`, `--warning`
 
 ## Density
 

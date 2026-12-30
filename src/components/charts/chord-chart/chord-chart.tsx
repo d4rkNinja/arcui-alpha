@@ -1,8 +1,8 @@
 'use client'
 import { motion } from 'motion/react'
 import { useCallback, useEffect, useId, useMemo, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
-import { transitions } from '../../../design-system/motion/presets'
-import { duration } from '../../../design-system/tokens/tokens'
+import { defocus, transitions } from '../../../design-system/motion/presets'
+import { blur, duration } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import SegmentedControl from '../../inputs/segmented-control/segmented-control'
 import { ChartState, DataTable, useWidth } from '../core/chart'
@@ -451,9 +451,10 @@ export function ChordChart({
           {tip && (
             <motion.div
               className={s.tip}
-              initial={false}
-              animate={{ left: clamp(tip.x, 90, px - 90) + Math.max(0, (stageWidth - px) / 2), top: clamp(tip.y - 24, 0, px - 96) }}
-              transition={reduced ? transitions.instant : transitions.press}
+              // It comes into focus where it is, then follows the pointer.
+              initial={{ opacity: 0, filter: defocus(blur.soft), left: clamp(tip.x, 90, px - 90) + Math.max(0, (stageWidth - px) / 2), top: clamp(tip.y - 24, 0, px - 96) }}
+              animate={{ opacity: 1, filter: 'blur(0px)', transitionEnd: { filter: 'none' }, left: clamp(tip.x, 90, px - 90) + Math.max(0, (stageWidth - px) / 2), top: clamp(tip.y - 24, 0, px - 96) }}
+              transition={reduced ? transitions.instant : { default: transitions.press, opacity: transitions.enter, filter: transitions.enter }}
               aria-hidden="true"
             >
               {tip.body}

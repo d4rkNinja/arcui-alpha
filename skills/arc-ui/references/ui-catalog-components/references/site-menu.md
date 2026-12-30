@@ -54,7 +54,7 @@ One primary navigation per screen. Mark the current place with `aria-current`; t
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-hover`, `--accent-soft`, `--control-height-md`, `--control-height-sm`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--shadow-accent`, `--shadow-control`, `--shadow-floating`, `--shadow-raised`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--accent-hover`, `--accent-soft`, `--chip-radius`, `--control-height-md`, `--control-height-sm`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--shadow-accent`, `--shadow-control`, `--shadow-floating`, `--shadow-raised`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
 
 ## Density
 
@@ -63,7 +63,7 @@ Follows the density mode through `--control-height-md`, `--control-height-sm`, `
 ## Motion
 
 - A `GlideHighlight` follows the pointer and keyboard between rows.
-- Presets: `transitions`.
+- Presets: `defocus`, `transitions`.
 - Entrances and exits are animated and can be interrupted.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.

@@ -51,7 +51,7 @@
 .curve[data-dim] { stroke-opacity: 0.12; }
 .curve[data-active] { stroke-opacity: 1; stroke-width: var(--border-width-heavy); }
 .average { fill: none; stroke: var(--foreground); stroke-width: var(--border-width-thick); }
-.tip { position: absolute; z-index: var(--z-tooltip); display: flex; flex-direction: column; width: max-content; max-width: calc(var(--unit) * 56); padding: var(--space-2) var(--space-3); border-radius: var(--radius-control); background: var(--surface-raised); box-shadow: var(--shadow-floating); pointer-events: none; translate: var(--space-3) var(--space-2); }
+.tip { position: absolute; z-index: var(--z-tooltip); display: flex; flex-direction: column; width: max-content; max-width: calc(var(--unit) * 56); padding: var(--space-2) var(--space-3); border-radius: var(--radius-control); background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); box-shadow: var(--shadow-floating); pointer-events: none; translate: var(--space-3) var(--space-2); }
 .tip[data-flip] { translate: calc(-100% - var(--space-3)) var(--space-2); }
 .tip span { color: var(--text-secondary); }
 .tip strong { font: var(--weight-medium) var(--text-base) / var(--leading-snug) var(--font-body); }

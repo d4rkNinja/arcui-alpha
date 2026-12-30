@@ -18,7 +18,7 @@
 .answer { min-width: 0; }
 .answerText { margin: 0; font-size: var(--text-base); line-height: var(--leading-relaxed); overflow-wrap: anywhere; }
 .answerText code { padding: var(--space-0-5) var(--space-1); border-radius: var(--radius-xs); background: var(--surface-muted); font-family: var(--font-mono); font-size: var(--text-sm); }
-.cite { position: relative; display: inline-grid; place-items: center; min-width: var(--space-5); height: var(--space-5); margin-inline: var(--space-0-5); padding: 0 var(--space-1); border: 0; border-radius: var(--radius-pill); background: var(--surface-muted); color: var(--text-secondary); font: var(--weight-medium) var(--text-xs) / var(--leading-none) var(--font-body); font-variant-numeric: tabular-nums; vertical-align: text-bottom; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
+.cite { position: relative; display: inline-grid; place-items: center; min-width: var(--space-5); height: var(--space-5); margin-inline: var(--space-0-5); padding: 0 var(--space-1); border: 0; border-radius: var(--chip-radius); background: var(--surface-muted); color: var(--text-secondary); font: var(--weight-medium) var(--text-xs) / var(--leading-none) var(--font-body); font-variant-numeric: tabular-nums; vertical-align: text-bottom; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
 .cite::after { content: ''; position: absolute; inset: calc(var(--space-1) * -1); }
 @media (hover: hover) and (pointer: fine) { .cite:hover { background: var(--accent-soft); color: var(--foreground); } }
 .cite[data-active] { background: var(--accent); color: var(--accent-foreground); }
@@ -49,7 +49,10 @@
 @keyframes pulse { 50% { opacity: var(--opacity-soft); } }
 
 .anchor { position: absolute; z-index: var(--z-dropdown); left: 0; top: 0; height: 0; pointer-events: none; }
-.preview { position: absolute; bottom: var(--space-2); left: 0; right: 0; display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-3) var(--space-4); border-radius: var(--radius-panel); background: var(--surface-raised); box-shadow: var(--shadow-floating); }
+.preview { position: absolute; bottom: var(--space-2); left: 0; right: 0; display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-3) var(--space-4); border-radius: var(--radius-panel); background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); box-shadow: var(--shadow-floating); }
+/* The preview pulls into focus; the filter sits on the glass itself so the backdrop blur never drops out. */
+.preview { transition: filter var(--duration-standard) var(--ease-enter); }
+@starting-style { .preview { filter: blur(var(--blur-enter)); } }
 .previewHead { display: flex; align-items: center; gap: var(--space-2); color: var(--text-secondary); }
 .date { margin-inline-start: auto; color: var(--text-muted); font-size: var(--text-xs); white-space: nowrap; }
 .previewTitle { font-weight: var(--weight-medium); }

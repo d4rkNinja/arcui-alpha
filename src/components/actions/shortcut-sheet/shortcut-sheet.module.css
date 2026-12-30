@@ -8,12 +8,12 @@
 }
 .overlay[data-state='closed'] { opacity: 0; transition: opacity var(--duration-exit) var(--ease-exit); animation: sheet-exit var(--duration-exit) linear both; }
 
-.content { position: fixed; top: 50%; left: 50%; z-index: var(--z-modal); display: flex; flex-direction: column; box-sizing: border-box; width: min(calc(var(--unit) * 160), calc(100vw - var(--space-8))); max-height: min(calc(var(--unit) * 160), calc(100dvh - var(--space-8))); overflow: hidden; border-radius: var(--radius-surface); background: var(--surface-raised); color: var(--foreground); box-shadow: var(--shadow-modal); font-size: var(--text-sm); translate: -50% -50%; transition: opacity var(--duration-standard) var(--ease-enter), transform var(--duration-considered) var(--ease-enter); }
+.content { position: fixed; top: 50%; left: 50%; z-index: var(--z-modal); display: flex; flex-direction: column; box-sizing: border-box; width: min(calc(var(--unit) * 160), calc(100vw - var(--space-8))); max-height: min(calc(var(--unit) * 160), calc(100dvh - var(--space-8))); overflow: hidden; border-radius: var(--radius-surface); background: var(--material-frosted); -webkit-backdrop-filter: var(--material-frosted-filter); backdrop-filter: var(--material-frosted-filter); color: var(--foreground); box-shadow: var(--shadow-modal); font-size: var(--text-sm); translate: -50% -50%; transition: opacity var(--duration-standard) var(--ease-enter), transform var(--duration-considered) var(--ease-enter), filter var(--duration-standard) var(--ease-enter); }
 .content:focus { outline: none; }
 @starting-style {
-  .content[data-state='open'] { opacity: 0; transform: translateY(var(--distance-md)) scale(var(--scale-enter)); }
+  .content[data-state='open'] { opacity: 0; transform: translateY(var(--distance-md)) scale(var(--scale-enter)); filter: blur(var(--blur-enter)); }
 }
-.content[data-state='closed'] { opacity: 0; transform: translateY(var(--distance-sm)) scale(var(--scale-press-wide)); transition: opacity var(--duration-exit) var(--ease-exit), transform var(--duration-exit) var(--ease-exit); animation: sheet-exit var(--duration-exit) linear both; }
+.content[data-state='closed'] { opacity: 0; transform: translateY(var(--distance-sm)) scale(var(--scale-press-wide)); transition: opacity var(--duration-exit) var(--ease-exit), transform var(--duration-exit) var(--ease-exit), filter var(--duration-instant) var(--ease-standard); animation: sheet-exit var(--duration-exit) linear both; filter: blur(var(--blur-exit)); }
 @keyframes sheet-exit { to { --sheet-exit: 1; } }
 /* Opened by a key: no travel. */
 .content[data-instant][data-state='open'], .overlay[data-instant][data-state='open'] { transition: none; }

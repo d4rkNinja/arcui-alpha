@@ -27,12 +27,13 @@
   display: flex; flex-direction: column; gap: var(--space-4); min-width: 0;
   opacity: 0; visibility: hidden;
   translate: var(--distance-md) 0;
-  transition: opacity var(--duration-instant) var(--ease-standard), translate var(--duration-instant) var(--ease-standard), visibility 0s linear var(--duration-instant);
+  filter: blur(var(--blur-exit));
+  transition: opacity var(--duration-instant) var(--ease-standard), translate var(--duration-instant) var(--ease-standard), filter var(--duration-instant) var(--ease-standard), visibility 0s linear var(--duration-instant);
 }
 .panel[data-side='before'] { translate: calc(var(--distance-md) * -1) 0; }
 .panel[data-active] {
-  opacity: 1; visibility: visible; translate: 0 0;
-  transition: opacity var(--duration-standard) var(--ease-enter) var(--duration-instant), translate var(--duration-considered) var(--ease-enter) var(--duration-instant), visibility 0s linear;
+  opacity: 1; visibility: visible; translate: 0 0; filter: none;
+  transition: opacity var(--duration-standard) var(--ease-enter) var(--duration-instant), translate var(--duration-considered) var(--ease-enter) var(--duration-instant), filter var(--duration-standard) var(--ease-enter) var(--duration-instant), visibility 0s linear;
 }
 .heading { margin: 0; font-size: var(--text-base); font-weight: var(--weight-medium); }
 .copy { margin: var(--space-1) 0 0; font-size: var(--text-sm); line-height: var(--leading-body); color: var(--text-secondary); }

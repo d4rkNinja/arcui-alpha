@@ -49,7 +49,7 @@ Follows the density mode through `--radius-control`, `--radius-surface`, `--spac
 ## Motion
 
 - A travelling `ElasticIndicator` marks the selection.
-- Presets: `transitions`.
+- Presets: `defocus`, `transitions`.
 - Entrances and exits are animated and can be interrupted.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.

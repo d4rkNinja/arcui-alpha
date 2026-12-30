@@ -1,8 +1,8 @@
 # Design language
 
-The system reads like a well-made instrument: cool neutrals, one accent, surfaces that are raised or sunken on purpose, and
-marks that travel instead of blinking from place to place. Every rule below is backed by a token in
-`src/design-system/tokens/tokens.ts`.
+The system is calm when idle and delightful when used: a near-monochrome ground, one quiet accent, surfaces that are raised or
+sunken on purpose, satin glass on the things that float, and marks that travel instead of blinking from place to place. Every
+rule below is backed by a token in `src/design-system/tokens/tokens.ts`.
 
 ## Tokens: three tiers
 
@@ -14,7 +14,10 @@ marks that travel instead of blinking from place to place. Every rule below is b
 
 - Anything a person operates takes its height from a component or `--control-height-*` token, never from `--unit`.
 - Fixed geometry (artwork, plot areas, column widths) is `calc(var(--unit) * n)`.
-- Lines: `--border-width` with `--ring` (see-through, for edges on any background), `--border` (solid dividers), `--field-border`.
+- Lines: `--border-width` with `--ring`, `--border`, `--border-subtle`, `--border-strong` and `--field-border`. All are see-through
+  inks, so they hold on any surface. Never use one as an opaque fill or a cutout ring; use a surface token.
+- Chips, tags and badges take `--chip-radius`. Full pills are for things that are round by nature.
+- Weights are 400 and 500. `--weight-semibold` is for page titles and display type only.
 - Icon sizes: `iconSize.xs|sm|md|lg|xl` in TSX, `--icon-*` in CSS.
 - `npm run check:tokens` rejects literals. `token-ok: reason` marks data or artwork.
 
@@ -27,10 +30,23 @@ marks that travel instead of blinking from place to place. Every rule below is b
 | Field (anything you type or pick into) | the field recipe below |
 | Sunken track (tabs, segments, toolbar groups) | `--surface-muted`, inset `--ring`; selected item is `--surface-selected` |
 | Card | `--surface`, `--shadow-resting` or 1px `--border`, `--radius-panel`, `--card-pad` |
-| Menu, popover | `--surface-raised`, `--shadow-floating`, `--radius-panel`, `--menu-pad` |
-| Dialog, sheet | `--surface-raised`, `--shadow-modal`, `--radius-surface`, actions in the padding with no tinted footer |
+| Menu, popover | floating glass, `--shadow-floating`, `--radius-panel`, `--menu-pad` |
+| Dialog, sheet | frosted glass, `--shadow-modal`, `--radius-surface`, actions in the padding with no tinted footer |
 
 Nested radii are concentric: inner = outer minus the padding between them.
+
+## Glass
+
+Permanent content is solid. Glass is for what floats over it, and it should be noticed late.
+
+| Level | Tokens | Used by |
+| --- | --- | --- |
+| Frosted | `--material-frosted`, `--material-frosted-filter` | dialogs, sheets, drawers, sticky headers |
+| Floating | `--material-floating`, `--material-floating-filter` | menus, popovers, hover cards, palettes, toasts, floating toolbars, chart tooltips |
+
+Always set the pair, with `-webkit-backdrop-filter`. Both resolve to a solid surface where backdrop filtering is missing or
+the person asks for reduced transparency. An ancestor with a `filter` or an opacity below 1 stops a child's glass from seeing
+the page, so clear filters once an entrance has settled.
 
 ### Field recipe
 
@@ -60,8 +76,12 @@ tightens large gaps; type size and small gaps stay, so nothing gets cramped. Tou
 | A value replaces another | `swap(direction)`; numbers use `AnimatedCounter` |
 | A surface opens | `popover(side)`, `dialog`, `sheet(side)` |
 | Content appears | `enter`, `reveal`, `list` + `item`, `cascade(index)` |
+| A custom focus pull | `defocus(px)` with `transitionEnd: { filter: 'none' }`; CSS `--blur-enter`, `--blur-exit` |
 | Outcome | `success`, `shake`, a drawn check (`draw`) |
 | CSS only | `--transition-colors`, `--transition-control`, `--transition-surface`, `--duration-*`, `--ease-*`, `--delay-*`, `--distance-*` |
+
+The signature is a focus pull: things arrive soft, a few pixels low and barely small, sharpen as they settle, and leave by
+losing focus. Very frequent actions, long lists and large moving areas get no blur.
 
 Rules: every animation has a purpose; transform, opacity and `translate`/`scale` (height only to expand or collapse); springs for
 anything that can be interrupted; nothing on keyboard shortcuts; exit faster than entrance; no `transition: all`; no `scale(0)`;
@@ -76,4 +96,5 @@ reduced motion has a branch; never delay the person's next action.
 5. One calm surface per thing: a title with a quiet description, space to group, one primary action. No tinted head or
    footer bands, no hairline grids that cut a card into cells, no decorative icon tiles.
 
-No decorative gradients, glows or eyebrow labels. Sentence case. Weights 400 and 500.
+No decorative glows or eyebrow labels. Atmosphere is limited to `--atmosphere-dots` and `--atmosphere-light`, on empty ground,
+faded at the edges. Sentence case.

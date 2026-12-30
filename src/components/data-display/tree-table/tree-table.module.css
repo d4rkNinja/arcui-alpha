@@ -46,7 +46,7 @@
 .headerCell[data-align="end"] { justify-content: flex-end; }
 .headerLabel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sort {
-  display: inline-flex; min-width: 0; height: var(--control-height-xs); align-items: center; gap: var(--space-1); margin: 0 calc(-1 * var(--space-2)); padding: 0 var(--space-2); border: 0; border-radius: var(--radius-lg);
+  display: inline-flex; min-width: 0; height: var(--control-height-xs); align-items: center; gap: var(--space-1); margin: 0 calc(-1 * var(--space-2)); padding: 0 var(--space-2); border: 0; border-radius: var(--radius-control);
   background: transparent; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
   transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
 }
@@ -54,7 +54,7 @@
 .sort[data-sorted] { color: var(--foreground); }
 .sortIcon { display: grid; flex: none; place-items: center; }
 .expandAll {
-  display: grid; flex: none; width: var(--control-height-xs); height: var(--control-height-xs); place-items: center; margin: 0; padding: 0; border: 0; border-radius: var(--radius-lg);
+  display: grid; flex: none; width: var(--control-height-xs); height: var(--control-height-xs); place-items: center; margin: 0; padding: 0; border: 0; border-radius: var(--radius-control);
   background: transparent; color: var(--text-muted); cursor: pointer; -webkit-tap-highlight-color: transparent;
   transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard);
 }

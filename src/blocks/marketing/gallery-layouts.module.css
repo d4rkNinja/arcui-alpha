@@ -38,8 +38,8 @@
 
 .detail { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); }
 .steps { display: flex; gap: var(--space-2); }
-.about { display: grid; flex: 1 1 calc(var(--unit) * 44); min-width: 0; transition: opacity var(--duration-considered) var(--ease-enter), translate var(--duration-considered) var(--ease-enter); }
-@starting-style { .about { opacity: 0; translate: 0 var(--distance-sm); } }
+.about { display: grid; flex: 1 1 calc(var(--unit) * 44); min-width: 0; transition: opacity var(--duration-considered) var(--ease-enter), translate var(--duration-considered) var(--ease-enter), filter var(--duration-considered) var(--ease-enter); }
+@starting-style { .about { opacity: 0; translate: 0 var(--distance-sm); filter: blur(var(--blur-enter)); } }
 .aboutName { margin: 0; font: var(--weight-medium) var(--text-lg) / var(--leading-snug) var(--font-display); }
 .aboutBy { margin: 0; color: var(--text-secondary); }
 .aboutPrice { font: var(--weight-medium) var(--text-2xl) / var(--leading-display) var(--font-display); font-variant-numeric: tabular-nums; }

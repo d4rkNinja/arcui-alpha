@@ -42,7 +42,7 @@ Built from: `button`.
 
 ## Tokens
 
-`--accent`, `--control-height-lg`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--shadow-control`, `--shadow-floating`, `--shadow-raised`, `--surface`, `--surface-muted`, `--surface-raised`
+`--accent`, `--control-height-lg`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--shadow-control`, `--shadow-floating`, `--shadow-raised`, `--surface`, `--surface-muted`
 
 ## Density
 

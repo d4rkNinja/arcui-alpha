@@ -42,7 +42,7 @@ Used by: `portfolio-site`.
 
 ## Tokens
 
-`--accent`, `--foreground`, `--radius-surface`, `--shadow-control`, `--shadow-modal`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent`, `--chip-radius`, `--foreground`, `--radius-surface`, `--shadow-control`, `--shadow-modal`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
 
 ## Density
 

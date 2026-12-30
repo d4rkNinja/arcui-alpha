@@ -7,8 +7,8 @@ import { InlineCounter } from '../../components/kit/kit'
 import { Progress } from '../../components/feedback/progress/progress'
 import { Select } from '../../components/inputs/select/select'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
-import { collapse, draw, success, transitions } from '../../design-system/motion/presets'
-import { iconSize, duration, distance } from '../../design-system/tokens/tokens'
+import { collapse, defocus, draw, success, transitions } from '../../design-system/motion/presets'
+import { blur, iconSize, duration, distance } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval } from '../../hooks/use-timers'
 import { cx } from '../../utilities/cx'
@@ -521,9 +521,9 @@ export function ImportWizard({
           <motion.div
             key={step}
             className={s.step}
-            initial={{ opacity: 0, x: slide }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -slide, transition: reduced ? transitions.instant : transitions.exit }}
+            initial={{ opacity: 0, x: slide, filter: defocus(blur.soft) }}
+            animate={{ opacity: 1, x: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }}
+            exit={{ opacity: 0, x: -slide, filter: defocus(blur.soft), transition: reduced ? transitions.instant : transitions.exit }}
             transition={reduced ? transitions.instant : transitions.enter}
           >
             {step === 0 && (

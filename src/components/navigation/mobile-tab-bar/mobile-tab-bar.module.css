@@ -1,5 +1,5 @@
 .wrap { display: flex; width: 100%; min-width: 0; justify-content: center; }
-.bar { box-sizing: border-box; max-width: 100%; padding: var(--space-1); border-radius: var(--radius-pill); background: var(--surface-raised); box-shadow: 0 0 0 var(--border-width) var(--ring), var(--shadow-floating); }
+.bar { box-sizing: border-box; max-width: 100%; padding: var(--space-1); border-radius: var(--radius-pill); background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); box-shadow: 0 0 0 var(--border-width) var(--ring), var(--shadow-floating); }
 .track { position: relative; height: var(--touch-target); max-width: 100%; border-radius: var(--radius-pill); touch-action: pan-y; user-select: none; }
 
 .lens { position: absolute; top: 0; left: 0; height: 100%; pointer-events: none; }

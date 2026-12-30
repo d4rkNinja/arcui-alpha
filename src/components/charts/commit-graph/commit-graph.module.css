@@ -17,7 +17,7 @@
 .message { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--weight-medium); }
 .meta { display: flex; align-items: center; gap: var(--space-2); min-width: 0; color: var(--text-secondary); font-size: var(--text-xs); }
 .who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tag { overflow: hidden; flex: 0 1 auto; max-width: 70%; padding: 0 var(--space-2); border-radius: var(--radius-pill); background: color-mix(in oklab, var(--tag) 14%, var(--surface)); color: var(--foreground); text-overflow: ellipsis; white-space: nowrap; }
+.tag { overflow: hidden; flex: 0 1 auto; max-width: 70%; padding: 0 var(--space-2); border-radius: var(--chip-radius); background: color-mix(in oklab, var(--tag) 14%, var(--surface)); color: var(--foreground); text-overflow: ellipsis; white-space: nowrap; }
 .hash { flex: none; color: var(--text-muted); font: var(--weight-regular) var(--text-xs) / 1 var(--font-mono); }
 .srOnly { position: absolute; width: var(--border-width); height: var(--border-width); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 

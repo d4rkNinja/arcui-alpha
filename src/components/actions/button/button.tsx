@@ -47,16 +47,18 @@ const pressVariants: Variants = {
   },
 };
 
-const rest: TargetAndTransition = { opacity: 1, y: 0, scale: 1 };
-/** One clean crossfade: the new label fades in place, the outgoing one fades out faster. No blur. */
-const textIn: TargetAndTransition = { opacity: 0, y: 0 };
-const textOut: TargetAndTransition = { opacity: 0, transition: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] } };
-const iconIn: TargetAndTransition = { opacity: 0, scale: .85 };
-const iconOut: TargetAndTransition = { opacity: 0, transition: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] } };
-const fadeIn: TargetAndTransition = { ...rest, opacity: 1 };
+const soft = `blur(${motionTokens.blur.subtle}px)`;
+/* `transitionEnd` drops the filter once settled, so a resting label keeps crisp text. */
+const rest: TargetAndTransition = { opacity: 1, y: 0, scale: 1, filter: "blur(0px)", transitionEnd: { filter: "none" } };
+/** A soft focus pull in place: the new label sharpens as it fades in, the outgoing one softens and leaves faster. */
+const textIn: TargetAndTransition = { opacity: 0, y: 0, filter: soft };
+const textOut: TargetAndTransition = { opacity: 0, filter: soft, transition: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] } };
+const iconIn: TargetAndTransition = { opacity: 0, scale: .85, filter: soft };
+const iconOut: TargetAndTransition = { opacity: 0, filter: soft, transition: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] } };
+const fadeIn: TargetAndTransition = { opacity: 1, y: 0, scale: 1 };
 const fadeOut: TargetAndTransition = { opacity: 0, transition: { duration: 0 } };
-/** Scale rides the spring; opacity tweens. */
-const iconEnter = { ...motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] } } as const;
+/** Scale rides the spring; opacity and focus tween. */
+const iconEnter = { ...motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] }, filter: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] } } as const;
 
 /** A key for the label content: text plus element names, so a new label or icon crossfades while prop-only updates stay in place. */
 function labelKey(node: ReactNode): string {

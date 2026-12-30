@@ -51,7 +51,7 @@ Built from: `button`, `input`.
 
 ## Tokens
 
-`--accent`, `--border-strong`, `--card-pad`, `--chip-height`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--shadow-raised`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--border-strong`, `--card-pad`, `--chip-height`, `--chip-radius`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--shadow-raised`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 

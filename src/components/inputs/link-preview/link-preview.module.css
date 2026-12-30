@@ -76,7 +76,7 @@
 .fav[data-icon="design"] { color: var(--tone-teal); }
 .fav[data-icon="music"] { color: var(--tone-violet); }
 
-.chip { position: relative; display: inline-flex; align-items: center; gap: var(--space-1); max-width: min(16em, 100%); height: calc(var(--space-6) + var(--space-1)); padding: 0 var(--space-2) 0 var(--space-1); border: var(--border-width) solid color-mix(in oklab, var(--link-accent) 38%, transparent); border-radius: var(--radius-pill); background: color-mix(in oklab, var(--link-accent) 11%, var(--surface)); color: color-mix(in oklab, var(--link-accent) 70%, var(--foreground)); font: var(--weight-regular) var(--text-base) / 1 var(--font-body); cursor: pointer; overflow: hidden; transition: background-color var(--duration-fast) var(--ease-standard); }
+.chip { position: relative; display: inline-flex; align-items: center; gap: var(--space-1); max-width: min(16em, 100%); height: calc(var(--space-6) + var(--space-1)); padding: 0 var(--space-2) 0 var(--space-1); border: var(--border-width) solid color-mix(in oklab, var(--link-accent) 38%, transparent); border-radius: var(--chip-radius); background: color-mix(in oklab, var(--link-accent) 11%, var(--surface)); color: color-mix(in oklab, var(--link-accent) 70%, var(--foreground)); font: var(--weight-regular) var(--text-base) / 1 var(--font-body); cursor: pointer; overflow: hidden; transition: background-color var(--duration-fast) var(--ease-standard); }
 @media (hover: hover) and (pointer: fine) { .chip:hover { background: color-mix(in oklab, var(--link-accent) 17%, var(--surface)); } }
 .chip[data-loading]::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--surface) 70%, transparent), transparent); transform: translateX(-100%); animation: sweep calc(var(--loop-shimmer) * 16 / 9) var(--ease-in-out) infinite; pointer-events: none; }
 .chipText { display: block; min-width: 0; flex: 0 1 auto; overflow: hidden; }
@@ -268,7 +268,7 @@
   align-items: center;
   gap: var(--space-1);
   padding: 0 var(--space-2);
-  border-radius: var(--radius-pill);
+  border-radius: var(--chip-radius);
   background: color-mix(in oklab, var(--static-black) 62%, transparent);
   color: var(--static-white);
   font-size: var(--text-xs);
@@ -354,7 +354,7 @@
   height: var(--control-height-sm);
   padding: 0 var(--space-3);
   border: 0;
-  border-radius: var(--radius-pill);
+  border-radius: var(--chip-radius);
   background: var(--surface);
   box-shadow: 0 0 0 var(--border-width) var(--ring);
   color: var(--foreground);

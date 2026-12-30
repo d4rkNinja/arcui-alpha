@@ -1,7 +1,7 @@
 .figure { position: relative; overflow-x: clip; display: grid; gap: var(--space-3); margin: 0; min-width: 0; }
 .summary { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
 .legend { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
-.key { display: flex; align-items: center; gap: var(--space-2); min-height: var(--control-height-sm); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--foreground); font: inherit; font-size: var(--text-sm); cursor: pointer; transition: opacity var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
+.key { display: flex; align-items: center; gap: var(--space-2); min-height: var(--control-height-sm); padding: 0 var(--space-3); border: 0; border-radius: var(--chip-radius); background: transparent; color: var(--foreground); font: inherit; font-size: var(--text-sm); cursor: pointer; transition: opacity var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
 .key[aria-pressed='false'] { opacity: var(--opacity-disabled); text-decoration: line-through; }
 .keyName { flex: 1; min-width: 0; }
 .swatch { width: calc(var(--unit) * 2); height: calc(var(--unit) * 2); border-radius: 50%; flex: none; }
@@ -29,7 +29,7 @@
 @media (hover: hover) and (pointer: fine) { .key:hover { background: var(--highlight); } .clear:hover { background: var(--highlight); } }
 @media (prefers-reduced-motion: reduce) { .dot, .key { transition: none; } }
 .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); color: var(--text-secondary); }
-.clear { min-height: var(--control-height-sm); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--link-accent); font: inherit; font-weight: var(--weight-medium); cursor: pointer; }
+.clear { min-height: var(--control-height-sm); padding: 0 var(--space-3); border: 0; border-radius: var(--chip-radius); background: transparent; color: var(--link-accent); font: inherit; font-weight: var(--weight-medium); cursor: pointer; }
 .clear:focus-visible { outline: var(--focus-outline-width) solid var(--accent); }
 .legend { margin-inline: calc(-1 * var(--space-3)); }
 @media (pointer: coarse) { .key, .clear { min-height: var(--touch-target); } }

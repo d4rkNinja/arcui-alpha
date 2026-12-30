@@ -46,6 +46,8 @@ button.group:hover { color: var(--foreground); }
 .main { display: flex; flex-direction: column; flex: 1 1 0; min-width: 0; }
 .shell[data-height="full"] .main { min-height: 0; }
 .header { position: sticky; top: 0; z-index: var(--z-sticky); flex: none; border-bottom: var(--border-width) solid var(--border); background: var(--surface); }
+/* While the page scrolls beneath it the bar is glass. A full-height shell scrolls below the bar instead, so it stays solid. */
+.shell:not([data-height="full"], [data-sidebar-layout]) .header { background: var(--material-frosted); -webkit-backdrop-filter: var(--material-frosted-filter); backdrop-filter: var(--material-frosted-filter); }
 /* Wraps rather than squeezing the title: controls that do not fit move to a line of their own. */
 .bar { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-2); padding: 0 var(--space-3); }
 .lead { display: flex; align-items: center; height: var(--bar-height); }
@@ -72,7 +74,7 @@ button.group:hover { color: var(--foreground); }
 
 /* The detail panel covers the right edge of the frame and leaves the page behind it usable. */
 .detailLayer { position: absolute; inset-block: 0; inset-inline-end: 0; z-index: calc(var(--z-sticky) + 1); width: min(var(--width-panel), 100%); }
-.detail { position: sticky; top: 0; display: flex; flex-direction: column; box-sizing: border-box; height: 100%; max-height: 100dvh; border-inline-start: var(--border-width) solid var(--border); background: var(--surface-raised); box-shadow: var(--shadow-floating); }
+.detail { position: sticky; top: 0; display: flex; flex-direction: column; box-sizing: border-box; height: 100%; max-height: 100dvh; border-inline-start: var(--border-width) solid var(--border); background: var(--material-frosted); -webkit-backdrop-filter: var(--material-frosted-filter); backdrop-filter: var(--material-frosted-filter); box-shadow: var(--shadow-floating); }
 .detail:focus { outline: none; }
 .detailHead { display: flex; flex: none; align-items: flex-start; justify-content: space-between; gap: var(--space-3); padding: var(--space-4) var(--space-3) var(--space-3) var(--space-5); }
 .detailTitle { min-width: 0; }

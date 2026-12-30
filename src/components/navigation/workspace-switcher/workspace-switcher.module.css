@@ -20,7 +20,7 @@
 @keyframes spin { to { rotate: 360deg; } }
 .check { flex: none; color: var(--link-accent); }
 
-.panel { position: absolute; top: calc(100% + var(--space-2)); inset-inline: 0; z-index: var(--z-dropdown); overflow: hidden; border-radius: var(--radius-panel); background: var(--surface-raised); box-shadow: 0 0 0 var(--border-width) var(--ring), var(--shadow-floating); transform-origin: top center; }
+.panel { position: absolute; top: calc(100% + var(--space-2)); inset-inline: 0; z-index: var(--z-dropdown); overflow: hidden; border-radius: var(--radius-panel); background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); box-shadow: 0 0 0 var(--border-width) var(--ring), var(--shadow-floating); transform-origin: top center; }
 .searchRow { display: flex; min-height: calc(var(--field-height) + var(--space-3)); align-items: center; gap: var(--space-3); padding: 0 var(--space-4); border-bottom: var(--border-width) solid var(--border-subtle); color: var(--text-muted); }
 .searchRow svg { flex: none; }
 .search { width: 100%; min-width: 0; align-self: stretch; padding: 0; border: 0; outline: 0; background: transparent; color: var(--foreground); font: inherit; font-size: var(--text-field); }

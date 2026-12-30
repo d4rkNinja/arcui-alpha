@@ -49,7 +49,7 @@ Built from: `segmented-control`.
 
 ## Tokens
 
-`--border-strong`, `--card-pad`, `--foreground`, `--radius-control`, `--series-1`, `--series-3`, `--surface`, `--surface-muted`, `--text-secondary`
+`--border-strong`, `--card-pad`, `--chip-radius`, `--foreground`, `--radius-control`, `--series-1`, `--series-3`, `--surface`, `--surface-muted`, `--text-secondary`
 
 ## Density
 

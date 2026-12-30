@@ -46,11 +46,11 @@ Used by: `invoice-studio`.
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--border-strong`, `--card-pad`, `--control-height-md`, `--danger`, `--foreground`, `--radius-surface`, `--ring`, `--shadow-control`, `--shadow-control-hover`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--accent-line`, `--border-strong`, `--card-pad`, `--control-height-md`, `--danger`, `--foreground`, `--radius-control`, `--radius-surface`, `--ring`, `--shadow-control`, `--shadow-control-hover`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
-Follows the density mode through `--card-pad`, `--control-height-md`, `--radius-surface`, `--space-20`, `--space-3`, `--space-4`, `--space-5`.
+Follows the density mode through `--card-pad`, `--control-height-md`, `--radius-control`, `--radius-surface`, `--space-20`, `--space-3`, `--space-4`, `--space-5`.
 
 ## Motion
 

@@ -54,11 +54,11 @@ Used by: `access-panel`, `kanban`, `kanban-board`, `month-calendar`, `nested-she
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--border-strong`, `--control-height-md`, `--control-height-xs`, `--foreground`, `--menu-pad`, `--row-height`, `--shadow-raised`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-soft`, `--border-strong`, `--control-height-md`, `--control-height-xs`, `--foreground`, `--menu-pad`, `--radius-control`, `--row-height`, `--shadow-floating`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--control-height-xs`, `--row-height`, `--space-3`.
+Follows the density mode through `--control-height-md`, `--control-height-xs`, `--radius-control`, `--row-height`, `--space-3`.
 
 ## Motion
 

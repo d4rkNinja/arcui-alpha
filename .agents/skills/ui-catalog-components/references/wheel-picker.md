@@ -58,11 +58,11 @@ Built from: `button`.
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--accent-soft`, `--card-pad`, `--control-height-md`, `--foreground`, `--radius-panel`, `--radius-surface`, `--ring`, `--ring-strong`, `--shadow-resting`, `--surface`, `--text-secondary`
+`--accent`, `--accent-line`, `--accent-soft`, `--card-pad`, `--control-height-md`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--ring-strong`, `--shadow-resting`, `--surface`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--card-pad`, `--control-height-md`, `--radius-panel`, `--radius-surface`, `--space-3`, `--space-4`, `--space-8`.
+Follows the density mode through `--card-pad`, `--control-height-md`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-3`, `--space-4`, `--space-8`.
 
 ## Motion
 

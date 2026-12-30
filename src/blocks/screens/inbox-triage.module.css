@@ -34,7 +34,7 @@
 .line > .meta:last-child { flex: none; }
 .priority { color: var(--foreground); }
 .priority[data-priority="urgent"] { color: var(--danger); }
-.bulk { position: absolute; inset-inline: var(--space-2); bottom: var(--space-2); z-index: var(--z-dropdown); display: flex; justify-content: center; pointer-events: none; }
+.bulk { container: selection / inline-size; position: absolute; inset-inline: var(--space-2); bottom: var(--space-2); z-index: var(--z-dropdown); display: flex; justify-content: center; pointer-events: none; }
 .bulk > * { pointer-events: auto; }
 
 .conversation { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; }

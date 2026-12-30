@@ -5,7 +5,7 @@
   background: var(--surface);
   color: var(--foreground);
   border-radius: var(--radius-surface);
-  box-shadow: var(--shadow-raised);
+  box-shadow: var(--shadow-resting);
 }
 .header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-4); padding: var(--space-6) var(--space-6) 0; }
 .headText { min-width: 0; }
@@ -60,7 +60,8 @@
 .locked { opacity: var(--opacity-disabled); cursor: default; }
 .muteCell { display: flex; justify-content: center; }
 
-.preview { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5) var(--space-6); border-radius: 0 0 var(--radius-surface) var(--radius-surface); background: var(--surface-muted); }
+/* An inset well, not a footer band: the sample messages sit on it like notifications on a desktop. */
+.preview { display: flex; flex-direction: column; gap: var(--space-3); margin: 0 var(--space-2) var(--space-2); padding: var(--space-4); border-radius: var(--radius-panel); background: var(--surface-muted); }
 .previewTitle { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-medium); }
 .previewSub { margin: var(--space-0-5) 0 0; font-size: var(--text-sm); color: var(--text-secondary); }
 .clip { overflow: hidden; }
@@ -68,7 +69,7 @@
 .sampleHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-3); padding: var(--space-1) var(--space-1) var(--space-2); font-size: var(--text-sm); }
 .sampleHead > span:first-child { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: var(--weight-medium); }
 .destination { min-width: 0; color: var(--text-secondary); overflow-wrap: anywhere; }
-.message { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-panel); background: var(--surface); box-shadow: var(--shadow-control); }
+.message { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-control); background: var(--surface); box-shadow: var(--shadow-control); }
 .message > div { min-width: 0; }
 .actor, .appMark { flex: none; width: var(--control-height-sm); height: var(--control-height-sm); border-radius: 50%; }
 .appMark { display: grid; place-items: center; background: var(--accent); color: var(--accent-foreground); }
@@ -82,8 +83,8 @@
   display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
   width: fit-content; max-width: calc(100% - var(--space-6));
   padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
-  border-radius: var(--radius-surface);
-  background: var(--surface-raised); box-shadow: var(--shadow-floating);
+  border-radius: var(--radius-panel);
+  background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); box-shadow: var(--shadow-floating);
   font-size: var(--text-sm);
 }
 
@@ -119,7 +120,7 @@
   .cell { grid-row: 2; }
   .cellLabel { display: block; font-size: var(--text-xs); color: var(--text-secondary); margin-top: calc(var(--space-2) * -1); padding-bottom: var(--space-1); }
   .groupTitle { padding-inline: var(--space-2); }
-  .preview { padding: var(--space-4); }
+  .preview { padding: var(--space-3); }
 }
 @media (pointer: coarse) {
   .eventButton { min-height: calc(var(--unit) * 11); }

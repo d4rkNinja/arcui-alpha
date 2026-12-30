@@ -1,6 +1,6 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. */
 .block { width: 100%; min-width: 0; max-width: 100%; overflow: hidden; border: var(--border-width) solid var(--border); border-radius: var(--radius-panel); background: var(--surface); }
-.header { display: flex; min-height: calc(var(--control-height-sm) + calc(var(--unit) * 4)); align-items: center; justify-content: space-between; gap: var(--space-3); border-bottom: var(--border-width) solid var(--border-subtle); padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4); background: var(--surface-raised); }
+.header { display: flex; min-height: calc(var(--control-height-sm) + calc(var(--unit) * 4)); align-items: center; justify-content: space-between; gap: var(--space-3); border-bottom: var(--border-width) solid var(--border-subtle); padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4); background: var(--surface); }
 /* Baseline alignment keeps the smaller mono language label on the file name's baseline; the icon centres on its own. */
 .file { display: flex; min-width: 0; align-items: baseline; gap: var(--space-2); color: var(--text-secondary); font-family: var(--font-body); font-size: var(--text-sm); font-weight: var(--weight-medium); letter-spacing: var(--tracking-body); line-height: var(--leading-body); }
 .file > svg { flex: none; align-self: center; color: var(--text-muted); }

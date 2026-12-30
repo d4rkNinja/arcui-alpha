@@ -1,5 +1,6 @@
 'use client'
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 import { MotionConfig } from 'motion/react'
 import { brands, defaultAccent, defaultDensity, type AccentName, type Density } from '../tokens/tokens'
 import { transitions } from '../motion/presets'
@@ -18,6 +19,20 @@ type ThemeApi = ThemeState & { resolved: 'light' | 'dark'; set: (patch: Partial<
 
 const defaults: ThemeState = { appearance: 'system', accent: defaultAccent, density: defaultDensity, brand: 'default', reducedMotion: false }
 const ThemeContext = createContext<ThemeApi | null>(null)
+/** Crossfades the whole page across a change of appearance or accent, so surfaces never flash one after another. */
+function crossfade(update: () => void) {
+  const root = document.documentElement
+  const doc = document as Document & { startViewTransition?: (run: () => void) => { ready: Promise<void>; finished: Promise<void> } }
+  const still = root.dataset.motion === 'reduced' || (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false)
+  // A theme switch that runs its own reveal has already started a transition; a second one would cancel it.
+  if (!doc.startViewTransition || still || root.dataset.themeTransition) return update()
+  root.dataset.themeFade = ''
+  const clear = () => { delete root.dataset.themeFade }
+  const transition = doc.startViewTransition(() => flushSync(update))
+  // `ready` rejects when a newer change skips this one. The update still applies, so there is nothing to report.
+  transition.ready.catch(() => {})
+  transition.finished.then(clear, clear)
+}
 // The server has no DOM; layout effects only matter in the browser.
 const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
@@ -73,8 +88,14 @@ export function ThemeProvider({ children, initial, storageKey = 'ui-system-theme
     }
   }, [state, resolved, storageKey, loaded])
 
+  const latest = useRef(state)
+  useBrowserLayoutEffect(() => { latest.current = state })
   const set = useCallback((patch: Partial<ThemeState>) => {
-    setState((current) => (Object.entries(patch).every(([k, v]) => current[k as keyof ThemeState] === v) ? current : { ...current, ...patch }))
+    const changes = (keys: (keyof ThemeState)[]) => keys.some((key) => key in patch && patch[key] !== latest.current[key])
+    const apply = () => setState((current) => (Object.entries(patch).every(([k, v]) => current[k as keyof ThemeState] === v) ? current : { ...current, ...patch }))
+    // Colour changes crossfade. Density and brand resize things, so they apply at once.
+    if (changes(['appearance', 'accent']) && !changes(['density', 'brand'])) crossfade(apply)
+    else apply()
   }, [])
   const reduced = useReducedMotion()
   const api = useMemo<ThemeApi>(() => ({ ...state, resolved, set }), [state, resolved, set])

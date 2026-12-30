@@ -47,7 +47,7 @@ Used by: `roles-permissions`, `settings-search`.
 
 ## Tokens
 
-`--card-pad`, `--danger`, `--foreground`, `--radius-surface`, `--ring`, `--ring-strong`, `--shadow-floating`, `--shadow-resting`, `--surface`, `--surface-raised`, `--text-muted`, `--warning`
+`--card-pad`, `--danger`, `--foreground`, `--radius-surface`, `--ring`, `--ring-strong`, `--shadow-floating`, `--shadow-resting`, `--surface`, `--text-muted`, `--warning`
 
 ## Density
 

@@ -57,7 +57,7 @@ Built from: `animated-counter`.
 
 ## Tokens
 
-`--foreground`, `--success`, `--surface`, `--text-muted`
+`--chip-radius`, `--foreground`, `--success`, `--surface`, `--text-muted`
 
 ## Density
 

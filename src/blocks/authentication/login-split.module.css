@@ -30,9 +30,9 @@
   display: flex; align-items: center; gap: var(--space-3);
   max-width: 100%; align-self: flex-start;
   min-height: var(--control-height-lg);
-  padding: var(--space-1) var(--space-4) var(--space-1) var(--space-1);
+  padding: var(--space-1) var(--space-4) var(--space-1) var(--space-1-5);
   border: var(--border-width) solid var(--border);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
   background: var(--surface);
   color: var(--foreground);
   font: inherit; font-size: var(--text-sm); text-align: start;

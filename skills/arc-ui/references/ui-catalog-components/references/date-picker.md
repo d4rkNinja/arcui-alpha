@@ -59,11 +59,11 @@ Used by: `filter-builder`, `gantt-timeline`, `invoice-studio`, `kanban-board`, `
 
 ## Tokens
 
-`--accent-line`, `--accent-soft`, `--control-height-md`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-gap`, `--field-height`, `--field-pad-x`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-panel`, `--shadow-floating`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent-line`, `--accent-soft`, `--chip-radius`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-gap`, `--field-height`, `--field-pad-x`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-panel`, `--shadow-floating`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--field-height`, `--radius-control`, `--radius-panel`, `--space-3`, `--space-4`, `--space-5`, `--space-8`.
+Follows the density mode through `--field-height`, `--radius-control`, `--radius-panel`, `--space-3`, `--space-4`, `--space-5`, `--space-8`.
 
 ## Motion
 

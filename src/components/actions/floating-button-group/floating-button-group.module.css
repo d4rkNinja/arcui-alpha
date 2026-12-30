@@ -9,7 +9,7 @@
 }
 .sm { --fbg-h: var(--control-height-sm); --fbg-pad: var(--space-0-5); --fbg-outer: var(--radius-control); }
 /* Raised for overlays such as a selection toolbar. */
-.floating { border-color: transparent; background: var(--surface-raised); box-shadow: var(--shadow-floating); }
+.floating { border-color: transparent; background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); box-shadow: var(--shadow-floating); }
 .vertical { flex-direction: column; align-items: stretch; }
 
 .highlight { z-index: 0; border-radius: var(--fbg-radius); background: var(--highlight); transition: background-color var(--duration-fast) var(--ease-standard); }
@@ -50,10 +50,10 @@
 .kbd { font: inherit; opacity: var(--opacity-muted); font-variant-numeric: tabular-nums; }
 
 /* Side tooltips for a column, rising a few pixels away from the rail. */
-.sideTip { --tip-x: calc(-1 * var(--distance-nudge)); z-index: var(--z-tooltip); max-width: calc(var(--unit) * 60); padding: var(--space-2) var(--space-3); border-radius: var(--radius-control); background: var(--surface-inverse); color: var(--foreground-inverse); box-shadow: var(--shadow-floating); font-family: var(--font-body); font-size: var(--text-xs); letter-spacing: var(--tracking-body); line-height: var(--leading-body); transform-origin: var(--radix-tooltip-content-transform-origin); transition: opacity var(--duration-fast) var(--ease-enter), transform var(--duration-fast) var(--ease-enter); }
+.sideTip { --tip-x: calc(-1 * var(--distance-nudge)); z-index: var(--z-tooltip); max-width: calc(var(--unit) * 60); padding: var(--space-2) var(--space-3); border-radius: var(--radius-control); background: var(--surface-inverse); color: var(--foreground-inverse); box-shadow: var(--shadow-floating); font-family: var(--font-body); font-size: var(--text-xs); letter-spacing: var(--tracking-body); line-height: var(--leading-body); transform-origin: var(--radix-tooltip-content-transform-origin); transition: opacity var(--duration-fast) var(--ease-enter), transform var(--duration-fast) var(--ease-enter), filter var(--duration-standard) var(--ease-enter); }
 .sideTip[data-side="left"] { --tip-x: var(--distance-nudge); }
 @starting-style {
-  .sideTip[data-state$="-open"] { opacity: 0; transform: translateX(var(--tip-x)) scale(var(--scale-enter)); }
+  .sideTip[data-state$="-open"] { opacity: 0; transform: translateX(var(--tip-x)) scale(var(--scale-enter)); filter: blur(var(--blur-enter)); }
 }
 /* Radix unmounts when the exit animation ends, so a no-op keyframe times the exit while the transition does the visual work. */
 .sideTip[data-state="closed"] { opacity: 0; transform: scale(var(--scale-press-wide)); transition: opacity var(--duration-instant) var(--ease-standard), transform var(--duration-instant) var(--ease-standard); animation: side-tip-exit var(--duration-instant) linear both; }

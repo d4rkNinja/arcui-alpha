@@ -28,7 +28,7 @@ Built from: `button`.
 
 ## Tokens
 
-`--accent`, `--border-strong`, `--danger`, `--foreground`, `--radius-control`, `--radius-surface`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--border-strong`, `--danger`, `--foreground`, `--radius-control`, `--radius-surface`, `--shadow-floating`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 

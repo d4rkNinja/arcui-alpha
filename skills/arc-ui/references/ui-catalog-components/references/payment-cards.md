@@ -39,11 +39,11 @@ One signature piece per page, with a plain alternative path to the same result.
 
 ## Tokens
 
-`--accent`, `--control-height-md`, `--foreground`, `--radius-surface`, `--ring`, `--shadow-control`, `--shadow-raised`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--control-height-md`, `--foreground`, `--radius-control`, `--radius-surface`, `--ring`, `--shadow-control`, `--shadow-raised`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--avatar-size`, `--control-height-md`, `--radius-surface`, `--space-3`, `--space-4`, `--space-5`.
+Follows the density mode through `--avatar-size`, `--control-height-md`, `--radius-control`, `--radius-surface`, `--space-3`, `--space-4`, `--space-5`.
 
 ## Motion
 

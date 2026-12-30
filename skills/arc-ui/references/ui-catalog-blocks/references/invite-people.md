@@ -43,7 +43,7 @@ Used by: `admin-dashboard`.
 
 ## Tokens
 
-`--accent`, `--border-strong`, `--control-height-sm`, `--danger`, `--foreground`, `--menu-item-radius`, `--menu-pad`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--shadow-floating`, `--success`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent`, `--control-height-sm`, `--danger`, `--foreground`, `--menu-item-radius`, `--menu-pad`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--shadow-floating`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 

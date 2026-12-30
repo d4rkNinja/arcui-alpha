@@ -359,7 +359,7 @@ export function resolvePalette(host: HTMLElement): Palette {
   }
   const mixes = [0, 22, 40, 58, 78, 100]
   const levels = mixes.map((pct, i) => {
-    const base = i === 0 ? 'color-mix(in oklab, var(--border) 60%, var(--surface-muted))' : `color-mix(in oklab, var(--accent) ${pct}%, color-mix(in oklab, var(--border) 60%, var(--surface-muted)))`
+    const base = i === 0 ? 'color-mix(in oklab, var(--foreground) 7%, var(--surface-muted))' : `color-mix(in oklab, var(--accent) ${pct}%, color-mix(in oklab, var(--foreground) 7%, var(--surface-muted)))`
     return {
       top: color(base),
       left: color(`color-mix(in oklab, ${base} 84%, black)`),

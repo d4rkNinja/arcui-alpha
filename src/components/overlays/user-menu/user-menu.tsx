@@ -1,7 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
-import { iconSize } from "../../../design-system/tokens/tokens";
+import { blur, iconSize } from "../../../design-system/tokens/tokens";
 import { Button } from "../../actions/button/button";
 import { v2Avatar } from "../../../utilities/arc/v2-avatars";
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -85,9 +85,9 @@ const exitEase = [...motionTokens.ease.exit] as [number, number, number, number]
 
 /** The panel grows out of the trigger on a critically damped spring; rows follow a beat later. Closing is a short fade. */
 const panelMotion: Variants = {
-  closed: { opacity: 0, scale: .94 },
-  open: { opacity: 1, scale: 1, transition: { ...motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast, ease: enter } } },
-  exit: { opacity: 0, scale: .97, transition: { duration: motionTokens.duration.instant, ease: exitEase } },
+  closed: { opacity: 0, scale: .96, filter: `blur(${blur.soft}px)` },
+  open: { opacity: 1, scale: 1, filter: "blur(0px)", transitionEnd: { filter: "none" }, transition: { ...motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast, ease: enter } } },
+  exit: { opacity: 0, scale: .97, filter: `blur(${blur.soft}px)`, transition: { duration: motionTokens.duration.instant, ease: exitEase } },
 };
 const sheetMotion: Variants = {
   closed: { y: "100%" },

@@ -44,7 +44,7 @@ export function TaskRow({ task, selected, onOpen, onToggle, grip }: TaskRowProps
       <button type="button" className={css.open} data-task={task.id} aria-expanded={selected} onClick={() => onOpen(task.id)}>
         <span className={css.title} data-done={done || undefined}>{task.title}</span>
         <span className={css.meta}>
-          {task.priority === 'High' && !done && <Badge size="sm" tone="warning" pill>High</Badge>}
+          {task.priority === 'High' && !done && <Badge size="sm" tone="warning">High</Badge>}
           {steps > 0 && <span className={css.steps}>{task.subtasks.filter((s) => s.done).length}/{steps} steps</span>}
           <span className={css.due} data-late={late || undefined}>{dateLabel(task.due)}{late && <span className={css.srOnly}> overdue</span>}</span>
           <Avatar name={task.assignee} size="sm" />

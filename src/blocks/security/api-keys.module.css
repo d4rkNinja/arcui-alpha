@@ -6,7 +6,7 @@
   background: var(--surface);
   color: var(--foreground);
   border-radius: var(--radius-surface);
-  box-shadow: var(--shadow-raised);
+  box-shadow: var(--shadow-resting);
 }
 .head, .bar { padding-inline: var(--space-3); }
 .title { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-medium); }
@@ -53,7 +53,7 @@
 .name { font-size: var(--text-sm); font-weight: var(--weight-medium); overflow-wrap: anywhere; }
 .prefix { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-secondary); }
 .scopeChips { display: flex; flex-wrap: wrap; gap: var(--space-1); }
-.scopeChips code { padding: var(--space-0-5) var(--space-2); border-radius: var(--radius-pill); box-shadow: inset 0 0 0 var(--border-width) var(--ring); font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-secondary); }
+.scopeChips code { padding: var(--space-0-5) var(--space-2); border-radius: var(--chip-radius); box-shadow: inset 0 0 0 var(--border-width) var(--ring); font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-secondary); }
 .used { align-items: flex-end; text-align: end; }
 .usedLine { display: inline-flex; align-items: center; gap: var(--space-1-5); font-size: var(--text-sm); white-space: nowrap; }
 .usedLine[data-stale] svg { color: var(--warning); }

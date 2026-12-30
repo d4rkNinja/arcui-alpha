@@ -89,7 +89,7 @@ Built from: `button`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-line`, `--accent-subtle`, `--border-strong`, `--control-height-md`, `--control-height-sm`, `--control-height-xs`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--shadow-floating`, `--shadow-raised`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--accent-foreground`, `--accent-line`, `--accent-subtle`, `--border-strong`, `--chip-radius`, `--control-height-md`, `--control-height-sm`, `--control-height-xs`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--shadow-floating`, `--shadow-raised`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 

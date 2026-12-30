@@ -41,15 +41,15 @@ Used by: `inbox-triage`, `product-listing`.
 
 ## Tokens
 
-`--accent-soft`, `--accent-strong`, `--control-height-md`, `--danger`, `--foreground`, `--radius-panel`, `--radius-surface`, `--row-height`, `--shadow-floating`, `--surface`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent-soft`, `--accent-strong`, `--control-height-md`, `--danger`, `--foreground`, `--radius-surface`, `--row-height`, `--shadow-floating`, `--surface`, `--surface-raised`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--radius-panel`, `--radius-surface`, `--row-height`, `--space-3`, `--space-4`, `--space-8`.
+Follows the density mode through `--control-height-md`, `--radius-surface`, `--row-height`, `--space-3`, `--space-4`, `--space-8`.
 
 ## Motion
 
-- Presets: `collapse`, `enter`, `transitions`.
+- Presets: `collapse`, `defocus`, `enter`, `transitions`.
 - Entrances and exits are animated and can be interrupted.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
@@ -61,6 +61,7 @@ Follows the density mode through `--control-height-md`, `--radius-panel`, `--rad
 
 ## Responsive
 
+- Adapts to its container width.
 - Has breakpoints for narrow screens.
 
 ## Anti-patterns

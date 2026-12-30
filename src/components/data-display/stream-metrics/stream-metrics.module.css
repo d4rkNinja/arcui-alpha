@@ -15,7 +15,7 @@
 .head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); min-width: 0; }
 .mark { display: grid; place-items: center; width: calc(var(--unit) * 9); height: calc(var(--unit) * 9); border-radius: var(--radius-control); background: var(--accent-soft); color: var(--accent); }
 .name { flex: 1; min-width: calc(var(--unit) * 28); overflow: hidden; margin: 0; font-size: var(--text-lg); font-weight: var(--weight-medium); text-overflow: ellipsis; white-space: nowrap; }
-.chip { display: inline-flex; flex: none; align-items: center; min-height: var(--chip-height); padding-inline: var(--space-3); border-radius: var(--radius-pill); font-size: var(--text-sm); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
+.chip { display: inline-flex; flex: none; align-items: center; min-height: var(--chip-height); padding-inline: var(--space-2-5); border-radius: var(--chip-radius); font-size: var(--text-sm); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
 .chipInner { display: inline-flex; align-items: center; gap: var(--space-1-5); }
 .done { color: color-mix(in oklab, var(--success) 75%, var(--foreground)); background: color-mix(in oklab, var(--success) var(--v2-tint), var(--surface)); }
 .waiting, .streaming { color: color-mix(in oklab, var(--accent) 85%, var(--foreground)); background: var(--accent-soft); }
@@ -44,7 +44,8 @@
 .line { fill: none; stroke: var(--accent); stroke-width: var(--border-width-thick); stroke-linecap: round; stroke-linejoin: round; }
 .cross { position: absolute; top: 0; bottom: 0; width: var(--border-width); background: var(--border-strong); pointer-events: none; }
 .dot { position: absolute; left: 50%; width: var(--space-2); height: var(--space-2); border-radius: var(--radius-pill); background: var(--accent); box-shadow: 0 0 0 var(--space-0-5) var(--surface); translate: -50% -50%; }
-.tip { position: absolute; top: calc(var(--space-2) * -1); z-index: var(--z-tooltip); padding: var(--space-1) var(--space-2); border-radius: var(--radius-control); background: var(--foreground); color: var(--background); font-size: var(--text-xs); white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none; }
+.tip { position: absolute; top: calc(var(--space-2) * -1); z-index: var(--z-tooltip); padding: var(--space-1) var(--space-2); border-radius: var(--radius-control); background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); box-shadow: var(--shadow-floating); color: var(--foreground); font-size: var(--text-xs); white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none; transition: opacity var(--duration-fast) var(--ease-enter), filter var(--duration-fast) var(--ease-enter); }
+@starting-style { .tip { opacity: 0; filter: blur(var(--blur-enter)); } }
 .axis { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: var(--text-sm); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 .axis span { display: inline-flex; align-items: center; gap: var(--space-1-5); }
 .axis b { font-weight: var(--weight-medium); color: var(--foreground); }
@@ -90,5 +91,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .spin, .waiting_[data-live] { animation: none; }
-  .chev, .toggle, .split span { transition: none; }
+  .chev, .toggle, .split span, .tip { transition: none; }
 }

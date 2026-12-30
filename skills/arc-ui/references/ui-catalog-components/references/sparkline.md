@@ -65,7 +65,7 @@ Used by: `account-health`, `activity-heatmap`, `area-chart`, `bar-chart`, `candl
 
 ## Tokens
 
-`--accent`, `--border-strong`, `--danger`, `--foreground`, `--success`, `--surface`, `--text-secondary`, `--warning`
+`--accent`, `--border-strong`, `--chip-radius`, `--danger`, `--foreground`, `--success`, `--surface`, `--text-secondary`, `--warning`
 
 ## Density
 

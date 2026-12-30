@@ -23,7 +23,7 @@
 
 .panel { display: flex; flex: none; justify-content: flex-start; min-width: 0; overflow: hidden; }
 .panelInner { display: flex; flex: none; flex-direction: column; width: calc(var(--unit) * 92); min-height: 0; border-inline-start: var(--border-width) solid var(--border); }
-.panel[data-narrow] { position: absolute; inset: auto 0 0 0; z-index: var(--z-raised); height: 76%; border-radius: var(--radius-surface) var(--radius-surface) 0 0; background: var(--surface-raised); box-shadow: var(--shadow-modal); }
+.panel[data-narrow] { position: absolute; inset: auto 0 0 0; z-index: var(--z-raised); height: 76%; border-radius: var(--radius-surface) var(--radius-surface) 0 0; background: var(--material-frosted); -webkit-backdrop-filter: var(--material-frosted-filter); backdrop-filter: var(--material-frosted-filter); box-shadow: var(--shadow-modal); }
 .panel[data-narrow] .panelInner { width: 100%; border: 0; }
 .panelHead { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-3) var(--space-2) var(--space-4); }
 .name { font-weight: var(--weight-medium); }
@@ -53,10 +53,9 @@
 .added dd { margin: 0; font-variant-numeric: tabular-nums; }
 .changeFoot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); }
 .prompts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-.promptBtn { border-radius: var(--radius-pill); }
 
 .composer { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-2) var(--space-3) var(--space-3); }
-.ctx { display: inline-flex; align-items: center; align-self: flex-start; gap: var(--space-1); max-width: 100%; min-height: var(--control-height-sm); padding: 0 var(--space-3); border-radius: var(--radius-pill); background: var(--surface-muted); color: var(--text-secondary); font-size: var(--text-xs); }
+.ctx { display: inline-flex; align-items: center; align-self: flex-start; gap: var(--space-1); max-width: 100%; min-height: var(--control-height-sm); padding: 0 var(--space-3); border-radius: var(--chip-radius); background: var(--surface-muted); color: var(--text-secondary); font-size: var(--text-xs); }
 .ctxText { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .field { display: flex; align-items: flex-end; gap: var(--space-2); padding: var(--space-1); padding-inline-start: var(--space-3); border: var(--border-width) solid var(--field-border); border-radius: var(--radius-panel); background: var(--field-bg); box-shadow: var(--field-shadow); transition: var(--transition-colors); }
 .field:focus-within { border-color: var(--accent-line); }

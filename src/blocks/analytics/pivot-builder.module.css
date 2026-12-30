@@ -15,8 +15,8 @@
 .fieldGroup { display: flex; align-items: baseline; gap: var(--space-3); min-width: 0; }
 .groupName { flex: none; width: var(--space-20); color: var(--text-secondary); }
 .fieldList { display: flex; flex-wrap: wrap; gap: var(--space-2); min-width: 0; }
-.field { display: flex; min-width: 0; border-radius: var(--radius-pill); background: var(--surface); box-shadow: inset 0 0 0 var(--border-width) var(--ring); }
-.fieldButton { display: flex; align-items: center; gap: var(--space-2); min-height: var(--control-height-sm); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-pill); background: none; color: var(--foreground); font: inherit; cursor: grab; touch-action: none; transition: background-color var(--duration-fast) var(--ease-standard); }
+.field { display: flex; min-width: 0; border-radius: var(--radius-control); background: var(--surface); box-shadow: inset 0 0 0 var(--border-width) var(--ring); }
+.fieldButton { display: flex; align-items: center; gap: var(--space-2); min-height: var(--control-height-sm); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-control); background: none; color: var(--foreground); font: inherit; cursor: grab; touch-action: none; transition: background-color var(--duration-fast) var(--ease-standard); }
 .fieldButton[data-placed] { background: var(--accent-soft); }
 .fieldIcon { display: inline-grid; color: var(--text-muted); }
 .fieldButton[data-placed] .fieldIcon { color: var(--link-accent); }
@@ -36,13 +36,13 @@
 .chipMeta { color: var(--text-secondary); font-weight: var(--weight-regular); }
 .heatDot { flex: none; width: var(--space-3); height: var(--space-3); border-radius: var(--radius-xs); background: color-mix(in oklab, var(--link-accent) 45%, var(--surface)); }
 
-.menu { z-index: var(--z-dropdown); min-width: calc(var(--space-16) * 3); max-height: var(--radix-dropdown-menu-content-available-height); overflow-y: auto; padding: var(--menu-pad); border-radius: var(--radius-panel); background: var(--surface-raised); color: var(--foreground); box-shadow: var(--shadow-floating); font: var(--weight-regular) var(--text-sm) var(--font-body); transform-origin: var(--radix-dropdown-menu-content-transform-origin); animation: menuIn var(--duration-fast) var(--ease-enter); }
+.menu { z-index: var(--z-dropdown); min-width: calc(var(--space-16) * 3); max-height: var(--radix-dropdown-menu-content-available-height); overflow-y: auto; padding: var(--menu-pad); border-radius: var(--radius-panel); background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); color: var(--foreground); box-shadow: var(--shadow-floating); font: var(--weight-regular) var(--text-sm) var(--font-body); transform-origin: var(--radix-dropdown-menu-content-transform-origin); animation: menuIn var(--duration-fast) var(--ease-enter); }
 .menuItem { position: relative; display: flex; align-items: center; min-height: var(--menu-item-height); padding: 0 var(--space-3) 0 var(--space-8); border-radius: var(--menu-item-radius); outline: none; cursor: pointer; }
 .menuItem[data-highlighted] { background: var(--highlight); }
 .menuCheck { position: absolute; left: var(--space-2); display: inline-grid; color: var(--link-accent); }
 .menuLabel { padding: var(--space-1) var(--space-3); color: var(--text-secondary); font-size: var(--text-xs); }
 .menuRule { height: var(--border-width); margin: var(--space-1) 0; background: var(--border-subtle); }
-@keyframes menuIn { from { opacity: 0; translate: 0 calc(var(--space-1) * -1); } }
+@keyframes menuIn { from { opacity: 0; translate: 0 calc(var(--space-1) * -1); filter: blur(var(--blur-enter)); } }
 
 .card { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
 .scroll { overflow: auto; max-height: calc(var(--unit) * 116); min-width: 0; border-radius: var(--radius-control); }

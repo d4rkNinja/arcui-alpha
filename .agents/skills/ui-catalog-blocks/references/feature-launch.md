@@ -61,7 +61,7 @@ Built from: `agent-approvals`, `button`, `switch`, `text-shimmer`.
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--accent-soft`, `--border-strong`, `--control-height-lg`, `--control-height-md`, `--control-height-xs`, `--danger`, `--foreground`, `--radius-panel`, `--radius-surface`, `--shadow-raised`, `--success`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-line`, `--accent-soft`, `--border-strong`, `--chip-radius`, `--control-height-lg`, `--control-height-md`, `--control-height-xs`, `--danger`, `--foreground`, `--radius-panel`, `--radius-surface`, `--shadow-raised`, `--success`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
 
 ## Density
 

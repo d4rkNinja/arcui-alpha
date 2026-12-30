@@ -70,7 +70,7 @@ Built from: `scroll-area`.
 
 ## Tokens
 
-`--accent-soft`, `--border-strong`, `--control-height-md`, `--foreground`, `--menu-item-height`, `--radius-panel`, `--shadow-floating`, `--shadow-resting`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent-soft`, `--border-strong`, `--control-height-md`, `--foreground`, `--menu-item-height`, `--radius-panel`, `--shadow-floating`, `--shadow-resting`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 

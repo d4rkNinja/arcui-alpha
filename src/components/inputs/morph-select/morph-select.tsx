@@ -68,7 +68,7 @@ type Section = { key: string; label?: string; options: MorphSelectOption[] };
 
 const { resize: GROW, collapse: SHRINK } = motionTokens.spring;
 const GLIDE = motionTokens.spring.resize;
-const OPEN_RADIUS = 22;
+const OPEN_RADIUS = 16; // matches --radius-panel, like every other menu
 const TYPEAHEAD_RESET = 600, PAGE = 8;
 
 const subscribe = () => () => {};

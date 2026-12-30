@@ -23,7 +23,7 @@ Project skills: `ui-system` (orchestrator), the generated catalogues `ui-catalog
 Design (Taste, Arc)
 - Reuse an existing item before writing a new one. Compose; do not fork vendored internals without a comment saying why.
 - One page container, one `h1`, one primary action per surface.
-- Semantic tokens only. Weights 400 and 500. Sentence case. No eyebrow labels, no em dashes in product copy, no decorative gradients or glows.
+- Semantic tokens only. Weights 400 and 500; 600 for page titles and display type only. Sentence case. No eyebrow labels, no em dashes in product copy, no decorative gradients or glows.
 - Label sample data. Never invent claims, success states or integrations; simulated behaviour says so.
 - Judge your own work in a real browser at phone and desktop widths before calling it done.
 

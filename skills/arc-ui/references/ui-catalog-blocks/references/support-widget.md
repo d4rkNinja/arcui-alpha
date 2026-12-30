@@ -39,7 +39,7 @@ Built from: `badge`, `button`, `empty-state`, `input-group`, `search-field`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--card-pad`, `--control-height-lg`, `--foreground`, `--radius-panel`, `--radius-surface`, `--shadow-floating`, `--shadow-modal`, `--shadow-resting`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--card-pad`, `--control-height-lg`, `--foreground`, `--radius-panel`, `--radius-surface`, `--shadow-floating`, `--shadow-modal`, `--shadow-resting`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 

@@ -235,7 +235,7 @@ export function InvoiceStudio({
               </div>
               <div className={css.bar} role="toolbar" aria-label={`Actions for ${invoice.number}`}>
                 <div className={css.state}>
-                  <Badge tone={statusMeta[status!].tone} pill>{statusMeta[status!].label}</Badge>
+                  <Badge tone={statusMeta[status!].tone}>{statusMeta[status!].label}</Badge>
                   <SaveStatus status={save} />
                 </div>
                 <div className={css.actions}>
@@ -265,7 +265,7 @@ export function InvoiceStudio({
     { key: 'contact', label: 'Contact', sortable: true },
     { key: 'count', label: 'Invoices', sortable: true, numeric: true },
     { key: 'outstanding', label: 'Outstanding', sortable: true, numeric: true, render: (v) => money(v as number) },
-    { key: 'overdue', label: 'Overdue', sortable: true, numeric: true, render: (v) => ((v as number) > 0 ? <Badge tone="danger" pill>{money(v as number)}</Badge> : 'None') },
+    { key: 'overdue', label: 'Overdue', sortable: true, numeric: true, render: (v) => ((v as number) > 0 ? <Badge tone="danger">{money(v as number)}</Badge> : 'None') },
   ]
 
   const newButton = <Button size="sm" variant="soft" onClick={() => add()}><Plus size={iconSize.md} aria-hidden="true" /> New invoice</Button>

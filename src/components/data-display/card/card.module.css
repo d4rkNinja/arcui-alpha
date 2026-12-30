@@ -4,7 +4,7 @@
 .card[data-openable][data-hover] { border-color: var(--border-strong); box-shadow: var(--shadow-raised); }
 .card:has(.trigger:focus-visible) { border-color: var(--border-strong); }
 .media { position: relative; overflow: hidden; background: var(--surface-muted); }
-.badge { position: absolute; top: var(--space-3); inset-inline-start: var(--space-3); z-index: var(--z-raised); display: inline-flex; border-radius: var(--radius-pill); background: var(--surface-raised); box-shadow: var(--shadow-control); }
+.badge { position: absolute; top: var(--space-3); inset-inline-start: var(--space-3); z-index: var(--z-raised); display: inline-flex; border-radius: var(--chip-radius); background: var(--surface-raised); box-shadow: var(--shadow-control); }
 .zoom { display: grid; min-height: calc(var(--unit) * 28); place-items: center; }
 .content { padding: var(--card-pad); }
 /* Fit-content width keeps the title's box the shape of its text, so it scales evenly when it grows into the quick look. */
@@ -30,8 +30,8 @@
 
 .overlay { position: fixed; inset: 0; z-index: var(--z-overlay); background: color-mix(in oklab, var(--static-black) 46%, transparent); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); }
 /* Centered with auto margins, so transform stays free for the morph. */
-.panel { position: fixed; inset: 0; z-index: calc(var(--z-overlay) + 1); width: min(calc(100vw - var(--space-8)), calc(var(--unit) * 120)); height: fit-content; max-height: calc(100dvh - var(--space-8)); margin: auto; overflow: hidden auto; overscroll-behavior: contain; border: var(--border-width) solid var(--border); border-radius: var(--radius-surface); background: var(--surface-raised); color: var(--foreground); box-shadow: var(--shadow-floating); transition: background-color calc(var(--duration-instant) * 3.75) var(--ease-standard), box-shadow calc(var(--duration-instant) * 3.75) var(--ease-standard); }
-/* The surface leaves with the card's own look and picks up the floating shade and shadow on the way, so nothing switches on the first frame. */
+.panel { position: fixed; inset: 0; z-index: calc(var(--z-overlay) + 1); width: min(calc(100vw - var(--space-8)), calc(var(--unit) * 120)); height: fit-content; max-height: calc(100dvh - var(--space-8)); margin: auto; overflow: hidden auto; overscroll-behavior: contain; border: var(--border-width) solid var(--border); border-radius: var(--radius-surface); background: var(--material-frosted); -webkit-backdrop-filter: var(--material-frosted-filter); backdrop-filter: var(--material-frosted-filter); color: var(--foreground); box-shadow: var(--shadow-modal); transition: background-color calc(var(--duration-instant) * 3.75) var(--ease-standard), box-shadow calc(var(--duration-instant) * 3.75) var(--ease-standard); }
+/* The surface leaves with the card's own look and picks up the frosted shade and shadow on the way, so nothing switches on the first frame. */
 @starting-style { .panel { background: var(--surface); box-shadow: none; } }
 .panel:focus { outline: none; }
 /* Closing: the panel takes the card's box and look, so it lands exactly where the card sits and hands back without a seam. */

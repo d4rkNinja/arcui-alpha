@@ -39,11 +39,11 @@ Built from: `avatar`, `button`, `expandable-card`, `input`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--control-height-md`, `--control-height-sm`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--row-height`, `--shadow-raised`, `--shadow-resting`, `--success`, `--surface`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-soft`, `--control-height-md`, `--control-height-sm`, `--foreground`, `--radius-control`, `--radius-panel`, `--ring`, `--row-height`, `--shadow-raised`, `--shadow-resting`, `--success`, `--surface`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--control-height-sm`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--row-height`, `--space-16`, `--space-24`, `--space-3`, `--space-4`, `--space-6`.
+Follows the density mode through `--control-height-md`, `--control-height-sm`, `--radius-control`, `--radius-panel`, `--row-height`, `--space-16`, `--space-24`, `--space-3`, `--space-4`, `--space-6`.
 
 ## Motion
 

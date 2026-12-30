@@ -39,8 +39,8 @@
 /* Channels: a tab list beside one detail surface that morphs to each channel. */
 .channels { display: grid; grid-template-columns: minmax(calc(var(--unit) * 55), calc(var(--unit) * 75)) minmax(0, 1fr); align-items: start; gap: var(--space-8); }
 .channelList { position: relative; isolation: isolate; display: grid; gap: var(--space-0-5); }
-.channel { display: flex; align-items: center; gap: var(--space-3); border: 0; border-radius: var(--radius-3xl); padding: var(--space-3) var(--space-4); background: none; color: var(--foreground); font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.channelHighlight { z-index: -1; border-radius: var(--radius-3xl); background: var(--surface-muted); }
+.channel { display: flex; align-items: center; gap: var(--space-3); border: 0; border-radius: var(--radius-panel); padding: var(--space-3) var(--space-4); background: none; color: var(--foreground); font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.channelHighlight { z-index: -1; border-radius: var(--radius-panel); background: var(--surface-muted); }
 .channelIcon { display: flex; flex: none; color: var(--text-muted); transition: color var(--duration-fast) var(--ease-standard); }
 .channel[aria-selected="true"] .channelIcon { color: var(--accent); }
 .channelText { display: grid; gap: 1px; min-width: 0; }
@@ -89,7 +89,7 @@
 }
 
 .preview { display: grid; width: 100%; justify-items: center; gap: var(--space-4); }
-.frame { width: 100%; overflow: hidden; border: var(--border-width) solid var(--border); border-radius: var(--radius-4xl); background: var(--background); }
+.frame { width: 100%; overflow: hidden; border: var(--border-width) solid var(--border); border-radius: var(--radius-surface); background: var(--background); }
 .previewNote { min-height: calc(var(--unit) * 5); margin: 0; color: var(--text-muted); font-size: var(--text-xs); }
 
 @media (prefers-reduced-motion: reduce) {

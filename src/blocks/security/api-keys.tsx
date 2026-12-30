@@ -237,7 +237,7 @@ export function ApiKeys({ keys: initialKeys = sampleKeys, scopes = sampleScopes,
                     <span className={s.identity}>
                       <span className={s.nameLine}>
                         <span className={s.name}>{key.name}</span>
-                        <Badge size="sm" pill tone={key.env === 'live' ? 'success' : 'neutral'}>{envLabel[key.env]}</Badge>
+                        <Badge size="sm" tone={key.env === 'live' ? 'success' : 'neutral'}>{envLabel[key.env]}</Badge>
                       </span>
                       <code className={s.prefix}>sk_{key.env}_••••{key.tail}</code>
                     </span>

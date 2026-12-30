@@ -180,16 +180,16 @@
   gap: var(--space-2);
   padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-control);
-  background: var(--foreground);
-  color: var(--surface);
+  background: color-mix(in oklab, var(--foreground) calc(var(--opacity-near) * 100%), transparent); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter);
+  color: var(--background);
   font: var(--weight-medium) var(--text-sm) / var(--leading-body) var(--font-body);
   white-space: nowrap;
   box-shadow: var(--shadow-floating);
   translate: -50% 0;
 }
 
-/* Kept inside the row's end so the tag never runs off a narrow screen. */
-.wrap[data-align='end'] .hoverText { translate: -75% 0; }
+/* On an end-aligned stack the component shifts the tag by how far along the person is, so it never runs off a narrow screen. */
+.wrap[data-align='end'] .hoverText { transition: translate var(--duration-standard) var(--ease-standard); }
 
 .hoverStatus { font-weight: var(--weight-regular); opacity: var(--opacity-near); }
 
@@ -199,7 +199,7 @@
   max-width: 100%;
   overflow: hidden;
   border-radius: var(--radius-panel);
-  background: var(--surface-raised);
+  background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter);
   box-shadow: var(--shadow-floating);
   color: var(--foreground);
   font: var(--weight-regular) var(--text-sm) / var(--leading-body) var(--font-body);

@@ -158,12 +158,23 @@
   z-index: calc(var(--z-raised) + 2);
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-control);
-  background: var(--foreground);
-  color: var(--background);
+  background: var(--material-floating);
+  -webkit-backdrop-filter: var(--material-floating-filter);
+  backdrop-filter: var(--material-floating-filter);
+  box-shadow: var(--shadow-floating);
+  color: var(--foreground);
   font-size: var(--text-xs);
   white-space: nowrap;
   translate: -50% 0;
   pointer-events: none;
+  transition: opacity var(--duration-fast) var(--ease-enter), filter var(--duration-fast) var(--ease-enter);
+}
+
+@starting-style {
+  .tag {
+    opacity: 0;
+    filter: blur(var(--blur-enter));
+  }
 }
 
 .foot {
@@ -181,7 +192,8 @@
 @media (prefers-reduced-motion: reduce) {
   .path,
   .port,
-  .node {
+  .node,
+  .tag {
     transition: none;
   }
 }

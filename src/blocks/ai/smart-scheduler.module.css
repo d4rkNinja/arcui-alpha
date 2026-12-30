@@ -7,7 +7,7 @@
 .find { flex: none; height: var(--field-height); }
 
 .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-.chip { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; min-height: var(--control-height-sm); padding: var(--space-0-5) var(--space-3); border-radius: var(--radius-pill); background: var(--surface-muted); }
+.chip { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; min-height: var(--control-height-sm); padding: var(--space-0-5) var(--space-3); border-radius: var(--chip-radius); background: var(--surface-muted); }
 .chip svg { flex: none; color: var(--text-muted); }
 .stack { display: inline-flex; }
 .stack > * + * { margin-inline-start: calc(-1 * var(--space-2)); }

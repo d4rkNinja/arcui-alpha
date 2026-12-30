@@ -59,7 +59,7 @@ Used by: `account-health`, `activity-feed`, `agent-approvals`, `agent-session`, 
 
 ## Tokens
 
-`--chip-height`, `--chip-pad-x`, `--danger`, `--foreground`, `--success`, `--text-secondary`, `--warning`
+`--chip-height`, `--chip-pad-x`, `--chip-radius`, `--danger`, `--foreground`, `--success`, `--text-secondary`, `--warning`
 
 ## Density
 

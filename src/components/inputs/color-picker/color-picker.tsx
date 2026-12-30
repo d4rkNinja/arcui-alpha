@@ -63,7 +63,7 @@ const closeTween: Transition = { duration: duration.fast, ease: [...ease.standar
 const closeFade: Transition = { duration: duration.fast, ease: [...ease.exit] };
 const instant: Transition = { duration: 0 };
 /** The panel's clip at open progress q: the trigger's box (w × h) at 0, the whole panel (W × H) at 1. */
-const clipFor = (q: number, W: number, H: number, w: number, h: number) => `inset(0px ${round((W - w) * (1 - q), 2)}px ${round((H - h) * (1 - q), 2)}px 0px round ${round(22 + 4 * q, 2)}px)`;
+const clipFor = (q: number, W: number, H: number, w: number, h: number) => `inset(0px ${round((W - w) * (1 - q), 2)}px ${round((H - h) * (1 - q), 2)}px 0px round ${round(22 - 6 * q, 2)}px)`;
 
 /* Color math. sRGB channels are 0 to 1. */
 function hsvToRgb({ h, s, v, a }: Hsva): Rgba {

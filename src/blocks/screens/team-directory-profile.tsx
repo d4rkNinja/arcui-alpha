@@ -19,7 +19,7 @@ const glyphs = { available: Check, meeting: Users, focus: Headphones, away: Plan
 /** Status is always a word beside its own glyph, never colour alone. */
 export function StatusBadge({ status }: { status: StatusView }) {
   const Glyph = glyphs[status.key]
-  return <Badge tone={status.tone} pill icon={<Glyph size={iconSize.xs} aria-hidden="true" />}>{status.label}</Badge>
+  return <Badge tone={status.tone} icon={<Glyph size={iconSize.xs} aria-hidden="true" />}>{status.label}</Badge>
 }
 
 const share = (minutes: number) => `${(minutes / 1440) * 100}%`

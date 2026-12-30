@@ -46,7 +46,7 @@ Built from: `button`, `select`, `switch`.
 
 ## Tokens
 
-`--card-pad`, `--control-height-md`, `--control-height-sm`, `--danger`, `--foreground`, `--radius-control`, `--radius-surface`, `--ring`, `--ring-strong`, `--shadow-resting`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--card-pad`, `--chip-radius`, `--control-height-md`, `--control-height-sm`, `--danger`, `--foreground`, `--radius-control`, `--radius-surface`, `--ring`, `--ring-strong`, `--shadow-resting`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
@@ -54,7 +54,7 @@ Follows the density mode through `--card-pad`, `--control-height-md`, `--control
 
 ## Motion
 
-- Presets: `swap`, `transitions`.
+- Presets: `defocus`, `swap`, `transitions`.
 - Entrances and exits are animated and can be interrupted.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.

@@ -44,7 +44,7 @@ One signature piece per page, with a plain alternative path to the same result.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--accent-strong`, `--foreground`, `--radius-surface`, `--ring`, `--shadow-raised`, `--surface`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-soft`, `--accent-strong`, `--chip-radius`, `--foreground`, `--radius-surface`, `--ring`, `--shadow-raised`, `--surface`, `--text-muted`, `--text-secondary`
 
 ## Density
 

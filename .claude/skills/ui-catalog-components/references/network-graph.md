@@ -44,7 +44,7 @@ Used by: `security-dashboard`.
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--accent-soft`, `--border-strong`, `--control-height-md`, `--foreground`, `--shadow-control`, `--surface`, `--surface-muted`
+`--accent`, `--accent-line`, `--accent-soft`, `--border-strong`, `--chip-radius`, `--control-height-md`, `--foreground`, `--shadow-control`, `--surface`, `--surface-muted`
 
 ## Density
 

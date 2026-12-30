@@ -28,7 +28,7 @@
 .thanksTitle { margin: 0; font-weight: var(--weight-medium); }
 .muted { margin: 0; color: var(--text-muted); }
 .reasons { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.reason { display: inline-flex; align-items: center; min-height: var(--control-height-md); padding: 0 var(--space-3); border: var(--border-width) solid var(--ring-strong); border-radius: var(--radius-pill); background: var(--surface); color: var(--text-secondary); font: inherit; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard); }
+.reason { display: inline-flex; align-items: center; min-height: var(--control-height-md); padding: 0 var(--space-3); border: var(--border-width) solid var(--ring-strong); border-radius: var(--chip-radius); background: var(--surface); color: var(--text-secondary); font: inherit; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard); }
 @media (hover: hover) and (pointer: fine) { .reason:hover:not(:disabled) { border-color: var(--accent-line); color: var(--foreground); } }
 .reason[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-strong); }
 .reason:disabled { opacity: var(--opacity-disabled); cursor: default; }

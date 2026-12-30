@@ -3,8 +3,8 @@ import { animate, AnimatePresence, motion, useMotionValue, useMotionValueEvent, 
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { Bookmark } from 'lucide-react'
 import { ElasticIndicator } from '../../../design-system/motion/indicator'
-import { transitions } from '../../../design-system/motion/presets'
-import { iconSize, spring } from '../../../design-system/tokens/tokens'
+import { defocus, transitions } from '../../../design-system/motion/presets'
+import { blur, iconSize, spring } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { clamp, cx } from '../../../utilities/cx'
@@ -225,7 +225,7 @@ export function DepthGallery({
       </div>
       <div className={css.caption}>
         <AnimatePresence mode="wait" initial={false} custom={dir}>
-          <motion.div key={current.id} custom={dir} className={css.captionInner} variants={{ in: (d: number) => ({ opacity: 0, y: reduced ? 0 : d * 10 }), at: { opacity: 1, y: 0 }, out: { opacity: 0 } }} initial="in" animate="at" exit="out" transition={shift}>
+          <motion.div key={current.id} custom={dir} className={css.captionInner} variants={{ in: (d: number) => ({ opacity: 0, y: reduced ? 0 : d * 10, filter: defocus(blur.soft) }), at: { opacity: 1, y: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }, out: { opacity: 0 } }} initial="in" animate="at" exit="out" transition={shift}>
             {renderCaption ? renderCaption(current, active) : (
               <>
                 <div className={css.title}>{current.title}</div>

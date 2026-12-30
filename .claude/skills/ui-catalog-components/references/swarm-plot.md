@@ -65,7 +65,7 @@ Built from: `radial-chart`, `segmented-control`, `sparkline`.
 
 ## Tokens
 
-`--accent`, `--border-strong`, `--control-height-sm`, `--foreground`, `--series-1`, `--text-muted`, `--text-secondary`
+`--accent`, `--border-strong`, `--chip-radius`, `--control-height-sm`, `--foreground`, `--series-1`, `--text-muted`, `--text-secondary`
 
 ## Density
 
@@ -73,7 +73,7 @@ Follows the density mode through `--control-height-sm`, `--space-3`.
 
 ## Motion
 
-- Presets: `transitions`.
+- Presets: `defocus`, `transitions`.
 - Entrances and exits are animated and can be interrupted.
 - Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.

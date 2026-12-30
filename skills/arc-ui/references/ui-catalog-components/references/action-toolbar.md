@@ -40,7 +40,7 @@ Built from: `action-menu`, `action-system`, `button`, `segmented-control`.
 
 ## Tokens
 
-`--button-gap`, `--control-height-md`, `--control-height-sm`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--ring-strong`, `--shadow-floating`, `--shadow-resting`, `--surface`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--button-gap`, `--chip-radius`, `--control-height-md`, `--control-height-sm`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--ring-strong`, `--shadow-floating`, `--shadow-resting`, `--surface`, `--surface-raised`, `--text-muted`, `--text-secondary`
 
 ## Density
 

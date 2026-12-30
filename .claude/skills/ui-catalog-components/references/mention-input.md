@@ -80,7 +80,7 @@ Stack fields with `--space-4`. Every field has a visible label. Put help in `des
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--accent-soft`, `--accent-strong`, `--accent-subtle`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-panel`, `--shadow-floating`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-line`, `--accent-soft`, `--accent-strong`, `--accent-subtle`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-panel`, `--shadow-floating`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 

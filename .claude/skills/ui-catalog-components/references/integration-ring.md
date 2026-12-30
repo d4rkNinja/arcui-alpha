@@ -47,11 +47,11 @@ Built from: `animated-counter`, `button`, `segmented-control`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-line`, `--button-height`, `--card-pad`, `--foreground`, `--radius-surface`, `--ring`, `--shadow-accent`, `--shadow-floating`, `--shadow-raised`, `--shadow-resting`, `--success`, `--surface`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--accent-line`, `--button-height`, `--card-pad`, `--foreground`, `--radius-control`, `--radius-surface`, `--ring`, `--shadow-accent`, `--shadow-floating`, `--shadow-raised`, `--shadow-resting`, `--success`, `--surface`, `--surface-raised`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--button-height`, `--card-pad`, `--radius-surface`, `--space-3`, `--space-4`.
+Follows the density mode through `--button-height`, `--card-pad`, `--radius-control`, `--radius-surface`, `--space-3`, `--space-4`.
 
 ## Motion
 

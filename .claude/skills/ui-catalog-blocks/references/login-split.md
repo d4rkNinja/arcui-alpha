@@ -48,11 +48,11 @@ Built from: `avatar`, `button`, `input`, `password-field`.
 
 ## Tokens
 
-`--accent`, `--border-strong`, `--control-height-lg`, `--control-height-sm`, `--foreground`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--border-strong`, `--control-height-lg`, `--control-height-sm`, `--foreground`, `--radius-control`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-lg`, `--control-height-sm`, `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--space-8`.
+Follows the density mode through `--control-height-lg`, `--control-height-sm`, `--radius-control`, `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--space-8`.
 
 ## Motion
 

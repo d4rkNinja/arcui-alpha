@@ -48,7 +48,7 @@ Built from: `radial-chart`, `segmented-control`.
 
 ## Tokens
 
-`--accent-line`, `--accent-soft`, `--danger`, `--foreground`, `--radius-control`, `--series-1`, `--series-2`, `--series-3`, `--series-4`, `--success`, `--surface`, `--text-muted`, `--text-secondary`
+`--accent-line`, `--accent-soft`, `--chip-radius`, `--danger`, `--foreground`, `--radius-control`, `--series-1`, `--series-2`, `--series-3`, `--series-4`, `--success`, `--surface`, `--text-muted`, `--text-secondary`
 
 ## Density
 

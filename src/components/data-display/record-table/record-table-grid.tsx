@@ -4,8 +4,8 @@ import * as Menu from '@radix-ui/react-dropdown-menu'
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from 'motion/react'
 import { ArrowDown, ArrowUp, Check, Copy, CornerUpLeft, CornerUpRight, Download, Eye, FileDown, ListFilter, Search, StretchHorizontal, Trash2, X } from 'lucide-react'
 import { memo, useEffect, useId, useMemo, useRef, useState, type ClipboardEvent, type CSSProperties, type KeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
-import { enter, transitions } from '../../../design-system/motion/presets'
-import { iconSize, spring } from '../../../design-system/tokens/tokens'
+import { defocus, enter, transitions } from '../../../design-system/motion/presets'
+import { blur as blurToken, iconSize, spring } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { clamp, seeded } from '../../../utilities/cx'
@@ -791,7 +791,7 @@ export function DataGrid({ label = 'Accounts', columns = sampleColumns, defaultR
                     onClick={(e) => onSort(c.key, e.shiftKey)}
                     onKeyDown={(e) => { if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); setWidthOf((w) => ({ ...w, [c.key]: clamp(widths[ci] + (e.key === 'ArrowRight' ? 16 : -16), 72, 560) })) } }}>
                     <span className={styles.text}>{c.label}</span>
-                    {s && <motion.span className={styles.sortIcon} initial={reduced ? false : { opacity: 0, y: s.dir === 'asc' ? 4 : -4 }} animate={{ opacity: 1, y: 0 }} transition={transitions.press}>{s.dir === 'asc' ? <ArrowUp size={iconSize.xs} aria-hidden="true" /> : <ArrowDown size={iconSize.xs} aria-hidden="true" />}{s.n > 0 && <span className={styles.prio}>{s.n}</span>}</motion.span>}
+                    {s && <motion.span key={s.dir} className={styles.sortIcon} initial={reduced ? false : { opacity: 0, y: s.dir === 'asc' ? 4 : -4, filter: defocus(blurToken.subtle) }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }} transition={transitions.press}>{s.dir === 'asc' ? <ArrowUp size={iconSize.xs} aria-hidden="true" /> : <ArrowDown size={iconSize.xs} aria-hidden="true" />}{s.n > 0 && <span className={styles.prio}>{s.n}</span>}</motion.span>}
                   </button>
                   <span className={styles.resize} aria-hidden="true"
                     onPointerDown={(e) => { e.stopPropagation(); e.currentTarget.setPointerCapture(e.pointerId); resizing.current = { x: e.clientX, w: widths[ci] } }}

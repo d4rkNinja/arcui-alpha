@@ -6,7 +6,7 @@
 .title { margin: 0; font: var(--weight-medium) var(--text-lg) / var(--leading-snug) var(--font-body); }
 .sub { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); margin: var(--space-0-5) 0 0; color: var(--text-muted); }
 .platform { display: inline-flex; align-items: center; gap: var(--space-1); }
-.risk { display: inline-flex; flex: none; align-items: center; min-height: var(--control-height-sm); padding: 0 var(--space-3); overflow: hidden; border-radius: var(--radius-pill); background: color-mix(in oklab, var(--tone) var(--v2-tint), var(--surface)); color: var(--tone); font-weight: var(--weight-medium); white-space: nowrap; }
+.risk { display: inline-flex; flex: none; align-items: center; min-height: var(--control-height-sm); padding: 0 var(--space-3); overflow: hidden; border-radius: var(--chip-radius); background: color-mix(in oklab, var(--tone) var(--v2-tint), var(--surface)); color: var(--tone); font-weight: var(--weight-medium); white-space: nowrap; }
 .risk[data-level="high"] { --tone: var(--danger); }
 .risk[data-level="medium"] { --tone: var(--warning); }
 .risk[data-level="low"] { --tone: var(--success); }

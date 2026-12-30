@@ -4,7 +4,7 @@
 .bar { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-2); }
 
 /* Compact chips: an icon and a tabular count. The viewer's own reactions take the soft accent and a filled glyph, so the state never rests on colour alone. */
-.pill, .bar .add { position: relative; display: inline-flex; box-sizing: border-box; height: var(--control-height-md); flex: none; align-items: center; margin: 0; border: var(--border-width) solid var(--ring); border-radius: var(--radius-pill); background: var(--surface); color: var(--text-secondary); box-shadow: var(--shadow-control); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: var(--transition-control); }
+.pill, .bar .add { position: relative; display: inline-flex; box-sizing: border-box; height: var(--control-height-md); flex: none; align-items: center; margin: 0; border: var(--border-width) solid var(--ring); border-radius: var(--radius-control); background: var(--surface); color: var(--text-secondary); box-shadow: var(--shadow-control); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: var(--transition-control); }
 .pill { gap: var(--space-2); padding: 0 var(--space-3); font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--leading-none); font-variant-numeric: tabular-nums; }
 .pill[aria-pressed="true"] { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent-strong); box-shadow: none; }
 .pill[aria-pressed="true"] .icon svg { fill: color-mix(in oklab, currentColor 22%, transparent); }
@@ -33,7 +33,7 @@
 @media (max-width: 420px) and (hover: hover) and (pointer: fine) { .pill:hover .tip, .add:hover .tip { display: grid; } }
 
 /* The picker grows out of the add button: Radix places the transform origin on the button's centre. */
-.picker { z-index: var(--z-modal); display: grid; gap: var(--space-0-5); padding: var(--menu-pad); border-radius: var(--radius-panel); background: var(--surface-raised); box-shadow: var(--shadow-floating); color: var(--foreground); font-family: var(--font-body); letter-spacing: var(--tracking-body); transform-origin: var(--radix-popover-content-transform-origin); outline: none; }
+.picker { z-index: var(--z-modal); display: grid; gap: var(--space-0-5); padding: var(--menu-pad); border-radius: var(--radius-panel); background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); box-shadow: var(--shadow-floating); color: var(--foreground); font-family: var(--font-body); letter-spacing: var(--tracking-body); transform-origin: var(--radix-popover-content-transform-origin); outline: none; }
 .picker[data-state="closed"] { pointer-events: none; }
 .arrow { visibility: hidden; }
 .options { position: relative; isolation: isolate; display: flex; gap: var(--space-0-5); }

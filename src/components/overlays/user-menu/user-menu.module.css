@@ -29,7 +29,7 @@
 .dot[data-status="offline"] { --dot-color: var(--text-muted); }
 
 /* The panel scales out of the avatar it belongs to; the component sets the origin once it is placed. */
-.panel { --presence-surface: var(--surface-raised); --panel-width: calc(var(--unit) * 68); position: fixed; top: 0; left: 0; z-index: var(--z-modal); box-sizing: border-box; width: var(--panel-width); max-width: calc(100vw - var(--space-6)); padding: var(--menu-pad); border-radius: var(--radius-panel); background: var(--surface-raised); box-shadow: var(--shadow-floating); color: var(--foreground); font-family: var(--font-body); letter-spacing: var(--tracking-snug); line-height: var(--leading-snug); text-align: left; outline: none; transform-origin: var(--origin-x, 100%) var(--origin-y, 0px); }
+.panel { --presence-surface: var(--surface-raised); --panel-width: calc(var(--unit) * 68); position: fixed; top: 0; left: 0; z-index: var(--z-modal); box-sizing: border-box; width: var(--panel-width); max-width: calc(100vw - var(--space-6)); padding: var(--menu-pad); border-radius: var(--radius-panel); background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); box-shadow: var(--shadow-floating); color: var(--foreground); font-family: var(--font-body); letter-spacing: var(--tracking-snug); line-height: var(--leading-snug); text-align: left; outline: none; transform-origin: var(--origin-x, 100%) var(--origin-y, 0px); }
 .panel[data-inline] { position: absolute; top: calc(100% + var(--space-2)); left: auto; }
 .panel[data-inline][data-align="end"] { right: 0; }
 .panel[data-inline][data-align="start"] { left: 0; }
@@ -41,7 +41,7 @@
 /* The name keeps its room; a long plan or role shrinks and truncates first. */
 .nameRow { display: flex; min-width: 0; align-items: center; gap: var(--space-2); }
 .name { min-width: 0; flex: 0 1 auto; overflow: hidden; color: var(--foreground); font-size: var(--text-base); font-weight: var(--weight-medium); line-height: var(--leading-snug); text-overflow: ellipsis; white-space: nowrap; }
-.plan { display: inline-block; min-width: 0; max-width: 55%; flex: 0 100 auto; overflow: hidden; margin-inline-start: auto; padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--accent-soft); box-shadow: inset 0 0 0 var(--border-width) var(--accent-line); color: var(--accent-strong); font-size: var(--text-2xs); font-weight: var(--weight-medium); line-height: var(--line-sm); text-overflow: ellipsis; white-space: nowrap; }
+.plan { display: inline-block; min-width: 0; max-width: 55%; flex: 0 100 auto; overflow: hidden; margin-inline-start: auto; padding: 0 var(--space-2); border-radius: var(--chip-radius); background: var(--accent-soft); box-shadow: inset 0 0 0 var(--border-width) var(--accent-line); color: var(--accent-strong); font-size: var(--text-2xs); font-weight: var(--weight-medium); line-height: var(--line-sm); text-overflow: ellipsis; white-space: nowrap; }
 .email { overflow: hidden; color: var(--text-muted); font-size: var(--text-sm); line-height: var(--leading-snug); text-overflow: ellipsis; white-space: nowrap; }
 
 .list { position: relative; isolation: isolate; }

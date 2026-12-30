@@ -51,7 +51,7 @@ Used by: `developer-platform`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-soft`, `--accent-strong`, `--control-height-md`, `--control-height-sm`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--shadow-control`, `--shadow-raised`, `--surface`, `--surface-muted`, `--surface-selected`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--accent-soft`, `--accent-strong`, `--chip-radius`, `--control-height-md`, `--control-height-sm`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--shadow-control`, `--shadow-raised`, `--surface`, `--surface-muted`, `--surface-selected`, `--text-muted`, `--text-secondary`
 
 ## Density
 

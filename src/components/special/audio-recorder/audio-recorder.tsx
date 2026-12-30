@@ -3,7 +3,7 @@ import { iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowUp, Mic, Pause, Play, RotateCcw, Square, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
-import { transitions } from '../../../design-system/motion/presets'
+import { defocus, transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval } from '../../../hooks/use-timers'
 import { clamp, cx, seeded } from '../../../utilities/cx'
@@ -262,7 +262,7 @@ export function AudioRecorder({
           {messages.map((m) => {
             const who = m.from ?? 'you'
             return (
-              <motion.div key={m.id} role="listitem" className={styles.entry} data-tone={m.from ? 'in' : 'out'} initial={reduced ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.94 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={transitions.spring}>
+              <motion.div key={m.id} role="listitem" className={styles.entry} data-tone={m.from ? 'in' : 'out'} initial={reduced ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.96, filter: defocus() }} animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }} transition={transitions.spring}>
                 {m.from ? <img className={styles.avatar} src={m.avatar ?? v2Avatar(m.from)} alt="" /> : null}
                 <div className={styles.column}>
                   <div className={styles.bubble} style={{ width: `calc(var(--unit) * ${Math.round(46 + Math.min(m.seconds, 30) * 1.4)})` }}>

@@ -18,7 +18,8 @@
 .field .bare { flex: 1 1 calc(var(--unit) * 36); width: auto; min-width: calc(var(--unit) * 24); height: var(--control-height-xs); padding: 0 var(--space-1); }
 .send { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2); margin-inline-start: auto; }
 .send > button { min-height: var(--field-height); }
-.chip { display: inline-flex; align-items: center; gap: var(--space-1); max-width: 100%; padding-inline: var(--space-2) var(--space-0-5); border-radius: var(--radius-pill); background: var(--accent-soft); color: var(--foreground); }
+.chip { display: inline-flex; align-items: center; gap: var(--space-1); max-width: 100%; padding-inline: var(--space-2) var(--space-0-5); border-radius: var(--chip-radius); background: var(--accent-soft); color: var(--foreground); }
+.chip > button { border-radius: max(var(--radius-xs), calc(var(--chip-radius) - var(--space-0-5))); }
 .chipText { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hint, .error { margin: var(--space-2) 0 0; }
 .hint { color: var(--text-muted); }

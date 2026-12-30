@@ -470,7 +470,7 @@ export function KnowledgeBase({ title = 'Support knowledge base', sources: initi
                 </div>
                 <Button variant="primary" size="md" type="submit" disabled={!query.trim()} loading={phase === 'loading'}>Search</Button>
               </form>
-              {phase === 'idle' && (chips.length ? <ul className={s.suggestList} aria-label="Questions to try">{chips.map((q) => <li key={q}><Button type="button" variant="secondary" size="sm" className={s.suggestion} onClick={() => void search(q)}>{q}</Button></li>)}</ul> : <p className={s.hint}>Index a source to get suggested questions.</p>)}
+              {phase === 'idle' && (chips.length ? <ul className={s.suggestList} aria-label="Questions to try">{chips.map((q) => <li key={q}><Button type="button" variant="secondary" size="sm" onClick={() => void search(q)}>{q}</Button></li>)}</ul> : <p className={s.hint}>Index a source to get suggested questions.</p>)}
               {phase === 'loading' && <div className={s.skeletons} aria-hidden="true">{[0, 1, 2].map((i) => <span key={i} className={s.skeleton} />)}</div>}
               {phase === 'error' && (
                 <p className={s.errorText} role="alert"><AlertCircle size={iconSize.sm} aria-hidden="true" />{error}<Button type="button" variant="secondary" size="sm" onClick={() => void search(query)}>Try again</Button></p>

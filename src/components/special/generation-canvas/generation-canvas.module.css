@@ -2,7 +2,7 @@
 .card { container-type: inline-size; display: flex; flex-direction: column; gap: var(--space-3); width: 100%; max-width: calc(var(--unit) * 136); min-width: 0; margin-inline: auto; padding: var(--space-3); border-radius: var(--radius-surface); background: var(--surface); box-shadow: var(--shadow-raised); color: var(--foreground); font: var(--weight-regular) var(--text-sm) / var(--leading-body) var(--font-body); }
 .stageWrap { display: flex; justify-content: center; min-width: 0; }
 .stage { position: relative; width: 100%; overflow: hidden; border-radius: var(--radius-panel); background: var(--surface-muted); }
-.pill { position: absolute; z-index: var(--z-raised); display: inline-flex; align-items: center; min-height: var(--space-8); max-width: calc(100% - var(--space-6)); overflow: hidden; padding: 0 var(--space-3); border-radius: var(--radius-pill); background: color-mix(in oklab, var(--surface) 86%, transparent); backdrop-filter: blur(var(--space-2)); color: var(--foreground); font: var(--weight-regular) var(--text-xs) / 1 var(--font-mono); white-space: nowrap; }
+.pill { position: absolute; z-index: var(--z-raised); display: inline-flex; align-items: center; min-height: var(--space-8); max-width: calc(100% - var(--space-6)); overflow: hidden; padding: 0 var(--space-3); border-radius: var(--chip-radius); background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); color: var(--foreground); font: var(--weight-regular) var(--text-xs) / 1 var(--font-mono); white-space: nowrap; }
 .layer { position: absolute; inset: 0; }
 .field { position: relative; width: 100%; height: 100%; overflow: hidden; color: var(--foreground); }
 .field img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; user-select: none; pointer-events: none; }
@@ -25,7 +25,7 @@
 .field2 { display: grid; grid-template-columns: var(--space-24) minmax(0, 1fr); align-items: center; gap: var(--space-3); padding-bottom: var(--space-3); border-bottom: var(--border-width) solid var(--border); }
 .fieldName { color: var(--text-secondary); font-size: var(--text-sm); }
 .chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); min-width: 0; }
-.chip { display: inline-flex; align-items: center; gap: 0; min-height: var(--control-height-sm); padding: 0 var(--space-2); border: var(--border-width) solid transparent; border-radius: var(--radius-pill); background: transparent; color: var(--text-secondary); font: var(--weight-medium) var(--text-sm) / 1 var(--font-body); cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard); }
+.chip { display: inline-flex; align-items: center; gap: 0; min-height: var(--control-height-sm); padding: 0 var(--space-2); border: var(--border-width) solid transparent; border-radius: var(--chip-radius); background: transparent; color: var(--text-secondary); font: var(--weight-medium) var(--text-sm) / 1 var(--font-body); cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard); }
 @media (hover: hover) and (pointer: fine) { .chip:hover { background: var(--surface-muted); } }
 .chip[aria-checked="true"] { background: var(--surface); box-shadow: var(--shadow-control); color: var(--foreground); }
 .chipLabel { display: grid; grid-template-columns: 0fr; transition: grid-template-columns var(--duration-standard) var(--ease-enter); }
@@ -50,7 +50,7 @@
 .prompt { width: 100%; min-width: 0; resize: none; padding: var(--space-2) var(--space-2) 0; border: 0; outline: 0; background: transparent; color: var(--foreground); font: var(--weight-regular) var(--text-base) / var(--leading-body) var(--font-body); }
 .prompt::placeholder { color: var(--text-muted); }
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.generate { margin-inline-start: auto; border-radius: var(--radius-pill); }
+.generate { margin-inline-start: auto; }
 .chip:focus-visible, .thumb:focus-visible, .action:focus-visible { outline: var(--focus-outline-width) solid var(--accent); outline-offset: var(--space-0-5); }
 
 .demo { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); width: 100%; min-width: 0; }

@@ -68,7 +68,7 @@ Built from: `avatar-group`, `button`, `segmented-control`, `switch`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-hover`, `--accent-line`, `--accent-soft`, `--accent-strong`, `--border-strong`, `--button-height`, `--card-pad`, `--control-height-md`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-height`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--shadow-accent`, `--shadow-modal`, `--shadow-resting`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--accent-hover`, `--accent-line`, `--accent-soft`, `--accent-strong`, `--border-strong`, `--button-height`, `--card-pad`, `--control-height-md`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-height`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--shadow-accent`, `--shadow-modal`, `--shadow-resting`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 

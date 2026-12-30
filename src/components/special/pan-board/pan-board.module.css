@@ -81,7 +81,7 @@
   width: var(--control-height-lg);
   height: var(--control-height-lg);
   border-radius: var(--radius-pill);
-  background: var(--surface-raised);
+  background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter);
   box-shadow: var(--shadow-control);
   color: var(--foreground);
 }
@@ -92,8 +92,8 @@
   box-sizing: border-box;
   margin: 0;
   padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-pill);
-  background: var(--surface-raised);
+  border-radius: var(--radius-control);
+  background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter);
   box-shadow: var(--shadow-floating);
   font-size: var(--text-sm);
   pointer-events: none;

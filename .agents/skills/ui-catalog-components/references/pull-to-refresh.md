@@ -54,7 +54,7 @@ Follows the density mode through `--avatar-size`, `--radius-control`, `--radius-
 
 ## Motion
 
-- Presets: `draw`, `fade`, `transitions`.
+- Presets: `defocus`, `draw`, `fade`, `transitions`.
 - Entrances and exits are animated and can be interrupted.
 - Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.

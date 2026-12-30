@@ -78,7 +78,7 @@ One primary `Button` per surface. Put the second action beside it as `soft` or `
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-line`, `--accent-soft`, `--accent-soft-hover`, `--accent-soft-ring`, `--accent-strong`, `--button-gap`, `--button-height`, `--button-pad-x`, `--control-height-sm`, `--danger`, `--foreground`, `--menu-item-height`, `--menu-item-pad-x`, `--menu-item-radius`, `--menu-pad`, `--menu-y`, `--radius-control`, `--radius-panel`, `--ring`, `--shadow-accent`, `--shadow-control`, `--shadow-floating`, `--shadow-pressed`, `--surface`, `--surface-raised`, `--text-muted`
+`--accent`, `--accent-foreground`, `--accent-line`, `--accent-soft`, `--accent-soft-hover`, `--accent-soft-ring`, `--accent-strong`, `--button-gap`, `--button-height`, `--button-pad-x`, `--control-height-sm`, `--danger`, `--foreground`, `--menu-item-height`, `--menu-item-pad-x`, `--menu-item-radius`, `--menu-pad`, `--menu-y`, `--radius-control`, `--radius-panel`, `--ring`, `--shadow-accent`, `--shadow-control`, `--shadow-floating`, `--shadow-pressed`, `--surface`, `--text-muted`
 
 ## Density
 

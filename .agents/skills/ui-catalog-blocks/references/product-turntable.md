@@ -43,11 +43,11 @@ Built from: `button`, `toggle-group`.
 
 ## Tokens
 
-`--accent`, `--foreground`, `--radius-panel`, `--radius-surface`, `--ring-strong`, `--shadow-resting`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--foreground`, `--radius-control`, `--radius-surface`, `--ring-strong`, `--shadow-resting`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--radius-panel`, `--radius-surface`, `--space-12`, `--space-3`, `--space-4`, `--space-5`, `--space-6`.
+Follows the density mode through `--radius-control`, `--radius-surface`, `--space-12`, `--space-3`, `--space-4`, `--space-5`, `--space-6`.
 
 ## Motion
 

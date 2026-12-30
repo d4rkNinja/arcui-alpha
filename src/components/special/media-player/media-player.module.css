@@ -38,7 +38,7 @@
   padding: 0;
   border: 0;
   border-radius: var(--radius-pill);
-  background: var(--surface-raised);
+  background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter);
   box-shadow: var(--shadow-control);
   color: var(--foreground);
   cursor: pointer;
@@ -60,7 +60,7 @@
 .bars > span { background: var(--border-strong); }
 .played > span { background: var(--accent); }
 .wave:hover > span > span, .wave[data-scrubbing] > span > span { scale: 1 1.12; }
-.bubble { position: absolute; bottom: 100%; translate: -50% 0; padding: var(--space-0-5) var(--space-2); border-radius: var(--radius-pill); background: var(--foreground); color: var(--background); font-size: var(--text-xs); font-variant-numeric: tabular-nums; pointer-events: none; }
+.bubble { position: absolute; bottom: 100%; translate: -50% 0; padding: var(--space-0-5) var(--space-2); border-radius: var(--radius-control); background: color-mix(in oklab, var(--foreground) calc(var(--opacity-near) * 100%), transparent); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); box-shadow: var(--shadow-floating); color: var(--background); font-size: var(--text-xs); font-variant-numeric: tabular-nums; pointer-events: none; }
 .times { display: flex; justify-content: space-between; margin-top: var(--space-1); color: var(--text-muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
 
 .controls { grid-area: controls; display: flex; align-items: center; justify-content: center; gap: var(--space-1); }

@@ -70,7 +70,7 @@ Built from: `button`.
 
 ## Tokens
 
-`--accent-line`, `--accent-soft`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-height`, `--field-shadow`, `--foreground`, `--radius-control`, `--text-muted`
+`--accent-line`, `--accent-soft`, `--chip-radius`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-height`, `--field-shadow`, `--foreground`, `--radius-control`, `--text-muted`
 
 ## Density
 

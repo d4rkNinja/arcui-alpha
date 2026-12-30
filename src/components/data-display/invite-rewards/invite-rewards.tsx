@@ -362,7 +362,7 @@ function Cell({ filled, done, index }: { filled: boolean; done: boolean; index: 
             <span className={styles.chips}>
               <AnimatePresence initial={false} mode="popLayout">
                 {chips.map((c) => (
-                  <motion.span key={c} layout={reduced ? false : 'position'} className={styles.chip} initial={reduced ? false : { opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : transitions.press}>
+                  <motion.span key={c} layout={reduced ? false : 'position'} className={styles.chip} initial={reduced ? false : { opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : transitions.press}>
                     <span className={styles.chipText}>{c}</span>
                     <button type="button" className={styles.chipRemove} aria-label={`Remove ${c}`} onClick={() => setChips(chips.filter((x) => x !== c))}>
                       <X size={iconSize.xs} aria-hidden="true" />

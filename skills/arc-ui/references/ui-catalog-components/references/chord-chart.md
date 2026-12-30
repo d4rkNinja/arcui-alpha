@@ -64,7 +64,7 @@ Follows the density mode through `--control-height-lg`, `--control-height-md`, `
 
 ## Motion
 
-- Presets: `transitions`.
+- Presets: `defocus`, `transitions`.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 

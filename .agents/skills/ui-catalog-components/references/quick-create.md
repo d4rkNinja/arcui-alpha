@@ -48,11 +48,11 @@ Built from: `animated-counter`, `button`, `segmented-control`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-line`, `--accent-soft`, `--accent-strong`, `--border-strong`, `--button-gap`, `--button-height`, `--button-pad-x`, `--check-size`, `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-height`, `--field-pad-x`, `--field-shadow`, `--foreground`, `--menu-item-height`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--shadow-accent`, `--shadow-floating`, `--shadow-resting`, `--success`, `--surface`, `--surface-raised`, `--table-row-height`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--accent-line`, `--accent-soft`, `--accent-strong`, `--border-strong`, `--button-gap`, `--button-height`, `--button-pad-x`, `--check-size`, `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-height`, `--field-pad-x`, `--field-shadow`, `--foreground`, `--menu-item-height`, `--radius-control`, `--radius-surface`, `--shadow-accent`, `--shadow-floating`, `--shadow-resting`, `--success`, `--surface`, `--table-row-height`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--button-height`, `--check-size`, `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--field-height`, `--menu-item-height`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--space-8`, `--table-row-height`.
+Follows the density mode through `--button-height`, `--check-size`, `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--field-height`, `--menu-item-height`, `--radius-control`, `--radius-surface`, `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--space-8`, `--table-row-height`.
 
 ## Motion
 

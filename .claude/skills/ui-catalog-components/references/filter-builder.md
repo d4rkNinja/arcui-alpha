@@ -47,7 +47,7 @@ Built from: `animated-counter`, `button`, `combobox`, `copy-button`, `date-picke
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--card-pad`, `--chip-height`, `--chip-pad-x`, `--control-height-sm`, `--field-bg`, `--field-border`, `--field-height`, `--foreground`, `--radius-control`, `--radius-surface`, `--ring`, `--shadow-resting`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-soft`, `--card-pad`, `--chip-height`, `--chip-pad-x`, `--chip-radius`, `--control-height-sm`, `--field-bg`, `--field-border`, `--field-height`, `--foreground`, `--radius-control`, `--radius-surface`, `--ring`, `--shadow-resting`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 

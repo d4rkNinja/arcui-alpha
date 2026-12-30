@@ -5,7 +5,7 @@
 .title { margin: 0; font: var(--weight-medium) var(--text-lg) / var(--leading-snug) var(--font-body); }
 .sub { margin: var(--space-0-5) 0 0; color: var(--text-muted); }
 .models { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-.models li { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--control-height-sm); padding: 0 var(--space-3); border-radius: var(--radius-pill); background: var(--surface-muted); white-space: nowrap; }
+.models li { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--control-height-sm); padding: 0 var(--space-3); border-radius: var(--chip-radius); background: var(--surface-muted); white-space: nowrap; }
 .ver { color: var(--text-muted); font-size: var(--text-xs); }
 .mark { display: inline-flex; width: var(--icon-sm); height: var(--icon-sm); }
 
@@ -60,7 +60,7 @@
 .caseTitle { grid-area: title; min-width: 0; }
 .caseCat { grid-area: cat; color: var(--text-muted); font-size: var(--text-xs); }
 .triaged { grid-area: triaged; color: var(--text-muted); font-size: var(--text-xs); }
-.tag { grid-area: tag; display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--space-6); padding: 0 var(--space-2); border-radius: var(--radius-pill); background: color-mix(in oklab, var(--tag) var(--v2-tint), var(--surface)); color: var(--tag); font-size: var(--text-xs); font-weight: var(--weight-medium); white-space: nowrap; }
+.tag { grid-area: tag; display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--space-6); padding: 0 var(--space-2); border-radius: var(--chip-radius); background: color-mix(in oklab, var(--tag) var(--v2-tint), var(--surface)); color: var(--tag); font-size: var(--text-xs); font-weight: var(--weight-medium); white-space: nowrap; }
 .tag { --tag: var(--success); }
 .tag[data-kind="regression"], .tag[data-kind="fail"] { --tag: var(--danger); }
 .chev { grid-area: chev; color: var(--text-muted); transition: var(--transition-transform); }

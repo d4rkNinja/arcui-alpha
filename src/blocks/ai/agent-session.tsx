@@ -258,7 +258,7 @@ export function AgentSession({ task = 'Add rate limiting to the public API', mod
         <Button type="button" variant="ghost" size="sm" iconOnly className={s.restart} aria-label="Run again" onClick={restart}><RotateCw size={iconSize.md} aria-hidden="true" /></Button>
         <div className={s.meta}>
           <span className={s.model}>{model.mark}<span>{model.name}</span></span>
-          <Badge tone={status.tone} pill dot pulse={started && state.status === 'working'}>{status.label}</Badge>
+          <Badge tone={status.tone} dot pulse={started && state.status === 'working'}>{status.label}</Badge>
           <span className={s.timer} aria-label="Elapsed time">{clock(state.elapsedMs)}</span>
         </div>
       </header>

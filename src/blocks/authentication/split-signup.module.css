@@ -22,9 +22,10 @@
   position: relative;
   display: grid; gap: var(--space-4);
   margin: 0; padding: var(--space-5);
-  border-radius: var(--radius-panel);
-  background: color-mix(in oklab, var(--surface) 86%, transparent);
-  backdrop-filter: blur(calc(var(--unit) * 4)) saturate(1.3);
+  border-radius: var(--radius-control);
+  background: var(--material-floating);
+  -webkit-backdrop-filter: var(--material-floating-filter);
+  backdrop-filter: var(--material-floating-filter);
   box-shadow: var(--shadow-floating);
 }
 .quote blockquote { margin: 0; font-size: var(--text-base); line-height: var(--leading-body); }

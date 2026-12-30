@@ -56,7 +56,7 @@ Used by: `file-manager`.
 
 ## Tokens
 
-`--accent`, `--border-strong`, `--control-height-xs`, `--danger`, `--foreground`, `--radius-control`, `--ring`, `--surface`, `--surface-muted`, `--text-secondary`, `--warning`
+`--accent`, `--border-strong`, `--chip-radius`, `--control-height-xs`, `--danger`, `--foreground`, `--radius-control`, `--ring`, `--surface`, `--surface-muted`, `--text-secondary`, `--warning`
 
 ## Density
 

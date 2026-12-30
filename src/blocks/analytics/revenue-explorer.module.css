@@ -17,7 +17,7 @@
 
 .tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .legend { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.chip { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--control-height-sm); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-pill); background: var(--surface); box-shadow: inset 0 0 0 var(--border-width) var(--ring); color: var(--foreground); font: inherit; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard), scale var(--duration-instant) var(--ease-standard); }
+.chip { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--control-height-sm); padding: 0 var(--space-3); border: 0; border-radius: var(--chip-radius); background: var(--surface); box-shadow: inset 0 0 0 var(--border-width) var(--ring); color: var(--foreground); font: inherit; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard), scale var(--duration-instant) var(--ease-standard); }
 .chip:active { scale: var(--scale-press); }
 .chip[aria-pressed="false"] { color: var(--text-muted); background: var(--surface-muted); }
 .chip[aria-pressed="false"] .swatch { background: transparent; box-shadow: inset 0 0 0 var(--border-width-thick) var(--swatch); }
@@ -46,7 +46,7 @@
 .prevNew { stroke: color-mix(in oklab, var(--series-1) 70%, transparent); }
 .prevExp { stroke: color-mix(in oklab, var(--series-1) 40%, transparent); }
 .prevChurn { stroke: color-mix(in oklab, var(--danger) 55%, transparent); }
-.tip { position: absolute; top: 0; z-index: var(--z-tooltip); min-width: calc(var(--unit) * 40); padding: var(--space-3); border-radius: var(--radius-panel); background: var(--surface-raised); box-shadow: var(--shadow-floating); pointer-events: none; transform: translateX(-50%); }
+.tip { position: absolute; top: 0; z-index: var(--z-tooltip); min-width: calc(var(--unit) * 40); padding: var(--space-3); border-radius: var(--radius-panel); background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); box-shadow: var(--shadow-floating); pointer-events: none; transform: translateX(-50%); }
 .tip[data-flip="left"] { transform: translateX(calc(-100% - var(--space-3))); }
 .tip[data-flip="right"] { transform: translateX(var(--space-3)); }
 .tipHead { margin-bottom: var(--space-2); font-weight: var(--weight-medium); }

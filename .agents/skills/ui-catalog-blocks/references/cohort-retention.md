@@ -41,7 +41,7 @@ Used by: `analytics-platform`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-strong`, `--card-pad`, `--danger`, `--foreground`, `--radius-control`, `--shadow-floating`, `--success`, `--surface`, `--surface-raised`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--accent-strong`, `--card-pad`, `--danger`, `--foreground`, `--radius-control`, `--shadow-floating`, `--success`, `--surface`, `--text-secondary`
 
 ## Density
 

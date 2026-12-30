@@ -49,7 +49,7 @@ export function FileTile({ file }: { file: File }) {
 
 ## Tokens
 
-`--accent`, `--control-height-md`, `--danger`, `--foreground`, `--menu-item-pad-x`, `--menu-item-radius`, `--menu-pad`, `--radius-panel`, `--ring`, `--shadow-floating`, `--surface-raised`, `--text-muted`
+`--accent`, `--control-height-md`, `--danger`, `--foreground`, `--menu-item-pad-x`, `--menu-item-radius`, `--menu-pad`, `--radius-panel`, `--ring`, `--shadow-floating`, `--text-muted`
 
 ## Density
 
@@ -58,6 +58,7 @@ Follows the density mode through `--control-height-md`, `--radius-panel`, `--spa
 ## Motion
 
 - A `GlideHighlight` follows the pointer and keyboard between rows.
+- Presets: `defocus`.
 - Entrances and exits are animated and can be interrupted.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.

@@ -64,7 +64,7 @@ Built from: `button`, `switch`.
 
 ## Tokens
 
-`--border-strong`, `--foreground`, `--shadow-floating`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--border-strong`, `--foreground`, `--shadow-floating`, `--text-muted`, `--text-secondary`
 
 ## Density
 

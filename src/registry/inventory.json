@@ -3817,6 +3817,7 @@
      ],
      "registry": [
       "arc-v2-avatars",
+      "foundation",
       "motion"
      ]
     },

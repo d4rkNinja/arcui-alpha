@@ -70,7 +70,7 @@ Used by: `invoice-studio`, `wallet-overview`.
 
 ## Tokens
 
-`--accent-line`, `--accent-soft`, `--control-height-md`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-pad-x`, `--field-shadow`, `--foreground`, `--menu-item-height`, `--radius-control`, `--radius-panel`, `--shadow-floating`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent-line`, `--accent-soft`, `--chip-radius`, `--control-height-md`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-pad-x`, `--field-shadow`, `--foreground`, `--menu-item-height`, `--radius-control`, `--radius-panel`, `--shadow-floating`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 

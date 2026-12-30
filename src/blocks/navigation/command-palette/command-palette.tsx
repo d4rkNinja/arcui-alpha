@@ -12,7 +12,7 @@ import { ArrowLeft01Icon, ArrowRight01Icon, CommandIcon, Search01Icon, Cancel01I
 import { Button } from "../../../components/actions/button/button";
 import { Kbd } from "../../../components/data-display/kbd/kbd";
 import { Icon } from "../../../utilities/arc/icons";
-import { pop, swap, transitions } from "../../../design-system/motion/presets";
+import { defocus, pop, swap, transitions } from "../../../design-system/motion/presets";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
 import { cx } from "../../../utilities/cx";
 import styles from "./command-palette.module.css";
@@ -135,8 +135,8 @@ export function CommandPalette({ items, placeholder = "Search commands", onSelec
   const listRef = useRef<HTMLDivElement>(null);
   const lastPointer = useRef({ x: -1, y: -1 });
   const highlightShown = useRef(false);
-  /** Keyboard moves land the highlight instantly; only pointer moves glide. */
-  const keyboardMove = useRef(false);
+  /** How the highlight travels to the next active row: gliding after the pointer, a short exact slide for one arrow step, or landing at once. */
+  const travel = useRef<"glide" | "step" | "jump">("glide");
   const highlightY = useMotionValue(0);
   const highlightHeight = useMotionValue(0);
   const highlightOpacity = useMotionValue(0);
@@ -183,7 +183,7 @@ export function CommandPalette({ items, placeholder = "Search commands", onSelec
     return () => observer.disconnect();
   }, []);
 
-  // One highlight follows the active result: it glides for the pointer, lands instantly for arrow keys, and fades in when it first appears.
+  // One highlight follows the active result: it glides for the pointer and for single arrow steps, lands at once after typing, wrapping or a page change, and fades in when it first appears.
   const activeDomId = activeId ? domId(activeId) : null;
   useLayoutEffect(() => {
     const node = activeDomId ? document.getElementById(activeDomId) : null;
@@ -192,7 +192,7 @@ export function CommandPalette({ items, placeholder = "Search commands", onSelec
       animate(highlightOpacity, 0, { duration: reduced ? 0 : motionTokens.duration.instant });
       return;
     }
-    const move: ValueAnimationTransition<number> = !highlightShown.current || reduced || keyboardMove.current ? { duration: 0 } : motionTokens.spring.snappy;
+    const move: ValueAnimationTransition<number> = !highlightShown.current || reduced || travel.current === "jump" ? { duration: 0 } : travel.current === "step" ? motionTokens.spring.precise : motionTokens.spring.snappy;
     // Rows sit inside positioned groups, so their offset is summed up to the list (layout transforms stay out of it).
     let top = 0;
     for (let element: HTMLElement | null = node; element && element !== listRef.current; element = element.offsetParent as HTMLElement | null) top += element.offsetTop + (element === node ? 0 : element.clientTop);
@@ -209,7 +209,7 @@ export function CommandPalette({ items, placeholder = "Search commands", onSelec
     setActiveIndex(null);
   }
   function open(item: CommandItem, byKeyboard: boolean) {
-    keyboardMove.current = true;
+    travel.current = "jump";
     setDirection(byKeyboard || reduced ? 0 : 1);
     setPageId(item.id);
     setDone(null);
@@ -217,7 +217,7 @@ export function CommandPalette({ items, placeholder = "Search commands", onSelec
   }
   function back(byKeyboard: boolean) {
     if (!page) return;
-    keyboardMove.current = true;
+    travel.current = "jump";
     setDirection(byKeyboard || reduced ? 0 : -1);
     setPageId(null);
     setQuery("");
@@ -230,7 +230,7 @@ export function CommandPalette({ items, placeholder = "Search commands", onSelec
       onSelect?.(item, page);
       setDone(current => ({ label: page ? `${page.label}: ${item.label}` : item.label, count: (current?.count ?? 0) + 1 }));
       later(() => setDone(null), 2600);
-      keyboardMove.current = true;
+      travel.current = "jump";
       setDirection(0);
       setPageId(null);
       reset();
@@ -238,7 +238,10 @@ export function CommandPalette({ items, placeholder = "Search commands", onSelec
     inputRef.current?.focus();
   }
   function handleKeyDown(event: ReactKeyboardEvent<HTMLInputElement>) {
-    if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) keyboardMove.current = true;
+    // One step slides; wrapping from end to end, Home and End land at once, so the mark never streaks across the list.
+    if (event.key === "Home" || event.key === "End") travel.current = "jump";
+    if (event.key === "ArrowDown") travel.current = safeActiveIndex + 1 < filtered.length ? "step" : "jump";
+    if (event.key === "ArrowUp") travel.current = safeActiveIndex > 0 ? "step" : "jump";
     if (event.key === "ArrowDown") { event.preventDefault(); setActiveIndex((safeActiveIndex + 1) % Math.max(filtered.length, 1)); }
     if (event.key === "ArrowUp") { event.preventDefault(); setActiveIndex((safeActiveIndex - 1 + filtered.length) % Math.max(filtered.length, 1)); }
     if (event.key === "Home" && !query) { event.preventDefault(); setActiveIndex(0); }
@@ -257,14 +260,14 @@ export function CommandPalette({ items, placeholder = "Search commands", onSelec
 
   const verb = active?.verb ?? (active?.children ? "Open" : "Run");
 
-  return <motion.div className={styles.palette} initial={reduced ? false : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={reduced ? { duration: 0 } : { default: motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] } }}>
+  return <motion.div className={styles.palette} initial={reduced ? false : { opacity: 0, y: distance.sm, filter: defocus() }} animate={{ opacity: 1, y: 0, filter: "blur(0px)", transitionEnd: { filter: "none" } }} transition={reduced ? { duration: 0 } : { default: motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] } }}>
     <div className={styles.searchRow}>
       {page
         ? <motion.button key={page.id} type="button" className={styles.crumb} aria-label={`Back from ${page.label}`} onClick={() => { back(false); inputRef.current?.focus(); }} {...(reduced || !direction ? {} : pop)}><Icon icon={ArrowLeft01Icon} size={iconSize.sm} /><span>{page.label}</span></motion.button>
         : <span className={styles.searchIcon}><Icon icon={Search01Icon} size={iconSize.lg} /></span>}
       <label className={styles.visuallyHidden} htmlFor={inputId}>{label}</label>
       {/* reuse-ok: chromeless combobox inside the palette frame; Input and SearchField add a visible label and field border */}
-      <input ref={inputRef} id={inputId} role="combobox" aria-autocomplete="list" title={placeholder} aria-expanded="true" aria-controls={`${inputId}-results`} aria-activedescendant={activeId ? domId(activeId) : undefined} value={query} onChange={event => { keyboardMove.current = true; setQuery(event.target.value); setActiveIndex(null); setDone(null); }} onKeyDown={handleKeyDown} placeholder={page ? `Search ${page.label.toLowerCase()}` : placeholder} autoComplete="off" spellCheck={false} />
+      <input ref={inputRef} id={inputId} role="combobox" aria-autocomplete="list" title={placeholder} aria-expanded="true" aria-controls={`${inputId}-results`} aria-activedescendant={activeId ? domId(activeId) : undefined} value={query} onChange={event => { travel.current = "jump"; setQuery(event.target.value); setActiveIndex(null); setDone(null); }} onKeyDown={handleKeyDown} placeholder={page ? `Search ${page.label.toLowerCase()}` : placeholder} autoComplete="off" spellCheck={false} />
       <Button iconOnly variant="ghost" size="sm" className={styles.clearButton} type="button" aria-label="Clear search" hidden={!query} onClick={() => { reset(); inputRef.current?.focus(); }}><Icon icon={Eraser01Icon} /></Button>
       {/* accessibility-fix: keep the visible Esc label inside the accessible name for WCAG 2.5.3. */}
       {onClose ? <Button size="sm" variant="ghost" className={styles.closeButton} type="button" aria-label="Esc to close command palette" onClick={onClose}><span className={styles.escape}>Esc</span><Icon icon={Cancel01Icon} className={styles.closeIcon} /></Button> : null}
@@ -273,7 +276,7 @@ export function CommandPalette({ items, placeholder = "Search commands", onSelec
     {/* Typing updates the rows in place at once; only the frame height follows, on the snappy spring, so nothing slides under the highlight. */}
     <motion.div className={styles.resultsFrame} initial={false} animate={{ height: listHeight }} transition={reduced ? { duration: 0 } : motionTokens.spring.snappy}>
       <div ref={listRef} id={`${inputId}-results`} className={styles.results} role="listbox" aria-label={page ? `${page.label} choices` : "Command results"}>
-        {/* reuse-ok: keyboard moves must land instantly and pointer moves glide; GlideHighlight cannot switch between them */}
+        {/* reuse-ok: the highlight picks its travel per move (glide, exact step or instant); GlideHighlight cannot switch between them */}
         <motion.span className={styles.highlight} style={{ y: highlightY, height: highlightHeight, opacity: highlightOpacity }} aria-hidden="true" />
         <AnimatePresence mode="popLayout" initial={false} custom={direction}>
           <motion.div key={page?.id ?? "root"} className={styles.page} custom={direction} variants={pageVariants} initial="enter" animate="shown" exit="exit">
@@ -284,7 +287,7 @@ export function CommandPalette({ items, placeholder = "Search commands", onSelec
                 // Ignore the synthetic moves browsers send while the list scrolls under a still pointer.
                 if (event.clientX === lastPointer.current.x && event.clientY === lastPointer.current.y) return;
                 lastPointer.current = { x: event.clientX, y: event.clientY };
-                keyboardMove.current = false;
+                travel.current = "glide";
                 if (index !== safeActiveIndex) setActiveIndex(index);
               }}>
                 <span className={styles.itemIcon} aria-hidden="true">{item.icon ?? <Icon icon={CommandIcon} />}</span>

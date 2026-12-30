@@ -33,7 +33,7 @@
 
 /* Wide layout: one panel shared by every menu. */
 .ghost { position: absolute; top: 0; left: 0; visibility: hidden; pointer-events: none; }
-.panel { position: absolute; top: calc(100% - var(--space-1)); left: 0; z-index: calc(var(--z-raised) + 2); border-radius: var(--radius-surface); background: var(--surface-raised); box-shadow: 0 0 0 var(--border-width) var(--ring), var(--shadow-floating); transform-origin: top center; }
+.panel { position: absolute; top: calc(100% - var(--space-1)); left: 0; z-index: calc(var(--z-raised) + 2); border-radius: var(--radius-surface); background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); box-shadow: 0 0 0 var(--border-width) var(--ring), var(--shadow-floating); transform-origin: top center; }
 .root[data-placement='bottom'] .panel { top: auto; bottom: calc(100% - var(--space-1)); transform-origin: bottom center; }
 /* The caret follows the open section. */
 .marker { position: absolute; top: calc(var(--space-1) * -1); left: calc(var(--space-1) * -1); width: var(--space-2); height: var(--space-2); background: var(--surface-raised); box-shadow: calc(var(--border-width) * -1) calc(var(--border-width) * -1) 0 var(--ring); }
@@ -52,7 +52,7 @@
 @media (hover: hover) and (pointer: fine) { .link:hover .linkIcon { color: var(--link-accent); } }
 .linkLabel { display: flex; grid-column: 2; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-size: var(--text-sm); font-weight: var(--weight-medium); }
 .linkDesc { grid-column: 2; color: var(--text-muted); font-size: var(--text-sm); line-height: var(--leading-tight); }
-.badge { padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--accent-soft); color: var(--link-accent); font-size: var(--text-xs); }
+.badge { padding: 0 var(--space-2); border-radius: var(--chip-radius); background: var(--accent-soft); color: var(--link-accent); font-size: var(--text-xs); }
 
 .feature { display: flex; width: calc(var(--unit) * 44); grid-column: 2; grid-row: 1 / span 2; flex-direction: column; justify-content: space-between; gap: var(--space-4); box-sizing: border-box; padding: var(--space-4); border-radius: var(--radius-panel); background: var(--surface-muted); color: var(--foreground); text-decoration: none; }
 .featureText { display: flex; flex-direction: column; gap: var(--space-2); }
@@ -66,7 +66,7 @@
 .status svg { color: var(--success); }
 
 /* Folded layout: an accordion sheet under the bar. */
-.sheet { position: absolute; top: calc(100% - var(--space-1)); inset-inline: var(--space-3); z-index: calc(var(--z-raised) + 2); max-height: min(var(--mm-sheet-max, 70vh), 100vh); overflow-y: auto; border-radius: var(--radius-surface); background: var(--surface-raised); box-shadow: 0 0 0 var(--border-width) var(--ring), var(--shadow-floating); }
+.sheet { position: absolute; top: calc(100% - var(--space-1)); inset-inline: var(--space-3); z-index: calc(var(--z-raised) + 2); max-height: min(var(--mm-sheet-max, 70vh), 100vh); overflow-y: auto; border-radius: var(--radius-surface); background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); box-shadow: 0 0 0 var(--border-width) var(--ring), var(--shadow-floating); }
 .root[data-placement='bottom'] .sheet { top: auto; bottom: calc(100% - var(--space-1)); }
 .sheetList { margin: 0; padding: 0 var(--space-4); list-style: none; }
 .sheetItem + .sheetItem { border-top: var(--border-width) solid var(--border-subtle); }

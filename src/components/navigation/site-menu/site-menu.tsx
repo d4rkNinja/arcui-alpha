@@ -1,5 +1,5 @@
 'use client'
-import { iconSize } from '../../../design-system/tokens/tokens'
+import { blur, iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { Activity, ArrowRight, BookOpen, Braces, Building2, ChartColumn, ChevronDown, ChevronUp, Code, FolderKanban, Layers, Menu, PenTool, ReceiptText, Wallet, Webhook, Workflow, X } from 'lucide-react'
 import {
@@ -17,7 +17,7 @@ import {
   type ReactNode,
 } from 'react'
 import { GlideHighlight } from '../../../design-system/motion/indicator'
-import { transitions } from '../../../design-system/motion/presets'
+import { defocus, transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { cx } from '../../../utilities/cx'
 import s from './site-menu.module.css'
@@ -572,9 +572,11 @@ export function SiteMenu({
               ref={panel}
               id={`${uid}-panel`}
               className={s.panel}
-              initial={reduced ? { opacity: 0, width: panelW, height: size.h, x: panelX } : { opacity: 0, y: 6 * away, scale: 0.98, width: panelW, height: size.h, x: panelX }}
-              animate={{ opacity: 1, y: 0, scale: 1, width: panelW, height: size.h, x: panelX }}
-              exit={reduced ? { opacity: 0 } : { opacity: 0, y: 4 * away, scale: 0.98, transition: transitions.instant }}
+              // The panel grows from the caret, which sits under its trigger.
+              style={{ transformOrigin: `${caretX}px ${top ? 'top' : 'bottom'}` }}
+              initial={reduced ? { opacity: 0, width: panelW, height: size.h, x: panelX } : { opacity: 0, y: 6 * away, scale: 0.98, width: panelW, height: size.h, x: panelX, filter: defocus(blur.soft) }}
+              animate={{ opacity: 1, y: 0, scale: 1, width: panelW, height: size.h, x: panelX, ...(reduced ? {} : { filter: 'blur(0px)', transitionEnd: { filter: 'none' } }) }}
+              exit={reduced ? { opacity: 0 } : { opacity: 0, y: 4 * away, scale: 0.98, filter: defocus(blur.exit), transition: transitions.instant }}
               transition={{ ...spring, opacity: transitions.enter }}
               onKeyDown={onPanelKey}
               onPointerEnter={() => window.clearTimeout(closeTimer.current)}

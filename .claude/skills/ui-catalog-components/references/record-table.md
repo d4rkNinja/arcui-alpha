@@ -43,7 +43,7 @@ Used by: `admin-dashboard`, `commerce-platform`, `crm-app`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-line`, `--accent-soft`, `--accent-soft-hover`, `--accent-strong`, `--accent-subtle`, `--border-strong`, `--control-height-md`, `--control-height-sm`, `--control-height-xs`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-pad-x`, `--field-shadow`, `--foreground`, `--menu-item-height`, `--menu-item-pad-x`, `--menu-item-radius`, `--menu-pad`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring-strong`, `--shadow-control`, `--shadow-floating`, `--shadow-resting`, `--surface`, `--surface-muted`, `--surface-raised`, `--table-cell-pad-x`, `--table-head-height`, `--table-row-height`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--accent-line`, `--accent-soft`, `--accent-soft-hover`, `--accent-strong`, `--accent-subtle`, `--border-strong`, `--control-height-md`, `--control-height-sm`, `--control-height-xs`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-pad-x`, `--field-shadow`, `--foreground`, `--menu-item-height`, `--menu-item-pad-x`, `--menu-item-radius`, `--menu-pad`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring-strong`, `--shadow-control`, `--shadow-floating`, `--shadow-resting`, `--surface`, `--surface-muted`, `--table-cell-pad-x`, `--table-head-height`, `--table-row-height`, `--text-muted`, `--text-secondary`
 
 ## Density
 
@@ -51,7 +51,7 @@ Follows the density mode through `--control-height-md`, `--control-height-sm`, `
 
 ## Motion
 
-- Presets: `enter`, `fade`, `transitions`.
+- Presets: `defocus`, `enter`, `fade`, `transitions`.
 - Entrances and exits are animated and can be interrupted.
 - Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.

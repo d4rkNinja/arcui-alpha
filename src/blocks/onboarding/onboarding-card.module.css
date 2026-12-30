@@ -46,14 +46,14 @@
   .body { padding-inline: var(--space-4); min-height: calc(var(--unit) * 28); }
   .foot { flex-wrap: wrap; padding-inline: var(--space-4); }
   .dots { flex-basis: 100%; justify-content: center; margin-left: 0; }
-  .dot { width: var(--control-height-md); height: var(--control-height-md); }
+  .dot { width: var(--touch-target); height: var(--touch-target); }
   .foot > span:not(.spacer) { display: flex; flex: 1 1 0; min-width: 0; }
   .foot > span > button { width: 100%; }
   .foot > .spacer { display: none; }
 }
 
 @media (pointer: coarse) {
-  .dot { width: var(--control-height-md); height: var(--control-height-md); }
+  .dot { width: var(--touch-target); height: var(--touch-target); }
 }
 
 @media (prefers-reduced-motion: reduce) {

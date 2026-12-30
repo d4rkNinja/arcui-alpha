@@ -54,7 +54,7 @@ Built from: `button`.
 
 ## Tokens
 
-`--accent-soft`, `--border-strong`, `--foreground`, `--radius-panel`, `--success`, `--surface`, `--surface-muted`, `--text-muted`
+`--accent-soft`, `--border-strong`, `--chip-radius`, `--foreground`, `--radius-panel`, `--success`, `--surface`, `--surface-muted`, `--text-muted`
 
 ## Density
 

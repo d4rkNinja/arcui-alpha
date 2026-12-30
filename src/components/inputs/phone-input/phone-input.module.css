@@ -19,7 +19,7 @@
 /* One material for both states. Open, it steps out over the shell's own border so the two edges never double up. */
 .shape { position: absolute; z-index: calc(var(--z-raised) + 1); top: 0; left: 0; overflow: clip; background: var(--surface); transition: box-shadow var(--duration-considered) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
 .shape::after { content: ""; position: absolute; inset: 0; z-index: calc(var(--z-raised) + 2); border: var(--border-width) solid var(--border); border-radius: inherit; opacity: 0; pointer-events: none; transition: opacity var(--duration-fast) var(--ease-standard); }
-.field[data-open] .shape { translate: calc(-1 * var(--space-px)) calc(-1 * var(--space-px)); background: var(--surface-raised); box-shadow: var(--shadow-floating); }
+.field[data-open] .shape { translate: calc(-1 * var(--space-px)) calc(-1 * var(--space-px)); background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); box-shadow: var(--shadow-floating); }
 .field[data-open] .shape::after { opacity: 1; }
 .field[data-disabled] .shape { background: transparent; }
 

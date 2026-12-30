@@ -29,7 +29,7 @@
 /* One shared name bubble for the stack. It appears in place, then glides between people with the name crossfading. */
 .measure { position: absolute; top: 0; left: 0; display: flex; width: 0; height: 0; overflow: hidden; visibility: hidden; pointer-events: none; }
 .measure > span, .glide { box-sizing: border-box; max-width: min(calc(var(--unit) * 47.5), 50vw); padding: var(--space-1) var(--space-2); font-size: var(--text-xs); font-weight: var(--weight-medium); line-height: var(--leading-body); white-space: nowrap; }
-.glide { position: absolute; z-index: calc(var(--z-raised) + 2); bottom: calc(100% + var(--space-2)); left: 0; display: flex; justify-content: center; overflow: hidden; border-radius: var(--radius-pill); background: var(--foreground); color: var(--background); box-shadow: var(--shadow-raised); pointer-events: none; }
+.glide { position: absolute; z-index: calc(var(--z-raised) + 2); bottom: calc(100% + var(--space-2)); left: 0; display: flex; justify-content: center; overflow: hidden; border-radius: var(--radius-control); background: color-mix(in oklab, var(--foreground) calc(var(--opacity-near) * 100%), transparent); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); color: var(--background); box-shadow: var(--shadow-floating); pointer-events: none; }
 .glideName { display: block; }
 
 .group + .popover, .popover { min-width: calc(var(--unit) * 48); padding: var(--menu-pad); }

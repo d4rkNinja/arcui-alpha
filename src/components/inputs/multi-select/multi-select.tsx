@@ -181,9 +181,9 @@ export function MultiSelect({ label, options, value, defaultValue = [], onValueC
     {selected.length > 0 && !disabled && <Button type="button" size="sm" variant="ghost" aria-label="Clear selections" className={styles.clear} onClick={clear}><Icon icon={X} size={iconSize.sm} /></Button>}
     <AnimatePresence initial={false}>
       {open && <motion.div className={styles.menu}
-        initial={reduce ? { opacity: 0 } : { opacity: 0, y: -6, scale: .97 }}
-        animate={{ opacity: 1, y: 0, scale: 1, transition: reduce ? { duration: motionTokens.duration.instant } : { ...motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast, ease: enter } } }}
-        exit={{ opacity: 0, ...(reduce ? {} : { y: -4, scale: .98 }), transition: { duration: motionTokens.duration.instant, ease: standard } }}>
+        initial={reduce ? { opacity: 0 } : { opacity: 0, y: -6, scale: .97, filter: `blur(${motionTokens.blur.soft}px)` }}
+        animate={{ opacity: 1, y: 0, scale: 1, ...(reduce ? {} : { filter: "blur(0px)", transitionEnd: { filter: "none" } }), transition: reduce ? { duration: motionTokens.duration.instant } : { ...motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast, ease: enter }, filter: { duration: motionTokens.duration.fast, ease: enter } } }}
+        exit={{ opacity: 0, ...(reduce ? {} : { y: -4, scale: .98, filter: `blur(${motionTokens.blur.subtle}px)` }), transition: { duration: motionTokens.duration.instant, ease: standard } }}>
         {selectAll && options.length > 1 && <div className={styles.menuHead}>
           <span className={styles.countLabel}>{selected.length} of {options.length} selected</span>
           <span className={styles.menuActions}>

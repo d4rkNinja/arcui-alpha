@@ -456,7 +456,7 @@ export function AssistantPanel({
                   {showSuggest && (
                     <ul className={s.prompts} aria-label="Suggested prompts">
                       {offered.map((x) => (
-                        <li key={x}><Button type="button" variant="secondary" size="sm" className={s.promptBtn} onClick={() => void send(x)}>{x}</Button></li>
+                        <li key={x}><Button type="button" variant="secondary" size="sm" onClick={() => void send(x)}>{x}</Button></li>
                       ))}
                     </ul>
                   )}

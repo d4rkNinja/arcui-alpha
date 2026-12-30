@@ -25,7 +25,7 @@
 }
 .titleRow { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
 .name { margin: 0; font-size: var(--text-xl); font-weight: var(--weight-medium); line-height: var(--leading-snug); }
-.bag { display: inline-flex; flex: none; align-items: center; gap: var(--space-2); min-height: var(--control-height-md); padding: 0 var(--space-3); border-radius: var(--radius-pill); background: var(--surface-muted); font-size: var(--text-sm); }
+.bag { display: inline-flex; flex: none; align-items: center; gap: var(--space-2); min-height: var(--control-height-md); padding: 0 var(--space-3); border-radius: var(--radius-control); background: var(--surface-muted); font-size: var(--text-sm); }
 .bag > span > * { color: inherit; font-size: var(--text-sm); }
 .body { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--space-6); padding: var(--card-pad); }
 .media { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
@@ -44,7 +44,7 @@
   width: calc(var(--unit) * 8);
   height: calc(var(--unit) * 8);
   color: var(--foreground);
-  background: color-mix(in oklab, var(--surface) 88%, transparent);
+  background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter);
   border-radius: var(--radius-control);
   pointer-events: none;
 }
@@ -151,7 +151,7 @@
   font-size: var(--text-xs);
   color: var(--foreground);
   background: var(--surface);
-  border: var(--border-width) solid var(--border-strong);
+  border: var(--border-width) solid var(--border);
   border-radius: var(--radius-control);
   cursor: pointer;
 }
@@ -172,7 +172,7 @@
   translate: 0 -50%;
   color: var(--foreground);
   background: var(--surface);
-  border: var(--border-width) solid var(--border-strong);
+  border: var(--border-width) solid var(--border);
   border-radius: var(--radius-control);
   cursor: pointer;
   transition: background-color var(--duration-fast) var(--ease-standard);

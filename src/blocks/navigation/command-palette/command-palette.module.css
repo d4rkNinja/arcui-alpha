@@ -6,7 +6,7 @@
   overflow: hidden;
   border: var(--border-width) solid var(--border);
   border-radius: var(--radius-surface);
-  background: var(--surface-raised);
+  background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter);
   box-shadow: var(--shadow-floating);
   transform-origin: top center;
 }
@@ -58,8 +58,10 @@
 .group + .group { margin-top: var(--space-2); }
 .groupHeading { display: block; padding: var(--space-2) var(--space-3) var(--space-1); color: var(--text-muted); font-size: var(--text-xs); font-weight: var(--weight-medium); line-height: var(--leading-body); }
 
-.result { position: relative; display: flex; width: 100%; min-height: calc(var(--unit) * 12); align-items: center; gap: var(--space-3); border: 0; border-radius: var(--inner); padding: var(--space-1-5) var(--space-3); background: transparent; color: var(--foreground); font: inherit; text-align: left; cursor: pointer; transition: scale var(--duration-fast) var(--ease-standard); }
+.result { position: relative; display: flex; width: 100%; min-height: calc(var(--unit) * 12); align-items: center; gap: var(--space-3); border: 0; border-radius: var(--inner); padding: var(--space-1-5) var(--space-3); background: transparent; color: var(--foreground); font: inherit; text-align: left; cursor: pointer; transition: scale var(--duration-fast) var(--ease-standard), opacity var(--duration-fast) var(--ease-enter); }
 .result:active { scale: var(--scale-press-wide); }
+/* A row that filtering brings back fades in where it stands. Nothing slides under the highlight. */
+@starting-style { .result { opacity: 0; } }
 /* The active row is drawn by the shared highlight; its icon tile fills with the accent. */
 .itemIcon { display: grid; width: calc(var(--unit) * 8); height: calc(var(--unit) * 8); flex: none; place-items: center; overflow: hidden; border-radius: var(--radius-md); background: var(--surface-muted); box-shadow: inset 0 0 0 var(--border-width) var(--ring); color: var(--text-secondary); transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard); }
 .itemIcon svg { width: var(--icon-md); height: var(--icon-md); }
@@ -75,7 +77,8 @@
 .more { display: grid; flex: none; place-items: center; color: var(--text-muted); transition: translate var(--duration-fast) var(--ease-standard); }
 .activeResult .more { translate: var(--distance-nudge) 0; color: var(--foreground); }
 
-.empty { display: grid; justify-items: center; gap: var(--space-1); padding: var(--space-8) var(--space-3); text-align: center; overflow-wrap: anywhere; }
+.empty { display: grid; justify-items: center; gap: var(--space-1); padding: var(--space-8) var(--space-3); text-align: center; overflow-wrap: anywhere; transition: opacity var(--duration-standard) var(--ease-enter), filter var(--duration-standard) var(--ease-enter), translate var(--duration-standard) var(--ease-enter); }
+@starting-style { .empty { opacity: 0; filter: blur(var(--blur-enter)); translate: 0 var(--distance-sm); } }
 .empty > span { display: grid; place-items: center; margin-bottom: var(--space-1); color: var(--text-muted); }
 .empty strong { max-width: 100%; font-size: var(--text-base); font-weight: var(--weight-medium); }
 .empty small { color: var(--text-secondary); font-size: var(--text-sm); }

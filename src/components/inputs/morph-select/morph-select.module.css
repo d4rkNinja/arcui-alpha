@@ -11,7 +11,7 @@
 .shape { position: absolute; top: 0; left: 0; overflow: clip; background: var(--surface); box-shadow: var(--shadow-resting); transition: box-shadow var(--duration-standard) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
 .shape::after { content: ""; position: absolute; inset: 0; z-index: calc(var(--z-raised) + 1); border: var(--border-width) solid var(--border); border-radius: inherit; pointer-events: none; transition: border-color var(--duration-fast) var(--ease-standard); }
 .root[data-align="end"] .shape { right: 0; left: auto; }
-.root[data-open] .shape { background: var(--surface-raised); box-shadow: var(--shadow-floating); }
+.root[data-open] .shape { background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); box-shadow: var(--shadow-floating); }
 .root[data-disabled] .shape { opacity: var(--opacity-disabled); }
 @media (hover: hover) and (pointer: fine) {
   .root:not([data-open], [data-disabled]) .shape:hover { background: var(--surface-muted); }
@@ -61,13 +61,13 @@
 .listFace[inert] { pointer-events: none; }
 .scroll { max-height: var(--ms-list-max); overscroll-behavior: contain; padding-top: var(--space-2); }
 .options { position: relative; display: grid; gap: var(--space-0-5); }
-.highlight { position: absolute; top: 0; right: 0; left: 0; border-radius: var(--radius-3xl); background: color-mix(in oklab, var(--foreground) 6.5%, transparent); pointer-events: none; }
+.highlight { position: absolute; top: 0; right: 0; left: 0; border-radius: max(var(--radius-xs), calc(var(--radius-panel) - var(--space-2))); background: color-mix(in oklab, var(--foreground) 6.5%, transparent); pointer-events: none; }
 
 .group { display: grid; gap: var(--space-0-5); }
 .group + .group { margin-top: var(--space-1); }
 .groupLabel { padding: var(--space-2) var(--space-3) var(--space-1); color: var(--text-muted); font-size: var(--text-xs); font-weight: var(--weight-regular); }
 
-.option { position: relative; display: flex; min-height: var(--menu-item-height); box-sizing: border-box; align-items: center; gap: var(--space-2); padding: 0 var(--space-3) 0 var(--space-2); border-radius: var(--radius-3xl); color: var(--text-secondary); cursor: pointer; user-select: none; -webkit-user-select: none; transition: color var(--duration-fast) var(--ease-standard); }
+.option { position: relative; display: flex; min-height: var(--menu-item-height); box-sizing: border-box; align-items: center; gap: var(--space-2); padding: 0 var(--space-3) 0 var(--space-2); border-radius: max(var(--radius-xs), calc(var(--radius-panel) - var(--space-2))); color: var(--text-secondary); cursor: pointer; user-select: none; -webkit-user-select: none; transition: color var(--duration-fast) var(--ease-standard); }
 .option[data-active], .option[aria-selected="true"] { color: var(--foreground); }
 .option[aria-disabled="true"] { color: var(--text-muted); cursor: not-allowed; opacity: var(--opacity-muted); }
 /* Line up the option icon with the trigger value. */
@@ -86,7 +86,7 @@
   .shape::after { border-color: var(--border-strong); }
 }
 
-:root .highlight { background: var(--accent-soft); border-radius: max(var(--radius-md), calc(var(--radius-panel) - var(--radius-sm))); }
+:root .highlight { background: var(--accent-soft); border-radius: max(var(--radius-xs), calc(var(--radius-panel) - var(--space-2))); }
 :root .check, :root .option[aria-selected="true"] .icon, :root .root[data-open] .chevron { color: var(--link-accent); }
 @media (pointer: coarse), (max-width: 640px) {
   :root .root { --ms-h: var(--touch-target); }

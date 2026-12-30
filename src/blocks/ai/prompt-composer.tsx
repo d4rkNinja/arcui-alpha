@@ -388,7 +388,7 @@ export function PromptComposer({
                   <ul className={styles.chips} aria-label="Attachments">
                     <AnimatePresence initial={false} mode="popLayout">
                       {uploads.map((u) => (
-                        <motion.li key={u.id} layout={reduced ? false : 'position'} className={styles.attach} initial={reduced ? false : { opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95, transition: reduced ? transitions.instant : transitions.exit }} transition={still ?? transitions.press}>
+                        <motion.li key={u.id} layout={reduced ? false : 'position'} className={styles.attach} initial={reduced ? false : { opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95, transition: reduced ? transitions.instant : transitions.exit }} transition={still ?? transitions.press}>
                           <span className={styles.attachIcon}>{u.progress < 1 ? <Ring value={u.progress} className={styles.ring} /> : <Check size={iconSize.md} aria-hidden="true" />}</span>
                           <span className={styles.attachName}>{u.name}</span>
                           <Button type="button" variant="ghost" size="xs" iconOnly aria-label={u.progress < 1 ? `Cancel upload of ${u.name}` : `Remove ${u.name}`} onClick={() => setUploads((l) => l.filter((x) => x.id !== u.id))}><X size={iconSize.sm} /></Button>

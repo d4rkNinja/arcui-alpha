@@ -6,8 +6,8 @@ import { Button } from '../../components/actions/button/button'
 import { SearchField } from '../../components/inputs/search-field/search-field'
 import { InlineCounter } from '../../components/kit/kit'
 import { GlideHighlight } from '../../design-system/motion/indicator'
-import { draw, transitions } from '../../design-system/motion/presets'
-import { distance, duration, iconSize } from '../../design-system/tokens/tokens'
+import { defocus, draw, transitions } from '../../design-system/motion/presets'
+import { blur, distance, duration, iconSize } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
 import { clamp, cx } from '../../utilities/cx'
@@ -338,7 +338,7 @@ export function OnboardingTour({ steps = tourSteps, defaultCompleted = [], onPro
         onKeyDown={keys}
       >
         {step ? (
-          <motion.div key="tip" layout={reduced ? false : 'position'} className={s.tip} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={fade}>
+          <motion.div key="tip" layout={reduced ? false : 'position'} className={s.tip} initial={{ opacity: 0, filter: defocus(blur.soft) }} animate={{ opacity: 1, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }} transition={fade}>
             <span className={s.arrow} data-side={below ? 'top' : 'bottom'} style={{ left: arrow }} aria-hidden="true" />
             <div className={s.tipHead}>
               <StepDot done={stepDone} />
@@ -355,13 +355,13 @@ export function OnboardingTour({ steps = tourSteps, defaultCompleted = [], onPro
             </div>
           </motion.div>
         ) : mode === 'pill' ? (
-          <motion.button key="pill" layout={reduced ? false : 'position'} type="button" className={s.pill} onClick={() => setMinimized(false)} aria-label={`Open ${title}, ${doneCount} of ${total} steps done`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={fade}>
+          <motion.button key="pill" layout={reduced ? false : 'position'} type="button" className={s.pill} onClick={() => setMinimized(false)} aria-label={`Open ${title}, ${doneCount} of ${total} steps done`} initial={{ opacity: 0, filter: defocus(blur.soft) }} animate={{ opacity: 1, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }} transition={fade}>
             <Ring done={doneCount} total={total} />
             <span>{title}</span>
             <span className={s.muted}>{doneCount}/{total}</span>
           </motion.button>
         ) : (
-          <motion.div key="card" layout={reduced ? false : 'position'} className={s.card} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={fade}>
+          <motion.div key="card" layout={reduced ? false : 'position'} className={s.card} initial={{ opacity: 0, filter: defocus(blur.soft) }} animate={{ opacity: 1, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }} transition={fade}>
             <div className={s.cardHead}>
               <Ring done={doneCount} total={total} />
               <div className={s.cardTitles}>

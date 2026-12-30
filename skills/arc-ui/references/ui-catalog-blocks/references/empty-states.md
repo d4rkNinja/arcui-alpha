@@ -28,11 +28,11 @@ Built from: `button`, `segmented-control`.
 
 ## Tokens
 
-`--accent-soft`, `--border-strong`, `--foreground`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent-soft`, `--border-strong`, `--foreground`, `--radius-surface`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
-Follows the density mode through `--space-10`, `--space-16`, `--space-4`, `--space-8`.
+Follows the density mode through `--radius-surface`, `--space-10`, `--space-16`, `--space-4`, `--space-8`.
 
 ## Motion
 

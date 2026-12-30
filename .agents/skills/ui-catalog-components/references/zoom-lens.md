@@ -53,7 +53,7 @@ Built from: `segmented-control`.
 
 ## Tokens
 
-`--accent`, `--foreground`, `--radius-surface`, `--ring-strong`, `--shadow-floating`, `--shadow-raised`, `--surface`, `--surface-raised`, `--text-muted`
+`--accent`, `--chip-radius`, `--foreground`, `--radius-surface`, `--ring-strong`, `--shadow-floating`, `--shadow-raised`, `--surface`, `--surface-raised`, `--text-muted`
 
 ## Density
 

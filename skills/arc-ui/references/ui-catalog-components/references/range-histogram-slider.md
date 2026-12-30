@@ -68,7 +68,7 @@ Built from: `animated-counter`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--control-height-sm`, `--foreground`, `--radius-control`, `--ring-strong`, `--slider-thumb`, `--slider-track`, `--text-muted`
+`--accent`, `--accent-soft`, `--control-height-sm`, `--foreground`, `--radius-control`, `--ring-strong`, `--shadow-floating`, `--slider-thumb`, `--slider-track`, `--text-muted`, `--text-secondary`
 
 ## Density
 

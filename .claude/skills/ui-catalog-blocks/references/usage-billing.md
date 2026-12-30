@@ -49,7 +49,7 @@ Built from: `badge`, `button`, `switch`.
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--border-strong`, `--card-pad`, `--danger`, `--field-bg`, `--field-border`, `--field-height`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring-strong`, `--shadow-floating`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--accent-line`, `--border-strong`, `--card-pad`, `--danger`, `--field-bg`, `--field-border`, `--field-height`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring-strong`, `--shadow-floating`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 

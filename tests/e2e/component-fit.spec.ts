@@ -21,7 +21,7 @@ test('nested density resolves type locally and preserves touch and reduced motio
     return { root, nested }
   })
   expect(metrics.root).toEqual(['44px', '13px', '1'])
-  expect(metrics.nested).toEqual(['48px', '14px', '1'])
+  expect(metrics.nested).toEqual(['44px', '14px', '1'])
 })
 
 for (const density of ['compact', 'default', 'comfortable']) {

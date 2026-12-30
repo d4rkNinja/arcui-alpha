@@ -69,7 +69,7 @@ Built from: `tooltip`.
 
 ## Tokens
 
-`--accent-soft`, `--accent-soft-ring`, `--accent-strong`, `--control-height-md`, `--control-height-sm`, `--foreground`, `--foreground-inverse`, `--radius-control`, `--radius-panel`, `--ring`, `--ring-strong`, `--shadow-floating`, `--surface-inverse`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent-soft`, `--accent-soft-ring`, `--accent-strong`, `--control-height-md`, `--control-height-sm`, `--foreground`, `--foreground-inverse`, `--radius-control`, `--radius-panel`, `--ring`, `--ring-strong`, `--shadow-floating`, `--surface-inverse`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 

@@ -47,7 +47,7 @@ Used by: `app-shell`, `docs-site`, `org-zoom`.
 
 ## Tokens
 
-`--accent-soft`, `--accent-strong`, `--border-strong`, `--control-height-sm`, `--foreground`, `--menu-item-height`, `--menu-item-pad-x`, `--menu-item-radius`, `--menu-pad`, `--radius-control`, `--radius-panel`, `--shadow-floating`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent-soft`, `--accent-strong`, `--border-strong`, `--control-height-sm`, `--foreground`, `--menu-item-height`, `--menu-item-pad-x`, `--menu-item-radius`, `--menu-pad`, `--radius-control`, `--radius-panel`, `--shadow-floating`, `--text-muted`, `--text-secondary`
 
 ## Density
 

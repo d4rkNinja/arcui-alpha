@@ -50,7 +50,7 @@ Built from: `animated-counter`, `button`, `segmented-control`, `switch`.
 
 ## Tokens
 
-`--accent`, `--card-pad`, `--chip-height`, `--danger`, `--foreground`, `--radius-panel`, `--radius-surface`, `--ring`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--card-pad`, `--chip-height`, `--chip-radius`, `--danger`, `--foreground`, `--radius-panel`, `--radius-surface`, `--ring`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 

@@ -23,6 +23,7 @@
 .panelInner[data-inset] { padding-left: calc(var(--row-inset) + var(--icon-md) + var(--space-3)); }
 
 .lg { --row-inset: var(--space-5); border-radius: var(--radius-surface); }
+.lg .trigger, .lg .glide { border-radius: calc(var(--radius-surface) - var(--menu-pad)); }
 .lg .trigger { min-height: calc(var(--row-height) + var(--space-6)); gap: var(--space-4); font-size: var(--text-lg); letter-spacing: var(--tracking-snug); }
 .lg .panel { font-size: var(--text-lg); line-height: var(--leading-relaxed); }
 .lg .panelInner { max-width: 62ch; padding-bottom: var(--space-8); }

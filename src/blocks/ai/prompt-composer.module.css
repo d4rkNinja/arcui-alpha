@@ -44,7 +44,7 @@
 
 .chipsWrap, .listWrap { overflow: hidden; }
 .chips { display: flex; gap: var(--space-2); margin: 0; padding: var(--space-3) var(--space-3) 0; overflow-x: auto; list-style: none; scrollbar-width: none; }
-.attach { display: inline-flex; flex: none; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3); border-radius: var(--radius-pill); background: var(--surface-muted); }
+.attach { display: inline-flex; flex: none; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3); border-radius: var(--radius-control); background: var(--surface-muted); }
 .attachIcon { display: inline-grid; place-items: center; width: var(--icon-md); height: var(--icon-md); color: var(--success); }
 .attachName { max-width: calc(var(--unit) * 40); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -56,14 +56,14 @@
 .optionNote { margin-inline-start: auto; color: var(--text-muted); font-size: var(--text-xs); white-space: nowrap; }
 .glide { z-index: -1; border-radius: var(--menu-item-radius); background: var(--highlight); }
 
-.menu { position: relative; isolation: isolate; z-index: var(--z-modal); min-width: calc(var(--unit) * 56); padding: var(--menu-pad); border-radius: var(--radius-panel); background: var(--surface-raised); box-shadow: var(--shadow-floating); color: var(--foreground); font: var(--weight-regular) var(--text-sm) / var(--leading-snug) var(--font-body); transform-origin: var(--radix-dropdown-menu-content-transform-origin); transition: opacity var(--duration-fast) var(--ease-enter), transform var(--duration-standard) var(--ease-enter); }
-@starting-style { .menu[data-state="open"] { opacity: 0; transform: translateY(var(--distance-sm)) scale(var(--scale-enter)); } }
+.menu { position: relative; isolation: isolate; z-index: var(--z-modal); min-width: calc(var(--unit) * 56); padding: var(--menu-pad); border-radius: var(--radius-panel); background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); box-shadow: var(--shadow-floating); color: var(--foreground); font: var(--weight-regular) var(--text-sm) / var(--leading-snug) var(--font-body); transform-origin: var(--radix-dropdown-menu-content-transform-origin); transition: opacity var(--duration-fast) var(--ease-enter), transform var(--duration-standard) var(--ease-enter), filter var(--duration-standard) var(--ease-enter); }
+@starting-style { .menu[data-state="open"] { opacity: 0; transform: translateY(var(--distance-sm)) scale(var(--scale-enter)); filter: blur(var(--blur-enter)); } }
 .menuItem { display: flex; align-items: center; gap: var(--space-3); min-height: var(--control-height-md); padding-inline: var(--menu-item-pad-x); border-radius: var(--menu-item-radius); outline: none; cursor: pointer; -webkit-user-select: none; user-select: none; }
 .menuItem svg { flex: none; color: var(--text-muted); }
 
 .suggestions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .suggestions li { min-width: 0; max-width: 100%; }
-.suggestion { max-width: 100%; height: auto; min-height: var(--control-height-md); padding-block: var(--space-1); border-radius: var(--radius-pill); white-space: normal; }
+.suggestion { max-width: 100%; height: auto; min-height: var(--control-height-md); padding-block: var(--space-1); white-space: normal; }
 .suggestion svg { flex: none; color: var(--link-accent); }
 
 .messages { display: flex; flex: 1; flex-direction: column; justify-content: flex-end; gap: var(--space-5); min-height: 0; }

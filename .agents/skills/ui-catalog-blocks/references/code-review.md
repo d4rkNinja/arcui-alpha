@@ -47,7 +47,7 @@ Built from: `animated-counter`, `button`, `checkbox`, `progress`, `tabs`, `texta
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--card-pad`, `--control-height-xs`, `--danger`, `--foreground`, `--radius-control`, `--radius-surface`, `--row-height`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--card-pad`, `--chip-radius`, `--control-height-xs`, `--danger`, `--foreground`, `--radius-control`, `--radius-surface`, `--row-height`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 

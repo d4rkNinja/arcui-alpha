@@ -103,7 +103,7 @@ export function ExpandableScreen({
           onClick={() => change(true)}>{action}<ArrowRight aria-hidden="true" /></Button>
       </div>
       <motion.div id={id} className={s.panel} inert={!open} initial={false}
-        animate={{ height: open ? 'auto' : 0 }} transition={reduced ? { duration: 0 } : transitions.collapse}>
+        animate={{ height: open ? 'auto' : 0 }} transition={reduced ? { duration: 0 } : transitions.morph}>
         <div className={s.inner}>
           {open && <motion.span className={s.shape} layoutId={reduced ? undefined : id} transition={transitions.morph} />}
           <div className={s.content}>

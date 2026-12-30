@@ -24,6 +24,7 @@ Import from `design-system/motion/presets`.
 | --- | --- |
 | Press | `press`, `pressIcon`, `lift` |
 | Mount and unmount | `enter`, `fade`, `pop` inside `AnimatePresence` |
+| A custom focus pull | `defocus(px)` with `transitionEnd: { filter: 'none' }`; CSS `--blur-enter`, `--blur-exit` |
 | A result worth noticing | `reveal` |
 | One value replaces another | `swap(direction)` with `mode="popLayout"` |
 | Numbers | `animated-counter` |
@@ -45,6 +46,8 @@ import { enter, press } from '../design-system/motion/presets'
 ```
 
 ## Signature motion
+
+The presets pull focus: content arrives soft and sharpens as it settles. Do not add blur to long lists, very frequent actions or large moving areas.
 
 Both live in `design-system/motion/indicator`. Put one as a child of a positioned container; the items need no changes.
 

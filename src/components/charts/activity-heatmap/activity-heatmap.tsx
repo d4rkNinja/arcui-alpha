@@ -416,8 +416,8 @@ export function ActivityHeatmap({ days, label, period, unit: unitProp = CONTRIBU
     </div>
 
     <motion.div className={styles.tip} style={{ x: tipX, y: tipY }} aria-hidden="true">
-      <motion.div className={styles.bubble} style={{ x: "-50%" }} initial={false} animate={open && tip ? { opacity: 1, scale: 1 } : { opacity: 0, scale: reduced ? 1 : .96 }}
-        transition={reduced ? { duration: open ? motionTokens.duration.fast : motionTokens.duration.instant } : open ? { ...motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast, ease: enter } } : { duration: motionTokens.duration.instant, ease: standard }}>
+      <motion.div className={styles.bubble} style={{ x: "-50%" }} initial={false} animate={open && tip ? { opacity: 1, scale: 1, filter: "blur(0px)", transitionEnd: { filter: "none" } } : { opacity: 0, scale: reduced ? 1 : .96, filter: `blur(${reduced ? 0 : motionTokens.blur.soft}px)` }}
+        transition={reduced ? { duration: open ? motionTokens.duration.fast : motionTokens.duration.instant } : open ? { ...motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast, ease: enter }, filter: { duration: motionTokens.duration.fast, ease: enter } } : { duration: motionTokens.duration.instant, ease: standard }}>
         <motion.span className={styles.tipBody} style={{ width: tipWidth }}>
           <span ref={measureRef} className={styles.tipMeasure}><span className={styles.tipPrimary}>{tip?.primary}</span><span className={styles.tipSecondary}>{tip?.secondary}</span></span>
           <AnimatePresence mode="popLayout" initial={false} custom={change}>

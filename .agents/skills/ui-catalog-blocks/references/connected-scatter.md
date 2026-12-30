@@ -46,7 +46,7 @@ Built from: `button`, `segmented-control`, `slider`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--border-strong`, `--card-pad`, `--foreground`, `--radius-control`, `--shadow-floating`, `--surface`, `--surface-raised`, `--text-secondary`
+`--accent`, `--accent-soft`, `--border-strong`, `--card-pad`, `--foreground`, `--radius-control`, `--shadow-floating`, `--surface`, `--text-secondary`
 
 ## Density
 

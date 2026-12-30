@@ -27,7 +27,7 @@ const rise: Variants = { hidden: (direction: number) => ({ opacity: 0, y: `${.4 
 // Same keys as `rise` so the settled style is identical whichever branch renders on the server.
 const fade: Variants = { hidden: { opacity: 0, y: 0, filter: "blur(0px)" }, shown: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0 } }, gone: { opacity: 0, y: 0, filter: "blur(0px)", transition: { duration: 0 } } };
 // A person joining or leaving opens or closes their slot, so the rest of the stack slides instead of jumping.
-const slot = { initial: { width: 0, opacity: 0, scale: .9 }, animate: { width: "auto", opacity: 1, scale: 1 }, exit: { width: 0, opacity: 0, scale: .9 } };
+const slot = { initial: { width: 0, opacity: 0, scale: .95 }, animate: { width: "auto", opacity: 1, scale: 1 }, exit: { width: 0, opacity: 0, scale: .95 } };
 
 /** The shared name bubble glides between people on an even curve and never overshoots. */
 const GLIDE = { duration: motionTokens.duration.instant * 2, ease: [...motionTokens.ease.standard] as [number, number, number, number] };

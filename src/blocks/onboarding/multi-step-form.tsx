@@ -1,9 +1,9 @@
 'use client'
-import { iconSize, duration, distance } from '../../design-system/tokens/tokens'
+import { blur, iconSize, duration, distance } from '../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { draw, shake, success, transitions } from '../../design-system/motion/presets'
+import { defocus, draw, shake, success, transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { cx } from '../../utilities/cx'
 import { Button } from '../../components/actions/button/button'
@@ -130,9 +130,9 @@ function Wizard({ steps, onComplete, nextLabel, completeLabel, initialStep, titl
   const restart = () => { moved.current = true; setDir(-1); setDone(false); setAt(0) }
   const x = reduced ? 0 : distance.lg * dir
   const slide = {
-    initial: { opacity: 0, x },
-    animate: { opacity: 1, x: 0 },
-    exit: { opacity: 0, x: -x, transition: reduced ? transitions.instant : transitions.exit },
+    initial: { opacity: 0, x, filter: defocus(blur.soft) },
+    animate: { opacity: 1, x: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' } },
+    exit: { opacity: 0, x: -x, filter: defocus(blur.soft), transition: reduced ? transitions.instant : transitions.exit },
     transition: reduced ? transitions.instant : transitions.page,
     // Land on the new step's heading, so keyboard and screen reader users start at the top of it.
     onAnimationComplete: (target: unknown) => { if (moved.current && (target as { opacity?: number }).opacity === 1) heading.current?.focus({ preventScroll: true }) },

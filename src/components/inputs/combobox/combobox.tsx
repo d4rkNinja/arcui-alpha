@@ -274,9 +274,9 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
         {open && (
           <motion.div
             className={styles.popover}
-            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1, transition: reduceMotion ? { duration: motionTokens.duration.instant } : { ...motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] } } }}
-            exit={{ opacity: 0, ...(reduceMotion ? {} : { y: -4, scale: 0.98 }), transition: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] } }}
+            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.97, filter: `blur(${motionTokens.blur.soft}px)` }}
+            animate={{ opacity: 1, y: 0, scale: 1, ...(reduceMotion ? {} : { filter: "blur(0px)", transitionEnd: { filter: "none" } }), transition: reduceMotion ? { duration: motionTokens.duration.instant } : { ...motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] }, filter: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] } } }}
+            exit={{ opacity: 0, ...(reduceMotion ? {} : { y: -4, scale: 0.98, filter: `blur(${motionTokens.blur.subtle}px)` }), transition: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] } }}
             role="presentation"
           >
             <AutoHeight reduceMotion={reduceMotion}>

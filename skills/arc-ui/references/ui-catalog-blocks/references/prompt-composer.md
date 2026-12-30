@@ -43,11 +43,11 @@ Built from: `button`, `copy-button`, `model-picker`, `text-shimmer`, `tooltip`.
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--accent-soft`, `--control-height-md`, `--danger`, `--foreground`, `--menu-item-pad-x`, `--menu-item-radius`, `--menu-pad`, `--radius-panel`, `--radius-surface`, `--ring`, `--shadow-floating`, `--shadow-raised`, `--success`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--warning`
+`--accent`, `--accent-line`, `--accent-soft`, `--control-height-md`, `--danger`, `--foreground`, `--menu-item-pad-x`, `--menu-item-radius`, `--menu-pad`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--shadow-floating`, `--shadow-raised`, `--success`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--warning`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--radius-panel`, `--radius-surface`, `--space-3`, `--space-4`, `--space-5`.
+Follows the density mode through `--control-height-md`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-3`, `--space-4`, `--space-5`.
 
 ## Motion
 

@@ -60,7 +60,7 @@ Built from: `radial-chart`, `segmented-control`, `switch`.
 
 ## Tokens
 
-`--accent-foreground`, `--accent-line`, `--danger`, `--foreground`, `--radius-control`, `--series-1`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent-foreground`, `--accent-line`, `--chip-radius`, `--danger`, `--foreground`, `--radius-control`, `--series-1`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 

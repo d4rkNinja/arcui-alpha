@@ -41,7 +41,7 @@ Built from: `action-system`, `button`, `input`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-soft`, `--control-height-md`, `--dialog-pad`, `--foreground`, `--radius-control`, `--radius-surface`, `--ring`, `--shadow-modal`, `--shadow-resting`, `--surface`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--accent-soft`, `--control-height-md`, `--dialog-pad`, `--foreground`, `--radius-control`, `--radius-surface`, `--ring`, `--shadow-modal`, `--shadow-resting`, `--surface`, `--text-muted`, `--text-secondary`
 
 ## Density
 

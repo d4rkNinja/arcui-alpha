@@ -18,8 +18,8 @@
 .marker[data-on] .dot { scale: 1.6; }
 .marker[data-open] .dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: var(--border-width-thick) solid currentColor; animation: pulse calc(var(--loop-pulse) * 2) var(--ease-enter) infinite; }
 @keyframes pulse { from { scale: 1; opacity: var(--opacity-muted); } to { scale: 3; opacity: 0; } }
-.label { position: absolute; padding: var(--space-0-5) var(--space-2); border-radius: var(--radius-pill); background: var(--surface-raised); box-shadow: var(--shadow-raised); color: var(--foreground); font-size: var(--text-xs); line-height: var(--leading-snug); white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity var(--duration-fast) var(--ease-standard); }
-.marker:hover .label, .marker[data-on] .label, .marker:focus-visible .label { opacity: 1; }
+.label { position: absolute; padding: var(--space-0-5) var(--space-2); border-radius: var(--chip-radius); background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); box-shadow: var(--shadow-raised); color: var(--foreground); font-size: var(--text-xs); line-height: var(--leading-snug); white-space: nowrap; pointer-events: none; opacity: 0; filter: blur(var(--blur-exit)); transition: opacity var(--duration-fast) var(--ease-standard), filter var(--duration-fast) var(--ease-standard); }
+.marker:hover .label, .marker[data-on] .label, .marker:focus-visible .label { opacity: 1; filter: none; }
 .side-right { left: 100%; top: 50%; translate: 0 -50%; }
 .side-left { right: 100%; top: 50%; translate: 0 -50%; }
 .side-top { bottom: 100%; left: 50%; translate: -50% 0; }

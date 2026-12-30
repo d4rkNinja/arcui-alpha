@@ -74,7 +74,7 @@ Used by: `crm-contacts`, `kanban-board`, `product-listing`.
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--accent-soft`, `--border-strong`, `--control-height-lg`, `--control-height-sm`, `--control-height-xs`, `--foreground`, `--radius-control`, `--radius-panel`, `--shadow-floating`, `--shadow-resting`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-line`, `--accent-soft`, `--border-strong`, `--control-height-lg`, `--control-height-sm`, `--control-height-xs`, `--foreground`, `--radius-control`, `--radius-panel`, `--shadow-floating`, `--shadow-resting`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 

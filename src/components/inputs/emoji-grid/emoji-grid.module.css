@@ -1,5 +1,5 @@
 .root { position: relative; display: flex; flex-direction: column; width: var(--emoji-picker-width, calc(var(--unit) * 96)); max-width: 100%; height: var(--emoji-picker-height, calc(var(--unit) * 112)); overflow: hidden; border: var(--border-width) solid var(--border-subtle); border-radius: var(--radius-panel); background: var(--surface-raised); color: var(--foreground); font-size: var(--text-sm); }
-.bare { border: 0; border-radius: 0; }
+.bare { border: 0; border-radius: 0; background: transparent; }
 
 .searchRow {
   display: flex;

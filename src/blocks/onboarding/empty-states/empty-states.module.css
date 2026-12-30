@@ -1,7 +1,7 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. */
 .root { container-type: inline-size; width: 100%; color: var(--foreground); font-family: var(--font-body); letter-spacing: var(--tracking-body); }
 
-.card { display: flex; flex-direction: column; align-items: center; gap: clamp(var(--space-8), 4cqi, var(--space-10)); padding: clamp(var(--space-4), 5cqi, var(--space-16)) clamp(var(--space-4), 4cqi, var(--space-10)); border: var(--border-width) solid var(--border); border-radius: var(--radius-4xl); background: var(--surface); }
+.card { display: flex; flex-direction: column; align-items: center; gap: clamp(var(--space-8), 4cqi, var(--space-10)); padding: clamp(var(--space-4), 5cqi, var(--space-16)) clamp(var(--space-4), 4cqi, var(--space-10)); border: var(--border-width) solid var(--border); border-radius: var(--radius-surface); background: var(--surface); }
 
 /* Tabs: equal columns while there is room, never narrower than a label. The highlight glides under the labels. */
 

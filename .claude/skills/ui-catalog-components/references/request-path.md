@@ -47,7 +47,7 @@ A heading row with filters, then the table or list, then the selection bar. Numb
 
 ## Tokens
 
-`--accent`, `--border-strong`, `--card-pad`, `--control-height-md`, `--foreground`, `--radius-control`, `--radius-surface`, `--ring`, `--ring-focus`, `--ring-strong`, `--shadow-control`, `--shadow-control-hover`, `--shadow-floating`, `--shadow-raised`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent`, `--border-strong`, `--card-pad`, `--chip-radius`, `--control-height-md`, `--foreground`, `--radius-control`, `--radius-surface`, `--ring`, `--ring-focus`, `--ring-strong`, `--shadow-control`, `--shadow-control-hover`, `--shadow-floating`, `--shadow-raised`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 

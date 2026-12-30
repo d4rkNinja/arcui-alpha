@@ -59,7 +59,7 @@
 }
 
 .preview { display: grid; width: 100%; justify-items: center; gap: var(--space-4); }
-.frame { width: 100%; overflow: hidden; border: var(--border-width) solid var(--border); border-radius: var(--radius-4xl); background: var(--background); }
+.frame { width: 100%; overflow: hidden; border: var(--border-width) solid var(--border); border-radius: var(--radius-surface); background: var(--background); }
 .frameBody { overflow: hidden; }
 .frame .footer { border-top: 0; }
 .previewNote { min-height: calc(var(--unit) * 5); margin: 0; color: var(--text-muted); font-size: var(--text-xs); }

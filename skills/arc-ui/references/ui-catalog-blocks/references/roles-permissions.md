@@ -39,7 +39,7 @@ Used by: `admin-dashboard`, `security-dashboard`.
 
 ## Tokens
 
-`--control-height-md`, `--foreground`, `--radius-control`, `--radius-surface`, `--shadow-raised`, `--surface`, `--table-row-height`, `--text-muted`, `--text-secondary`, `--warning`
+`--control-height-md`, `--foreground`, `--radius-control`, `--radius-surface`, `--shadow-resting`, `--surface`, `--table-row-height`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 

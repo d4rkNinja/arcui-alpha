@@ -11,8 +11,8 @@
 /* The canvas reads these computed colours; the border has no width. */
 .canvas { position: absolute; inset: 0; width: 100%; height: 100%; border: 0 solid; color: var(--accent); border-color: var(--text-muted) var(--surface) var(--border-strong) var(--foreground); }
 .pin { position: absolute; top: 0; left: 0; width: 0; height: 0; visibility: hidden; pointer-events: none; }
-.hq { position: absolute; top: var(--space-2); left: var(--space-2); padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--surface-raised); box-shadow: var(--shadow-control); font-size: var(--text-xs); white-space: nowrap; }
-.tip { position: absolute; bottom: var(--space-3); left: 0; display: flex; flex-direction: column; align-items: center; padding: var(--space-1) var(--space-3); translate: -50% 0; border-radius: var(--radius-control); background: var(--surface-raised); box-shadow: var(--shadow-floating); white-space: nowrap; }
+.hq { position: absolute; top: var(--space-2); left: var(--space-2); padding: 0 var(--space-2); border-radius: var(--chip-radius); background: var(--surface-raised); box-shadow: var(--shadow-control); font-size: var(--text-xs); white-space: nowrap; }
+.tip { position: absolute; bottom: var(--space-3); left: 0; display: flex; flex-direction: column; align-items: center; padding: var(--space-1) var(--space-3); translate: -50% 0; border-radius: var(--radius-control); background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); box-shadow: var(--shadow-floating); white-space: nowrap; }
 .tipName { font-weight: var(--weight-medium); }
 
 .controls { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); }

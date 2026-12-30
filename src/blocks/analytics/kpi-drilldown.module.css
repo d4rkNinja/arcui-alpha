@@ -18,7 +18,7 @@
 .card:focus-visible .expand { opacity: 1; }
 .figure { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .value { font: var(--weight-medium) var(--text-2xl) / var(--leading-tight) var(--font-display); font-variant-numeric: tabular-nums; }
-.badge { display: inline-flex; align-items: center; gap: var(--space-1); height: var(--space-6); padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--surface-muted); color: var(--text-secondary); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.badge { display: inline-flex; align-items: center; gap: var(--space-1); height: var(--space-6); padding: 0 var(--space-2); border-radius: var(--chip-radius); background: var(--surface-muted); color: var(--text-secondary); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .good { color: var(--success); background: color-mix(in oklab, var(--success) var(--v2-tint), var(--surface)); }
 .bad { color: var(--danger); background: color-mix(in oklab, var(--danger) var(--v2-tint), var(--surface)); }
 .spark { grid-column: 1 / -1; display: block; width: 100%; height: var(--space-16); margin-top: var(--space-2); animation: draw var(--duration-slow, var(--duration-considered)) var(--ease-enter) backwards; }
@@ -44,7 +44,7 @@
 .prev { fill: none; stroke: var(--border-strong); stroke-width: var(--border-width-thick); stroke-dasharray: var(--space-1) var(--space-1); vector-effect: non-scaling-stroke; }
 .cursorLine { position: absolute; top: 0; bottom: 0; width: var(--border-width); background: var(--border-strong); pointer-events: none; }
 .cursorDot { position: absolute; width: var(--space-2-5, var(--space-3)); height: var(--space-2-5, var(--space-3)); translate: -50% -50%; border: var(--border-width-thick) solid var(--surface); border-radius: var(--radius-pill); background: var(--accent); pointer-events: none; }
-.tip { position: absolute; z-index: var(--z-tooltip); top: 0; display: flex; flex-direction: column; width: max-content; padding: var(--space-2) var(--space-3); border-radius: var(--radius-control); background: var(--surface-raised); box-shadow: var(--shadow-floating); pointer-events: none; translate: var(--space-3) 0; font-variant-numeric: tabular-nums; }
+.tip { position: absolute; z-index: var(--z-tooltip); top: 0; display: flex; flex-direction: column; width: max-content; padding: var(--space-2) var(--space-3); border-radius: var(--radius-control); background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); box-shadow: var(--shadow-floating); pointer-events: none; translate: var(--space-3) 0; font-variant-numeric: tabular-nums; }
 .tip[data-flip] { translate: calc(-100% - var(--space-3)) 0; }
 .tip span { color: var(--text-secondary); }
 .tip strong { font: var(--weight-medium) var(--text-base) / var(--leading-snug) var(--font-body); }

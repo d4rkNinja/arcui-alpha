@@ -28,7 +28,7 @@
 .range { top: calc(var(--unit) * 5); right: calc(var(--unit) * 5); }
 .plate > .action { position: absolute; left: calc(var(--unit) * 6); right: calc(var(--unit) * 6); bottom: calc(var(--unit) * 5); }
 
-.toast { left: calc(var(--unit) * 14); right: calc(var(--unit) * -5); bottom: calc(var(--unit) * 19); display: flex; align-items: center; gap: calc(var(--unit) * 3); padding: calc(var(--unit) * 3) calc(var(--unit) * 4); border-radius: var(--radius-panel); background: var(--surface-raised); box-shadow: var(--shadow-floating); }
+.toast { left: calc(var(--unit) * 14); right: calc(var(--unit) * -5); bottom: calc(var(--unit) * 19); display: flex; align-items: center; gap: calc(var(--unit) * 3); padding: calc(var(--unit) * 3) calc(var(--unit) * 4); border-radius: var(--radius-panel); background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); box-shadow: var(--shadow-floating); }
 .tick { display: grid; place-items: center; flex: none; width: calc(var(--unit) * 7); height: calc(var(--unit) * 7); border-radius: 50%; background: color-mix(in oklab, var(--success) var(--v2-tint), var(--surface)); color: var(--success); }
 .toastText { display: grid; }
 .toastText strong { font-weight: var(--weight-medium); }

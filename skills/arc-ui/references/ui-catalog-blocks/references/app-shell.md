@@ -63,7 +63,7 @@ Used by: `crm-contacts`, `docs-sidebar`, `docs-site`, `gantt-timeline`, `help-ce
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-strong`, `--card-gap`, `--card-pad`, `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--foreground`, `--nav-item-height`, `--radius-control`, `--radius-panel`, `--ring`, `--ring-strong`, `--row-height`, `--shadow-floating`, `--shadow-raised`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--accent-foreground`, `--accent-strong`, `--card-gap`, `--card-pad`, `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--foreground`, `--nav-item-height`, `--radius-control`, `--radius-panel`, `--ring`, `--ring-strong`, `--row-height`, `--shadow-floating`, `--shadow-raised`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 

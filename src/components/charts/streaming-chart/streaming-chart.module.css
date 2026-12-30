@@ -13,7 +13,7 @@
 .dot { fill: var(--accent); stroke: var(--surface); stroke-width: var(--border-width-thick); }
 .cross { stroke: var(--border-strong); stroke-width: var(--border-width); shape-rendering: crispEdges; }
 .foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
-.status { display: inline-flex; flex: none; align-items: center; gap: var(--space-2); min-height: var(--control-height-md); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); background: var(--surface); box-shadow: 0 0 0 var(--border-width) var(--ring), var(--shadow-control); color: var(--foreground); font: inherit; font-weight: var(--weight-medium); cursor: pointer; transition: box-shadow var(--duration-fast) var(--ease-standard), scale var(--duration-fast) var(--ease-standard); }
+.status { display: inline-flex; flex: none; align-items: center; gap: var(--space-2); min-height: var(--control-height-md); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-control); background: var(--surface); box-shadow: 0 0 0 var(--border-width) var(--ring), var(--shadow-control); color: var(--foreground); font: inherit; font-weight: var(--weight-medium); cursor: pointer; transition: box-shadow var(--duration-fast) var(--ease-standard), scale var(--duration-fast) var(--ease-standard); }
 .status:active { scale: var(--press-scale); }
 .status:focus-visible { outline: var(--focus-outline-width) solid var(--accent); outline-offset: var(--focus-outline-offset); }
 .facts { min-width: 0; color: var(--text-secondary); font-variant-numeric: tabular-nums; }

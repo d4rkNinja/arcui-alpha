@@ -1,5 +1,5 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. Restyled: a floating sheet with a plain tone glyph, one follow-up action and a clock you can stop. */
-.toast { --tile: var(--success); position: relative; display: flex; width: min(100%, calc(var(--unit) * 104)); min-width: 0; align-items: center; gap: var(--space-3); overflow: hidden; padding: var(--space-3) var(--space-2) var(--space-3) var(--space-4); border-radius: var(--radius-panel); background: var(--surface-raised); box-shadow: var(--shadow-floating); color: var(--foreground); letter-spacing: var(--tracking-body); }
+.toast { --tile: var(--success); position: relative; display: flex; width: min(100%, calc(var(--unit) * 104)); min-width: 0; align-items: center; gap: var(--space-3); overflow: hidden; padding: var(--space-3) var(--space-2) var(--space-3) var(--space-4); border-radius: var(--radius-panel); background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); box-shadow: var(--shadow-floating); color: var(--foreground); letter-spacing: var(--tracking-body); }
 .toast[data-tone="info"] { --tile: var(--info, var(--accent)); }
 .toast[data-tone="warning"] { --tile: var(--warning); }
 .toast[data-tone="danger"] { --tile: var(--danger); }

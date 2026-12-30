@@ -16,7 +16,7 @@
 .trigger[data-state="open"] .chevron { rotate: 180deg; color: var(--link-accent); }
 .hint { color: var(--text-muted); font-size: var(--text-sm); line-height: var(--leading-body); }
 /* Radix holds the animation until the menu is positioned, so it always grows from the trigger edge. */
-.content { --menu-x: 0px; --menu-y: calc(-1 * var(--distance-sm)); box-sizing: border-box; z-index: calc(var(--z-tooltip) + 920); width: var(--radix-select-trigger-width); min-width: var(--radix-select-trigger-width); max-width: min(var(--width-panel), calc(100vw - var(--space-6))); max-height: min(calc(var(--unit) * 80), var(--radix-select-content-available-height)); overflow: hidden; border-radius: var(--radius-panel); padding: var(--menu-pad); background: var(--surface-raised); color: var(--foreground); box-shadow: var(--shadow-floating); transform-origin: var(--radix-select-content-transform-origin); animation: select-in var(--duration-standard) var(--ease-enter) both; }
+.content { --menu-x: 0px; --menu-y: calc(-1 * var(--distance-sm)); box-sizing: border-box; z-index: calc(var(--z-tooltip) + 920); width: var(--radix-select-trigger-width); min-width: var(--radix-select-trigger-width); max-width: min(var(--width-panel), calc(100vw - var(--space-6))); max-height: min(calc(var(--unit) * 80), var(--radix-select-content-available-height)); overflow: hidden; border-radius: var(--radius-panel); padding: var(--menu-pad); background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); color: var(--foreground); box-shadow: var(--shadow-floating); transform-origin: var(--radix-select-content-transform-origin); animation: select-in var(--duration-standard) var(--ease-enter) both; }
 .content[data-side="top"] { --menu-y: var(--distance-sm); }
 .content[data-side="left"] { --menu-x: var(--distance-sm); --menu-y: 0px; }
 .content[data-side="right"] { --menu-x: calc(-1 * var(--distance-sm)); --menu-y: 0px; }
@@ -33,8 +33,8 @@
 .item[data-disabled] { opacity: var(--opacity-disabled); }
 .indicator { position: absolute; right: var(--space-2-5); display: inline-flex; align-items: center; color: var(--link-accent); }
 .scrollButton { display: grid; height: var(--control-height-xs); place-items: center; color: var(--text-muted); }
-@keyframes select-in { from { opacity: 0; transform: translate(var(--menu-x), var(--menu-y)) scale(var(--scale-enter)); } }
-@keyframes select-out { to { opacity: 0; transform: translate(var(--menu-x), var(--menu-y)) scale(var(--scale-press-wide)); } }
+@keyframes select-in { from { opacity: 0; filter: blur(var(--blur-enter)); transform: translate(var(--menu-x), var(--menu-y)) scale(var(--scale-enter)); } }
+@keyframes select-out { to { opacity: 0; filter: blur(var(--blur-exit)); transform: translate(var(--menu-x), var(--menu-y)) scale(var(--scale-press-wide)); } }
 @media (prefers-reduced-motion: reduce) { .trigger, .chevron { transition: none; } .content { animation: select-fade var(--duration-instant) var(--ease-standard) both; } .content[data-state="closed"] { animation: select-fade-out var(--duration-instant) var(--ease-standard) both; } }
 @keyframes select-fade { from { opacity: 0; } }
 @keyframes select-fade-out { to { opacity: 0; } }

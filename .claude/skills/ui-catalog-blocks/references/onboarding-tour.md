@@ -50,7 +50,7 @@ Follows the density mode through `--check-size`, `--control-height-lg`, `--contr
 ## Motion
 
 - A `GlideHighlight` follows the pointer and keyboard between rows.
-- Presets: `draw`, `transitions`.
+- Presets: `defocus`, `draw`, `transitions`.
 - Entrances and exits are animated and can be interrupted.
 - Position and size changes are animated with shared layout.
 - Has an explicit reduced motion branch.

@@ -15,15 +15,15 @@
 .count { min-width: 3.5ch; padding-inline: var(--space-1); color: var(--text-muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; text-align: right; }
 .grow { flex: 1; }
 .divider { width: 1px; height: calc(var(--unit) * 4.5); margin-inline: var(--space-1); background: var(--border-subtle); }
-.tool { display: inline-grid; width: calc(var(--unit) * 8.5); height: calc(var(--unit) * 8.5); flex: none; place-items: center; padding: 0; border: 0; border-radius: var(--radius-2xl); background: transparent; color: var(--text-secondary); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard), opacity var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard); }
+.tool { display: inline-grid; width: calc(var(--unit) * 8.5); height: calc(var(--unit) * 8.5); flex: none; place-items: center; padding: 0; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--text-secondary); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard), opacity var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard); }
 .tool:disabled { cursor: default; opacity: var(--opacity-disabled); }
 .tool:active:not(:disabled) { background: var(--surface-muted); color: var(--foreground); }
-.search .tool { width: calc(var(--unit) * 6.5); height: calc(var(--unit) * 6.5); border-radius: calc(var(--radius-md) + var(--space-px)); }
+.search .tool { width: calc(var(--unit) * 6.5); height: calc(var(--unit) * 6.5); border-radius: calc(var(--radius-control) - var(--space-1)); }
 .search .tool:active:not(:disabled) { background: var(--surface-muted); }
 
 /* Tree. Rows are one fixed height, so scrolling can aim at where a row will settle. */
 .tree { position: relative; max-height: var(--json-max-height, calc(var(--unit) * 105)); padding: var(--space-2) var(--space-3); overflow: auto; overflow-anchor: none; overscroll-behavior: contain; font-family: var(--mono); font-size: var(--text-sm); font-variant-ligatures: none; letter-spacing: 0; scrollbar-width: thin; }
-.row { position: relative; border-radius: var(--radius-lg); cursor: default; outline: none; -webkit-tap-highlight-color: transparent; }
+.row { position: relative; border-radius: calc(var(--radius-md) + var(--space-px)); cursor: default; outline: none; -webkit-tap-highlight-color: transparent; }
 .highlight { position: absolute; inset: 1px 0; border-radius: calc(var(--radius-md) + var(--space-px)); background: var(--surface-muted); }
 .line { position: relative; display: flex; height: calc(var(--unit) * 7.5); min-width: 0; align-items: center; gap: var(--space-2); padding-right: var(--space-2); padding-left: calc(var(--space-1) + var(--level, 0) * var(--indent)); white-space: nowrap; }
 .row[data-kind="node"] .line { cursor: pointer; }
@@ -70,7 +70,7 @@
 .pathBar { display: flex; min-width: 0; align-items: center; gap: var(--space-3); margin: var(--space-1) var(--space-3) var(--space-3); padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3); border-radius: var(--radius-control); background: var(--surface-muted); }
 .path { min-width: 0; flex: 1; overflow: hidden; color: var(--text-secondary); font-family: var(--mono); font-size: var(--text-sm); letter-spacing: 0; text-overflow: ellipsis; white-space: nowrap; }
 .pathType { flex: none; color: var(--text-muted); font-size: var(--text-xs); }
-.pathCopy { width: calc(var(--unit) * 7.5); height: calc(var(--unit) * 7.5); border-radius: var(--radius-lg); }
+.pathCopy { width: calc(var(--unit) * 7.5); height: calc(var(--unit) * 7.5); border-radius: calc(var(--radius-control) - var(--space-1)); }
 
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 

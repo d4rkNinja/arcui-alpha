@@ -9,8 +9,8 @@
 .card { position: absolute; inset: 0; padding: var(--space-1); overflow: hidden; border: 0; border-radius: var(--radius-control); background: var(--surface-raised); box-shadow: var(--shadow-raised); cursor: pointer; pointer-events: auto; transition: box-shadow var(--duration-fast) var(--ease-standard); }
 .card:focus-visible { box-shadow: var(--shadow-floating); }
 @media (hover: hover) and (pointer: fine) { .card:hover { box-shadow: var(--shadow-floating); } }
-.img { display: block; width: 100%; height: 100%; border-radius: var(--radius-xs); object-fit: cover; user-select: none; }
-.tag { position: absolute; inset: auto var(--space-2) var(--space-2); overflow: hidden; padding: var(--space-0-5) var(--space-2); border-radius: var(--radius-pill); background: var(--surface-raised); color: var(--foreground); font-size: var(--text-xs); text-align: center; text-overflow: ellipsis; white-space: nowrap; opacity: 0; translate: 0 var(--distance-sm); transition: opacity var(--duration-fast) var(--ease-standard), translate var(--duration-fast) var(--ease-standard); }
+.img { display: block; width: 100%; height: 100%; border-radius: calc(var(--radius-control) - var(--space-1)); object-fit: cover; user-select: none; }
+.tag { position: absolute; inset: auto var(--space-2) var(--space-2); overflow: hidden; padding: var(--space-0-5) var(--space-2); border-radius: var(--chip-radius); background: var(--surface-raised); color: var(--foreground); font-size: var(--text-xs); text-align: center; text-overflow: ellipsis; white-space: nowrap; opacity: 0; translate: 0 var(--distance-sm); transition: opacity var(--duration-fast) var(--ease-standard), translate var(--duration-fast) var(--ease-standard); }
 .card:focus-visible .tag { opacity: 1; translate: none; }
 @media (hover: hover) and (pointer: fine) { .card:hover .tag { opacity: 1; translate: none; } }
 .flap { position: absolute; left: 0; right: 0; bottom: var(--folder-label); z-index: calc(var(--z-raised) + 2); height: var(--folder-flap); border-radius: var(--radius-panel); background: var(--folder-front); box-shadow: var(--shadow-floating), inset 0 var(--border-width) 0 color-mix(in oklab, var(--surface) 34%, transparent); transform-origin: 50% 100%; pointer-events: none; }
@@ -21,7 +21,7 @@
 .scrim { position: absolute; inset: 0; border-radius: var(--radius-surface); z-index: calc(var(--z-raised) + 5); background: color-mix(in oklab, var(--background) 80%, transparent); }
 .previewWrap { position: absolute; inset: 0; z-index: calc(var(--z-raised) + 6); display: grid; place-items: center; pointer-events: none; }
 .preview { display: flex; flex-direction: column; gap: var(--space-2); max-height: 100%; margin: 0; padding: var(--space-2); overflow: hidden; border-radius: var(--radius-surface); background: var(--surface-raised); box-shadow: var(--shadow-floating); pointer-events: auto; }
-.previewImg { display: block; width: 100%; min-height: 0; aspect-ratio: 320 / 368; border-radius: var(--radius-panel); object-fit: cover; }
+.previewImg { display: block; width: 100%; min-height: 0; aspect-ratio: 320 / 368; border-radius: calc(var(--radius-surface) - var(--space-2)); object-fit: cover; }
 .previewNote { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding-inline-start: var(--space-2); }
 .previewTitle { min-width: 0; overflow: hidden; font-size: var(--text-base); font-weight: var(--weight-medium); text-overflow: ellipsis; white-space: nowrap; }
 .close { display: grid; flex: none; place-items: center; width: var(--control-height-md); height: var(--control-height-md); padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--surface-muted); color: var(--foreground); cursor: pointer; transition: var(--transition-colors); }

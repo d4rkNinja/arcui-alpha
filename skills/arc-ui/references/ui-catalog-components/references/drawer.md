@@ -75,7 +75,7 @@ Used by: `app-shell`, `member-profile`, `notification-preferences`, `week-calend
 
 ## Tokens
 
-`--accent`, `--border-strong`, `--danger`, `--dialog-pad`, `--foreground`, `--radius-surface`, `--ring`, `--shadow-modal`, `--success`, `--surface-raised`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--border-strong`, `--danger`, `--dialog-pad`, `--foreground`, `--radius-surface`, `--ring`, `--shadow-modal`, `--success`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 

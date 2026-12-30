@@ -59,11 +59,11 @@ Used by: `marketing-site`.
 
 ## Tokens
 
-`--accent`, `--danger`, `--foreground`, `--radius-control`, `--success`, `--text-muted`, `--text-secondary`
+`--accent`, `--danger`, `--foreground`, `--radius-control`, `--radius-surface`, `--success`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--radius-control`, `--space-10`, `--space-3`, `--space-4`, `--space-6`, `--space-8`.
+Follows the density mode through `--radius-control`, `--radius-surface`, `--space-10`, `--space-3`, `--space-4`, `--space-6`, `--space-8`.
 
 ## Motion
 

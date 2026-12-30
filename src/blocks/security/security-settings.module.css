@@ -6,7 +6,7 @@
   background: var(--surface);
   color: var(--foreground);
   border-radius: var(--radius-surface);
-  box-shadow: var(--shadow-raised);
+  box-shadow: var(--shadow-resting);
 }
 .header { padding-bottom: var(--space-5); }
 .title { margin: 0; font-size: var(--text-xl); font-weight: var(--weight-medium); }
@@ -25,11 +25,11 @@
 .hint { font-size: var(--text-sm); color: var(--text-secondary); }
 
 .rail { position: relative; isolation: isolate; display: flex; flex-wrap: wrap; gap: var(--space-1); margin: var(--space-4) 0 0; padding: var(--space-0-5); list-style: none; }
-.marker { z-index: -1; border-radius: var(--radius-pill); background: var(--accent-soft); }
+.marker { z-index: -1; border-radius: var(--radius-control); background: var(--accent-soft); }
 .railStep {
   display: inline-flex; align-items: center; gap: var(--space-2);
   min-height: var(--control-height-md); padding-inline: var(--space-3);
-  border: 0; border-radius: var(--radius-pill); background: none;
+  border: 0; border-radius: var(--radius-control); background: none;
   font: inherit; font-size: var(--text-sm); color: var(--text-secondary); cursor: pointer;
   transition: color var(--duration-fast) var(--ease-standard);
 }

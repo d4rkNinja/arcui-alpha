@@ -450,7 +450,7 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
   }, [open, trigger, value.mentions, value.text]);
 
   const optionId = (index: number) => `${uid}-option-${index}`;
-  const popIn = reduced ? { opacity: 0 } : { opacity: 0, scale: .96, y: anchor?.above ? 4 : -4 };
+  const popIn = reduced ? { opacity: 0 } : { opacity: 0, scale: .96, y: anchor?.above ? 4 : -4, filter: `blur(${motionTokens.blur.soft}px)` };
   const countLabel = open ? (suggestions.length ? `${suggestions.length} ${trigger?.kind === "person" ? (suggestions.length === 1 ? "person" : "people") : (suggestions.length === 1 ? "channel" : "channels")}` : "No matches") : "";
 
   return <div ref={rootRef} className={[styles.root, className].filter(Boolean).join(" ")} data-disabled={disabled || undefined}>
@@ -491,7 +491,7 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
         data-above={anchor.above || undefined}
         style={{ left: anchor.x, top: anchor.y, height: panelHeight, transformOrigin: anchor.above ? "14px 100%" : "14px 0" }}
         initial={popIn}
-        animate={{ opacity: 1, scale: 1, y: 0, transition: reduced ? { duration: duration.fast } : { ...spring.snappy, opacity: { duration: duration.fast, ease: enter } } }}
+        animate={{ opacity: 1, scale: 1, y: 0, ...(reduced ? {} : { filter: "blur(0px)", transitionEnd: { filter: "none" } }), transition: reduced ? { duration: duration.fast } : { ...spring.snappy, opacity: { duration: duration.fast, ease: enter }, filter: { duration: duration.fast, ease: enter } } }}
         exit={{ ...popIn, transition: { duration: duration.exit * .7, ease: standard } }}
         onMouseDown={event => event.preventDefault()}
       >

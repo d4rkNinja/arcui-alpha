@@ -42,7 +42,7 @@ Used by: `app-shell`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-soft`, `--control-height-md`, `--control-height-sm`, `--foreground`, `--radius-control`, `--radius-surface`, `--ring`, `--shadow-accent`, `--shadow-floating`, `--success`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--accent-soft`, `--control-height-md`, `--control-height-sm`, `--foreground`, `--radius-control`, `--radius-surface`, `--ring`, `--shadow-accent`, `--shadow-floating`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
@@ -50,7 +50,7 @@ Follows the density mode through `--control-height-md`, `--control-height-sm`, `
 
 ## Motion
 
-- Presets: `pop`, `swap`, `transitions`.
+- Presets: `defocus`, `pop`, `swap`, `transitions`.
 - Entrances and exits are animated and can be interrupted.
 - Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.
@@ -62,7 +62,7 @@ Follows the density mode through `--control-height-md`, `--control-height-sm`, `
 - Results are role=option buttons with aria-selected, grouped in labelled role=group containers.
 - A polite live region announces the result count, or No results, as the query changes.
 - It renders inline, not in a modal. Put it in a dialog yourself if it should trap focus and close on outside click.
-- Handles `ArrowDown`, `ArrowUp`, `Home`, `End`, `ArrowRight`, `ArrowLeft`, `Enter`, `Escape`.
+- Handles `Home`, `End`, `ArrowDown`, `ArrowUp`, `ArrowRight`, `ArrowLeft`, `Enter`, `Escape`.
 - Announces results to screen readers.
 
 ## Responsive

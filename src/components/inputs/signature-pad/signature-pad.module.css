@@ -17,7 +17,7 @@
 /* A pad focused by drawing on it shows no ring until a key is pressed. */
 .pad[data-quiet] { --focus-outline: transparent; }
 .pad[data-locked] { cursor: default; background: var(--surface-muted); }
-.stamp { position: absolute; top: var(--space-3); right: var(--space-3); z-index: var(--z-raised); display: inline-flex; align-items: center; gap: var(--space-1-5); padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2); border-radius: var(--radius-pill); background: color-mix(in oklab, var(--success) var(--v2-tint), var(--surface)); color: var(--foreground); font-size: var(--text-sm); font-weight: var(--weight-medium); pointer-events: none; }
+.stamp { position: absolute; top: var(--space-3); right: var(--space-3); z-index: var(--z-raised); display: inline-flex; align-items: center; gap: var(--space-1-5); padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2); border-radius: var(--chip-radius); background: color-mix(in oklab, var(--success) var(--v2-tint), var(--surface)); color: var(--foreground); font-size: var(--text-sm); font-weight: var(--weight-medium); pointer-events: none; }
 .stamp svg { width: var(--icon-md); height: var(--icon-md); fill: none; stroke: var(--success); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 .guide { position: absolute; inset: 0; pointer-events: none; }

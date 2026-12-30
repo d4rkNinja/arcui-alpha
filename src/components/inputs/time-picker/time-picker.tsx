@@ -9,6 +9,7 @@ import { Icon as Glyph } from "../../../utilities/arc/icons";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { GlideHighlight } from "../../../design-system/motion/indicator";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
+import { defocus } from "../../../design-system/motion/presets";
 import styles from "./time-picker.module.css";
 
 export interface TimePickerProps {
@@ -115,9 +116,9 @@ export function TimePicker({ label, value, defaultValue = "09:00", onChange, des
         <Glyph icon={ChevronDown} className={styles.chevron} />
       </button>
       <AnimatePresence initial={false}>{open && <motion.div id={`${id}-listbox`} className={styles.menu} role="listbox" aria-label={`${label} options`}
-        initial={reduce ? { opacity: 0 } : { opacity: 0, y: -6, scale: .97 }}
-        animate={{ opacity: 1, y: 0, scale: 1, transition: reduce ? { duration: 0 } : { ...motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast, ease: enter } } }}
-        exit={{ opacity: 0, ...(reduce ? {} : { y: -4, scale: .98 }), transition: { duration: reduce ? 0 : motionTokens.duration.instant, ease: standard } }}>
+        initial={reduce ? { opacity: 0 } : { opacity: 0, y: -6, scale: .97, filter: defocus(motionTokens.blur.soft) }}
+        animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)", transitionEnd: { filter: "none" }, transition: reduce ? { duration: 0 } : { ...motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast, ease: enter } } }}
+        exit={{ opacity: 0, ...(reduce ? {} : { y: -4, scale: .98, filter: defocus(motionTokens.blur.subtle) }), transition: { duration: reduce ? 0 : motionTokens.duration.instant, ease: standard } }}>
         <GlideHighlight selector='[data-active="true"]' className={styles.glide} />
         {options.map((option, index) => <button ref={node => { optionRefs.current[index] = node; }} id={`${id}-option-${index}`} type="button" role="option" tabIndex={-1} onMouseDown={event => event.preventDefault()} aria-selected={option === selected} data-active={activeIndex === index || undefined} data-hour={option.endsWith(":00") || undefined} className={styles.option} key={option} onPointerMove={event => { if (event.pointerType !== "touch" && activeIndex !== index) { pointerMove.current = true; setActiveIndex(index); } }} onClick={() => choose(option)}><span>{display(option)}</span>{getOptionHint?.(option) && <span className={styles.hint}>{getOptionHint(option)}</span>}{option === selected && <Glyph icon={Tick02Icon} />}</button>)}
       </motion.div>}</AnimatePresence>

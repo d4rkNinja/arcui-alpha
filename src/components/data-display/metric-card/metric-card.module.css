@@ -14,7 +14,7 @@
 
 /* The sparkline bleeds to the card's edges, so the history reads as part of the surface. */
 .spark { position: relative; height: calc(var(--unit) * 20); margin: var(--space-3) calc(-1 * var(--card-pad)) 0; cursor: crosshair; touch-action: pan-y; outline: none; overflow: clip; overflow-clip-margin: var(--space-2); }
-.card > .spark:last-child { margin-bottom: calc(-1 * var(--card-pad)); border-end-start-radius: var(--radius-panel); border-end-end-radius: var(--radius-panel); overflow: hidden; }
+.card > .spark:last-child { margin-bottom: calc(-1 * var(--card-pad)); border-end-start-radius: calc(var(--radius-surface) - var(--border-width)); border-end-end-radius: calc(var(--radius-surface) - var(--border-width)); overflow: hidden; }
 .spark:focus-visible { outline: var(--focus-outline-width) solid var(--accent); outline-offset: calc(-1 * var(--focus-outline-width)); }
 .spark svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .area { fill: var(--accent-soft); }

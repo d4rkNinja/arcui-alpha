@@ -62,7 +62,7 @@ export function Mention() {
 
 ## Tokens
 
-`--control-height-lg`, `--foreground`, `--radius-panel`, `--ring`, `--shadow-floating`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--control-height-lg`, `--foreground`, `--radius-panel`, `--ring`, `--shadow-floating`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 

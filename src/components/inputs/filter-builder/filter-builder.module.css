@@ -13,7 +13,7 @@
 .rowWrap:has([aria-expanded="true"], [role="dialog"], [role="listbox"]) { position: relative; z-index: var(--z-header); overflow: visible; }
 .row { display: grid; grid-template-columns: calc(var(--unit) * 14) minmax(0, 1fr); align-items: center; gap: var(--space-2); padding: var(--space-1) var(--border-width); }
 .where { color: var(--text-muted); text-align: center; }
-.join { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: var(--control-height-sm); overflow: hidden; border: 0; border-radius: var(--radius-pill); background: var(--accent-soft); color: var(--link-accent); font: inherit; font-weight: var(--weight-medium); cursor: pointer; transition: var(--transition-control); }
+.join { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: var(--control-height-sm); overflow: hidden; border: 0; border-radius: var(--chip-radius); background: var(--accent-soft); color: var(--link-accent); font: inherit; font-weight: var(--weight-medium); cursor: pointer; transition: var(--transition-control); }
 .join:active { scale: var(--scale-press); }
 .join:focus-visible { outline: var(--border-width-thick) solid var(--accent); outline-offset: var(--border-width-thick); }
 
@@ -67,7 +67,7 @@
 .resultMeta { color: var(--text-muted); font-size: var(--text-xs); }
 .resultAside { display: inline-flex; align-items: center; gap: var(--space-3); margin-inline-start: auto; }
 .resultSeats { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-.plan { display: inline-flex; justify-content: center; align-items: center; min-width: calc(var(--unit) * 14); height: var(--chip-height); padding-inline: var(--chip-pad-x); border-radius: var(--radius-pill); background: var(--surface-muted); color: var(--text-secondary); font-size: var(--text-xs); font-weight: var(--weight-medium); }
+.plan { display: inline-flex; justify-content: center; align-items: center; min-width: calc(var(--unit) * 14); height: var(--chip-height); padding-inline: var(--chip-pad-x); border-radius: var(--chip-radius); background: var(--surface-muted); color: var(--text-secondary); font-size: var(--text-xs); font-weight: var(--weight-medium); }
 .planPro { background: var(--accent-soft); color: var(--link-accent); }
 .noResults { margin: 0; padding: var(--space-5); color: var(--text-secondary); text-align: center; }
 .note { margin: var(--space-3) 0 0; color: var(--text-muted); font-size: var(--text-xs); text-align: center; }

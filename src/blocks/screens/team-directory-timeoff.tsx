@@ -99,7 +99,7 @@ export function TimeOff({ people, requests, onDecide, onSelect }: TimeOffProps) 
               <motion.li key={r.id} layout="position">
                 <Avatar name={who.name} size="sm" aria-hidden />
                 <span className={css.requestText}><span className={css.name}>{who.name}</span><span className={css.muted}>{r.kind}</span></span>
-                {r.from <= directoryNow.day && r.to >= directoryNow.day && <Badge tone="info" pill>Out now</Badge>}
+                {r.from <= directoryNow.day && r.to >= directoryNow.day && <Badge tone="info">Out now</Badge>}
                 <span className={css.range}>{rangeLabel(r.from, r.to)}</span>
               </motion.li>
             )

@@ -70,7 +70,7 @@ Used by: `customer-logos`, `inbox-triage`, `invoice-studio`, `project-board`, `s
 
 ## Tokens
 
-`--accent`, `--danger`, `--dialog-pad`, `--dialog-width`, `--foreground`, `--radius-surface`, `--shadow-modal`, `--success`, `--surface-raised`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--danger`, `--dialog-pad`, `--dialog-width`, `--foreground`, `--radius-surface`, `--shadow-modal`, `--success`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 

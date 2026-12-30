@@ -50,15 +50,15 @@ Built from: `button`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-soft`, `--accent-strong`, `--border-strong`, `--control-height-md`, `--foreground`, `--radius-panel`, `--radius-surface`, `--shadow-floating`, `--shadow-raised`, `--shadow-resting`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--accent-soft`, `--accent-strong`, `--border-strong`, `--control-height-md`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--shadow-floating`, `--shadow-raised`, `--shadow-resting`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--radius-panel`, `--radius-surface`, `--space-10`, `--space-3`, `--space-4`.
+Follows the density mode through `--control-height-md`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-10`, `--space-3`, `--space-4`.
 
 ## Motion
 
-- Presets: `collapse`.
+- Presets: `collapse`, `defocus`.
 - Entrances and exits are animated and can be interrupted.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.

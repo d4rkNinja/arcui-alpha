@@ -28,7 +28,7 @@
 .months button:disabled { cursor: default; opacity: var(--opacity-disabled); }
 .months .monthGlide { border-radius: var(--radius-control); background: var(--highlight); }
 .months .monthMark { border-radius: var(--radius-control); background: var(--accent); box-shadow: var(--shadow-accent); }
-@keyframes months-in { from { opacity: 0; scale: var(--scale-enter); } }
+@keyframes months-in { from { opacity: 0; filter: blur(var(--blur-enter)); scale: var(--scale-enter); } }
 .weekdays, .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); column-gap: var(--space-1); }
 .weekdays { margin-bottom: var(--space-2); color: var(--text-muted); font-size: var(--text-xs); font-weight: var(--weight-medium); line-height: var(--line-md); text-align: center; }
 .weekdays span { min-width: 0; overflow: hidden; }

@@ -54,7 +54,7 @@ Built from: `animated-counter`, `avatar`, `avatar-group`, `button`.
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--accent-soft-hover`, `--card-pad`, `--control-height-sm`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-height`, `--field-shadow`, `--foreground`, `--indicator-radius`, `--menu-item-height`, `--menu-item-pad-x`, `--menu-item-radius`, `--menu-pad`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--row-height`, `--shadow-control`, `--shadow-floating`, `--shadow-resting`, `--surface`, `--surface-muted`, `--surface-raised`, `--surface-selected`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-line`, `--accent-soft-hover`, `--card-pad`, `--chip-radius`, `--control-height-sm`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-height`, `--field-shadow`, `--foreground`, `--indicator-radius`, `--menu-item-height`, `--menu-item-pad-x`, `--menu-item-radius`, `--menu-pad`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--row-height`, `--shadow-control`, `--shadow-floating`, `--shadow-resting`, `--surface`, `--surface-muted`, `--surface-selected`, `--text-muted`, `--text-secondary`
 
 ## Density
 

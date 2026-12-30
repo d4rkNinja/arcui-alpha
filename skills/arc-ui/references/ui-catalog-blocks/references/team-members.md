@@ -37,7 +37,7 @@ Used by: `saas-app`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--control-height-md`, `--control-height-xs`, `--danger`, `--field-height`, `--foreground`, `--radius-surface`, `--ring`, `--row-height`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--accent-soft`, `--chip-radius`, `--control-height-md`, `--control-height-xs`, `--danger`, `--field-height`, `--foreground`, `--radius-surface`, `--ring`, `--row-height`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 

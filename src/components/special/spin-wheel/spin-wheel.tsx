@@ -6,7 +6,7 @@ import { iconSize, duration, easing, spring } from '../../../design-system/token
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { clamp } from '../../../utilities/cx'
-import { collapse } from '../../../design-system/motion/presets'
+import { collapse, defocus } from '../../../design-system/motion/presets'
 import { Button } from '../../actions/button/button'
 import { POINTER_PATH } from './spin-wheel-art'
 import s from './spin-wheel.module.css'
@@ -598,8 +598,8 @@ export function SpinWheel({
                 key="reward"
                 className={s.reward}
                 data-card
-                initial={reduced ? { opacity: 0 } : { opacity: 0, y: -28, scale: 0.94 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
+                initial={reduced ? { opacity: 0 } : { opacity: 0, y: -28, scale: 0.94, filter: defocus() }}
+                animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }}
                 exit={{ opacity: 0, transition: { duration: duration.exit, ease: easing.exit } }}
                 transition={reduced ? { duration: duration.standard, ease: easing.standard } : spring.playful}
               >

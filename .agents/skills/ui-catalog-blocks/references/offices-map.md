@@ -43,7 +43,7 @@ Built from: `avatar-group`, `badge`, `copy-button`, `stats-band`, `toggle-group`
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--foreground`, `--radius-panel`, `--radius-surface`, `--ring-strong`, `--shadow-raised`, `--shadow-resting`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-soft`, `--chip-radius`, `--foreground`, `--radius-panel`, `--radius-surface`, `--ring-strong`, `--shadow-raised`, `--shadow-resting`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 

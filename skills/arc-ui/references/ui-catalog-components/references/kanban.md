@@ -42,11 +42,11 @@ Used by: `crm-app`, `productivity-workspace`.
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--accent-soft`, `--border-strong`, `--control-height-lg`, `--control-height-sm`, `--foreground`, `--radius-panel`, `--radius-surface`, `--shadow-floating`, `--shadow-raised`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--accent-line`, `--accent-soft`, `--border-strong`, `--control-height-lg`, `--control-height-sm`, `--foreground`, `--radius-surface`, `--shadow-floating`, `--shadow-raised`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
-Follows the density mode through `--control-height-lg`, `--control-height-sm`, `--radius-panel`, `--radius-surface`, `--space-3`, `--space-4`.
+Follows the density mode through `--control-height-lg`, `--control-height-sm`, `--radius-surface`, `--space-3`, `--space-4`.
 
 ## Motion
 

@@ -1,7 +1,7 @@
 /** Text style classes (.v2-display, .v2-title, ...) and status badges, built only from type tokens. */
 export const type = `:where(:root) {
-  & .v2-display { font: var(--weight-medium) var(--v2-text-display)/var(--v2-leading-display) var(--font-display); letter-spacing: var(--tracking-display); }
-  & .v2-title { font: var(--weight-medium) var(--v2-text-title)/var(--v2-leading-title) var(--font-body); letter-spacing: var(--tracking-tight); }
+  & .v2-display { font: var(--weight-semibold) var(--v2-text-display)/var(--v2-leading-display) var(--font-display); letter-spacing: var(--tracking-display); }
+  & .v2-title { font: var(--weight-semibold) var(--v2-text-title)/var(--v2-leading-title) var(--font-body); letter-spacing: var(--tracking-tight); }
   & .v2-heading { font: var(--weight-medium) var(--v2-text-heading)/var(--v2-leading-heading) var(--font-body); letter-spacing: var(--tracking-snug); }
   & .v2-body { font: var(--weight-regular) var(--v2-text-body)/var(--v2-leading-body) var(--font-body); letter-spacing: var(--tracking-body); }
   & .v2-label { font: var(--weight-medium) var(--v2-text-label)/var(--v2-leading-label) var(--font-body); letter-spacing: var(--tracking-body); }
@@ -23,7 +23,7 @@ export const type = `:where(:root) {
   gap: var(--space-1);
   padding: calc(var(--space-1) / 2) var(--space-2);
   border: var(--border-width) solid var(--v2-border);
-  border-radius: var(--radius-pill);
+  border-radius: var(--chip-radius);
   background: var(--v2-bg);
   color: var(--v2-ink);
   font: var(--weight-medium) var(--v2-text-caption)/var(--v2-leading-caption) var(--font-body);

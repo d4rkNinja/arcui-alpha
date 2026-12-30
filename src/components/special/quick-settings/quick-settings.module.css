@@ -69,7 +69,7 @@
 .grow { flex: 1; }
 .channels { margin: 0; padding: 0 var(--space-2); list-style: none; }
 .channels li { padding: var(--space-3) 0; }
-.channels li + li { border-top: var(--border-width) solid var(--border-strong); }
+.channels li + li { border-top: var(--border-width) solid var(--border); }
 .channel { width: 100%; justify-content: space-between; text-align: left; }
 
 .orb:focus-visible, .meter:focus-visible, .mode:focus-visible, .dial:focus-visible { outline: var(--border-width-thick) solid var(--accent); outline-offset: var(--space-0-5); }

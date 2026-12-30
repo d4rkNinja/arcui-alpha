@@ -68,7 +68,7 @@ Built from: `button`, `scroll-area`.
 
 ## Tokens
 
-`--accent-line`, `--accent-soft`, `--border-strong`, `--control-height-md`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-shadow`, `--foreground`, `--menu-item-height`, `--radius-control`, `--radius-panel`, `--shadow-floating`, `--success`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent-line`, `--accent-soft`, `--border-strong`, `--control-height-md`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-shadow`, `--foreground`, `--menu-item-height`, `--radius-control`, `--radius-panel`, `--shadow-floating`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 

@@ -34,7 +34,7 @@
 .root:not([data-open]) .surface::after { border-color: var(--field-border); }
 .root:not([data-open]):has(> .trigger:focus-visible) .surface { background-size: 100% var(--border-width-thick); }
 .root:not([data-open]):has(> .trigger:focus-visible) .surface::after { border-color: var(--accent-line); }
-.root[data-open] .surface { box-shadow: var(--shadow-floating); }
+.root[data-open] .surface { background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); box-shadow: var(--shadow-floating); }
 
 /* Trigger */
 /* The trigger sits in flow above the surface while closed; when open, the surface and its panel rise over it. */

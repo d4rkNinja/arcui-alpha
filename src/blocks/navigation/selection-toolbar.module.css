@@ -1,4 +1,4 @@
-.bar { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); box-sizing: border-box; max-width: 100%; padding: var(--space-2); border-radius: var(--radius-surface); background: var(--surface-raised); color: var(--foreground); box-shadow: var(--shadow-floating); font: var(--weight-regular) var(--text-sm) / var(--leading-body) var(--font-body); }
+.bar { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); box-sizing: border-box; max-width: 100%; padding: var(--space-2); border-radius: var(--radius-surface); background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); color: var(--foreground); box-shadow: var(--shadow-floating); font: var(--weight-regular) var(--text-sm) / var(--leading-body) var(--font-body); }
 .summary { display: inline-flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-3); color: var(--text-secondary); white-space: nowrap; }
 .count { color: var(--accent-strong); font-size: var(--text-lg); font-variant-numeric: tabular-nums; font-weight: var(--weight-medium); }
 .actions { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); padding-inline-start: var(--space-2); border-inline-start: var(--border-width) solid var(--border); }
@@ -13,7 +13,7 @@
 .tally { margin-inline-start: auto; color: var(--text-muted); white-space: nowrap; }
 .list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
 .item { overflow: hidden; }
-.row { display: flex; align-items: center; gap: var(--space-3); min-height: calc(var(--row-height) + var(--space-3)); margin-top: var(--space-0-5); padding: 0 var(--space-4); border-radius: var(--radius-panel); cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard); }
+.row { display: flex; align-items: center; gap: var(--space-3); min-height: calc(var(--row-height) + var(--space-3)); margin-top: var(--space-0-5); padding: 0 var(--space-4); border-radius: calc(var(--radius-surface) - var(--space-2)); cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard); }
 .row:hover { background: var(--highlight); }
 .row[data-selected] { background: var(--accent-soft); }
 .glyph { display: inline-grid; flex: none; color: var(--text-muted); }
@@ -34,3 +34,10 @@
   .text { flex-direction: column; align-items: stretch; gap: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .row { transition: none; } }
+
+/* A narrow host, such as a list column, names itself `selection` and the bar stacks as it does on a phone. */
+@container selection (max-width: 26rem) {
+  .bar { display: flex; justify-content: space-between; width: 100%; }
+  .summary { flex: 1; }
+  .actions { order: 1; flex-basis: 100%; justify-content: center; padding: var(--space-2) 0 0; border-inline-start: 0; border-top: var(--border-width) solid var(--border); }
+}

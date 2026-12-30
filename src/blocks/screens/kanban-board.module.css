@@ -42,10 +42,12 @@
 .cards { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .cards:empty { display: none; }
 .none { margin: 0; padding: var(--space-4) var(--space-2); text-align: center; font-size: var(--text-sm); color: var(--text-muted); }
-.slot { border-radius: var(--radius-panel); border: var(--border-width) dashed var(--accent-line); background: var(--accent-soft); }
+/* Cards sit one gap inside a column, so their corners run concentric with it. */
+.column, .row .cell { --card-radius: calc(var(--radius-surface) - var(--space-2)); }
+.slot { border-radius: var(--card-radius, var(--radius-panel)); border: var(--border-width) dashed var(--accent-line); background: var(--accent-soft); }
 
 /* Card */
-.card { display: grid; gap: var(--space-2); width: 100%; padding: var(--space-3); border: 0; border-radius: var(--radius-panel); background: var(--surface); box-shadow: var(--shadow-control); color: var(--foreground); font: inherit; text-align: start; cursor: grab; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transition: var(--transition-surface); }
+.card { display: grid; gap: var(--space-2); width: 100%; padding: var(--space-3); border: 0; border-radius: var(--card-radius, var(--radius-panel)); background: var(--surface); box-shadow: var(--shadow-control); color: var(--foreground); font: inherit; text-align: start; cursor: grab; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transition: var(--transition-surface); }
 .card[data-open] { box-shadow: 0 0 0 var(--border-width-medium) var(--accent); }
 @media (hover: hover) and (pointer: fine) {
   button.card:hover { box-shadow: var(--shadow-control-hover); }
@@ -61,11 +63,11 @@
 .fact { display: inline-flex; align-items: center; gap: var(--space-1); white-space: nowrap; }
 .fact[data-priority='urgent'], .fact[data-late] { color: var(--danger); }
 .fact[data-priority='high'] svg { color: var(--warning); }
-.chip { padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--surface-muted); line-height: var(--leading-relaxed); }
+.chip { padding: 0 var(--space-2); border-radius: var(--chip-radius); background: var(--surface-muted); line-height: var(--leading-relaxed); }
 
 /* Composer */
 .composer { display: grid; gap: var(--space-1); }
-.draft { width: 100%; min-height: var(--field-height); padding: var(--space-3); border: var(--border-width) solid var(--accent-line); border-radius: var(--radius-panel); background: var(--surface); box-shadow: var(--shadow-control); color: var(--foreground); font: inherit; font-size: var(--text-sm); }
+.draft { width: 100%; min-height: var(--field-height); padding: var(--space-3); border: var(--border-width) solid var(--accent-line); border-radius: var(--card-radius, var(--radius-panel)); background: var(--surface); box-shadow: var(--shadow-control); color: var(--foreground); font: inherit; font-size: var(--text-sm); }
 .draftHint { padding-inline: var(--space-1); font-size: var(--text-xs); color: var(--text-muted); }
 @media (max-width: 40rem) { .draft { font-size: var(--text-xl); } }
 

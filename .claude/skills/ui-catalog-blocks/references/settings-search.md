@@ -42,7 +42,7 @@ Built from: `input`, `kbd`, `radio-cards`, `segmented-control`, `select`, `slide
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--control-height-md`, `--control-height-sm`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-height`, `--foreground`, `--nav-item-height`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--shadow-modal`, `--shadow-raised`, `--surface`, `--surface-raised`, `--text-secondary`, `--warning`
+`--accent`, `--accent-soft`, `--control-height-md`, `--control-height-sm`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-height`, `--foreground`, `--nav-item-height`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--shadow-modal`, `--shadow-resting`, `--surface`, `--text-secondary`, `--warning`
 
 ## Density
 

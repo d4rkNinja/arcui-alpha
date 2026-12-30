@@ -51,7 +51,7 @@ Used by: `docs-site`, `help-center`, `kanban-board`, `market-terminal`, `metrics
 
 ## Tokens
 
-`--control-height-md`, `--radius-control`, `--ring`, `--row-height`
+`--chip-radius`, `--control-height-md`, `--radius-control`, `--ring`, `--row-height`
 
 ## Density
 

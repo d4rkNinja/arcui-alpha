@@ -10,7 +10,8 @@
 /* Bridges the gap between fanned notes, so crossing it does not close the pile. */
 .stack[data-expanded] .toast::before { content: ''; position: absolute; inset: calc(-1 * var(--toast-gap)) 0; }
 .card { position: relative; height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; background: var(--surface-raised); border: var(--border-width) solid var(--ring); border-radius: var(--radius-panel); box-shadow: var(--shadow-raised); user-select: none; }
-.fixed .card { box-shadow: var(--shadow-floating); }
+/* Pinned over a page, the notes are glass. */
+.fixed .card { background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); box-shadow: var(--shadow-floating); }
 .select { min-width: 0; height: 100%; display: flex; align-items: center; gap: var(--space-3); padding: 0 0 0 var(--space-3); border: 0; border-radius: var(--radius-panel); background: transparent; color: inherit; font: inherit; text-align: left; transition: opacity var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
 button.select { cursor: pointer; }
 @media (hover: hover) and (pointer: fine) { button.select:hover { background: var(--highlight); } }

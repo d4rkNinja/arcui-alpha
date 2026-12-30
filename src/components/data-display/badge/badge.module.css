@@ -19,7 +19,7 @@
   vertical-align: middle;
   gap: var(--badge-gap);
   border: var(--border-width) solid var(--v2-border);
-  border-radius: var(--radius-pill);
+  border-radius: var(--chip-radius);
   padding: 0 var(--badge-pad);
   color: var(--v2-ink);
   background: var(--v2-bg);
@@ -41,7 +41,7 @@
 
 .sm { --badge-height: calc(var(--chip-height) - var(--unit)); --badge-pad: var(--space-1-5); --badge-icon: var(--icon-xs); --badge-dot: calc(var(--unit) * 1.25); font-size: var(--text-2xs); }
 .lg { --badge-height: calc(var(--chip-height) + var(--unit)); --badge-pad: var(--space-2-5); --badge-icon: var(--icon-md); --badge-dot: calc(var(--unit) * 1.75); font-size: var(--text-sm); }
-.md, .pill { --badge-radius: var(--radius-pill); }
+.pill { border-radius: var(--radius-pill); }
 /* The leading edge tightens beside a mark, so the visual padding matches the trailing edge. */
 .withIcon { padding-inline-start: calc(var(--badge-pad) - var(--space-0-5)); }
 .withDot { padding-inline-start: calc(var(--badge-pad) - var(--border-width)); }
@@ -73,7 +73,8 @@
 
 /* Leave the shared Button's enlarged touch target outside the pill. */
 .badge:has(> .remove) { overflow: visible; padding-inline-end: var(--space-0-5); gap: var(--space-0-5); }
-.badge > .remove:enabled { --button-size: calc(var(--badge-height) - var(--space-1)); --focus-outline-offset: -1px; border-radius: var(--radius-pill); color: inherit; background: transparent; box-shadow: none; }
+.badge > .remove:enabled { --button-size: calc(var(--badge-height) - var(--space-1)); --focus-outline-offset: -1px; border-radius: max(var(--radius-xs), calc(var(--chip-radius) - var(--space-0-5))); color: inherit; background: transparent; box-shadow: none; }
+.badge.pill > .remove:enabled { border-radius: var(--radius-pill); }
 .badge > .remove:enabled:active { background: color-mix(in oklab, currentColor 14%, transparent); }
 @media (hover: hover) and (pointer: fine) { .badge > .remove:enabled:hover { background: color-mix(in oklab, currentColor 14%, transparent); } }
 

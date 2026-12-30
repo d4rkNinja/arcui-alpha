@@ -49,7 +49,7 @@ Built from: `button`, `segmented-control`.
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--danger`, `--foreground`, `--radius-panel`, `--radius-surface`, `--ring`, `--shadow-floating`, `--shadow-raised`, `--success`, `--surface`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-line`, `--chip-radius`, `--danger`, `--foreground`, `--radius-panel`, `--radius-surface`, `--ring`, `--shadow-floating`, `--shadow-raised`, `--success`, `--surface`, `--text-muted`, `--text-secondary`
 
 ## Density
 

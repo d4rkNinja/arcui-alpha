@@ -51,7 +51,7 @@ Built from: `animated-counter`, `button`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--shadow-floating`, `--shadow-raised`, `--success`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--chip-radius`, `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--shadow-floating`, `--shadow-raised`, `--success`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
 
 ## Density
 
@@ -60,7 +60,7 @@ Follows the density mode through `--control-height-lg`, `--control-height-md`, `
 ## Motion
 
 - A travelling `ElasticIndicator` marks the selection.
-- Presets: `transitions`.
+- Presets: `defocus`, `transitions`.
 - Entrances and exits are animated and can be interrupted.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.

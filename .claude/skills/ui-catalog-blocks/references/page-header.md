@@ -28,7 +28,7 @@ Built from: `animated-counter`, `avatar`, `avatar-group`, `button`, `progress`.
 
 ## Tokens
 
-`--accent`, `--border-strong`, `--control-height-sm`, `--danger`, `--foreground`, `--menu-y`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--shadow-floating`, `--shadow-raised`, `--success`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent`, `--border-strong`, `--control-height-sm`, `--danger`, `--foreground`, `--menu-y`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--shadow-floating`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 

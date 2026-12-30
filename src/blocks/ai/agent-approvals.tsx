@@ -343,7 +343,7 @@ export function AgentApprovals({ requests = sampleRequests, rules: initialRules 
     <div ref={root} className={cx(s.root, className)} data-house tabIndex={-1} onKeyDown={onKeyDown} role="region" aria-label={title}>
       <header className={s.head}>
         <h3 className={s.heading}>{title}</h3>
-        <Badge tone={pending.length ? 'warning' : 'success'} pill><span className={s.pending}><AnimatedCounter value={pending.length} /></span>pending</Badge>
+        <Badge tone={pending.length ? 'warning' : 'success'}><span className={s.pending}><AnimatedCounter value={pending.length} /></span>pending</Badge>
         <Popover>
           <PopoverTrigger asChild>
             <Button type="button" variant="ghost" size="sm" className={s.rulesButton}>Rules <span className={s.count}><AnimatedCounter value={rules.length} /></span></Button>
@@ -380,8 +380,8 @@ export function AgentApprovals({ requests = sampleRequests, rules: initialRules 
                     </span>
                     <span className={s.summary}>{r.summary}</span>
                     {covered.includes(r.id)
-                      ? <Badge tone="success" pill icon={<ShieldCheck />}>Covered</Badge>
-                      : <Badge tone={riskTone[r.risk]} pill icon={<Icon />}><span className={s.riskWord}>{riskLabel[r.risk]}</span><span className={s.riskShort}>{riskShort[r.risk]}</span></Badge>}
+                      ? <Badge tone="success" icon={<ShieldCheck />}>Covered</Badge>
+                      : <Badge tone={riskTone[r.risk]} icon={<Icon />}><span className={s.riskWord}>{riskLabel[r.risk]}</span><span className={s.riskShort}>{riskShort[r.risk]}</span></Badge>}
                   </button>
                   <Reveal open={open} id={panel}>
                     <div className={s.panel} role="group" aria-label={r.summary}>

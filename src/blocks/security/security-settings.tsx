@@ -158,7 +158,7 @@ export function SecuritySettings({ account = 'maya.chen@northline.example', setu
             <p className={s.sub}>Require an authenticator code on new devices.</p>
           </div>
           <div className={s.sectionAction}>
-            <Badge pill tone={twoFactor === 'on' ? 'success' : twoFactor === 'setup' ? 'info' : 'neutral'}>{twoFactor === 'on' ? 'On' : twoFactor === 'setup' ? 'Setting up' : 'Off'}</Badge>
+            <Badge tone={twoFactor === 'on' ? 'success' : twoFactor === 'setup' ? 'info' : 'neutral'}>{twoFactor === 'on' ? 'On' : twoFactor === 'setup' ? 'Setting up' : 'Off'}</Badge>
             {twoFactor === 'off' && <Button type="button" variant="secondary" size="sm" onClick={() => { resetSetup(); setTwoFactor('setup') }}>Set up</Button>}
             {twoFactor === 'setup' && <Button type="button" variant="ghost" size="sm" onClick={() => { setTwoFactor('off'); setMessage('Setup cancelled.') }}>Cancel setup</Button>}
             {twoFactor === 'on' && (
@@ -280,8 +280,8 @@ export function SecuritySettings({ account = 'maya.chen@northline.example', setu
                     <div className={s.sectionText}>
                       <p className={s.device}>
                         {session.name}
-                        {session.current && <Badge size="sm" pill tone="success">This device</Badge>}
-                        {session.newLocation && <Badge size="sm" pill tone="warning">New location</Badge>}
+                        {session.current && <Badge size="sm" tone="success">This device</Badge>}
+                        {session.newLocation && <Badge size="sm" tone="warning">New location</Badge>}
                       </p>
                       <p className={s.detail}>{session.detail}</p>
                     </div>

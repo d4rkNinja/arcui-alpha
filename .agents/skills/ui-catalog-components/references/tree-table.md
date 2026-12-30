@@ -79,11 +79,11 @@ Built from: `button`, `checkbox`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--accent-soft-hover`, `--border-strong`, `--control-height-xs`, `--danger`, `--foreground`, `--radius-surface`, `--shadow-resting`, `--surface`, `--surface-muted`, `--table-head-height`, `--table-row-height`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-soft`, `--accent-soft-hover`, `--border-strong`, `--control-height-xs`, `--danger`, `--foreground`, `--radius-control`, `--radius-surface`, `--shadow-resting`, `--surface`, `--surface-muted`, `--table-head-height`, `--table-row-height`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-xs`, `--radius-surface`, `--space-10`, `--space-3`, `--space-4`, `--space-5`, `--table-head-height`, `--table-row-height`.
+Follows the density mode through `--control-height-xs`, `--radius-control`, `--radius-surface`, `--space-10`, `--space-3`, `--space-4`, `--space-5`, `--table-head-height`, `--table-row-height`.
 
 ## Motion
 

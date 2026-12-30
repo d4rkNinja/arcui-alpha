@@ -1,8 +1,8 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
-import { transitions } from '../../../design-system/motion/presets'
-import { duration, spring } from '../../../design-system/tokens/tokens'
+import { defocus, transitions } from '../../../design-system/motion/presets'
+import { blur, duration, spring } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { clamp, compact, cx, seeded } from '../../../utilities/cx'
 import SegmentedControl from '../../inputs/segmented-control/segmented-control'
@@ -337,7 +337,7 @@ export function Beeswarm({ data, metrics, metric, categories, groupBy = null, gr
           </svg>
           <AnimatePresence>
             {activeItem && activePlace?.shown && (
-              <motion.div key="tip" className={styles.tip} role="presentation" initial={{ opacity: 0, left: clamp(activePlace.x, 112, Math.max(112, width - 112)), top: activePlace.y - activePlace.r - 12 }} animate={{ opacity: 1, left: clamp(activePlace.x, 112, Math.max(112, width - 112)), top: activePlace.y - activePlace.r - 12 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : spring.snappy}>
+              <motion.div key="tip" className={styles.tip} role="presentation" initial={{ opacity: 0, filter: defocus(blur.soft), left: clamp(activePlace.x, 112, Math.max(112, width - 112)), top: activePlace.y - activePlace.r - 12 }} animate={{ opacity: 1, filter: 'blur(0px)', transitionEnd: { filter: 'none' }, left: clamp(activePlace.x, 112, Math.max(112, width - 112)), top: activePlace.y - activePlace.r - 12 }} exit={{ opacity: 0, filter: defocus(blur.exit) }} transition={reduced ? transitions.instant : { default: spring.snappy, filter: transitions.enter }}>
                 <span className={styles.tipName}>{activeItem.label}</span>
                 <span className={styles.tipMeta}>{fmt(activeItem.values[m.key])} {m.label} · {catLabel(activeItem.category)}{groupBy ? ` · ${layout.rows[activePlace.row]}` : ''}</span>
               </motion.div>

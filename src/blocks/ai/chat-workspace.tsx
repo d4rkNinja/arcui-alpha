@@ -237,7 +237,7 @@ export function ChatWorkspace({ chats: seed = [firstChat, ...sampleHistory], mod
                     <div className={s.empty}>
                       <h3 className={s.greeting}>{greeting}</h3>
                       <ul className={s.suggestions}>
-                        {suggestions.slice(0, 3).map((x) => <li key={x.label}><Button type="button" variant="secondary" className={s.suggestion} onClick={() => send(x.prompt)}>{x.label}</Button></li>)}
+                        {suggestions.slice(0, 3).map((x) => <li key={x.label}><Button type="button" variant="secondary" onClick={() => send(x.prompt)}>{x.label}</Button></li>)}
                       </ul>
                     </div>
                   ) : chat.turns.map((turn) => {

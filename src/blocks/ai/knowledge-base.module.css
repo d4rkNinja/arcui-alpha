@@ -49,7 +49,6 @@
 .queryField { flex: 1; min-width: 0; }
 .hint { margin: 0; color: var(--text-muted); }
 .suggestList { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-.suggestion { border-radius: var(--radius-pill); }
 .skeletons { display: flex; flex-direction: column; gap: var(--space-2); }
 .skeleton { height: var(--space-16); border-radius: var(--radius-panel); background: var(--surface-muted); animation: pulse var(--loop-breathe) var(--ease-standard) infinite alternate; }
 .errorText { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; color: var(--danger); }

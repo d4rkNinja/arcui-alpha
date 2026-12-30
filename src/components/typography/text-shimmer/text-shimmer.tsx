@@ -6,6 +6,7 @@ import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import type { AnimationPlaybackControls } from "motion/react";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
 import styles from "./text-shimmer.module.css";
+import { defocus } from "../../../design-system/motion/presets";
 import { loop } from "../../../design-system/tokens/tokens";
 const subscribeHydration = () => () => {};
 const clientSnapshot = () => true;
@@ -107,7 +108,7 @@ export function TextShimmer({ children, active = true, duration = loop.shimmer, 
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.span key={children} className={styles.label} style={{ backgroundImage }}
           // The old label leaves upward as the new one rises, so two long labels never sit on top of each other.
-          initial={{ opacity: 0, y: reduced ? "0em" : "0.8em" }} animate={{ opacity: 1, y: "0em" }} exit={{ opacity: 0, y: reduced ? "0em" : "-0.8em", transition: { duration: reduced ? 0 : motionTokens.duration.fast } }}
+          initial={{ opacity: 0, y: reduced ? "0em" : "0.8em", filter: defocus() }} animate={{ opacity: 1, y: "0em", filter: "blur(0px)", transitionEnd: { filter: "none" } }} exit={{ opacity: 0, y: reduced ? "0em" : "-0.8em", filter: defocus(motionTokens.blur.subtle), transition: { duration: reduced ? 0 : motionTokens.duration.fast } }}
           transition={{ duration: reduced ? 0 : motionTokens.duration.standard, delay: reduced ? 0 : motionTokens.duration.instant, ease: [...motionTokens.ease.enter] }}>{children}</motion.span>
       </AnimatePresence>
     </span>

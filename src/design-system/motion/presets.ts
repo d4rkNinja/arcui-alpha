@@ -4,12 +4,22 @@
  *
  * Choosing: feedback -> press/lift. Something appears -> enter/pop/reveal. A surface opens -> popover/dialog/sheet.
  * Selection moves -> <ElasticIndicator/>. Focus moves through rows -> <GlideHighlight/>. Content changes in place -> swap.
+ *
+ * The signature is a focus pull: things arrive soft and sharpen as they settle, and leave by losing focus a little.
  */
 import type { Transition, Variants } from 'motion/react'
 import { blur, delay, distance, duration, easing, scale, spring, stagger } from '../tokens/tokens'
 
 const enterTween: Transition = { duration: duration.standard, ease: easing.enter }
 const exitTween: Transition = { duration: duration.exit, ease: easing.exit }
+
+/** A blur for the focus pull. Reduced motion keeps the fade and drops the blur. Read it at render, not at module load. */
+export function defocus(px: number = blur.enter): string {
+  const still = typeof document !== 'undefined' && (document.documentElement.dataset.motion === 'reduced' || (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false))
+  return `blur(${still ? 0 : px}px)`
+}
+/* `transitionEnd` removes the filter once settled: a leftover `blur(0px)` still traps fixed children and nested backdrop filters. */
+const sharp = { filter: 'blur(0px)', transitionEnd: { filter: 'none' } }
 
 export const transitions = {
   instant: { duration: duration.instant, ease: easing.standard },
@@ -34,11 +44,11 @@ export const lift = { whileHover: { y: -distance.nudge }, whileTap: { scale: sca
 
 /** Smooth entrance and exit for mounted content. */
 export const enter = {
-  initial: { opacity: 0, y: distance.md },
-  animate: { opacity: 1, y: 0 },
-  exit: { opacity: 0, y: -distance.sm, transition: exitTween },
+  get initial() { return { opacity: 0, y: distance.md, filter: defocus() } },
+  animate: { opacity: 1, y: 0, ...sharp },
+  get exit() { return { opacity: 0, y: distance.nudge, filter: defocus(blur.exit), transition: exitTween } },
   transition: enterTween,
-} as const
+}
 export const fade = {
   initial: { opacity: 0 },
   animate: { opacity: 1 },
@@ -46,26 +56,26 @@ export const fade = {
   transition: enterTween,
 } as const
 export const pop = {
-  initial: { opacity: 0, scale: scale.enter },
-  animate: { opacity: 1, scale: 1 },
-  exit: { opacity: 0, scale: scale['press-wide'], transition: exitTween },
+  get initial() { return { opacity: 0, scale: scale.enter, filter: defocus(blur.soft) } },
+  animate: { opacity: 1, scale: 1, ...sharp },
+  get exit() { return { opacity: 0, scale: scale.exit, filter: defocus(blur.exit), transition: exitTween } },
   transition: spring.snappy,
-} as const
+}
 
 /** Content that comes into focus: for headline values and results worth noticing. */
 export const reveal = {
-  initial: { opacity: 0, y: distance.sm, filter: `blur(${blur.soft}px)` },
-  animate: { opacity: 1, y: 0, filter: 'blur(0px)' },
-  exit: { opacity: 0, filter: `blur(${blur.subtle}px)`, transition: exitTween },
+  get initial() { return { opacity: 0, y: distance.sm, filter: defocus() } },
+  animate: { opacity: 1, y: 0, ...sharp },
+  get exit() { return { opacity: 0, filter: defocus(blur.exit), transition: exitTween } },
   transition: { duration: duration.considered, ease: easing.enter },
-} as const
+}
 
 /** One value replacing another in place. `direction` 1 rolls up (next, more), -1 rolls down. Use inside AnimatePresence mode="popLayout". */
 export const swap = (direction: 1 | -1 = 1) =>
   ({
-    initial: { opacity: 0, y: distance.md * direction, filter: `blur(${blur.subtle}px)` },
-    animate: { opacity: 1, y: 0, filter: 'blur(0px)' },
-    exit: { opacity: 0, y: -distance.md * direction, filter: `blur(${blur.subtle}px)`, transition: exitTween },
+    initial: { opacity: 0, y: distance.md * direction, filter: defocus(blur.soft) },
+    animate: { opacity: 1, y: 0, ...sharp },
+    exit: { opacity: 0, y: -distance.md * direction, filter: defocus(blur.soft), transition: exitTween },
     transition: spring.snappy,
   }) as const
 
@@ -83,8 +93,8 @@ export const list: Variants = {
   shown: { transition: { staggerChildren: stagger.item, delayChildren: delay.follow } },
 }
 export const item: Variants = {
-  hidden: { opacity: 0, y: distance.md },
-  shown: { opacity: 1, y: 0, transition: spring.smooth },
+  get hidden() { return { opacity: 0, y: distance.md, filter: defocus(blur.soft) } },
+  shown: { opacity: 1, y: 0, ...sharp, transition: spring.smooth },
 }
 export const staggered = { variants: list, initial: 'hidden', animate: 'shown' } as const
 /** Entrance delay for a row by index. Rows past `cap` share one delay, so long lists never make people wait. */
@@ -99,19 +109,19 @@ export const scrim = {
 } as const
 /** A dialog settles into place from just below. It leaves faster than it arrived. */
 export const dialog = {
-  initial: { opacity: 0, scale: scale.enter, y: distance.lg },
-  animate: { opacity: 1, scale: 1, y: 0 },
-  exit: { opacity: 0, scale: scale['press-wide'], y: distance.sm, transition: exitTween },
+  get initial() { return { opacity: 0, scale: scale.enter, y: distance.md, filter: defocus() } },
+  animate: { opacity: 1, scale: 1, y: 0, ...sharp },
+  get exit() { return { opacity: 0, scale: scale.exit, y: distance.sm, filter: defocus(blur.exit), transition: exitTween } },
   transition: spring.smooth,
-} as const
+}
 /** A menu or popover grows out of its trigger. Set `transformOrigin` to the trigger side. */
 export const popover = (side: 'top' | 'bottom' | 'left' | 'right' = 'bottom') => {
   const sign = side === 'top' || side === 'left' ? 1 : -1
   const axis = side === 'top' || side === 'bottom' ? 'y' : 'x'
   return {
-    initial: { opacity: 0, scale: scale.enter, [axis]: distance.sm * sign },
-    animate: { opacity: 1, scale: 1, [axis]: 0 },
-    exit: { opacity: 0, scale: scale['press-wide'], transition: exitTween },
+    initial: { opacity: 0, scale: scale.enter, [axis]: distance.sm * sign, filter: defocus(blur.soft) },
+    animate: { opacity: 1, scale: 1, [axis]: 0, ...sharp },
+    exit: { opacity: 0, scale: scale.exit, filter: defocus(blur.exit), transition: exitTween },
     transition: spring.snappy,
   }
 }
@@ -124,9 +134,9 @@ export const sheet = (side: 'left' | 'right' | 'top' | 'bottom') => {
 /** Page navigation: direction is -1 or 1. */
 export const page = (direction = 1) =>
   ({
-    initial: { opacity: 0, x: distance.lg * direction },
-    animate: { opacity: 1, x: 0 },
-    exit: { opacity: 0, x: -distance.lg * direction, transition: exitTween },
+    initial: { opacity: 0, x: distance.lg * direction, filter: defocus(blur.soft) },
+    animate: { opacity: 1, x: 0, ...sharp },
+    exit: { opacity: 0, x: -distance.lg * direction, filter: defocus(blur.soft), transition: exitTween },
     transition: transitions.page,
   }) as const
 

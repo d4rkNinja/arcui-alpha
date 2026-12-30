@@ -7,7 +7,7 @@
 .triggerContent { display: inline-flex; align-items: center; gap: var(--space-2); white-space: nowrap; }
 
 /* One soft surface: title, consequence, field, buttons. Space groups them; nothing is ruled off. */
-.card { position: absolute; z-index: calc(var(--z-raised) + 4); display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box; border: var(--border-width) solid var(--ring); border-radius: var(--radius-panel); background: var(--surface-raised); box-shadow: var(--shadow-floating); color: var(--foreground); text-align: left; transition: border-radius var(--duration-considered) var(--ease-enter); }
+.card { position: absolute; z-index: calc(var(--z-raised) + 4); display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box; border: var(--border-width) solid var(--ring); border-radius: var(--radius-panel); background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); box-shadow: var(--shadow-floating); color: var(--foreground); text-align: left; transition: border-radius var(--duration-considered) var(--ease-enter); }
 .cardDone { border-radius: var(--radius-control); }
 .anchorStart { left: 0; align-items: flex-start; }
 .anchorEnd { right: 0; align-items: flex-end; }

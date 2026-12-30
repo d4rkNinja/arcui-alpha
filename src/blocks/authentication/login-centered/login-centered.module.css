@@ -60,7 +60,7 @@
 .status { position: relative; display: block; min-width: 0; flex: 1; }
 .status > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .legal { display: flex; flex: none; gap: var(--space-1); }
-.legal a { display: inline-flex; min-height: calc(var(--unit) * 8); align-items: center; border-radius: var(--radius-pill); padding: 0 var(--space-2); color: var(--text-secondary); text-decoration: none; transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
+.legal a { display: inline-flex; min-height: calc(var(--unit) * 8); align-items: center; border-radius: var(--chip-radius); padding: 0 var(--space-2); color: var(--text-secondary); text-decoration: none; transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
 .legal a:active { color: var(--foreground); }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 

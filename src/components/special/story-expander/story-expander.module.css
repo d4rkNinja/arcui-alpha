@@ -126,7 +126,7 @@
   top: 5cqi;
   left: 5cqi;
   padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-pill);
+  border-radius: var(--chip-radius);
   background: var(--static-white);
   color: var(--static-black);
   font-size: clamp(var(--text-xs), 2.4cqi, var(--text-sm));
@@ -203,7 +203,7 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: var(--surface-raised);
+  background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter);
   box-shadow: var(--shadow-control);
   color: var(--foreground);
   cursor: pointer;

@@ -46,7 +46,7 @@
 .cursor { stroke: var(--border-strong); }
 .plot { position: absolute; border-radius: var(--radius-control); touch-action: pan-y; cursor: crosshair; }
 .plot:focus-visible { outline: var(--border-width-thick) solid var(--ring-strong); }
-.tip { position: absolute; translate: -50% 0; padding: var(--space-1) var(--space-3); border-radius: var(--radius-control); background: var(--surface-raised); box-shadow: var(--shadow-floating); font-size: var(--text-sm); white-space: nowrap; pointer-events: none; }
+.tip { position: absolute; translate: -50% 0; padding: var(--space-1) var(--space-3); border-radius: var(--radius-control); background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); box-shadow: var(--shadow-floating); font-size: var(--text-sm); white-space: nowrap; pointer-events: none; }
 .handleWrap { position: absolute; top: 0; left: calc(var(--unit) * 10); pointer-events: none; }
 .handle {
   display: inline-flex;

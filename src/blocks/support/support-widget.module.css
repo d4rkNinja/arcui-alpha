@@ -12,7 +12,7 @@
 .scheduleText { display: grid; min-width: 0; }
 
 .launcher { position: absolute; right: var(--space-4); bottom: var(--space-4); z-index: var(--z-sticky); border-radius: var(--radius-pill); box-shadow: var(--shadow-floating); }
-.panel { position: absolute; z-index: var(--z-overlay); right: var(--space-4); bottom: calc(var(--space-4) * 2 + var(--control-height-lg)); display: flex; flex-direction: column; width: min(calc(var(--unit) * 96), calc(100% - var(--space-4) * 2)); height: min(calc(var(--unit) * 144), calc(100% - var(--space-4) * 3 - var(--control-height-lg))); overflow: hidden; transform-origin: bottom right; border-radius: var(--radius-surface); background: var(--surface-raised); box-shadow: var(--shadow-modal); }
+.panel { position: absolute; z-index: var(--z-overlay); right: var(--space-4); bottom: calc(var(--space-4) * 2 + var(--control-height-lg)); display: flex; flex-direction: column; width: min(calc(var(--unit) * 96), calc(100% - var(--space-4) * 2)); height: min(calc(var(--unit) * 144), calc(100% - var(--space-4) * 3 - var(--control-height-lg))); overflow: hidden; transform-origin: bottom right; border-radius: var(--radius-surface); background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); box-shadow: var(--shadow-modal); }
 .panel:focus { outline: none; }
 .header { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4); border-bottom: var(--border-width) solid var(--border-subtle); }
 .headText { flex: 1; min-width: 0; }

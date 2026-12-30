@@ -240,7 +240,7 @@
   min-height: var(--control-height-md);
   padding-inline: var(--space-4);
   border: 0;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
   background: transparent;
   color: var(--text-secondary);
   font: inherit;

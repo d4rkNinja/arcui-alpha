@@ -53,7 +53,7 @@ Follows the density mode through `--control-height-lg`, `--radius-surface`, `--s
 
 ## Motion
 
-- Presets: `draw`, `shake`, `success`, `transitions`.
+- Presets: `defocus`, `draw`, `shake`, `success`, `transitions`.
 - Entrances and exits are animated and can be interrupted.
 - Position and size changes are animated with shared layout.
 - Has an explicit reduced motion branch.

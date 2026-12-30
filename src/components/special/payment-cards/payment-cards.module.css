@@ -10,7 +10,7 @@
 .header { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--control-height-md); }
 .title { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-medium); line-height: var(--leading-snug); }
 .count { color: var(--text-muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
-.back { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--control-height-md); padding: 0 var(--space-3) 0 var(--space-2); border: 0; border-radius: var(--radius-pill); background: var(--surface); box-shadow: inset 0 0 0 var(--border-width) var(--ring), var(--shadow-control); color: var(--foreground); font: inherit; font-size: var(--text-sm); cursor: pointer; }
+.back { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--control-height-md); padding: 0 var(--space-3) 0 var(--space-2); border: 0; border-radius: var(--radius-control); background: var(--surface); box-shadow: inset 0 0 0 var(--border-width) var(--ring), var(--shadow-control); color: var(--foreground); font: inherit; font-size: var(--text-sm); cursor: pointer; }
 .back:focus-visible { outline: var(--border-width-thick) solid var(--accent); outline-offset: var(--space-0-5); }
 
 .stage { position: relative; }

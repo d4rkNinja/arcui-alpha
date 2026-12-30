@@ -48,7 +48,7 @@ Built from: `animated-counter`, `app-shell`, `avatar`, `badge`, `button`, `check
 
 ## Tokens
 
-`--accent`, `--control-height-lg`, `--control-height-sm`, `--control-height-xs`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--shadow-control`, `--shadow-raised`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--chip-radius`, `--control-height-lg`, `--control-height-sm`, `--control-height-xs`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--shadow-control`, `--shadow-raised`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 

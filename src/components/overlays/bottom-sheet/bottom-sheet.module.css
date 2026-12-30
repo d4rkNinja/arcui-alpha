@@ -21,7 +21,7 @@
   overflow: hidden;
   padding-bottom: calc(var(--sheet-extension) + env(safe-area-inset-bottom, 0px));
   border-radius: var(--radius-surface) var(--radius-surface) 0 0;
-  background: var(--surface-raised);
+  background: var(--material-frosted); -webkit-backdrop-filter: var(--material-frosted-filter); backdrop-filter: var(--material-frosted-filter);
   color: var(--foreground);
   box-shadow: var(--shadow-modal);
   font-family: var(--font-body);

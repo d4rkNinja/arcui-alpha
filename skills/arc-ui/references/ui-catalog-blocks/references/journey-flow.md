@@ -39,7 +39,7 @@ Used by: `analytics-platform`.
 
 ## Tokens
 
-`--accent`, `--border-strong`, `--card-pad`, `--control-height-sm`, `--foreground`, `--radius-control`, `--shadow-floating`, `--success`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-secondary`
+`--accent`, `--border-strong`, `--card-pad`, `--control-height-sm`, `--foreground`, `--radius-control`, `--shadow-floating`, `--success`, `--surface`, `--surface-muted`, `--text-secondary`
 
 ## Density
 

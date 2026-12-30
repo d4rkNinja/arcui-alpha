@@ -25,7 +25,8 @@
 .arc { fill: none; stroke: var(--accent-soft); stroke-linecap: round; transition: stroke var(--duration-standard) var(--ease-standard); }
 .code { fill: var(--link-accent); font-size: var(--text-2xs, var(--text-xs)); font-weight: var(--weight-medium); text-anchor: middle; dominant-baseline: central; transition: fill var(--duration-standard) var(--ease-standard); }
 .ring[data-working] .arc { stroke: var(--accent); }
-.ring[data-working] .code { fill: var(--accent-foreground); }
+/* A label is wider than its arc, so an accent halo keeps its light letters readable past the edge. */
+.ring[data-working] .code { fill: var(--accent-foreground); stroke: var(--accent); stroke-width: var(--space-1); stroke-linejoin: round; paint-order: stroke; }
 
 .sweep { position: absolute; inset: 0; overflow: hidden; border-radius: 50%; pointer-events: none; }
 .hand { position: absolute; inset: 0; }

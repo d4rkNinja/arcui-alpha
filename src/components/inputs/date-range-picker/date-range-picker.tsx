@@ -105,7 +105,7 @@ const physical = (visualDuration: number, bounce: number): Transition => {
 };
 const { smooth, morph, snappy } = motionTokens.spring;
 const GROW = physical(smooth.visualDuration, 0), SHRINK = physical(snappy.visualDuration, 0), STRETCH = physical(morph.visualDuration, 0), GLIDE = physical(morph.visualDuration, 0);
-const TRIGGER_RADIUS = 14, PANEL_RADIUS = 20, WIDE_CELL = 36, WIDE_MIN = 712, EDGE = 4;
+const TRIGGER_RADIUS = 10, PANEL_RADIUS = 16, WIDE_CELL = 36, WIDE_MIN = 712, EDGE = 4;
 
 const crossfade: Variants = {
   enter: { opacity: 0 },

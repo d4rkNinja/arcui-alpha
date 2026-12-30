@@ -13,7 +13,7 @@
 .open .chevron { transform: rotate(180deg); }
 .clear:focus-visible { --focus-outline-offset: var(--space-px); }
 .hint { padding-top: var(--field-gap); color: var(--text-muted); font-size: var(--text-sm); line-height: var(--leading-body); }
-.popover { position: absolute; z-index: var(--z-tooltip); top: calc(100% + var(--space-1-5)); right: 0; left: 0; overflow: hidden; transform-origin: top center; border-radius: var(--radius-panel); padding: var(--menu-pad); background: var(--surface-raised); color: var(--foreground); box-shadow: var(--shadow-floating); will-change: transform, opacity; }
+.popover { position: absolute; z-index: var(--z-tooltip); top: calc(100% + var(--space-1-5)); right: 0; left: 0; overflow: hidden; transform-origin: top center; border-radius: var(--radius-panel); padding: var(--menu-pad); background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); color: var(--foreground); box-shadow: var(--shadow-floating); will-change: transform, opacity; }
 .autoHeight { overflow: hidden; }
 .listbox { position: relative; max-height: min(calc(var(--unit) * 75), 40vh); overscroll-behavior: contain; }
 /* Attention travels between rows on a spring; the selected row is marked by its tick. */

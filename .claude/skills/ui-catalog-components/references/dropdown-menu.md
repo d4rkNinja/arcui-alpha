@@ -51,7 +51,7 @@ Used by: `agent-approvals`, `alert-rules`, `crm-contacts`, `docs-sidebar`, `docs
 
 ## Tokens
 
-`--control-height-md`, `--danger`, `--foreground`, `--menu-item-pad-x`, `--menu-item-radius`, `--menu-pad`, `--menu-x`, `--menu-y`, `--radius-panel`, `--ring`, `--shadow-floating`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--control-height-md`, `--danger`, `--foreground`, `--menu-item-pad-x`, `--menu-item-radius`, `--menu-pad`, `--menu-x`, `--menu-y`, `--radius-panel`, `--ring`, `--shadow-floating`, `--text-muted`, `--text-secondary`
 
 ## Density
 

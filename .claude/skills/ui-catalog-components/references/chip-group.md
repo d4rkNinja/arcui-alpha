@@ -52,7 +52,7 @@ Used by: `model-compare`, `scheduled-agents`.
 
 ## Tokens
 
-`--accent`, `--accent-strong`, `--border-strong`, `--control-height-sm`, `--foreground`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-strong`, `--border-strong`, `--chip-radius`, `--control-height-sm`, `--foreground`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 

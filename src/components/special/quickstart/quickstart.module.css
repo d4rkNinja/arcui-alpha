@@ -40,7 +40,7 @@
 .subRow:has(.pmTabs) { padding-inline: var(--space-2); }
 .file { color: var(--text-secondary); font-family: var(--font-mono); font-size: var(--text-xs); }
 .copy { position: relative; display: inline-flex; align-items: center; justify-content: center; width: var(--control-height-sm); height: var(--control-height-sm); padding: 0; border: var(--border-width) solid transparent; border-radius: var(--radius-control); background: transparent; color: var(--text-secondary); cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), transform var(--duration-instant) var(--ease-standard); }
-@media (hover: hover) and (pointer: fine) { .copy:hover { background: var(--accent-soft); color: var(--foreground); } }
+@media (hover: hover) and (pointer: fine) { .copy:hover { background: var(--highlight); color: var(--foreground); } }
 .copy:active { transform: scale(var(--press-scale-icon)); }
 .copy:focus-visible { outline: var(--border-width-thick) solid var(--accent); outline-offset: 1px; }
 .copyGlyph { display: inline-grid; place-items: center; }
@@ -63,7 +63,7 @@
 .tEnv { color: color-mix(in oklab, var(--tone-amber) 80%, var(--foreground)); }
 .tCmd { color: color-mix(in oklab, var(--tone-sky) 60%, var(--foreground)); }
 .tSub { font-weight: var(--weight-medium); }
-.keyChip { display: inline-block; vertical-align: bottom; overflow: hidden; white-space: nowrap; border-radius: var(--radius-control); background: var(--accent-soft); color: var(--link-accent); }
+.keyChip { display: inline-block; vertical-align: bottom; overflow: hidden; white-space: nowrap; border-radius: var(--chip-radius); background: var(--accent-soft); color: var(--link-accent); }
 .keyFresh { animation: tint calc(var(--duration-ambient) * 2) var(--ease-standard) both; }
 @keyframes tint { 0%, 60% { background: color-mix(in oklab, var(--link-accent) 18%, var(--surface)); } 100% { background: transparent; } }
 .keyText { display: inline-block; }

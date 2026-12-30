@@ -16,10 +16,10 @@
 .chevron { flex: 0 0 auto; color: var(--text-muted); transition: rotate var(--duration-spring) var(--ease-spring); }
 .trigger[aria-expanded="true"] .chevron { rotate: 180deg; }
 /* Grows out of the trigger's calendar icon and returns there on close. */
-.popover { position: absolute; z-index: var(--z-header); top: calc(100% + var(--space-2)); left: 0; width: calc(var(--control-height-md) * 7 + var(--space-3) * 2); max-width: calc(100vw - var(--space-8)); overflow: hidden; border-radius: var(--radius-panel); padding: var(--space-3); background: var(--surface-raised); box-shadow: var(--shadow-floating); transform-origin: var(--space-5) 0; will-change: transform, opacity; scroll-margin-block: var(--space-4); }
+.popover { position: absolute; z-index: var(--z-header); top: calc(100% + var(--space-2)); left: 0; width: calc(var(--unit) * 70 + var(--space-3) * 2); max-width: calc(100vw - var(--space-8)); overflow: hidden; border-radius: var(--radius-panel); padding: var(--space-3); background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); box-shadow: var(--shadow-floating); transform-origin: var(--space-5) 0; will-change: transform, opacity; scroll-margin-block: var(--space-4); }
 .popover[data-side="top"] { top: auto; bottom: calc(100% + var(--space-2)); transform-origin: var(--space-5) 100%; }
 .presets { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-3); border-bottom: var(--border-width) solid var(--border-subtle); padding-bottom: var(--space-3); }
-.footer { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin: var(--space-3) calc(-1 * var(--space-3)) calc(-1 * var(--space-3)); border-top: var(--border-width) solid var(--border-subtle); padding: var(--space-2) var(--space-3); background: var(--frame-head); color: var(--text-muted); font-size: var(--text-sm); }
+.footer { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin: var(--space-3) calc(-1 * var(--space-3)) calc(-1 * var(--space-3)); border-top: var(--border-width) solid var(--border-subtle); padding: var(--space-2) var(--space-3); color: var(--text-muted); font-size: var(--text-sm); }
 /* Old and new status lines share one cell, pinned to the trailing edge so a shorter line never shifts. */
 .status { display: grid; min-width: 0; justify-items: end; }
 .status > span { grid-area: 1 / 1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -34,7 +34,7 @@
 @media (prefers-reduced-motion: reduce) { .trigger, .chevron, .description { transition: none; } }
 
 /* How far away the picked day is, set as a quiet tag beside the date. */
-.relative { flex: none; border-radius: var(--radius-pill); padding: 0 var(--space-2); background: var(--accent-soft); color: var(--link-accent); font-size: var(--text-xs); font-weight: var(--weight-medium); line-height: var(--line-md); white-space: nowrap; }
+.relative { flex: none; border-radius: var(--chip-radius); padding: 0 var(--space-2); background: var(--accent-soft); color: var(--link-accent); font-size: var(--text-xs); font-weight: var(--weight-medium); line-height: var(--line-md); white-space: nowrap; }
 .relative::first-letter { text-transform: uppercase; }
 .relative[data-past] { background: var(--surface-muted); color: var(--text-secondary); }
 @media (max-width: 300px) { .relative { display: none; } }

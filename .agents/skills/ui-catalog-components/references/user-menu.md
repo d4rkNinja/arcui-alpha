@@ -81,7 +81,7 @@ Used by: `gantt-timeline`, `month-calendar`, `week-calendar`.
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--accent-soft`, `--accent-strong`, `--border-strong`, `--control-height-md`, `--danger`, `--foreground`, `--menu-item-height`, `--menu-item-pad-x`, `--menu-item-radius`, `--menu-pad`, `--radius-panel`, `--radius-surface`, `--ring`, `--shadow-control`, `--shadow-floating`, `--success`, `--surface`, `--surface-muted`, `--surface-raised`, `--surface-selected`, `--text-muted`, `--warning`
+`--accent`, `--accent-line`, `--accent-soft`, `--accent-strong`, `--border-strong`, `--chip-radius`, `--control-height-md`, `--danger`, `--foreground`, `--menu-item-height`, `--menu-item-pad-x`, `--menu-item-radius`, `--menu-pad`, `--radius-panel`, `--radius-surface`, `--ring`, `--shadow-control`, `--shadow-floating`, `--success`, `--surface`, `--surface-muted`, `--surface-raised`, `--surface-selected`, `--text-muted`, `--warning`
 
 ## Density
 

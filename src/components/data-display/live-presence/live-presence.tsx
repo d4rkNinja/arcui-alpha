@@ -1,9 +1,9 @@
 'use client'
-import { iconSize } from '../../../design-system/tokens/tokens'
+import { blur, iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { Pause, Play, RefreshCw, UserMinus, UserPlus } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
-import { transitions } from '../../../design-system/motion/presets'
+import { defocus, transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval } from '../../../hooks/use-timers'
 import { cx } from '../../../utilities/cx'
@@ -184,10 +184,10 @@ export function PresenceStack({
                   key={p.id}
                   className={s.face}
                   style={{ zIndex: count - i }}
-                  initial={reduced ? { opacity: 0, x: at(i) } : { opacity: 0, scale: 0.6, x: at(i) }}
-                  animate={{ opacity: 1, scale: 1, y: hot === i && !reduced ? -3 : 0, x: at(i) }}
-                  exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.6, transition: transitions.exit }}
-                  transition={{ x: spring, y: transitions.press, scale: reduced ? transitions.instant : transitions.gesture, opacity: transitions.enter }}
+                  initial={reduced ? { opacity: 0, x: at(i) } : { opacity: 0, scale: 0.95, x: at(i), filter: defocus(blur.soft) }}
+                  animate={{ opacity: 1, scale: 1, y: hot === i && !reduced ? -3 : 0, x: at(i), filter: 'blur(0px)', transitionEnd: { filter: 'none' } }}
+                  exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.95, filter: defocus(blur.exit), transition: transitions.exit }}
+                  transition={{ x: spring, y: transitions.press, scale: reduced ? transitions.instant : transitions.gesture, opacity: transitions.enter, filter: transitions.enter }}
                   onPointerEnter={() => setHot(i)}
                 >
                   <Chip person={p} className={p.id === selfId ? s.self : undefined} />
@@ -219,7 +219,7 @@ export function PresenceStack({
               exit={{ opacity: 0 }}
               transition={{ x: spring, opacity: transitions.instant }}
             >
-              <span className={s.hoverText}>{hotPerson.name}{hotPerson.id === selfId ? ' (you)' : ''}<span className={s.hoverStatus}>{statusText[hotPerson.status ?? 'active']}</span></span>
+              <span className={s.hoverText} style={align === 'end' ? { translate: `${-100 * (at(hot ?? 0) - at(0) + px / 2) / (at(count - 1) - at(0) + px)}% 0` } : undefined}>{hotPerson.name}{hotPerson.id === selfId ? ' (you)' : ''}<span className={s.hoverStatus}>{statusText[hotPerson.status ?? 'active']}</span></span>
             </motion.span>
           )}
         </AnimatePresence>

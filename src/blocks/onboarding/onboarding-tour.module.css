@@ -56,7 +56,7 @@
 }
 
 /* The one surface that is checklist, pill and tooltip */
-.shell { position: absolute; z-index: var(--z-sticky); background: var(--surface-raised); box-shadow: 0 0 0 var(--border-width) var(--ring), var(--shadow-floating); }
+.shell { position: absolute; z-index: var(--z-sticky); background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); box-shadow: 0 0 0 var(--border-width) var(--ring), var(--shadow-floating); }
 .cardMode { right: var(--space-4); bottom: var(--space-4); width: calc(var(--unit) * 80); border-radius: var(--radius-surface); }
 .pillMode { right: var(--space-4); bottom: var(--space-4); border-radius: var(--radius-pill); }
 .tipMode { border-radius: var(--radius-panel); }

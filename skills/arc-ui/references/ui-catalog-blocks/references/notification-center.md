@@ -43,7 +43,7 @@ Built from: `avatar`, `button`, `segmented-control`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--shadow-floating`, `--success`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--accent-foreground`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--shadow-floating`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 

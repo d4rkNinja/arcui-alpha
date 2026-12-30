@@ -1,7 +1,8 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
-import { iconSize, scale } from "../../../design-system/tokens/tokens";
+import { blur, iconSize, scale } from "../../../design-system/tokens/tokens";
+import { defocus } from "../../../design-system/motion/presets";
 import { GlideHighlight } from "../../../design-system/motion/indicator";
 import { createPortal } from "react-dom";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -150,7 +151,7 @@ export function ContextMenu({ children, items, label = "Context menu", title }: 
     </div>
     {portal ? createPortal(<AnimatePresence>
       {open && <motion.div key={point.key} ref={node => { if (node) menuRef.current = node; }} className={styles.menu} role="menu" aria-label={label} tabIndex={-1} style={{ left: point.x, top: point.y, transformOrigin: `${point.originX}px ${point.originY}px` }} onKeyDown={onMenuKeyDown} onFocus={onMenuFocus} onPointerMoveCapture={() => { pointer.current = true; }} onKeyDownCapture={() => { pointer.current = false; }} onPointerLeave={event => { if (live.current) event.currentTarget.focus({ preventScroll: true }); }}
-        initial={reduced ? { opacity: 0 } : { opacity: 0, scale: scale.enter }} animate={{ opacity: 1, scale: 1 }} exit={reduced ? { opacity: 0, transition: { duration: motionTokens.duration.instant } } : { opacity: 0, scale: scale["press-wide"], transition: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] } }} transition={reduced ? { duration: 0 } : { default: motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] } }}>
+        initial={reduced ? { opacity: 0 } : { opacity: 0, scale: scale.enter, filter: defocus(blur.soft) }} animate={reduced ? { opacity: 1, scale: 1 } : { opacity: 1, scale: 1, filter: "blur(0px)", transitionEnd: { filter: "none" } }} exit={reduced ? { opacity: 0, transition: { duration: motionTokens.duration.instant } } : { opacity: 0, scale: scale["press-wide"], filter: defocus(blur.exit), transition: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] } }} transition={reduced ? { duration: 0 } : { default: motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] } }}>
         <GlideHighlight className={styles.highlight} />
         {title && <span className={styles.title} role="presentation">{title}</span>}
         {items.map((item, index) => <Fragment key={item.id}>

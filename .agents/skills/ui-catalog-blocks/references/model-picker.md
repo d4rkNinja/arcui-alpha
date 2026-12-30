@@ -63,7 +63,7 @@ Used by: `model-compare`, `orchestration`, `prompt-composer`, `prompt-lab`, `sch
 
 ## Tokens
 
-`--accent`, `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--foreground`, `--indicator-radius`, `--menu-item-pad-x`, `--menu-item-radius`, `--menu-pad`, `--radius-control`, `--radius-panel`, `--ring`, `--shadow-control`, `--shadow-floating`, `--surface-muted`, `--surface-raised`, `--surface-selected`, `--text-muted`, `--text-secondary`
+`--accent`, `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--foreground`, `--indicator-radius`, `--menu-item-pad-x`, `--menu-item-radius`, `--menu-pad`, `--radius-control`, `--radius-panel`, `--ring`, `--shadow-control`, `--shadow-floating`, `--surface-muted`, `--surface-selected`, `--text-muted`, `--text-secondary`
 
 ## Density
 

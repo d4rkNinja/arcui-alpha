@@ -62,7 +62,7 @@ Built from: `button`.
 
 ## Tokens
 
-`--danger`, `--foreground`, `--menu-item-height`, `--menu-item-pad-x`, `--menu-item-radius`, `--menu-pad`, `--menu-y`, `--radius-panel`, `--shadow-floating`, `--surface-raised`, `--text-muted`
+`--danger`, `--foreground`, `--menu-item-height`, `--menu-item-pad-x`, `--menu-item-radius`, `--menu-pad`, `--menu-y`, `--radius-panel`, `--shadow-floating`, `--text-muted`
 
 ## Density
 

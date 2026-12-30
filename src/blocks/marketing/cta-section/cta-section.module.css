@@ -59,7 +59,7 @@
 /* Banner: one line that closes its gap when dismissed. */
 .bannerWrap { overflow: hidden; }
 .bannerPad { max-width: calc(calc(var(--unit) * 280) + 2 * var(--space-8)); margin: 0 auto; padding: var(--space-8) var(--space-8); }
-.banner { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); border: var(--border-width) solid var(--border); border-radius: var(--radius-4xl); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-8); background: var(--surface); }
+.banner { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); border: var(--border-width) solid var(--border); border-radius: var(--radius-surface); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-8); background: var(--surface); }
 .bannerText { display: flex; min-width: 0; flex-wrap: wrap; align-items: baseline; gap: var(--space-0-5) var(--space-2); margin: 0; font-size: var(--text-sm); line-height: var(--leading-body); }
 .bannerText strong { font-weight: var(--weight-medium); }
 .bannerText span { color: var(--text-secondary); }
@@ -70,7 +70,7 @@
 }
 @container cta (max-width: 560px) {
   .centeredWrap { padding: var(--space-10) var(--space-4); }
-  .centered { padding: var(--space-16) var(--space-4); border-radius: calc(var(--radius-4xl) + var(--space-2)); }
+  .centered { padding: var(--space-16) var(--space-4); }
   .split { padding: var(--space-10) var(--space-4); }
   .description { font-size: var(--text-base); }
   .actions { width: 100%; flex-direction: column; }

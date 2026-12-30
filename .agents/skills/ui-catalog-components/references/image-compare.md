@@ -54,7 +54,7 @@ A heading row with filters, then the table or list, then the selection bar. Numb
 
 ## Tokens
 
-`--border-strong`, `--foreground`, `--radius-panel`, `--shadow-raised`, `--surface-muted`, `--surface-raised`
+`--border-strong`, `--chip-radius`, `--foreground`, `--radius-panel`, `--shadow-raised`, `--surface-muted`, `--surface-raised`
 
 ## Density
 

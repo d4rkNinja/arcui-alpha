@@ -54,6 +54,7 @@ Sizes are fixed artwork or inherit from its container.
 
 ## Motion
 
+- Presets: `defocus`.
 - Entrances and exits are animated and can be interrupted.
 - Has an explicit reduced motion branch.
 

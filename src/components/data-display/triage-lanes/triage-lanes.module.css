@@ -22,7 +22,7 @@
 .subject { align-self: start; margin: var(--space-2) 0 0; font-size: var(--text-lg); font-weight: var(--weight-medium); }
 .preview { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); overflow-wrap: anywhere; }
 .labels { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-height: var(--control-height-md); margin-top: auto; padding-top: var(--space-3); }
-.label { display: inline-flex; align-items: center; gap: var(--space-1-5); min-height: var(--chip-height); padding: var(--space-0-5) var(--space-3); border-radius: var(--radius-pill); background: var(--surface-muted); font-size: var(--text-sm); white-space: nowrap; }
+.label { display: inline-flex; align-items: center; gap: var(--space-1-5); min-height: var(--chip-height); padding: var(--space-0-5) var(--space-2-5); border-radius: var(--chip-radius); background: var(--surface-muted); font-size: var(--text-sm); white-space: nowrap; }
 .label[data-tone='positive'] { background: color-mix(in oklab, var(--success) var(--v2-tint), var(--surface)); color: color-mix(in oklab, var(--success) 70%, var(--foreground)); }
 .label[data-tone='negative'] { background: color-mix(in oklab, var(--danger) var(--v2-tint), var(--surface)); color: color-mix(in oklab, var(--danger) 80%, var(--foreground)); }
 .label[data-tone='sure'] { background: var(--accent-soft); color: color-mix(in oklab, var(--accent) 80%, var(--foreground)); font-variant-numeric: tabular-nums; }
@@ -32,7 +32,7 @@
 .destination { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--text-sm); font-weight: var(--weight-medium); white-space: nowrap; }
 .classifying { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text-secondary); font-size: var(--text-sm); }
 .pulse::before { content: ''; flex: none; width: var(--space-2); height: var(--space-2); border-radius: var(--radius-pill); background: var(--accent); animation: pulse var(--loop-pulse) var(--ease-standard) infinite; }
-.bone { width: var(--space-12); height: var(--chip-height); border-radius: var(--radius-pill); background: var(--surface-muted); }
+.bone { width: var(--space-12); height: var(--chip-height); border-radius: var(--chip-radius); background: var(--surface-muted); }
 @keyframes pulse { 50% { opacity: var(--opacity-disabled); } }
 .err { color: var(--danger); font-size: var(--text-sm); }
 

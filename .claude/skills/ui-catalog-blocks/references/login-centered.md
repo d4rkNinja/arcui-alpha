@@ -43,7 +43,7 @@ Built from: `button`, `input`, `otp-input`.
 
 ## Tokens
 
-`--accent`, `--foreground`, `--radius-panel`, `--radius-surface`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--chip-radius`, `--foreground`, `--radius-panel`, `--radius-surface`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 

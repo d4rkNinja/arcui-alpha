@@ -29,8 +29,8 @@
 .chart[data-scrubbing] .dot:not([data-hidden]) { opacity: 1; }
 
 /* The tooltip floats over the plot, so it is the one layer here with a shadow. Springs carry its position; opacity and a small scale bring it in. */
-.tooltip { composes: tooltipSurface from '../core/chart.module.css'; position: absolute; top: 0; left: 0; z-index: var(--z-raised); opacity: 0; pointer-events: none; scale: var(--scale-enter); transition: opacity var(--duration-fast) var(--ease-standard), scale var(--duration-fast) var(--ease-standard); }
-.chart[data-scrubbing] .tooltip { opacity: 1; scale: 1; }
+.tooltip { composes: tooltipSurface from '../core/chart.module.css'; position: absolute; top: 0; left: 0; z-index: var(--z-raised); opacity: 0; pointer-events: none; scale: var(--scale-enter); filter: blur(var(--blur-exit)); transition: opacity var(--duration-fast) var(--ease-standard), scale var(--duration-fast) var(--ease-standard), filter var(--duration-fast) var(--ease-standard); }
+.chart[data-scrubbing] .tooltip { opacity: 1; scale: 1; filter: none; }
 .tipTitle { margin: 0 0 var(--space-0-5); color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-body); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .tipRow { min-height: var(--control-height-xs); display: flex; min-width: 0; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--text-sm); line-height: var(--leading-body); }
 .tipSwatch { width: calc(var(--unit) * 2.5); height: calc(var(--unit) * 0.625); flex: none; border-radius: var(--radius-2xs); background: var(--series); }

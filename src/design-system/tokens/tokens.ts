@@ -11,28 +11,28 @@
 
 /* ────────────────────────────────  1. PRIMITIVES  ──────────────────────────────── */
 
-/** A cool neutral ramp. The faint blue cast keeps greys from reading as dirty beside the accent. */
+/** A near-monochrome ramp: soft whites, misty greys and gentle charcoal, with only a trace of cool in the middle. */
 export const neutral = {
-  0: 'oklch(100% 0 0)',
-  25: 'oklch(98.7% .002 250)',
-  50: 'oklch(97.6% .003 250)',
-  100: 'oklch(96% .004 250)',
-  200: 'oklch(92.4% .006 250)',
-  300: 'oklch(86.6% .009 250)',
-  400: 'oklch(72% .012 250)',
-  500: 'oklch(52% .016 250)',
-  600: 'oklch(43% .016 250)',
-  700: 'oklch(36% .014 250)',
-  800: 'oklch(28% .011 250)',
-  850: 'oklch(23.5% .01 250)',
-  900: 'oklch(19.6% .009 250)',
-  925: 'oklch(16.4% .008 250)',
-  950: 'oklch(13.6% .007 250)',
-  1000: 'oklch(0% 0 0)',
+  0: '#ffffff',
+  25: '#fafafa',
+  50: '#f7f7f8',
+  100: '#f1f2f3',
+  200: '#ebecee',
+  300: '#dcdde1',
+  400: '#a1a1aa',
+  500: '#6a6a73',
+  600: '#52555c',
+  700: '#3f4046',
+  800: '#27272a',
+  850: '#202022',
+  900: '#19191b',
+  925: '#141415',
+  950: '#101011',
+  1000: '#000000',
 } as const
 
 /** Ink used by every shadow, so shadows are tinted the same way everywhere. */
-const ink = (alpha: number) => `oklch(22% .03 250 / ${alpha})`
+const ink = (alpha: number) => `oklch(21% .012 275 / ${alpha})`
 const shade = (alpha: number) => `oklch(0% 0 0 / ${alpha})`
 const light = (alpha: number) => `oklch(100% 0 0 / ${alpha})`
 
@@ -45,132 +45,139 @@ export const color = {
     'surface-raised': neutral[0],
     'surface-muted': neutral[100],
     'surface-sunken': neutral[50],
-    'surface-inverse': neutral[900],
+    'surface-inverse': '#1c1c1f',
     /* The lifted pill inside a sunken track: tabs, segments, switches between views. */
     'surface-selected': neutral[0],
-    foreground: 'oklch(21% .014 250)',
+    foreground: '#171717',
     'foreground-inverse': neutral[25],
     'text-secondary': neutral[600],
     'text-muted': neutral[500],
-    border: neutral[200],
-    'border-subtle': 'oklch(94.8% .004 250)',
-    'border-strong': neutral[300],
-    'control-track': 'oklch(90% .008 250)',
-    'control-track-hover': 'oklch(86% .01 250)',
+    border: ink(0.085),
+    'border-subtle': ink(0.055),
+    'border-strong': ink(0.13),
+    'control-track': neutral[300],
+    'control-track-hover': '#d0d1d6',
     'control-thumb': neutral[0],
-    'control-thumb-shadow': `0 0 0 .5px ${ink(0.08)}, 0 1px 2px ${ink(0.18)}, 0 2px 6px ${ink(0.08)}`,
+    'control-thumb-shadow': `0 0 0 .5px ${ink(0.07)}, 0 1px 2px ${ink(0.14)}, 0 2px 6px ${ink(0.07)}`,
     /* Lines drawn with light and ink: they stay correct over any surface, unlike a solid border colour. */
     'edge-light': light(0.9),
-    'edge-light-strong': light(0.24),
-    ring: ink(0.08),
-    'ring-strong': ink(0.15),
-    highlight: ink(0.055),
-    'highlight-strong': ink(0.09),
-    'accent-soft-mix': '9%',
-    'accent-soft-mix-hover': '14%',
-    'tone-blue': 'oklch(52% .18 258)',
-    'tone-teal': 'oklch(50% .095 182)',
-    'tone-sky': 'oklch(51% .11 240)',
-    'tone-orchid': 'oklch(52% .17 322)',
-    'tone-violet': 'oklch(51% .16 290)',
-    'tone-rose': 'oklch(53% .18 10)',
-    'tone-amber': 'oklch(53% .12 68)',
-    'v2-green': 'oklch(50% .15 150)',
-    'v2-amber': 'oklch(50% .13 65)',
-    'v2-red': 'oklch(53% .21 25)',
+    'edge-light-strong': light(0.22),
+    ring: ink(0.07),
+    'ring-strong': ink(0.125),
+    highlight: ink(0.045),
+    'highlight-strong': ink(0.075),
+    'accent-soft-mix': '8%',
+    'accent-soft-mix-hover': '12%',
+    'tone-blue': 'oklch(52% .15 258)',
+    'tone-teal': 'oklch(50% .085 182)',
+    'tone-sky': 'oklch(51% .095 240)',
+    'tone-orchid': 'oklch(52% .14 322)',
+    'tone-violet': 'oklch(51% .135 290)',
+    'tone-rose': 'oklch(53% .15 10)',
+    'tone-amber': 'oklch(52% .105 68)',
+    'v2-green': 'oklch(50% .12 152)',
+    'v2-amber': 'oklch(50% .11 65)',
+    'v2-red': 'oklch(53% .18 25)',
     'v2-tint': '7%',
-    'v2-edge': '18%',
-    scrim: ink(0.28),
-    'arc-gradient-from': 'oklch(90% .045 300)',
-    'arc-gradient-to': 'oklch(92% .045 65)',
-    'arc-gradient-foreground': 'oklch(22% .01 300)',
-    'arc-gradient-soft': 'linear-gradient(135deg, oklch(97.5% .016 300), oklch(98% .016 65))',
-    'arc-gradient-line': 'linear-gradient(100deg, oklch(83% .06 300), oklch(86% .06 65))',
-    'arc-gradient-ink': 'linear-gradient(100deg, oklch(47% .1 300), oklch(50% .09 55))',
-    'syntax-string': 'oklch(46% .13 150)',
-    'syntax-number': 'oklch(50% .14 55)',
-    'syntax-type': 'oklch(46% .13 230)',
-    'syntax-function': 'oklch(43% .12 25)',
-    'syntax-property': 'oklch(44% .12 85)',
+    'v2-edge': '16%',
+    scrim: ink(0.2),
+    /* Frosted glass. Level 3 is for panels that sit on the page, level 4 for surfaces that float over it. */
+    'glass-frosted-opacity': '86%',
+    'glass-floating-opacity': '80%',
+    'glass-saturation': '1.6',
+    'arc-gradient-from': 'oklch(91% .03 300)',
+    'arc-gradient-to': 'oklch(93% .03 65)',
+    'arc-gradient-foreground': 'oklch(22% .008 300)',
+    'arc-gradient-soft': 'linear-gradient(135deg, oklch(97.8% .01 300), oklch(98.2% .01 65))',
+    'arc-gradient-line': 'linear-gradient(100deg, oklch(84% .045 300), oklch(87% .045 65))',
+    'arc-gradient-ink': 'linear-gradient(100deg, oklch(47% .09 300), oklch(50% .08 55))',
+    'syntax-string': 'oklch(46% .11 150)',
+    'syntax-number': 'oklch(50% .12 55)',
+    'syntax-type': 'oklch(46% .11 230)',
+    'syntax-function': 'oklch(43% .11 25)',
+    'syntax-property': 'oklch(44% .1 85)',
     'series-1': '#00776b',
     'series-2': '#7128a5',
     'series-3': '#925900',
     'series-4': '#1a6cb3',
-    /* Elevation. Each step is an edge of light plus layered ink, so nothing looks like a single blurred smudge. */
-    'shadow-control': `inset 0 1px 0 ${light(0.9)}, 0 1px 1px ${ink(0.05)}, 0 1px 3px -1px ${ink(0.09)}`,
-    'shadow-control-hover': `inset 0 1px 0 ${light(0.9)}, 0 2px 4px -1px ${ink(0.08)}, 0 4px 10px -4px ${ink(0.12)}`,
-    'shadow-pressed': `inset 0 1px 3px ${ink(0.14)}`,
-    'shadow-accent': `inset 0 1px 0 ${light(0.24)}, inset 0 -1px 0 ${shade(0.16)}, 0 1px 2px ${ink(0.18)}`,
-    'shadow-accent-hover': `inset 0 1px 0 ${light(0.3)}, inset 0 -1px 0 ${shade(0.16)}, 0 4px 12px -4px ${ink(0.3)}`,
-    'shadow-resting': `0 0 0 .5px ${ink(0.04)}, 0 1px 2px ${ink(0.05)}`,
-    'shadow-raised': `0 0 0 1px ${ink(0.05)}, 0 4px 8px -4px ${ink(0.08)}, 0 12px 28px -10px ${ink(0.14)}`,
-    'shadow-floating': `0 0 0 1px ${ink(0.07)}, 0 6px 12px -6px ${ink(0.12)}, 0 20px 44px -12px ${ink(0.22)}`,
-    'shadow-modal': `0 0 0 1px ${ink(0.08)}, 0 12px 24px -12px ${ink(0.18)}, 0 40px 80px -20px ${ink(0.32)}`,
+    /* Elevation: contact, resting, raised, floating, modal. Several faint layers, so light falls off the way it does on paper. */
+    'shadow-control': `inset 0 1px 0 ${light(0.9)}, 0 1px 1px ${ink(0.035)}, 0 1px 3px -1px ${ink(0.07)}`,
+    'shadow-control-hover': `inset 0 1px 0 ${light(0.9)}, 0 1px 2px ${ink(0.04)}, 0 3px 8px -3px ${ink(0.1)}`,
+    'shadow-pressed': `inset 0 1px 2px ${ink(0.1)}`,
+    'shadow-accent': `inset 0 1px 0 ${light(0.2)}, inset 0 -1px 0 ${shade(0.12)}, 0 1px 2px ${ink(0.14)}`,
+    'shadow-accent-hover': `inset 0 1px 0 ${light(0.26)}, inset 0 -1px 0 ${shade(0.12)}, 0 4px 12px -4px ${ink(0.22)}`,
+    'shadow-resting': `0 0 0 .5px ${ink(0.025)}, 0 1px 2px ${ink(0.035)}, 0 2px 8px -4px ${ink(0.04)}`,
+    'shadow-raised': `0 0 0 1px ${ink(0.035)}, 0 1px 2px ${ink(0.035)}, 0 4px 10px -4px ${ink(0.06)}, 0 14px 28px -12px ${ink(0.1)}`,
+    'shadow-floating': `inset 0 1px 0 ${light(0.7)}, 0 0 0 1px ${ink(0.06)}, 0 2px 4px -2px ${ink(0.05)}, 0 8px 16px -8px ${ink(0.08)}, 0 24px 48px -16px ${ink(0.16)}`,
+    'shadow-modal': `inset 0 1px 0 ${light(0.7)}, 0 0 0 1px ${ink(0.06)}, 0 4px 8px -4px ${ink(0.07)}, 0 16px 32px -16px ${ink(0.12)}, 0 48px 96px -24px ${ink(0.22)}`,
   },
   dark: {
-    background: neutral[925],
+    background: neutral[950],
     surface: neutral[900],
     'surface-raised': neutral[850],
-    'surface-muted': 'oklch(24.6% .01 250)',
-    'surface-sunken': neutral[950],
-    'surface-inverse': neutral[100],
-    'surface-selected': 'oklch(31% .013 250)',
-    foreground: 'oklch(94.4% .004 250)',
+    'surface-muted': '#242427',
+    'surface-sunken': neutral[925],
+    'surface-inverse': '#f4f4f5',
+    'surface-selected': '#303034',
+    foreground: '#f4f4f5',
     'foreground-inverse': neutral[900],
-    'text-secondary': 'oklch(78% .012 250)',
-    'text-muted': 'oklch(69% .014 250)',
-    border: 'oklch(29% .011 250)',
-    'border-subtle': 'oklch(25% .01 250)',
-    'border-strong': 'oklch(37% .014 250)',
-    'control-track': 'oklch(33% .012 250)',
-    'control-track-hover': 'oklch(38% .014 250)',
-    'control-thumb': 'oklch(97% 0 0)',
-    'control-thumb-shadow': `0 0 0 .5px ${shade(0.3)}, 0 1px 2px ${shade(0.35)}, 0 2px 6px ${shade(0.2)}`,
-    'edge-light': light(0.06),
-    'edge-light-strong': light(0.28),
-    ring: light(0.08),
-    'ring-strong': light(0.16),
-    highlight: light(0.06),
-    'highlight-strong': light(0.1),
-    'accent-soft-mix': '15%',
-    'accent-soft-mix-hover': '22%',
-    'tone-blue': 'oklch(74% .15 255)',
-    'tone-teal': 'oklch(79% .13 182)',
-    'tone-sky': 'oklch(79% .095 236)',
-    'tone-orchid': 'oklch(76% .15 322)',
-    'tone-violet': 'oklch(74% .125 290)',
-    'tone-rose': 'oklch(71% .155 8)',
-    'tone-amber': 'oklch(83% .12 78)',
-    'v2-green': 'oklch(78% .175 150)',
-    'v2-amber': 'oklch(84% .16 78)',
-    'v2-red': 'oklch(72% .18 23)',
-    'v2-tint': '12%',
-    'v2-edge': '24%',
-    scrim: shade(0.6),
-    'arc-gradient-from': 'oklch(38% .05 300)',
-    'arc-gradient-to': 'oklch(40% .045 60)',
-    'arc-gradient-foreground': 'oklch(96% .005 300)',
-    'arc-gradient-soft': 'linear-gradient(135deg, oklch(23.5% .016 300), oklch(24% .014 65))',
-    'arc-gradient-line': 'linear-gradient(100deg, oklch(48% .06 300), oklch(52% .055 65))',
-    'arc-gradient-ink': 'linear-gradient(100deg, oklch(82% .07 300), oklch(86% .065 70))',
-    'syntax-string': 'oklch(77% .15 150)',
-    'syntax-number': 'oklch(80% .14 75)',
-    'syntax-type': 'oklch(79% .13 230)',
-    'syntax-function': 'oklch(80% .13 25)',
-    'syntax-property': 'oklch(79% .12 85)',
+    'text-secondary': '#bdbdc5',
+    'text-muted': '#9e9ea7',
+    border: light(0.085),
+    'border-subtle': light(0.06),
+    'border-strong': light(0.13),
+    'control-track': '#35353a',
+    'control-track-hover': '#404046',
+    'control-thumb': '#f7f7f8',
+    'control-thumb-shadow': `0 0 0 .5px ${shade(0.28)}, 0 1px 2px ${shade(0.32)}, 0 2px 6px ${shade(0.18)}`,
+    'edge-light': light(0.055),
+    'edge-light-strong': light(0.24),
+    ring: light(0.075),
+    'ring-strong': light(0.13),
+    highlight: light(0.055),
+    'highlight-strong': light(0.09),
+    'accent-soft-mix': '13%',
+    'accent-soft-mix-hover': '19%',
+    'tone-blue': 'oklch(76% .125 255)',
+    'tone-teal': 'oklch(80% .105 182)',
+    'tone-sky': 'oklch(80% .08 236)',
+    'tone-orchid': 'oklch(77% .125 322)',
+    'tone-violet': 'oklch(75% .105 290)',
+    'tone-rose': 'oklch(73% .13 8)',
+    'tone-amber': 'oklch(83% .1 78)',
+    'v2-green': 'oklch(78% .14 152)',
+    'v2-amber': 'oklch(83% .125 78)',
+    'v2-red': 'oklch(73% .15 23)',
+    'v2-tint': '11%',
+    'v2-edge': '22%',
+    scrim: shade(0.52),
+    'glass-frosted-opacity': '82%',
+    'glass-floating-opacity': '76%',
+    'glass-saturation': '1.4',
+    'arc-gradient-from': 'oklch(37% .035 300)',
+    'arc-gradient-to': 'oklch(39% .032 60)',
+    'arc-gradient-foreground': 'oklch(96% .004 300)',
+    'arc-gradient-soft': 'linear-gradient(135deg, oklch(23.5% .01 300), oklch(24% .009 65))',
+    'arc-gradient-line': 'linear-gradient(100deg, oklch(47% .042 300), oklch(51% .04 65))',
+    'arc-gradient-ink': 'linear-gradient(100deg, oklch(82% .06 300), oklch(86% .055 70))',
+    'syntax-string': 'oklch(77% .12 150)',
+    'syntax-number': 'oklch(80% .11 75)',
+    'syntax-type': 'oklch(79% .1 230)',
+    'syntax-function': 'oklch(80% .11 25)',
+    'syntax-property': 'oklch(79% .1 85)',
     'series-1': '#2fc9b4',
     'series-2': '#c46be0',
     'series-3': '#f08020',
     'series-4': '#55adff',
-    'shadow-control': `inset 0 1px 0 ${light(0.06)}, 0 1px 2px ${shade(0.35)}`,
-    'shadow-control-hover': `inset 0 1px 0 ${light(0.09)}, 0 3px 8px -2px ${shade(0.5)}`,
-    'shadow-pressed': `inset 0 1px 3px ${shade(0.45)}`,
-    'shadow-accent': `inset 0 1px 0 ${light(0.3)}, inset 0 -1px 0 ${shade(0.22)}, 0 1px 2px ${shade(0.4)}`,
-    'shadow-accent-hover': `inset 0 1px 0 ${light(0.36)}, inset 0 -1px 0 ${shade(0.22)}, 0 4px 14px -4px ${shade(0.6)}`,
-    'shadow-resting': `inset 0 1px 0 ${light(0.035)}, 0 1px 2px ${shade(0.3)}`,
-    'shadow-raised': `inset 0 1px 0 ${light(0.05)}, 0 0 0 1px ${light(0.03)}, 0 12px 28px -10px ${shade(0.55)}`,
-    'shadow-floating': `inset 0 1px 0 ${light(0.07)}, 0 0 0 1px ${light(0.07)}, 0 20px 44px -12px ${shade(0.7)}`,
-    'shadow-modal': `inset 0 1px 0 ${light(0.08)}, 0 0 0 1px ${light(0.08)}, 0 40px 80px -20px ${shade(0.8)}`,
+    'shadow-control': `inset 0 1px 0 ${light(0.05)}, 0 1px 2px ${shade(0.28)}`,
+    'shadow-control-hover': `inset 0 1px 0 ${light(0.075)}, 0 1px 2px ${shade(0.28)}, 0 4px 10px -4px ${shade(0.4)}`,
+    'shadow-pressed': `inset 0 1px 2px ${shade(0.36)}`,
+    'shadow-accent': `inset 0 1px 0 ${light(0.26)}, inset 0 -1px 0 ${shade(0.18)}, 0 1px 2px ${shade(0.32)}`,
+    'shadow-accent-hover': `inset 0 1px 0 ${light(0.32)}, inset 0 -1px 0 ${shade(0.18)}, 0 4px 14px -4px ${shade(0.48)}`,
+    'shadow-resting': `inset 0 1px 0 ${light(0.03)}, 0 1px 2px ${shade(0.24)}, 0 2px 8px -4px ${shade(0.24)}`,
+    'shadow-raised': `inset 0 1px 0 ${light(0.045)}, 0 0 0 1px ${light(0.03)}, 0 2px 4px -2px ${shade(0.3)}, 0 14px 28px -12px ${shade(0.46)}`,
+    'shadow-floating': `inset 0 1px 0 ${light(0.065)}, 0 0 0 1px ${light(0.07)}, 0 4px 8px -4px ${shade(0.3)}, 0 24px 48px -16px ${shade(0.58)}`,
+    'shadow-modal': `inset 0 1px 0 ${light(0.07)}, 0 0 0 1px ${light(0.075)}, 0 16px 32px -16px ${shade(0.5)}, 0 48px 96px -24px ${shade(0.68)}`,
   },
 } as const
 
@@ -186,6 +193,15 @@ export const aliases = {
   'focus-ring': 'transparent',
   'copy-done': 'var(--foreground)',
   'arc-gradient': 'linear-gradient(100deg, var(--arc-gradient-from), var(--arc-gradient-to))',
+  /* Materials. Use the pair together: background: var(--material-floating); backdrop-filter: var(--material-floating-filter). */
+  'material-frosted': 'color-mix(in oklab, var(--surface-raised) var(--glass-frosted-opacity), transparent)',
+  'material-frosted-filter': 'blur(var(--blur-frosted)) saturate(var(--glass-saturation))',
+  'material-floating': 'color-mix(in oklab, var(--surface-raised) var(--glass-floating-opacity), transparent)',
+  'material-floating-filter': 'blur(var(--blur-floating)) saturate(var(--glass-saturation))',
+  /* Atmosphere for empty ground: a faint dot matrix and a soft fall of light. Both are meant to be noticed late. */
+  'atmosphere-dot': 'color-mix(in oklab, var(--foreground) 8%, transparent)',
+  'atmosphere-dots': 'radial-gradient(circle at center, var(--atmosphere-dot) 1px, transparent 1.5px) center / 20px 20px',
+  'atmosphere-light': 'radial-gradient(120% 80% at 50% 0%, var(--surface), transparent 68%)',
 } as const
 
 /** Values derived from the active accent. Re-declared at every theme and accent scope so nested scopes recolour. */
@@ -212,8 +228,8 @@ export const defaultAccent: AccentName = 'pine'
 
 export const accent: Record<AccentName, { light: AccentSet; dark: AccentSet }> = {
   pine: {
-    light: { accent: 'oklch(46.5% .09 184)', strong: 'oklch(38% .076 185)', subtle: 'color-mix(in oklab, oklch(46.5% .09 184) 11%, transparent)', foreground: neutral[0], control: 'oklch(46.5% .09 184)', thumbOn: neutral[0], glyph: neutral[0] },
-    dark: { accent: 'oklch(77% .112 179)', strong: 'oklch(86% .09 179)', subtle: 'color-mix(in oklab, oklch(77% .112 179) 18%, transparent)', foreground: 'oklch(18% .035 185)', control: 'oklch(77% .112 179)', thumbOn: 'oklch(18% .035 185)', glyph: 'oklch(18% .035 185)' },
+    light: { accent: 'oklch(45.5% .078 186)', strong: 'oklch(37.5% .066 187)', subtle: 'color-mix(in oklab, oklch(45.5% .078 186) 10%, transparent)', foreground: neutral[0], control: 'oklch(45.5% .078 186)', thumbOn: neutral[0], glyph: neutral[0] },
+    dark: { accent: 'oklch(78% .092 180)', strong: 'oklch(87% .074 180)', subtle: 'color-mix(in oklab, oklch(78% .092 180) 16%, transparent)', foreground: 'oklch(19% .028 186)', control: 'oklch(78% .092 180)', thumbOn: 'oklch(19% .028 186)', glyph: 'oklch(19% .028 186)' },
   },
   blue: {
     light: { accent: 'oklch(52% .2 259)', strong: 'oklch(45% .18 259)', subtle: 'color-mix(in oklab, oklch(52% .2 259) 12%, transparent)', foreground: neutral[0], control: 'oklch(52% .2 259)', thumbOn: neutral[0], glyph: neutral[0] },
@@ -221,7 +237,7 @@ export const accent: Record<AccentName, { light: AccentSet; dark: AccentSet }> =
   },
   neutral: {
     light: { accent: neutral[850], strong: neutral[900], subtle: ink(0.1), foreground: neutral[0], control: neutral[850], thumbOn: neutral[0], glyph: neutral[0] },
-    dark: { accent: 'oklch(90% .004 250)', strong: neutral[25], subtle: light(0.13), foreground: neutral[925], control: 'oklch(93% .004 250)', thumbOn: neutral[900], glyph: neutral[900] },
+    dark: { accent: 'oklch(90% .004 250)', strong: neutral[25], subtle: light(0.13), foreground: neutral[925], control: 'oklch(93% .002 285)', thumbOn: neutral[900], glyph: neutral[900] },
   },
   violet: {
     light: { accent: '#6b39f0', strong: '#5528ce', subtle: 'rgb(119 71 255 / .13)', foreground: '#ffffff', control: '#6b39f0', thumbOn: '#ffffff', glyph: '#ffffff' },
@@ -266,10 +282,10 @@ export const unit = '.25rem'
  * radii for details nested inside them, so a rounded brand does not turn every chip and swatch into a circle.
  */
 export const radius = {
-  '2xs': '.125rem', xs: '.25rem', sm: '.375rem', md: '.5rem', lg: '.625rem', xl: '.75rem', '2xl': '.875rem', '3xl': '1rem', '4xl': '1.25rem',
+  '2xs': '.125rem', xs: '.25rem', sm: '.375rem', md: '.5rem', lg: '.75rem', xl: '1rem', '2xl': '1.25rem', '3xl': '1.5rem', '4xl': '1.75rem',
   control: '.625rem', panel: '1rem', surface: '1.25rem', pill: '9999px',
 } as const
-export const controlHeight = { xs: '1.75rem', sm: '2rem', md: '2.5rem', lg: '3rem' } as const
+export const controlHeight = { xs: '1.75rem', sm: '2rem', md: '2.25rem', lg: '2.75rem', xl: '3rem' } as const
 export const size = {
   'icon-xs': '.75rem', 'icon-sm': '.875rem', 'icon-md': '1rem', 'icon-lg': '1.25rem', 'icon-xl': '1.5rem',
   'touch-target': '2.75rem',
@@ -287,7 +303,8 @@ export const fontFamily = {
   mono: 'ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace',
   emoji: '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji"',
 } as const
-export const fontWeight = { regular: '400', medium: '500' } as const
+/** `semibold` is for page titles and display type only. Everything else is regular or medium. */
+export const fontWeight = { regular: '400', medium: '500', semibold: '600' } as const
 export const fontSize = {
   '3xs': '.625rem', '2xs': '.6875rem', xs: '.75rem', sm: '.8125rem', base: '.875rem', lg: '.9375rem', xl: '1.125rem',
   '2xl': '1.25rem', '3xl': '1.5rem', '4xl': '2rem', '5xl': '2.5rem',
@@ -350,6 +367,8 @@ export const component = {
   'card-gap': 'var(--space-4)',
   'dialog-pad': 'clamp(var(--space-4), 4vw, var(--space-8))',
   'toolbar-height': 'var(--control-height-lg)',
+  /* Chips and tags are softened rectangles. Full pills are kept for things that are round by nature. */
+  'chip-radius': 'var(--radius-sm)',
   'chip-height': '1.5rem',
   'chip-pad-x': 'var(--space-2)',
   'avatar-size': 'var(--control-height-sm)',
@@ -366,7 +385,7 @@ export const defaultDensity: Density = 'default'
 /** Keys any density overrides. Every density block declares all of them, so a nested scope can go back to `default`. */
 export const density: Record<Density, Record<string, string>> = {
   compact: {
-    'control-height-xs': '1.5rem', 'control-height-sm': '1.75rem', 'control-height-md': '2rem', 'control-height-lg': '2.25rem',
+    'control-height-xs': '1.5rem', 'control-height-sm': '1.75rem', 'control-height-md': '2rem', 'control-height-lg': '2.25rem', 'control-height-xl': '2.5rem',
     'radius-control': '.5rem', 'radius-panel': '.75rem', 'radius-surface': '1rem',
     'space-3': '.75rem', 'space-3-5': '.75rem', 'space-4': '.75rem', 'space-5': '1rem', 'space-6': '1rem', 'space-7': '1rem', 'space-8': '1.25rem', 'space-9': '1.5rem', 'space-10': '1.5rem', 'space-11': '1.75rem', 'space-12': '2rem', 'space-14': '2.5rem', 'space-16': '2.5rem', 'space-20': '3rem', 'space-24': '3.5rem',
     'table-row-height': '2rem', 'table-head-height': '1.875rem', 'chip-height': '1.25rem', 'switch-width': '1.75rem', 'switch-height': '1rem', 'slider-thumb': '.875rem',
@@ -374,7 +393,7 @@ export const density: Record<Density, Record<string, string>> = {
   default: {},
   comfortable: {
     'text-sm': '.875rem', 'text-base': '.9375rem', 'text-lg': '1.0625rem', 'text-xl': '1.25rem', 'text-2xl': '1.5rem', 'text-3xl': '1.875rem', 'text-4xl': '2.5rem', 'text-5xl': '3.25rem',
-    'control-height-xs': '2rem', 'control-height-sm': '2.5rem', 'control-height-md': '3rem', 'control-height-lg': '3.5rem',
+    'control-height-xs': '2rem', 'control-height-sm': '2.25rem', 'control-height-md': '2.75rem', 'control-height-lg': '3rem', 'control-height-xl': '3.5rem',
     'radius-control': '.75rem', 'radius-panel': '1rem', 'radius-surface': '1.375rem',
     'space-3': '1rem', 'space-3-5': '1rem', 'space-4': '1.25rem', 'space-5': '1.25rem', 'space-6': '1.5rem', 'space-7': '1.5rem', 'space-8': '1.75rem', 'space-9': '2rem', 'space-10': '2.25rem', 'space-11': '2.5rem', 'space-12': '3rem', 'space-14': '3.25rem', 'space-16': '3.5rem', 'space-20': '4rem', 'space-24': '4.5rem',
     'table-row-height': '3rem', 'table-head-height': '2.5rem', 'chip-height': '1.625rem', 'switch-width': '2.375rem', 'switch-height': '1.375rem', 'check-size': '1.125rem', 'slider-thumb': '1.125rem',
@@ -391,26 +410,26 @@ export const frame = { 'frame-radius': 'var(--radius-panel)', 'frame-border': 'v
 export const brands: Record<string, Record<string, string>> = {
   default: {},
   sharp: { 'radius-control': '.25rem', 'radius-panel': '.375rem', 'radius-surface': '.5rem' },
-  soft: { 'radius-control': '9999px', 'radius-panel': '1.5rem', 'radius-surface': '2rem' },
+  soft: { 'radius-control': '9999px', 'radius-panel': '1.5rem', 'radius-surface': '2rem', 'chip-radius': '9999px' },
   editorial: { 'font-display': 'Georgia, "Times New Roman", serif', 'radius-control': '.375rem', 'radius-panel': '.5rem', 'radius-surface': '.75rem', 'tracking-display': '-.012em' },
 }
 
 /* ────────────────────────────────  MOTION  ──────────────────────────────── */
 
 /** Seconds for Motion, emitted as ms for CSS. */
-export const duration = { instant: 0.08, fast: 0.14, exit: 0.12, standard: 0.18, considered: 0.28, spring: 0.24, slow: 0.36, deliberate: 0.48, ambient: 1.6 } as const
+export const duration = { instant: 0.08, press: 0.1, fast: 0.15, exit: 0.14, standard: 0.2, considered: 0.28, spring: 0.24, overlay: 0.26, slow: 0.36, deliberate: 0.48, ambient: 1.6 } as const
 /** Waits before something starts: hover intent, tooltips, and the gap between a surface and its contents. */
 export const delay = { none: 0, follow: 0.04, intent: 0.12, tooltip: 0.35 } as const
 /** How far things travel when they enter, in pixels. */
 export const distance = { nudge: 2, sm: 4, md: 8, lg: 16, xl: 24 } as const
 /** Scale endpoints. Nothing ever enters from scale 0. */
-export const scale = { press: 0.97, 'press-wide': 0.985, 'press-icon': 0.93, enter: 0.96, drag: 1.03 } as const
+export const scale = { press: 0.97, 'press-wide': 0.985, 'press-icon': 0.94, enter: 0.98, exit: 0.985, drag: 1.03 } as const
 /** Periods for looping CSS animations. Kept out of `duration` because reduced motion zeroes those, and a loop needs its own branch. */
 export const loop = { spin: 0.7, pulse: 1.4, shimmer: 1.8, breathe: 2.4, drift: 40 } as const
 export const easing = {
   enter: [0.16, 1, 0.3, 1],
   standard: [0.22, 1, 0.36, 1],
-  exit: [0.7, 0, 0.84, 0],
+  exit: [0.4, 0, 1, 1],
   inOut: [0.65, 0, 0.35, 1],
   /** A surface growing into another: slow away and slow to arrive. */
   morph: [0.4, 0.1, 0.4, 1],
@@ -418,15 +437,15 @@ export const easing = {
   landing: [0.12, 0.8, 0.16, 1],
 } as const
 /** Motion values for items built on the first motion scale (`motionTokens`): slightly longer than `duration`. */
-export const durationV1 = { instant: 0.1, fast: 0.15, exit: 0.14, standard: 0.2, considered: 0.36 } as const
+export const durationV1 = { instant: 0.1, fast: 0.15, exit: 0.14, standard: 0.22, considered: 0.36 } as const
 
 /** Press depth and hover travel. Zeroed under reduced motion. */
 export const interaction = { 'press-scale': 'var(--scale-press)', 'press-scale-icon': 'var(--scale-press-icon)', 'hover-lift': 'calc(-1 * var(--distance-nudge))' } as const
 
 /** Critically damped CSS spring (no overshoot). */
 export const easeSpringCss = 'linear(0, 0.0213, 0.0739, 0.1443, 0.2235, 0.305, 0.3849, 0.4606, 0.5305, 0.594, 0.6508, 0.7011, 0.7452, 0.7836, 0.8168, 0.8454, 0.8699, 0.8907, 0.9084, 0.9234, 0.9361, 0.9467, 0.9557, 0.9632, 0.9694, 0.9747, 0.979, 0.9826, 0.9857, 0.9882, 0.9902, 0.992, 0.9934, 0.9946, 0.9955, 0.9963, 1)'
-/** A CSS spring with one small overshoot, for confirmations and toggles. */
-export const easeBounceCss = 'linear(0, 0.0577, 0.194, 0.3695, 0.5539, 0.7268, 0.8759, 0.996, 1.0862, 1.1481, 1.1852, 1.2019, 1.1,  1.052, 1.018, 0.995, 0.984, 0.982, 0.987, 0.994, 1)'
+/** A CSS spring that passes its target by about 4% and settles, for confirmations and toggles. */
+export const easeBounceCss = 'linear(0, 0.0232, 0.083, 0.1664, 0.2632, 0.3654, 0.467, 0.5636, 0.6524, 0.7317, 0.8007, 0.8591, 0.9074, 0.9463, 0.9767, 0.9996, 1.0161, 1.0273, 1.0341, 1.0376, 1.0384, 1.0373, 1.0349, 1.0316, 1.0278, 1.0239, 1.02, 1.0163, 1.0129, 1.0099, 1.0074, 1.0052, 1.0033, 1.0019, 1.0008, 0.9999, 1)'
 
 export const spring = {
   responsive: { type: 'spring', stiffness: 520, damping: 44 },
@@ -442,7 +461,11 @@ export const spring = {
   /** Soft bodies that wobble before they settle. */
   jelly: { type: 'spring', stiffness: 300, damping: 28.4 },
   /** Gestures and celebratory moments only. */
-  playful: { type: 'spring', visualDuration: 0.36, bounce: 0.22 },
+  playful: { type: 'spring', visualDuration: 0.38, bounce: 0.16 },
+  /** Small, exact movements: thumbs, ticks and carets. */
+  precise: { type: 'spring', stiffness: 700, damping: 52 },
+  /** A surface that drifts into place and settles without a bounce. */
+  soft: { type: 'spring', visualDuration: 0.34, bounce: 0 },
   /** The front edge of an elastic indicator: it arrives first. */
   lead: { type: 'spring', stiffness: 700, damping: 50 },
   /** The back edge of an elastic indicator: it catches up, so the pill stretches and settles. */
@@ -451,7 +474,8 @@ export const spring = {
   glide: { type: 'spring', stiffness: 900, damping: 62 },
 } as const
 export const stagger = { char: 0.016, word: 0.04, line: 0.08, item: 0.035 } as const
-export const blur = { subtle: 2, soft: 4, text: 8, backdrop: 6 } as const
+/** `enter` and `exit` are the signature focus pull. `frosted` and `floating` are the two glass depths. */
+export const blur = { subtle: 2, soft: 4, text: 8, backdrop: 8, enter: 6, exit: 4, frosted: 16, floating: 24 } as const
 
 /* ────────────────────────────────  CHART SERIES  ──────────────────────────────── */
 
