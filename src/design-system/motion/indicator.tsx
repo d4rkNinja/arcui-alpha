@@ -75,6 +75,8 @@ export function ElasticIndicator({ selector = SELECTED, instant, className }: { 
     if (!node || node.offsetParent === null) {
       last.current = null
       opacity.jump(0)
+      // Collapse it too: a hidden mark left at its old size would hold a narrowed page open.
+      for (const value of [start, end, top, bottom]) value.jump(0)
       return
     }
     const box = boxWithin(node, host)
@@ -124,7 +126,11 @@ export function GlideHighlight({ selector = '[data-highlighted]', hover, classNa
   const read = (host: HTMLElement) => {
     const node = host.querySelector<HTMLElement>(selector) ?? (host.contains(pointed.current) ? pointed.current : null)
     if (!node || node.offsetParent === null) {
-      if (!shown.current) return
+      if (!shown.current) {
+        // A later resize collapses the faded mark, which would otherwise hold a narrowed page open at its old size.
+        for (const value of [x, y, width, height]) value.jump(0)
+        return
+      }
       shown.current = false
       if (reduced) opacity.jump(0)
       else animate(opacity, 0, { duration: duration.fast, ease: easing.standard })

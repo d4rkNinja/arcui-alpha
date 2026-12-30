@@ -124,3 +124,24 @@ test('animations run by default and stop under reduced motion', async ({ page })
   const still = await sample()
   expect(still[0]).toBe(still[1])
 })
+
+test('a label that is mid swap does not overflow when the window narrows', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 800 })
+  await ready(page, 'preview/streaming-chart')
+  // The leaving label is positioned against its offset parent. Two copies exist only while one is leaving.
+  await page.waitForFunction(() => [...document.querySelectorAll('p span span')].filter((n) => n.textContent?.endsWith('vs average') && !n.children.length).length > 1, null, { polling: 'raf' })
+  await page.setViewportSize({ width: 320, height: 800 })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
+})
+
+test('a faded list highlight does not hold a narrowed page open', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 800 })
+  await ready(page, 'preview/api-keys')
+  const glide = page.locator('[data-glide]').first()
+  await glide.locator('xpath=..').locator('> :not([data-glide])').first().hover()
+  await expect(glide).toHaveCSS('opacity', '1')
+  await page.mouse.move(2, 2)
+  await expect(glide).toHaveCSS('opacity', '0')
+  await page.setViewportSize({ width: 320, height: 800 })
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
+})

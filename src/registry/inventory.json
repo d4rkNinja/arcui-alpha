@@ -10,7 +10,7 @@
   "distinctItems": 403,
   "responsivePass": true,
   "accessibilityPass": true,
-  "withDedicatedAssertions": 56,
+  "withDedicatedAssertions": 57,
   "withoutAnimation": []
  },
  "catalogue": [
@@ -10975,7 +10975,8 @@
     "tests": [
      "render (vitest)",
      "browser sweep",
-     "browser interaction smoke"
+     "browser interaction smoke",
+     "dedicated behaviour or visual assertions"
     ],
     "dependencies": {
      "npm": [

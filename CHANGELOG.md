@@ -13,6 +13,7 @@ A calmer visual identity. Props and behaviour are unchanged; sizes and tokens ar
 - Radius steps `lg` to `4xl` are larger. Chips, tags and badges use the new `--chip-radius`; `Badge` is a softened rectangle unless `pill` is set.
 - New tokens: `--material-frosted`, `--material-floating` and their filters, `--atmosphere-dots`, `--control-height-xl`, `--weight-semibold` for titles, `spring.precise` and `spring.soft`.
 - Fixed: `streaming-chart` threw when switched to its empty state, the date picker wrapped its header, the live presence name tag ran off narrow screens, and record table bulk actions lost their names on phones.
+- Fixed: narrowing a window could leave a horizontal scrollbar, from a status chip whose label was changing or from a list highlight that had faded out.
 
 ## 2.1.1
 
