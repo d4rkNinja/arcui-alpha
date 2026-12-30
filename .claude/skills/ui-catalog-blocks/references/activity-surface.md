@@ -27,7 +27,7 @@ import { ActivitySurface } from './components/ui-system/blocks/analytics/activit
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
 | `title` | `string` | `'Weekly activity'` | Heading of the block. |
-| `subtitle` | `string` | `'Sample week` | Week and time zone line under the heading. |
+| `subtitle` | `string` | `'Sample week, Nov 2 to 8, 2026, workspace time'` | Week and time zone line under the heading. |
 | `defaultMetric` | `TerrainMetric` | `'sessions'` | Measure opened first. |
 | `defaultView` | `'perspective' \| 'top'` | `'perspective'` | Camera used first: `perspective` shows columns, `top` shows a flat heatmap. |
 

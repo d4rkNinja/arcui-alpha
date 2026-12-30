@@ -30,9 +30,9 @@ import { SmartSearch } from './components/ui-system/blocks/ai/smart-search'
 | `answer` | `(request: AiSearchAnswerRequest) => AsyncIterable<AiSearchAnswerEvent>` |  | Streams the reader's answer: yield sources first, then text pieces. [n] cites ids[n - 1] and `code` renders inline code. |
 | `groups` | `AiSearchGroup[]` | `sampleGroups` | Sections in order. |
 | `recent` | `string[]` |  | Recent searches shown when the field is empty. |
-| `suggestions` | `string[]` | `['How do I rotate an API key?'` | Suggested questions shown when the field is empty. Picking one asks the reader right away. |
+| `suggestions` | `string[]` | `['How do I rotate an API key?', 'How do I set up SAML SSO?', 'Why did webhook retries stop?']` | Suggested questions shown when the field is empty. Picking one asks the reader right away. |
 | `model` | `{ name: string; mark?: ReactNode }` | `{ name: 'Atlas Medium' }` | The reader model named on the answer panel. |
-| `placeholder` | `string` | `'Search docs` | Placeholder in the empty field. |
+| `placeholder` | `string` | `'Search docs, customers and issues'` | Placeholder in the empty field. |
 | `defaultQuery` | `string` | `'webhook retries'` | The query in the field on first render. The sample opens on an answered search. |
 | `onSelect` | `(result: AiSearchResult) => void` |  | Called when a result is opened with Enter or a click. |
 | `onAsk` | `(query: string) => void` |  | Called when the reader is asked, just before the answer streams. |

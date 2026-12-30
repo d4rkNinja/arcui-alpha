@@ -16,8 +16,12 @@ Combine text search, single or multiple choices, numbers and calendar dates with
 ```tsx
 import { FilterBuilder } from './components/ui-system/components/inputs/filter-builder/filter-builder'
 
-// Renders with built in sample data. Replace it through the props below.
-<FilterBuilder />
+export function Rules() {
+  return <FilterBuilder fields={[
+    { id: 'team', label: 'Team', type: 'select', options: ['Design', 'Support'] },
+    { id: 'created', label: 'Created', type: 'date' },
+  ]} defaultRows={[]} />
+}
 ```
 
 ## Props
@@ -37,7 +41,7 @@ import { FilterBuilder } from './components/ui-system/components/inputs/filter-b
 
 ## Composition
 
-Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
+Use `onChange(rows, query)` to apply the structured rows to your data. The query is for display or copying. A select row uses `values` for the `any` and `none` operators. Other comparisons use `value`, with local YYYY-MM-DD strings for dates.
 
 Built from: `animated-counter`, `button`, `combobox`, `copy-button`, `date-picker`, `multi-select`, `search-field`, `select`.
 
@@ -67,6 +71,5 @@ Follows the density mode through `--card-pad`, `--chip-height`, `--control-heigh
 
 ## Anti-patterns
 
-- A placeholder used as the label.
-- Hand-styled inputs that skip the field recipe.
-- Validating on every keystroke before the person has left the field.
+- Using sample rows with unrelated custom field ids.
+- Parsing a readable query as an executable predicate.

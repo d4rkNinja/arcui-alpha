@@ -29,7 +29,7 @@ import { RegionalMultiples } from './components/ui-system/blocks/analytics/regio
 | `series` | `MultiplesSeries[]` | `sampleSeries` | One row per series. Every series needs one value per period. |
 | `periods` | `MultiplesPeriod[]` | `samplePeriods` | Periods on the shared x axis, oldest first. |
 | `title` | `string` | `'Signups by channel'` | Heading of the block. |
-| `description` | `string` | `'Monthly signups` | Line under the heading. Pass an empty string to hide it. |
+| `description` | `string` | `'Monthly signups, October 2024 to September 2026. Sample data.'` | Line under the heading. Pass an empty string to hide it. |
 | `defaultSort` | `'latest' \| 'growth' \| 'name'` | `'latest'` | Opening row order. |
 | `defaultScale` | `'independent' \| 'shared'` | `'independent'` | Opening y scale. Independent fits each row to its own range, shared compares size. |
 | `defaultDimFlat` | `boolean` | `true` | Whether rows with a steady trend start dimmed. |

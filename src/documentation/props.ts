@@ -53,7 +53,8 @@ export function parseProps(source: string, component: string): PropDoc[] {
     if (!m) return []
     const [, name, optional] = m
     const type = /^\w+$/.test(m[3].replace(/[,;]$/, '').trim()) ? m[3].replace(/[,;]$/, '').trim() : m[3]
-    const value = defaults.match(new RegExp(`\\b${name}\\s*=\\s*([^,\\n]+)`))?.[1]?.trim()
+    // Commas inside a quoted label or an array are part of the default.
+    const value = defaults.match(new RegExp(`\\b${name}\\s*=\\s*(\\[[^\\]\\n]*\\]|"[^"\\n]*"|'[^'\\n]*'|[^,\\n]+)`))?.[1]?.trim()
     // A local alias of string literals reads better spelled out: `ButtonVariant` -> 'primary' | 'secondary'.
     const alias = source.match(new RegExp(`type ${type.trim()}\\s*=\\s*((?:\\s*\\|?\\s*["'][\\w-]+["'])+)`, 'm'))?.[1]
     return [{ name, type: (alias ?? type).replace(/\s+/g, ' ').replace(/^\s*\|\s*/, '').replace(/[,;]$/, '').trim(), optional: !!optional || !!value, defaultValue: value, note }]

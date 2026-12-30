@@ -43,7 +43,7 @@ export function Retouch() {
 | `defaultPosition` | `number` | `50` |  |
 | `onPositionChange` | `(position: number) => void` |  |  |
 | `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Vertical stacks the images top and bottom. Changing it swings the divider a quarter turn instead of swapping layouts. |
-| `labels` | `[string, string] \| false` | `["Before"` | Captions over each side. They fade as the divider reaches them. Pass false to hide them. |
+| `labels` | `[string, string] \| false` | `["Before", "After"]` | Captions over each side. They fade as the divider reaches them. Pass false to hide them. |
 | `label` | `string` | `"Before and after"` | Accessible name of the divider. |
 | `aspectRatio` | `string` | `"3 / 2"` | Frame proportions, as a CSS aspect-ratio. |
 | `className` | `string` |  |  |

@@ -30,8 +30,8 @@ import { MagicLink } from './components/ui-system/blocks/authentication/magic-li
 | `sender` | `string` | `'login@northline.example'` | The address the link is sent from. |
 | `defaultEmail` | `string` | `''` | Fills the email field when the card first shows. |
 | `emailLabel` | `string` | `'Work email'` | Label for the email field. |
-| `providers` | `MagicLinkProvider[]` | `['google'` | Other accounts people can use, listed in order. An empty array hides them. |
-| `mailApps` | `MagicLinkMailApp[]` | `['gmail'` | Inbox shortcuts on the second step. An empty array hides them. |
+| `providers` | `MagicLinkProvider[]` | `['google', 'github']` | Other accounts people can use, listed in order. An empty array hides them. |
+| `mailApps` | `MagicLinkMailApp[]` | `['gmail', 'outlook']` | Inbox shortcuts on the second step. An empty array hides them. |
 | `resendAfter` | `number` | `30` | Seconds a person waits before asking for another link. |
 | `expiresInMinutes` | `number` | `15` | Minutes the link stays valid. Shown only. |
 | `onSendLink` | `(email: string, signal: AbortSignal) => Promise<void> \| void` |  | Sends the link, for the first send and every resend. Throw to show the error. Simulated when omitted. |

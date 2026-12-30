@@ -11,6 +11,7 @@ description: Responsive and density rules for @ui-system, with an automated chec
 - Fluid tracks: `repeat(auto-fit, minmax(min(100%, calc(var(--unit) * 60)), 1fr))`, or the `Grid` and `Row wrap` primitives in the `kit` item.
 - Flex and grid children that hold text need `min-width: 0`. Long values truncate with an ellipsis or wrap; never clip.
 - Wide content (tables, code, timelines) scrolls inside its own container with a visible edge, never the page.
+- Let expandable cards and inline screens grow with their contents. Keep one page scroll path. Reserve `ScrollArea` for intentionally bounded content such as an option list. Test a narrow screen with a long message, the keyboard open and several cards expanded. In a resizable iframe, follow the measured content height without adding another height transition.
 - Use container queries for components; media queries only for page frames.
 - Phones: sidebars become sheets (`app-shell`, `template-shell`), dialogs become bottom sheets (built into `dialog`), primary actions sit within thumb reach.
 - Hover styles only under `@media (hover: hover) and (pointer: fine)`. Everything hover reveals must also be reachable by focus or tap.

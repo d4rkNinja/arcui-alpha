@@ -26,7 +26,7 @@ import { TaskPlan } from './components/ui-system/components/data-display/task-pl
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `initial` | `string[]` | `['Review the release notes'` | The steps the list starts with. |
+| `initial` | `string[]` | `['Review the release notes', 'Run the smoke tests', 'Tag version 4.12']` | The steps the list starts with. |
 | `title` | `string` | `'Release checklist'` | Heading above the list. |
 
 ## Composition

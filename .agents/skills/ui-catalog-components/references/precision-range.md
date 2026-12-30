@@ -28,7 +28,7 @@ import { PrecisionRange } from './components/ui-system/components/inputs/precisi
 | --- | --- | --- | --- |
 | `label` | `string` | `'Budget'` | Visible name of the range. It labels the group and, unless thumbLabels is set, the two thumbs. |
 | `value` | `Range` |  | Controlled range. Pair with onValueChange. |
-| `defaultValue` | `Range` | `[24000` | Starting range when uncontrolled. |
+| `defaultValue` | `Range` | `[24000, 48000]` | Starting range when uncontrolled. |
 | `onValueChange` | `(value: Range) => void` |  | Runs on every change while dragging, pressing keys or choosing a preset. |
 | `onValueCommit` | `(value: Range) => void` |  | Runs once a drag is released, a key changes the value or a preset is pressed. |
 | `min` | `number` | `5000` | Lowest value. |

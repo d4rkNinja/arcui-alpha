@@ -33,7 +33,7 @@ import { ContactSection } from './components/ui-system/blocks/marketing/contact-
 | `variant` | `"form" \| "channels" \| "offices"` | `"form"` | `form` validates and morphs into a confirmation, `channels` lists ways to reach you, `offices` shows live local times. |
 | `title` | `string` |  |  |
 | `description` | `string` |  |  |
-| `topics` | `string[]` | `["Sales"` | Topics offered in the form. |
+| `topics` | `string[]` | `["Sales", "Support", "Partnerships", "Press"]` | Topics offered in the form. |
 | `onSubmit` | `(message: ContactMessage) => void \| Promise<void>` |  | Called with a valid message. Reject to keep the form and show an error; resolve to show the confirmation. |
 | `channels` | `ContactChannel[]` | `contactExampleChannels` |  |
 | `channel` | `string` |  | Selected channel (controlled). |

@@ -27,7 +27,7 @@ import { CohortRetention } from './components/ui-system/blocks/analytics/cohort-
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
 | `title` | `string` | `'Cohort retention'` | Heading of the block. |
-| `description` | `string` | `'Workspaces still active each month after signup` | Line under the heading. |
+| `description` | `string` | `'Workspaces still active each month after signup, through October 2026. Sample data.'` | Line under the heading. |
 | `cohorts` | `RetentionCohort[]` | `COHORTS` | Cohorts, oldest first. |
 | `defaultSegment` | `SegmentKey` | `'All'` | Group shown first. |
 | `defaultView` | `'heatmap' \| 'curves'` | `'heatmap'` | Heatmap or curves on first render. |

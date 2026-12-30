@@ -35,7 +35,7 @@ import { InlineConfirm } from './components/ui-system/components/overlays/inline
 | `children` | `ReactNode` |  | The visible trigger text. Defaults to the label. |
 | `icon` | `ReactNode` |  | A plain icon before the trigger text. |
 | `title` | `ReactNode` |  | The question at the top of the card, which names the dialog. Defaults to the label with a question mark. |
-| `consequence` | `string` | `'This removes the project` | The consequence in one or two short sentences. |
+| `consequence` | `string` | `'This removes the project, its 14 deployments and 3 domains. It cannot be undone.'` | The consequence in one or two short sentences. |
 | `phrase` | `string` |  | A phrase to type before Confirm unlocks. Matching ignores case and outer spaces. |
 | `confirmLabel` | `string` | `'Confirm'` | Label of the confirm button. |
 | `cancelLabel` | `string` | `'Cancel'` | Label of the cancel button. |

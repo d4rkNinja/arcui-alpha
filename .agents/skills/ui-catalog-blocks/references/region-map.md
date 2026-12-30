@@ -29,7 +29,7 @@ import { RegionMap } from './components/ui-system/blocks/analytics/region-map'
 | `defaultArea` | `string` | `'us'` | Id of the map shown first: "us", "ca" or "eu" with the sample data. |
 | `defaultMetric` | `RegionMetricId` | `'revenue'` | Measure shown first. |
 | `title` | `string` | `'Revenue by region'` | Heading of the block. |
-| `description` | `string` | `'Sample data` | Line under the heading. Pass an empty string to hide it. |
+| `description` | `string` | `'Sample data, trailing 12 months to Sep 2026.'` | Line under the heading. Pass an empty string to hide it. |
 | `onRegionOpen` | `(id: string \| null) => void` |  | Called when a region is opened, with its id, or with null when the map returns. |
 | `onMetricChange` | `(id: RegionMetricId) => void` |  | Called after the measure changes. |
 | `areas` | `RegionArea[]` | `regionAreas` | The maps to choose from. The default is labelled sample data. |

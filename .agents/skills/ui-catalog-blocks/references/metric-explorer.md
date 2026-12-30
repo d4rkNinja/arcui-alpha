@@ -31,7 +31,7 @@ import { MetricExplorer } from './components/ui-system/blocks/analytics/metric-e
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
 | `title` | `string` | `'Workspace health'` | Heading above the cards. |
-| `updated` | `string` | `'Sample data` | Quiet line under the heading: where the figures come from and how fresh they are. |
+| `updated` | `string` | `'Sample data, last synced Sep 22, 2026'` | Quiet line under the heading: where the figures come from and how fresh they are. |
 | `defaultOpen` | `MetricKey \| null` | `null` | Metric whose chart is open at first, or null for the cards. |
 | `defaultRange` | `'30' \| '90' \| '12'` | `'30'` | Range shown in the chart. |
 | `metrics` | `ExplorerMetric[]` | `SAMPLE` | The measures to show. The default is labelled sample data. |

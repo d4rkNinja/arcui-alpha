@@ -31,7 +31,7 @@ import { PromptComposer } from './components/ui-system/blocks/ai/prompt-composer
 | `suggestions` | `Suggestion[]` | `sampleSuggestions` | Up to three starter chips shown under the composer. |
 | `models` | `ComposerModel[]` | `sampleModels` | Models in the model menu. |
 | `defaultModel` | `string` |  | Id of the model selected first. Defaults to the first model. |
-| `placeholder` | `string` | `'Ask anything` | Placeholder of the empty textarea. |
+| `placeholder` | `string` | `'Ask anything, / or @'` | Placeholder of the empty textarea. |
 | `maxLength` | `number` | `4000` | Character limit. A ring counter appears at 80 percent. |
 | `className` | `string` |  | Class on the root element. |
 

@@ -93,7 +93,8 @@ Rules for the system:
 - Rich content: `rich-text-editor` (markdown shortcuts, slash menu), `code-editor` (small editor with line numbers), `signature-pad`, `emoji-grid` (emoji picker), `rating`.
 - Voice and keys: `voice-input` (scripted, never uses the microphone), `virtual-keyboard` (keycap board that mirrors typing).
 - Files: `file-dropzone` (drop target), `upload-queue` (per file progress, pause, retry), `avatar-uploader` (crop and upload a profile photo).
-- Build a filter: `filter-builder` (rows become one readable sentence). Show the active filters: `filter-toolbar`.
+- For filters above a list or table, use [Filter Toolbar](../ui-catalog-components/references/filter-toolbar.md). Its Add filter menu handles text search, searchable single choices, multiple choices with Apply and a calendar. Keep one chip per field and let people edit the chip in place.
+- For rules with comparisons, AND/OR joins or a copyable query, use [Filter Builder](../ui-catalog-components/references/filter-builder.md). Pass matching `defaultRows` or an empty array when providing custom fields. The caller applies the rows to data.
 - Blocks: `multi-step-form` (one fieldset at a time), `import-wizard` (CSV import).
 
 ## Selecting values and dates
@@ -125,7 +126,11 @@ Rules for the system:
 - Anchored: `popover` (contextual info or controls), `tooltip` (short text for a control), `hover-card` (preview a person or link), `dropdown-menu` (actions), `context-menu` (right click and long press).
 - Account menu: `user-menu` (opens as a bottom sheet on phones).
 - Sharing: `share-panel` (button that opens copy link, access and channels), `access-panel` (invite people as chips and set roles).
-- Reveal in place: `accordion` (several sections), `expandable-card` (dense card that grows), `expandable-text` (clamped text with Read more), `tabs` (related content in one place).
+- Reveal a summary in place with [Expandable Card](../ui-catalog-components/references/expandable-card.md). Use `accordion` for multiple sections, `expandable-text` for clamped text and `tabs` for peer views.
+- For a button that expands into a waitlist, form or workspace in the page, use [Expandable Screen](../ui-catalog-components/references/expandable-screen.md). Pass children for a real workflow. Its default waitlist validates locally.
+- For a meeting with participants, calendar export and room or chat callbacks, see [Design Sync Card](../ui-catalog-components/references/design-sync-card.md). The sample schedule is fixed.
+- For headphone details and a quantity stepper, see [Product Showcase Card](../ui-catalog-components/references/product-showcase-card.md). Use `add-to-cart` for a product grid.
+- For a five-day sample forecast with Celsius and Fahrenheit, see [Weather Forecast Card](../ui-catalog-components/references/weather-forecast-card.md). For live data compose `expandable-card` with your own readings.
 - Layout: `resizable-panels` (drag a divider), `scroll-area` (thin overlay scrollbars with edge fades).
 - `dialog` blocks the page. `popover` does not. `tooltip` is only text, so do not put controls in it.
 

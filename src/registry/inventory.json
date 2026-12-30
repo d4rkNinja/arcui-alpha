@@ -10,7 +10,7 @@
   "distinctItems": 403,
   "responsivePass": true,
   "accessibilityPass": true,
-  "withDedicatedAssertions": 50,
+  "withDedicatedAssertions": 56,
   "withoutAnimation": []
  },
  "catalogue": [
@@ -3457,7 +3457,8 @@
     "tests": [
      "render (vitest)",
      "browser sweep",
-     "browser interaction smoke"
+     "browser interaction smoke",
+     "dedicated behaviour or visual assertions"
     ],
     "dependencies": {
      "npm": [
@@ -25623,7 +25624,8 @@
    "tests": [
     "render (vitest)",
     "browser sweep",
-    "browser interaction smoke"
+    "browser interaction smoke",
+    "dedicated behaviour or visual assertions"
    ],
    "dependencies": {
     "npm": [
@@ -25681,7 +25683,8 @@
    "tests": [
     "render (vitest)",
     "browser sweep",
-    "browser interaction smoke"
+    "browser interaction smoke",
+    "dedicated behaviour or visual assertions"
    ],
    "dependencies": {
     "npm": [
@@ -25740,7 +25743,8 @@
    "tests": [
     "render (vitest)",
     "browser sweep",
-    "browser interaction smoke"
+    "browser interaction smoke",
+    "dedicated behaviour or visual assertions"
    ],
    "dependencies": {
     "npm": [
@@ -25796,7 +25800,8 @@
    "tests": [
     "render (vitest)",
     "browser sweep",
-    "browser interaction smoke"
+    "browser interaction smoke",
+    "dedicated behaviour or visual assertions"
    ],
    "dependencies": {
     "npm": [
@@ -26102,7 +26107,8 @@
    "tests": [
     "render (vitest)",
     "browser sweep",
-    "browser interaction smoke"
+    "browser interaction smoke",
+    "dedicated behaviour or visual assertions"
    ],
    "dependencies": {
     "npm": [

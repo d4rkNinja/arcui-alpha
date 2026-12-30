@@ -33,7 +33,7 @@ import { FunnelChart } from './components/ui-system/components/charts/funnel-cha
 | `stages` | `FunnelStage[]` | `sampleStages` | Ordered steps: { key, label, value?, values? }. Use value without segments, values keyed by segment with them. |
 | `segments` | `FunnelSegment[]` | `stages === sampleStages ? sampleSegments : undefined` | Parts of every step, such as audience groups: { key, label }. Leave it out for one total per step. |
 | `label` | `string` | `'Signup funnel'` | The card title. Also names the chart and the table. |
-| `detail` | `string` | `'Pricing page to first teammate` | One quiet line under the title. |
+| `detail` | `string` | `'Pricing page to first teammate, last 30 days'` | One quiet line under the title. |
 | `previous` | `number` | `stages === sampleStages ? 0.102 : undefined` | Last step over first step in the period before, from 0 to 1. Shows the change beside the headline. |
 | `unit` | `string` | `'visitors'` | Noun after counts in the tooltip and table, such as "visits". |
 | `view` | `string` |  | "total" draws one band, "split" stacks every segment with a gap, a segment key isolates it. Controlled. |

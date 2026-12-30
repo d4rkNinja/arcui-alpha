@@ -62,6 +62,8 @@ Works with Vite and Next.js. In Next.js, use interactive items from `"use client
 
 ## Agent skills
 
+[Download the portable skills ZIP](https://d4rkninja.github.io/arcui-alpha/r/ui-system-skills.zip). Extract it and run `node install.mjs --global` with Node.js 22+ to use the skills across projects, or `node install.mjs --cwd "/path/to/project"` for one project. Restart Codex or Claude Code and ask `$ui-system` or `/ui-system` to build a searchable filter toolbar with a calendar. The installer works offline. The included README also covers manual installation.
+
 Run `npx github:d4rkNinja/arcui-alpha skills` to install missing skill files and list any differences. After reviewing local changes, `npx github:d4rkNinja/arcui-alpha skills --overwrite` refreshes matching files in both skill folders. Both commands leave app code and dependencies untouched.
 
 Use `$ui-navigation` to choose a sidebar, connect a shell to existing routes and check the phone drawer. For example, ask `$ui-system` to build an inset workspace with a collapsible sidebar and a detail inspector.

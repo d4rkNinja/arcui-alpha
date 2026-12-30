@@ -31,7 +31,7 @@ import { IntegrationConnect } from './components/ui-system/components/special/in
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
 | `connectors` | `Connector[]` | `samples` | Tools to list. |
-| `defaultConnected` | `string[]` | `['code'` | Ids connected on mount. |
+| `defaultConnected` | `string[]` | `['code', 'drive']` | Ids connected on mount. |
 | `onConnectedChange` | `(ids: string[]) => void` |  | Called with the new list after a connect or disconnect finishes. |
 | `assistantName` | `string` | `'Assistant'` | Used in the permissions heading. |
 | `title` | `string` | `'Connect your tools'` | Panel heading. |

@@ -29,7 +29,7 @@ import { TrafficReplay } from './components/ui-system/blocks/analytics/traffic-r
 | `data` | `ReplayPoint[]` | `replayPoints` | Points in time order: minutes from the start, the replayed value and an optional usual value. |
 | `moments` | `ReplayMoment[]` | `replayMoments` | Numbered moments, on the same clock as the points. |
 | `title` | `string` | `'Launch day traffic'` | Heading of the block. |
-| `description` | `string` | `'People on the site every five minutes` | One line under the heading naming what is measured and when. |
+| `description` | `string` | `'People on the site every five minutes, Tuesday 15 September 2026. Sample data.'` | One line under the heading naming what is measured and when. |
 | `seriesLabel` | `string` | `'Launch day'` | Legend name of the replayed line. |
 | `baselineLabel` | `string` | `'Typical Tuesday'` | Legend name of the usual line. |
 | `valueLabel` | `string` | `'On site'` | Label of the value under the playhead. |

@@ -31,8 +31,8 @@ import { SplitSignup } from './components/ui-system/blocks/authentication/split-
 | `title` | `ReactNode` |  | Heading. |
 | `description` | `ReactNode` | `'Pick up where your team left off.'` | One line under the heading. |
 | `defaultEmail` | `string` | `fallbackEmail` | Prefilled email for a returning person. Pass an empty string for a blank field. |
-| `providers` | `SignInProvider[]` | `['google'` | Provider buttons above the form, in order. Pass an empty list to hide them. |
-| `quote` | `ReactNode \| null` | `'Release notes` | Quote or product line over the picture. Pass null to hide it. |
+| `providers` | `SignInProvider[]` | `['google', 'github']` | Provider buttons above the form, in order. Pass an empty list to hide them. |
+| `quote` | `ReactNode \| null` | `'Release notes, reviews and approvals sit in one thread, so nobody has to ask where things stand.'` | Quote or product line over the picture. Pass null to hide it. |
 | `author` | `{ name: string; role: string }` | `{ name: 'Priya Natarajan'` | Who said the quote. |
 | `imageSrc` | `string` | `SPLIT_ART` | Picture for the visual half. Defaults to original artwork. |
 | `onSignIn` | `(credentials: { email: string; password: string }) => void \| Promise<void>` |  | Signs in after validation. Throw an Error to show its message under the password. Without it the request is simulated and rejects the password "password". |

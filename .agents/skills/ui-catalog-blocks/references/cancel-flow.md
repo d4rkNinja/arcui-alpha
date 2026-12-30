@@ -27,7 +27,7 @@ import { CancelFlow } from './components/ui-system/blocks/billing/cancel-flow'
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
 | `plan` | `string` | `'Team plan'` | Plan name in the header. |
-| `summary` | `string` | `'Northwind workspace` | Workspace, seat count and price line under the plan name. |
+| `summary` | `string` | `'Northwind workspace, 8 seats, $96 a month'` | Workspace, seat count and price line under the plan name. |
 | `price` | `number` | `96` | Current monthly price in dollars. |
 | `renews` | `string` | `'Renews Nov 14'` | Renewal label shown as a chip. |
 | `onCancel` | `(reason: string) => void` |  | Called with the chosen reason id after the hold to cancel completes. |

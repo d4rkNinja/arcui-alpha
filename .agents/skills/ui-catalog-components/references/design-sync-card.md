@@ -16,8 +16,9 @@ Show a recurring design meeting with a calendar download and optional room and c
 ```tsx
 import { DesignSyncCard } from './components/ui-system/components/disclosure/design-sync-card/design-sync-card'
 
-// Renders with built in sample data. Replace it through the props below.
-<DesignSyncCard />
+export function Meeting({ join, openChat }: { join: () => void, openChat: () => void }) {
+  return <DesignSyncCard attendees={['Alice', 'Bob']} onJoin={join} onChat={openChat} />
+}
 ```
 
 ## Props
@@ -26,26 +27,41 @@ import { DesignSyncCard } from './components/ui-system/components/disclosure/des
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `attendees` | `string[]` | `['Alice'` | People invited to the sample meeting. |
+| `attendees` | `string[]` | `['Alice', 'Bob', 'Charlie', 'David']` | People invited to the sample meeting. |
 | `onJoin` | `() => void` |  | Open your meeting room instead of the local preview. |
 | `onChat` | `() => void` |  | Open the team's conversation instead of the local chat. |
 
 ## Composition
 
-`Tabs` for peer views (`variant="line"` for page sections), `SegmentedControl` for a small mode switch, `Accordion` for optional detail.
+Pass callbacks for existing meeting and chat services. Without callbacks, the room and messages are local previews. Save event downloads a recurring calendar file for the sample meeting on Monday, January 4, 2027 at 1:30 PM local time.
 
 Built from: `avatar`, `button`, `expandable-card`, `input`.
 
+## Tokens
+
+`--accent`, `--accent-soft`, `--control-height-md`, `--control-height-sm`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--row-height`, `--shadow-raised`, `--shadow-resting`, `--success`, `--surface`, `--text-muted`, `--text-secondary`
+
 ## Density
 
-Sizes are fixed artwork or inherit from its container.
+Follows the density mode through `--control-height-md`, `--control-height-sm`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--row-height`, `--space-16`, `--space-24`, `--space-3`, `--space-4`, `--space-6`.
+
+## Motion
+
+- Width and natural height follow the same spring. The page grows with the details.
+- Entrances and exits are animated and can be interrupted.
+- State changes also transition in CSS with the motion tokens.
+- Has an explicit reduced motion branch.
 
 ## Accessibility
 
 - Announces results to screen readers.
+- Enter or Space toggles the header. Escape closes the details and returns focus to the header.
+
+## Responsive
+
+- Adapts to its container width.
 
 ## Anti-patterns
 
-- Tabs that are really navigation between pages.
-- Content that must be compared hidden in separate panels.
-- Nested accordions.
+- Treating a calendar download as an invitation sent to participants.
+- Using a custom agenda with the fixed sample event. Compose `ExpandableCard` for a different schedule.

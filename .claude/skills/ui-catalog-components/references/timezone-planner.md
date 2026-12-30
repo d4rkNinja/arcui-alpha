@@ -37,7 +37,7 @@ import { TimezonePlanner } from './components/ui-system/components/special/timez
 | `max` | `number` | `Infinity` | Latest time in UTC minutes. |
 | `weekday` | `number` | `1` | Weekday of the reference day in UTC, 0 for Sunday. The default is Monday. |
 | `hourCycle` | `12 \| 24` | `12` | Clock for the readout: 12 reads 9:30 AM, 24 reads 09:30. |
-| `workingHours` | `[start: number, end: number]` | `[540` | Local working hours in minutes from midnight, drawn as an arc on every ring. |
+| `workingHours` | `[start: number, end: number]` | `[540, 1080]` | Local working hours in minutes from midnight, drawn as an arc on every ring. |
 | `label` | `string` | `'Meeting time'` | Accessible name of the time dial. |
 | `className` | `string` |  | Class on the root element. |
 

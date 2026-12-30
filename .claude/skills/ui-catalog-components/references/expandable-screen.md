@@ -16,8 +16,13 @@ Expand a call to action into a full-width inline form or custom workspace with n
 ```tsx
 import { ExpandableScreen } from './components/ui-system/components/disclosure/expandable-screen/expandable-screen'
 
-// Renders with built in sample data. Replace it through the props below.
-<ExpandableScreen />
+export function InlineRequest({ form }: { form: React.ReactElement }) {
+  return (
+    <ExpandableScreen title="Request access" description="Tell us about your team." action="Open form">
+      {form}
+    </ExpandableScreen>
+  )
+}
 ```
 
 ## Props
@@ -35,7 +40,7 @@ import { ExpandableScreen } from './components/ui-system/components/disclosure/e
 
 ## Composition
 
-`Tabs` for peer views (`variant="line"` for page sections), `SegmentedControl` for a small mode switch, `Accordion` for optional detail.
+Use `<ExpandableScreen />` for the example waitlist. Provide children for a connected form with its own submission, validation and error handling. Children stay mounted on collapse. `defaultExpanded` sets the initial state and `onExpandedChange` reports later changes.
 
 Built from: `button`, `input`, `select`, `textarea`.
 
@@ -65,6 +70,5 @@ Follows the density mode through `--card-pad`, `--radius-panel`, `--space-24`, `
 
 ## Anti-patterns
 
-- Tabs that are really navigation between pages.
-- Content that must be compared hidden in separate panels.
-- Nested accordions.
+- Treating the sample form as a real signup.
+- Adding a second scroll container or a focus trap. Use `dialog` for modal tasks.

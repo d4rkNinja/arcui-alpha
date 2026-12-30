@@ -29,7 +29,7 @@ import { VirtualList } from './components/ui-system/components/data-display/virt
 | `count` | `number` | `10000` | Number of rows. |
 | `rowHeight` | `number` |  | Row height in pixels. Follows the density token when not set. |
 | `height` | `number` | `240` | Height of the scrolling window in pixels. |
-| `renderRow` | `(index: number) => ReactNode` | `(i: number) => `Record ${i + 1}`` | Draws one row. Only visible rows are asked for. |
+| `renderRow` | `(index: number) => ReactNode` | ``(i: number) => `Record ${i + 1}``` | Draws one row. Only visible rows are asked for. |
 | `label` | `string` | `'Records'` | Title of the card and the name of the list. |
 | `jumpable` | `boolean` | `true` | Shows the "Go to row" field. |
 | `loading` | `boolean` | `false` | Shows placeholder rows while the data loads. |

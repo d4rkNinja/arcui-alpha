@@ -26,12 +26,12 @@ import { DragConfirm } from './components/ui-system/components/actions/drag-conf
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `label` | `string` | `'Slide to pay $1` | Instruction printed in the track. Also the accessible name of the slider. |
+| `label` | `string` | `'Slide to pay $1,280'` | Instruction printed in the track. Also the accessible name of the slider. |
 | `confirmedLabel` | `string` |  | Text beside the check once the action succeeds. It is also announced. |
 | `releaseLabel` | `string` | `'Release to confirm'` | Replaces the instruction once the key is past the mark, so people know that letting go now confirms. |
 | `doneLabel` | `string` |  | Older name for `confirmedLabel`, kept so existing callers still work. |
 | `pendingLabel` | `string` | `'Sending payment'` | Text beside the spinner while the promise from onConfirm is pending. It is also announced. |
-| `errorLabel` | `string` | `'Payment failed` | Replaces the instruction in the danger colour after the promise rejects, until the next slide. |
+| `errorLabel` | `string` | `'Payment failed, slide again'` | Replaces the instruction in the danger colour after the promise rejects, until the next slide. |
 | `onConfirm` | `() => void \| Promise<unknown>` |  | Called once when a slide completes. Return a promise to get pending, success and error states. |
 | `threshold` | `number` | `0.9` | Share of the track the key must pass for a release to confirm. A mark in the track shows it. |
 | `resetAfter` | `number` |  | Milliseconds after success before the control goes back to idle. Leave out to stay confirmed. |

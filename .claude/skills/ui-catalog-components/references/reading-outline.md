@@ -28,7 +28,7 @@ import { ReadingOutline } from './components/ui-system/components/navigation/rea
 | --- | --- | --- | --- |
 | `sections` | `Section[]` | `sampleSections` | Sections of the article, in order. |
 | `heading` | `string` | `'Moving invoices to their own queue'` | Title of the article. |
-| `byline` | `string` | `'Priya Raman` | Author line under the title. |
+| `byline` | `string` | `'Priya Raman, platform team. Sample document'` | Author line under the title. |
 
 ### TocProgress
 

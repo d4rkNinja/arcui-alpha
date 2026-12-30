@@ -32,7 +32,7 @@ import { RadialHierarchy } from './components/ui-system/components/charts/radial
 | --- | --- | --- | --- |
 | `datasets` | `SunburstDataset[]` | `sampleDatasets` | Periods to switch between, oldest first. Each has a root: { id, label, value?, children? }. A branch's value is the sum of its children. |
 | `label` | `string` | `'Cloud spend'` | What the chart counts. Shown as the title and names the chart for assistive technology. |
-| `detail` | `string` | `'By team` | One quiet line under the title. The path takes its place while zoomed in. |
+| `detail` | `string` | `'By team, service and environment'` | One quiet line under the title. The path takes its place while zoomed in. |
 | `formatValue` | `(value: number) => string` | `money` | Formats the headline, ledger and table. |
 | `goodDirection` | `'up' \| 'down'` | `'down'` | Which way a change since the previous period is good news. |
 | `depth` | `number` | `3` | Rings shown around the centre at once. Fewer levels below a zoomed node fill the full radius. |

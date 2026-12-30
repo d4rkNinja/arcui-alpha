@@ -32,7 +32,7 @@ import { LeadScoring } from './components/ui-system/blocks/crm/lead-scoring'
 | `sort` | `'score' \| 'newest'` |  | Controlled sort. Newest keeps the array order. |
 | `defaultSort` | `'score' \| 'newest'` | `'score'` | Starting sort when uncontrolled. |
 | `onSortChange` | `(sort: LeadSort) => void` |  | Called when the sort control changes. |
-| `crms` | `LeadCrmId[]` | `['relay'` | Destinations a lead can be pushed to. The first is the default; one entry hides the picker. |
+| `crms` | `LeadCrmId[]` | `['relay', 'stackline']` | Destinations a lead can be pushed to. The first is the default; one entry hides the picker. |
 | `onPush` | `(lead: Lead, crm: LeadCrmId, signal: AbortSignal) => Promise<void>` |  | Creates the contact and deal. Resolve for done, reject for the error state with a retry. Without it pushes are simulated. |
 | `onRescore` | `() => void` |  | Shows a rescore button. Mark leads scoring while you rescore them. The sample list rescores on its own. |
 | `autoPlay` | `boolean` | `false` | Plays the intro once when the card scrolls into view: the top lead opens and is pushed. |

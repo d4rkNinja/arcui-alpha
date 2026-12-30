@@ -33,7 +33,7 @@ import { RequestBoard } from './components/ui-system/blocks/marketing/request-bo
 | `onSubmit` | `(draft: { title: string; details: string; category: string }) => void` |  | Called with a new request once the title passes validation. |
 | `onComment` | `(id: string, text: string) => void` |  | Called when a comment is posted. |
 | `statuses` | `{ id: FeedbackStatus; name: string }[]` | `defaultStatuses` | Status names for the index and the tags. |
-| `categories` | `string[]` | `['Feature'` | Category choices in the form. |
+| `categories` | `string[]` | `['Feature', 'Improvement', 'Integration']` | Category choices in the form. |
 | `currentUser` | `FeedbackPerson` | `{ name: 'You' }` | Author of new requests and comments. |
 | `defaultSort` | `'top' \| 'new'` | `'top'` | Order the list opens in. |
 | `title` | `string` | `'Feedback'` | Heading of the board. |

@@ -31,7 +31,7 @@ import { ImportWizard } from './components/ui-system/blocks/onboarding/import-wi
 | `onImportBatch` | `(records: ImportRecord[]) => void \| Promise<void>` |  | Sends one batch of records. Defaults to a simulated send. |
 | `onComplete` | `(result: ImportResult) => void` |  | Called once every batch is sent. |
 | `batchSize` | `number` | `5` | Rows per batch. |
-| `noun` | `[string, string]` | `['contact'` | Singular and plural names used in the wording. |
+| `noun` | `[string, string]` | `['contact', 'contacts']` | Singular and plural names used in the wording. |
 | `sample` | `{ name: string; text: string }` | `defaultSample` | File loaded by "Use sample file". |
 | `className` | `string` |  | Extra class on the root. |
 

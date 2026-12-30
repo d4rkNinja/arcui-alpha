@@ -66,6 +66,7 @@ import { ElasticIndicator, GlideHighlight } from '../design-system/motion/indica
 
 - Selection moves (tabs, segments, nav, pagination, steps, date selection): `ElasticIndicator`. Pass `instant` for keyboard changes.
 - Attention moves (menu, listbox, command list, nav rows, tables): `GlideHighlight`.
+- `ExpandableCard` already coordinates its width caps and natural panel height. `ExpandableScreen` morphs the action into an inline panel. Let each own the size transition. For custom content, stagger only the details and check that a second activation reverses the motion.
 - Do not build your own `layoutId` pill for these.
 
 ## Micro-interactions that carry meaning

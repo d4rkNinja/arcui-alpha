@@ -11,6 +11,8 @@ description: Keyboard, screen reader, focus and contrast rules for @ui-system, w
 - Every control has a name. Icon-only buttons take `aria-label`. Visible text is part of the name.
 - Every pointer gesture (drag, swipe, hold) has a keyboard or button equivalent.
 - Focus is visible (`:focus-visible`; fields show it with their border and focus edge), is not moved without reason, and returns to the trigger when an overlay closes.
+- Keep controls out of the `ExpandableCard` header button. Put actions in its children. Verify Enter and Space open the disclosure, Tab skips closed details, and Escape returns focus to the trigger after an inner dropdown closes.
+- In `FilterToolbar`, check keyboard editing from a chip, searching to zero matches, applying multiple choices and removing the final chip. Escape can clear the search before it closes the panel.
 - Meaning is never colour alone: add text, an icon or a pattern.
 - Errors are linked with `aria-describedby` and announced; async outcomes use `role="status"` (or `Button status`, which announces itself).
 - Decorative marks (indicators, highlights, drawn ticks beside text) are `aria-hidden`.

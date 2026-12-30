@@ -1,4 +1,39 @@
 {
+  "items": {
+    "expandable-card": {
+      "compose": "Put a short description and optional non-interactive `media` and `meta` in the summary. Use children for links, buttons and forms. Set `width` and `expandedWidth` as pixel caps. Height follows content. Start with `design-sync-card`, `product-showcase-card` or `weather-forecast-card` for their specific examples.",
+      "avoid": ["Interactive controls inside the summary button.", "A fixed-height or scrolling wrapper around the details."]
+    },
+    "design-sync-card": {
+      "example": "export function Meeting({ join, openChat }: { join: () => void, openChat: () => void }) {\n  return <DesignSyncCard attendees={['Alice', 'Bob']} onJoin={join} onChat={openChat} />\n}",
+      "compose": "Pass callbacks for existing meeting and chat services. Without callbacks, the room and messages are local previews. Save event downloads a recurring calendar file for the sample meeting on Monday, January 4, 2027 at 1:30 PM local time.",
+      "avoid": ["Treating a calendar download as an invitation sent to participants.", "Using a custom agenda with the fixed sample event. Compose `ExpandableCard` for a different schedule."]
+    },
+    "product-showcase-card": {
+      "example": "export function Headphones({ setQuantity }: { setQuantity: (count: number) => void }) {\n  return <ProductShowcaseCard price={129.99} onQuantityChange={setQuantity} />\n}",
+      "compose": "The card owns quantity and subtotal. `onQuantityChange` receives the new absolute quantity, including zero on removal. The price is in USD. Use a custom `ExpandableCard` for other currencies or feature lists.",
+      "avoid": ["Adding the callback value to the existing count.", "Presenting the sample rating, specifications or shipping terms as verified product information."]
+    },
+    "weather-forecast-card": {
+      "example": "export function Forecast() {\n  return <WeatherForecastCard location=\"Palo Alto\" initialUnit=\"C\" />\n}",
+      "compose": "Use `initialUnit` for the initial Celsius or Fahrenheit preference. The segmented control updates the current temperature, range, wind units and five-day outlook together.",
+      "avoid": ["Assuming `location` fetches new readings. It changes the label only.", "Using sample weather as a live forecast."]
+    },
+    "expandable-screen": {
+      "example": "export function InlineRequest({ form }: { form: React.ReactElement }) {\n  return (\n    <ExpandableScreen title=\"Request access\" description=\"Tell us about your team.\" action=\"Open form\">\n      {form}\n    </ExpandableScreen>\n  )\n}",
+      "compose": "Use `<ExpandableScreen />` for the example waitlist. Provide children for a connected form with its own submission, validation and error handling. Children stay mounted on collapse. `defaultExpanded` sets the initial state and `onExpandedChange` reports later changes.",
+      "avoid": ["Treating the sample form as a real signup.", "Adding a second scroll container or a focus trap. Use `dialog` for modal tasks."]
+    },
+    "filter-toolbar": {
+      "compose": "Store one chip per field id. Replace the matching chip in `addFilter.onAdd` and apply the filters to your data. A choice field defaults to searchable single selection. Use `type: 'multi'` for staged selections with Apply, `'text'` for a search term and `'date'` for a calendar. Read `chip.values` for multiple option keys, `chip.date` for the local YYYY-MM-DD day and `chip.value` for text or a single displayed label.",
+      "avoid": ["Splitting the chip label on commas to recover option keys.", "Using a toolbar for numeric comparisons or AND/OR rules. Use `filter-builder` for those."]
+    },
+    "filter-builder": {
+      "example": "export function Rules() {\n  return <FilterBuilder fields={[\n    { id: 'team', label: 'Team', type: 'select', options: ['Design', 'Support'] },\n    { id: 'created', label: 'Created', type: 'date' },\n  ]} defaultRows={[]} />\n}",
+      "compose": "Use `onChange(rows, query)` to apply the structured rows to your data. The query is for display or copying. A select row uses `values` for the `any` and `none` operators. Other comparisons use `value`, with local YYYY-MM-DD strings for dates.",
+      "avoid": ["Using sample rows with unrelated custom field ids.", "Parsing a readable query as an executable predicate."]
+    }
+  },
   "actions": {
     "compose": "One primary `Button` per surface. Put the second action beside it as `soft` or `secondary` and dismissals as `ghost`. Report the outcome on the button itself with `status`, and reserve a toast for results that happen elsewhere.",
     "avoid": ["Two primary buttons side by side.", "A separate spinner or success message next to a button that has `status`.", "Celebration or hold-to-confirm on routine, reversible actions."]

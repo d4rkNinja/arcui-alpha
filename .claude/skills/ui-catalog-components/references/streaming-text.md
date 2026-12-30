@@ -26,7 +26,7 @@ import { StreamingText } from './components/ui-system/components/typography/stre
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `text` | `string` | `'Your export is being prepared. It includes every invoice from the last quarter` | The full response. It is revealed a few characters at a time. |
+| `text` | `string` | `'Your export is being prepared. It includes every invoice from the last quarter, grouped by customer, with refunds listed separately.'` | The full response. It is revealed a few characters at a time. |
 | `replay` | `boolean` | `true` | Offers Replay once the response is complete. |
 | `className` | `string` |  | Class on the text block. |
 

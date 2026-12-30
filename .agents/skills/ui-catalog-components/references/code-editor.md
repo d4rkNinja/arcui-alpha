@@ -26,7 +26,7 @@ import { CodeEditor } from './components/ui-system/components/inputs/code-editor
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `initial` | `string` | `'const greet = (name) => {\n  // say hello\n  return `Hello` | Starting text when the editor keeps its own state. |
+| `initial` | `string` | ``'const greet = (name) => {\n  // say hello\n  return `Hello, ${name}`\n}'`` | Starting text when the editor keeps its own state. |
 | `value` | `string` |  | The text, when the caller keeps the state. |
 | `onChange` | `(code: string) => void` |  | Called with the text after every edit. |
 | `label` | `string` | `'Code'` | Name of the text box for assistive tech. |

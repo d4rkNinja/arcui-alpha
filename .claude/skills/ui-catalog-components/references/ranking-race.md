@@ -29,7 +29,7 @@ import { RankingRace } from './components/ui-system/components/charts/ranking-ra
 | `items` | `RaceItem[]` | `sampleItems` | The things being ranked. A stable id keeps each row's identity across frames. |
 | `frames` | `RaceFrame[]` | `sampleFrames` | One frame per period, in order. Missing ids count as zero. |
 | `label` | `string` | `'Integration adoption'` | Card title. Also names the chart for assistive technology. |
-| `subtitle` | `string` | `'Workspaces using each integration` | Line under the heading. |
+| `subtitle` | `string` | `'Workspaces using each integration, 2025'` | Line under the heading. |
 | `groups` | `RaceGroup[]` | `items === sampleItems ? sampleGroups : undefined` | Names and order of the groups. The first four take the series hues, and their keys under the plot filter the race. |
 | `formatValue` | `(value: number) => string` |  | Formats values at the bar ends, in the headline and in the table. |
 | `formatTick` | `(value: number) => string` | `countTick` | Formats the value axis. |

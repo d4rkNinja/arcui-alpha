@@ -1,10 +1,12 @@
 // @vitest-environment node
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { buildItems, closure, toShadcn } from '../cli/registry.mjs'
+import { unzipSync } from 'fflate'
+import { buildItems, closure, skills, toShadcn } from '../cli/registry.mjs'
+import { buildSkillPack } from '../scripts/build-skill-pack.mjs'
 import { catalogueSkills, itemGuidance, referenceFiles } from '../scripts/build-skills.mjs'
 import { buildCss } from '../src/design-system/tokens/build-css'
 import * as tokens from '../src/design-system/tokens/tokens'
@@ -89,6 +91,39 @@ describe('registry', () => {
 })
 
 describe('catalogue skills', () => {
+  it('installs the complete offline pack outside the repository', () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'ui pack '))
+    try {
+      const files = skills()
+      const archive = unzipSync(buildSkillPack(files))
+      for (const [name, data] of Object.entries(archive)) {
+        expect(name).not.toContain('ui-review/')
+        const file = path.join(dir, 'download', name)
+        mkdirSync(path.dirname(file), { recursive: true })
+        writeFileSync(file, data)
+      }
+      const project = path.join(dir, 'sample app')
+      mkdirSync(project)
+      const install = (...args: string[]) => execFileSync(process.execPath, [path.join(dir, 'download/install.mjs'), ...args], {
+        cwd: dir, env: { ...process.env, HOME: dir, USERPROFILE: dir },
+      })
+      install('--cwd', project)
+      install('--global')
+      for (const target of [project, dir]) {
+        for (const agent of ['.agents', '.claude']) {
+          for (const [file, content] of files) {
+            expect(readFileSync(path.join(target, agent, 'skills', file), 'utf8')).toBe(content)
+          }
+        }
+      }
+      const custom = path.join(project, '.agents/skills/ui-system/SKILL.md')
+      writeFileSync(custom, 'local instructions')
+      install('--cwd', project)
+      expect(readFileSync(custom, 'utf8')).toBe('local instructions')
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  }, 30000)
   it('says when to use every item (add it to src/registry/use-cases.json)', () => {
     expect(itemGuidance().filter((i) => !i.use || !i.avoid).map((i) => i.name)).toEqual([])
   })
@@ -99,11 +134,26 @@ describe('catalogue skills', () => {
   it('keeps one up to date reference per item (run `npm run skills` if this fails)', () => {
     const stale: string[] = []
     for (const [skill, files] of referenceFiles())
-      for (const [file, content] of files) {
-        const at = `.agents/skills/${skill}/references/${file}`
+      for (const [file, content] of files) for (const base of ['.agents', '.claude']) {
+        const at = `${base}/skills/${skill}/references/${file}`
         if (!existsSync(at) || lf(readFileSync(at, 'utf8')) !== content) stale.push(at)
       }
     expect(stale).toEqual([])
+  })
+  it('routes new disclosures and filters to installed, actionable examples', () => {
+    const references = referenceFiles().get('ui-catalog-components')!
+    const discovery = readFileSync('.agents/skills/ui-discovery/SKILL.md', 'utf8')
+    for (const [id, detail] of Object.entries({
+      'design-sync-card': "['Alice', 'Bob', 'Charlie', 'David']",
+      'product-showcase-card': 'onQuantityChange={setQuantity}',
+      'weather-forecast-card': 'initialUnit="C"',
+      'expandable-screen': '{form}',
+      'filter-toolbar': 'chip.values',
+      'filter-builder': 'defaultRows={[]}',
+    })) {
+      expect(discovery).toContain(`../ui-catalog-components/references/${id}.md`)
+      expect(references.get(`${id}.md`)).toContain(detail)
+    }
   })
   it('tells every agent which subskills exist', () => {
     const master = readFileSync('.agents/skills/ui-system/SKILL.md', 'utf8')

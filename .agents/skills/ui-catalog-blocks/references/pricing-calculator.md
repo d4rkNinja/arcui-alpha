@@ -28,7 +28,7 @@ import { PricingCalculator } from './components/ui-system/blocks/billing/pricing
 | --- | --- | --- | --- |
 | `plans` | `PricingPlan[]` | `samplePlans` | Plans from smallest to largest. |
 | `initialSeats` | `number` | `14` | Starting number of seats. |
-| `seatRange` | `[number, number]` | `[1` | Smallest and largest seat count on the slider. |
+| `seatRange` | `[number, number]` | `[1, 60]` | Smallest and largest seat count on the slider. |
 | `yearlyDiscount` | `number` | `0.2` | Share taken off monthly prices when billed yearly, from 0 to 1. |
 | `initialBilling` | `'monthly' \| 'yearly'` | `'yearly'` | Starting billing period. |
 | `initialPlan` | `string` | `'team'` | Id of the plan selected at the start. |

@@ -9,6 +9,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { parseArgs } from 'node:util'
 import { buildItems, closure, exists, skills, DEFAULT_REGISTRY, NAMESPACE, TARGET, toShadcn } from './registry.mjs'
+import { writeSkills } from './write-skills.mjs'
 import { writeCss } from './write-css.mjs'
 
 const { values, positionals } = parseArgs({
@@ -78,29 +79,6 @@ function copy(items, list) {
   return path.relative(project, dir).replaceAll('\\', '/')
 }
 
-function installSkills() {
-  const files = skills()
-  let written = 0
-  const kept = []
-  for (const base of ['.claude/skills', '.agents/skills']) {
-    for (const [file, content] of files) {
-      const destination = path.join(project, base, file)
-      if (exists(destination)) {
-        if (readFileSync(destination, 'utf8').replace(/\r\n/g, '\n') === content) continue
-        if (!values.overwrite) {
-          kept.push(path.relative(project, destination))
-          continue
-        }
-      }
-      written++
-      mkdirSync(path.dirname(destination), { recursive: true })
-      writeFileSync(destination, content)
-    }
-  }
-  console.log(`Updated ${written} skill files across .claude/skills and .agents/skills`)
-  if (kept.length) console.log(`Kept ${kept.length} differing files. Review before running skills --overwrite:\n  ${kept.join('\n  ')}`)
-}
-
 function register() {
   const file = path.join(project, 'components.json')
   const config = exists(file) ? JSON.parse(readFileSync(file, 'utf8')) : {
@@ -115,7 +93,7 @@ function register() {
 
 async function main() {
   if (values.help || !command) return console.log(usage)
-  if (command === 'skills') return installSkills()
+  if (command === 'skills') return writeSkills(project, skills(), values.overwrite)
   if (command === 'tokens') {
     const system = path.join(targetDir(), 'design-system')
     if (!exists(path.join(system, 'tokens/tokens.ts'))) throw new Error(`No tokens in ${system}. Run "ui-system init" first.`)
@@ -131,7 +109,7 @@ async function main() {
   if (!exists(path.join(project, 'package.json'))) throw new Error(`No package.json in ${project}. Create the app first, for example: npm create vite@latest`)
   if (command === 'init') {
     register()
-    if (!values['no-skills']) installSkills()
+    if (!values['no-skills']) writeSkills(project, skills(), values.overwrite)
     const dir = copy(items, ['theme-provider', ...(values.template ? [values.template] : [])])
     const at = `./${dir.replace(/^src\//, '')}`
     return console.log(`\nWrap your app:\n  import { ThemeProvider } from '${at}/design-system/themes/theme-provider'\n  <ThemeProvider><App /></ThemeProvider>`)

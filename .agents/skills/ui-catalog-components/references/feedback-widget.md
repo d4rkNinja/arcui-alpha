@@ -36,7 +36,7 @@ import { FeedbackWidget } from './components/ui-system/components/feedback/feedb
 | `placeholder` | `string` | `'Tell us more (optional)'` | Prompt in the empty note before a face is picked. |
 | `hint` | `string` | `'Choose a face'` | Line under the faces before one is picked. |
 | `maxLength` | `number` | `500` | Character limit of the note. |
-| `successLabel` | `string` | `'Thanks` | Text in the thank-you strip. |
+| `successLabel` | `string` | `'Thanks, your feedback was sent'` | Text in the thank-you strip. |
 | `onSubmit` | `(feedback: FeedbackSubmission) => void \| Promise<unknown>` |  | Receives the note. Return a promise to hold the sending state. A rejection keeps the panel open with an error and the draft intact. Without it a short simulated delay is used. |
 | `resetAfter` | `number` | `3200` | Milliseconds the thank-you strip stays before folding back into the button. |
 | `side` | `'bottom' \| 'top'` | `'top'` | Whether the panel grows down from the button or up from it. Up suits a button in a lower corner. |

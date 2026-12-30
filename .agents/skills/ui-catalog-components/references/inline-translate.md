@@ -31,7 +31,7 @@ import { InlineTranslate } from './components/ui-system/components/typography/in
 | `defaultValue` | `'en' \| 'de' \| 'fr' \| 'es' \| 'ja' \| 'pt'` | `'en'` | Language on screen at first. |
 | `defaultTarget` | `'en' \| 'de' \| 'fr' \| 'es' \| 'ja' \| 'pt'` | `'de'` | Language auto play translates into first. |
 | `author` | `{ name: string; role?: string } \| null` | `{ name: 'Lucía Ortega'` | Who wrote the message. Pass null to hide the byline. |
-| `timestamp` | `string` | `'Oct 27` | Shown after the role in the byline. |
+| `timestamp` | `string` | `'Oct 27, 09:14'` | Shown after the role in the byline. |
 | `model` | `{ name: string; mark?: ReactNode } \| null` | `null` | The translator credited in the status line. |
 | `autoPlay` | `boolean` | `false` | Translates into defaultTarget once on mount. |
 | `simulateFailure` | `boolean` | `false` | Makes every new translation fail, to show the error state. |

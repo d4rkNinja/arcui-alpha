@@ -27,7 +27,7 @@ import { AskPalette } from './components/ui-system/components/navigation/ask-pal
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
 | `commands` | `string[]` | `sample` | Command names to find. |
-| `answer` | `(question: string) => string` | `(q: string) => `Sample reply for \u201c${q}\u201d: two records match. Check the latest deploy first` | Builds the simulated reply for a question. |
+| `answer` | `(question: string) => string` | ``(q: string) => `Sample reply for \u201c${q}\u201d: two records match. Check the latest deploy first`` | Builds the simulated reply for a question. |
 | `onRun` | `(command: string) => void` |  | Called with the chosen command. |
 
 ### AiCommand

@@ -38,7 +38,7 @@ import { TimeWindow } from './components/ui-system/components/inputs/time-window
 | `minSpan` | `number` |  | Narrowest window as end minus start. |
 | `maxSpan` | `number` |  | Widest window as end minus start. Defaults to the whole domain. |
 | `format` | `(value: number) => string` | `dateAt` | Formats the start and end readouts. Defaults to dates counted from 1 Mar. |
-| `formatSpan` | `((span: number) => string) \| null` | `(span: number) => `${Math.round(span) + 1} days`` | Formats the middle readout from end minus start. Pass null to hide it. |
+| `formatSpan` | `((span: number) => string) \| null` | ``(span: number) => `${Math.round(span) + 1} days``` | Formats the middle readout from end minus start. Pass null to hide it. |
 | `ticks` | `readonly { value: number; label: string }[]` | `sampleTicks` | Labels under the chart. Defaults to the first of each month. |
 | `label` | `string` | `'Report period'` | Names the group and prefixes the names of the three sliders. |
 | `title` | `string` | `'Signups'` | Metric name above the headline total. Pass an empty string to hide the summary. |

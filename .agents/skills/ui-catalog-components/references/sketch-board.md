@@ -36,7 +36,7 @@ import { SketchBoard } from './components/ui-system/components/special/sketch-bo
 | `defaultSnap` | `boolean` | `true` | Whether rough shapes snap clean. |
 | `size` | `number` | `4` | Pen size in CSS pixels at full pressure. |
 | `laserFade` | `number` | `700` | How long the laser trail takes to fade, in milliseconds. |
-| `hint` | `string` | `'Draw a box` | Line shown on the empty board. Pass an empty string to hide it. |
+| `hint` | `string` | `'Draw a box, a circle or a line. Rough shapes snap clean.'` | Line shown on the empty board. Pass an empty string to hide it. |
 | `sample` | `boolean` | `true` | Start with the sample sketch (a box, a connector and a circle). |
 | `onChange` | `(items: WhiteboardItem[]) => void` |  | Called after a stroke lands, snaps, is kept as drawn, undone or cleared. |
 | `className` | `string` |  | Class on the root element. |

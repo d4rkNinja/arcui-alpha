@@ -48,10 +48,10 @@ export function TipAmount() {
 | `currency` | `string` |  | ISO 4217 code, such as "USD". |
 | `defaultCurrency` | `string` | `"USD"` |  |
 | `onCurrencyChange` | `(currency: string) => void` |  |  |
-| `currencies` | `string[]` | `["USD"` | Codes offered by the currency menu. Pass one code to hide the menu. |
+| `currencies` | `string[]` | `["USD", "EUR", "GBP", "JPY", "CAD", "AUD", "CHF", "INR"]` | Codes offered by the currency menu. Pass one code to hide the menu. |
 | `min` | `number` |  | Lowest amount in minor units. Checked when the field loses focus. |
 | `max` | `number` |  | Highest amount in minor units. Typing past it is refused with a limit hint. |
-| `quickAdd` | `number[]` | `[10` | Quick add chips in major units. Pass an empty array to hide them. |
+| `quickAdd` | `number[]` | `[10, 50, 100]` | Quick add chips in major units. Pass an empty array to hide them. |
 | `step` | `number` |  | Arrow keys move by this many minor units. Defaults to one major unit; Shift moves ten times as far. |
 | `locale` | `string` | `"en-US"` | Formatting locale. Fixed by default so server and client render the same digits. |
 | `description` | `string` |  |  |

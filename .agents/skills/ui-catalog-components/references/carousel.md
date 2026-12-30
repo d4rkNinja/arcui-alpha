@@ -38,7 +38,7 @@ export function Suites() {
 | `index` | `number` |  | Controlled active slide. Pair with `onIndexChange`. |
 | `defaultIndex` | `number` | `0` |  |
 | `onIndexChange` | `(index: number) => void` |  |  |
-| `slideSize` | `string` | `"min(80cqw` | Width of one slide as a CSS length. Use `cqw` for a share of the carousel width. |
+| `slideSize` | `string` | `"min(80cqw, 340px)"` | Width of one slide as a CSS length. Use `cqw` for a share of the carousel width. |
 | `slideLabel` | `(index: number, count: number) => string` | `defaultSlideLabel` | Names each slide and its indicator. Defaults to "2 of 5". |
 | `interval` | `number` |  | Milliseconds per slide. Adds a play control that rotates through the slides; rotation pauses on hover, keyboard focus, and drag, and is unavailable with reduced motion. |
 | `autoplay` | `boolean` | `false` | Starts rotating on mount. Off by default, so motion begins with the viewer. |

@@ -16,8 +16,9 @@ Reveal headphone features and adjust a sample cart quantity in place.
 ```tsx
 import { ProductShowcaseCard } from './components/ui-system/components/disclosure/product-showcase-card/product-showcase-card'
 
-// Renders with built in sample data. Replace it through the props below.
-<ProductShowcaseCard />
+export function Headphones({ setQuantity }: { setQuantity: (count: number) => void }) {
+  return <ProductShowcaseCard price={129.99} onQuantityChange={setQuantity} />
+}
 ```
 
 ## Props
@@ -33,20 +34,35 @@ import { ProductShowcaseCard } from './components/ui-system/components/disclosur
 
 ## Composition
 
-`Tabs` for peer views (`variant="line"` for page sections), `SegmentedControl` for a small mode switch, `Accordion` for optional detail.
+The card owns quantity and subtotal. `onQuantityChange` receives the new absolute quantity, including zero on removal. The price is in USD. Use a custom `ExpandableCard` for other currencies or feature lists.
 
 Built from: `add-to-cart`, `expandable-card`, `quantity-stepper`.
 
+## Tokens
+
+`--accent`, `--accent-soft`, `--control-height-md`, `--control-height-sm`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--row-height`, `--shadow-raised`, `--shadow-resting`, `--success`, `--surface`, `--text-muted`, `--text-secondary`
+
 ## Density
 
-Sizes are fixed artwork or inherit from its container.
+Follows the density mode through `--control-height-md`, `--control-height-sm`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--row-height`, `--space-16`, `--space-24`, `--space-3`, `--space-4`, `--space-6`.
+
+## Motion
+
+- Width and natural height follow the same spring. The page grows with the details.
+- Entrances and exits are animated and can be interrupted.
+- State changes also transition in CSS with the motion tokens.
+- Has an explicit reduced motion branch.
 
 ## Accessibility
 
 - Announces results to screen readers.
+- Enter or Space toggles the header. Escape closes the details and returns focus to the header.
+
+## Responsive
+
+- Adapts to its container width.
 
 ## Anti-patterns
 
-- Tabs that are really navigation between pages.
-- Content that must be compared hidden in separate panels.
-- Nested accordions.
+- Adding the callback value to the existing count.
+- Presenting the sample rating, specifications or shipping terms as verified product information.

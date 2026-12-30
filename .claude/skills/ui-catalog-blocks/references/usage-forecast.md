@@ -27,7 +27,7 @@ import { UsageForecast } from './components/ui-system/blocks/billing/usage-forec
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
 | `title` | `string` | `'Usage forecast'` | Card title. |
-| `subtitle` | `string` | `'Northwind` | Workspace, plan and renewal line under the title. |
+| `subtitle` | `string` | `'Northwind, Scale plan, renews Oct 1. Sample data.'` | Workspace, plan and renewal line under the title. |
 | `defaultMetric` | `'api' \| 'storage' \| 'seats'` | `'api'` | Which metric is selected first. |
 | `onBudgetChange` | `(metric: UsageMetric, budget: number) => void` |  | Called when the budget moves, with the metric and its new budget in display units. |
 

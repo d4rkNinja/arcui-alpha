@@ -16,8 +16,9 @@ Show a compact sample weather summary with a five-day outlook and unit switch.
 ```tsx
 import { WeatherForecastCard } from './components/ui-system/components/disclosure/weather-forecast-card/weather-forecast-card'
 
-// Renders with built in sample data. Replace it through the props below.
-<WeatherForecastCard />
+export function Forecast() {
+  return <WeatherForecastCard location="Palo Alto" initialUnit="C" />
+}
 ```
 
 ## Props
@@ -31,16 +32,34 @@ import { WeatherForecastCard } from './components/ui-system/components/disclosur
 
 ## Composition
 
-`Tabs` for peer views (`variant="line"` for page sections), `SegmentedControl` for a small mode switch, `Accordion` for optional detail.
+Use `initialUnit` for the initial Celsius or Fahrenheit preference. The segmented control updates the current temperature, range, wind units and five-day outlook together.
 
 Built from: `expandable-card`, `segmented-control`.
 
+## Tokens
+
+`--accent`, `--accent-soft`, `--control-height-md`, `--control-height-sm`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--row-height`, `--shadow-raised`, `--shadow-resting`, `--success`, `--surface`, `--text-muted`, `--text-secondary`
+
 ## Density
 
-Sizes are fixed artwork or inherit from its container.
+Follows the density mode through `--control-height-md`, `--control-height-sm`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--row-height`, `--space-16`, `--space-24`, `--space-3`, `--space-4`, `--space-6`.
+
+## Motion
+
+- Width and natural height follow the same spring. The page grows with the details.
+- Entrances and exits are animated and can be interrupted.
+- State changes also transition in CSS with the motion tokens.
+- Has an explicit reduced motion branch.
+
+## Accessibility
+
+- Enter or Space toggles the header. Escape closes the details and returns focus to the header.
+
+## Responsive
+
+- Adapts to its container width.
 
 ## Anti-patterns
 
-- Tabs that are really navigation between pages.
-- Content that must be compared hidden in separate panels.
-- Nested accordions.
+- Assuming `location` fetches new readings. It changes the label only.
+- Using sample weather as a live forecast.

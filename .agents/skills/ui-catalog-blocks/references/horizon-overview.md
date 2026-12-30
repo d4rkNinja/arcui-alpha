@@ -30,7 +30,7 @@ import { HorizonOverview } from './components/ui-system/blocks/analytics/horizon
 | `days` | `HorizonDay[]` | `sampleDays` | Days on the shared x axis, oldest first. |
 | `ticks` | `{ index: number; label: string }[]` | `sampleTicks` | Labels on the x axis, each placed at a day index. |
 | `title` | `string` | `'Feature usage against baseline'` | Heading of the block. |
-| `description` | `string` | `'Daily active users per feature compared with the spring average` | Line under the heading. Pass an empty string to hide it. |
+| `description` | `string` | `'Daily active users per feature compared with the spring average, 1 June to 27 September. Sample data.'` | Line under the heading. Pass an empty string to hide it. |
 | `baselineLabel` | `string` | `'spring average'` | What the values are measured against. |
 | `defaultSort` | `'name' \| 'peak' \| 'latest'` | `'latest'` | Opening row order. |
 | `defaultBands` | `HorizonBands` | `3` | Opening number of bands each row folds into. |

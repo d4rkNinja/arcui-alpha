@@ -28,7 +28,7 @@ import { HorizonChart } from './components/ui-system/components/charts/horizon-c
 | --- | --- | --- | --- |
 | `series` | `HorizonSeries[]` | `sample` | One row per series, all with the same number of samples. |
 | `title` | `string` | `'CPU load by service'` | Card title, also the accessible name of the rows. |
-| `detail` | `string` | `'Yesterday` | One quiet line under the title. |
+| `detail` | `string` | `'Yesterday, in half-hour samples'` | One quiet line under the title. |
 | `labels` | `string[]` | `series === sample ? times : undefined` | One label per sample, such as a time of day. Read out under the cursor. |
 | `suffix` | `string` | `'%'` | Printed after every value. |
 | `goodDirection` | `'up' \| 'down'` | `'down'` | Which way is good news for the change beside the headline. |

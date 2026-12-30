@@ -27,7 +27,7 @@ import { ModelSpec } from './components/ui-system/components/data-display/model-
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
 | `model` | `ModelSpecModel` | `sampleModels.atlas` | The model the sheet describes. |
-| `rivals` | `ModelSpecModel[]` | `[sampleModels.mini` | Other models, listed under every score and pickable in the compare view. |
+| `rivals` | `ModelSpecModel[]` | `[sampleModels.mini, sampleModels.meridian, sampleModels.nova, sampleModels.swift]` | Other models, listed under every score and pickable in the compare view. |
 | `benchmarks` | `ModelSpecBenchmark[]` | `sampleBenchmarks` | Benchmarks in order, one bar each. |
 | `view` | `'details' \| 'compare'` |  | Controlled view. |
 | `defaultView` | `'details' \| 'compare'` | `'details'` | Starting view when uncontrolled. |

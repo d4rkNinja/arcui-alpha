@@ -49,7 +49,7 @@ export function ContactPhone() {
 | `defaultCountry` | `string` | `"US"` | ISO code used until someone picks a country or enters an international number. |
 | `onCountryChange` | `(iso: string) => void` |  |  |
 | `countries` | `string[]` |  | Limit the picker to these ISO codes. |
-| `preferredCountries` | `string[]` | `["US"` | Pinned at the top of the picker under "Suggested". |
+| `preferredCountries` | `string[]` | `["US", "CA", "GB"]` | Pinned at the top of the picker under "Suggested". |
 | `description` | `string` |  |  |
 | `error` | `string` |  | Replaces the built-in validation message. |
 | `validate` | `boolean` | `true` | Show a message after blur when the number is incomplete. On by default. |

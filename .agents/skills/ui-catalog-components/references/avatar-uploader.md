@@ -35,7 +35,7 @@ import { AvatarUploader } from './components/ui-system/components/inputs/avatar-
 | `onUpload` | `(image: Blob, context: AvatarUploadContext) => Promise<string \| void>` |  | Receives the cropped square image. Call report with 0 to 1 as bytes go out. Resolve with the stored URL, or with nothing to keep the local crop. Reject to show the message. |
 | `onRemove` | `() => void` |  | Called after Remove. |
 | `onError` | `(error: AvatarUploadError) => void` |  | Called each time an error message is shown. |
-| `accept` | `string[]` | `['image/png'` | MIME types that are accepted. |
+| `accept` | `string[]` | `['image/png', 'image/jpeg', 'image/webp']` | MIME types that are accepted. |
 | `maxSize` | `number` | `5 * 1024 * 1024` | Largest file in bytes. Checked before the image is decoded. |
 | `size` | `number` | `112` | Side of the portrait in px while not cropping. |
 | `outputSize` | `number` | `512` | Side of the square image passed to onUpload, in px. |

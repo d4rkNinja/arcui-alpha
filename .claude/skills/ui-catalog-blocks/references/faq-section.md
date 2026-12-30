@@ -32,7 +32,7 @@ import { FaqSection } from './components/ui-system/blocks/marketing/faq-section/
 | --- | --- | --- | --- |
 | `variant` | `"accordion" \| "columns" \| "search"` | `"accordion"` | `accordion` is one centered list, `columns` groups questions beside a category rail, `search` filters as you type. |
 | `title` | `string` | `"Frequently asked questions"` |  |
-| `description` | `string` | `"Metering` |  |
+| `description` | `string` | `"Metering, setup and billing."` |  |
 | `items` | `FaqItem[]` | `faqExampleItems` |  |
 | `multiple` | `boolean` | `false` | Allow several answers open at once. Defaults to false. |
 | `value` | `string[]` |  | Open item ids (controlled). |

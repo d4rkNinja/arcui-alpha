@@ -30,7 +30,7 @@ import { SmallMultiplesChart } from './components/ui-system/components/charts/sm
 | `title` | `string` | `'Weekly active teams'` | Card title. Also names the chart for assistive technology. |
 | `detail` | `string` | `panels === sample ? 'By region' : undefined` | One quiet line under the title. |
 | `labels` | `string[]` | `panels === sample ? sampleLabels : undefined` | A name for each point, such as a date. Points are numbered when left out. |
-| `ranges` | `number[]` | `[8` | Range switch options, each the number of latest points to show. Fewer than two hides the switch. |
+| `ranges` | `number[]` | `[8, 16]` | Range switch options, each the number of latest points to show. Fewer than two hides the switch. |
 | `period` | `string` | `'week'` | What one point is, such as "week". Names the range switch options. |
 | `formatValue` | `(value: number) => string` | `(v) => grouped.format(v)` | Formats panel values, the headline and the table. |
 | `loading` | `boolean` | `false` |  |

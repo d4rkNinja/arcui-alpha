@@ -30,7 +30,7 @@ import { UndoableList } from './components/ui-system/components/feedback/undoabl
 | `defaultItems` | `readonly UndoableItem[]` | `sample` | Starting rows when uncontrolled. |
 | `onItemsChange` | `(items: UndoableItem[]) => void` |  | Called with the new list when a batch is committed, never while it can still be undone. |
 | `title` | `string` | `'Inbox'` | Accessible name of the list and the header. |
-| `noun` | `readonly [string, string]` | `['message'` | Singular and plural nouns for the undo bar. |
+| `noun` | `readonly [string, string]` | `['message', 'messages']` | Singular and plural nouns for the undo bar. |
 | `seconds` | `number` | `6` | Seconds the undo window stays open. It refills when another row joins the batch and pauses on hover or focus. |
 | `onRemove` | `(entries: UndoEntry[]) => void` |  | Called as soon as a row is removed, for optimistic updates. |
 | `onUndo` | `(entries: UndoEntry[]) => void` |  | Called on undo. |

@@ -18,6 +18,8 @@ Read every row that matches. Do not read the others.
 | The request involves | Read |
 | --- | --- |
 | anything new | `ui-discovery`, then the matching catalogue: `ui-catalog-components` or `ui-catalog-blocks` |
+| filters, searchable choices or a calendar in a toolbar | `ui-discovery` under Forms and inputs, then the matching toolbar or builder reference |
+| an expandable card, inline form or waitlist | `ui-discovery` under Overlays and disclosure, then the matching disclosure reference |
 | colour, spacing, type, radius, shadow, theme, brand, density, "make it look right" | `ui-design-system` |
 | animation, transition, hover, press, selection, loading, overlay, gesture | `ui-animation` |
 | data display as a chart or metric | `ui-charts` |
@@ -43,7 +45,7 @@ Read every row that matches. Do not read the others.
 
 ## Verification
 
-Run all that apply. A change is not done while one fails.
+Run applicable checks from the consuming project's root. Resolve each script path below against the parent directory of this skill, including when installed globally. Keep the source path and Playwright dependencies relative to the consuming project.
 
 | Check | Skill | Command (paths relative to the skills folder) |
 | --- | --- | --- |

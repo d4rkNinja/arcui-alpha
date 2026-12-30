@@ -47,7 +47,7 @@ export function PlanDetails() {
 
 ## Composition
 
-`Tabs` for peer views (`variant="line"` for page sections), `SegmentedControl` for a small mode switch, `Accordion` for optional detail.
+Put a short description and optional non-interactive `media` and `meta` in the summary. Use children for links, buttons and forms. Set `width` and `expandedWidth` as pixel caps. Height follows content. Start with `design-sync-card`, `product-showcase-card` or `weather-forecast-card` for their specific examples.
 
 Used by: `design-sync-card`, `product-showcase-card`, `weather-forecast-card`.
 
@@ -61,6 +61,7 @@ Follows the density mode through `--control-height-md`, `--control-height-sm`, `
 
 ## Motion
 
+- Width and natural height follow the same spring. The page grows with the details.
 - Entrances and exits are animated and can be interrupted.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
@@ -70,6 +71,7 @@ Follows the density mode through `--control-height-md`, `--control-height-sm`, `
 - The header is a native button with aria-expanded and aria-controls pointing at the panel.
 - The rolling description keeps a screen-reader-only copy of the full text; animated words are aria-hidden.
 - The collapsed panel is inert, so its content is not reachable by keyboard or screen readers while closed.
+- Enter or Space toggles the header. Escape closes the details and returns focus to the header.
 
 ## Responsive
 
@@ -77,6 +79,5 @@ Follows the density mode through `--control-height-md`, `--control-height-sm`, `
 
 ## Anti-patterns
 
-- Tabs that are really navigation between pages.
-- Content that must be compared hidden in separate panels.
-- Nested accordions.
+- Interactive controls inside the summary button.
+- A fixed-height or scrolling wrapper around the details.

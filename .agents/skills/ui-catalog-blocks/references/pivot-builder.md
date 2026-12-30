@@ -31,7 +31,7 @@ import { PivotBuilder } from './components/ui-system/blocks/analytics/pivot-buil
 | `defaultLayout` | `PivotLayout` | `starterLayout` | Lanes the pivot opens with. Pass empty lists to open on the empty state. |
 | `defaultExclusions` | `PivotExclusions` | `{}` | Values hidden by the filters lane, keyed by field id. |
 | `title` | `string` | `'Sales pivot'` | Heading of the block. |
-| `description` | `string` | `'Sample orders` | Line under the heading. Pass an empty string to hide it. |
+| `description` | `string` | `'Sample orders, 2025'` | Line under the heading. Pass an empty string to hide it. |
 | `fileName` | `string` | `'sales-pivot.csv'` | Name of the file Download CSV saves. |
 | `onLayoutChange` | `(layout: PivotLayout) => void` |  | Called after every committed change to the lanes, an aggregation or the bar overlay. |
 | `loading` | `boolean` | `false` | Show a skeleton while records load. |

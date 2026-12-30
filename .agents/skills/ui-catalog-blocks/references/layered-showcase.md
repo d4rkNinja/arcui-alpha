@@ -27,7 +27,7 @@ import { LayeredShowcase } from './components/ui-system/blocks/marketing/layered
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
 | `title` | `string` | `'Built in layers'` | Heading of the section. |
-| `description` | `string` | `'Take a sample usage screen apart` | One or two sentences under the heading. |
+| `description` | `string` | `'Take a sample usage screen apart, from the surface to the toast on top.'` | One or two sentences under the heading. |
 | `layers` | `ExplodedLayer[]` | `sampleLayers` | Name, note and caption for each of the five layers, bottom to top. |
 | `names` | `string[]` |  | Layer names only, bottom to top. Overrides the names in layers. |
 | `ends` | `ExplodedEnds` | `sampleEnds` | Captions shown before the stack separates and after it comes back together. |

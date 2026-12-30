@@ -34,7 +34,7 @@ import { ConnectedScatter } from './components/ui-system/blocks/analytics/connec
 | `months` | `string[]` | `scatterMonths` | Month labels, one per point. |
 | `formatValue` | `(value: number) => string` | `thousands` | Formats values in the readout, tooltip and axes. |
 | `title` | `string` | `'Acquisition efficiency'` | Heading of the block. |
-| `description` | `string` | `'Monthly spend against the net new ARR it brought in` | Line under the heading. |
+| `description` | `string` | `'Monthly spend against the net new ARR it brought in, by channel. Sample data.'` | Line under the heading. |
 | `onMonthChange` | `(index: number) => void` |  | Called with the month index whenever the head settles on a month. |
 | `className` | `string` |  | Class on the root element. |
 

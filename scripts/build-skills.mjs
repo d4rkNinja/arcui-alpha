@@ -90,7 +90,13 @@ export function referenceFiles(items = buildItems()) {
     const text = main ? source(main) : ''
     const upstream = arc.get(item.name)
     const g = guidance.get(item.name)
-    const fact = facts(item)
+    // The summary, keyboard behavior and size transition live in the shared card.
+    const card = item.registryDependencies.includes('expandable-card') && items.get('expandable-card')
+    const fact = facts(card ? { ...item, files: [...item.files, ...card.files] } : item)
+    if (card || item.name === 'expandable-card') {
+      fact.motion.unshift('Width and natural height follow the same spring. The page grows with the details.')
+      fact.a11y.push('Enter or Space toggles the header. Escape closes the details and returns focus to the header.')
+    }
     const exported = [...text.matchAll(/^export (?:default )?(?:function|const) ([A-Z]\w*)/gm)].map((m) => m[1])
     const name = exported.includes(pascal(item.name)) ? pascal(item.name) : (exported.find((e) => !e.endsWith('Demo')) ?? pascal(item.name))
     const names = [...new Set([name, ...exported.filter((e) => !e.endsWith('Demo'))])]
@@ -101,8 +107,13 @@ export function referenceFiles(items = buildItems()) {
       return list.length ? [{ component, list }] : []
     })
     const cell = (v) => String(v).replace(/\|/g, '\\|')
+    const defaultCell = (value) => {
+      if (!value) return ''
+      const fence = value.includes('`') ? '``' : '`'
+      return fence + cell(value) + fence
+    }
     const propTables = props.map(({ component, list }) =>
-      `### ${component}\n\n| Prop | Type | Default | Notes |\n| --- | --- | --- | --- |\n${list.map((p) => `| \`${p.name}\`${p.optional ? '' : ' (required)'} | \`${cell(p.type)}\` | ${p.defaultValue ? `\`${cell(p.defaultValue)}\`` : ''} | ${cell(p.note ?? '')} |`).join('\n')}`)
+      `### ${component}\n\n| Prop | Type | Default | Notes |\n| --- | --- | --- | --- |\n${list.map((p) => `| \`${p.name}\`${p.optional ? '' : ' (required)'} | \`${cell(p.type)}\` | ${defaultCell(p.defaultValue)} | ${cell(p.note ?? '')} |`).join('\n')}`)
     const variants = props.flatMap(({ list }) =>
       list.filter((p) => /^(variant|size|tone|layout|placement|side|orientation|status)$/.test(p.name)).map((p) => `- \`${p.name}\`: \`${p.type}\``))
 
@@ -111,13 +122,14 @@ export function referenceFiles(items = buildItems()) {
       const found = items.get(dir)?.files.find((f) => f.endsWith(`/${file}.tsx`))
       return found ? `./components/ui-system/${found.replace(/\.tsx$/, '')}` : all
     })
+    const pattern = patterns.items?.[item.name] ?? patterns[item.kind === 'block' || item.kind === 'template' ? item.kind : item.category] ?? patterns.special
+    const sample = pattern.example ?? `// Renders with built in sample data. Replace it through the props below.\n<${name}${required.map((r) => ` ${r}={${r}}`).join('')} />`
     const example = item.kind === 'block' || item.kind === 'template' || item.origin.startsWith('original')
-      ? `import { ${name} } from '${importPath}'\n\n// Renders with built in sample data. Replace it through the props below.\n<${name}${required.map((r) => ` ${r}={${r}}`).join('')} />`
+      ? `import { ${name} } from '${importPath}'\n\n${sample}`
       : (upstreamExample ?? `import { ${name} } from '${importPath}'`)
 
     const parts = item.registryDependencies.filter((d) => catalogueOf(items.get(d)?.kind)).sort()
     const users = (usedBy.get(item.name) ?? []).filter((u) => catalogueOf(items.get(u)?.kind)).sort()
-    const pattern = patterns[item.kind === 'block' || item.kind === 'template' ? item.kind : item.category] ?? patterns.special
     const section = (title, lines) => (lines.length ? `\n## ${title}\n\n${lines.join('\n')}\n` : '')
     const bullets = (list) => list.map((l) => `- ${l}`)
     const summary = upstream?.description ?? docComment(text, name) ?? item.description

@@ -40,7 +40,7 @@ import { UsageEstimator } from './components/ui-system/components/data-display/u
 | `error` | `string` |  | Shows "Prices did not load" with this reason in place of the list. |
 | `onRetry` | `() => void` |  | Adds a Try again button to the error state. |
 | `title` | `string` | `'Model cost estimate'` | Heading of the panel. |
-| `description` | `string` | `'Sample rates` | Line beside the heading. Say where your rates come from and when they were checked. |
+| `description` | `string` | `'Sample rates, worked out in your browser'` | Line beside the heading. Say where your rates come from and when they were checked. |
 | `note` | `string` |  | Fine print at the bottom of the panel. |
 | `className` | `string` |  | Class on the root section. |
 

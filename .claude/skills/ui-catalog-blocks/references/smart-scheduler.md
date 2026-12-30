@@ -26,8 +26,8 @@ import { SmartScheduler } from './components/ui-system/blocks/ai/smart-scheduler
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `defaultQuery` | `string` | `'Book 45 min with Nina and Omar next week` | The request in the field on first render. The sample opens on its suggested times. |
-| `placeholder` | `string` | `'Book 30 min with Priya this week` | Placeholder for the empty field. |
+| `defaultQuery` | `string` | `'Book 45 min with Nina and Omar next week, afternoons'` | The request in the field on first render. The sample opens on its suggested times. |
+| `placeholder` | `string` | `'Book 30 min with Priya this week, mornings'` | Placeholder for the empty field. |
 | `organizer` | `SchedulerPerson` | `sampleOrganizer` | The person sending the invite, shown as You in the lanes. |
 | `directory` | `SchedulerPerson[]` | `sampleDirectory` | People the built in parser can match by first name. Ignored when you pass parse. |
 | `parse` | `(query: string, signal: AbortSignal) => Promise<ScheduleRequest>` |  | Turns the request into a structured ScheduleRequest. Throw an Error with a short message to show it. |

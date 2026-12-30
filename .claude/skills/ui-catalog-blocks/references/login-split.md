@@ -31,7 +31,7 @@ import { LoginSplit } from './components/ui-system/blocks/authentication/login-s
 | `onLookup` | `(email: string) => Promise<LoginSplitAccount \| void>` |  | Called with the email before the password step, to show the recognised account. Without it the lookup is simulated. |
 | `demoPassword` | `string` | `'northline-demo'` | The password the simulated sign in accepts. Ignored when `onSubmit` is given. |
 | `demoEmail` | `string` | `'dana.reyes@northline.example'` | Email a simulated provider sign in resolves to. |
-| `providers` | `readonly string[]` | `['Google'` | Sign in providers under the form. |
+| `providers` | `readonly string[]` | `['Google', 'Microsoft', 'GitHub']` | Sign in providers under the form. |
 | `onProvider` | `(provider: string) => Promise<unknown>` |  | Called when a provider is chosen. Without it the redirect is simulated. |
 | `onForgotPassword` | `(email: string) => void` |  | Called from the forgot password link. Without it the reset email is simulated. |
 | `imageSrc` | `string` | `LOGIN_ART` | Brand photograph for the right half. Defaults to original artwork. |

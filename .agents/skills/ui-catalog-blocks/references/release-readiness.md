@@ -28,7 +28,7 @@ import { ReleaseReadiness } from './components/ui-system/blocks/projects/release
 | --- | --- | --- | --- |
 | `items` | `(string \| ReleaseCheck)[]` | `sampleChecks` | Checks to confirm. Plain strings are accepted and become titles. |
 | `version` | `string` | `'Release 2.4'` | Name of the release, shown as the title. |
-| `subtitle` | `string` | `'Atlas` | Line under the title. |
+| `subtitle` | `string` | `'Atlas, Thursday. Sample release.'` | Line under the title. |
 | `notifyLabel` | `string` | `'Notify #releases'` | Label of the switch that sends a notice when the release starts. |
 | `notifyDefault` | `boolean` | `true` | Whether that switch starts on. |
 | `onShip` | `() => void \| Promise<void>` |  | Called when the release starts. Awaited; a thrown error shows an inline alert. |

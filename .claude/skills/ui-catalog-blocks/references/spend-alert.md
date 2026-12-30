@@ -34,7 +34,7 @@ import { SpendAlert } from './components/ui-system/blocks/billing/spend-alert'
 | `period` | `SpendAlertPeriod` | `defaultPeriod` | Billing period used for the forecast and the reset copy. |
 | `currency` | `string` | `'USD'` | ISO 4217 currency code. |
 | `defaultValue` | `Partial<SpendAlertSettings>` |  | Initial settings. Missing fields fall back to the sample. |
-| `markers` | `number[]` | `[50` | Percent presets printed under the spend bar. |
+| `markers` | `number[]` | `[50, 80, 100]` | Percent presets printed under the spend bar. |
 | `destinations` | `Partial<Record<SpendAlertChannel, string>>` |  | Where each channel delivers. |
 | `appName` | `string` | `'Billing'` | Sender name in the chat preview. |
 | `lastSaved` | `string` | `'Last edited Oct 20 by Marit Solheim'` | Footer copy while nothing has changed. |

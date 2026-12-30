@@ -67,7 +67,7 @@ export function IssueFilters() {
 
 ## Composition
 
-A heading row with filters, then the table or list, then the selection bar. Numbers right aligned with tabular figures. Set `data-density="compact"` on the data region when people scan many rows.
+Store one chip per field id. Replace the matching chip in `addFilter.onAdd` and apply the filters to your data. A choice field defaults to searchable single selection. Use `type: 'multi'` for staged selections with Apply, `'text'` for a search term and `'date'` for a calendar. Read `chip.values` for multiple option keys, `chip.date` for the local YYYY-MM-DD day and `chip.value` for text or a single displayed label.
 
 Built from: `button`, `calendar`, `scroll-area`, `search-field`.
 Used by: `crm-contacts`, `kanban-board`, `product-listing`.
@@ -103,6 +103,5 @@ Follows the density mode through `--control-height-lg`, `--control-height-sm`, `
 
 ## Anti-patterns
 
-- Cards where a table would let people compare.
-- Status shown by colour alone.
-- Fixed row heights that ignore density.
+- Splitting the chip label on commas to recover option keys.
+- Using a toolbar for numeric comparisons or AND/OR rules. Use `filter-builder` for those.

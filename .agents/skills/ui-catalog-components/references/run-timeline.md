@@ -33,7 +33,7 @@ import { RunTimeline } from './components/ui-system/components/charts/run-timeli
 | `title` | `string` |  | Heading. Defaults to run.title, then "Agent run". |
 | `autoPlay` | `boolean` |  | Replay from zero when the timeline scrolls into view. Defaults to true for the sample and false with data. |
 | `speed` | `number` | `1` | Starting playback speed. |
-| `speeds` | `number[]` | `[1` | Options in the speed control. The control hides when only one remains. |
+| `speeds` | `number[]` | `[1, 4]` | Options in the speed control. The control hides when only one remains. |
 | `live` | `boolean` | `false` | Follow a run in progress: the clock runs from mount and open spans grow to now. |
 | `onSpanSelect` | `(span: AgentTimelineSpan \| null) => void` |  | Called when a span is pinned, with the span, or unpinned, with null. |
 | `onComplete` | `() => void` |  | Called each time a replay reaches the end or a live run ends. |

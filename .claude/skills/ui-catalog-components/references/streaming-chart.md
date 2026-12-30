@@ -32,7 +32,7 @@ import { StreamingChart } from './components/ui-system/components/charts/streami
 | `label` | `string` | `'Latency'` | What is measured. Names the chart, the readout and the table. |
 | `unit` | `string` | `'ms'` | Unit written after values. |
 | `windowMs` | `number` |  | Span of time first on screen, in milliseconds. |
-| `windows` | `number[]` | `[30000` | Range switch options in milliseconds. Fewer than two hides the switch. |
+| `windows` | `number[]` | `[30000, 60000, 120000]` | Range switch options in milliseconds. Fewer than two hides the switch. |
 | `goodDirection` | `'up' \| 'down'` | `'down'` | Which way is good news for the change against the average in view. |
 | `interval` | `number` | `STEP` | Usual gap between readings in milliseconds. The view trails the newest reading by this much. |
 | `height` | `number` | `240` | Plot height in pixels. |

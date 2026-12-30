@@ -34,7 +34,7 @@ import { OrderSummary } from './components/ui-system/blocks/billing/order-summar
 | `placeholder` | `string` | `'Try SAVE10'` | Placeholder for the code field. |
 | `title` | `string` | `'Order summary'` | Heading, also the section name. |
 | `currency` | `string` | `'USD'` | Currency code for formatting. |
-| `payLabel` | `(total: string) => string` | `(total) => `Pay ${total}`` | Pay button label built from the formatted total. |
+| `payLabel` | `(total: string) => string` | ``(total) => `Pay ${total}``` | Pay button label built from the formatted total. |
 | `secureNote` | `string` | `'Simulated payment. Nothing is charged.'` | Note beside the lock under the order. |
 | `onPay` | `() => Promise<void>` |  | Called on pay. Resolve to show success, reject to show an error. Without it a payment is simulated. |
 
