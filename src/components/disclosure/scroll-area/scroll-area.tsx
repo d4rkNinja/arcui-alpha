@@ -34,6 +34,8 @@ export interface ScrollAreaProps extends Omit<HTMLAttributes<HTMLDivElement>, "o
   /** Turns vertical wheel movement into horizontal scrolling for horizontal areas. Defaults to true. */
   wheelToHorizontal?: boolean;
   viewportClassName?: string;
+  /** Set to -1 when a composite widget owns keyboard navigation. */
+  viewportTabIndex?: number;
   viewportStyle?: CSSProperties;
   viewportRef?: Ref<HTMLDivElement>;
   onScroll?: (event: UIEvent<HTMLDivElement>) => void;
@@ -45,7 +47,7 @@ const MIN_THUMB = 28;
 
 export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(function ScrollArea({
   children, orientation = "vertical", fade = 28, scrollbars = "auto", hideDelay = 900, maxHeight, snap, label,
-  wheelToHorizontal = true, viewportClassName, viewportStyle, viewportRef, onScroll, onEdgeChange, className, ...rest
+  wheelToHorizontal = true, viewportTabIndex = 0, viewportClassName, viewportStyle, viewportRef, onScroll, onEdgeChange, className, ...rest
 }, forwardedRef) {
   const rootRef = useRef<HTMLDivElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
@@ -187,7 +189,7 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(function S
 
   return <div ref={rootRef} className={[styles.root, className].filter(Boolean).join(" ")} data-orientation={orientation} data-scrollbars={scrollbars} {...rest}>
     <div ref={viewport} className={[styles.viewport, viewportClassName].filter(Boolean).join(" ")} data-fade={fade > 0 ? orientation : undefined}
-      style={{ maxHeight, scrollSnapType: snap, ...viewportStyle }} tabIndex={0} role={label ? "region" : undefined} aria-label={label} onScroll={handleScroll}>
+      style={{ maxHeight, scrollSnapType: snap, ...viewportStyle }} tabIndex={viewportTabIndex} role={label ? "region" : undefined} aria-label={label} onScroll={handleScroll}>
       {children}
     </div>
     {vertical && bar("y")}

@@ -3,19 +3,21 @@
 /* The frame springs to the chip list height, so a new line of chips opens the toolbar instead of snapping it. */
 .frame { min-width: 0; flex: 1; }
 .chips { position: relative; display: flex; min-width: 0; min-height: var(--control-height-sm); flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-/* The slot clips with a pill radius while it opens, so a growing chip reads as a pill stretching out, never as a hard cut. */
+/* Match the chip radius while its slot expands. */
 .actions .slot { --slot-space: var(--space-3); }
-.slot { margin-right: calc(-1 * var(--slot-gap, 0) * var(--slot-space, var(--space-2))); display: inline-flex; max-width: 100%; min-width: 0; flex: none; border-radius: var(--radius-pill); }
+.slot { margin-right: calc(-1 * var(--slot-gap, 0) * var(--slot-space, var(--space-2))); display: inline-flex; max-width: 100%; min-width: 0; flex: none; border-radius: var(--radius-control); }
 /* --slot-moving is 1 while the slot animates: the chip then ignores the slot width instead of squeezing. */
 .chip { display: inline-flex; max-width: calc(100% + var(--slot-moving, 0) * 100vw); flex: none; min-height: var(--control-height-sm); align-items: center; gap: var(--space-2); padding: 0 var(--space-2) 0 var(--space-3); border: var(--border-width) solid var(--border); border-radius: var(--radius-pill); background: var(--surface-muted); color: var(--text-secondary); font-size: var(--text-sm); }
+.chip button.chipLabel { min-width: 0; align-self: stretch; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.chip button.chipLabel:hover { text-decoration: underline; text-underline-offset: var(--space-1); }
 .chipLabel { overflow-x: clip; overflow-y: visible; text-overflow: ellipsis; white-space: nowrap; }
 .value { color: var(--foreground); font-weight: var(--weight-medium); }
 .separator { color: var(--text-secondary); font-weight: var(--weight-regular); }
 .morphText { position: relative; display: inline-flex; overflow-x: clip; overflow-y: visible; white-space: nowrap; vertical-align: bottom; }
 .morphValue { display: inline-block; flex: none; white-space: nowrap; }
 .measure { position: absolute; top: 0; left: 0; visibility: hidden; white-space: nowrap; pointer-events: none; }
-.chip button { display: grid; width: calc(var(--unit) * 6); height: calc(var(--unit) * 6); flex: 0 0 calc(var(--unit) * 6); place-items: center; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--text-muted); cursor: pointer; transition: background var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), transform var(--duration-spring) var(--ease-spring); }
-.chip button:active { transform: scale(var(--press-scale)); transition-duration: var(--duration-fast), var(--duration-fast), var(--duration-instant); transition-timing-function: var(--ease-standard), var(--ease-standard), var(--ease-standard); }
+.chip [data-chip-remove] { display: grid; width: calc(var(--unit) * 6); height: calc(var(--unit) * 6); flex: 0 0 calc(var(--unit) * 6); place-items: center; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--text-muted); cursor: pointer; transition: background var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), transform var(--duration-spring) var(--ease-spring); }
+.chip [data-chip-remove]:active { transform: scale(var(--press-scale)); transition-duration: var(--duration-fast), var(--duration-fast), var(--duration-instant); transition-timing-function: var(--ease-standard), var(--ease-standard), var(--ease-standard); }
 .empty { position: absolute; top: 0; bottom: 0; left: 0; display: flex; max-width: 100%; align-items: center; overflow: hidden; color: var(--text-muted); font-size: var(--text-sm); white-space: nowrap; pointer-events: none; }
 .actions { display: inline-flex; flex: 0 0 auto; align-items: center; gap: var(--space-3); }
 .clear { min-height: var(--control-height-sm); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-control); background: transparent; color: var(--text-muted); font: inherit; font-size: var(--text-sm); line-height: var(--leading-body); letter-spacing: var(--tracking-body); white-space: nowrap; cursor: pointer; transition: background var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), transform var(--duration-spring) var(--ease-spring); }
@@ -40,7 +42,13 @@
 @media (hover: hover) and (pointer: fine) {
   .menu[data-state="closed"] .trigger:hover + .surface { background: var(--surface-muted); box-shadow: var(--shadow-resting); }
 }
-.panel { position: absolute; top: 0; left: 0; width: min(var(--filter-menu-width, calc(var(--unit) * 64)), calc(100vw - var(--space-8))); padding: var(--space-2) var(--space-2) var(--space-2); outline: none; }
+.menu[data-calendar] { --filter-menu-width: calc(var(--unit) * 82); }
+.search { padding: var(--space-1) var(--space-1) var(--space-2); }
+.search label { position: absolute; width: var(--space-px); height: var(--space-px); clip-path: inset(50%); overflow: hidden; }
+.apply, .noMatches { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-2) 0 0; padding: var(--space-2); color: var(--text-secondary); font-size: var(--text-sm); }
+.apply { border-top: var(--border-width) solid var(--border-subtle); }
+.apply button { margin-left: auto; }
+.panel { position: absolute; overflow-y: auto; overscroll-behavior: contain; top: 0; left: 0; width: min(var(--filter-menu-width, calc(var(--unit) * 64)), calc(100vw - var(--space-8))); padding: var(--space-2) var(--space-2) var(--space-2); outline: none; }
 .menu[data-y="up"] .panel { top: auto; bottom: 0; }
 .menu[data-state="closed"] .panel { visibility: hidden; }
 .head { position: relative; display: flex; height: calc(var(--unit) * 8); align-items: center; padding: 0 var(--space-2) 0 var(--space-3); }
@@ -51,35 +59,38 @@
 .heading { display: flex; align-items: center; gap: var(--space-0-5); }
 .stage { position: relative; margin-top: var(--space-0-5); }
 .step { width: 100%; }
-.list { position: relative; display: grid; max-height: min(calc(var(--unit) * 80), 55vh); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.list { position: relative; display: grid; max-height: min(calc(var(--unit) * 80), 55vh); overscroll-behavior: contain; }
 .highlight { position: absolute; top: 0; right: 0; left: 0; border-radius: calc(var(--radius-panel) - var(--radius-sm)); background: color-mix(in oklab, var(--foreground) 6%, transparent); opacity: 0; pointer-events: none; }
-.item:focus-visible { outline: none; }
+.item:focus-visible { outline: var(--focus-outline-width) solid var(--accent); outline-offset: calc(-1 * var(--focus-outline-width)); }
 .item { position: relative; display: flex; min-width: 0; min-height: var(--control-height-sm); align-items: center; gap: var(--space-3); padding: 0 var(--space-3); border: 0; border-radius: calc(var(--radius-panel) - var(--radius-sm)); background: transparent; color: var(--foreground); font: inherit; font-size: var(--text-sm); letter-spacing: var(--tracking-body); text-align: left; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+.item[role="menuitemcheckbox"] .check { box-sizing: border-box; border-radius: var(--radius-xs); box-shadow: inset 0 0 0 var(--border-width) var(--border-strong); opacity: 1; }
+.item[role="menuitemcheckbox"] .check:not([data-on]) svg { opacity: 0; }
+.item[role="menuitemcheckbox"] .check[data-on] { color: var(--link-accent); background: var(--accent-soft); box-shadow: inset 0 0 0 var(--border-width) var(--accent-line); }
 .itemIcon { display: inline-flex; min-width: calc(var(--unit) * 4); flex: none; align-items: center; justify-content: center; color: var(--text-secondary); }
 .itemLabel { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .itemMeta { display: inline-flex; min-width: 0; flex: none; align-items: center; gap: var(--space-2); max-width: 50%; color: var(--text-muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
 .metaValue { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hint { min-width: 2ch; text-align: right; }
-.check { display: inline-flex; width: calc(var(--unit) * 3.75); color: var(--foreground); opacity: 0; }
-.check[data-on] { opacity: 1; }
+.check { transition: opacity var(--duration-fast) var(--ease-enter), scale var(--duration-standard) var(--ease-enter); scale: var(--scale-enter); display: inline-flex; width: calc(var(--unit) * 3.75); color: var(--foreground); opacity: 0; }
+.check[data-on] { opacity: 1; scale: 1; }
 @media (hover: hover) and (pointer: fine) {
-  .chip button:hover { background: var(--border); color: var(--foreground); }
+  .chip [data-chip-remove]:hover { background: var(--border); color: var(--foreground); }
   .clear:hover { background: var(--surface-muted); color: var(--foreground); }
   .back:hover { background: var(--surface-muted); color: var(--foreground); }
 }
 /* In a column the frame must size from its height, not a zero flex basis, or its spring is ignored and a new line of chips snaps. */
 @media (max-width: 520px) { .toolbar { align-items: stretch; flex-direction: column; } .frame { flex: none; } .actions { justify-content: flex-end; } }
-@media (prefers-reduced-motion: reduce) { .chip button, .clear, .surface, .back { transition: none; } .chip button:active, .clear:active { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .chip [data-chip-remove], .clear, .surface, .back { transition: none; } .chip [data-chip-remove]:active, .clear:active { transform: none; } }
 
 :root .menu .trigger.trigger { border-color: transparent; background: transparent; box-shadow: none; border-radius: var(--radius-control); }
 :root .chip { border-color: color-mix(in oklab, var(--link-accent) 20%, var(--border)); background: var(--accent-soft); border-radius: var(--radius-control); }
-:root :is(.chip .value, .chip button, .check, .item[aria-checked="true"]) { color: var(--link-accent); }
+:root :is(.chip .value, .chip [data-chip-remove], .check, .item[aria-checked="true"]) { color: var(--link-accent); }
 :root .back.back { padding: 0; }
 @media (hover: hover) and (pointer: fine) { :root .menu[data-state="closed"] .trigger:hover + .surface { box-shadow: none; } }
 @media (pointer: coarse), (max-width: 640px) {
   :root .toolbar { --control-height-sm: var(--touch-target); }
   :root :is(.head, .back.back) { height: var(--touch-target); }
-  :root :is(.back.back, .chip button) { width: var(--touch-target); height: var(--touch-target); flex-basis: var(--touch-target); }
+  :root :is(.back.back, .chip [data-chip-remove]) { width: var(--touch-target); height: var(--touch-target); flex-basis: var(--touch-target); }
   :root .chip { gap: 0; padding-right: 0; }
 }
 

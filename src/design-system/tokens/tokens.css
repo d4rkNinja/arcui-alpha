@@ -770,6 +770,15 @@
   outline: var(--focus-outline-width) solid var(--focus-outline, color-mix(in oklab, var(--accent-strong) 72%, transparent)) !important;
   outline-offset: var(--focus-outline-offset) !important;
 }
+/* Low specificity keeps overlay scroll areas and hidden snap rails in control. */
+@media (forced-colors: none) {
+  :where(*) {
+    scrollbar-width: thin;
+    transition: scrollbar-color var(--duration-fast) var(--ease-standard);
+    scrollbar-color: var(--border-strong) transparent;
+  }
+  :where(*:hover, *:focus-within) { scrollbar-color: var(--text-muted) transparent; }
+}
 @media (prefers-reduced-motion: reduce) {
   :root {
   --scale-press: 1;

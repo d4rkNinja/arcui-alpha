@@ -1,4 +1,5 @@
 'use client'
+import { ScrollArea } from '../../disclosure/scroll-area/scroll-area'
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ChevronLeft, ChevronRight, ChevronsUpDown, Circle, Menu, PanelLeftClose, PanelLeftOpen, Plus, Search, X } from 'lucide-react'
@@ -163,7 +164,7 @@ function Workspace({ variant = 'research', brand, items, value, onNavigate, inDr
           </div>}
           {permanentSearch ? searchField : <Collapse open={searchOpen}>{searchField}</Collapse>}
         </header>
-        <div className={s.scroll}>
+        <ScrollArea className={s.scrollFrame} viewportClassName={s.scroll} label={name + ' sections'}>
           {action && <>
             <Button type="button" size="sm" aria-expanded={creating} onClick={() => setCreating(!creating)}>
               {creating ? <X size={iconSize.md} /> : <Plus size={iconSize.md} />}{creating ? 'Cancel' : action}
@@ -192,7 +193,7 @@ function Workspace({ variant = 'research', brand, items, value, onNavigate, inDr
           {sample && variant === 'architecture' && <ProjectCover />}
           {navigation(false)}
           {children ?? (sample && <Panel query={query} tab={tab} />)}
-        </div>
+        </ScrollArea>
         {footer ?? (sample && !rail && <footer className={s.footer}>
           <Collapse open={profile}><div className={s.detail}>{name} · {preset.role}<br />Sample workspace. Changes stay in this preview.</div></Collapse>
           <Button type="button" className={s.row} size="sm" variant="ghost" aria-expanded={profile} onClick={() => setProfile(!profile)}>

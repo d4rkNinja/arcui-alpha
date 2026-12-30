@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { ScrollArea } from "../../disclosure/scroll-area/scroll-area";
 import { iconSize } from "../../../design-system/tokens/tokens";
 import { Button } from "../../actions/button/button";
 import { animate, AnimatePresence, motion } from "motion/react";
@@ -279,7 +280,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
             role="presentation"
           >
             <AutoHeight reduceMotion={reduceMotion}>
-            <div id={listboxId} className={styles.listbox} role="listbox" aria-label={`${label} options`}>
+            <ScrollArea fade={0} viewportTabIndex={-1} id={listboxId} viewportClassName={styles.listbox} role="listbox" aria-label={`${label} options`}>
               <GlideHighlight className={styles.glide} selector='[data-active="true"]' hover={`.${styles.option}`} />
               {loading ? <div className={styles.empty} data-loading="" role="status"><span className={styles.spinner} aria-hidden="true" />Loading options</div> : <>{filteredOptions.length ? filteredOptions.map((option, index) => (
                 <div
@@ -315,7 +316,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
                   <span className={styles.optionContent}><Plus size={iconSize.md} aria-hidden="true" /><span>{createLabel(typed)}</span></span>
                 </div>
               )}</>}
-            </div>
+            </ScrollArea>
             <span className={styles.srOnly} role="status" aria-live="polite">{query.trim() ? `${filteredOptions.length} ${filteredOptions.length === 1 ? "match" : "matches"}` : ""}</span>
             </AutoHeight>
           </motion.div>

@@ -63,7 +63,8 @@ export function ElasticIndicator({ selector = SELECTED, instant, className }: { 
   const start = useMotionValue(0)
   const end = useMotionValue(0)
   const top = useMotionValue(0)
-  const height = useMotionValue(0)
+  const bottom = useMotionValue(0)
+  const height = useTransform(() => Math.max(0, bottom.get() - top.get()))
   const opacity = useMotionValue(0)
   const width = useTransform(() => Math.max(0, end.get() - start.get()))
   const last = useRef<Box | null>(null)
@@ -80,16 +81,23 @@ export function ElasticIndicator({ selector = SELECTED, instant, className }: { 
     const prev = last.current
     if (prev && prev.left === box.left && prev.width === box.width && prev.top === box.top && prev.height === box.height) return
     last.current = box
-    // Travel only when the selection moves to another item. A resize or reflow of the same item follows at once, and a
-    // wrapped row is a different line: travelling there would cross the other items.
-    const jump = !prev || reduced || instant || prev.top !== box.top || marked.current === node
+    // Stretch along one axis only. Wrapped tabs and grid diagonals change lanes instantly.
+    const vertical = prev && box.left === prev.left && box.top !== prev.top
+    const jump = !prev || reduced || instant || marked.current === node || (!vertical && prev.top !== box.top)
     marked.current = node
-    top.jump(box.top)
-    height.jump(box.height)
     opacity.jump(1)
-    if (jump) {
+    if (jump || !vertical) {
+      top.jump(box.top)
+      bottom.jump(box.top + box.height)
+    }
+    if (jump || vertical) {
       start.jump(box.left)
       end.jump(box.left + box.width)
+      if (!jump && prev) {
+        const forward = box.top > prev.top
+        animate(top, box.top, forward ? spring.trail : spring.lead)
+        animate(bottom, box.top + box.height, forward ? spring.lead : spring.trail)
+      }
       return
     }
     const forward = box.left > prev.left
@@ -111,17 +119,23 @@ export function GlideHighlight({ selector = '[data-highlighted]', hover, classNa
   const pointed = useRef<HTMLElement | null>(null)
   const shown = useRef(false)
   const under = useRef<HTMLElement | null>(null)
+  const destination = useRef<Box | null>(null)
 
   const read = (host: HTMLElement) => {
     const node = host.querySelector<HTMLElement>(selector) ?? (host.contains(pointed.current) ? pointed.current : null)
     if (!node || node.offsetParent === null) {
+      if (!shown.current) return
       shown.current = false
       if (reduced) opacity.jump(0)
       else animate(opacity, 0, { duration: duration.fast, ease: easing.standard })
       return
     }
     const box = boxWithin(node, host)
-    const jump = !shown.current || reduced || under.current === node
+    const prev = destination.current
+    // Ignore repeated hover and mutation events while the spring is still travelling.
+    if (shown.current && under.current === node && prev && prev.left === box.left && prev.top === box.top && prev.width === box.width && prev.height === box.height) return
+    destination.current = box
+    const jump = !shown.current || reduced || under.current === node || node.matches(':focus-visible')
     shown.current = true
     under.current = node
     for (const [value, next] of [[x, box.left], [y, box.top], [width, box.width], [height, box.height]] as const) {
@@ -146,9 +160,14 @@ export function GlideHighlight({ selector = '[data-highlighted]', hover, classNa
       pointed.current = null
       read(host)
     }
+    const focus = () => read(host)
+    host.addEventListener('focusin', focus)
+    host.addEventListener('focusout', focus)
     host.addEventListener('pointerover', over)
     host.addEventListener('pointerleave', leave)
     return () => {
+      host.removeEventListener('focusin', focus)
+      host.removeEventListener('focusout', focus)
       host.removeEventListener('pointerover', over)
       host.removeEventListener('pointerleave', leave)
     }

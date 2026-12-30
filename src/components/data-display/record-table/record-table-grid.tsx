@@ -1,4 +1,5 @@
 'use client'
+import { Select } from '../../inputs/select/select'
 import * as Menu from '@radix-ui/react-dropdown-menu'
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from 'motion/react'
 import { ArrowDown, ArrowUp, Check, Copy, CornerUpLeft, CornerUpRight, Download, Eye, FileDown, ListFilter, Search, StretchHorizontal, Trash2, X } from 'lucide-react'
@@ -271,10 +272,15 @@ function Editor({ col, label, initial, typed, onCommit, onCancel }: { col: GridC
   const common = { autoFocus: true, className: styles.editor, 'aria-label': label, 'aria-invalid': bad || undefined, 'data-invalid': bad || undefined, onKeyDown: keys, onBlur: blur } as const
   if (col.type === 'select') {
     return (
-      <select {...common} value={draft} onChange={(e) => { setDraft(e.target.value); setBad(false) }}>
-        <option value="">None</option>
-        {(col.options ?? []).map((o) => <option key={o} value={o}>{o}</option>)}
-      </select>
+      <div className={styles.editor}>
+        <Select variant="inline" label={label} defaultOpen value={draft ? 'option:' + draft : 'none'}
+          options={[{ value: 'none', label: 'None' }, ...(col.options ?? []).map(label => ({ value: 'option:' + label, label }))]}
+          onValueChange={value => {
+            done.current = true
+            if (!onCommit(value === 'none' ? '' : value.slice('option:'.length), 0, 0, true)) onCancel()
+          }}
+          onOpenChange={open => { if (!open && !done.current) onCancel() }} />
+      </div>
     )
   }
   return (

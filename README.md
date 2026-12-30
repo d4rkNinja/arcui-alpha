@@ -89,7 +89,7 @@ Simulated behaviour: AI replies, payments, DNS checks, syncs and similar flows r
 
 ## Publishing
 
-Every push to `main` runs the `pages` workflow, which publishes the docs and the registry to the live site. Tag `v1.0.0` to create a release through the `release` workflow.
+Every push to `main` runs the `pages` workflow, which publishes the docs and the registry to the live site. Push a version tag matching the package version, such as `v2.0.0`, to create a GitHub release with the registry archive.
 
 To host a fork elsewhere, change `DEFAULT_REGISTRY` in `cli/registry.mjs` and `REGISTRY_URL` in `src/documentation/item-page.tsx`, then set Settings, Pages, Source to GitHub Actions.
 

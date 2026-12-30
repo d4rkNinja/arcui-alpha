@@ -55,7 +55,7 @@ export function DeliveryDate() {
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
 Built from: `button`.
-Used by: `date-picker`, `week-calendar`.
+Used by: `date-picker`, `filter-toolbar`, `week-calendar`.
 
 ## Tokens
 

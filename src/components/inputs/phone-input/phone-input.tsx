@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { ScrollArea } from "../../disclosure/scroll-area/scroll-area";
 import { iconSize } from "../../../design-system/tokens/tokens";
 import { Button } from "../../actions/button/button";
 
@@ -641,7 +642,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
           <motion.div ref={listFaceRef} className={styles.listFace} inert={!open || undefined} aria-hidden={!open || undefined} initial={false}
             animate={open ? { opacity: 1, y: 0, filter: "blur(0px)" } : { opacity: 0, y: reduced ? 0 : -6, filter: reduced ? "blur(0px)" : `blur(${blur.subtle}px)` }}
             transition={reduced ? { duration: 0 } : open ? { y: GROW, opacity: { duration: motionTokens.duration.standard, ease: enterEase }, filter: { duration: motionTokens.duration.standard, ease: enterEase } } : { duration: motionTokens.duration.instant, ease: standardEase }}>
-            <div ref={scrollRef} className={styles.scroll}>
+            <ScrollArea fade={0} viewportTabIndex={-1} viewportRef={scrollRef} viewportClassName={styles.scroll}>
               <div id={listId} className={styles.options} role="listbox" aria-label="Countries">
                 <motion.span className={styles.highlight} style={{ y: hy, height: hh, opacity: ho }} aria-hidden="true" />
                 {sections.map(section => {
@@ -665,7 +666,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
                 })}
                 {rows.length === 0 && <p className={styles.empty}>No countries match “{query.trim()}”</p>}
               </div>
-            </div>
+            </ScrollArea>
           </motion.div>
         </motion.div>
       </motion.div>

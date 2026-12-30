@@ -2,8 +2,13 @@
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
 import { iconSize } from "../../../design-system/tokens/tokens";
+// Keep search, multiple choices and the calendar in one surface so nested menus never clip.
+import { Calendar } from "../../inputs/calendar/calendar";
+import { SearchField } from "../../inputs/search-field/search-field";
+import { ScrollArea } from "../../disclosure/scroll-area/scroll-area";
+import { GlideHighlight } from "../../../design-system/motion/indicator";
 import { Button } from "../../actions/button/button";
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useImperativeHandle, useId, useLayoutEffect, useRef, useState } from "react";
 import type { FocusEvent, KeyboardEvent, MouseEvent, ReactNode, RefObject } from "react";
 import { Tick02Icon, ArrowLeft01Icon, ArrowRight01Icon, Add01Icon, Cancel01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "../../../utilities/arc/icons";
@@ -12,10 +17,31 @@ import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { morphFade, motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
 import styles from "./filter-toolbar.module.css";
 
-export interface FilterChip { id: string; label: string; value?: string; }
+export interface FilterChip {
+  id: string;
+  label: string;
+  /** Display text for the chip. */
+  value?: string;
+  /** Stable option keys for multiple choices, independent of their display labels. */
+  values?: string[];
+  /** Local calendar day in YYYY-MM-DD format. */
+  date?: string;
+}
 /** One value a field can take. `hint` sits at the end of the row, for example a count. */
 export interface FilterOption { value: string; label?: string; hint?: string | number; icon?: ReactNode; }
-export interface FilterField { id: string; label: string; icon?: ReactNode; options: (string | FilterOption)[]; }
+export interface FilterField {
+  id: string;
+  label: string;
+  icon?: ReactNode;
+  /** Defaults to a single choice. Multiple choices are staged until Apply. */
+  type?: "select" | "multi" | "date" | "text";
+  /** Choices for select and multi fields. */
+  options?: (string | FilterOption)[];
+  /** Show a search input above choices. Enabled by default. */
+  searchable?: boolean;
+  /** First visible month when a date has not yet been selected. */
+  initialMonth?: Date;
+}
 export interface FilterMenuProps {
   fields: FilterField[];
   /** Receives a chip whose id is the field id, so a second pick for a field replaces the first. */
@@ -132,14 +158,12 @@ type Row = { key: string; label: string; icon?: ReactNode; meta?: ReactNode; che
 type FocusRequest = "first" | "last" | "checked" | "panel" | { key: string };
 
 /** A roving list with one highlight that glides under the pointer and jumps with the keyboard. */
-function MenuList({ rows, labelledBy, onChoose, onBack, onLeave, radio }: { rows: Row[]; labelledBy: string; onChoose: (row: Row, keyboard: boolean) => void; onBack?: (keyboard: boolean) => void; onLeave: () => void; radio?: boolean }) {
-  const reduced = useReducedMotion() ?? false;
+function MenuList({ rows, labelledBy, onChoose, onBack, radio, multi }: { rows: Row[]; labelledBy: string; onChoose: (row: Row, keyboard: boolean) => void; onBack?: (keyboard: boolean) => void; radio?: boolean; multi?: boolean }) {
   const present = useIsPresent();
   const list = useRef<HTMLDivElement>(null);
-  const pointer = useRef(false);
+
   const typed = useRef({ text: "", at: 0 });
   const [current, setCurrent] = useState(() => Math.max(0, rows.findIndex(row => row.checked)));
-  const [highlight, setHighlight] = useState<{ top: number; height: number; glide: boolean; ring: boolean; shown: boolean } | null>(null);
   const items = () => Array.from(list.current?.querySelectorAll<HTMLElement>("[data-row]") ?? []);
   const move = (item: HTMLElement | undefined) => {
     const node = list.current;
@@ -150,7 +174,7 @@ function MenuList({ rows, labelledBy, onChoose, onBack, onLeave, radio }: { rows
   };
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     const all = items(), index = all.indexOf(document.activeElement as HTMLElement);
-    const go = (next: number) => { event.preventDefault(); pointer.current = false; move(all[next]); };
+    const go = (next: number) => { event.preventDefault(); move(all[next]); };
     if (event.key === "ArrowDown") return go(index < 0 ? 0 : (index + 1) % all.length);
     if (event.key === "ArrowUp") return go(index < 0 ? all.length - 1 : (index - 1 + all.length) % all.length);
     if (event.key === "Home") return go(0);
@@ -169,27 +193,17 @@ function MenuList({ rows, labelledBy, onChoose, onBack, onLeave, radio }: { rows
     const item = (event.target as HTMLElement).closest<HTMLElement>("[data-row]");
     if (!item) return;
     setCurrent(items().indexOf(item));
-    // Keyboard focus also draws the focus ring inside the highlight, where the scrolling list cannot clip it.
-    const glide = pointer.current && !reduced, ring = !pointer.current && item.matches(":focus-visible");
-    setHighlight(previous => ({ top: item.offsetTop, height: item.offsetHeight, glide: glide && !!previous?.shown, ring, shown: true }));
   }
-  function onBlur(event: FocusEvent<HTMLDivElement>) {
-    // The highlight fades where it is; it keeps its place so the fade is visible.
-    if (!list.current?.contains(event.relatedTarget as Node | null)) setHighlight(previous => previous && { ...previous, glide: false, ring: false, shown: false });
-  }
-  return <div ref={list} className={styles.list} role="menu" aria-labelledby={labelledBy} data-current={present ? "" : undefined} onKeyDown={onKeyDown} onFocus={onFocus} onBlur={onBlur}
-    onPointerLeave={() => { if (pointer.current && list.current?.contains(document.activeElement)) onLeave(); }}>
-    <motion.span className={styles.highlight} data-ring={highlight?.ring || undefined} aria-hidden="true" initial={false} animate={highlight ? { y: highlight.top, height: highlight.height, opacity: highlight.shown ? 1 : 0 } : { opacity: 0 }}
-      transition={{ default: highlight?.glide ? motionTokens.spring.resize : still, opacity: { duration: reduced ? 0 : motionTokens.duration.instant } }} />
-    {rows.map((row, index) => <button key={row.key} type="button" className={styles.item} role={radio ? "menuitemradio" : "menuitem"} aria-checked={radio ? !!row.checked : undefined}
-      tabIndex={index === current ? 0 : -1} data-row={row.key} data-text={row.label}
-      onPointerMove={event => { pointer.current = true; if (document.activeElement !== event.currentTarget) event.currentTarget.focus({ preventScroll: true }); }}
+  return <ScrollArea viewportRef={list} viewportTabIndex={-1} fade={0} viewportClassName={styles.list} role="menu" aria-labelledby={labelledBy} data-current={present ? "" : undefined} onKeyDown={onKeyDown} onFocus={onFocus}>
+    <GlideHighlight className={styles.highlight} selector="[data-row]:focus-visible" hover="[data-row]" />
+    {rows.map((row, index) => <button key={row.key} type="button" className={styles.item} role={multi ? "menuitemcheckbox" : radio ? "menuitemradio" : "menuitem"} aria-checked={radio ? !!row.checked : undefined}
+      tabIndex={index === Math.min(current, rows.length - 1) ? 0 : -1} data-row={row.key} data-text={row.label}
       onClick={(event: MouseEvent<HTMLButtonElement>) => onChoose(row, event.detail === 0)}>
       {row.icon ? <span className={styles.itemIcon} aria-hidden="true">{row.icon}</span> : null}
       <span className={styles.itemLabel}>{row.label}</span>
       {row.meta ? <span className={styles.itemMeta}>{row.meta}</span> : null}
     </button>)}
-  </div>;
+  </ScrollArea>;
 }
 
 type Phase = "closed" | "open" | "closing";
@@ -210,13 +224,23 @@ function roomFor(node: HTMLElement) {
 
 /** An Add filter button that grows into its own menu: pick a field, then a value. The shape springs between the
  *  button and the panel, and the panel renders in place, so keep its ancestors free of overflow clipping. */
-export function FilterMenu({ fields, onSelect, active = [], label = "Add filter", align = "end" }: FilterMenuProps) {
+export function FilterMenu(props: FilterMenuProps) {
+  return <MenuSurface {...props} />;
+}
+
+type EditFilter = (field: FilterField, button: HTMLButtonElement, keyboard: boolean) => void;
+
+function MenuSurface({ editRef, fields, onSelect, active = [], label = "Add filter", align = "end" }: FilterMenuProps & { editRef?: RefObject<EditFilter | null> }) {
   const reduced = useReducedMotion() ?? false;
   const id = useId(), panelId = `${id}panel`;
   const root = useRef<HTMLDivElement>(null), trigger = useRef<HTMLButtonElement>(null), panel = useRef<HTMLDivElement>(null);
+  const origin = useRef<HTMLButtonElement | null>(null);
   const phaseRef = useRef<Phase>("closed"), run = useRef(0), focusNext = useRef<FocusRequest | null>(null);
   const [phase, setPhase] = useState<Phase>("closed");
   const [fieldId, setFieldId] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [month, setMonth] = useState<Date>();
+  const [draft, setDraft] = useState<string[]>([]);
   const titleId = `${id}title-${fieldId ?? "fields"}`;
   const [up, setUp] = useState(false);
   // The surface is the button's own rounded rectangle. At rest it fills the trigger; while open it springs to the panel.
@@ -234,25 +258,36 @@ export function FilterMenu({ fields, onSelect, active = [], label = "Add filter"
   const contentStyle = { opacity: contentIn };
   const open = phase === "open", field = fields.find(entry => entry.id === fieldId) ?? null;
 
-  const openMenu = useCallback((focus: FocusRequest) => {
+  const fitMenu = useCallback(() => {
     const button = trigger.current, content = panel.current;
     if (!button || !content) return;
-    const rect = button.getBoundingClientRect(), panelWidth = content.offsetWidth + 2, panelHeight = content.offsetHeight + 2;
     const room = roomFor(root.current ?? button), gutter = 16;
+    const rect = button.getBoundingClientRect();
+    const below = room.bottom - rect.top, above = rect.bottom - room.top;
+    content.style.maxWidth = Math.max(0, room.right - room.left - gutter * 2) + "px";
+    content.style.maxHeight = Math.max(0, Math.max(above, below) - gutter) + "px";
+    const panelWidth = content.offsetWidth + 2, panelHeight = content.offsetHeight + 2;
     const min = room.left + gutter - rect.left, max = room.right - gutter - rect.left - panelWidth, end = rect.width - panelWidth;
     let x = align === "end" ? (end >= min ? end : 0 <= max ? 0 : end) : (0 <= max ? 0 : end >= min ? end : 0);
     x = Math.min(Math.max(x, min), Math.max(min, max));
-    const below = room.bottom - rect.top, above = rect.bottom - room.top;
     const nextUp = below < panelHeight + gutter && above > below;
     if (phaseRef.current === "closed") { width.jump(rect.width); height.jump(rect.height); left.jump(0); }
     target.jump(x); from.jump(rect.width); to.jump(panelWidth);
-    phaseRef.current = "open"; run.current += 1; focusNext.current = focus;
-    setPhase("open"); setUp(nextUp); setFieldId(null);
+    setUp(nextUp);
     const transition = reduced ? still : motionTokens.spring.resize;
     animate(left, x, transition);
     animate(width as MotionValue<number>, panelWidth, transition);
     animate(height as MotionValue<number>, panelHeight, transition);
   }, [align, from, height, left, reduced, target, to, width]);
+
+  const openMenu = useCallback((focus: FocusRequest) => {
+    fitMenu();
+    phaseRef.current = "open";
+    run.current += 1;
+    focusNext.current = focus;
+    setPhase("open");
+    setFieldId(null);
+  }, [fitMenu]);
 
   const closeMenu = useCallback((restore: false | "keyboard" | "pointer") => {
     const button = trigger.current;
@@ -261,7 +296,8 @@ export function FilterMenu({ fields, onSelect, active = [], label = "Add filter"
     const token = (run.current += 1);
     setPhase("closing");
     // Focus returns to the trigger; its ring shows only when the menu was closed from the keyboard.
-    if (restore) button.focus({ preventScroll: true, focusVisible: restore === "keyboard" } as FocusOptions);
+    if (restore) (origin.current?.isConnected ? origin.current : button).focus({ preventScroll: true, focusVisible: restore === "keyboard" } as FocusOptions);
+    origin.current = null;
     // Closing is quicker than opening: the collapse spring lands the shape back on the button.
     const transition = reduced ? still : motionTokens.spring.collapse;
     animate(left, 0, transition);
@@ -279,23 +315,25 @@ export function FilterMenu({ fields, onSelect, active = [], label = "Add filter"
   useLayoutEffect(() => {
     const content = panel.current;
     if (!content || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() => {
-      if (phaseRef.current !== "open") return;
-      animate(height as MotionValue<number>, content.offsetHeight + 2, reduced ? still : motionTokens.spring.resize);
-    });
+    if (!open) return;
+    const observer = new ResizeObserver(fitMenu);
     observer.observe(content);
-    return () => observer.disconnect();
-  }, [height, reduced]);
+    window.addEventListener("resize", fitMenu);
+    return () => { observer.disconnect(); window.removeEventListener("resize", fitMenu); };
+  }, [fitMenu, open]);
 
   // Focus moves into the panel once it is interactive: an item for keyboard users, the dialog itself for the pointer.
   useLayoutEffect(() => {
     const request = focusNext.current, content = panel.current;
     if (!request || !content || phase !== "open") return;
     focusNext.current = null;
+    content.scrollTop = 0;
+    const search = content.querySelector<HTMLInputElement>("[data-editing] input");
+    if (fieldId && search && request !== "panel") { search.focus({ preventScroll: true }); return; }
     if (request === "panel") { content.focus({ preventScroll: true }); return; }
     const items = Array.from(content.querySelectorAll<HTMLElement>("[data-current] [data-row]"));
     const next = request === "first" ? items[0] : request === "last" ? items.at(-1) : request === "checked" ? items.find(item => item.getAttribute("aria-checked") === "true") ?? items[0] : items.find(item => item.dataset.row === request.key) ?? items[0];
-    next?.focus({ preventScroll: true });
+    (next ?? content.querySelector<HTMLElement>("[data-editing] button[tabindex='0']") ?? content).focus({ preventScroll: true });
   }, [phase, fieldId]);
 
   useEffect(() => {
@@ -315,7 +353,8 @@ export function FilterMenu({ fields, onSelect, active = [], label = "Add filter"
   }, [closeMenu, phase]);
 
   function onPanelKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.defaultPrevented) return;
+    if (event.defaultPrevented || field?.type === "date") return;
+    if (event.target instanceof HTMLInputElement && event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
     const items = Array.from(panel.current?.querySelectorAll<HTMLElement>("[data-current] [data-row]") ?? []);
     if (event.key === "ArrowDown" || event.key === "ArrowUp") { event.preventDefault(); (event.key === "ArrowDown" ? items[0] : items.at(-1))?.focus({ preventScroll: true }); }
     if (event.key === "ArrowLeft" && field) { event.preventDefault(); goBack(true); }
@@ -327,23 +366,51 @@ export function FilterMenu({ fields, onSelect, active = [], label = "Add filter"
   }
   function chooseField(row: Row, keyboard: boolean) {
     focusNext.current = keyboard ? "checked" : "panel";
+    const entry = fields.find(option => option.id === row.key);
+    const chip = active.find(option => option.id === row.key);
+    if (entry?.type === "date") setMonth(chip?.date ? new Date(chip.date + "T00:00:00") : entry.initialMonth ?? new Date());
+    setQuery(entry?.type === "text" ? chip?.value ?? "" : "");
+    setDraft(chip?.values ?? (entry?.options ?? []).map(toOption).filter(option => optionText(option) === chip?.value).map(option => option.value));
     setFieldId(row.key);
   }
+  useImperativeHandle(editRef, () => (field, button, keyboard) => {
+    origin.current = button;
+    openMenu("panel");
+    chooseField({ key: field.id, label: field.label }, keyboard);
+  });
   function chooseValue(row: Row, keyboard: boolean) {
     if (!field) return;
+    if (field.type === "multi") {
+      setDraft(previous => previous.includes(row.key) ? previous.filter(key => key !== row.key) : [...previous, row.key]);
+      return;
+    }
     onSelect({ id: field.id, label: field.label, value: row.label }, field);
     closeMenu(keyboard ? "keyboard" : "pointer");
   }
 
+  const choices = (field?.options ?? []).map(toOption);
+  const multi = field?.type === "multi";
+  const text = field?.type === "text";
+  const searchable = field?.searchable !== false;
+  const day = active.find(chip => chip.id === fieldId)?.date;
+  const selectedDate = day ? new Date(day + "T00:00:00") : undefined;
+  function apply(keyboard: boolean) {
+    if (!field) return;
+    const selected = choices.filter(option => draft.includes(option.value));
+    const value = text ? query.trim() : selected.map(optionText).join(", ");
+    if (!value) return;
+    onSelect({ id: field.id, label: field.label, value, values: multi ? selected.map(option => option.value) : undefined }, field);
+    closeMenu(keyboard ? "keyboard" : "pointer");
+  }
   const current = (entry: FilterField) => active.find(filter => filter.id === entry.id)?.value;
   const fieldRows: Row[] = fields.map(entry => ({ key: entry.id, label: entry.label, icon: entry.icon, drill: true,
     meta: <>{current(entry) ? <span className={styles.metaValue}>{current(entry)}</span> : null}<Icon icon={ArrowRight01Icon} /></> }));
-  const valueRows: Row[] = field ? field.options.map(toOption).map(entry => {
-    const text = optionText(entry), checked = current(field) === text;
-    return { key: entry.value, label: text, icon: entry.icon ?? field.icon, checked, meta: entry.hint != null || checked ? <>{entry.hint != null ? <span className={styles.hint}>{entry.hint}</span> : null}<span className={styles.check} data-on={checked || undefined}><Icon icon={Tick02Icon} /></span></> : null };
+  const valueRows: Row[] = field ? choices.filter(entry => !searchable || optionText(entry).toLowerCase().includes(query.trim().toLowerCase())).map(entry => {
+    const text = optionText(entry), checked = multi ? draft.includes(entry.value) : current(field) === text;
+    return { key: entry.value, label: text, icon: entry.icon ?? field.icon, checked, meta: entry.hint != null || checked || multi ? <>{entry.hint != null ? <span className={styles.hint}>{entry.hint}</span> : null}<span className={styles.check} data-on={checked || undefined}><Icon icon={Tick02Icon} /></span></> : null };
   }) : [];
-  return <div ref={root} className={styles.menu} data-state={phase} data-y={up ? "up" : "down"}
-    onKeyDown={event => { if (event.key === "Escape" && phaseRef.current === "open") { event.preventDefault(); event.stopPropagation(); closeMenu("keyboard"); } }}
+  return <div ref={root} className={styles.menu} data-calendar={fields.some(entry => entry.type === "date") || undefined} data-state={phase} data-y={up ? "up" : "down"}
+    onKeyDown={event => { if (!event.defaultPrevented && event.key === "Escape" && phaseRef.current === "open") { event.preventDefault(); event.stopPropagation(); closeMenu("keyboard"); } }}
     onBlur={event => { const next = event.relatedTarget as Node | null; if (phaseRef.current === "open" && next && !root.current?.contains(next)) closeMenu(false); }}>
     <Button variant="secondary" size="sm" ref={trigger} type="button" className={styles.trigger} data-filter-trigger="" aria-haspopup="dialog" aria-expanded={open} aria-controls={panelId} tabIndex={open ? -1 : undefined}
       onClick={event => { if (phaseRef.current !== "open") openMenu(event.detail === 0 ? "first" : "panel"); }}
@@ -367,10 +434,35 @@ export function FilterMenu({ fields, onSelect, active = [], label = "Add filter"
           </div>
           <div className={styles.stage}>
             <AnimatePresence mode="popLayout" initial={false}>
-              <motion.div key={field?.id ?? "fields"} className={styles.step} {...morphFade(reduced)}>
-                {field
-                  ? <MenuList rows={valueRows} labelledBy={titleId} radio onChoose={chooseValue} onBack={goBack} onLeave={() => panel.current?.focus({ preventScroll: true })} />
-                  : <MenuList rows={fieldRows} labelledBy={titleId} onChoose={chooseField} onLeave={() => panel.current?.focus({ preventScroll: true })} />}
+              <motion.div key={field?.id ?? "fields"} className={styles.step} data-editing={field ? "" : undefined} {...morphFade(reduced)}>
+                {!field ? (
+                  <MenuList rows={fieldRows} labelledBy={titleId} onChoose={chooseField} />
+                ) : field.type === "date" ? (
+                  <Calendar key={field.id} value={selectedDate} month={month} onMonthChange={setMonth} onChange={date => {
+                    const iso = [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
+                    onSelect({ id: field.id, label: field.label, date: iso, value: date.toLocaleDateString("en-US", { dateStyle: "medium" }) }, field);
+                    closeMenu("keyboard");
+                  }} />
+                ) : <>
+                  {(text || searchable) && <div className={styles.search}>
+                    <SearchField label={text ? field.label : "Search " + field.label.toLowerCase()} value={query} onValueChange={setQuery}
+                      placeholder={text ? field.label : "Search " + field.label.toLowerCase()}
+                      onKeyDown={event => {
+                        if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+                        event.preventDefault();
+                        if (text) apply(true);
+                        else if (valueRows[0]) chooseValue(valueRows[0], true);
+                      }} />
+                  </div>}
+                  {!text && (valueRows.length
+                    ? <MenuList rows={valueRows} labelledBy={titleId} radio multi={multi} onChoose={chooseValue} onBack={goBack} />
+                    : <p className={styles.noMatches} role="status">No matching options</p>)}
+                  {(multi || text) && <div className={styles.apply}>
+                    {multi && <span role="status">{draft.length} selected</span>}
+                    <Button size="sm" type="button" disabled={text ? !query.trim() : !draft.length} onClick={event => apply(event.detail === 0)}>Apply</Button>
+                  </div>}
+                </>}
+
               </motion.div>
             </AnimatePresence>
           </div>
@@ -383,6 +475,7 @@ export function FilterMenu({ fields, onSelect, active = [], label = "Add filter"
 export function FilterToolbar({ filters, onRemove, onClearAll, children, label = "Active filters", addFilter, variant = "surface" }: FilterToolbarProps) {
   const reduced = useReducedMotion() ?? false;
   const root = useRef<HTMLDivElement>(null), list = useRef<HTMLDivElement>(null);
+  const edit = useRef<EditFilter | null>(null);
   const armed = useRef(0), pendingFocus = useRef<number | null>(null);
   const [seen, setSeen] = useState(filters);
   const [message, setMessage] = useState("");
@@ -416,7 +509,22 @@ export function FilterToolbar({ filters, onRemove, onClearAll, children, label =
     <motion.div className={styles.frame} style={{ height: frameHeight }}>
       <div ref={list} className={styles.chips}>
         <AnimatePresence initial={false}>
-          {filters.map((filter, index) => <motion.span className={styles.slot} key={filter.id} {...slot}><motion.span className={styles.chip} {...text}><span className={styles.chipLabel}>{filter.label}{filter.value ? <span className={styles.value}><span className={styles.separator}> · </span><MorphText text={filter.value} /></span> : null}</span><button type="button" data-chip-remove={filter.id} aria-label={`Remove ${filter.label}${filter.value ? `: ${filter.value}` : ""}`} onClick={event => { if (document.activeElement === event.currentTarget) pendingFocus.current = index; onRemove(filter.id); }}><Icon icon={Cancel01Icon} size={iconSize.sm} /></button></motion.span></motion.span>)}
+          {filters.map((filter, index) => {
+            const field = addFilter?.fields.find(entry => entry.id === filter.id);
+            const label = <>{filter.label}{filter.value ? <span className={styles.value}><span className={styles.separator}> &middot; </span><MorphText text={filter.value} /></span> : null}</>;
+            return <motion.span className={styles.slot} key={filter.id} {...slot}>
+              <motion.span className={styles.chip} {...text}>
+                {field ? <button type="button" className={styles.chipLabel} aria-haspopup="dialog"
+                  aria-label={`Edit ${filter.label}: ${filter.value ?? ""}`}
+                  onClick={event => edit.current?.(field, event.currentTarget, event.detail === 0)}>{label}</button>
+                  : <span className={styles.chipLabel}>{label}</span>}
+                <button type="button" data-chip-remove={filter.id} aria-label={`Remove ${filter.label}${filter.value ? `: ${filter.value}` : ""}`}
+                  onClick={event => { if (document.activeElement === event.currentTarget) pendingFocus.current = index; onRemove(filter.id); }}>
+                  <Icon icon={Cancel01Icon} size={iconSize.sm} />
+                </button>
+              </motion.span>
+            </motion.span>;
+          })}
         </AnimatePresence>
         {/* The empty note sits over the leading edge instead of in the flow, so it fades in where the chips were rather than riding their collapsing slots across the row. */}
         <AnimatePresence initial={false}>
@@ -425,7 +533,7 @@ export function FilterToolbar({ filters, onRemove, onClearAll, children, label =
       </div>
     </motion.div>
     <div className={styles.actions}>
-      {addFilter ? <FilterMenu fields={addFilter.fields} onSelect={addFilter.onAdd} active={filters} label={addFilter.label} align={addFilter.align} /> : null}
+      {addFilter ? <MenuSurface editRef={edit} fields={addFilter.fields} onSelect={addFilter.onAdd} active={filters} label={addFilter.label} align={addFilter.align} /> : null}
       {children}
       <AnimatePresence initial={false}>
         {filters.length > 0 ? <motion.span key="clear" className={styles.slot} {...slot}><Button variant="ghost" size="sm" className={styles.clear} type="button" onClick={() => { pendingFocus.current = -1; onClearAll?.(); }}><motion.span className={styles.clearText} {...text}>Clear all</motion.span></Button></motion.span> : null}

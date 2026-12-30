@@ -1824,7 +1824,8 @@
       "arc-icons",
       "button",
       "foundation",
-      "motion"
+      "motion",
+      "scroll-area"
      ]
     },
     "registry": "generated, resolution checked"
@@ -2803,7 +2804,8 @@
       "arc-icons",
       "button",
       "foundation",
-      "motion"
+      "motion",
+      "scroll-area"
      ]
     },
     "registry": "install verified in clean projects"
@@ -3464,8 +3466,11 @@
      "registry": [
       "arc-icons",
       "button",
+      "calendar",
       "foundation",
-      "motion"
+      "motion",
+      "scroll-area",
+      "search-field"
      ]
     },
     "registry": "generated, resolution checked"
@@ -4794,7 +4799,8 @@
      "registry": [
       "arc-icons",
       "foundation",
-      "motion"
+      "motion",
+      "scroll-area"
      ]
     },
     "registry": "generated, resolution checked"
@@ -4859,7 +4865,8 @@
       "arc-icons",
       "button",
       "foundation",
-      "motion"
+      "motion",
+      "scroll-area"
      ]
     },
     "registry": "generated, resolution checked"
@@ -5462,7 +5469,8 @@
       "arc-icons",
       "button",
       "foundation",
-      "motion"
+      "motion",
+      "scroll-area"
      ]
     },
     "registry": "generated, resolution checked"
@@ -6426,7 +6434,7 @@
      "npm": [],
      "registry": []
     },
-    "registry": "generated, resolution checked"
+    "registry": "install verified in clean projects"
    }
   },
   {
@@ -10142,6 +10150,7 @@
       "foundation",
       "kit",
       "motion",
+      "select",
       "utils"
      ]
     },
@@ -13225,6 +13234,7 @@
       "kit",
       "motion",
       "segmented-control",
+      "select",
       "utils"
      ]
     },
@@ -25873,9 +25883,14 @@
     "registry": [
      "animated-counter",
      "button",
+     "combobox",
      "copy-button",
+     "date-picker",
      "foundation",
      "motion",
+     "multi-select",
+     "search-field",
+     "select",
      "utils"
     ]
    },
@@ -26120,6 +26135,7 @@
      "input",
      "kit",
      "motion",
+     "scroll-area",
      "search-field",
      "segmented-control",
      "select",

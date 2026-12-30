@@ -38,7 +38,7 @@ import { RecordTable } from './components/ui-system/components/data-display/reco
 
 A heading row with filters, then the table or list, then the selection bar. Numbers right aligned with tabular figures. Set `data-density="compact"` on the data region when people scan many rows.
 
-Built from: `button`, `checkbox`.
+Built from: `button`, `checkbox`, `select`.
 Used by: `admin-dashboard`, `commerce-platform`, `crm-app`.
 
 ## Tokens

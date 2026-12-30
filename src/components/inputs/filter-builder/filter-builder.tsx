@@ -2,13 +2,18 @@
 export { FilterBuilderDemo } from './filter-builder-demo'
 import { iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
-import { ChevronDown, Plus, X } from 'lucide-react'
-import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode, type SelectHTMLAttributes } from 'react'
+import { Plus, X } from 'lucide-react'
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { collapse, swap, transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { cx } from '../../../utilities/cx'
 import { Button } from '../../actions/button/button'
 import { CopyButton } from '../../actions/copy-button/copy-button'
+import { Select } from '../select/select'
+import { Combobox } from '../combobox/combobox'
+import { MultiSelect } from '../multi-select/multi-select'
+import { SearchField } from '../search-field/search-field'
+import { DatePicker } from '../date-picker/date-picker'
 import s from './filter-builder.module.css'
 
 export type FilterFieldType = 'text' | 'number' | 'select' | 'date'
@@ -34,6 +39,8 @@ export interface FilterRow {
   operator: string
   /** The value as text. Dates use yyyy-mm-dd. */
   value: string
+  /** Individual choices for any-of and none-of comparisons. */
+  values?: string[]
   /** How this row joins the one above it. Ignored on the first row. */
   join: FilterJoin
 }
@@ -75,6 +82,8 @@ const operators: Record<FilterFieldType, Array<{ key: string; label: string }>> 
   select: [
     { key: 'is', label: 'is' },
     { key: 'is-not', label: 'is not' },
+    { key: 'any', label: 'is any of' },
+    { key: 'none', label: 'is none of' },
   ],
   date: [
     { key: 'is', label: 'is' },
@@ -114,20 +123,26 @@ export function filterQuery(rows: FilterRow[], fields: FilterField[]) {
   const parts: string[] = []
   rows.forEach((row) => {
     const field = fields.find((entry) => entry.id === row.field)
-    if (!field || row.value.trim() === '') return
+    if (!field) return
+    const choices = multiple(row.operator) ? row.values ?? [row.value] : [row.value]
+    const value = choices.filter(v => v.trim()).map(v => readableValue(field, v)).join(', ')
+    if (!value) return
     const operator = operators[field.type].find((entry) => entry.key === row.operator)?.label ?? row.operator
-    const clause = `${field.label} ${operator} ${readableValue(field, row.value)}`
+    const clause = `${field.label} ${operator} ${value}`
     parts.push(parts.length ? `${row.join} ${clause}` : clause)
   })
   return parts.join(' ')
 }
 
-/** A native select without its own box: the platform picker on touch, one segment of the filter token everywhere. */
-function Picker({ className, children, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
-  return <span className={cx(s.segment, s.picker, className)}><select className={s.select} {...props}>{children}</select><ChevronDown size={iconSize.sm} aria-hidden="true" /></span>
+function multiple(operator: string) {
+  return operator === 'any' || operator === 'none'
 }
 
-/** Filters as one token per row, joined by and or or, with operators that follow the field type and the readable query under the title. */
+function localDate(date?: Date) {
+  return date ? [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-') : ''
+}
+
+/** Combine text searches, choices, numbers and dates with AND or OR. Copy the resulting query or use the rows to filter records. */
 export function FilterBuilder({ fields = sampleFields, defaultRows = sampleRows, onChange, title = 'Filters', className, style, summary, children }: FilterBuilderProps) {
   const reduced = useReducedMotion()
   const uid = useId()
@@ -163,7 +178,7 @@ export function FilterBuilder({ fields = sampleFields, defaultRows = sampleRows,
   const changeField = (row: FilterRow, id: string) => {
     const field = fields.find((entry) => entry.id === id)
     if (!field) return
-    patch(row.id, { field: id, operator: operators[field.type][0]!.key, value: defaultValue(field) })
+    patch(row.id, { field: id, values: undefined, operator: operators[field.type][0]!.key, value: defaultValue(field) })
   }
 
   return (
@@ -184,6 +199,10 @@ export function FilterBuilder({ fields = sampleFields, defaultRows = sampleRows,
               const field = fields.find((entry) => entry.id === row.field) ?? fields[0]
               if (!field) return null
               const n = index + 1
+              const label = 'Value for filter ' + n
+              const options = (field.options ?? []).map(value => ({ value, label: value }))
+              const choices = row.values ?? (row.value ? [row.value] : [])
+              const update = (value: string) => patch(row.id, { value })
               return (
                 <motion.li
                   key={row.id}
@@ -204,28 +223,29 @@ export function FilterBuilder({ fields = sampleFields, defaultRows = sampleRows,
                       </button>
                     )}
                     <div className={s.token}>
-                      <Picker className={s.field} aria-label={`Field for filter ${n}`} value={field.id} onChange={(event) => changeField(row, event.target.value)}>
-                        {fields.map((entry) => <option key={entry.id} value={entry.id}>{entry.label}</option>)}
-                      </Picker>
-                      <Picker className={s.operator} aria-label={`Operator for filter ${n}`} value={row.operator} onChange={(event) => patch(row.id, { operator: event.target.value })}>
-                        {operators[field.type].map((entry) => <option key={entry.key} value={entry.key}>{entry.label}</option>)}
-                      </Picker>
-                      {field.type === 'select' ? (
-                        <Picker className={s.value} aria-label={`Value for filter ${n}`} value={row.value} onChange={(event) => patch(row.id, { value: event.target.value })}>
-                          {(field.options ?? []).map((option) => <option key={option} value={option}>{option}</option>)}
-                        </Picker>
-                      ) : (
-                        <span className={cx(s.segment, s.value)}>
-                          <input
-                            className={s.input}
-                            aria-label={`Value for filter ${n}`}
-                            type={field.type === 'number' ? 'number' : field.type === 'date' ? 'date' : 'text'}
-                            value={row.value}
-                            placeholder={field.type === 'date' ? undefined : 'Add a value'}
-                            onChange={(event) => patch(row.id, { value: event.target.value })}
-                          />
-                        </span>
-                      )}
+                      <div className={s.segment}>
+                        <Select variant="inline" label={'Field for filter ' + n} value={field.id} onValueChange={id => changeField(row, id)}
+                          options={fields.map(entry => ({ value: entry.id, label: entry.label }))} />
+                      </div>
+                      <div className={cx(s.segment, s.operator)}>
+                        <Select variant="inline" label={'Operator for filter ' + n} value={row.operator}
+                          onValueChange={operator => patch(row.id, { operator, values: multiple(operator) ? choices : undefined, value: choices[0] ?? '' })}
+                          options={operators[field.type].map(entry => ({ value: entry.key, label: entry.label }))} />
+                      </div>
+                      <div key={field.id} className={cx(s.segment, s.value)}>
+                        {field.type === 'select' ? multiple(row.operator) ? (
+                          <MultiSelect label={label} options={options} value={choices} placeholder="Choose values"
+                            onValueChange={values => patch(row.id, { values, value: values[0] ?? '' })} />
+                        ) : (
+                          <Combobox label={label} placeholder="Search options" options={options} value={row.value} onValueChange={update} />
+                        ) : field.type === 'date' ? (
+                          <DatePicker label={label} value={row.value ? new Date(row.value + 'T00:00:00') : undefined} onChange={date => update(localDate(date))} />
+                        ) : field.type === 'text' ? (
+                          <SearchField label={label} placeholder={'Search ' + field.label.toLowerCase()} value={row.value} onValueChange={update} />
+                        ) : (
+                          <input className={s.input} aria-label={label} type="number" value={row.value} placeholder="Add a value" onChange={event => update(event.target.value)} />
+                        )}
+                      </div>
                       <Button type="button" iconOnly size="sm" variant="ghost" className={s.remove} aria-label={`Remove filter ${n}`} onClick={() => remove(row.id)}>
                         <X size={iconSize.md} aria-hidden="true" />
                       </Button>

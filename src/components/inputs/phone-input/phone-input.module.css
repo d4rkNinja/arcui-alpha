@@ -63,7 +63,7 @@
 .listFace { position: absolute; top: calc(var(--pi-h) - calc(var(--unit) * 0.5)); left: 0; box-sizing: border-box; width: var(--pi-panel-w); padding: 0 var(--space-2) var(--space-2); }
 .listFace::before { content: ""; position: absolute; top: 0; right: calc(var(--unit) * 3.5); left: calc(var(--unit) * 3.5); height: var(--border-width); background: var(--border-subtle); }
 .listFace[inert] { pointer-events: none; }
-.scroll { max-height: calc(var(--unit) * 70); overflow-y: auto; overscroll-behavior: contain; padding-top: var(--space-2); scrollbar-width: thin; }
+.scroll { max-height: calc(var(--unit) * 70); overscroll-behavior: contain; padding-top: var(--space-2); }
 .options { position: relative; display: grid; gap: var(--space-0-5); }
 .highlight { position: absolute; top: 0; right: 0; left: 0; border-radius: var(--radius-3xl); background: color-mix(in oklab, var(--foreground) 6.5%, transparent); pointer-events: none; }
 .group { display: grid; gap: var(--space-0-5); }

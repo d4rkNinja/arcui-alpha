@@ -2358,12 +2358,12 @@
   ],
   "responsive": [
    "Below 520px the toolbar stacks into a column with actions aligned to the end.",
-   "The menu panel is min(16rem, 100vw minus a gutter) wide, flips its edge when there is no room, and its list caps at min(20rem, 55vh).",
+   "The panel fits the available space, flips above the trigger and scrolls when needed.",
    "Hover highlights apply only on hover-capable fine pointers."
   ],
   "whenToUse": [
-   "Faceted filtering above tables and lists, with removable chips.",
-   "Adding filters through a two step field then value menu.",
+   "Filter tables and lists with searchable choices, multiple selections, text and dates.",
+   "Edit an active chip or remove it without reopening the menu.",
    "Views that pair with sortable-data-table and pagination for a full list page."
   ],
   "whenNotToUse": [
@@ -2371,7 +2371,7 @@
    "Use search-field for free text search.",
    "Use multi-select when one field takes several values in a form."
   ],
-  "usage": "import { useState } from \"react\";\nimport { FilterToolbar, type FilterChip } from \"@/components/arc/filter-toolbar/filter-toolbar\";\n\nconst fields = [\n  { id: \"status\", label: \"Status\", options: [\"Open\", \"Closed\"] },\n  { id: \"owner\", label: \"Owner\", options: [\"Maya\", \"Leo\"] },\n];\n\nexport function IssueFilters() {\n  const [filters, setFilters] = useState<FilterChip[]>([]);\n  return (\n    <FilterToolbar\n      filters={filters}\n      onRemove={id => setFilters(f => f.filter(x => x.id !== id))}\n      onClearAll={() => setFilters([])}\n      addFilter={{ fields, onAdd: chip => setFilters(f => [...f.filter(x => x.id !== chip.id), chip]) }}\n    />\n  );\n}"
+  "usage": "import { useState } from \"react\";\nimport { FilterToolbar, type FilterChip, type FilterField } from \"@/components/arc/filter-toolbar/filter-toolbar\";\n\nconst fields: FilterField[] = [\n  { id: \"search\", label: \"Search issues\", type: \"text\" },\n  { id: \"status\", label: \"Status\", type: \"multi\", options: [\"Open\", \"Closed\"] },\n  { id: \"owner\", label: \"Owner\", options: [\"Maya\", \"Leo\"] },\n  { id: \"created\", label: \"Created\", type: \"date\" },\n];\n\nexport function IssueFilters() {\n  const [filters, setFilters] = useState<FilterChip[]>([]);\n  return (\n    <FilterToolbar\n      filters={filters}\n      onRemove={id => setFilters(f => f.filter(x => x.id !== id))}\n      onClearAll={() => setFilters([])}\n      addFilter={{ fields, onAdd: chip => setFilters(f => [...f.filter(x => x.id !== chip.id), chip]) }}\n    />\n  );\n}"
  },
  {
   "name": "floating-button-group",

@@ -60,4 +60,12 @@ describe('new editing components', () => {
     expect(screen.getByText(/Plan is "Pro" and Seats is at least 5/)).toBeTruthy()
     expect(filterQuery([], [])).toBeTypeOf('string')
   })
+
+  it('keeps multi-choice labels intact and skips cleared choices', () => {
+    const fields = [{ id: 'team', type: 'select' as const, label: 'Team' }]
+    const row = { id: '1', field: 'team', operator: 'any', join: 'and' as const, value: 'One, two', values: ['One, two', 'Three'] }
+    expect(filterQuery([row], fields)).toBe('Team is any of "One, two", "Three"')
+    expect(filterQuery([{ ...row, operator: 'none' }], fields)).toBe('Team is none of "One, two", "Three"')
+    expect(filterQuery([{ ...row, values: [] }], fields)).toBe('')
+  })
 })

@@ -59,7 +59,7 @@
 .root[data-align="end"] .listFace { right: 0; left: auto; }
 .listFace::before { content: ""; position: absolute; top: 0; right: calc(var(--unit) * 3.5); left: calc(var(--unit) * 3.5); height: var(--border-width); background: var(--border-subtle); }
 .listFace[inert] { pointer-events: none; }
-.scroll { max-height: var(--ms-list-max); overflow-y: auto; overscroll-behavior: contain; padding-top: var(--space-2); scrollbar-width: thin; }
+.scroll { max-height: var(--ms-list-max); overscroll-behavior: contain; padding-top: var(--space-2); }
 .options { position: relative; display: grid; gap: var(--space-0-5); }
 .highlight { position: absolute; top: 0; right: 0; left: 0; border-radius: var(--radius-3xl); background: color-mix(in oklab, var(--foreground) 6.5%, transparent); pointer-events: none; }
 

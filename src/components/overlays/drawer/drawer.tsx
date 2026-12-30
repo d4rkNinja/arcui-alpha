@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { ScrollArea } from "../../disclosure/scroll-area/scroll-area";
 import { iconSize } from "../../../design-system/tokens/tokens";
 import { Button } from "../../actions/button/button";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
@@ -166,7 +167,7 @@ export function DrawerContent({
         <Icon icon={Cancel01Icon} size={iconSize.md} />
       </Button></DialogPrimitive.Close>
     </motion.div>
-    <div className={styles.body} onScroll={event => setScrolled(event.currentTarget.scrollTop > 0)}>{children}</div>
+    <ScrollArea className={styles.bodyFrame} viewportClassName={styles.body} onScroll={event => setScrolled(event.currentTarget.scrollTop > 0)}>{children}</ScrollArea>
     {footer ? <div className={styles.footer}>{footer}</div> : null}
   </>;
   const shared = { "data-side": side, "data-size": size, "data-scrolled": scrolled ? "" : undefined, "data-contained": container ? "" : undefined };

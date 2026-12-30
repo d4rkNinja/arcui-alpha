@@ -47,7 +47,7 @@ import { Sidebar } from './components/ui-system/components/navigation/sidebar/si
 
 One primary navigation per screen. Mark the current place with `aria-current`; the travelling indicator follows it. Pair with `page-header` for the title and the primary action.
 
-Built from: `button`, `input`, `search-field`, `segmented-control`, `select`, `switch`.
+Built from: `button`, `input`, `scroll-area`, `search-field`, `segmented-control`, `select`, `switch`.
 Used by: `sidebar-shell`.
 
 ## Tokens

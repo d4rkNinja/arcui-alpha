@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { ScrollArea } from "../../disclosure/scroll-area/scroll-area";
 import { iconSize } from "../../../design-system/tokens/tokens";
 import { Button } from "../../actions/button/button";
 import { AnimatePresence, motion } from "motion/react";
@@ -147,6 +148,16 @@ export function MultiSelect({ label, options, value, defaultValue = [], onValueC
       setActiveIndex(enabled[next]!);
     }
   };
+  useEffect(() => {
+    if (!open || activeIndex < 0) return;
+    const option = document.getElementById(`${id}-option-${activeIndex}`);
+    const list = option?.parentElement;
+    if (!option || !list) return;
+    if (option.offsetTop < list.scrollTop) list.scrollTop = option.offsetTop;
+    else if (option.offsetTop + option.offsetHeight > list.scrollTop + list.clientHeight) {
+      list.scrollTop = option.offsetTop + option.offsetHeight - list.clientHeight;
+    }
+  }, [open, activeIndex, id]);
   const reduce = useReducedMotion();
 
   return <div ref={rootRef} className={[styles.field, className].filter(Boolean).join(" ")}>
@@ -180,12 +191,12 @@ export function MultiSelect({ label, options, value, defaultValue = [], onValueC
             <button type="button" tabIndex={-1} className={styles.menuAction} disabled={!selected.length} onMouseDown={event => event.preventDefault()} onClick={clear}>Clear</button>
           </span>
         </div>}
-        <div id={`${id}-listbox`} className={styles.listbox} role="listbox" aria-label={label} aria-multiselectable="true">
+        <ScrollArea fade={0} viewportTabIndex={-1} id={`${id}-listbox`} viewportClassName={styles.listbox} role="listbox" aria-label={label} aria-multiselectable="true">
           <GlideHighlight className={styles.glide} selector='[data-active="true"]' hover={`.${styles.option}`} />
           {options.map((option, index) => <button type="button" role="option" id={`${id}-option-${index}`} tabIndex={-1} onMouseDown={event => event.preventDefault()} aria-selected={selectedSet.has(option.value)} aria-disabled={option.disabled || undefined} key={option.value} className={styles.option} data-active={activeIndex === index || undefined} disabled={option.disabled} onPointerMove={() => { if (activeIndex !== index) setActiveIndex(index); }} onClick={() => toggle(option)}>
             <span className={styles.box} aria-hidden="true"><AnimatePresence initial={false}>{selectedSet.has(option.value) && <CheckMark key="check" reduce={reduce} />}</AnimatePresence></span><span>{option.label}</span>
           </button>)}
-        </div>
+        </ScrollArea>
       </motion.div>}
     </AnimatePresence>
     </div>

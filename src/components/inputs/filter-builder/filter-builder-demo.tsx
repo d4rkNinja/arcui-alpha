@@ -16,8 +16,8 @@ const fields: FilterField[] = [
 ]
 
 const startRows: FilterRow[] = [
-  { id: 'row-1', field: 'plan', operator: 'is', value: 'Pro', join: 'and' },
-  { id: 'row-2', field: 'seats', operator: 'gte', value: '5', join: 'and' },
+  { id: 'row-1', field: 'plan', operator: 'any', value: 'Pro', values: ['Pro', 'Team'], join: 'and' },
+  { id: 'row-2', field: 'created', operator: 'after', value: '2025-01-01', join: 'and' },
   { id: 'row-3', field: 'name', operator: 'contains', value: 'lee', join: 'or' },
 ]
 
@@ -58,6 +58,10 @@ function rowMatches(row: FilterRow, account: Account): boolean {
       case 'after': return account.created > row.value
       default: return true
     }
+  }
+  if (row.values) {
+    const included = row.values.includes(String(raw))
+    return row.operator === 'none' ? !included : included
   }
   const value = String(raw)
   switch (row.operator) {

@@ -45,6 +45,7 @@ export function ActivityPanel({ events }: { events: { id: string; text: string }
 | `label` | `string` |  | Accessible name. The viewport becomes a labelled, focusable region that arrow and page keys scroll. |
 | `wheelToHorizontal` | `boolean` | `true` | Turns vertical wheel movement into horizontal scrolling for horizontal areas. Defaults to true. |
 | `viewportClassName` | `string` |  |  |
+| `viewportTabIndex` | `number` | `0` | Set to -1 when a composite widget owns keyboard navigation. |
 | `viewportStyle` | `CSSProperties` |  |  |
 | `viewportRef` | `Ref<HTMLDivElement>` |  |  |
 | `onScroll` | `(event: UIEvent<HTMLDivElement>) => void` |  |  |
@@ -53,6 +54,8 @@ export function ActivityPanel({ events }: { events: { id: string; text: string }
 ## Composition
 
 `Tabs` for peer views (`variant="line"` for page sections), `SegmentedControl` for a small mode switch, `Accordion` for optional detail.
+
+Used by: `combobox`, `drawer`, `filter-toolbar`, `morph-select`, `multi-select`, `phone-input`, `sidebar`.
 
 ## Tokens
 

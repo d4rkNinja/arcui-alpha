@@ -2,7 +2,12 @@
 
 This project follows [Semantic Versioning](https://semver.org).
 
-## Unreleased
+## 2.0.0
+
+- Filter Toolbar supports searchable single and multiple choices, text search and calendar dates. Select a chip to edit it. Use `FilterChip.values` for option keys and `FilterChip.date` for a local calendar day.
+- Filter Builder supports any-of and none-of conditions, searchable choices and calendar dates. Record Table and Model Spec use the shared dropdown.
+- Sidebar and Sidebar Shell include eight sample workspaces. The library reader keeps search visible while navigating long sections.
+- Selection indicators stretch vertically in stacked navigation. Menus, drawers and sidebars share animated scrollbars and respect reduced motion.
 
 UI and UX overhaul.
 

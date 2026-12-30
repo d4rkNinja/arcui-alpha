@@ -52,7 +52,8 @@
 .description { margin: var(--space-1) 0 0; color: var(--text-secondary); font-size: var(--text-base); line-height: var(--leading-body); }
 .header .close { flex: none; margin-top: calc(-1 * var(--space-2)); }
 
-.body { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: var(--space-1) var(--dialog-pad) var(--dialog-pad); font-size: var(--text-base); line-height: var(--leading-body); scrollbar-width: thin; animation: content-settle var(--duration-considered) var(--ease-enter) var(--delay-follow) backwards; }
+.bodyFrame { flex: 1 1 auto; }
+.body { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: var(--space-1) var(--dialog-pad) var(--dialog-pad); font-size: var(--text-base); line-height: var(--leading-body); animation: content-settle var(--duration-considered) var(--ease-enter) var(--delay-follow) backwards; }
 .footer { display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); padding: var(--space-3) var(--dialog-pad) var(--dialog-pad); padding-bottom: max(var(--dialog-pad), env(safe-area-inset-bottom)); }
 /* Something pushed to the start of the bar, such as a note about what saving does. */
 .footer > [data-start] { margin-inline-end: auto; color: var(--text-muted); font-size: var(--text-xs); }

@@ -1,4 +1,5 @@
 'use client'
+import { Select } from '../../inputs/select/select'
 import { iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { Brain, Check, FileText, Image as ImageIcon, Mic, Type, Video, Wrench, Copy } from 'lucide-react'
@@ -484,9 +485,8 @@ function Compare({ model, rival, pool, benchmarks, onPick, symbol, monthly, samp
     <div className={styles.compare}>
       <div className={styles.compareHead}>
         <label htmlFor={`${uid}-rival`} className={styles.muted}>Compare {model.name} with</label>
-        <select id={`${uid}-rival`} className={styles.select} value={rival.id} onChange={(e) => onPick(e.target.value)}>
-          {pool.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
-        </select>
+        <Select id={`${uid}-rival`} variant="inline" label={`Compare ${model.name} with`} value={rival.id} onValueChange={onPick}
+          options={pool.map(m => ({ value: m.id, label: m.name }))} />
       </div>
       <table className={styles.table}>
         <caption className={styles.srOnly}>{model.name} compared with {rival.name}</caption>

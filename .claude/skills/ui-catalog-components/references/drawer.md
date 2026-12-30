@@ -70,7 +70,7 @@ export function FiltersDrawer() {
 
 `dialog` for a decision (with `icon`, `tone` and `footer`), `drawer` for side work, `popover` for small controls, `dropdown-menu` for actions, `tooltip` for a short name. Overlays return focus to their trigger.
 
-Built from: `button`.
+Built from: `button`, `scroll-area`.
 Used by: `app-shell`, `member-profile`, `notification-preferences`, `week-calendar`.
 
 ## Tokens

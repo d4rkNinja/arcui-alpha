@@ -7,7 +7,7 @@ Data display component. Install: `npx shadcn@latest add @ui-system/filter-toolba
 
 ## When to use
 
-Faceted filtering above tables and lists, with removable chips. Adding filters through a two step field then value menu.
+Filter tables and lists with searchable choices, multiple selections, text and dates. Edit an active chip or remove it without reopening the menu.
 
 **Not for:** Use chip-group for a fixed set of toggles. Use search-field for free text search.
 
@@ -15,11 +15,13 @@ Faceted filtering above tables and lists, with removable chips. Adding filters t
 
 ```tsx
 import { useState } from "react";
-import { FilterToolbar, type FilterChip } from "./components/ui-system/components/data-display/filter-toolbar/filter-toolbar";
+import { FilterToolbar, type FilterChip, type FilterField } from "./components/ui-system/components/data-display/filter-toolbar/filter-toolbar";
 
-const fields = [
-  { id: "status", label: "Status", options: ["Open", "Closed"] },
+const fields: FilterField[] = [
+  { id: "search", label: "Search issues", type: "text" },
+  { id: "status", label: "Status", type: "multi", options: ["Open", "Closed"] },
   { id: "owner", label: "Owner", options: ["Maya", "Leo"] },
+  { id: "created", label: "Created", type: "date" },
 ];
 
 export function IssueFilters() {
@@ -59,20 +61,20 @@ export function IssueFilters() {
 | --- | --- | --- | --- |
 | `fields` (required) | `FilterField[]` |  |  |
 | `onSelect` (required) | `(filter: FilterChip, field: FilterField) => void` |  | Receives a chip whose id is the field id, so a second pick for a field replaces the first. |
-| `active` | `FilterChip[]` | `[]` | Applied filters. Each field shows its current value and the value step marks it. |
-| `label` | `string` | `"Add filter"` |  |
-| `align` | `"start" \| "end"` | `"end"` | The trigger edge the panel lines up with. It flips or shifts when the viewport, or a clipping ancestor, has no room. |
+| `active` | `FilterChip[]` |  | Applied filters. Each field shows its current value and the value step marks it. |
+| `label` | `string` |  |  |
+| `align` | `"start" \| "end"` |  | The trigger edge the panel lines up with. It flips or shifts when the viewport, or a clipping ancestor, has no room. |
 
 ## Composition
 
 A heading row with filters, then the table or list, then the selection bar. Numbers right aligned with tabular figures. Set `data-density="compact"` on the data region when people scan many rows.
 
-Built from: `button`.
+Built from: `button`, `calendar`, `scroll-area`, `search-field`.
 Used by: `crm-contacts`, `kanban-board`, `product-listing`.
 
 ## Tokens
 
-`--accent-soft`, `--control-height-lg`, `--control-height-sm`, `--control-height-xs`, `--foreground`, `--radius-control`, `--radius-panel`, `--shadow-floating`, `--shadow-resting`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-line`, `--accent-soft`, `--border-strong`, `--control-height-lg`, `--control-height-sm`, `--control-height-xs`, `--foreground`, `--radius-control`, `--radius-panel`, `--shadow-floating`, `--shadow-resting`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
 
 ## Density
 
@@ -80,6 +82,7 @@ Follows the density mode through `--control-height-lg`, `--control-height-sm`, `
 
 ## Motion
 
+- A `GlideHighlight` follows the pointer and keyboard between rows.
 - Entrances and exits are animated and can be interrupted.
 - Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.

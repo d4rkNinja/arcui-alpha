@@ -53,15 +53,15 @@ import { ModelSpec } from './components/ui-system/components/data-display/model-
 
 A heading row with filters, then the table or list, then the selection bar. Numbers right aligned with tabular figures. Set `data-density="compact"` on the data region when people scan many rows.
 
-Built from: `button`, `segmented-control`.
+Built from: `button`, `segmented-control`, `select`.
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--accent-strong`, `--accent-subtle`, `--border-strong`, `--chip-height`, `--control-height-lg`, `--control-height-md`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--shadow-control`, `--shadow-resting`, `--slider-thumb`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-strong`, `--accent-subtle`, `--border-strong`, `--chip-height`, `--control-height-lg`, `--control-height-md`, `--danger`, `--foreground`, `--radius-panel`, `--radius-surface`, `--shadow-control`, `--shadow-resting`, `--slider-thumb`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--chip-height`, `--control-height-lg`, `--control-height-md`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--slider-thumb`, `--space-16`, `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--space-8`.
+Follows the density mode through `--chip-height`, `--control-height-lg`, `--control-height-md`, `--radius-panel`, `--radius-surface`, `--slider-thumb`, `--space-16`, `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--space-8`.
 
 ## Motion
 

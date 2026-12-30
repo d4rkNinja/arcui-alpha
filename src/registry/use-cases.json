@@ -296,7 +296,7 @@
   "avoid": "For uploads alone use `upload-queue`; for browsing and preview use `file-explorer`. Upload progress is simulated."
  },
  "filter-builder": {
-  "use": "Users need to compose their own record filters from field, operator and value rows joined by and or or.",
+  "use": "Combine text search, single or multiple choices, numbers and calendar dates with AND or OR.",
   "avoid": "Outputs rows and a sentence but filters no data. For a few fixed filters use `filter-toolbar` or `chip-group`."
  },
  "funnel-chart": {

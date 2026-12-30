@@ -1,6 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
+import { ScrollArea } from "../../disclosure/scroll-area/scroll-area";
 import { iconSize } from "../../../design-system/tokens/tokens";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { CSSProperties, FocusEvent as ReactFocusEvent, KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
@@ -386,7 +387,7 @@ export function MorphSelect({ label, hideLabel = false, items, value, defaultVal
         <motion.div ref={listFaceRef} className={styles.listFace}
           inert={!open || undefined} aria-hidden={!open || undefined} initial={false}
           animate={open ? fade.animate : fade.exit} transition={fade.transition}>
-          <div ref={scrollRef} className={styles.scroll}>
+          <ScrollArea fade={0} viewportTabIndex={-1} viewportRef={scrollRef} viewportClassName={styles.scroll}>
             <div id={listId} className={styles.options} role="listbox" aria-labelledby={labelId}>
               <GlideHighlight className={styles.highlight} selector="[data-active]" hover="[role=option]" />
               {visibleSections.map(section => {
@@ -413,7 +414,7 @@ export function MorphSelect({ label, hideLabel = false, items, value, defaultVal
               })}
               {resultCount === 0 && <p className={styles.empty}>No matches for “{query.trim()}”</p>}
             </div>
-          </div>
+          </ScrollArea>
         </motion.div>
       </motion.div>
     </motion.div>
