@@ -376,13 +376,13 @@ export function Installation() {
 export function AiIntegration() {
   return (
     <Page title="AI integration" lead="Project skills teach coding agents to find, install and compose these items instead of writing new UI.">
-      <Code>{'/ui-system Build an animated analytics dashboard.'}</Code>
+      <h2 className={s.h2}>Install with skills.sh</h2>
+      <Code>{'npx skills add d4rkNinja/arcui-alpha --skill arc-ui'}</Code>
+      <p>Select your agent or add <code>-g</code> for all projects. Restart your agent and use <code>$arc-ui</code> in Codex or <code>/arc-ui</code> in Claude Code. The skill includes the guides, catalogues and checks. Update it with <code>npx skills update arc-ui</code>.</p>
+      <Code>{'$arc-ui Build a searchable multi-select filter toolbar with a calendar.'}</Code>
+      <h2 className={s.h2}>Separate project skills</h2>
       <p>The ui-system skill inspects the project, searches registry/index.json, installs items, applies tokens and motion, composes the feature, then runs the checks. Supporting skills cover discovery, design system rules, animation, charts, responsive layout, accessibility and templates. The <code>ui-catalog-components</code> and <code>ui-catalog-blocks</code> skills say when to use each item, and hold one reference file per item with its props, tokens, density, motion and anti-patterns. They are plain Markdown and Node, so any agent or editor can use them; they live in <code>.agents/skills</code> and <code>.claude/skills</code>.</p>
-      <h2 className={s.h2}>Install on another computer</h2>
-      <p><a href="./r/ui-system-skills.zip" download>Download the skills ZIP</a> and extract it. With Node.js 22 or newer, run this command in the extracted folder to install for all projects.</p>
-      <Code>{'node install.mjs --global'}</Code>
-      <p>For one project, use <code>node install.mjs --cwd "/path/to/project"</code>. Restart your agent and try <code>$ui-system</code> in Codex or <code>/ui-system</code> in Claude Code.</p>
-      <h2 className={s.h2}>Update project skills</h2>
+      <h2 className={s.h2}>Update separate project skills</h2>
       <p>Install missing files and see which existing files differ. Review those files before using <code>--overwrite</code> to replace them. Your components and dependencies stay unchanged.</p>
       <Code>{'npx github:d4rkNinja/arcui-alpha skills'}</Code>
       <p>Use <code>ui-navigation</code> to choose between a standalone <a href="#/item/sidebar">Sidebar</a> and a complete <a href="#/item/sidebar-shell">Sidebar Shell</a>, connect routes and check mobile navigation.</p>

@@ -62,7 +62,15 @@ Works with Vite and Next.js. In Next.js, use interactive items from `"use client
 
 ## Agent skills
 
-[Download the portable skills ZIP](https://d4rkninja.github.io/arcui-alpha/r/ui-system-skills.zip). Extract it and run `node install.mjs --global` with Node.js 22+ to use the skills across projects, or `node install.mjs --cwd "/path/to/project"` for one project. Restart Codex or Claude Code and ask `$ui-system` or `/ui-system` to build a searchable filter toolbar with a calendar. The installer works offline. The included README also covers manual installation.
+Install the complete [Arc UI skill](skills/arc-ui/SKILL.md) with [skills.sh](https://skills.sh). Run this in a project, or add `-g` to use it across projects.
+
+```sh
+npx skills add d4rkNinja/arcui-alpha --skill arc-ui
+```
+
+Select your agent when prompted. Restart it and try `$arc-ui Build a searchable multi-select filter toolbar with a calendar` in Codex or `/arc-ui` in Claude Code. The skill includes the catalogues, guides and checks. Install UI components separately as needed. Run `npx skills update arc-ui` to refresh the project skill.
+
+### Separate project skills
 
 Run `npx github:d4rkNinja/arcui-alpha skills` to install missing skill files and list any differences. After reviewing local changes, `npx github:d4rkNinja/arcui-alpha skills --overwrite` refreshes matching files in both skill folders. Both commands leave app code and dependencies untouched.
 

@@ -4,7 +4,7 @@
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { buildItems, isProjectSkill, root } from '../cli/registry.mjs'
+import { buildItems, isProjectSkill, root, skills } from '../cli/registry.mjs'
 import { docComment, parseProps } from '../src/documentation/props.ts'
 
 const read = (file) => JSON.parse(readFileSync(path.join(root, 'src/registry', file), 'utf8'))
@@ -200,4 +200,35 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     rmSync(path.join(root, '.claude/skills', name), { recursive: true, force: true })
     mirror(path.join(agents, name), path.join(root, '.claude/skills', name))
   }
+  const standalone = path.join(root, 'skills/arc-ui')
+  rmSync(path.join(standalone, 'references'), { recursive: true, force: true })
+  for (const [file, content] of standaloneSkill(skills())) {
+    const dest = path.join(standalone, file)
+    mkdirSync(path.dirname(dest), { recursive: true })
+    writeFileSync(dest, content)
+  }
+}
+
+// skills.sh installs a single directory. Preserve relative guide and script links.
+export function standaloneSkill(files) {
+  const result = new Map()
+  for (const [file, content] of files) {
+    if (file === 'ui-system/SKILL.md') {
+      result.set('SKILL.md', content
+        .replace('name: ui-system', 'name: arc-ui')
+        .replace(/^description: .+$/m, 'description: Build accessible React interfaces with the Arc UI @ui-system registry. Use for component selection, animated cards, filter toolbars, dashboards, forms, navigation, responsive layouts and UI verification.')
+        .replace('# UI system orchestrator', '# Arc UI')
+        .replace(/^Each subskill .+$/m, 'Read each matching guide at `references/<name>/guide.md` relative to this file. Resolve links inside guides from their own folders. The registry is https://d4rkninja.github.io/arcui-alpha/r.')
+        .replace(/init` when setup is needed\..+/, 'init --no-skills` when setup is needed. This installation already includes all guides.')
+        .replace('`ui-system add <name>`', '`npx github:d4rkNinja/arcui-alpha add <name>`')
+        .replace('the parent directory of this skill', 'the `references/` directory of this skill')
+        .replace('paths relative to the skills folder', 'paths relative to references/'))
+    } else if (file === 'ui-system/agents/openai.yaml') {
+      result.set('agents/openai.yaml', content.replace('UI system', 'Arc UI').replace('$ui-system', '$arc-ui'))
+    } else if (!file.includes('/agents/')) {
+      const dest = 'references/' + file.replace(/\/SKILL\.md$/, '/guide.md')
+      result.set(dest, content.replaceAll('/SKILL.md)', '/guide.md)'))
+    }
+  }
+  return result
 }

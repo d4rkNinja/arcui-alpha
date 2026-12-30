@@ -1,13 +1,11 @@
 // @vitest-environment node
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { unzipSync } from 'fflate'
 import { buildItems, closure, skills, toShadcn } from '../cli/registry.mjs'
-import { buildSkillPack } from '../scripts/build-skill-pack.mjs'
-import { catalogueSkills, itemGuidance, referenceFiles } from '../scripts/build-skills.mjs'
+import { catalogueSkills, itemGuidance, referenceFiles, standaloneSkill } from '../scripts/build-skills.mjs'
 import { buildCss } from '../src/design-system/tokens/build-css'
 import * as tokens from '../src/design-system/tokens/tokens'
 import { type } from '../src/design-system/typography/type-styles'
@@ -91,39 +89,14 @@ describe('registry', () => {
 })
 
 describe('catalogue skills', () => {
-  it('installs the complete offline pack outside the repository', () => {
-    const dir = mkdtempSync(path.join(tmpdir(), 'ui pack '))
-    try {
-      const files = skills()
-      const archive = unzipSync(buildSkillPack(files))
-      for (const [name, data] of Object.entries(archive)) {
-        expect(name).not.toContain('ui-review/')
-        const file = path.join(dir, 'download', name)
-        mkdirSync(path.dirname(file), { recursive: true })
-        writeFileSync(file, data)
-      }
-      const project = path.join(dir, 'sample app')
-      mkdirSync(project)
-      const install = (...args: string[]) => execFileSync(process.execPath, [path.join(dir, 'download/install.mjs'), ...args], {
-        cwd: dir, env: { ...process.env, HOME: dir, USERPROFILE: dir },
-      })
-      install('--cwd', project)
-      install('--global')
-      for (const target of [project, dir]) {
-        for (const agent of ['.agents', '.claude']) {
-          for (const [file, content] of files) {
-            expect(readFileSync(path.join(target, agent, 'skills', file), 'utf8')).toBe(content)
-          }
-        }
-      }
-      const custom = path.join(project, '.agents/skills/ui-system/SKILL.md')
-      writeFileSync(custom, 'local instructions')
-      install('--cwd', project)
-      expect(readFileSync(custom, 'utf8')).toBe('local instructions')
-    } finally {
-      rmSync(dir, { recursive: true, force: true })
-    }
-  }, 30000)
+  it('ships a self-contained skills.sh entry with every guide, script and reference', () => {
+    const files = standaloneSkill(skills())
+    expect(files.get('SKILL.md')).toContain('name: arc-ui')
+    expect(files.get('SKILL.md')).toContain('references/<name>/guide.md')
+    expect(files.has('references/ui-catalog-components/references/filter-toolbar.md')).toBe(true)
+    expect([...files.keys()].filter(file => file.endsWith('SKILL.md'))).toEqual(['SKILL.md'])
+    for (const [file, content] of files) expect(lf(readFileSync(path.join('skills/arc-ui', file), 'utf8'))).toBe(content)
+  })
   it('says when to use every item (add it to src/registry/use-cases.json)', () => {
     expect(itemGuidance().filter((i) => !i.use || !i.avoid).map((i) => i.name)).toEqual([])
   })

@@ -82,7 +82,7 @@ Direct runtime dependencies: @fontsource-variable/geist, @fontsource-variable/in
 
 | Licence | Packages |
 | --- | --- |
-| MIT | 165 |
+| MIT | 164 |
 | Apache-2.0 | 29 |
 | MPL-2.0 | 14 |
 | ISC | 3 |
