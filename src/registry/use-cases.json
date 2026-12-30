@@ -1,4 +1,20 @@
 {
+ "design-sync-card": {
+  "use": "Show a recurring design meeting with a calendar download and optional room and chat handlers.",
+  "avoid": "Use expandable-card for a different meeting schedule or custom agenda."
+ },
+ "product-showcase-card": {
+  "use": "Reveal headphone features and adjust a sample cart quantity in place.",
+  "avoid": "Use add-to-cart for a full product grid and cart."
+ },
+ "weather-forecast-card": {
+  "use": "Show a compact sample weather summary with a five-day outlook and unit switch.",
+  "avoid": "The readings are sample data. Use a connected forecast for live conditions."
+ },
+ "expandable-screen": {
+  "use": "Expand a call to action into a full-width inline form or custom workspace with no nested scroll area.",
+  "avoid": "Use dialog when the background should become unavailable."
+ },
  "access-panel": {
   "use": "Users need to invite people to one shared document, change their roles, remove them with undo and set who can open the link.",
   "avoid": "An inline panel that sends nothing without onInvite; use `drawer` to overlay it, or `team-members` for a whole roster."

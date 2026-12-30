@@ -47,7 +47,7 @@ export function BioField() {
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
 Built from: `animated-counter`.
-Used by: `agent-session`, `batch-column`, `cancel-flow`, `code-review`, `contact-section`, `crm-contacts`, `env-variables`, `help-center`, `invoice-studio`, `kanban-board`, `mail-sidebar`, `member-profile` and 5 more.
+Used by: `agent-session`, `batch-column`, `cancel-flow`, `code-review`, `contact-section`, `crm-contacts`, `env-variables`, `expandable-screen`, `help-center`, `invoice-studio`, `kanban-board`, `mail-sidebar` and 6 more.
 
 ## Tokens
 

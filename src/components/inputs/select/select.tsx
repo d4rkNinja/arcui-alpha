@@ -21,13 +21,15 @@ export interface SelectProps extends Omit<ComponentPropsWithoutRef<typeof Select
   className?: string;
   /** `inline` is the bare value with a small chevron, for rows that already show the label. The label stays for assistive tech. */
   variant?: "field" | "inline";
+  /** Preferred edge for the options. The menu flips if that side has too little room. */
+  side?: "top" | "bottom";
   "aria-describedby"?: string;
   /** `icon` is an optional leading glyph or logo (16px), shown in the list and in the trigger. `description` is one quiet line under the label in the list. */
   options: { value: string; label: string; description?: string; icon?: ReactNode; disabled?: boolean }[];
 }
 
 export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select(
-  { label, description, placeholder = "Select an option", options, id, className, disabled, onValueChange, variant = "field", "aria-describedby": describedBy, ...rootProps },
+  { label, description, placeholder = "Select an option", options, id, className, disabled, onValueChange, variant = "field", side = "bottom", "aria-describedby": describedBy, ...rootProps },
   ref,
 ) {
   const generatedId = useId();
@@ -65,7 +67,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
           </SelectPrimitive.Icon>
         </SelectPrimitive.Trigger>
         <SelectPrimitive.Portal>
-          <SelectPrimitive.Content className={styles.content} data-variant={variant} position="popper" align={inline ? "end" : undefined} sideOffset={4} collisionPadding={12}>
+          <SelectPrimitive.Content className={styles.content} data-variant={variant} position="popper" side={side} align={inline ? "end" : undefined} sideOffset={4} collisionPadding={12}>
             <SelectPrimitive.ScrollUpButton className={styles.scrollButton}>
               <Icon icon={ArrowUp01Icon} size={iconSize.md} />
             </SelectPrimitive.ScrollUpButton>

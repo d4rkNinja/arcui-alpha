@@ -51,7 +51,7 @@ export function EmailField() {
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
 Built from: `animated-counter`.
-Used by: `api-keys`, `batch-column`, `billing-overview`, `contact-section`, `crm-contacts`, `domain-verify`, `env-variables`, `gantt-timeline`, `goal-tracker`, `help-center`, `invite-people`, `invoice-studio` and 31 more.
+Used by: `api-keys`, `batch-column`, `billing-overview`, `contact-section`, `crm-contacts`, `design-sync-card`, `domain-verify`, `env-variables`, `expandable-screen`, `gantt-timeline`, `goal-tracker`, `help-center` and 33 more.
 
 ## Tokens
 

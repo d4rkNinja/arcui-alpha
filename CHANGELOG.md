@@ -2,6 +2,12 @@
 
 This project follows [Semantic Versioning](https://semver.org).
 
+## 2.1.0
+
+- Design Sync Card, Product Showcase Card and Weather Forecast Card expand in place. Try a calendar download, sample cart or temperature switch from the expanded views.
+- Expandable Screen turns a call to action into a full-width inline panel. Its sample waitlist checks entries locally and preserves the draft when closed.
+- Expandable Card accepts summary artwork and extra details. The docs preview grows with the cards so the page handles scrolling.
+
 ## 2.0.0
 
 - Filter Toolbar supports searchable single and multiple choices, text search and calendar dates. Select a chip to edit it. Use `FilterChip.values` for option keys and `FilterChip.date` for a local calendar day.

@@ -1,0 +1,35 @@
+/* The disclosure owns size. Only its contents move, in reading order. */
+.card { container-type: inline-size; }
+.card [aria-expanded][aria-controls] { padding-block: var(--space-6); }
+.media { display: grid; flex: none; width: var(--space-24); aspect-ratio: 1; place-items: center; border-radius: var(--radius-surface); background: var(--accent-soft); color: var(--link-accent); }
+.media svg { width: var(--icon-xl); height: var(--icon-xl); }
+.art { display: block; width: 28%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-control); transition: scale var(--duration-considered) var(--ease-enter); }
+.card[data-expanded="true"] .art { scale: var(--scale-enter); }
+.meta, .line, .actions, .attendees { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.meta { margin-top: var(--space-2); color: var(--link-accent); font-size: var(--text-xs); font-weight: var(--weight-medium); }
+.meta svg { width: var(--icon-sm); height: var(--icon-sm); }
+.details { overflow-wrap: anywhere; display: grid; min-width: 0; gap: var(--space-4); padding-top: var(--space-2); }
+.details > * { min-width: 0; margin: 0; opacity: 0; translate: 0 var(--distance-md); transition: opacity var(--duration-fast) var(--ease-standard), translate var(--duration-fast) var(--ease-standard); }
+.card[data-expanded="true"] .details > * { opacity: 1; translate: none; transition-duration: var(--duration-standard); transition-timing-function: var(--ease-enter); }
+.card[data-expanded="true"] .details > :nth-child(2) { transition-delay: var(--delay-follow); }
+.card[data-expanded="true"] .details > :nth-child(n+3) { transition-delay: calc(2 * var(--delay-follow)); }
+.line { color: var(--foreground); }
+.line svg, .actions svg { width: var(--icon-md); height: var(--icon-md); flex: none; }
+.actions { justify-content: space-between; }
+.actions > button { flex: 1 1 auto; }
+.note { font-size: var(--text-xs); color: var(--text-muted); }
+.attendees > span + span { margin-left: calc(-1 * var(--space-3)); box-shadow: 0 0 0 var(--border-width-thick) var(--surface); border-radius: var(--radius-pill); }
+.attendees p { margin: 0; flex: 1 1 calc(var(--unit) * 40); }
+.features, .days { display: grid; gap: var(--space-3); padding: 0; list-style: none; }
+.features { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--unit) * 44)), 1fr)); }
+.days { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-1); }
+.days li { display: grid; justify-items: center; gap: var(--space-1); font-variant-numeric: tabular-nums; }
+.days strong { font-weight: var(--weight-medium); color: var(--foreground); }
+.days svg { width: var(--icon-lg); height: var(--icon-lg); color: var(--link-accent); }
+@container (max-width: 340px) {
+  .media { width: var(--space-16); }
+  .days { font-size: var(--text-xs); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .details > *, .art { transition: none; }
+}

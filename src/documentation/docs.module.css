@@ -52,6 +52,8 @@
 @media (max-width: 359px) { .preview { padding-inline: var(--space-2); } }
 /* Inside the item page frame the surface hugs its demo; standalone it fills the window. */
 [data-framed] .preview { min-height: 0; }
+/* The parent follows the measured stage. Suppress the one-frame scrollbar between reports. */
+:global(html[data-framed]):has(.preview[data-category="disclosure"]) { overflow: clip; }
 .preview[data-kind="template"] { justify-content: flex-start; padding: var(--space-2); background: var(--background); }
 .preview[data-category="screens"] { justify-content: flex-start; padding: var(--space-2); background: var(--background); }
 .preview[data-embed] { padding: var(--space-6) var(--space-4); }
@@ -344,3 +346,6 @@
 @media (pointer: coarse) {
   .crumb a, .referenceTopics a, .announcement a { display: inline-flex; align-items: center; min-height: var(--touch-target); }
 }
+
+/* Inline disclosures already animate their own height. Follow each frame directly. */
+.frame[data-flow] { transition: none; }

@@ -104,11 +104,13 @@ function ItemView({ item, saved, toggle }: { item: Item } & SavedProps) {
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== window.location.origin) return
       const data = event.data as { type?: string; name?: string; height?: number }
-      if (data?.type === 'preview-height' && data.name === item.name && data.height) setFrameHeight(Math.min(data.height, 1200))
+      if (data?.type !== 'preview-height' || data.name !== item.name || !Number.isFinite(data.height) || !data.height) return
+      // Inline disclosures grow with the document, even when several variants are open.
+      setFrameHeight(item.category === 'disclosure' ? data.height : Math.min(data.height, 1200))
     }
     window.addEventListener('message', onMessage)
     return () => window.removeEventListener('message', onMessage)
-  }, [item.name, item.path])
+  }, [item.name, item.path, item.category])
   const importPath = `@/components/ui-system/${item.path.replace('../', '').replace('.tsx', '')}`
   const usage = `import { ${component} } from '${importPath}'\n\nexport function Example() {\n  return <${component}${props.filter((p) => !p.optional).map((p) => ` ${p.name}={${p.name}}`).join('')} />\n}`
   const companion = item.name === 'sidebar' ? 'sidebar-shell' : item.name === 'sidebar-shell' ? 'sidebar' : undefined
@@ -165,7 +167,7 @@ function ItemView({ item, saved, toggle }: { item: Item } & SavedProps) {
         </div>
         </Collapse>
         <div className={s.frameWrap}>
-          <iframe key={`${replay}${query}`} className={s.frame} title={width === 'fit' ? `${item.title} preview` : `${item.title} preview at ${width} pixels`} style={{ width: width === 'fit' ? '100%' : `${width}px`, ...(frameHeight ? { height: `${frameHeight}px` } : {}) }} src={`#/preview/${item.name}?${query}`} />
+          <iframe key={`${replay}${query}`} className={s.frame} data-flow={item.category === 'disclosure' || undefined} title={width === 'fit' ? `${item.title} preview` : `${item.title} preview at ${width} pixels`} style={{ width: width === 'fit' ? '100%' : `${width}px`, ...(frameHeight ? { height: `${frameHeight}px` } : {}) }} src={`#/preview/${item.name}?${query}`} />
         </div>
         </div>
       </section>

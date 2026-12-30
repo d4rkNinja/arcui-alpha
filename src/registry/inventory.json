@@ -6,8 +6,8 @@
   "pro": 211,
   "uncovered": [],
   "notCovered": [],
-  "extraItems": 51,
-  "distinctItems": 399,
+  "extraItems": 55,
+  "distinctItems": 403,
   "responsivePass": true,
   "accessibilityPass": true,
   "withDedicatedAssertions": 50,
@@ -3081,6 +3081,7 @@
     "kind": "component",
     "category": "disclosure",
     "path": [
+     "src/components/disclosure/expandable-card/details.module.css",
      "src/components/disclosure/expandable-card/expandable-card.module.css",
      "src/components/disclosure/expandable-card/expandable-card.tsx"
     ],
@@ -25576,6 +25577,234 @@
      "kit",
      "motion",
      "utils"
+    ]
+   },
+   "registry": "generated, resolution checked"
+  },
+  {
+   "localName": "design-sync-card",
+   "kind": "component",
+   "category": "disclosure",
+   "path": [
+    "src/components/disclosure/design-sync-card/design-sync-card.tsx"
+   ],
+   "origin": "original (MIT)",
+   "license": "MIT",
+   "status": "implemented (original)",
+   "variants": {
+    "own": [],
+    "showcase": false,
+    "global": [
+     "light",
+     "dark",
+     "system",
+     "8 accents",
+     "3 densities",
+     "4 brand shapes",
+     "reduced motion"
+    ]
+   },
+   "animation": "through avatar, button, expandable-card, input",
+   "responsive": {
+    "widths": [
+     320,
+     375,
+     768,
+     1024,
+     1440
+    ],
+    "passed": true
+   },
+   "accessibility": {
+    "axeLightAndDark": true,
+    "consoleClean": true
+   },
+   "documentation": "docs page with preview, props, usage, source and guidance",
+   "tests": [
+    "render (vitest)",
+    "browser sweep",
+    "browser interaction smoke"
+   ],
+   "dependencies": {
+    "npm": [
+     "lucide-react"
+    ],
+    "registry": [
+     "avatar",
+     "button",
+     "expandable-card",
+     "input"
+    ]
+   },
+   "registry": "generated, resolution checked"
+  },
+  {
+   "localName": "expandable-screen",
+   "kind": "component",
+   "category": "disclosure",
+   "path": [
+    "src/components/disclosure/expandable-screen/expandable-screen.module.css",
+    "src/components/disclosure/expandable-screen/expandable-screen.tsx"
+   ],
+   "origin": "original (MIT)",
+   "license": "MIT",
+   "status": "implemented (original)",
+   "variants": {
+    "own": [],
+    "showcase": false,
+    "global": [
+     "light",
+     "dark",
+     "system",
+     "8 accents",
+     "3 densities",
+     "4 brand shapes",
+     "reduced motion"
+    ]
+   },
+   "animation": "own motion (Motion for React)",
+   "responsive": {
+    "widths": [
+     320,
+     375,
+     768,
+     1024,
+     1440
+    ],
+    "passed": true
+   },
+   "accessibility": {
+    "axeLightAndDark": true,
+    "consoleClean": true
+   },
+   "documentation": "docs page with preview, props, usage, source and guidance",
+   "tests": [
+    "render (vitest)",
+    "browser sweep",
+    "browser interaction smoke"
+   ],
+   "dependencies": {
+    "npm": [
+     "lucide-react",
+     "motion"
+    ],
+    "registry": [
+     "button",
+     "input",
+     "motion",
+     "select",
+     "textarea"
+    ]
+   },
+   "registry": "generated, resolution checked"
+  },
+  {
+   "localName": "product-showcase-card",
+   "kind": "component",
+   "category": "disclosure",
+   "path": [
+    "src/components/disclosure/product-showcase-card/product-showcase-card.tsx"
+   ],
+   "origin": "original (MIT)",
+   "license": "MIT",
+   "status": "implemented (original)",
+   "variants": {
+    "own": [],
+    "showcase": false,
+    "global": [
+     "light",
+     "dark",
+     "system",
+     "8 accents",
+     "3 densities",
+     "4 brand shapes",
+     "reduced motion"
+    ]
+   },
+   "animation": "through add-to-cart, expandable-card, quantity-stepper",
+   "responsive": {
+    "widths": [
+     320,
+     375,
+     768,
+     1024,
+     1440
+    ],
+    "passed": true
+   },
+   "accessibility": {
+    "axeLightAndDark": true,
+    "consoleClean": true
+   },
+   "documentation": "docs page with preview, props, usage, source and guidance",
+   "tests": [
+    "render (vitest)",
+    "browser sweep",
+    "browser interaction smoke"
+   ],
+   "dependencies": {
+    "npm": [
+     "lucide-react"
+    ],
+    "registry": [
+     "add-to-cart",
+     "expandable-card",
+     "quantity-stepper"
+    ]
+   },
+   "registry": "generated, resolution checked"
+  },
+  {
+   "localName": "weather-forecast-card",
+   "kind": "component",
+   "category": "disclosure",
+   "path": [
+    "src/components/disclosure/weather-forecast-card/weather-forecast-card.tsx"
+   ],
+   "origin": "original (MIT)",
+   "license": "MIT",
+   "status": "implemented (original)",
+   "variants": {
+    "own": [],
+    "showcase": false,
+    "global": [
+     "light",
+     "dark",
+     "system",
+     "8 accents",
+     "3 densities",
+     "4 brand shapes",
+     "reduced motion"
+    ]
+   },
+   "animation": "through expandable-card, segmented-control",
+   "responsive": {
+    "widths": [
+     320,
+     375,
+     768,
+     1024,
+     1440
+    ],
+    "passed": true
+   },
+   "accessibility": {
+    "axeLightAndDark": true,
+    "consoleClean": true
+   },
+   "documentation": "docs page with preview, props, usage, source and guidance",
+   "tests": [
+    "render (vitest)",
+    "browser sweep",
+    "browser interaction smoke"
+   ],
+   "dependencies": {
+    "npm": [
+     "lucide-react"
+    ],
+    "registry": [
+     "expandable-card",
+     "segmented-control"
     ]
    },
    "registry": "generated, resolution checked"

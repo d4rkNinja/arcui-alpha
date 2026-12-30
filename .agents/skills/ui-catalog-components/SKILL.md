@@ -138,11 +138,15 @@ Once you have chosen an item, read `references/<id>.md` in this folder for its e
 ## Disclosure components
 
 - `accordion`: FAQ sections where only one answer should be open at a time. Settings or help pages that group long content under short, scannable questions. Avoid: Use expandable-card for a single standalone disclosure such as a plan or order summary. Use tabs when sections are peer views that people switch between.
+- `design-sync-card`: Show a recurring design meeting with a calendar download and optional room and chat handlers. Avoid: Use expandable-card for a different meeting schedule or custom agenda.
 - `expandable-card`: A single summary card with optional details, like a plan, order, or log entry. Cards whose summary line updates and should roll changed words in place. Avoid: Use accordion for a list of mutually exclusive sections. Use card when there is nothing to reveal.
+- `expandable-screen`: Expand a call to action into a full-width inline form or custom workspace with no nested scroll area. Avoid: Use dialog when the background should become unavailable.
 - `expandable-text`: A list of user reviews or comments where some entries are long. A product, listing, or profile description that should not push the rest of the page down. Avoid: Use accordion for a set of titled sections or an FAQ. Use expandable-card when the hidden part is structured content rather than running text.
+- `product-showcase-card`: Reveal headphone features and adjust a sample cart quantity in place. Avoid: Use add-to-cart for a full product grid and cart.
 - `resizable-panels`: Editor, mail, or dashboard layouts where people trade space between side-by-side panes. Sidebars that should collapse by dragging or flicking toward the edge. Avoid: Use drawer for a panel that slides over the page. Use tabs when only one pane needs to be visible at a time.
 - `scroll-area`: Panels, sidebars, and popovers whose content can outgrow their box. Horizontal strips of cards or chips that need mouse-wheel scrolling and snap points. Avoid: Use carousel when items should page one at a time with controls. Do not wrap the whole page; let the document scroll natively.
 - `tabs`: Peer views of the same object, such as Overview, Activity, and Settings. Panels with different heights, where the container should spring between them. Avoid: Use segmented-control for a compact value toggle not tied to panels. Use accordion for stacked sections people read in order.
+- `weather-forecast-card`: Show a compact sample weather summary with a five-day outlook and unit switch. Avoid: The readings are sample data. Use a connected forecast for live conditions.
 
 ## Feedback components
 

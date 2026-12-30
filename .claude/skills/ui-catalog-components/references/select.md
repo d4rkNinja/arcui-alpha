@@ -36,6 +36,7 @@ export function RegionSelect() {
 ## Variants
 
 - `variant`: `"field" | "inline"`
+- `side`: `"top" | "bottom"`
 
 ## Props
 
@@ -49,6 +50,7 @@ export function RegionSelect() {
 | `id` | `string` |  |  |
 | `className` | `string` |  |  |
 | `variant` | `"field" \| "inline"` | `"field"` | `inline` is the bare value with a small chevron, for rows that already show the label. The label stays for assistive tech. |
+| `side` | `"top" \| "bottom"` | `"bottom"` | Preferred edge for the options. The menu flips if that side has too little room. |
 | `aria-describedby` | `string` |  |  |
 | `options` (required) | `{ value: string; label: string; description?: string; icon?: ReactNode; disabled?: boolean }[]` |  | `icon` is an optional leading glyph or logo (16px), shown in the list and in the trigger. `description` is one quiet line under the label in the list. |
 
@@ -56,7 +58,7 @@ export function RegionSelect() {
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
-Used by: `alert-rules`, `chat-workspace`, `crm-contacts`, `env-variables`, `filter-builder`, `gantt-timeline`, `help-center`, `import-wizard`, `inline-translate`, `invite-people`, `invoice-studio`, `kanban-board` and 16 more.
+Used by: `alert-rules`, `chat-workspace`, `crm-contacts`, `env-variables`, `expandable-screen`, `filter-builder`, `gantt-timeline`, `help-center`, `import-wizard`, `inline-translate`, `invite-people`, `invoice-studio` and 17 more.
 
 ## Tokens
 

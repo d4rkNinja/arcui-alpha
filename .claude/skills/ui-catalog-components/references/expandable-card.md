@@ -36,6 +36,8 @@ export function PlanDetails() {
 | --- | --- | --- | --- |
 | `title` (required) | `string` |  |  |
 | `description` | `string` |  |  |
+| `media` | `ReactNode` |  | Non-interactive summary artwork in place of the small icon tile. |
+| `meta` | `ReactNode` |  | Extra inline details shown below the summary in both states. |
 | `children` (required) | `ReactNode` |  |  |
 | `defaultExpanded` | `boolean` | `false` |  |
 | `width` | `number` |  | Collapsed width cap in px. The card is centered and never wider than its container. Fills the container when omitted. |
@@ -47,13 +49,15 @@ export function PlanDetails() {
 
 `Tabs` for peer views (`variant="line"` for page sections), `SegmentedControl` for a small mode switch, `Accordion` for optional detail.
 
+Used by: `design-sync-card`, `product-showcase-card`, `weather-forecast-card`.
+
 ## Tokens
 
-`--accent`, `--control-height-md`, `--control-height-sm`, `--foreground`, `--radius-control`, `--radius-panel`, `--ring`, `--row-height`, `--shadow-raised`, `--shadow-resting`, `--success`, `--surface`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-soft`, `--control-height-md`, `--control-height-sm`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--row-height`, `--shadow-raised`, `--shadow-resting`, `--success`, `--surface`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--control-height-sm`, `--radius-control`, `--radius-panel`, `--row-height`, `--space-3`, `--space-4`, `--space-6`.
+Follows the density mode through `--control-height-md`, `--control-height-sm`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--row-height`, `--space-16`, `--space-24`, `--space-3`, `--space-4`, `--space-6`.
 
 ## Motion
 
@@ -66,6 +70,10 @@ Follows the density mode through `--control-height-md`, `--control-height-sm`, `
 - The header is a native button with aria-expanded and aria-controls pointing at the panel.
 - The rolling description keeps a screen-reader-only copy of the full text; animated words are aria-hidden.
 - The collapsed panel is inert, so its content is not reachable by keyboard or screen readers while closed.
+
+## Responsive
+
+- Adapts to its container width.
 
 ## Anti-patterns
 

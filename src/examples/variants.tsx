@@ -22,6 +22,9 @@ import { Progress } from '../components/feedback/progress/progress'
 import { Skeleton } from '../components/feedback/skeleton/skeleton'
 import { Stepper } from '../components/feedback/stepper/stepper'
 import Toast from '../components/feedback/toast/toast'
+import { DesignSyncCard } from '../components/disclosure/design-sync-card/design-sync-card'
+import { ProductShowcaseCard } from '../components/disclosure/product-showcase-card/product-showcase-card'
+import { WeatherForecastCard } from '../components/disclosure/weather-forecast-card/weather-forecast-card'
 import { ExpandableCard } from '../components/disclosure/expandable-card/expandable-card'
 import { Breadcrumb } from '../components/navigation/breadcrumb/breadcrumb'
 import { Badge } from '../components/data-display/badge/badge'
@@ -79,7 +82,12 @@ export const variantDemos: Record<string, ComponentType> = {
     <Column name="folded"><Breadcrumb maxItems={3} items={['Home', 'Projects', 'Launch', 'Design', 'Final copy'].map((label) => ({ label, href: '#/preview/breadcrumb' }))} /></Column>
   </>),
   'empty-state': () => page(each(['default', 'compact'] as const, (size) => <EmptyState size={size} title="No saved views" description="Save your filters for later." action={<Button size="sm">Create view</Button>} />, true)),
-  'expandable-card': () => page(<Column name="with progress"><ExpandableCard icon={<Folder />} title="Release notes" description="Sample data" progress={1}>Everything on the list is done.</ExpandableCard></Column>),
+  'expandable-card': () => page(<>
+    <Column name="Meeting"><DesignSyncCard /></Column>
+    <Column name="Product"><ProductShowcaseCard /></Column>
+    <Column name="Forecast"><WeatherForecastCard /></Column>
+    <Column name="with progress"><ExpandableCard icon={<Folder />} title="Release notes" description="Sample data" progress={1}>Everything on the list is done.</ExpandableCard></Column>
+  </>),
   progress: () => page(<>
     <Column name="milestones"><Progress value={62} label="Sample import" showValue detail="62 of 100 rows" milestones={[{ at: 0, label: 'Upload' }, { at: 50, label: 'Check' }, { at: 100, label: 'Done' }]} /></Column>
     <Column name="indeterminate"><Progress indeterminate label="Preparing" /></Column>

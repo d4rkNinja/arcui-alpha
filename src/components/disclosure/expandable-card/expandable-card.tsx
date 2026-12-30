@@ -15,6 +15,10 @@ import styles from "./expandable-card.module.css";
 export interface ExpandableCardProps extends Omit<ComponentPropsWithoutRef<"article">, "title" | "children" | "onAnimationStart" | "onAnimationEnd" | "onAnimationIteration" | "onDrag" | "onDragStart" | "onDragEnd" | "onDragOver" | "onDragLeave" | "onDragEnter" | "onDragExit" | "onDrop"> {
   title: string;
   description?: string;
+  /** Non-interactive summary artwork in place of the small icon tile. */
+  media?: ReactNode;
+  /** Extra inline details shown below the summary in both states. */
+  meta?: ReactNode;
   children: ReactNode;
   defaultExpanded?: boolean;
   /** Collapsed width cap in px. The card is centered and never wider than its container. Fills the container when omitted. */
@@ -64,7 +68,7 @@ function RollingText({ text, reduced }: { text: string; reduced: boolean }) {
   </span>;
 }
 
-export function ExpandableCard({ title, description, children, defaultExpanded = false, width, expandedWidth, icon, progress, className, style, onKeyDown, ...rest }: ExpandableCardProps) {
+export function ExpandableCard({ title, description, media, meta, children, defaultExpanded = false, width, expandedWidth, icon, progress, className, style, onKeyDown, ...rest }: ExpandableCardProps) {
   const [expanded, setExpanded] = useState(defaultExpanded);
   // The room the card can use, measured from its centering track. Until it is known, CSS caps the width.
   const [room, setRoom] = useState<number | null>(null);
@@ -95,10 +99,10 @@ export function ExpandableCard({ title, description, children, defaultExpanded =
   const widthTransition = reduceMotion ? still : morph;
   useLayoutEffect(() => {
     if (boxWidth === undefined) return;
-    if (!placed.current) { placed.current = true; boxWidthValue.jump(boxWidth); return; }
+    if (reduceMotion || !placed.current) { placed.current = true; boxWidthValue.jump(boxWidth); return; }
     const controls = animate(boxWidthValue, boxWidth, widthTransition);
     return () => controls.stop();
-  }, [boxWidth, boxWidthValue]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [boxWidth, boxWidthValue, reduceMotion, widthTransition]);
 
   // Caps for the first paint, before the room is measured.
   const capVars = { "--expandable-card-width": width ? `${width}px` : undefined, "--expandable-card-expanded-width": openCap ? `${openCap}px` : undefined } as CSSProperties;
@@ -121,8 +125,8 @@ export function ExpandableCard({ title, description, children, defaultExpanded =
       onKeyDown={handleKeyDown}
     >
       <button ref={triggerRef} type="button" className={styles.trigger} aria-expanded={expanded} aria-controls={panelId} onClick={() => setExpanded(!expanded)}>
-        {icon && <span className={styles.tile} aria-hidden="true">{icon}</span>}
-        <span className={styles.copy}><strong>{title}</strong>{description && <span className={styles.description}><RollingText text={description} reduced={reduceMotion} /></span>}</span>
+        {media ?? (icon && <span className={styles.tile} aria-hidden="true">{icon}</span>)}
+        <span className={styles.copy}><strong>{title}</strong>{description && <span className={styles.description}><RollingText text={description} reduced={reduceMotion} /></span>}{meta}</span>
         {progress !== undefined && <Ring value={progress} />}
         <motion.span className={styles.arrow} initial={false} animate={{ rotate: expanded ? 180 : 0 }} transition={reduceMotion ? still : morph}><Icon icon={ArrowDown01Icon} size={iconSize.lg} /></motion.span>
       </button>
