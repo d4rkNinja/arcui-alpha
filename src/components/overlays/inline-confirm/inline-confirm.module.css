@@ -35,7 +35,8 @@
 .actions { display: flex; margin-top: var(--space-4); }
 .cancelWrap { flex: 1 1 0; min-width: 0; height: var(--button-height); white-space: nowrap; }
 .cancelGone { overflow: hidden; }
-.cancelWrap .cancel { width: 100%; }
+.cancelWrap .cancel { width: 100%; overflow: hidden; }
+.cancelWrap .cancel, .cancelWrap .cancel * { overflow-wrap: normal; white-space: nowrap; }
 .confirm { position: relative; flex: 1 1 0; min-width: 0; height: var(--button-height); overflow: hidden; padding: 0; border: 0; border-radius: var(--radius-control); background: color-mix(in oklab, var(--tone) var(--v2-tint), var(--surface)); color: var(--tone); font: inherit; font-size: var(--text-sm); font-weight: var(--weight-medium); white-space: nowrap; cursor: pointer; transition: transform var(--duration-fast) var(--ease-standard); }
 .confirm:active:not(:disabled) { transform: scale(var(--press-scale)); }
 .confirm:disabled { cursor: default; }

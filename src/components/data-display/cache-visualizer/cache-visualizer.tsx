@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval } from '../../../hooks/use-timers'
 import { collapse, fade, transitions } from '../../../design-system/motion/presets'
-import { iconSize, stagger } from '../../../design-system/tokens/tokens'
+import { duration, iconSize, stagger } from '../../../design-system/tokens/tokens'
 import { cx } from '../../../utilities/cx'
 import { Button } from '../../actions/button/button'
 import { InlineCounter } from '../../kit/kit'
@@ -364,7 +364,8 @@ export function PromptCache({
 
       <div className={styles.noteBox} role="status" aria-live="polite">
         <AnimatePresence mode="popLayout" initial={false}>
-          <motion.p key={note} className={styles.note} {...(reduced ? {} : fade)}>{note}</motion.p>
+          {/* The old sentence leaves before the new one appears, so the two are never read on top of each other. */}
+          <motion.p key={note} className={styles.note} {...(reduced ? {} : { ...fade, exit: { opacity: 0, transition: transitions.instant }, transition: { ...transitions.enter, delay: duration.instant } })}>{note}</motion.p>
         </AnimatePresence>
       </div>
 

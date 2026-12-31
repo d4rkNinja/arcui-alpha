@@ -1,5 +1,5 @@
 'use client'
-import { animate, AnimatePresence, motion, useMotionValue, useMotionValueEvent, useTransform, type AnimationPlaybackControls, type MotionValue } from 'motion/react'
+import { animate, AnimatePresence, motion, useMotionValue, useMotionValueEvent, useSpring, useTransform, type AnimationPlaybackControls, type MotionValue } from 'motion/react'
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { Bookmark } from 'lucide-react'
 import { ElasticIndicator } from '../../../design-system/motion/indicator'
@@ -36,7 +36,7 @@ const sample: DepthGalleryItem[] = [
 
 const ASPECT = 1.25
 
-function Slide({ item, i, n, pos, card, active, reduced, onPick }: {
+function Slide({ item, i, n, pos, card, active, reduced, look, onPick }: {
   item: DepthGalleryItem
   i: number
   n: number
@@ -44,11 +44,15 @@ function Slide({ item, i, n, pos, card, active, reduced, onPick }: {
   card: number
   active: number
   reduced: boolean
+  /** Pointer position over the rail, -0.5 to 0.5 on each axis, already sprung. */
+  look: { x: MotionValue<number>; y: MotionValue<number> }
   onPick: (i: number) => void
 }) {
   const d = useTransform(pos, (p) => i - p)
   const x = useTransform(d, (v) => { const c = clamp(v, -1, 1); return card * (0.72 * c + 0.34 * (v - c)) - card / 2 })
-  const rotateY = useTransform(d, (v) => (reduced ? 0 : -clamp(v, -1, 1) * 46))
+  // The picture in front also leans a few degrees toward the pointer, so the rail reads as a surface in depth.
+  const rotateY = useTransform([d, look.x], ([v, lx]: number[]) => (reduced ? 0 : -clamp(v ?? 0, -1, 1) * 46 + (1 - Math.min(Math.abs(v ?? 0), 1)) * (lx ?? 0) * 10))
+  const rotateX = useTransform([d, look.y], ([v, ly]: number[]) => (reduced ? 0 : (1 - Math.min(Math.abs(v ?? 0), 1)) * (ly ?? 0) * -8))
   const scale = useTransform(d, (v) => 1 - Math.min(Math.abs(v), 3) * 0.09)
   const opacity = useTransform(d, (v) => clamp(3.2 - Math.abs(v), 0, 1))
   const haze = useTransform(d, (v) => Math.min(Math.abs(v), 2) * 0.22)
@@ -63,7 +67,7 @@ function Slide({ item, i, n, pos, card, active, reduced, onPick }: {
       aria-hidden={!front}
       data-front={front || undefined}
       onClick={() => onPick(i)}
-      style={{ x, rotateY, scale, opacity, width: card, height: card * ASPECT, zIndex: Math.max(0, 9 - Math.abs(i - active)) }}
+      style={{ x, rotateY, rotateX, scale, opacity, width: card, height: card * ASPECT, zIndex: Math.max(0, 9 - Math.abs(i - active)) }}
     >
       <span className={css.shadow} aria-hidden="true" />
       <span className={css.frame}>
@@ -114,6 +118,10 @@ export function DepthGallery({
   const run = useRef<AnimationPlaybackControls | undefined>(undefined)
   const activeRef = useRef(start)
   const later = useTimeout()
+  const aimX = useMotionValue(0)
+  const aimY = useMotionValue(0)
+  const lookX = useSpring(aimX, spring.gentle)
+  const lookY = useSpring(aimY, spring.gentle)
   const press = useRef<{ x: number; pos: number; last: number; time: number; v: number; moved: boolean } | null>(null)
   const moved = useRef(false)
   const card = Math.round(clamp(width * 0.46, 168, 272))
@@ -176,7 +184,14 @@ export function DepthGallery({
   }
   const onMove = (e: PointerEvent<HTMLDivElement>) => {
     const p = press.current
-    if (!p) return
+    if (!p) {
+      if (e.pointerType === 'mouse' && !reduced) {
+        const r = e.currentTarget.getBoundingClientRect()
+        aimX.set(clamp((e.clientX - r.left) / r.width - 0.5, -0.5, 0.5))
+        aimY.set(clamp((e.clientY - r.top) / r.height - 0.5, -0.5, 0.5))
+      }
+      return
+    }
     const dx = e.clientX - p.x
     if (!p.moved && Math.abs(dx) < 5) return
     if (!p.moved) { p.moved = true; moved.current = true; e.currentTarget.setPointerCapture(e.pointerId) }
@@ -212,8 +227,9 @@ export function DepthGallery({
         onPointerMove={onMove}
         onPointerUp={onUp}
         onPointerCancel={onUp}
+        onPointerLeave={() => { aimX.set(0); aimY.set(0) }}
       >
-        {items.map((it, i) => <Slide key={it.id} item={it} i={i} n={n} pos={pos} card={card} active={active} reduced={reduced} onPick={pick} />)}
+        {items.map((it, i) => <Slide key={it.id} item={it} i={i} n={n} pos={pos} card={card} active={active} reduced={reduced} look={{ x: lookX, y: lookY }} onPick={pick} />)}
       </div>
       <div className={css.track}>
         <ElasticIndicator selector='[aria-current="true"] > span' className={css.indicator} />

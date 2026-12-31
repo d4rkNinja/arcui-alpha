@@ -149,10 +149,12 @@ function useHydrated() { return useSyncExternalStore(subscribe, () => true, () =
 
 const faceVariants: Variants = {
   hidden: { opacity: 0, y: 10, filter: `blur(${motionTokens.blur.soft}px)` },
-  shown: { opacity: 1, y: 0, filter: "blur(0px)", transition: { y: SETTLE, opacity: { duration: motionTokens.duration.standard, ease: enter }, filter: { duration: motionTokens.duration.standard, ease: enter } } },
-  gone: { opacity: 0, y: 4, filter: `blur(${motionTokens.blur.soft}px)`, transition: { duration: motionTokens.duration.instant, ease: standard } },
+  // A short crossfade: the new face starts before the old one has gone, so the surface is never empty and two faces are never readable together.
+  shown: { opacity: 1, y: 0, filter: "blur(0px)", transition: { y: SETTLE, opacity: { duration: motionTokens.duration.fast, delay: motionTokens.delay.follow, ease: "linear" }, filter: { duration: motionTokens.duration.fast, delay: motionTokens.delay.follow, ease: "linear" } } },
+  // The reopen button is only an icon, so the old face can stay with the surface while it folds down to it.
+  gone: (next: Mode | null) => ({ opacity: 0, y: 4, filter: `blur(${motionTokens.blur.soft}px)`, transition: { duration: next === "chip" ? motionTokens.duration.standard : motionTokens.duration.instant, ease: "linear" } }),
 };
-const fadeVariants: Variants = { hidden: { opacity: 0 }, shown: { opacity: 1, transition: { duration: motionTokens.duration.fast } }, gone: { opacity: 0, transition: { duration: motionTokens.duration.instant } } };
+const fadeVariants: Variants = { hidden: { opacity: 0 }, shown: { opacity: 1, transition: { duration: motionTokens.duration.fast, delay: motionTokens.delay.follow } }, gone: { opacity: 0, transition: { duration: motionTokens.duration.instant, ease: "linear" } } };
 
 /** A face reports its natural height while it is current, then goes inert as it leaves. It is pinned to the side the surface is placed on, so a
  *  centered bar and panel cross-fade in place instead of the incoming face sliding in from the surface's left edge. */
@@ -312,7 +314,7 @@ export const CookieConsent = forwardRef<CookieConsentHandle, CookieConsentProps>
         initial={reduced ? { opacity: 0 } : { opacity: 0, y: 24, scale: .98 }}
         animate={{ opacity: 1, y: 0, scale: 1, transition: reduced ? { duration: motionTokens.duration.fast } : { y: SETTLE, scale: SETTLE, opacity: { duration: motionTokens.duration.standard, ease: enter } } }}
         exit={reduced ? { opacity: 0, transition: { duration: motionTokens.duration.instant } } : { opacity: 0, y: 12, scale: .96, transition: { duration: motionTokens.duration.exit, ease: standard } }}>
-        <AnimatePresence initial={false}>
+        <AnimatePresence initial={false} custom={mode}>
           {mode === "bar" ? <Face key="bar" id="bar" width={widths.bar} side={align} reduced={reduced} onSize={onSize} focusOnMount={focusTarget === "bar"}
             className={styles.bar} role="dialog" aria-modal={false} aria-label={labels.preferencesTitle} aria-describedby={messageId}>
             <div className={styles.barInner} data-stack={widths.bar < STACK_BELOW || undefined}>

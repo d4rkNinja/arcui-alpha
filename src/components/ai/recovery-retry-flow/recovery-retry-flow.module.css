@@ -1,0 +1,23 @@
+.opts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); min-width: 0; }
+.row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+.attempts { display: flex; align-items: center; gap: var(--space-2); color: var(--text-secondary); }
+@container (max-width: 320px) { .attempts { flex-direction: column; align-items: flex-start; gap: var(--space-1); } }
+
+/* One vertical run: each step hangs on a rail that fills in as the call recovers. */
+.flow { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.step { position: relative; display: flex; align-items: flex-start; gap: var(--space-3); padding-bottom: var(--space-3); }
+.step:last-child { padding-bottom: 0; }
+.step::before { content: ''; position: absolute; top: var(--control-height-sm); bottom: 0; left: calc(var(--control-height-sm) / 2 - var(--border-width)); width: var(--border-width-medium); border-radius: var(--radius-pill); background: var(--border); transition: background-color var(--duration-standard) var(--ease-standard); }
+.step:last-child::before { display: none; }
+.step[data-state="done"]::before, .step[data-state="failed"]::before { background: var(--text-muted); }
+.node { display: grid; flex: none; place-items: center; width: var(--control-height-sm); height: var(--control-height-sm); border-radius: var(--radius-pill); background: var(--surface-muted); }
+.text { display: grid; flex: 1 1 auto; gap: var(--space-0-5); min-width: 0; padding-top: var(--space-1); overflow-wrap: anywhere; }
+.label { font-weight: var(--weight-medium); }
+.step[data-state="pending"] .label { color: var(--text-muted); font-weight: var(--weight-regular); }
+.detail { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.when { flex: none; padding-top: var(--space-1); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.result { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); border-radius: var(--radius-control); background: var(--surface-muted); font-weight: var(--weight-medium); transition: background-color var(--duration-standard) var(--ease-standard); }
+.result p { flex: 1; min-width: 0; margin: 0; }
+.result[data-outcome="recovered"], .result[data-outcome="fallback"] { background: color-mix(in oklab, var(--success) var(--v2-tint), var(--surface)); }
+.result[data-outcome="failed"] { background: color-mix(in oklab, var(--danger) var(--v2-tint), var(--surface)); }
+@media (prefers-reduced-motion: reduce) { .step::before, .result { transition: none; } }

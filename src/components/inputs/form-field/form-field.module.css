@@ -15,6 +15,9 @@
 .control > :is(input, textarea, select):focus { border-color: var(--accent-line); background-size: 100% var(--border-width-thick); }
 .control > :is(input, textarea, select)[aria-invalid="true"] { border-color: var(--danger); background: linear-gradient(var(--danger), var(--danger)) no-repeat center bottom / 100% var(--border-width-thick), var(--field-bg); }
 .control > :is(input, textarea, select):disabled { cursor: not-allowed; opacity: var(--opacity-disabled); background: var(--surface-muted); box-shadow: none; }
+/* Read-only native fields are flat and dashed: focusable and selectable, but not editable. */
+.control > :is(input, textarea):read-only:not(:disabled) { border-style: dashed; background: var(--surface-muted); box-shadow: none; }
+.control > :is(input, textarea):read-only:not(:disabled):focus { border-color: var(--border-strong); background-size: 0% var(--border-width-thick); }
 /* A composed control that brings its own field, such as Select with label="", drops its empty label so FormField's label leads.
    Its trigger takes the same border, focus and invalid states as the native controls. */
 .control label:empty { display: none; }
@@ -28,13 +31,13 @@
 .message { display: flex; grid-area: 1 / 1; align-items: flex-start; gap: var(--space-2); min-width: 0; margin: 0; color: var(--text-muted); }
 /* Centers the 14px icon on the first 1.4 line of xs text. */
 .message > svg { flex: 0 0 auto; margin-top: calc((var(--text-xs) * 1.4 - var(--space-4)) / 2); }
-.message[data-tone="error"] { color: var(--danger); }
-.message[data-tone="success"] { color: var(--success); }
+.message[data-tone="error"] { color: var(--danger-text); }
+.message[data-tone="success"] { color: var(--success-text); }
 .message > span { min-width: 0; overflow-wrap: anywhere; }
 
 .count { display: inline-flex; flex: 0 0 auto; align-items: baseline; color: var(--text-muted); font-variant-numeric: tabular-nums; transition: color var(--duration-fast) var(--ease-standard); }
 .count[data-state="near"] { color: var(--foreground); }
-.count[data-state="over"] { color: var(--danger); }
+.count[data-state="over"] { color: var(--danger-text); }
 .countValue { display: inline-flex; justify-content: flex-end; }
 .countMax { color: var(--text-muted); }
 .srOnly { position: absolute; width: var(--space-px); height: var(--space-px); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

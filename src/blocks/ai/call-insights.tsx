@@ -169,6 +169,9 @@ export function CallInsights({
   const [summaryOn, setSummaryOn] = useState(false)
   const [copied, setCopied] = useState(false)
   const [who, setWho] = useState<string | null>(null)
+  // Follow ups raised from a moment on this card join the next steps and count towards the deal risk.
+  const [added, setAdded] = useState<CallNextStep[]>([])
+  const steps = useMemo(() => [...nextSteps, ...added], [nextSteps, added])
   const [announce, setAnnounce] = useState('')
   const said = useRef(false)
 
@@ -179,9 +182,9 @@ export function CallInsights({
   const pctOf = (s: CallSpeaker) => Math.round((s.talk / totalTalk) * 100)
   const ourShare = speakers.filter((s) => s.side === 'internal').reduce((n, s) => n + pctOf(s), 0)
   const toneOf = (s: CallSpeaker) => tones[s.side][speakers.filter((x) => x.side === s.side).indexOf(s) % 2]
-  const level = risk ?? deriveRisk(nextSteps, done)
+  const level = risk ?? deriveRisk(steps, done)
   const RiskIcon = riskUi[level].icon
-  const closedCount = nextSteps.filter((s) => done[s.id]).length
+  const closedCount = steps.filter((s) => done[s.id]).length
   const words = useMemo(() => summary.split(/\s+/).filter(Boolean), [summary])
   const tourOn = tour && !touched && !reduced
 
@@ -335,8 +338,23 @@ export function CallInsights({
     const next = { ...done, [step.id]: value }
     setDone(next)
     onNextStepChange?.(step, value)
-    const lvl = risk ?? deriveRisk(nextSteps, next)
+    const lvl = risk ?? deriveRisk(steps, next)
     setAnnounce(`${step.label} ${value ? 'closed' : 'reopened'}. ${lvl === level ? '' : `The deal is now ${riskUi[lvl].label.toLowerCase()}.`}`)
+  }
+  const followId = sel ? `follow-${sel.id}` : ''
+  const followed = added.some((s) => s.id === followId)
+  const follow = () => {
+    if (!sel) return
+    if (followed) {
+      setAdded((list) => list.filter((s) => s.id !== followId))
+      setDone((d) => { const next = { ...d }; delete next[followId]; return next })
+      setAnnounce('Follow up removed from next steps.')
+      return
+    }
+    const speakerName = bySpeaker.get(sel.speakerId)?.name.split(' ')[0] ?? 'them'
+    const owner = speakers.find((s) => s.side === 'internal')?.id ?? sel.speakerId
+    setAdded((list) => [...list, { id: followId, label: `Answer ${speakerName} on the ${kinds[sel.type].label.toLowerCase()} point at ${short(sel.at)}`, ownerId: owner, due: 'No date' }])
+    setAnnounce('Follow up added to next steps.')
   }
   const copy = () => {
     void navigator.clipboard?.writeText(summary)?.catch(() => undefined)
@@ -442,7 +460,10 @@ export function CallInsights({
             <span className={styles.time}>{clip === 'error' ? 'Clip unavailable' : `${short(pos)} / ${short(sel.clip)}`}</span>
           </div>
         </motion.div>
-        {!loadClip && <p className={styles.meta}>Sample clips make no sound.</p>}
+        <div className={styles.quoteActions}>
+          <Button type="button" variant={followed ? 'ghost' : 'soft'} size="sm" onClick={follow}>{followed ? 'Remove follow up' : 'Add as next step'}</Button>
+          {!loadClip && <span className={styles.meta}>Sample clips make no sound.</span>}
+        </div>
       </section>
 
       <section className={styles.section} aria-labelledby={`${uid}-note`} aria-busy={!summaryDone && summaryOn}>
@@ -463,10 +484,10 @@ export function CallInsights({
       <section className={styles.section} aria-labelledby={`${uid}-steps`}>
         <div className={styles.band}>
           <h4 id={`${uid}-steps`} className={styles.h}>Next steps</h4>
-          <span className={styles.count}><AnimatedCounter value={closedCount} /> of {nextSteps.length} done</span>
+          <span className={styles.count}><AnimatedCounter value={closedCount} /> of {steps.length} done</span>
         </div>
         <ul className={styles.steps}>
-          {nextSteps.map((s) => {
+          {steps.map((s) => {
             const owner = bySpeaker.get(s.ownerId)
             return (
               <li key={s.id} className={styles.step}>

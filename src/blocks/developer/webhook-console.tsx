@@ -1,7 +1,7 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
 import { Plus, RotateCw, Send } from 'lucide-react'
-import { useId, useRef, useState, type FormEvent, type KeyboardEvent, type PointerEvent } from 'react'
+import { Fragment, useId, useRef, useState, type FormEvent, type KeyboardEvent, type PointerEvent } from 'react'
 import { Button, type ButtonStatus } from '../../components/actions/button/button'
 import { AnimatedCounter } from '../../components/data-display/animated-counter/animated-counter'
 import { Badge } from '../../components/data-display/badge/badge'
@@ -131,6 +131,9 @@ export interface WebhookConsoleProps {
   onRetry?: (endpointId: string, deliveryId: string) => void
 }
 
+/** Lets an address or event name wrap between its parts instead of mid-word. */
+const breakable = (text: string) => text.split(/(?=[@._])|(?<=\/)/).map((part, i) => <Fragment key={i}>{i > 0 && <wbr />}{part}</Fragment>)
+
 /** A webhooks console on one surface: endpoints with their success rate, an hourly event chart, recent deliveries with retry, and a payload and headers inspector. Deliveries and retries are simulated. */
 export function WebhookConsole({ title = 'Webhooks', description = 'Sample endpoints. Deliveries and retries are simulated.', endpoints = ENDPOINTS, onRetry }: WebhookConsoleProps) {
   const reduced = useReducedMotion()
@@ -259,7 +262,7 @@ export function WebhookConsole({ title = 'Webhooks', description = 'Sample endpo
               <button type="button" className={s.endpoint} aria-pressed={e.id === endpoint.id} onClick={() => setEndpointId(e.id)}>
                 <span className={s.endpointText}>
                   <span className={s.name}>{e.name}</span>
-                  <span className={s.url}>{e.url}</span>
+                  <span className={s.url}>{breakable(e.url)}</span>
                 </span>
                 <span className={s.health}>
                   {rate !== null && (
@@ -307,7 +310,7 @@ export function WebhookConsole({ title = 'Webhooks', description = 'Sample endpo
                       <button ref={(node) => { rows.current[i] = node }} type="button" className={s.row} aria-pressed={d.id === selected.id} onClick={() => pick(d.id)} onKeyDown={(e) => move(e, i)}>
                         <Badge size="sm" tone={d.code >= 400 ? 'danger' : 'success'}>{d.code}</Badge>
                         <span className={s.event}>
-                          <span className={s.type}>{d.type}</span>
+                          <span className={s.type}>{breakable(d.type)}</span>
                           <span className={s.meta}>{d.time} · {formatMs(d.ms)}</span>
                         </span>
                       </button>
@@ -319,7 +322,7 @@ export function WebhookConsole({ title = 'Webhooks', description = 'Sample endpo
             </div>
 
             <div className={s.inspector} role="region" aria-label="Delivery inspector">
-              <h4 className={s.type}>{selected.type}</h4>
+              <h4 className={s.type}>{breakable(selected.type)}</h4>
               <p className={s.meta}>{selected.id}, attempt {selected.attempt}</p>
               <p className={s.response}>
                 <Badge size="sm" tone={selected.code >= 400 ? 'danger' : 'success'}>{selected.code}</Badge>

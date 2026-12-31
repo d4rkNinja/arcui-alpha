@@ -6,6 +6,7 @@ import type { CSSProperties, HTMLAttributes } from "react";
 import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, type HTMLMotionProps, type Transition } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
+import { duration } from "../../../design-system/tokens/tokens";
 import styles from "./status-dot.module.css";
 
 export type StatusDotStatus = "online" | "busy" | "away" | "degraded" | "offline";
@@ -67,13 +68,13 @@ function Label({ text }: { text: string }) {
     observer.observe(node);
     return () => observer.disconnect();
   }, [reduced, width]);
-  const enter: Transition = { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] };
+  const enter: Transition = { duration: motionTokens.duration.fast, delay: duration.instant, ease: [...motionTokens.ease.enter] };
   return <motion.span className={styles.label} style={{ width }}>
     <span ref={measure} className={styles.measure} aria-hidden="true">{text}</span>
     <AnimatePresence mode="popLayout" initial={false}>
       <Swap key={text} className={styles.text}
         initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-        exit={{ opacity: 0, transition: { duration: reduced ? 0 : motionTokens.duration.exit } }}
+        exit={{ opacity: 0, transition: { duration: reduced ? 0 : duration.instant } }}
         transition={reduced ? { duration: 0 } : enter}>
         {text}
       </Swap>

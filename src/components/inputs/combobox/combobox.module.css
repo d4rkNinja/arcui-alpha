@@ -5,6 +5,10 @@
 @media (hover: hover) and (pointer: fine) { .control:hover:not(.disabled):not(:focus-within) { border-color: var(--field-border-hover); } }
 .control:focus-within, .control.open { border-color: var(--accent-line); background-size: 100% var(--border-width-thick); }
 .control.disabled { opacity: var(--opacity-disabled); cursor: not-allowed; background: var(--surface-muted); box-shadow: none; }
+.control.readOnly { border-style: dashed; border-color: var(--border-strong); background: var(--surface-muted); box-shadow: none; }
+.control.invalid { border-color: var(--danger); background: linear-gradient(var(--danger), var(--danger)) no-repeat center bottom / 100% var(--border-width-thick), var(--field-bg); }
+.errorSlot { display: block; overflow: hidden; }
+.error { display: block; padding-top: var(--field-gap); color: var(--danger-text); font-size: var(--text-sm); line-height: var(--leading-body); }
 .searchIcon { flex: 0 0 auto; color: var(--text-muted); }
 .control input { width: 100%; min-width: 0; min-height: calc(var(--field-height) - var(--border-width) * 2); border: 0; outline: 0; padding: 0; background: transparent; color: var(--foreground); font: var(--weight-regular) var(--text-field) / var(--leading-body) var(--font-body); letter-spacing: var(--tracking-body); }
 .control input:focus-visible { outline: none; }

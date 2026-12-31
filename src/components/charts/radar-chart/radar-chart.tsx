@@ -158,7 +158,10 @@ export function RadarChart({
   const poly = (radii: number[]) => `M${radii.map((r, i) => pt(i, r).join(',')).join('L')}Z`
   const shapeAt = (p: number) => poly(axes.map((_, i) => (vec[p * n + i] ?? 0) * R))
 
-  const focusKey = raised ?? pinned
+  // A pinned or pointed series that is no longer compared must not leave the others dimmed.
+  const present = (key: string | null) => (profiles.some((p) => p.key === key) ? key : null)
+  const kept = present(pinned)
+  const focusKey = present(raised) ?? kept
   const order = profiles.map((_, i) => i).sort((a, b) => (profiles[a]?.key === focusKey ? 1 : 0) - (profiles[b]?.key === focusKey ? 1 : 0))
 
   const at = (e: PointerEvent<SVGSVGElement>) => {
@@ -286,7 +289,7 @@ export function RadarChart({
               <button
                 type="button"
                 className={chartStyles.key}
-                aria-pressed={pinned === p.key || pinned === null}
+                aria-pressed={kept === p.key || kept === null}
                 style={{ '--series': seriesColor(pi) } as CSSProperties}
                 onPointerEnter={(e) => e.pointerType !== 'touch' && setRaised(p.key)}
                 onPointerLeave={() => setRaised(null)}

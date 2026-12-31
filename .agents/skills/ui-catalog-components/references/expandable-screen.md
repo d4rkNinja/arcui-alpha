@@ -50,12 +50,11 @@ Built from: `button`, `input`, `select`, `textarea`.
 
 ## Density
 
-Follows the density mode through `--card-pad`, `--radius-panel`, `--space-24`, `--space-3`, `--space-4`.
+Follows the density mode through `--card-pad`, `--radius-panel`, `--space-24`, `--space-3`, `--space-4`, `--space-6`.
 
 ## Motion
 
 - Presets: `transitions`.
-- Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 

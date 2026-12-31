@@ -168,7 +168,7 @@ const subscribe = () => () => {};
 /** False on the server and during hydration, so reduced motion never changes the first client render. */
 const useHydrated = () => useSyncExternalStore(subscribe, () => true, () => false);
 
-const crossfade: Variants = { enter: { opacity: 0 }, center: { opacity: 1, transition: { duration: motionTokens.duration.fast } }, exit: { opacity: 0, transition: { duration: motionTokens.duration.instant } } };
+const crossfade: Variants = { enter: { opacity: 0 }, center: { opacity: 1, transition: { duration: motionTokens.duration.fast, delay: motionTokens.duration.instant } }, exit: { opacity: 0, transition: { duration: motionTokens.duration.instant } } };
 const fade: Variants = { enter: { opacity: 1 }, center: { opacity: 1 }, exit: { opacity: 0, transition: { duration: 0 } } };
 /** Digits turn like a counter: a shrinking count drops in from above, a growing one rises from below. */
 
@@ -268,16 +268,16 @@ export const PasswordStrength = forwardRef<HTMLInputElement, PasswordStrengthPro
   return <div className={styles.field} data-level={strength.level}>
     <div className={styles.head}>
       <label className={styles.label} htmlFor={controlId}>{label}</label>
-      {suggest && <button type="button" className={styles.suggest} onClick={fillSuggestion} disabled={props.disabled} aria-controls={controlId}>
+      {suggest && !props.readOnly && <button type="button" className={styles.suggest} onClick={fillSuggestion} disabled={props.disabled} aria-controls={controlId}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20 15 9M14 4v2M19 9h2M17.5 5.5 19 4M18 13v2M9 4v2M8 5h2" /></svg>
         {messages.suggest}
       </button>}
     </div>
-    <motion.div className={styles.shell}>
+    <motion.div className={styles.shell} data-disabled={props.disabled || undefined} data-readonly={props.readOnly || undefined}>
       <input autoComplete="new-password" autoCapitalize="off" autoCorrect="off" spellCheck={false} {...props} ref={ref} id={controlId} type={revealed ? "text" : "password"} value={value}
         onChange={event => { const next = event.target.value; if (valueProp === undefined) setInternal(next); onChange?.(event); onValueChange?.(next, estimateStrength(next, rules, options)); }}
         aria-invalid={error ? true : props["aria-invalid"]} aria-describedby={describedBy} data-reveal={reveal.changed ? (revealed ? "shown" : "hidden") : undefined} className={[styles.input, className].filter(Boolean).join(" ")} />
-      <Button variant="ghost" size="sm" type="button" className={styles.reveal} onClick={toggleReveal} aria-label={messages.showPassword} aria-pressed={revealed} aria-controls={controlId}><EyeMorph slashed={revealed} reduced={reduced} /></Button>
+      <Button variant="ghost" size="sm" type="button" disabled={props.disabled} className={styles.reveal} onClick={toggleReveal} aria-label={messages.showPassword} aria-pressed={revealed} aria-controls={controlId}><EyeMorph slashed={revealed} reduced={reduced} /></Button>
     </motion.div>
     <AnimatePresence initial={false}>{error ? <ErrorRow key="error" id={errorId} text={error} reduced={reduced} /> : null}</AnimatePresence>
     <div className={styles.meterRow}>

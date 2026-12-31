@@ -144,6 +144,8 @@
 
 @container alerts (min-width: 48rem) {
   .layout { grid-template-columns: calc(var(--unit) * 68) minmax(0, 1fr); gap: var(--space-8); }
+  /* The detail column is much taller, so the list follows it down and the space beside it never reads as a gap. */
+  .rules { position: sticky; top: var(--space-4); }
 }
 @container alerts (min-width: 34rem) and (max-width: 47.99rem) {
   .settings { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
@@ -163,4 +165,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .handle { transition: none; }
+}
+
+/* Touch: the threshold line takes a finger 44px tall. */
+@media (pointer: coarse) {
+  .grab::before { content: ''; position: absolute; inset: calc((100% - var(--touch-target)) / 2) 0; }
 }

@@ -42,24 +42,28 @@ export function TopicFilter() {
 | `label` (required) | `string` |  | Accessible name of the group, such as “Topics”. |
 | `multiple` | `boolean` | `true` | Allow several chips at once. In single mode the selected chip can still be cleared. |
 | `maxVisible` | `number` | `Infinity` | Chips shown before the rest fold behind a “+N more” chip. Chips selected when it folds stay in view. |
+| `disabled` | `boolean` | `false` | Every chip stays visible and keeps its pressed state, but none can be toggled. |
+| `emptyMessage` | `string` | `"Nothing to filter by yet"` | Shown in place of the chips when there are no options. |
 | `className` | `string` |  |  |
 
 ## Composition
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
-Used by: `model-compare`, `scheduled-agents`.
+Built from: `animated-counter`, `button`, `segmented-control`.
+Used by: `agent-communication-network`, `agent-workflow-builder`, `model-compare`, `scheduled-agents`.
 
 ## Tokens
 
-`--accent`, `--accent-strong`, `--border-strong`, `--chip-radius`, `--control-height-sm`, `--foreground`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-strong`, `--border-strong`, `--card-edge`, `--card-pad`, `--card-shadow`, `--chip-radius`, `--control-height-sm`, `--foreground`, `--radius-panel`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-sm`, `--space-3`, `--space-4`.
+Follows the density mode through `--card-pad`, `--control-height-sm`, `--radius-panel`, `--space-3`, `--space-4`.
 
 ## Motion
 
+- Presets: `enter`, `transitions`.
 - Entrances and exits are animated and can be interrupted.
 - Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.
@@ -70,6 +74,7 @@ Follows the density mode through `--control-height-sm`, `--space-3`, `--space-4`
 - The group has role="group" and aria-label; each chip is a button with aria-pressed.
 - Roving tabindex keeps one chip in the tab order; the more chip uses aria-expanded.
 - Check icons and surfaces are aria-hidden.
+- Announces results to screen readers.
 
 ## Responsive
 

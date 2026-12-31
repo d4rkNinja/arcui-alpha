@@ -47,32 +47,31 @@ export function FileTile({ file }: { file: File }) {
 
 `dialog` for a decision (with `icon`, `tone` and `footer`), `drawer` for side work, `popover` for small controls, `dropdown-menu` for actions, `tooltip` for a short name. Overlays return focus to their trigger.
 
+Built from: `button`, `dropdown-menu`.
+
 ## Tokens
 
-`--accent`, `--control-height-md`, `--danger`, `--foreground`, `--menu-item-pad-x`, `--menu-item-radius`, `--menu-pad`, `--radius-panel`, `--ring`, `--shadow-floating`, `--text-muted`
+`--accent`, `--card-edge`, `--card-pad`, `--card-shadow`, `--foreground`, `--menu-item-radius`, `--radius-panel`, `--row-height`, `--surface`, `--text-muted`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--radius-panel`, `--space-3`, `--space-4`.
+Follows the density mode through `--card-pad`, `--radius-panel`, `--row-height`, `--space-3`, `--space-4`.
 
 ## Motion
 
 - A `GlideHighlight` follows the pointer and keyboard between rows.
-- Presets: `defocus`.
+- Presets: `collapse`.
 - Entrances and exits are animated and can be interrupted.
-- State changes also transition in CSS with the motion tokens.
-- Has an explicit reduced motion branch.
+- Position and size changes are animated with shared layout.
 
 ## Accessibility
 
 - The target is focusable with aria-haspopup="menu" and aria-expanded; the menu has role="menu" and items role="menuitem".
 - Opening focuses the first enabled item; closing returns focus to the target.
 - Items without an icon show a check when checked, but checked state is not exposed to assistive tech, so say it in the label if it matters.
-- Handles `Enter`, `Space`, `ArrowDown`, `ArrowUp`, `Home`, `End`, `Escape`.
-
-## Responsive
-
-- Grows targets to 44px on touch screens.
+- Built on Radix primitives for focus and keyboard behaviour.
+- Handles `Enter`, `Space`.
+- Announces results to screen readers.
 
 ## Anti-patterns
 

@@ -62,6 +62,7 @@ Follows the density mode through `--radius-panel`, `--space-3`.
 
 ## Motion
 
+- Presets: `collapse`.
 - Entrances and exits are animated and can be interrupted.
 - Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.

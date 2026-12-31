@@ -49,7 +49,7 @@ Built from: `button`, `copy-button`, `input`.
 
 ## Tokens
 
-`--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
+`--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 

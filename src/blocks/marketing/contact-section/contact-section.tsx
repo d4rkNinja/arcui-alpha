@@ -20,6 +20,7 @@ import { GlideHighlight } from "../../../design-system/motion/indicator";
 import { draw } from "../../../design-system/motion/presets";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
 import { v2Avatar } from "../../../utilities/arc/v2-avatars";
+import { useReveal } from "../customer-logos-reveal";
 import styles from "./contact-section.module.css";
 
 export type ContactSectionVariant = "form" | "channels" | "offices";
@@ -400,6 +401,7 @@ export const ContactSection = forwardRef<HTMLElement, ContactSectionProps>(funct
 }, ref) {
   const id = useId();
   const reduced = !!useReducedMotion();
+  const reveal = useReveal();
   const [innerChannel, setInnerChannel] = useState(defaultChannel ?? channels[0]?.value ?? "");
   const activeChannel = channelProp ?? innerChannel;
   const setChannel = (next: string) => { if (channelProp === undefined) setInnerChannel(next); onChannelChange?.(next); };
@@ -410,7 +412,7 @@ export const ContactSection = forwardRef<HTMLElement, ContactSectionProps>(funct
   }[variant];
 
   return <section ref={ref} className={[styles.contact, className].filter(Boolean).join(" ")} data-variant={variant} aria-labelledby={`${id}-title`}>
-    <div className={styles.inner}>
+    <div className={styles.inner} {...reveal}>
       <div className={styles.intro}>
         <h2 id={`${id}-title`} className={styles.title}>{title ?? copy.title}</h2>
         <p className={styles.description}>{description ?? copy.description}</p>

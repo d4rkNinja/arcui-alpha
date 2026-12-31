@@ -6,6 +6,8 @@
 .root[data-corner='start'] .surface { right: auto; left: 0; }
 .root[data-direction='up'] .surface { top: auto; bottom: 0; }
 .root .surface[data-phase='menu'], .root .surface[data-phase='compose'] { border-radius: var(--radius-surface); background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); color: var(--foreground); box-shadow: var(--shadow-floating); }
+/* The panel turns solid at once; only its size takes the longer morph. */
+.root .surface[data-phase='menu'], .root .surface[data-phase='compose'] { transition-duration: var(--duration-instant); }
 .root .surface[data-phase='done'] { background: var(--success); color: var(--surface); }
 /* The outline is drawn inside, because the surface clips what is outside it. */
 .surface .trigger:focus-visible { outline: var(--border-width-thick) solid var(--accent-foreground); outline-offset: calc(-1 * var(--space-1)); }

@@ -80,6 +80,7 @@ Follows the density mode through `--dialog-pad`, `--radius-surface`, `--space-3`
 
 - Presets: `dialog as dialogMotion`.
 - Entrances and exits are animated and can be interrupted.
+- Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 

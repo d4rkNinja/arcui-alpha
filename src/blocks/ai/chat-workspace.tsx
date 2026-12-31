@@ -87,7 +87,7 @@ export function ChatWorkspace({ chats: seed = [firstChat, ...sampleHistory], mod
   const finish = (status: 'done' | 'stopped', visible?: string) => {
     if (!run) return
     const target = run
-    setChats((all) => all.map((c) => (c.id !== target.chat ? c : { ...c, turns: c.turns.map((t) => (t.id !== target.turn ? t : { ...t, versions: t.versions.map((v, i) => (i === t.current ? { ...v, status, text: visible ?? v.text } : v)) })) })))
+    setChats((all) => all.map((c) => (c.id !== target.chat ? c : { ...c, turns: c.turns.map((t) => (t.id !== target.turn ? t : { ...t, versions: t.versions.map((v, i) => (i === t.current ? { ...v, status, text: visible ?? v.text, full: visible === undefined ? undefined : v.text } : v)) })) })))
     setRun(null)
     say(status === 'done' ? 'Reply finished' : 'Reply stopped')
   }
@@ -104,6 +104,18 @@ export function ChatWorkspace({ chats: seed = [firstChat, ...sampleHistory], mod
     if (!run) return
     const v = find(run)?.versions[find(run)?.current ?? 0]
     finish('stopped', v ? reveal(v.text, Math.max(0, (run.tick - TOOLS) * 3)) : undefined)
+  }
+
+  // A stopped reply picks up at the word it reached, without thinking or searching again.
+  const carryOn = (turn: ChatTurn) => {
+    const v = turn.versions[turn.current]
+    if (run || v.full === undefined) return
+    const full = v.full
+    stuck.current = true
+    edit(chat.id, (turns) => turns.map((t) => (t.id !== turn.id ? t : { ...t, versions: t.versions.map((x, i) => (i === t.current ? { ...x, text: full, full: undefined, status: 'streaming' } : x)) })))
+    setRun({ chat: chat.id, turn: turn.id, tick: TOOLS + Math.floor(wordCount(v.text) / 3) })
+    say('Carrying on with the reply')
+    box.current?.focus()
   }
 
   const start = (chatId: string, turnId: string, prompt: string, attempt: number) => {
@@ -127,6 +139,8 @@ export function ChatWorkspace({ chats: seed = [firstChat, ...sampleHistory], mod
     const index = chat.turns.findIndex((t) => t.id === turn.id)
     const prompt = chat.turns[index - 1]?.versions[chat.turns[index - 1].current].text ?? ''
     const reply = start(chat.id, turn.id, prompt, turn.versions.length)
+    // The reply actions leave while it streams, so focus goes to the composer, whose button now stops it.
+    box.current?.focus()
     edit(chat.id, (turns) => turns.map((t) => (t.id === turn.id ? { ...t, versions: [...t.versions, reply], current: t.versions.length } : t)))
   }
   const sendEdit = (turn: ChatTurn, text: string) => {
@@ -136,7 +150,13 @@ export function ChatWorkspace({ chats: seed = [firstChat, ...sampleHistory], mod
     const index = chat.turns.findIndex((t) => t.id === turn.id)
     const botId = `a${nextId.current++}`
     const reply = start(chat.id, botId, value, 0)
+    box.current?.focus()
     edit(chat.id, (turns) => [...turns.slice(0, index).concat({ ...turn, versions: [...turn.versions, { text: value }], current: turn.versions.length }), { id: botId, role: 'assistant', current: 0, versions: [reply] }])
+  }
+  // Leaving the editor puts focus back on the button that opened it.
+  const cancelEdit = (turnId: string) => {
+    setEditing(null)
+    requestAnimationFrame(() => thread.current?.querySelector<HTMLElement>(`[data-turn="${turnId}"] [aria-label="Edit message"]`)?.focus({ preventScroll: true }))
   }
   const newChat = () => {
     if (streaming) stop()
@@ -237,7 +257,7 @@ export function ChatWorkspace({ chats: seed = [firstChat, ...sampleHistory], mod
                     <div className={s.empty}>
                       <h3 className={s.greeting}>{greeting}</h3>
                       <ul className={s.suggestions}>
-                        {suggestions.slice(0, 3).map((x) => <li key={x.label}><Button type="button" variant="secondary" onClick={() => send(x.prompt)}>{x.label}</Button></li>)}
+                        {suggestions.slice(0, 3).map((x) => <li key={x.label}><Button type="button" variant="secondary" onClick={(e) => { if (e.detail === 0) box.current?.focus(); send(x.prompt) }}>{x.label}</Button></li>)}
                       </ul>
                     </div>
                   ) : chat.turns.map((turn) => {
@@ -247,14 +267,14 @@ export function ChatWorkspace({ chats: seed = [firstChat, ...sampleHistory], mod
                     if (turn.role === 'user') {
                       const isEditing = editing !== null && editing.turn === turn.id
                       return (
-                        <article key={turn.id} className={s.turn} data-user="" aria-label="You">
+                        <article key={turn.id} className={s.turn} data-user="" data-turn={turn.id} aria-label="You">
                           {editing && isEditing ? (
                             <div className={s.editBox}>
                               {/* reuse-ok: a chromeless editor inside the message box; Textarea draws its own label and border */}
                               <textarea className={s.editField} aria-label="Edit message" autoFocus value={editing.text} onChange={(e) => setEditing({ turn: turn.id, text: e.target.value })}
-                                onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendEdit(turn, editing.text) } else if (e.key === 'Escape') setEditing(null) }} />
+                                onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendEdit(turn, editing.text) } else if (e.key === 'Escape') cancelEdit(turn.id) }} />
                               <div className={s.editActions}>
-                                <Button type="button" variant="ghost" size="sm" onClick={() => setEditing(null)}>Cancel</Button>
+                                <Button type="button" variant="ghost" size="sm" onClick={() => cancelEdit(turn.id)}>Cancel</Button>
                                 <Button type="button" variant="soft" size="sm" onClick={() => sendEdit(turn, editing.text)}>Send</Button>
                               </div>
                             </div>
@@ -283,7 +303,12 @@ export function ChatWorkspace({ chats: seed = [firstChat, ...sampleHistory], mod
                         {phase === 'tools' && v.tools?.map((tool) => <p key={tool.id} className={s.status}><Search size={iconSize.sm} aria-hidden="true" /><TextShimmer>{tool.running}</TextShimmer></p>)}
                         {(phase === 'idle' || phase === 'text') && v.tools?.map((tool) => <ToolChip key={tool.id} tool={tool} sources={sources} reduced={reduced} uid={`${uid}-${turn.id}-${tool.id}`} />)}
                         {shownText && <Markdown text={shownText} sources={sources} onCopied={say} />}
-                        {v.status === 'stopped' && <p className={s.stopped}>Stopped</p>}
+                        {v.status === 'stopped' && (
+                          <p className={s.stopped}>
+                            Stopped
+                            {v.full !== undefined && <Button type="button" variant="soft" size="sm" disabled={streaming} onClick={() => carryOn(turn)}>Carry on</Button>}
+                          </p>
+                        )}
                         {!live && (
                           <div className={s.replyActions}>
                             <IconButton label="Copy reply" onClick={() => copy(v.text, 'Reply copied')}><Copy size={iconSize.sm} aria-hidden="true" /></IconButton>
@@ -350,9 +375,9 @@ function Versions({ turn, onStep }: { turn: ChatTurn; onStep: (delta: number) =>
   if (turn.versions.length < 2) return null
   return (
     <span className={s.versions} role="group" aria-label={`Version ${turn.current + 1} of ${turn.versions.length}`}>
-      <Button type="button" variant="ghost" size="xs" iconOnly aria-label="Previous version" disabled={turn.current === 0} onClick={() => onStep(-1)}><ChevronLeft size={iconSize.sm} aria-hidden="true" /></Button>
+      <Button type="button" variant="ghost" size="xs" iconOnly aria-label="Previous version" aria-disabled={turn.current === 0 || undefined} onClick={() => { if (turn.current > 0) onStep(-1) }}><ChevronLeft size={iconSize.sm} aria-hidden="true" /></Button>
       <span>{turn.current + 1} / {turn.versions.length}</span>
-      <Button type="button" variant="ghost" size="xs" iconOnly aria-label="Next version" disabled={turn.current === turn.versions.length - 1} onClick={() => onStep(1)}><ChevronRight size={iconSize.sm} aria-hidden="true" /></Button>
+      <Button type="button" variant="ghost" size="xs" iconOnly aria-label="Next version" aria-disabled={turn.current === turn.versions.length - 1 || undefined} onClick={() => { if (turn.current < turn.versions.length - 1) onStep(1) }}><ChevronRight size={iconSize.sm} aria-hidden="true" /></Button>
     </span>
   )
 }

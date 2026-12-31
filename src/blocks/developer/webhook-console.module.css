@@ -20,8 +20,10 @@
 .label { margin: 0 0 var(--space-2); font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--text-secondary); }
 
 .clip { overflow: hidden; }
-.form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--unit) * 56)), 1fr)); align-items: start; gap: var(--space-3); padding: var(--space-1) var(--card-pad) var(--space-4); }
+.form { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--space-3); padding: var(--space-1) var(--card-pad) var(--space-4); }
 .formActions { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: var(--space-2); }
+/* Explicit tracks: the two fields always fill the row, with the longer URL taking more of it. */
+@container (min-width: 520px) { .form { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); } }
 
 /* Endpoints: the chosen one sits on a soft pill. */
 .endpoints { position: relative; isolation: isolate; list-style: none; margin: 0; padding: 0 var(--space-3) var(--space-3); display: grid; gap: var(--space-1); }

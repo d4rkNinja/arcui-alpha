@@ -20,7 +20,7 @@
 .modalities { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .modalities li:not(.srOnly) { display: flex; align-items: center; gap: var(--space-2); min-height: var(--chip-height); padding: 0 var(--space-3); border-radius: var(--chip-radius); background: var(--surface-muted); }
 
-.hero { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; padding: var(--space-4); border-radius: var(--radius-panel); background: var(--surface-muted); }
+.hero { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; padding-block: var(--space-4); border-block: var(--border-width) solid var(--border-subtle); }
 .bill { margin: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-1) var(--space-2); }
 .billValue { font: var(--weight-medium) var(--text-4xl) / var(--leading-tight) var(--font-display); font-variant-numeric: tabular-nums; }
 .volume { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }

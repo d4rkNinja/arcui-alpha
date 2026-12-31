@@ -313,6 +313,7 @@ export function ShortcutRecorder({
 
   function onKeyDown(event: ReactKeyboardEvent<HTMLButtonElement>) {
     if (!recording) {
+      if (disabled) return;
       if (event.key === "Escape" && pending) { event.preventDefault(); event.stopPropagation(); setPending(null); setAnnouncement("Kept the previous shortcut"); }
       else if ((event.key === "Backspace" || event.key === "Delete") && current) { event.preventDefault(); commit(null); }
       return;
@@ -347,8 +348,8 @@ export function ShortcutRecorder({
   const shown = pending?.shortcut ?? current;
   const tokens = recording ? shortcutTokens(live.join("+"), platform) : shown ? shortcutTokens(shown, platform) : [];
   const state = recording ? "recording" : pending ? "conflict" : "idle";
-  const canReset = !recording && (pending !== null || (current ?? null) !== (restoreTo ?? null));
-  const canClear = !recording && !!current && !pending;
+  const canReset = !disabled && !recording && (pending !== null || (current ?? null) !== (restoreTo ?? null));
+  const canClear = !disabled && !recording && !!current && !pending;
   const message = pending
     ? { tone: "warning" as const, key: `c-${pending.shortcut}`, body: <>{pending.reserved ? "Reserved for" : "Already used by"} <strong className={styles.strong}>{pending.conflict.label}</strong></> }
     : nudge ? { tone: "hint" as const, key: `n-${nudge}`, body: <>{nudge}</> }
@@ -408,7 +409,7 @@ export function ShortcutRecorder({
           <AnimatePresence initial={false} mode="popLayout">
             <motion.div key={message.key} id={messageId} className={styles.message} data-tone={message.tone}
               initial={reduced ? { opacity: 0 } : { opacity: 0, y: 0, filter: `blur(${motionTokens.blur.subtle}px)` }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              exit={{ opacity: 0, transition: { duration: motionTokens.duration.instant } }} transition={{ duration: reduced ? motionTokens.duration.instant : motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }}>
+              exit={{ opacity: 0, transition: { duration: motionTokens.duration.instant } }} transition={{ duration: reduced ? motionTokens.duration.instant : motionTokens.duration.standard, delay: reduced ? 0 : motionTokens.duration.instant, ease: [...motionTokens.ease.enter] }}>
               <span className={styles.messageText}>{message.body}</span>
               {pending && <span className={styles.messageActions}>
                 <Button variant="primary" size="sm" type="button" onClick={() => { const taken = pending; commit(taken.shortcut, taken.reserved ? undefined : taken.conflict); buttonRef.current?.focus(); }}>Use anyway</Button>

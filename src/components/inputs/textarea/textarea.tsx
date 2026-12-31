@@ -36,8 +36,8 @@ function MotionText({ text }: { text: string }) {
   const words = text.split(" ");
   return <><span className={styles.srOnly}>{text}</span><span className={styles.words} aria-hidden="true"><AnimatePresence initial={false} mode="popLayout">{words.map((word, index) => <motion.span key={`${index}:${isNumber(word) ? "#" : word}`} className={styles.word}
     initial={reduced ? { opacity: 0 } : { opacity: 0, y: "0.35em", filter: `blur(${motionTokens.blur.subtle}px)` }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-    exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: "-0.35em", filter: `blur(${motionTokens.blur.subtle}px)`, transition: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] } }}
-    transition={reduced ? { duration: 0 } : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }}>{isNumber(word) ? <RollingNumber word={word} /> : word}{index < words.length - 1 ? " " : null}</motion.span>)}</AnimatePresence></span></>;
+    exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: "-0.35em", filter: `blur(${motionTokens.blur.subtle}px)`, transition: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] } }}
+    transition={reduced ? { duration: 0 } : { duration: motionTokens.duration.standard, delay: motionTokens.duration.instant, ease: [...motionTokens.ease.enter] }}>{isNumber(word) ? <RollingNumber word={word} /> : word}{index < words.length - 1 ? " " : null}</motion.span>)}</AnimatePresence></span></>;
 }
 
 /** Helper and error copy: the row opens its height on a spring, then the words settle in. */
@@ -72,6 +72,6 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
   return <div className={styles.field}><label htmlFor={controlId}>{label}</label>
     <span className={styles.shell} data-count={showCount || undefined}>
       <textarea {...props} maxLength={maxLength} onChange={event => { setTyped(event.target.value.length); onChange?.(event); }} id={controlId} ref={ref} className={[styles.control, className].filter(Boolean).join(" ")} data-auto={autoResize || undefined} aria-invalid={error ? true : props["aria-invalid"]} aria-describedby={[props["aria-describedby"], hintId, errorId, countId].filter(Boolean).join(" ") || undefined}/>
-      {showCount && <span id={countId} className={styles.count} data-near={near || undefined}><span className={styles.words} aria-hidden="true"><RollingNumber word={String(length)} />{maxLength !== undefined && <span>/{maxLength}</span>}</span><span className={styles.srOnly}>{maxLength === undefined ? `${length} characters` : `${length} of ${maxLength} characters`}</span></span>}
+      {showCount && <span id={countId} className={styles.count} data-near={near || undefined} data-full={maxLength !== undefined && length >= maxLength || undefined}><span className={styles.words} aria-hidden="true"><RollingNumber word={String(length)} />{maxLength !== undefined && <span>/{maxLength}</span>}</span><span className={styles.srOnly}>{maxLength === undefined ? `${length} characters` : `${length} of ${maxLength} characters`}</span></span>}
     </span><FieldMessage id={hintId} text={description} className={styles.hint} /><FieldMessage id={errorId} text={error} className={styles.error} alert /></div>;
 });

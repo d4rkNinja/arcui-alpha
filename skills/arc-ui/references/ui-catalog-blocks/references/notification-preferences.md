@@ -43,15 +43,15 @@ import { NotificationPreferences } from './components/ui-system/blocks/settings/
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `badge`, `button`, `checkbox`, `drawer`, `select`.
+Built from: `badge`, `button`, `checkbox`, `drawer`, `segmented-control`, `select`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-soft`, `--control-height-md`, `--control-height-sm`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--shadow-control`, `--shadow-floating`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--accent-soft`, `--card-pad`, `--control-height-md`, `--control-height-sm`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--shadow-floating`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--control-height-sm`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-3`, `--space-4`, `--space-5`, `--space-6`.
+Follows the density mode through `--card-pad`, `--control-height-md`, `--control-height-sm`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-3`, `--space-4`, `--space-5`, `--space-6`.
 
 ## Motion
 

@@ -1,7 +1,7 @@
-.rows { --name-w: calc(var(--unit) * 42); position: relative; display: grid; min-width: 0; padding-top: var(--space-6); }
+.rows { --name-w: calc(var(--unit) * 42); position: relative; display: grid; min-width: 0; padding-top: var(--space-6); overflow-x: clip; }
 .row, .scale { display: grid; grid-template-columns: var(--name-w) minmax(0, 1fr); align-items: center; column-gap: var(--space-3); }
 .row { position: relative; width: 100%; min-height: var(--control-height-lg); padding: 0; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--foreground); font: inherit; text-align: start; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard), opacity var(--duration-standard) var(--ease-standard); }
-.row:focus-visible { outline: var(--focus-outline-width) solid var(--accent); outline-offset: calc(-1 * var(--focus-outline-width)); }
+.row:focus-visible { --focus-outline-offset: calc(-1 * var(--focus-outline-width)); outline: var(--focus-outline-width) solid var(--accent); }
 .row[data-dim] { opacity: var(--opacity-faint); }
 .rows[data-picked] .row:not([aria-pressed="true"]) .bar { opacity: var(--opacity-disabled); }
 .row[aria-pressed="true"] { background: var(--highlight); }
@@ -9,17 +9,22 @@
 .name { display: flex; justify-content: space-between; gap: var(--space-2); min-width: 0; padding-inline-start: var(--space-2); white-space: nowrap; }
 .share { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 .track { position: relative; display: block; height: var(--space-5); }
-.bar { position: absolute; inset-block: 0; overflow: hidden; border-radius: var(--radius-pill); background: color-mix(in oklab, var(--series) 24%, var(--surface)); transition: opacity var(--duration-fast) var(--ease-standard); }
-.done { display: block; height: 100%; border-radius: var(--radius-pill); background: var(--series); }
+.slot { overflow: clip; overflow-clip-margin: var(--focus-outline-width); }
+.bar { position: absolute; inset: 0; background: color-mix(in oklab, var(--series) 24%, var(--surface)); clip-path: inset(0 var(--to) 0 var(--from) round var(--radius-pill)); transition: clip-path var(--duration-slow) var(--ease-enter), opacity var(--duration-fast) var(--ease-standard); }
+.bar[data-off] { opacity: 0; }
+.done { position: absolute; inset: 0; background: var(--series); clip-path: inset(0 var(--done-to) 0 var(--from) round var(--radius-pill)); transition: clip-path var(--duration-slow) var(--ease-enter); }
 .overlay { position: absolute; inset: 0 0 0 calc(var(--name-w) + var(--space-3)); pointer-events: none; }
-.guide, .today { position: absolute; top: var(--space-6); bottom: 0; width: var(--border-width); background: var(--border-subtle); }
-.today { top: var(--space-5); background: var(--text-muted); z-index: var(--z-raised); }
+/* Each marker is as wide as the plot and draws its left edge, so moving it is a translate and nothing is laid out again. */
+.guide, .today { position: absolute; inset: var(--space-6) 0 0; border-inline-start: var(--border-width) solid var(--border-subtle); transition: translate var(--duration-slow) var(--ease-enter), opacity var(--duration-standard) var(--ease-standard); }
+.today { top: var(--space-5); border-color: var(--text-muted); z-index: var(--z-raised); }
 .today span { position: absolute; bottom: 100%; left: 0; translate: -50% 0; color: var(--foreground); font-size: var(--text-xs); font-weight: var(--weight-medium); white-space: nowrap; }
 .scale { min-height: var(--control-height-sm); color: var(--text-muted); font-size: var(--text-xs); }
 .ticks { position: relative; display: block; height: 1em; line-height: var(--leading-none); font-variant-numeric: tabular-nums; }
-.tick { position: absolute; top: 0; translate: -50% 0; white-space: nowrap; }
-.tick:first-child { translate: 0 0; }
-.tick:last-child { translate: -100% 0; }
+.tick { position: absolute; inset: 0; transition: translate var(--duration-slow) var(--ease-enter), opacity var(--duration-standard) var(--ease-standard); }
+.tick > span { position: absolute; top: 0; left: 0; translate: -50% 0; white-space: nowrap; }
+.tick[data-end='start'] > span { translate: 0 0; }
+.tick[data-end='end'] > span { translate: -100% 0; }
+@starting-style { .tick, .guide { opacity: 0; } }
 /* Narrow: the name sits above its bar. */
 .rows[data-narrow] .row, .rows[data-narrow] .scale { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-1); padding-block: var(--space-1-5); }
 .rows[data-narrow] .name { padding: 0; }
@@ -28,4 +33,4 @@
 .rows[data-narrow] { isolation: isolate; }
 .rows[data-narrow] .scale .name { display: none; }
 @media (pointer: coarse) { .row { min-height: var(--touch-target); } }
-@media (prefers-reduced-motion: reduce) { .row, .bar { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .row, .bar, .done, .guide, .today, .tick { transition: none; } }

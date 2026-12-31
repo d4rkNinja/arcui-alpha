@@ -39,12 +39,17 @@ export function MenuToggle() {
 
 One primary `Button` per surface. Put the second action beside it as `soft` or `secondary` and dismissals as `ghost`. Report the outcome on the button itself with `status`, and reserve a toast for results that happen elsewhere.
 
+## Tokens
+
+`--card-edge`, `--card-shadow`, `--foreground`, `--radius-surface`, `--surface`, `--text-muted`
+
 ## Density
 
-Sizes are fixed artwork or inherit from its container.
+Follows the density mode through `--radius-surface`, `--space-4`.
 
 ## Motion
 
+- A `GlideHighlight` follows the pointer and keyboard between rows.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 
@@ -52,6 +57,10 @@ Sizes are fixed artwork or inherit from its container.
 
 - Every icon renders aria-hidden and focusable="false"; put it inside a button that carries the accessible name.
 - Reflect the state on the button with aria-pressed, aria-expanded, or a changing label, since the icon itself says nothing.
+
+## Responsive
+
+- Has breakpoints for narrow screens.
 
 ## Anti-patterns
 

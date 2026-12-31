@@ -85,10 +85,18 @@ export function LoginSplit({
   const [passwordError, setPasswordError] = useState('')
   const [provider, setProvider] = useState('')
   const [reset, setReset] = useState(false)
+  const [legal, setLegal] = useState('')
   const signUp = mode === 'sign-up'
   const address = email.trim()
 
   const wait = (ms: number) => new Promise<void>((resolve) => later(resolve, ms))
+
+  /** A placeholder "#" link would leave the page, so it says what a real one would do. */
+  const openLegal = (href: string, label: string) => (event: { preventDefault: () => void }) => {
+    if (!href.startsWith('#')) return
+    event.preventDefault()
+    setLegal(`${label} in your app.`)
+  }
 
   /** Goes back to the first step and drops any request still in flight. */
   const restart = (clearEmail = false) => {
@@ -275,8 +283,9 @@ export function LoginSplit({
           </div>
 
           <footer className={s.bottom}>
-            <a className={s.footLink} href={termsHref}>Terms</a>
-            <a className={s.footLink} href={privacyHref}>Privacy</a>
+            <a className={s.footLink} href={termsHref} onClick={openLegal(termsHref, 'Terms open')}>Terms</a>
+            <a className={s.footLink} href={privacyHref} onClick={openLegal(privacyHref, 'Privacy policy opens')}>Privacy</a>
+            <span className={s.legal} role="status">{legal}</span>
           </footer>
         </div>
 

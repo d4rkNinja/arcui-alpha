@@ -24,9 +24,8 @@
 .hint { overflow: hidden; margin: 0; padding: 0 var(--space-10) var(--space-4) var(--space-1); color: var(--text-muted); font-size: var(--text-sm); line-height: var(--leading-body); }
 .mark { border-radius: var(--radius-xs); padding: 0 1px; background: var(--accent-subtle); color: inherit; }
 
-.contact { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4); background: var(--surface-muted); }
-/* Concentric with the small button inside: outer radius = button radius + inset. */
-:root .contact { border-radius: calc(var(--radius-control) - 1px + var(--space-3)); }
+/* A quiet closing line, set off by space alone. */
+.contact { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding-inline: var(--space-1); }
 .contactText { display: grid; gap: var(--space-0-5); min-width: 0; margin: 0; }
 .contactText > span:first-child { font-size: var(--text-sm); font-weight: var(--weight-medium); }
 .contactText > span:last-child:not(:first-child) { color: var(--text-muted); font-size: var(--text-sm); }
@@ -64,11 +63,17 @@
 }
 
 .preview { display: grid; width: 100%; justify-items: center; gap: var(--space-4); }
-.frame { width: 100%; overflow: hidden; border: var(--border-width) solid var(--border); border-radius: var(--radius-surface); background: var(--background); }
+.frame { width: 100%; overflow: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
   .icon, .category { transition: none; }
 }
+/* One staggered entrance, the first time the section scrolls into view. */
+:is(.stack, .columnsGrid)[data-reveal] > * { transition: opacity var(--duration-considered) var(--ease-enter), translate var(--duration-considered) var(--ease-enter); }
+:is(.stack, .columnsGrid)[data-reveal] > :nth-child(2) { transition-delay: var(--delay-follow); }
+:is(.stack, .columnsGrid)[data-reveal] > :nth-child(3) { transition-delay: calc(var(--delay-follow) * 2); }
+:is(.stack, .columnsGrid)[data-reveal] > :nth-child(n+4) { transition-delay: calc(var(--delay-follow) * 3); }
+:is(.stack, .columnsGrid)[data-reveal="waiting"] > * { translate: 0 var(--distance-md); transition: none; }
 
 .topic { flex: none; color: var(--text-secondary); }
 .question { flex: 1; }
@@ -82,6 +87,11 @@
 :root .answer { font-size: var(--v2-text-body); }
 :root .answer { padding-left: var(--space-10); }
 @container faq (max-width: 400px) {
-  .contact { flex-direction: column; align-items: stretch; padding: var(--space-4) var(--space-3) var(--space-3); }
+  .contact { flex-direction: column; align-items: stretch; gap: var(--space-3); }
   .contactButton { width: 100%; }
+}
+
+/* Paper has no scrolling, so a section still waiting to be scrolled into view prints as if it had been. */
+@media print {
+  :is(.stack, .columnsGrid)[data-reveal="waiting"] > * { translate: none; }
 }

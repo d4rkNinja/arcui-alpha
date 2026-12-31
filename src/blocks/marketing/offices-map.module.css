@@ -58,3 +58,6 @@
   .marker[data-open] .dot::after { animation: none; content: none; }
   .dot, .label { transition: none; }
 }
+
+/* Fingers get a wider target than the dot; the city list below is the full-size path. */
+@media (pointer: coarse) { .marker::after { content: ''; position: absolute; inset: calc(var(--space-2) * -1); border-radius: 50%; } }

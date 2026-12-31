@@ -41,6 +41,7 @@ import { VirtualKeyboard } from './components/ui-system/components/inputs/virtua
 | `placeholder` | `string` | `'Start typing'` | Shown while the text is empty. |
 | `showOutput` | `boolean` | `true` | Hides the typed text area when you render the value yourself. |
 | `label` | `string` | `'Keyboard'` | Accessible name for the board. |
+| `disabled` | `boolean` | `false` | Keys cannot be pressed, on screen or from a physical keyboard. The text stays readable. |
 | `className` | `string` |  | Extra class on the root. |
 
 ## Composition

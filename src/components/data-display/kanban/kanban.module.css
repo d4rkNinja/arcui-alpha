@@ -3,6 +3,9 @@
 .demoTitle { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-medium); line-height: var(--leading-tight); }
 .demoMeta { margin: var(--space-1) 0 0; color: var(--text-secondary); }
 
+/* Side by side, the demo board keeps room for the drop slot so the page around it never shifts during a drag. */
+@media (min-width: 45rem) { .demo .board { min-height: calc(var(--unit) * 112); } }
+
 .board { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--unit) * 52)), 1fr)); align-items: start; gap: var(--space-3); width: 100%; min-width: 0; color: var(--foreground); font: var(--weight-regular) var(--text-sm) / var(--leading-body) var(--font-body); }
 
 /* A lane is a soft track; its cards are the raised things that move between tracks. */
@@ -15,6 +18,7 @@
 .stage { flex: none; width: var(--space-3); height: var(--space-3); border: var(--border-width-medium) solid var(--text-muted); border-radius: var(--radius-pill); }
 .stage[data-stage='middle'] { border-color: var(--accent); background: linear-gradient(90deg, transparent 50%, var(--accent) 50%); }
 .stage[data-stage='end'] { border-color: var(--success); background: var(--success); }
+.clip { overflow: hidden; }
 .warning { display: flex; align-items: center; gap: var(--space-2); margin: 0; padding-inline: var(--space-3); color: var(--warning-text); }
 
 .cards { position: relative; display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }

@@ -56,8 +56,9 @@ const reveal: Transition = { delay: OPEN_S * .42, duration: OPEN_S * .58, ease: 
 
 const lineMotion: Variants = {
   enter: { opacity: 0 },
-  center: { opacity: 1, transition: { duration: duration.fast, ease: ease.standard } },
-  exit: { opacity: 0, transition: { duration: duration.exit } },
+  // The new words wait for the old ones to go, so the two are never legible on top of each other.
+  center: { opacity: 1, transition: { duration: duration.fast, delay: duration.instant, ease: ease.standard } },
+  exit: { opacity: 0, transition: { duration: duration.instant } },
 };
 
 function Status({ text, reduced }: { text: string; reduced: boolean }) {
@@ -164,7 +165,7 @@ export function Card({ title, description, media, badge, action, avatar, meta, s
   /** Pieces that only exist in the quick look hold their place on the surface at full size, so they never stretch with it. */
   const pinned = (corner: "left" | "right"): MotionProps => morph ? { layout: "position", layoutAnchor: { x: corner === "left" ? 0 : 1, y: 0 }, layoutDependency: returning ? "return" : "panel" } : {};
 
-  const photo = (side: Side) => media ? <motion.div className={styles.media} {...shared("media", side)}><div ref={side === "panel" ? photoRef : undefined} className={styles.zoom}>{media}</div>{badge && side === "card" ? <span className={styles.badge}>{badge}</span> : null}</motion.div> : null;
+  const photo = (side: Side) => media ? <motion.div className={styles.media} {...shared("media", side)}><div ref={side === "panel" ? photoRef : undefined} className={styles.zoom}>{media}</div>{badge ? <span className={styles.badge}>{badge}</span> : null}</motion.div> : null;
 
   const footer = (side: Side) => avatar || meta || status || action ? <div className={styles.footer}>
     {avatar || meta || status ? <motion.div className={styles.byline} {...shared("byline", side, "position")}>

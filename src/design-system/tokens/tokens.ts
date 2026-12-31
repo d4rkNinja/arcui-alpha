@@ -57,6 +57,8 @@ export const color = {
     'border-strong': ink(0.13),
     'control-track': neutral[300],
     'control-track-hover': '#d0d1d6',
+    /* The edge that identifies a text field or switch on any surface: 3:1 or better (WCAG 1.4.11). Hairline order tokens stay for dividers. */
+    'control-border': '#8a8d96',
     'control-thumb': neutral[0],
     'control-thumb-shadow': `0 0 0 .5px ${ink(0.07)}, 0 1px 2px ${ink(0.14)}, 0 2px 6px ${ink(0.07)}`,
     /* Lines drawn with light and ink: they stay correct over any surface, unlike a solid border colour. */
@@ -128,6 +130,7 @@ export const color = {
     'border-strong': light(0.17),
     'control-track': '#35353a',
     'control-track-hover': '#404046',
+    'control-border': '#76767e',
     'control-thumb': '#f7f7f8',
     'control-thumb-shadow': `0 0 0 .5px ${shade(0.28)}, 0 1px 2px ${shade(0.32)}, 0 2px 6px ${shade(0.18)}`,
     'edge-light': light(0.055),
@@ -202,6 +205,10 @@ export const aliases = {
   'material-frosted-filter': 'blur(var(--blur-frosted)) saturate(var(--glass-saturation))',
   'material-floating': 'color-mix(in oklab, var(--surface-raised) var(--glass-floating-opacity), transparent)',
   'material-floating-filter': 'blur(var(--blur-floating)) saturate(var(--glass-saturation))',
+  /* Frosted overlays: hairline edge and elevation. Pair with material-frosted or material-floating on the same layer. */
+  'glass-border': 'color-mix(in oklab, var(--border-strong) 70%, transparent)',
+  'glass-shadow-frosted': 'var(--shadow-floating)',
+  'glass-shadow-floating': 'var(--shadow-modal)',
   /* Atmosphere for empty ground: a faint dot matrix and a soft fall of light. Both are meant to be noticed late. */
   'atmosphere-dot': 'color-mix(in oklab, var(--foreground) 8%, transparent)',
   'atmosphere-dots': 'radial-gradient(circle at center, var(--atmosphere-dot) 1px, transparent 1.5px) center / 20px 20px',
@@ -358,8 +365,8 @@ export const component = {
   'field-bg': 'var(--surface)',
   /* A field is a shallow well: the inverse of the raised buttons beside it. */
   'field-shadow': 'inset 0 1px 2px var(--highlight), 0 1px 0 var(--edge-light)',
-  'field-border': 'var(--border-strong)',
-  'field-border-hover': 'color-mix(in oklab, var(--text-muted) 38%, var(--border-strong))',
+  'field-border': 'var(--control-border)',
+  'field-border-hover': 'color-mix(in oklab, var(--text-muted) 55%, var(--control-border))',
   'menu-pad': 'var(--space-1)',
   'menu-item-height': 'var(--control-height-sm)',
   'menu-item-pad-x': 'var(--space-3)',
@@ -367,7 +374,8 @@ export const component = {
   'menu-item-radius': 'max(var(--radius-xs), calc(var(--radius-panel) - var(--menu-pad)))',
   'track-shadow': 'inset 0 0 0 var(--border-width) var(--border-subtle), inset 0 1px 2px var(--highlight)',
   'selection-shadow': '0 0 0 var(--border-width) var(--border-subtle), var(--shadow-control)',
-  'tab-height': 'var(--control-height-sm)',
+  /* A tab trigger is 	ab-height minus the track padding, so it equals a button (control-height-md) at every density. */
+  'tab-height': 'calc(var(--control-height-md) + var(--space-0-5))',
   'tab-pad-x': 'var(--space-3)',
   'indicator-radius': 'max(var(--radius-xs), calc(var(--radius-control) - var(--space-0-5)))',
   'nav-item-height': 'var(--control-height-sm)',
@@ -437,7 +445,7 @@ export const delay = { none: 0, follow: 0.04, intent: 0.12, tooltip: 0.35 } as c
 /** How far things travel when they enter, in pixels. */
 export const distance = { nudge: 2, sm: 4, md: 8, lg: 16, xl: 24 } as const
 /** Scale endpoints. Nothing ever enters from scale 0. */
-export const scale = { press: 0.978, 'press-wide': 0.985, 'press-icon': 0.955, enter: 0.98, exit: 0.985, drag: 1.03 } as const
+export const scale = { press: 0.978, 'press-wide': 0.985, 'press-icon': 0.955, 'press-firm': 0.97, enter: 0.98, exit: 0.985, drag: 1.03 } as const
 /** Periods for looping CSS animations. Kept out of `duration` because reduced motion zeroes those, and a loop needs its own branch. */
 export const loop = { spin: 0.7, pulse: 1.4, shimmer: 1.8, breathe: 2.4, drift: 40 } as const
 export const easing = {
@@ -449,6 +457,12 @@ export const easing = {
   morph: [0.4, 0.1, 0.4, 1],
   /** Fast out, long soft landing, never past the target. */
   landing: [0.12, 0.8, 0.16, 1],
+  /** Material-style curves: emphasized for large moves, decelerate for entrances, ccelerate for exits. */
+  emphasized: [0.2, 0, 0, 1],
+  decelerate: [0, 0, 0.2, 1],
+  accelerate: [0.3, 0, 1, 1],
+  /** Quick start, no overshoot: small state changes such as a toggle or a tab. */
+  snap: [0.25, 1, 0.5, 1],
 } as const
 /** Motion values for items built on the first motion scale (`motionTokens`): slightly longer than `duration`. */
 export const durationV1 = { instant: 0.1, fast: 0.15, exit: 0.14, standard: 0.22, considered: 0.36 } as const
@@ -494,6 +508,22 @@ export const legacySpring = {
   smooth: { ...spring.smooth, visualDuration: duration.considered },
   morph: { ...spring.morph, visualDuration: duration.considered },
 } as const
+/**
+ * A tuned spring set, by feel. Prefer these for new work.
+ * snappy: press and small toggles. smooth: surfaces and layout. gentle: large or slow moves. minimal: a hint of bounce for confirmation.
+ */
+export const springSet = {
+  snappy: { type: 'spring', stiffness: 700, damping: 46 },
+  smooth: { type: 'spring', stiffness: 420, damping: 40 },
+  gentle: { type: 'spring', stiffness: 240, damping: 30 },
+  minimal: { type: 'spring', stiffness: 520, damping: 30 },
+} as const
+
+/** Drag-to-dismiss: how far (px), what share of the sheet, or how fast (px/s) it must travel before it closes. */
+export const gestureThreshold = { dismissDistance: 96, dismissVelocity: 520, dismissRatio: 0.35 } as const
+/** Tooltip groups: the first tooltip waits open; moving to a neighbour within skip opens it at once. */
+export const tooltipGroup = { open: 0.35, skip: 0.3, close: 0.1 } as const
+
 export const stagger = { char: 0.016, word: 0.04, line: 0.08, item: 0.026 } as const
 /** `enter` and `exit` are the signature focus pull. `frosted` and `floating` are the two glass depths. */
 export const blur = { subtle: 2, glyph: 3, soft: 4, lens: 5, image: 12, cast: 22, text: 8, backdrop: 8, enter: 6, exit: 4, frosted: 16, floating: 24 } as const

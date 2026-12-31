@@ -1,5 +1,5 @@
 'use client'
-import { iconSize } from '../../../design-system/tokens/tokens'
+import { distance, duration, iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowRight, Pause, Play } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
@@ -299,8 +299,6 @@ export function TriageLanes({
   const targetId = cur.phase === 'routing' && cur.lane ? (low && reviewLane ? reviewLane.id : cur.lane) : null
   const chip = (delay: number) => ({ ...(reduced ? { initial: false as const } : { initial: enter.initial }), animate: enter.animate, transition: { ...transitions.enter, delay: reduced ? 0 : delay } })
   const reading = cur.phase === 'arriving' || cur.phase === 'classifying'
-  // The subject travels from the incoming card into its lane: both share one layout id.
-  const shared = (key: string) => (reduced ? undefined : `${titleId}-${key}`)
 
   return (
     <section ref={root} className={cx(styles.root, className)} aria-labelledby={titleId}>
@@ -326,11 +324,7 @@ export function TriageLanes({
                 <span className={styles.company}>{ticket.company}</span>
                 <span className={styles.time}>{ticket.receivedAt}</span>
               </div>
-              {cur.phase === 'landed' ? (
-                <p className={styles.subject}>{ticket.subject}</p>
-              ) : (
-                <motion.p className={styles.subject} layoutId={shared(`${ticket.id}-${cur.n}`)}>{ticket.subject}</motion.p>
-              )}
+              <p className={styles.subject}>{ticket.subject}</p>
               <p className={styles.preview}>{ticket.preview}</p>
               <div className={styles.labels}>
                 {reading ? (
@@ -383,10 +377,12 @@ export function TriageLanes({
               <ul className={styles.items}>
                 <AnimatePresence initial={false} mode="popLayout">
                   {items.map((r) => (
-                    <motion.li key={r.id} layout={reduced ? false : 'position'} className={styles.item} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: transitions.instant }} transition={reduced ? transitions.instant : transitions.layout}>
+                    // The tickets already there make room first; the new one then drops into the space, inside its own lane,
+                    // so no line of text ever travels across another.
+                    <motion.li key={r.id} layout={reduced ? false : 'position'} className={styles.item} initial={reduced ? false : { opacity: 0, y: -distance.md }} animate={{ opacity: 1, y: 0, transition: reduced ? transitions.instant : { ...transitions.enter, delay: duration.standard } }} exit={{ opacity: 0, transition: transitions.instant }} transition={reduced ? transitions.instant : transitions.layout}>
                       <Channel channel={r.channel} />
                       <span className={styles.text}>
-                        <motion.span className={styles.itemSubject} layoutId={shared(r.id)}>{r.subject}</motion.span>
+                        <span className={styles.itemSubject}>{r.subject}</span>
                         <span className={styles.meta}>
                           {l.review ? (
                             <span>{Math.round(r.classification.confidence * 100)}% sure, suggests {laneLabel(r.suggested)}</span>

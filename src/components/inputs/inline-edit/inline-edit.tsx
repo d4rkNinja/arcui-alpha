@@ -33,6 +33,8 @@ export interface InlineEditProps {
   placeholder?: string;
   /** Wraps onto several lines and grows in height. Enter still saves; Shift+Enter adds a line break. */
   multiline?: boolean;
+  /** Shows the value as plain text with no way into the field, for people who may see it but not change it. */
+  readOnly?: boolean;
   /** `title` for names and headings, `body` for descriptions. */
   variant?: "title" | "body";
   /** The element that holds the text, so a title can stay a heading. */
@@ -108,7 +110,7 @@ type CaretDocument = Document & {
   caretRangeFromPoint?: (x: number, y: number) => Range | null;
 };
 
-export function InlineEdit({ value, onSave, label, validate, placeholder = "", multiline = false, variant = "title", as: Tag = "span", className }: InlineEditProps) {
+export function InlineEdit({ value, onSave, label, validate, placeholder = "", multiline = false, readOnly = false, variant = "title", as: Tag = "span", className }: InlineEditProps) {
   const reduced = useReduced();
   const ids = useId();
   const displayHintId = `${ids}-display`, editHintId = `${ids}-edit`, messageId = `${ids}-message`;
@@ -315,6 +317,10 @@ export function InlineEdit({ value, onSave, label, validate, placeholder = "", m
     if (!next && !document.hasFocus()) return;
     submit("blur");
   }
+
+  if (readOnly) return <div className={[styles.root, className].filter(Boolean).join(" ")} data-variant={variant} data-multiline={multiline || undefined} data-readonly="">
+    <Tag className={styles.line}><span className={styles.display} data-empty={value ? undefined : ""}>{value || placeholder}</span></Tag>
+  </div>;
 
   const noun = label.toLowerCase();
   const message = error

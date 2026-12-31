@@ -49,11 +49,11 @@ Built from: `badge`, `button`, `switch`.
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--border-strong`, `--card-pad`, `--danger`, `--field-bg`, `--field-border`, `--field-height`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring-strong`, `--shadow-floating`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--accent-line`, `--border-strong`, `--card-pad`, `--danger`, `--field-bg`, `--field-border`, `--field-height`, `--foreground`, `--radius-control`, `--radius-surface`, `--ring-strong`, `--shadow-floating`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
-Follows the density mode through `--card-pad`, `--field-height`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-10`, `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--space-8`.
+Follows the density mode through `--card-pad`, `--field-height`, `--radius-control`, `--radius-surface`, `--space-10`, `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--space-8`.
 
 ## Motion
 

@@ -12,7 +12,7 @@
 .list li + li { border-top: var(--border-width) solid var(--border-subtle); }
 .item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; width: 100%; align-items: center; column-gap: var(--space-3); padding: var(--space-3) var(--space-2); border: 0; border-radius: var(--radius-control); background: transparent; color: var(--foreground); font: inherit; font-size: var(--text-sm); text-align: start; cursor: pointer; transition: var(--transition-colors), scale var(--duration-fast) var(--ease-standard); }
 .item:active { scale: var(--press-scale); }
-.item:focus-visible { outline: var(--focus-outline-width) solid var(--accent); outline-offset: calc(-1 * var(--focus-outline-width)); }
+.item:focus-visible { --focus-outline-offset: calc(-1 * var(--focus-outline-width)); outline: var(--focus-outline-width) solid var(--accent); }
 .item[data-on] { background: var(--highlight); }
 .item[aria-pressed="false"] .name, .item[aria-pressed="false"] .figure { color: var(--text-muted); }
 .item[aria-pressed="false"] .name { text-decoration: line-through; text-decoration-color: var(--border-strong); }

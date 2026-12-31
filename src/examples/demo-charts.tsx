@@ -6,6 +6,7 @@ import { Button } from '../components/actions/button/button'
 import { ActivityHeatmap } from '../components/charts/activity-heatmap/activity-heatmap'
 import { BarChart } from '../components/charts/bar-chart/bar-chart'
 import { BrushChart } from '../components/charts/brush-chart/brush-chart'
+import { ChartFrame, ChartStatus, type ChartStatusValue } from '../components/charts/core/chart'
 import { DonutChart } from '../components/charts/donut-chart/donut-chart'
 import { Gauge } from '../components/charts/gauge/gauge'
 import { LineChart } from '../components/charts/line-chart/line-chart'
@@ -28,6 +29,7 @@ const DAY_MS = 86_400_000
 const day = (start: number, i: number) => new Date(start + i * DAY_MS)
 const short = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
 const long = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })
+const dated = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
 const monthName = new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' })
 const grouped = new Intl.NumberFormat('en-US')
 const compact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 2 })
@@ -37,8 +39,8 @@ const pick = (...values: string[]) => values.map((v) => ({ value: v, label: v })
 const END = Date.UTC(2026, 8, 20)
 
 type Choice = { value: string; label: string }
-type CardProps = { title: string; detail: string; options?: Choice[]; value?: string; onChange?: (value: string) => void; controls?: ReactNode; size?: string; states?: ReactNode; children: ReactNode }
-function ChartCard({ title, detail, options, value, onChange, controls, size, states, children }: CardProps) {
+type CardProps = { title: string; detail: string; options?: Choice[]; value?: string; onChange?: (value: string) => void; controls?: ReactNode; size?: string; states?: ReactNode; status?: ChartStatusValue; children: ReactNode }
+function ChartCard({ title, detail, options, value, onChange, controls, size, states, status, children }: CardProps) {
   return (
     <Column width="xl" className={cx(c.stack, size)}>
       <Surface width="xl" className={c.card}>
@@ -49,16 +51,16 @@ function ChartCard({ title, detail, options, value, onChange, controls, size, st
           </div>
           {controls ?? (options && onChange && <SegmentedControl label={`${title} range`} value={value ?? ''} onValueChange={onChange} options={options} />)}
         </header>
-        {children}
+        <ChartStatus {...status}>{children}</ChartStatus>
       </Surface>
       {states}
     </Column>
   )
 }
 
-type View = 'Data' | 'Loading' | 'Empty'
+type View = 'Data' | 'Loading' | 'Empty' | 'Error'
 /** The one row of state controls under a card. */
-function useView(title: string, views: View[] = ['Data', 'Loading', 'Empty']) {
+function useView(title: string, views: View[] = ['Data', 'Loading', 'Empty', 'Error']) {
   const [view, setView] = useState<View>('Data')
   const control = (
     <div className={c.states}>
@@ -66,23 +68,25 @@ function useView(title: string, views: View[] = ['Data', 'Loading', 'Empty']) {
       <SegmentedControl label={`${title} state`} value={view} onValueChange={(v) => setView(v as View)} options={pick(...views)} />
     </div>
   )
-  return { loading: view === 'Loading', empty: view === 'Empty', control }
+  // Sample behaviour: there is no request behind the error, so trying again shows the sample data.
+  const status = useMemo<ChartStatusValue>(() => ({ error: view === 'Error', onRetry: () => setView('Data') }), [view])
+  return { loading: view === 'Loading', empty: view === 'Empty', error: view === 'Error', status, control }
 }
 
-type HeadlineProps = { value: number; unit?: string; decimals?: number; change?: { change: number; text: string } | null; goodDirection?: 'up' | 'down'; caption: string; view: { loading: boolean; empty: boolean } }
+type HeadlineProps = { value: number; unit?: string; decimals?: number; change?: { change: number; text: string } | null; goodDirection?: 'up' | 'down'; caption: string; view: { loading: boolean; empty: boolean; error: boolean } }
 /** The number a card leads with: large, rolling, with its change and what it covers. */
 function Headline({ value, unit, decimals, change, goodDirection, caption, view }: HeadlineProps) {
   return (
     <div className={c.headline}>
       <p className={c.figure}>
-        {view.loading || view.empty ? <span className={c.ghost} data-still={view.empty || undefined} aria-hidden="true" /> : (
+        {view.loading || view.empty || view.error ? <span className={c.ghost} data-still={view.empty || view.error || undefined} aria-hidden="true" /> : (
           <>
             <span className={c.number}><InlineCounter value={value} decimals={decimals} />{unit && <span className={c.unit}>{unit}</span>}</span>
             {change && <SparklineDelta change={change.change} text={change.text} goodDirection={goodDirection} />}
           </>
         )}
       </p>
-      <p className={c.caption}>{view.loading ? 'Loading' : view.empty ? 'Nothing recorded for this range' : caption}</p>
+      <p className={c.caption}>{view.loading ? 'Loading' : view.error ? 'Not available' : view.empty ? 'Nothing recorded for this range' : caption}</p>
     </div>
   )
 }
@@ -108,13 +112,13 @@ function HeatmapDemo() {
   const hit = days.find((d) => d.date === selected)
   const preview = hit ? Math.floor(hit.count / 3) : 0
   return (
-    <ChartCard title="Deploys" detail="Every service, main branch" size={c.heat} states={view.control}
+    <ChartCard title="Deploys" detail="Every service, main branch" size={c.heat} states={view.control} status={view.status}
       controls={<SegmentedControl label="Year" value={year} onValueChange={(v) => { setYear(v); setSelected(`${v}-03-18`) }} options={pick('2025', '2024', '2023')} />}>
       <ActivityHeatmap label={`Deploys in ${year}`} period={year} unit={{ one: 'deploy', other: 'deploys' }} previousTotal={previousTotal} days={view.empty ? [] : days} loading={view.loading} selectedDate={selected} onSelectDate={setSelected} />
       <p className={c.note} aria-live="polite">
-        {hit && !view.empty && !view.loading
+        {hit && !view.empty && !view.loading && !view.error
           ? `${long.format(new Date(`${hit.date}T00:00:00Z`))} · ${services[days.indexOf(hit) % services.length]} · ${plural(hit.count - preview, 'production deploy', 'production deploys')}, ${plural(preview, 'preview', 'previews')}`
-          : 'Select a day to see what shipped'}
+          : view.error ? 'Deploys for this year did not load' : 'Select a day to see what shipped'}
       </p>
     </ChartCard>
   )
@@ -135,7 +139,7 @@ function BarDemo() {
     })
   }, [week])
   return (
-    <ChartCard title="Build minutes" detail="CI runners for web-app" options={pick('7 days', '30 days')} value={range} onChange={setRange} states={view.control}>
+    <ChartCard title="Build minutes" detail="CI runners for web-app" options={pick('7 days', '30 days')} value={range} onChange={setRange} states={view.control} status={view.status}>
       <BarChart label="Build minutes" period={week ? 'Sep 14 to 20' : 'Aug 22 to Sep 20'} unit="min" valueLabel="That day" goodDirection="down" previous={week ? 204 : 188} previousLabel={week ? 'vs the week before' : 'vs the 30 days before'} height={264} data={view.empty ? [] : data} loading={view.loading} />
     </ChartCard>
   )
@@ -163,15 +167,17 @@ function BrushDemo() {
   }
   const now = mean(range[0], range[1])
   const hasPrevious = range[0] - span * DAY_MS >= first - DAY_MS
+  // Across a year boundary "Sep 21 to Sep 20" reads as one day short of nothing, so the years are named.
+  const sameYear = new Date(range[0]).getUTCFullYear() === new Date(range[1]).getUTCFullYear()
   const active = range[0] <= first && range[1] >= END ? 'All' : presets.find((p) => p.days === span)?.value ?? ''
   const choose = (value: string) => {
     const preset = presets.find((p) => p.value === value)
     if (preset) setRange(preset.days === Infinity ? [first, END] : [END - (preset.days - 1) * DAY_MS, END])
   }
   return (
-    <ChartCard title="API requests" detail="Production, all regions" options={presets.map(({ value }) => ({ value, label: value }))} value={active} onChange={choose} states={view.control}>
+    <ChartCard title="API requests" detail="Production, all regions" options={presets.map(({ value }) => ({ value, label: value }))} value={active} onChange={choose} states={view.control} status={view.status}>
       <Headline view={view} value={now / 1_000_000} decimals={2} unit="million" change={hasPrevious ? percentChange(now, mean(range[0] - span * DAY_MS, range[0] - DAY_MS)) : null}
-        caption={`Daily average, ${short.format(range[0])} to ${short.format(range[1])}${hasPrevious ? `, vs the ${span} days before` : ''}`} />
+        caption={`Daily average, ${(sameYear ? short : dated).format(range[0])} to ${(sameYear ? short : dated).format(range[1])}${hasPrevious ? `, vs the ${span} days before` : ''}`} />
       <BrushChart label="API requests" data={view.empty ? [] : data} loading={view.loading} range={view.empty ? undefined : range} onRangeChange={setRange} annotations={view.empty ? [] : annotations} formatValue={(v) => compact.format(v)} />
     </ChartCard>
   )
@@ -188,7 +194,7 @@ function DonutDemo() {
   const [range, setRange] = useState('Month')
   const { values, change, before } = spend[range]
   return (
-    <ChartCard title="Cloud spend" detail={`By service, compared with ${before}`} size={c.donut} options={pick('Week', 'Month', 'Quarter')} value={range} onChange={setRange} states={view.control}>
+    <ChartCard title="Cloud spend" detail={`By service, compared with ${before}`} size={c.donut} options={pick('Week', 'Month', 'Quarter')} value={range} onChange={setRange} states={view.control} status={view.status}>
       <DonutChart label="Cloud spend by service" totalLabel="Spend" maxSegments={6} goodDirection="down" change={{ value: change, text: `${change > 0 ? '+' : '−'}${Math.abs(change * 100).toFixed(1)}%` }}
         formatValue={(v) => `$${grouped.format(Math.round(v))}`} loading={view.loading} data={view.empty ? [] : spendServices.map((label, i) => ({ key: label, label, value: values[i] }))} />
     </ChartCard>
@@ -198,12 +204,12 @@ function DonutDemo() {
 const policies = ['Single sign-on', 'Two-factor for admins', 'Key rotation', 'Audit log export', 'Domain verification']
 const LAST_WEEK = 13
 function GaugeDemo() {
-  const view = useView('Security posture', ['Data', 'Loading'])
+  const view = useView('Security posture', ['Data', 'Loading', 'Error'])
   const [passing, setPassing] = useState(15)
   const each = 20 / policies.length
   const moved = passing - LAST_WEEK
   return (
-    <ChartCard title="Security posture" detail="Policy checks run every hour" size={c.gauge} states={view.control}
+    <ChartCard title="Security posture" detail="Policy checks run every hour" size={c.gauge} states={view.control} status={view.status}
       controls={
         <div className={c.toggles}>
           <Button iconOnly size="sm" variant="secondary" aria-label="Fail one check" disabled={passing <= 0} onClick={() => setPassing(passing - 1)}><Minus size={iconSize.md} aria-hidden="true" /></Button>
@@ -217,7 +223,7 @@ function GaugeDemo() {
         <ul className={c.checks}>
           {policies.map((name, i) => {
             const count = Math.max(0, Math.min(each, passing - i * each))
-            return <li key={name} data-state={view.loading ? 'loading' : count === each ? 'ok' : count ? 'partial' : 'down'}><span>{name}</span><span>{view.loading ? 'Checking' : `${count} of ${each}`}</span></li>
+            return <li key={name} data-state={view.loading || view.error ? 'loading' : count === each ? 'ok' : count ? 'partial' : 'down'}><span>{name}</span><span>{view.loading ? 'Checking' : view.error ? 'Unknown' : `${count} of ${each}`}</span></li>
           })}
         </ul>
       </div>
@@ -239,7 +245,7 @@ function LineDemo() {
     })
   }, [range])
   return (
-    <ChartCard title="New workspaces" detail="Self-serve signups" options={pick('7 days', '30 days', '90 days')} value={range} onChange={setRange} states={view.control}>
+    <ChartCard title="New workspaces" detail="Self-serve signups" options={pick('7 days', '30 days', '90 days')} value={range} onChange={setRange} states={view.control} status={view.status}>
       <LineChart headline headlineValue="sum" height={248} label="New workspaces" loading={view.loading} data={view.empty || view.loading ? [] : data} series={[{ key: 'now', label: 'This period', area: true }, { key: 'before', label: 'Previous period', dashed: true }]} />
     </ChartCard>
   )
@@ -266,7 +272,7 @@ function RidgeDemo() {
   const now = Math.round(median(shown.flatMap((s) => s.values)))
   const before = Math.round(now * (1.04 + noise(active ? endpoints.indexOf(active) : 8, regionsFactor[region] * 10) * 0.12))
   return (
-    <ChartCard title="Response time" detail="Last 7 days, by endpoint" options={pick('US East', 'EU West', 'AP South')} value={region} onChange={setRegion} states={view.control}>
+    <ChartCard title="Response time" detail="Last 7 days, by endpoint" options={pick('US East', 'EU West', 'AP South')} value={region} onChange={setRegion} states={view.control} status={view.status}>
       <Headline view={view} value={now} unit="ms" change={percentChange(now, before)} goodDirection="down" caption={`Median for ${active ?? 'all endpoints'}, vs the week before`} />
       <Ridgeline label="Response time by endpoint" rowHeight={34} overlap={2.8} loading={view.loading} series={view.empty ? [] : series} domain={[0, 900]} formatValue={(v) => `${Math.round(v)} ms`} onActiveChange={setActive} />
     </ChartCard>
@@ -288,7 +294,7 @@ function SlopeDemo() {
   const before = at < 0 ? sum(rows.map((r) => r[0])) / rows.length : rows[at][0]
   const now = at < 0 ? sum(rows.map((r) => r[1])) / rows.length : rows[at][1]
   return (
-    <ChartCard title="Build time" detail="Median minutes, before and after remote caching" size={c.slope} options={pick('Linux', 'macOS', 'Windows')} value={runner} onChange={setRunner} states={view.control}>
+    <ChartCard title="Build time" detail="Median minutes, before and after remote caching" size={c.slope} options={pick('Linux', 'macOS', 'Windows')} value={runner} onChange={setRunner} states={view.control} status={view.status}>
       <Headline view={view} value={now} decimals={1} unit="min" change={percentChange(now, before)} goodDirection="down" caption={`${active ?? 'Average across 6 projects'}, September vs August`} />
       <SlopeChart label="Median build time by project" ranks={false} height={312} startLabel="August" endLabel="September" highlightKey="web-app" onActiveChange={setActive} loading={view.loading} formatValue={(v) => `${v.toFixed(1)}m`} data={view.empty ? [] : projects.map((label, i) => ({ key: label, label, start: rows[i][0], end: rows[i][1] }))} />
     </ChartCard>
@@ -316,12 +322,15 @@ function SparkDemo() {
   const errorMove = moved(errors, 2, 'pt')
   const latencyMove = moved(latency, 0, 'ms')
   return (
-    <ChartCard title="API usage" detail="Production workspace" size={c.spark} options={pick('7D', '30D', '1Y')} value={range} onChange={(v) => setRange(v as '7D')} states={view.control}>
+    <ChartCard title="API usage" detail="Production workspace" size={c.spark} options={pick('7D', '30D', '1Y')} value={range} onChange={(v) => setRange(v as '7D')} states={view.control} status={view.status}>
+      {/* One frame around the three lines, so a failed request is reported once with one retry. */}
+      <ChartFrame>
       <Sparkline size="lg" label="Requests per day" value={`${requests[requests.length - 1].toFixed(2)}M`} change={change?.text} tone="success" data={series(requests)} labels={labels} formatValue={(v) => `${v.toFixed(2)}M`} loading={view.loading} width={640} height={128} />
       <div className={c.pair}>
         <Sparkline label="Error rate" value={`${errors[errors.length - 1].toFixed(2)}%`} change={errorMove.text} tone={errorMove.tone} data={series(errors)} labels={labels} formatValue={(v) => `${v.toFixed(2)}%`} width={280} height={56} loading={view.loading} />
         <Sparkline label="p95 latency" value={`${latency[latency.length - 1]} ms`} change={latencyMove.text} tone={latencyMove.tone} data={series(latency)} labels={labels} formatValue={(v) => `${Math.round(v)} ms`} width={280} height={56} loading={view.loading} />
       </div>
+      </ChartFrame>
     </ChartCard>
   )
 }
@@ -357,7 +366,7 @@ function StreamDemo() {
   const previous = sum(logWeeks.slice(-n * 2, -n).map(read))
   const who = hover.key ?? (hidden.length ? `${logServices.length - hidden.length} of ${logServices.length} services` : 'All services')
   return (
-    <ChartCard title="Log volume" detail="Ingested per service, each week" options={pick('3M', '6M', '1Y')} value={range} onChange={(v) => { setRange(v); setHover({ index: null, key: null }) }} states={view.control}>
+    <ChartCard title="Log volume" detail="Ingested per service, each week" options={pick('3M', '6M', '1Y')} value={range} onChange={(v) => { setRange(v); setHover({ index: null, key: null }) }} states={view.control} status={view.status}>
       <Headline view={view} value={(at ? read(at.values) : total) / 1000} decimals={at ? 2 : 1} unit="TB" goodDirection="down" change={at ? null : percentChange(total, previous)}
         caption={at ? `${who}, ${at.label.replace('Week', 'week')}` : `${who}, past ${n} weeks vs the ${n} before`} />
       <Streamgraph label="Log volume by service" unit="GB" height={272} loading={view.loading} data={view.empty ? [] : data} series={logServices.map((t) => ({ key: t, label: t }))} hiddenSeries={hidden} onHiddenSeriesChange={setHidden} onActiveChange={(index, key) => setHover({ index, key })} />
@@ -389,7 +398,7 @@ function TreemapDemo() {
   const total = sum((inside ? [inside] : data.children).flatMap((team) => team.children.map((leaf) => leaf.value)))
   const change = 0.02 + noise(inside ? data.children.indexOf(inside) : 5, size ? 3 : 4) * 0.14
   return (
-    <ChartCard title="Storage" detail="By team and kind of file" states={view.control}
+    <ChartCard title="Storage" detail="By team and kind of file" states={view.control} status={view.status}
       controls={
         <div className={c.toggles}>
           <SegmentedControl label="Size by" value={metric} onValueChange={setMetric} options={pick('Size', 'Files')} />
@@ -414,7 +423,7 @@ function WaffleDemo() {
   const [pipeline, setPipeline] = useState('Web')
   const { shares, minutes, previous } = pipelines[pipeline]
   return (
-    <ChartCard title="Time by build step" detail="One square is one percent of runner minutes" size={c.waffle} options={pick('Web', 'API', 'Mobile')} value={pipeline} onChange={setPipeline} states={view.control}>
+    <ChartCard title="Time by build step" detail="One square is one percent of runner minutes" size={c.waffle} options={pick('Web', 'API', 'Mobile')} value={pipeline} onChange={setPipeline} states={view.control} status={view.status}>
       <Headline view={view} value={minutes} unit="min" goodDirection="down" change={percentChange(minutes, previous)} caption={`${pipeline} pipeline, past 30 days vs the 30 before`} />
       <WaffleChart label="Time by build step" unit="min" loading={view.loading} data={view.empty ? [] : steps.map((label, i) => ({ key: label, label, value: Math.round((minutes * shares[i]) / 100) }))} />
     </ChartCard>

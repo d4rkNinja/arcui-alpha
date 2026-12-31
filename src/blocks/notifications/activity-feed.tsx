@@ -55,7 +55,7 @@ const activities: Activity[] = [
   { id: 'a9', type: 'file', actor: 'Jonas Weber', action: 'uploaded', target: 'Q3 invoices.csv', project: 'Billing', day: 2, time: '12:18', unread: false, preview: '1.2 MB spreadsheet' },
 ]
 const incomingActivities: Activity[] = [
-  { id: 'n1', type: 'comment', actor: 'Mei Tanaka', action: 'commented on', target: 'Pricing page v3', project: 'Website', day: 0, time: '11:34', unread: true, preview: 'Agreed, above the cards reads better.' },
+  { id: 'n1', type: 'comment', actor: 'Mei Tanaka', action: 'commented on', target: 'Pricing page v3', project: 'Website', day: 0, time: '11:34', unread: true, preview: 'Agreed, above the cards reads better.', detail: { kind: 'comment', text: 'Agreed, above the cards reads better. I will move it in the next pass.' } },
   { id: 'n2', type: 'deploy', actor: 'Priya Raman', action: 'deployed', target: 'website to production', project: 'Website', day: 0, time: '11:52', unread: true, preview: 'Move the annual toggle', detail: { kind: 'deploy', env: 'Production', status: 'Healthy', duration: '1 min 12 s', commit: 'c90d114 Move the annual toggle' } },
 ]
 
@@ -208,11 +208,12 @@ export function ActivityFeed({
                             const expanded = openId === e.id
                             const i = rowIndex++
                             const delay = swept && !reduced ? { transitionDelay: `${i * stagger.item}s` } : undefined
+                            const Row = (e.detail ? 'button' : 'div') as 'button'
                             return (
                               <motion.li key={e.id} className={s.event}
                                 initial={fresh.includes(e.id) && !reduced ? { height: 0, opacity: 0 } : false} animate={{ height: 'auto', opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.collapse}>
-                                {/* reuse-ok: the whole entry is one hit area */}
-                                <button type="button" data-row="" className={s.row} aria-expanded={e.detail ? expanded : undefined} aria-controls={e.detail && expanded ? `${uid}-${e.id}` : undefined} onClick={() => open(e)}>
+                                {/* reuse-ok: the whole entry is one hit area. An entry with nothing to open is not a control. */}
+                                <Row className={s.row} {...(e.detail ? { 'data-row': '', type: 'button' as const, 'aria-expanded': expanded, 'aria-controls': expanded ? `${uid}-${e.id}` : undefined, onClick: () => open(e) } : {})}>
                                   <span className={s.face} aria-hidden="true">
                                     <img className={s.avatar} src={v2Avatar(e.actor)} alt="" />
                                     <span className={s.kind}><Icon size={iconSize.xs} /></span>
@@ -228,7 +229,7 @@ export function ActivityFeed({
                                     <span className={s.time} data-unread={e.unread || undefined} style={delay}>{e.time}</span>
                                     <span className={s.dot} data-unread={e.unread || undefined} style={delay} aria-hidden="true" />
                                   </span>
-                                </button>
+                                </Row>
                                 <AnimatePresence initial={false}>
                                   {expanded && e.detail && (
                                     <motion.div id={`${uid}-${e.id}`} className={s.detail} {...collapse}>

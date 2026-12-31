@@ -1,6 +1,9 @@
-.row { display: flex; flex-wrap: wrap; gap: var(--space-3); width: 100%; margin: 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
-/* Cards stretch to fill their line, so a wrapped row never leaves a hole. */
-.cell { flex: 1 1 calc(var(--unit) * 60); min-width: 0; box-sizing: border-box; padding: var(--space-5); border-radius: var(--radius-surface); background: var(--surface); box-shadow: var(--shadow-resting); }
+.root { display: flex; flex-direction: column; gap: var(--space-4); box-sizing: border-box; width: 100%; min-width: 0; padding: var(--card-pad); border-radius: var(--radius-surface); background: var(--surface); box-shadow: var(--shadow-resting); font-variant-numeric: tabular-nums; }
+/* Equal tracks, so three figures sit side by side or stack and never leave one stretched on its own. */
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--unit) * 50)), 1fr)); gap: var(--space-6) var(--space-8); margin: 0; padding: 0; list-style: none; }
+.cell { min-width: 0; }
 .plain { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .label { color: var(--text-secondary); font-size: var(--text-sm); }
+.figure { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 .value { display: flex; font-family: var(--font-display); font-size: var(--text-4xl); font-weight: var(--weight-medium); line-height: var(--leading-display); letter-spacing: var(--tracking-display); }
+.note { margin: 0; color: var(--text-muted); font-size: var(--text-sm); }

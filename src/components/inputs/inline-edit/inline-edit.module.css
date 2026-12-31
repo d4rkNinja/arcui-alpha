@@ -17,7 +17,7 @@
 .root[data-multiline] .display { width: 100%; }
 .root[data-editing] .display { visibility: hidden; }
 /* While editing, a single line keeps a little extra room, so the next character never has to wait for the box. */
-.root[data-editing]:not([data-multiline]) .display { min-width: 5em; padding-inline-end: calc(var(--pad-x) + var(--space-4)); }
+.root[data-editing]:not([data-multiline]) .display { min-width: min(10em, 100%); padding-inline-end: calc(var(--pad-x) + var(--space-4)); }
 .display[aria-disabled="true"] { cursor: progress; }
 .layer { position: relative; display: block; transition: opacity var(--duration-standard) var(--ease-standard); }
 .layer[data-empty] { color: var(--text-muted); }
@@ -97,3 +97,8 @@ textarea.control { white-space: pre-wrap; overflow-wrap: break-word; }
   :root .frame:has(.pencil:hover) { background: var(--surface-muted); }
   :root .slot .pencil:hover { background: transparent; }
 }
+
+/* Read-only: the same metrics as the editable text, with nothing to click. */
+.root[data-readonly] .display { cursor: text; white-space: pre-wrap; overflow-wrap: anywhere; }
+.root[data-readonly] .display[data-empty] { color: var(--text-muted); }
+.root[data-readonly][data-multiline] .line { padding-inline-end: 0; min-height: 0; }

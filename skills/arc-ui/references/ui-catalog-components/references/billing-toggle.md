@@ -51,6 +51,7 @@ export function ProPrice() {
 | `options` | `BillingToggleOption[]` | `DEFAULT_OPTIONS` |  |
 | `label` | `string` | `"Billing period"` | Accessible name of the group. |
 | `size` | `"md" \| "lg"` | `"md"` |  |
+| `disabled` | `boolean` | `false` | Show the current period without letting it change. |
 | `className` | `string` |  |  |
 
 ### BillingPrice

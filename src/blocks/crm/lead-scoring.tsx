@@ -4,7 +4,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, type Keyboard
 import { BookOpen, Briefcase, CalendarCheck, Check, ChevronDown, Eye, GitBranch, KeyRound, Layers, Mail, RotateCw, Users, type LucideIcon } from 'lucide-react'
 import { Button } from '../../components/actions/button/button'
 import { GlideHighlight } from '../../design-system/motion/indicator'
-import { transitions } from '../../design-system/motion/presets'
+import { fade, transitions } from '../../design-system/motion/presets'
 import { iconSize, stagger } from '../../design-system/tokens/tokens'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 import { ToggleGroup, ToggleGroupItem } from '../../components/inputs/toggle-group/toggle-group'
@@ -346,7 +346,9 @@ export function LeadScoring({ leads: leadsProp, title = 'Inbound leads', descrip
         </div>
       </header>
 
-      <ul className={s.list} onKeyDown={onListKey}>
+      {/* A new order crossfades: rows that slid past each other would cross their text on the way. */}
+      <AnimatePresence mode="wait" initial={false}>
+      <motion.ul key={ordered.map((l) => l.id).join()} className={s.list} onKeyDown={onListKey} {...fade}>
         <GlideHighlight hover="[data-glide-row]" className={s.glide} />
         {ordered.map((lead) => {
           const score = leadScore(lead)
@@ -355,7 +357,7 @@ export function LeadScoring({ leads: leadsProp, title = 'Inbound leads', descrip
           const scoring = Boolean(lead.scoring) || rescoring
           const detailId = `${baseId}-${lead.id}`
           return (
-            <motion.li key={lead.id} className={s.item} data-open={open || undefined} layout={reduced ? false : 'position'} transition={transitions.layout}>
+            <li key={lead.id} className={s.item} data-open={open || undefined}>
               {/* reuse-ok: the whole ranked row is one hit area. */}
               <button type="button" data-glide-row="" className={s.row} data-lead-trigger="" aria-expanded={open} aria-controls={open ? detailId : undefined} onClick={() => toggle(lead.id)}>
                 <CompanyMark lead={lead} />
@@ -380,10 +382,11 @@ export function LeadScoring({ leads: leadsProp, title = 'Inbound leads', descrip
                   </motion.div>
                 )}
               </AnimatePresence>
-            </motion.li>
+            </li>
           )
         })}
-      </ul>
+      </motion.ul>
+      </AnimatePresence>
       <span className={s.srOnly} role="status" aria-live="polite">{note}</span>
     </section>
   )

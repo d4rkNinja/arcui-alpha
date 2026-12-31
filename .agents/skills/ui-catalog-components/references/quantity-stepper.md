@@ -51,6 +51,7 @@ import { QuantityStepper } from './components/ui-system/components/inputs/quanti
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
+Built from: `button`.
 Used by: `add-to-cart`, `cancel-flow`, `product-showcase-card`, `seat-manager`, `subscription-checkout`.
 
 ## Tokens

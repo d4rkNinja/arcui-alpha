@@ -34,7 +34,8 @@ export interface ProgressProps extends Omit<HTMLAttributes<HTMLDivElement>, "chi
 
 const exitFast: Transition = { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] };
 const textIn: TargetAndTransition = { opacity: 0 };
-const textOut: TargetAndTransition = { opacity: 0, transition: exitFast };
+/** A label leaves quickly, and the next one waits for it: two lines of text are never on top of each other. */
+const textOut: TargetAndTransition = { opacity: 0, transition: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] } };
 const iconIn: TargetAndTransition = { opacity: 0, scale: .7, filter: `blur(${motionTokens.blur.subtle}px)` };
 const shown: TargetAndTransition = { opacity: 1, y: "0em", scale: 1, filter: "blur(0px)" };
 const fadeOut: TargetAndTransition = { opacity: 0, transition: { duration: 0 } };
@@ -65,7 +66,7 @@ export function Progress({ value = 0, max = 100, label, showValue = false, detai
   const classes = [styles.progress, className].filter(Boolean).join(" ");
   return <div {...props} className={classes} data-size={size} data-complete={complete ? "" : undefined} data-indeterminate={indeterminate ? "" : undefined} role="progressbar" aria-label={label ?? "Progress"} aria-valuemin={0} aria-valuemax={safeMax} aria-valuenow={indeterminate ? undefined : safeValue} aria-valuetext={indeterminate ? undefined : `${percentage}%`}>
     {(label || showValue) ? <div className={styles.meta}>
-      {label ? <span className={styles.label}><AnimatePresence mode="popLayout" initial={false}><Swap key={label} className={styles.line} initial={reduce ? { opacity: 0 } : textIn} animate={shown} exit={reduce ? fadeOut : textOut} transition={enter}>{label}</Swap></AnimatePresence></span> : <span />}
+      {label ? <span className={styles.label}><AnimatePresence mode="popLayout" initial={false}><Swap key={label} className={styles.line} initial={reduce ? { opacity: 0 } : textIn} animate={shown} exit={reduce ? fadeOut : textOut} transition={reduce ? enter : { ...enter, delay: motionTokens.duration.instant }}>{label}</Swap></AnimatePresence></span> : <span />}
       {showValue && !indeterminate ? <span className={styles.value}>
         {/* Completion lands as the fill arrives: a check settles in beside the final count. */}
         <AnimatePresence initial={false}>{complete && <motion.span key="done" className={styles.done} initial={reduce ? { opacity: 0 } : iconIn} animate={shown} exit={reduce ? fadeOut : { ...iconIn, transition: exitFast }} transition={reduce ? enter : { ...motionTokens.spring.snappy, delay: motionTokens.duration.instant }}><Icon icon={Tick02Icon} size={iconSize.sm} /></motion.span>}</AnimatePresence>
@@ -77,7 +78,7 @@ export function Progress({ value = 0, max = 100, label, showValue = false, detai
       {milestones?.map(milestone => <span key={milestone.label} className={styles.tick} aria-hidden="true" data-reached={!indeterminate && safeValue >= milestone.at ? "" : undefined} style={{ "--at": Math.min(Math.max(milestone.at / safeMax, 0), 1) } as CSSProperties} />)}
     </div>
     {milestones?.length ? <ol className={styles.milestones}>
-      {milestones.map(milestone => <li key={milestone.label} data-reached={!indeterminate && safeValue >= milestone.at ? "" : undefined} data-end={milestone.at >= safeMax ? "" : undefined} style={{ "--at": Math.min(Math.max(milestone.at / safeMax, 0), 1) } as CSSProperties}>{milestone.label}</li>)}
+      {milestones.map(milestone => <li key={milestone.label} data-reached={!indeterminate && safeValue >= milestone.at ? "" : undefined} data-end={milestone.at >= safeMax ? "" : undefined} data-start={milestone.at <= 0 ? "" : undefined} style={{ "--at": Math.min(Math.max(milestone.at / safeMax, 0), 1) } as CSSProperties}>{milestone.label}</li>)}
     </ol> : null}
     {detail ? <div className={styles.detail}>{detail}</div> : null}
   </div>;

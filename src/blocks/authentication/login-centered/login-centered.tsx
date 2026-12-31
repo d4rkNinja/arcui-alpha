@@ -2,8 +2,8 @@
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
 import { iconSize } from "../../../design-system/tokens/tokens";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent } from "react";
-import { AnimatePresence, animate, motion, useMotionValue, useSpring, useTransform, type MotionStyle, type Transition, type Variants } from "motion/react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import { AnimatePresence, animate, motion, useMotionValue, type Transition, type Variants } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { Tick02Icon as Check, FingerprintPatternIcon as FingerprintPattern, Mail01Icon as Mail } from "@hugeicons/core-free-icons";
 import { Icon as Glyph } from "../../../utilities/arc/icons";
@@ -53,14 +53,12 @@ const providerMarks: Record<Provider, string> = {
   Apple: "M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701",
   GitHub: "M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12",
 };
-/** Concentric rings behind the card. Outer rings drift further, so the set reads as depth rather than a flat pattern. */
-const rings = Array.from({ length: 14 }, (_, index) => ({ r: 224 + index * 60, k: 1 + index * .34, major: index % 3 === 2 }));
 const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim());
 
 /** Steps rise into place out of a small blur; going back, they settle down from above. */
 const stepMotion: Variants = {
   enter: ({ direction, reduce }: StepCustom) => reduce ? { opacity: 0 } : { opacity: 0, y: direction * 12, filter: `blur(${motionTokens.blur.subtle}px)` },
-  center: ({ reduce }: StepCustom) => ({ opacity: 1, y: 0, filter: "blur(0px)", transition: reduce ? { duration: motionTokens.duration.instant } : { y: motionTokens.spring.smooth, opacity: { duration: motionTokens.duration.standard, ease: motionTokens.ease.enter }, filter: { duration: motionTokens.duration.standard, ease: motionTokens.ease.enter } } }),
+  center: ({ reduce }: StepCustom) => ({ opacity: 1, y: 0, filter: "blur(0px)", transition: reduce ? { duration: motionTokens.duration.instant } : { y: motionTokens.spring.smooth, opacity: { duration: motionTokens.duration.standard, delay: motionTokens.duration.instant, ease: motionTokens.ease.enter }, filter: { duration: motionTokens.duration.standard, delay: motionTokens.duration.instant, ease: motionTokens.ease.enter } } }),
   exit: ({ direction, reduce }: StepCustom) => reduce ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: direction * -8, filter: `blur(${motionTokens.blur.subtle}px)`, transition: { duration: motionTokens.duration.exit, ease: motionTokens.ease.standard } },
 };
 const swap = (reduce: boolean) => ({
@@ -133,34 +131,6 @@ function useViewHeight(view: string, reduce: boolean) {
   return { track, height };
 }
 
-/** Pointer drift for the line backdrop: fine pointers with hover only, never under reduced motion. */
-function useDrift(reduce: boolean) {
-  const pointerX = useMotionValue(0);
-  const pointerY = useMotionValue(0);
-  // motion: ambient backdrop drift trails the pointer slowly on purpose; it is not interface feedback.
-  const x = useSpring(pointerX, motionTokens.spring.smooth);
-  const y = useSpring(pointerY, motionTokens.spring.smooth);
-  const dx = useTransform(x, value => `${value.toFixed(2)}px`);
-  const dy = useTransform(y, value => `${value.toFixed(2)}px`);
-  const canHover = useRef(false);
-  useEffect(() => {
-    if (typeof window === "undefined" || !window.matchMedia) return;
-    const query = window.matchMedia("(hover: hover) and (pointer: fine)");
-    const sync = () => { canHover.current = query.matches; };
-    sync();
-    query.addEventListener("change", sync);
-    return () => query.removeEventListener("change", sync);
-  }, []);
-  const onPointerMove = (event: PointerEvent<HTMLElement>) => {
-    if (reduce || !canHover.current || event.pointerType !== "mouse") return;
-    const box = event.currentTarget.getBoundingClientRect();
-    pointerX.set(((event.clientX - box.left) / box.width - .5) * -2);
-    pointerY.set(((event.clientY - box.top) / box.height - .5) * -2);
-  };
-  const onPointerLeave = () => { pointerX.set(0); pointerY.set(0); };
-  return { style: { "--dx": dx, "--dy": dy } as MotionStyle, onPointerMove, onPointerLeave };
-}
-
 export function LoginCentered({ demoCode = "482913", brand = "Tallyhouse", fullScreen = false, demoEmail = "priya@tallyhouse.example", termsHref = "#terms", privacyHref = "#privacy", onSignIn, className }: LoginCenteredProps) {
   const reduce = !!useReducedMotion();
   const [step, setStep] = useState<Step>("passkey");
@@ -186,7 +156,6 @@ export function LoginCentered({ demoCode = "482913", brand = "Tallyhouse", fullS
   const timers = useRef<number[]>([]);
   const view = step === "email" ? `email-${mode}` : step;
   const { track, height } = useViewHeight(view, reduce);
-  const drift = useDrift(reduce);
 
   const emailError = (touched || attempted) && !isEmail(email) ? (email.trim() ? "Enter a full address, like name@example.com." : "Enter your email address.") : "";
   const custom: StepCustom = { direction, reduce };
@@ -361,17 +330,7 @@ export function LoginCentered({ demoCode = "482913", brand = "Tallyhouse", fullS
   const passkeyLabel = passkey === "waiting" ? <><PasskeyPulse reduce={reduce} />Waiting for your device</> : passkey === "verified" ? <><Glyph icon={Check} size={iconSize.md} />Passkey verified</> : <><Glyph icon={FingerprintPattern} size={iconSize.md} />Sign in with passkey</>;
 
   return (
-    <section className={[styles.screen, fullScreen ? styles.fullScreen : "", className].filter(Boolean).join(" ")} aria-label={signingUp ? "Create an account" : "Sign in"} onPointerMove={drift.onPointerMove} onPointerLeave={drift.onPointerLeave}>
-      <motion.div className={styles.backdrop} style={drift.style} aria-hidden="true">
-        <svg className={styles.lines}>
-          <svg x="50%" y="50%" overflow="visible">
-            <line className={styles.axis} x1="-2400" x2="2400" y1="0" y2="0" />
-            <line className={styles.axis} x1="0" x2="0" y1="-2400" y2="2400" />
-            {rings.map(ring => <circle key={ring.r} className={ring.major ? `${styles.ring} ${styles.ringMajor}` : styles.ring} r={ring.r} cx="0" cy="0" style={{ "--k": ring.k } as CSSProperties} />)}
-          </svg>
-        </svg>
-      </motion.div>
-
+    <section className={[styles.screen, fullScreen ? styles.fullScreen : "", className].filter(Boolean).join(" ")} aria-label={signingUp ? "Create an account" : "Sign in"}>
       <header className={styles.bar}>
         <span className={styles.mark}><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="3" y="10" width="3.5" height="7" rx="1" fill="currentColor" /><rect x="8.25" y="6.5" width="3.5" height="10.5" rx="1" fill="currentColor" /><rect x="13.5" y="3" width="3.5" height="14" rx="1" fill="currentColor" /></svg>{brand}</span>
         <p className={styles.switch}>

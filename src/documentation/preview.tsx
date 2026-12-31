@@ -2,7 +2,7 @@ import { Upload } from 'lucide-react'
 import { Button } from '../components/actions/button/button'
 import { iconSize } from '../design-system/tokens/tokens'
 import { Suspense, useEffect, useRef, useState, type ComponentType } from 'react'
-import { findItem } from '../examples/catalog'
+import { demoModule, findItem } from '../examples/catalog'
 import { Skeleton } from '../components/feedback/skeleton/skeleton'
 import s from './docs.module.css'
 
@@ -40,9 +40,13 @@ function VariantsDemo({ name }: { name: string }) {
   const [Demo, setDemo] = useState<ComponentType | null>(null)
   useEffect(() => {
     let alive = true
-    void import('../examples/variants').then((m) => {
-      if (alive) setDemo(() => m.variantDemos[name] ?? null)
-    })
+    void (async () => {
+      // An item's own `<name>-demo.tsx` may export `<Name>Variants`; the shared table is the fallback.
+      const item = findItem(name)
+      const own = item && (await demoModule(item.path)?.())?.[`${name.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join('')}Variants`]
+      const demo = own ?? (await import('../examples/variants')).variantDemos[name] ?? null
+      if (alive) setDemo(() => demo)
+    })()
     return () => {
       alive = false
     }

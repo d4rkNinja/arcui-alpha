@@ -65,7 +65,7 @@
 }
 .reason[data-selected] .radio { background: var(--accent); box-shadow: none; color: var(--accent-foreground); }
 
-.offer { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); border-radius: var(--radius-panel); background: var(--surface-muted); }
+.offer { display: flex; flex-direction: column; gap: var(--space-3); padding-block: var(--space-4); border-block: var(--border-width) solid var(--border-subtle); }
 .priceLine { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); }
 .price { font: var(--weight-regular) var(--text-4xl) / var(--leading-tight) var(--font-display); font-variant-numeric: tabular-nums; }
 .was { margin-inline-start: auto; color: var(--text-secondary); }

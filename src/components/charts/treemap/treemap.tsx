@@ -279,7 +279,7 @@ export function Treemap({ showTotal = true, data, label, formatValue = value => 
     if (rect) setPointer({ x: event.clientX - rect.left, y: event.clientY - rect.top });
     setActive(id);
   };
-  const onTileClick = (node: Flat) => { const top = topOf(node); if (top?.children.length) zoomTo(top.id); else if (!activeNode || activeNode.id !== node.id) setActive(node.id); };
+  const onTileClick = (node: Flat) => { const top = topOf(node); if (top?.children.length) { zoomTo(top.id); setActive(null); setPointer(null); } else if (!activeNode || activeNode.id !== node.id) setActive(node.id); };
 
   const trail: Flat[] = [];
   for (let at: Flat | undefined = center; at; at = at.parent ? flat.get(at.parent) : undefined) trail.unshift(at);
@@ -287,7 +287,7 @@ export function Treemap({ showTotal = true, data, label, formatValue = value => 
   const describe = (node: Flat) => `${node.path.join(", ")}, ${formatValue(node.value)}, ${percent.format(share(node, parentOf(node)))} of ${parentOf(node).label}${colored && node.color !== null ? `, ${colorLabel} ${formatColor(node.color)}` : ""}`;
   const focusTop = topOf(activeNode);
 
-  return <ChartFrame loading={loading} shape="cells"><figure ref={figure} className={[styles.figure, className].filter(Boolean).join(" ")} aria-label={label}>
+  return <ChartFrame loading={loading} empty={empty} message={emptyLabel} shape="cells"><figure ref={figure} className={[styles.figure, className].filter(Boolean).join(" ")} aria-label={label}>
     <div className={styles.bar}>
       <nav className={styles.crumbs} aria-label={`${label} path`}>
         <ol className={styles.crumbList}>
@@ -313,7 +313,6 @@ export function Treemap({ showTotal = true, data, label, formatValue = value => 
         <span className={styles.tileLabel}>{node.label}</span>
         <span className={styles.tileValue}>{formatValue(node.value)}</span>
       </div>; })}
-      {empty && <p className={styles.message}>{emptyLabel}</p>}
       <motion.div ref={tip} className={styles.tooltip} style={{ x: reduced ? tipX : tipSpringX, y: reduced ? tipY : tipSpringY }} aria-hidden="true">
         {activeNode && <>
           <p className={styles.tipTitle}>{activeNode.path.slice(0, -1).join(" / ") || root.label}</p>

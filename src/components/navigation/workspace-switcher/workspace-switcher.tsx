@@ -380,7 +380,7 @@ export function WorkspaceSwitcher({
 
       <AnimatePresence>
         {open ? (
-          <motion.div key="panel" id={`${uid}-panel`} className={styles.panel} role="dialog" aria-label="Switch workspace" {...(reduced ? fade : popover('bottom'))}>
+          <motion.div key="panel" id={`${uid}-panel`} className={styles.panel} role="dialog" aria-label="Switch workspace" {...(reduced ? fade : popover('bottom'))} transition={reduced ? fade.transition : { ...popover('bottom').transition, opacity: transitions.instant, filter: transitions.instant }}>
             {view === 'list' ? (
               <motion.div key="list" initial={reduced || direction > 0 ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={transitions.enter}>
                 <div className={styles.searchRow}>
@@ -466,7 +466,7 @@ export function WorkspaceSwitcher({
 export function WorkspaceSwitcherDemo(props: WorkspaceSwitcherProps) {
   return (
     <div data-house className={styles.demo}>
-      <WorkspaceSwitcher defaultOpen {...props} />
+      <WorkspaceSwitcher {...props} />
       <p className={styles.note}>Sample workspaces. Switching is simulated.</p>
     </div>
   )

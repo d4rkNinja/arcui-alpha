@@ -42,3 +42,10 @@
   .spin, .spinSm { animation-duration: calc(var(--loop-spin) * 4); }
   .root, .mic, .send, .icon { transition: none; }
 }
+
+/* Switched off: a sunken composer, so it does not invite typing. */
+.root[data-disabled] { background: var(--surface-muted); box-shadow: 0 0 0 var(--border-width) var(--ring); }
+.root[data-disabled] :is(textarea, button) { cursor: not-allowed; }
+
+/* The reason stays beside its icon; Try again is what wraps. */
+.blocked > span { flex: 1 1 calc(var(--unit) * 40); min-width: 0; }

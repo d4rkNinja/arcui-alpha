@@ -15,6 +15,7 @@ import { useTimeout } from '../../hooks/use-timers'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
 import { cx } from '../../utilities/cx'
 import { VoteBox } from './voting-board-vote'
+import { HeightFollow } from './request-board-height'
 import styles from './request-board.module.css'
 
 export type FeedbackStatus = 'review' | 'planned' | 'progress' | 'done'
@@ -243,6 +244,7 @@ export function RequestBoard({
         </ToggleGroup>
       </div>
 
+      <HeightFollow>
       <ul className={styles.list} aria-label="Requests">
         <AnimatePresence initial={false} mode="popLayout">
           {shown.map((r) => {
@@ -292,6 +294,7 @@ export function RequestBoard({
           })}
         </AnimatePresence>
       </ul>
+      </HeightFollow>
       {!shown.length && (
         <div className={styles.empty}>
           <p>No requests with this status yet.</p>

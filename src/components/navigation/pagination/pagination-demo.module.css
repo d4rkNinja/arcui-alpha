@@ -1,0 +1,11 @@
+.scene { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); width: calc(var(--unit) * 104); max-width: 100%; min-width: 0; margin-inline: auto; }
+.card { width: 100%; padding: var(--card-pad) var(--card-pad) var(--space-2); border-radius: var(--radius-panel); background: var(--surface); box-shadow: 0 0 0 var(--border-width) var(--card-edge), var(--card-shadow); }
+.card h3 { margin: 0 0 var(--space-2); font-size: var(--text-base); font-weight: var(--weight-medium); }
+.viewport { position: relative; overflow: hidden; }
+.viewport ul { width: 100%; margin: 0; padding: 0; list-style: none; }
+.viewport li { display: flex; align-items: center; gap: var(--space-3); min-height: var(--row-height); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.viewport li + li { border-top: var(--border-width) solid var(--border-subtle); }
+.number { flex: none; }
+.client { flex: 1; min-width: 0; overflow: hidden; color: var(--text-muted); text-overflow: ellipsis; white-space: nowrap; }
+.amount { flex: none; font-weight: var(--weight-medium); }
+.note { margin: 0; color: var(--text-muted); font-size: var(--text-xs); }

@@ -29,7 +29,13 @@
 /* The row's space is padding inside the clipped slot, so the height animates from a true zero. */
 .messageSlot { display: block; overflow: hidden; }
 .hint, .error { display: block; padding-top: var(--field-gap); color: var(--text-muted); font-size: var(--text-sm); line-height: var(--leading-body); }
-.error { color: var(--danger); }
+.error { color: var(--danger-text); }
+/* Read-only is flat and dashed; disabled is dimmed. Neither offers a remove button, so the tags sit evenly. */
+.field[data-readonly] .control, .field[data-disabled] .control { background: var(--surface-muted); box-shadow: none; }
+.field[data-readonly] .control { border-style: dashed; border-color: var(--border-strong); }
+.field[data-disabled] .control { opacity: var(--opacity-disabled); border-color: var(--field-border); }
+.field[data-disabled] .content { cursor: not-allowed; }
+:root .field[data-readonly] .tag, :root .field[data-disabled] .tag { padding-inline: calc(var(--space-2) + var(--space-px)); background: var(--surface); }
 .suggestions { display: flex; flex-wrap: wrap; gap: var(--space-2); padding-top: var(--space-3); }
 .suggestion { display: inline-flex; min-height: var(--control-height-sm); align-items: center; gap: var(--space-1); padding: 0 var(--space-3) 0 var(--space-2); border: var(--border-width) dashed var(--border-strong); border-radius: var(--chip-radius); background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--text-sm); cursor: pointer; transition: var(--transition-colors); }
 .suggestion:active { scale: var(--press-scale); }

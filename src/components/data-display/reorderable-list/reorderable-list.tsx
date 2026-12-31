@@ -25,6 +25,21 @@ export function ReorderableList({ items, onReorder, label = "Reorder items" }: {
   const [moved, setMoved] = useState<string | null>(null);
   const handles = useRef(new Map<string, HTMLButtonElement>());
   const [announcement, setAnnouncement] = useState("");
+  // Escape during a drag puts the list back as it was when the row was picked up, and ignores the rest of that drag.
+  const grabbed = useRef<ReorderableItem[] | null>(null);
+  const cancelled = useRef(false);
+  const itemsRef = useRef(items);
+  itemsRef.current = items;
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || !grabbed.current) return;
+      cancelled.current = true;
+      onReorder(grabbed.current);
+      setAnnouncement("Reorder cancelled");
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onReorder]);
   useEffect(() => {
     if (!moved) return;
     // Reordering moves DOM nodes, which can drop focus. Keep it on the handle that was moved.
@@ -44,13 +59,13 @@ export function ReorderableList({ items, onReorder, label = "Reorder items" }: {
     setMoved(id);
     onReorder(copy);
   }
-  return <><Reorder.Group axis="y" values={items} onReorder={onReorder} className={styles.list} aria-label={label}>
-    {items.map((item, index) => <Row key={item.id} item={item} index={index} count={items.length} onMove={move} lifted={moved === item.id} handleRef={element => { if (element) handles.current.set(item.id, element); else handles.current.delete(item.id); }} />)}
+  return <><Reorder.Group axis="y" values={items} onReorder={next => { if (!cancelled.current) onReorder(next); }} className={styles.list} aria-label={label}>
+    {items.map((item, index) => <Row key={item.id} item={item} index={index} count={items.length} onMove={move} lifted={moved === item.id} onGrab={() => { grabbed.current = itemsRef.current; cancelled.current = false; }} onRelease={() => { grabbed.current = null; cancelled.current = false; }} handleRef={element => { if (element) handles.current.set(item.id, element); else handles.current.delete(item.id); }} />)}
   </Reorder.Group>
   <span className={styles.srOnly} role="status">{announcement}</span></>;
 }
 
-function Row({ item, index, count, onMove, lifted, handleRef }: { item: ReorderableItem; index: number; count: number; onMove: (id: string, to: -1 | 1 | "top" | "bottom") => void; lifted: boolean; handleRef: (element: HTMLButtonElement | null) => void }) {
+function Row({ item, index, count, onMove, lifted, onGrab, onRelease, handleRef }: { onGrab: () => void; onRelease: () => void; item: ReorderableItem; index: number; count: number; onMove: (id: string, to: -1 | 1 | "top" | "bottom") => void; lifted: boolean; handleRef: (element: HTMLButtonElement | null) => void }) {
   const controls = useDragControls();
   const reduced = useReducedMotion() ?? false;
   const [dragging, setDragging] = useState(false);
@@ -75,7 +90,7 @@ function Row({ item, index, count, onMove, lifted, handleRef }: { item: Reordera
   };
   return <Reorder.Item value={item} dragControls={controls} dragListener={false} dragMomentum={false} dragTransition={settle} data-lifted={raised || undefined}
     style={{ y }}
-    onDragStart={() => setDragging(true)} onDragEnd={() => { setDragging(false); if (reduced) y.jump(0); }}
+    onDragStart={() => { onGrab(); setDragging(true); }} onDragEnd={() => { onRelease(); setDragging(false); if (reduced) y.jump(0); }}
     transition={reduced ? { duration: 0 } : motionTokens.spring.smooth} className={styles.slot}>
     {/* The shell is what moves; the card inside is what lifts, so the lift never disturbs the layout measurement. */}
     <div className={styles.row} onPointerDown={grab}>

@@ -355,7 +355,8 @@ export function MorphSelect({ label, hideLabel = false, items, value, defaultVal
             onKeyDown={event => onKey(event, false)} onKeyUp={event => { if (event.key === " ") window.setTimeout(() => { suppressClick.current = false; }); }}>
             <span className={styles.slot} data-hidden={showSearch || undefined}>
               <AnimatePresence initial={false}>
-                <motion.span key={layerKey} className={styles.layer} {...fade}>
+                {/* The new value waits for the old one to leave, so two values are never legible on top of each other. */}
+                <motion.span key={layerKey} className={styles.layer} {...fade} transition={{ ...fade.transition, delay: reduced ? 0 : motionTokens.duration.instant }}>
                   {renderValue(selectedOption)}
                 </motion.span>
               </AnimatePresence>

@@ -15,6 +15,11 @@ const rows: [string, number, number, number, number, number, number][] = [
   ['Queue', 330, 224, 3, 220, 240, 180],
   ['Mailer', 70, 224, 3, 90, 84, 66],
 ]
+/* Caller, callee and requests per second in the five minute window. The other windows scale with the gateway. */
+const calls: [string, string, number][] = [
+  ['Gateway', 'Auth', 610], ['Gateway', 'Orders', 420], ['Gateway', 'Search', 380], ['Orders', 'Billing', 160], ['Orders', 'Database', 520],
+  ['Search', 'Database', 360], ['Auth', 'Database', 600], ['Billing', 'Queue', 150], ['Search', 'Mailer', 90],
+]
 const windows = [
   { id: '5m', label: '5 min', span: 'the last 5 minutes', previous: 1150 },
   { id: '1h', label: '1 hour', span: 'the last hour', previous: 1204 },
@@ -26,11 +31,13 @@ export function NetworkGraphDemo() {
   const [range, setRange] = useState('5m')
   const index = Math.max(0, windows.findIndex((w) => w.id === range))
   const nodes: GraphNode[] = rows.map(([id, x, y, group, ...values]) => ({ id, x, y, group, value: values[index] }))
+  const scale = (nodes[0].value ?? 0) / rows[0][4]
+  const links = calls.map(([a, b, v]): [string, string, number] => [a, b, Math.round(v * scale)])
   return (
     <ChartDemo label="Network graph" note="Sample topology">
       {({ loading, empty }) => (
         <ChartCard title="Service map" detail={`Production requests, ${windows[index].span}`} actions={<SegmentedControl label="Window" value={range} onValueChange={setRange} options={windows.map((w) => ({ value: w.id, label: w.label }))} />}>
-          <NetworkGraph loading={loading} nodes={empty ? [] : nodes} groups={['Edge', 'Core', 'Data', 'Workers']} previous={windows[index].previous} />
+          <NetworkGraph loading={loading} nodes={empty ? [] : nodes} links={links} groups={['Edge', 'Core', 'Data', 'Workers']} previous={windows[index].previous} />
         </ChartCard>
       )}
     </ChartDemo>

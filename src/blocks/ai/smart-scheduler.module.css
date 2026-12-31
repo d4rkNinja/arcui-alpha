@@ -4,10 +4,11 @@
 .sub { margin: var(--space-1) 0 0; color: var(--text-secondary); }
 .form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-2); }
 .field { flex: 1 1 calc(var(--unit) * 64); min-width: 0; }
-.find { flex: none; height: var(--field-height); }
+.find { flex: none; height: var(--field-height); white-space: nowrap; }
+.find span { white-space: nowrap; }
 
-.chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-.chip { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; min-height: var(--control-height-sm); padding: var(--space-0-5) var(--space-3); border-radius: var(--chip-radius); background: var(--surface-muted); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); margin: 0; padding: 0; color: var(--text-secondary); list-style: none; }
+.chip { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; }
 .chip svg { flex: none; color: var(--text-muted); }
 .stack { display: inline-flex; }
 .stack > * + * { margin-inline-start: calc(-1 * var(--space-2)); }
@@ -21,8 +22,8 @@
 .none p { margin: 0; }
 .sky { display: block; width: calc(var(--unit) * 24); height: calc(var(--unit) * 14); }
 
-.slots { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-1); margin: 0; padding: var(--space-1); border-radius: var(--radius-control); background: var(--surface-muted); list-style: none; }
-.pill { z-index: -1; border-radius: var(--indicator-radius); background: var(--surface-selected); box-shadow: var(--shadow-control); }
+.slots { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.pill { z-index: -1; border-radius: var(--indicator-radius); background: var(--accent-soft); box-shadow: inset 0 0 0 var(--border-width) var(--accent-line); }
 .slotItem { display: flex; min-width: 0; }
 .slot { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); width: 100%; min-width: 0; padding: var(--space-3); border: 0; border-radius: var(--indicator-radius); background: none; color: var(--foreground); font: inherit; text-align: start; cursor: pointer; }
 .slot:focus-visible { outline: var(--border-width-thick) solid var(--accent); outline-offset: calc(-1 * var(--border-width-thick)); }

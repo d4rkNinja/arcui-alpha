@@ -41,24 +41,28 @@ export function MemberFilter() {
 | `shortcut` | `string` |  | A single key, such as "/", that focuses the field from anywhere outside a text field. It is shown in the field while empty. |
 | `loading` | `boolean` | `false` | The search is running: the glass becomes a spinner. |
 | `resultCount` | `number` |  | How many matches the current text has. Shown in the field and announced politely while there is a value. |
+| `hideLabel` | `boolean` | `false` | Keep the label for screen readers only, when a heading or placeholder already says what is being searched. Defaults to false. |
 
 ## Composition
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
-Built from: `animated-counter`, `button`.
+Built from: `animated-counter`, `avatar`, `button`.
 Used by: `crm-contacts`, `faq-section`, `file-manager`, `filter-builder`, `filter-toolbar`, `gantt-timeline`, `help-center`, `inbox-triage`, `integration-connect`, `invoice-studio`, `kanban-board`, `knowledge-base` and 10 more.
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--chip-height`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-gap`, `--field-height`, `--field-pad-x`, `--field-shadow`, `--foreground`, `--radius-control`, `--ring`, `--surface-muted`, `--text-muted`
+`--accent`, `--accent-line`, `--accent-soft`, `--card-edge`, `--card-pad`, `--card-shadow`, `--chip-height`, `--control-height-lg`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-gap`, `--field-height`, `--field-pad-x`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-panel`, `--ring`, `--surface`, `--surface-muted`, `--text-muted`
 
 ## Density
 
-Follows the density mode through `--chip-height`, `--field-height`, `--radius-control`.
+Follows the density mode through `--card-pad`, `--chip-height`, `--control-height-lg`, `--field-height`, `--radius-control`, `--radius-panel`, `--space-3`, `--space-4`.
 
 ## Motion
 
+- Presets: `enter`, `fade`, `transitions`.
+- Entrances and exits are animated and can be interrupted.
+- Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 

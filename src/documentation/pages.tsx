@@ -119,7 +119,6 @@ function categoryLabel(category: string) {
 export function Overview() {
   const reduced = useReducedMotion()
   const arrive = (index: number) => reduced ? {} : { ...enter, transition: cascade(index, 3) }
-  const featured = ['button', 'line-chart', 'dialog', 'kanban', 'command-palette', 'sortable-data-table', 'morph-select', 'animated-counter'].map((n) => findItem(n)).filter((i): i is Item => !!i)
   return (
     <div className={s.page}>
       <div className={s.hero}>
@@ -143,17 +142,25 @@ export function Overview() {
         <h2 className={s.h2}>Everything renders live</h2>
         <p className={s.lead}>Open a preview to try the interactions, inspect the code and install the component.</p>
       </section>
-      <ul className={s.previewGrid}>
-        {featured.map((i) => (
-          <li key={i.name}>
-            <a className={s.previewCard} href={`#/item/${i.name}`}>
-              <Thumb item={i} />
-              <span className={s.previewMeta}><strong>{i.title}</strong><span>{categoryLabel(i.category)}</span></span>
-            </a>
-          </li>
-        ))}
-      </ul>
+      <Gallery />
     </div>
+  )
+}
+
+/** Featured items rendered live, inert, inside link cards. The landing page and the docs overview share it. */
+export function Gallery() {
+  const featured = ['button', 'line-chart', 'dialog', 'kanban', 'command-palette', 'sortable-data-table', 'morph-select', 'animated-counter'].map((n) => findItem(n)).filter((i): i is Item => !!i)
+  return (
+    <ul className={s.previewGrid}>
+      {featured.map((i) => (
+        <li key={i.name}>
+          <a className={s.previewCard} href={`#/item/${i.name}`}>
+            <Thumb item={i} />
+            <span className={s.previewMeta}><strong>{i.title}</strong><span>{categoryLabel(i.category)}</span></span>
+          </a>
+        </li>
+      ))}
+    </ul>
   )
 }
 

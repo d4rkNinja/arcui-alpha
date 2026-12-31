@@ -210,9 +210,9 @@ export function Reactions({ options, value, defaultValue = [], onValueChange, la
               {/* Focus returns by hand: at once after Escape, and not at all when people click away. */}
               <PopoverPrimitive.Content forceMount asChild side="top" align="center" sideOffset={8} collisionPadding={12} aria-label="Add a reaction"
                 onEscapeKeyDown={() => trigger.current?.focus()} onCloseAutoFocus={event => event.preventDefault()}>
-                <motion.div className={styles.picker} initial={reduced ? fadeIn : { opacity: 0, scale: .97, filter: blur(motionTokens.blur.subtle) }} animate={rest}
-                  exit={reduced ? fadeOut : { opacity: 0, scale: .97, filter: blur(motionTokens.blur.subtle), transition: { duration: motionTokens.duration.fast, ease: standard } }}
-                  transition={reduced ? { duration: 0 } : { scale: motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast, ease: standard }, filter: { duration: motionTokens.duration.fast, ease: enter } }}>
+                <motion.div className={styles.picker} initial={reduced ? fadeIn : { opacity: 0, scale: .97 }} animate={rest}
+                  exit={reduced ? fadeOut : { opacity: 0, scale: .97, transition: { duration: motionTokens.duration.instant, ease: standard } }}
+                  transition={reduced ? { duration: 0 } : { scale: motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.instant, ease: standard } }}>
                   {/* An invisible arrow lets Radix place the transform origin on the trigger's centre, so the tray grows out of the button even when it shifts to stay on screen. */}
                   <PopoverPrimitive.Arrow width={0} height={0} className={styles.arrow} />
                   <Picker options={options} reacted={reacted} reduced={reduced} onPick={toggle} />

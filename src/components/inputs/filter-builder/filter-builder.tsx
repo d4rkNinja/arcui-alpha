@@ -256,7 +256,13 @@ export function FilterBuilder({ fields = sampleFields, defaultRows = sampleRows,
             })}
           </AnimatePresence>
         </ul>
-        {!rows.length && <p className={s.empty}>No filters yet. Every record is shown.</p>}
+        <AnimatePresence initial={false}>
+          {!rows.length && (
+            <motion.p key="empty" className={s.empty} initial={reduced ? false : collapse.initial} animate={collapse.animate} exit={reduced ? { opacity: 0 } : collapse.exit} transition={reduced ? transitions.instant : transitions.collapse}>
+              No filters yet. Every record is shown.
+            </motion.p>
+          )}
+        </AnimatePresence>
         <div className={s.actions}>
           <Button ref={addRef} type="button" size="sm" variant="soft" onClick={add} disabled={!fields.length}><Plus size={iconSize.md} aria-hidden="true" />Add filter</Button>
           {rows.length > 1 && <Button type="button" size="sm" variant="ghost" onClick={() => { setRows([]); addRef.current?.focus() }}>Clear all</Button>}

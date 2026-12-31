@@ -188,7 +188,7 @@ export function TeamGrid({ variant = 'gallery', people = sample, heading = 'Meet
                 </h3>
                 <AnimatePresence initial={false}>
                   {isOpen && (
-                    <motion.div id={region} key="region" className={styles.region} {...collapse}>
+                    <motion.div id={region} key="region" className={styles.region} {...collapse} transition={reduced ? transitions.instant : collapse.transition}>
                       <div className={styles.regionInner}><Details person={p} titleAs={null} /></div>
                     </motion.div>
                   )}

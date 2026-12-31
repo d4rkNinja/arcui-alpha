@@ -83,7 +83,8 @@ function useGlide(target: number) {
   const from = useRef(target)
   useEffect(() => {
     if (reduced) return
-    const start = from.current
+    // A count that drops is a new reply, so it starts over at once instead of counting down.
+    const start = Math.min(from.current, target)
     const ms = duration.standard * 1000
     let t0 = 0
     let raf = 0
@@ -98,7 +99,7 @@ function useGlide(target: number) {
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
   }, [target, reduced])
-  return reduced ? target : value
+  return reduced || target < value ? target : value
 }
 
 function Glide({ value, format }: { value: number; format: (n: number) => string }) {
@@ -193,7 +194,7 @@ function StatusChip({ status, usage }: { status: StreamStatus; usage: StreamUsag
   return (
     <span className={cx(styles.chip, styles[status])}>
       <AnimatePresence mode="wait" initial={false}>
-        <motion.span key={label} className={styles.chipInner} initial={reduced ? false : { opacity: 0, y: 2 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: duration.fast, ease: easing.standard }}>
+        <motion.span key={label} className={styles.chipInner} initial={reduced ? false : { opacity: 0, y: 2 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: reduced ? 0 : duration.instant } }} transition={{ duration: duration.instant, ease: easing.standard }}>
           {icon}
           {label}
         </motion.span>

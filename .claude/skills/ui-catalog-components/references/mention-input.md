@@ -67,6 +67,7 @@ export function CommentBox({ onPost }: { onPost: (body: string) => void }) {
 | `placement` | `"auto" \| "top" \| "bottom"` | `"auto"` | Where suggestions open. `auto` flips above when there is no room below. |
 | `maxSuggestions` | `number` | `6` |  |
 | `disabled` | `boolean` |  |  |
+| `error` | `string` |  | Why the last send failed or the text is not accepted. Shown under the field, which is marked invalid. |
 | `name` | `string` |  |  |
 | `id` | `string` |  |  |
 | `aria-label` | `string` |  |  |
@@ -78,9 +79,11 @@ export function CommentBox({ onPost }: { onPost: (body: string) => void }) {
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
+Built from: `avatar`, `button`, `segmented-control`.
+
 ## Tokens
 
-`--accent`, `--accent-line`, `--accent-soft`, `--accent-strong`, `--accent-subtle`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-panel`, `--shadow-floating`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-line`, `--accent-soft`, `--accent-strong`, `--accent-subtle`, `--danger`, `--danger-text`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-panel`, `--shadow-floating`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
@@ -88,7 +91,9 @@ Follows the density mode through `--radius-control`, `--radius-panel`, `--space-
 
 ## Motion
 
+- Presets: `collapse`, `enter`.
 - Entrances and exits are animated and can be interrupted.
+- Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 

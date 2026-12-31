@@ -1,7 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import * as DropdownPrimitive from "@radix-ui/react-dropdown-menu";
 import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
 import { GlideHighlight } from "../../../design-system/motion/indicator";
@@ -43,7 +43,7 @@ export function SplitButton({ label, actions, onClick, disabled, icon, variant =
     </div>
     <DropdownPrimitive.Portal><DropdownPrimitive.Content className={styles.menu} sideOffset={6} align="end" collisionPadding={12} loop>
       <GlideHighlight className={styles.highlight} />
-      {actions.map(action => <DropdownPrimitive.Item key={action.label} className={[styles.item, action.destructive ? styles.destructive : ""].filter(Boolean).join(" ")} data-tone={action.destructive ? "danger" : undefined} disabled={action.disabled} onSelect={action.onSelect} textValue={action.label}>
+      {actions.map((action, index) => <DropdownPrimitive.Item key={action.label} style={{ "--item-index": Math.min(index, 6) } as CSSProperties} className={[styles.item, action.destructive ? styles.destructive : ""].filter(Boolean).join(" ")} data-tone={action.destructive ? "danger" : undefined} disabled={action.disabled} onSelect={action.onSelect} textValue={action.label}>
         {action.icon ? <span className={styles.icon} aria-hidden="true">{action.icon}</span> : null}
         <span className={styles.text}>{action.label}{action.description && <span className={styles.description}>{action.description}</span>}</span>
         {action.shortcut && <kbd className={styles.shortcut} aria-hidden="true">{action.shortcut}</kbd>}

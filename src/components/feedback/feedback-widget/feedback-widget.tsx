@@ -3,9 +3,8 @@ import { animate, AnimatePresence, motion, useAnimate, useMotionValue } from 'mo
 import { ArrowUp, MessageSquare, X } from 'lucide-react'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { ElasticIndicator } from '../../../design-system/motion/indicator'
-import { morphFade } from '../../../design-system/motion/motion-tokens'
-import { draw, fade, press, pressIcon, shake, swap, transitions } from '../../../design-system/motion/presets'
-import { iconSize } from '../../../design-system/tokens/tokens'
+import { defocus, draw, fade, press, pressIcon, shake, swap, transitions } from '../../../design-system/motion/presets'
+import { blur, delay, duration, iconSize } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { cx } from '../../../utilities/cx'
@@ -90,8 +89,14 @@ function Face({ id, onSize, className, children, reduced }: { id: Phase; onSize:
     observer.observe(el)
     return () => observer.disconnect()
   }, [id, onSize])
+  // A short crossfade with no empty frame: the new face starts before the old one has gone, soft, so two lines of text are never readable together.
   return (
-    <motion.div className={styles.face} {...morphFade(reduced)}>
+    <motion.div
+      className={styles.face}
+      initial={reduced ? false : { opacity: 0, filter: defocus(blur.soft) }}
+      animate={{ opacity: 1, filter: 'blur(0px)', transitionEnd: { filter: 'none' }, transition: { duration: reduced ? 0 : duration.fast, delay: reduced ? 0 : delay.follow, ease: 'linear' } }}
+      exit={{ opacity: 0, filter: reduced ? 'blur(0px)' : defocus(blur.exit), transition: { duration: reduced ? 0 : duration.instant, ease: 'linear' } }}
+    >
       <div ref={inner} className={cx(styles.measure, className)}>
         {children}
       </div>
@@ -100,6 +105,12 @@ function Face({ id, onSize, className, children, reduced }: { id: Phase; onSize:
 }
 
 /** A feedback button that grows into a panel with five faces and a note, becomes a thank you once sent, then folds back into the button. */
+/** The old words leave before the new ones arrive, so two lines are never printed on top of each other. */
+const textSwap = () => {
+  const base = swap()
+  return { ...base, exit: { ...base.exit, transition: { duration: duration.instant } }, transition: { ...base.transition, delay: duration.instant } }
+}
+
 export function FeedbackWidget({
   label = 'Share feedback',
   title = 'How is this page working?',
@@ -147,16 +158,27 @@ export function FeedbackWidget({
   }, [])
 
   const target = sizes[phase]
+  // While the surface is between sizes the faces sit on its centre, so it always has their content in view.
+  const shape = useRef<HTMLDivElement>(null)
+  const shownPhase = useRef(phase)
+  useLayoutEffect(() => {
+    if (shownPhase.current === phase) return
+    shownPhase.current = phase
+    shape.current?.setAttribute('data-morphing', '')
+  }, [phase])
   useEffect(() => {
     if (!target) return
+    const settle = () => shape.current?.removeAttribute('data-morphing')
     if (!placed.current || reduced) {
       placed.current = true
       width.set(target.w)
       height.set(target.h)
+      settle()
       return
     }
     const a = animate(width, target.w, transitions.morph)
     const b = animate(height, target.h, transitions.morph)
+    void Promise.all([a.then(() => {}), b.then(() => {})]).then(settle)
     return () => {
       a.stop()
       b.stop()
@@ -254,7 +276,7 @@ export function FeedbackWidget({
   return (
     <div ref={root} className={cx(styles.root, className)} data-house data-side={side} data-align={align}>
       <div className={styles.anchor}>
-        <motion.div className={styles.shape} data-phase={phase} style={{ width, height }}>
+        <motion.div ref={shape} className={styles.shape} data-phase={phase} style={{ width, height }}>
           <AnimatePresence initial={false}>
             {phase === 'idle' && (
               <Face key="idle" id="idle" onSize={onSize} reduced={reduced}>
@@ -305,7 +327,7 @@ export function FeedbackWidget({
                   </div>
                   <p className={styles.caption} aria-hidden="true">
                     <AnimatePresence initial={false} mode="popLayout">
-                      <motion.span key={active?.value ?? 'hint'} className={active ? styles.chosen : undefined} {...(reduced ? fade : swap())}>
+                      <motion.span key={active?.value ?? 'hint'} className={active ? styles.chosen : undefined} {...(reduced ? fade : textSwap())}>
                         {active?.label ?? hint}
                       </motion.span>
                     </AnimatePresence>

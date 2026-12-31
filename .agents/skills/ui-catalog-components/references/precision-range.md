@@ -52,11 +52,11 @@ Built from: `segmented-control`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-soft`, `--card-pad`, `--control-height-sm`, `--foreground`, `--radius-control`, `--radius-surface`, `--ring`, `--shadow-accent`, `--shadow-resting`, `--slider-track`, `--surface`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--accent-soft`, `--border-strong`, `--card-pad`, `--control-height-sm`, `--foreground`, `--radius-control`, `--radius-surface`, `--ring`, `--shadow-accent`, `--shadow-resting`, `--surface`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--card-pad`, `--control-height-sm`, `--radius-control`, `--radius-surface`, `--slider-track`, `--space-3`, `--space-4`, `--space-6`.
+Follows the density mode through `--card-pad`, `--control-height-sm`, `--radius-control`, `--radius-surface`, `--space-3`, `--space-4`, `--space-6`.
 
 ## Motion
 
@@ -68,6 +68,10 @@ Follows the density mode through `--card-pad`, `--control-height-sm`, `--radius-
 ## Accessibility
 
 - Handles `ArrowRight`, `ArrowUp`, `ArrowLeft`, `ArrowDown`, `Home`, `End`.
+
+## Responsive
+
+- Grows targets to 44px on touch screens.
 
 ## Anti-patterns
 

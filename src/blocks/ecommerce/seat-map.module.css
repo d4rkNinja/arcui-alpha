@@ -9,7 +9,7 @@
 .plan { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-3); padding: 0 var(--card-pad) var(--card-pad); }
 
 .tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--unit) * 28), 1fr)); gap: var(--space-2); }
-.tier { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--space-2); padding: var(--space-2) var(--space-3); min-height: var(--touch-target); border: 0; border-radius: var(--radius-panel); background: var(--surface-muted); box-shadow: inset 0 0 0 var(--border-width) transparent; color: inherit; font: inherit; text-align: start; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard); }
+.tier { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--space-2); padding: var(--space-2) var(--space-3); min-height: var(--touch-target); border: 0; border-radius: var(--radius-panel); background: transparent; box-shadow: inset 0 0 0 var(--border-width) transparent; color: inherit; font: inherit; text-align: start; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard); }
 .tier[aria-pressed='true'] { background: var(--accent-soft); box-shadow: inset 0 0 0 var(--border-width-thick) var(--accent); }
 @media (hover: hover) and (pointer: fine) { .tier[aria-pressed='false']:hover { background: var(--highlight-strong); } }
 .swatch { flex: none; width: var(--space-3); height: var(--space-3); border-radius: var(--radius-xs); }
@@ -26,6 +26,8 @@
 .seat { cursor: pointer; outline: none; transition: opacity var(--duration-standard) var(--ease-standard); }
 .seat[data-mark='sold'], .seat[data-mark='held'] { cursor: not-allowed; }
 .seat[data-dim] { opacity: var(--opacity-faint); }
+.hit { fill: transparent; pointer-events: none; }
+@media (pointer: coarse) { .hit { pointer-events: all; } }
 .halo { fill: transparent; stroke: var(--ring-strong); stroke-width: 1.5; opacity: 0; transition: opacity var(--duration-instant) var(--ease-standard); }
 .seat:focus-visible .halo { opacity: 1; stroke: var(--accent); stroke-width: 2; }
 @media (hover: hover) and (pointer: fine) { .seat:hover .halo { opacity: 1; stroke: var(--foreground); } }

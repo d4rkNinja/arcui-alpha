@@ -50,17 +50,18 @@ export function AttachmentUpload() {
 | `dropLabel` | `string` |  | Label while files hover over the target. |
 | `compactAt` | `number` |  | Once the list holds this many files, the prompt folds to a slim bar so the list has room. A file dragged over brings the icon back. |
 | `showSummary` | `boolean` | `false` | Adds a line under the list with the file count, their total size and a button that clears them all. |
+| `disabled` | `boolean` | `false` | No files can be added, dropped, pasted, retried or removed. The list stays readable. |
 
 ## Composition
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
-Built from: `button`.
+Built from: `button`, `segmented-control`.
 Used by: `import-wizard`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--border-strong`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--success`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-soft`, `--border-strong`, `--danger`, `--danger-text`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--success`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
 
 ## Density
 

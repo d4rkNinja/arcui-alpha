@@ -51,7 +51,8 @@
 .or { display: flex; align-items: center; gap: var(--space-3); font-size: var(--text-xs); color: var(--text-muted); }
 .or::before, .or::after { content: ''; flex: 1; height: var(--border-width); background: var(--border); }
 .form { display: flex; flex-direction: column; gap: var(--space-4); }
-.form > [role='status']:empty { margin-top: calc(var(--space-4) * -1); }
+/* The gap lives inside the collapsing line, so it opens with the line instead of jumping ahead of it. */
+.live { margin-top: calc(var(--space-4) * -1); }
 .passwordWrap { position: relative; }
 .forgot {
   position: absolute; inset-block-start: 0; inset-inline-end: 0;
@@ -62,11 +63,10 @@
 }
 .forgot::after { content: ''; position: absolute; inset: calc(var(--unit) * -1.5) calc(var(--unit) * -1); }
 .clip { overflow: hidden; }
-.reset { margin: 0; font-size: var(--text-sm); color: var(--text-secondary); overflow-wrap: anywhere; }
+.reset { margin: 0; padding-top: var(--space-4); font-size: var(--text-sm); color: var(--text-secondary); overflow-wrap: anywhere; }
 
 .swapRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-1); font-size: var(--text-sm); color: var(--text-secondary); }
-.note { margin: 0; font-size: var(--text-sm); color: var(--text-secondary); text-align: center; }
-.note:empty { margin-top: calc(var(--space-4) * -1); }
+.note { margin: 0; padding-top: var(--space-4); font-size: var(--text-sm); color: var(--text-secondary); text-align: center; }
 .terms { margin: 0; font-size: var(--text-xs); line-height: var(--leading-relaxed); color: var(--text-secondary); text-align: center; }
 .terms a { position: relative; color: var(--link-accent); text-underline-offset: var(--space-0-5); border-radius: var(--radius-xs); }
 

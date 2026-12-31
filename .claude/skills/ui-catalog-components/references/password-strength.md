@@ -57,11 +57,11 @@ Used by: `security-settings`.
 
 ## Tokens
 
-`--accent-line`, `--border-strong`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-height`, `--field-pad-x`, `--field-shadow`, `--foreground`, `--radius-control`, `--success`, `--surface-muted`, `--text-muted`, `--warning`
+`--accent-line`, `--border-strong`, `--card-edge`, `--card-pad`, `--card-shadow`, `--danger`, `--danger-text`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-height`, `--field-pad-x`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-panel`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--warning`
 
 ## Density
 
-Follows the density mode through `--field-height`, `--radius-control`, `--space-3`, `--space-4`.
+Follows the density mode through `--card-pad`, `--field-height`, `--radius-control`, `--radius-panel`, `--space-3`, `--space-4`.
 
 ## Motion
 

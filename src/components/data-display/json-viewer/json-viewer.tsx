@@ -514,6 +514,8 @@ export const JsonViewer = forwardRef<HTMLDivElement, JsonViewerProps>(function J
                     {row.name === null ? rootName : typeof row.name === "number" ? row.name : <Highlight text={row.name} needle={mark} current={isCurrentMatch} />}
                   </span>
                   <span className={styles.colon} aria-hidden="true">{row.name === null && branch ? "" : ":"}</span>
+                  {/* A space in the text, not on screen, so the visible words match the name word for word. */}
+                  {" "}
                   {branch
                     ? <span className={styles.summary}>
                         {!row.open ? <span className={styles.preview}>{previewText(row)}</span> : null}

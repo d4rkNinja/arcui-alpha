@@ -486,7 +486,7 @@ export function CollabCursors({
           {phase === 'error' && <CircleAlert size={iconSize.sm} aria-hidden="true" />}
           {phase === 'accepted' && <Check size={iconSize.sm} aria-hidden="true" />}
           <AnimatePresence mode="popLayout" initial={false}>
-            <motion.span key={statusText} className={s.statusText} initial={{ opacity: 0, y: reduced ? 0 : 10 }} animate={{ opacity: 1, y: 0, transition: { duration: reduced ? 0 : duration.standard, ease: [...easing.enter] } }} exit={{ opacity: 0, y: reduced ? 0 : -10, transition: { duration: reduced ? 0 : duration.exit } }}>{statusText}</motion.span>
+            <motion.span key={statusText} className={s.statusText} initial={{ opacity: 0, y: reduced ? 0 : 10 }} animate={{ opacity: 1, y: 0, transition: { duration: reduced ? 0 : duration.fast, delay: reduced ? 0 : duration.instant, ease: [...easing.enter] } }} exit={{ opacity: 0, y: reduced ? 0 : -10, transition: { duration: reduced ? 0 : duration.instant } }}>{statusText}</motion.span>
           </AnimatePresence>
         </div>
         {busy ? (

@@ -5,19 +5,20 @@
 .description { margin: 0; color: var(--text-secondary); font-size: var(--text-base); text-wrap: balance; }
 @container (min-width: 640px) { .title { font-size: var(--text-3xl); } }
 
-.field { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); width: 100%; margin: 0; padding: 0; list-style: none; touch-action: pan-y; }
-@container (min-width: 440px) { .field { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.field { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-1); width: 100%; margin: 0; padding: 0; list-style: none; touch-action: pan-y; }
+@container (min-width: 320px) { .field { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @container (min-width: 560px) { .field { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 @container (min-width: 800px) { .field { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
 .highlight { z-index: -1; border-radius: var(--radius-panel); background: var(--highlight); }
 .cell { display: flex; min-width: 0; }
-.hit { appearance: none; display: flex; flex: 1 1 auto; align-items: center; justify-content: center; min-width: 0; min-height: calc(var(--unit) * 26); padding: var(--space-3) var(--space-1); border: 0; border-radius: var(--radius-panel); background: none; color: inherit; font: inherit; cursor: pointer; }
+.hit { appearance: none; display: flex; flex: 1 1 auto; align-items: center; justify-content: center; min-width: 0; min-height: calc(var(--unit) * 20); padding: var(--space-2) var(--space-1); border: 0; border-radius: var(--radius-panel); background: none; color: inherit; font: inherit; cursor: pointer; }
 .hit[data-static] { cursor: default; }
 .hit:focus-visible { outline: var(--border-width-thick) solid var(--ring-strong); outline-offset: calc(var(--border-width-thick) * -1); }
+@container (min-width: 800px) { .hit { min-height: calc(var(--unit) * 26); padding-block: var(--space-3); } .field { gap: var(--space-2); } }
 .body { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); max-width: 100%; will-change: transform; }
 .mark { display: grid; width: var(--space-10); height: var(--space-10); transition: scale var(--duration-spring) var(--ease-spring); }
 .svg { width: 100%; height: 100%; }
-.name { overflow: hidden; max-width: 100%; color: var(--text-secondary); font-size: var(--text-sm); text-overflow: ellipsis; white-space: nowrap; transition: color var(--duration-fast) var(--ease-standard); }
+.name { overflow: hidden; max-width: 100%; color: var(--text-secondary); font-size: var(--text-xs); text-overflow: ellipsis; white-space: nowrap; transition: color var(--duration-fast) var(--ease-standard); }
 @media (hover: hover) and (pointer: fine) {
   button.hit:hover .mark { scale: 1.14; }
   button.hit:hover .name { color: var(--foreground); }
@@ -44,4 +45,13 @@ button.hit:active .mark { scale: var(--scale-press); }
 
 @media (prefers-reduced-motion: reduce) {
   .mark, .name, .story { transition: none; }
+}
+
+/* The wall arrives once, row by row, the first time it scrolls into view. */
+[data-reveal] .cell { transition: opacity var(--duration-considered) var(--ease-enter), translate var(--duration-considered) var(--ease-enter); transition-delay: calc(var(--delay-follow) * var(--i) / 3); }
+[data-reveal="waiting"] .cell { translate: 0 var(--distance-md); transition: none; }
+
+/* Paper has no scrolling, so a section still waiting to be scrolled into view prints as if it had been. */
+@media print {
+  [data-reveal="waiting"] .cell { translate: none; }
 }

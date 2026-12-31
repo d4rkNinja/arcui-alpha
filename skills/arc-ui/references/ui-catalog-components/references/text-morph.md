@@ -41,22 +41,29 @@ export function PublishButton({ state }: { state: "idle" | "busy" | "done" }) {
 
 Use once per view, on the thing that changed or the thing to read first. Body text stays still.
 
+Built from: `button`.
 Used by: `budget-variance`, `delivery-tracker`, `docs-sidebar`, `selection-toolbar`, `team-members`, `token-budget`, `tool-step`.
+
+## Tokens
+
+`--border-strong`, `--success`, `--text-muted`, `--warning`
 
 ## Density
 
-Sizes are fixed artwork or inherit from its container.
+Follows the density mode through `--space-3`, `--space-8`.
 
 ## Motion
 
 - Entrances and exits are animated and can be interrupted.
 - Position and size changes are animated with shared layout.
+- State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 
 ## Accessibility
 
 - The plain label is in a visually hidden span; the animated glyphs are aria-hidden.
 - It does not announce changes. Wrap it in your own aria-live region if a status change must be announced.
+- Announces results to screen readers.
 
 ## Anti-patterns
 

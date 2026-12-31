@@ -54,7 +54,7 @@ Stack fields with `--space-4`. Every field has a visible label. Put help in `des
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--accent-soft`, `--card-edge`, `--card-shadow`, `--check-size`, `--danger`, `--field-bg`, `--field-border-hover`, `--field-gap`, `--field-shadow`, `--foreground`, `--radius-panel`, `--row-height`, `--shadow-accent`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-line`, `--accent-soft`, `--card-edge`, `--card-shadow`, `--check-size`, `--danger`, `--danger-text`, `--field-bg`, `--field-border-hover`, `--field-gap`, `--field-shadow`, `--foreground`, `--radius-panel`, `--row-height`, `--shadow-accent`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
@@ -63,6 +63,8 @@ Follows the density mode through `--check-size`, `--radius-panel`, `--row-height
 ## Motion
 
 - A `GlideHighlight` follows the pointer and keyboard between rows.
+- Presets: `swap`, `transitions`.
+- Entrances and exits are animated and can be interrupted.
 - Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
@@ -71,6 +73,7 @@ Follows the density mode through `--check-size`, `--radius-panel`, `--row-height
 
 - Uses a fieldset and legend with native radio inputs wrapped in labels.
 - The highlight and dot are aria-hidden decoration.
+- Announces results to screen readers.
 
 ## Responsive
 

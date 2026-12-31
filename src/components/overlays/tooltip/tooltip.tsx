@@ -7,6 +7,7 @@ import * as TooltipPrimitive from "@radix-ui/react-tooltip";
 import { AnimatePresence, motion } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
+import { tooltipGroup } from "../../../design-system/tokens/tokens";
 import styles from "./tooltip.module.css";
 
 export interface TooltipProps {
@@ -17,8 +18,9 @@ export interface TooltipProps {
   shortcut?: string;
 }
 
-const DELAY = 180;
-const SKIP_WINDOW = 300;
+// A first tooltip waits for a resting pointer; while warm, neighbours answer at once.
+const DELAY = tooltipGroup.open * 1000;
+const SKIP_WINDOW = tooltipGroup.skip * 1000;
 
 /* Every Tooltip brings its own provider, so the skip window is shared here: while any tooltip is open, and briefly after the last one closes, the next opens without delay or travel. */
 let warm = false;
@@ -67,14 +69,18 @@ export function Tooltip({ content, children, side = "top", shortcut }: TooltipPr
   const [open, setOpen] = useState(false);
   const [instant, setInstant] = useState(false);
   const touchOpen = useRef<boolean | null>(null);
+  /** True while keyboard focus is what opens the tooltip, so tabbing back and forth does not replay the travel. */
+  const keyboardOpen = useRef(false);
   useEffect(() => {
     if (!open) return;
     warmth.opened();
     return warmth.closed;
   }, [open]);
   return <TooltipPrimitive.Provider delayDuration={DELAY} skipDelayDuration={0}>
-    <TooltipPrimitive.Root open={open} delayDuration={isWarm ? 0 : DELAY} onOpenChange={next => { if (next) setInstant(warmth.get()); setOpen(next); }}>
+    <TooltipPrimitive.Root open={open} delayDuration={isWarm ? 0 : DELAY} onOpenChange={next => { if (next) setInstant(warmth.get() || keyboardOpen.current); else keyboardOpen.current = false; setOpen(next); }}>
       <TooltipPrimitive.Trigger asChild className={styles.trigger}
+        onFocusCapture={event => { keyboardOpen.current = event.target instanceof HTMLElement && event.target.matches(':focus-visible'); }}
+        onPointerEnter={() => { keyboardOpen.current = false; }}
         onPointerDown={event => {
           // Radix updates open on pointerdown and focus before the tap completes.
           // Only passive help glyphs toggle on tap. Links and actions keep their own click.

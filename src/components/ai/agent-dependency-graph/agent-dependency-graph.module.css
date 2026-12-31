@@ -1,0 +1,44 @@
+.workers { display: flex; align-items: center; gap: var(--space-2); }
+.split { display: grid; gap: var(--space-5); grid-template-columns: minmax(0, 1fr); align-items: start; min-width: 0; }
+@container (min-width: 560px) { .split { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); } .inspect { position: sticky; top: var(--space-4); } }
+.column { container-type: inline-size; display: grid; gap: var(--space-3); min-width: 0; }
+.tally { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+
+/* Layers stack downwards, so the graph fits any width without scrolling sideways. */
+.graph { position: relative; display: grid; gap: var(--space-5); min-width: 0; }
+.edges { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.edgeGroup { transition: opacity var(--duration-standard) var(--ease-standard); }
+.edgeGroup[data-dim] { opacity: var(--opacity-muted); }
+.edge, .edgeDone, .flow { fill: none; }
+.edge { stroke: var(--border-strong); stroke-width: var(--border-width); }
+.edgeDone { stroke: var(--text-muted); stroke-width: var(--border-width-medium); }
+.flow { stroke: var(--accent); stroke-width: var(--border-width-thick); stroke-linecap: round; stroke-dasharray: 2 8; animation: flow var(--loop-spin) linear infinite; animation-play-state: paused; }
+.graph[data-playing] .flow { animation-play-state: running; }
+@keyframes flow { to { stroke-dashoffset: -10; } }
+.layer { display: flex; justify-content: center; align-items: stretch; gap: var(--space-2); min-width: 0; }
+.node { position: relative; display: flex; flex: 1 1 0; align-items: center; justify-content: center; gap: var(--space-1-5); box-sizing: border-box; min-width: 0; max-width: calc(var(--unit) * 44); min-height: var(--control-height-lg); overflow: hidden; padding: var(--space-1-5) var(--space-2); border: var(--border-width) solid var(--border); border-radius: var(--radius-control); background: var(--surface); color: var(--foreground); font: var(--weight-medium) var(--text-sm) / var(--leading-snug) var(--font-body); cursor: pointer; transition: var(--transition-colors), opacity var(--duration-standard) var(--ease-standard), scale var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard); }
+.node[data-state="pending"] { border-style: dashed; border-color: var(--border-strong); color: var(--text-secondary); }
+.node[data-state="running"] { border-color: var(--accent-line); background: var(--accent-soft); }
+.node[data-state="failed"] { border-color: var(--danger); }
+.node[data-dim] { opacity: var(--opacity-muted); }
+.node[data-shown] { box-shadow: 0 0 0 var(--border-width-medium) var(--foreground); }
+.node:active { scale: var(--press-scale); }
+.node:focus-visible { outline: var(--focus-outline-width) solid var(--accent); outline-offset: var(--focus-outline-offset); }
+@media (hover: hover) and (pointer: fine) { .node:hover { border-color: var(--field-border-hover); } }
+@media (pointer: coarse) { .node { min-height: var(--touch-target); } }
+.nodeTitle { min-width: 0; text-align: center; text-wrap: balance; overflow-wrap: break-word; }
+.progress { position: absolute; inset-inline: 0; bottom: 0; height: var(--space-0-5); transform-origin: left; background: var(--accent); opacity: 0; transition: opacity var(--duration-standard) var(--ease-standard); }
+.progress[data-on] { opacity: 1; }
+
+.inspect { display: grid; align-content: start; gap: var(--space-3); min-width: 0; }
+.inspectHead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-height: var(--control-height-xs); }
+.follow { margin-inline-start: auto; }
+.detail { position: relative; min-width: 0; }
+.detailIn { display: grid; gap: var(--space-3); min-width: 0; }
+.facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-1) var(--space-3); margin: 0; }
+.facts dt { color: var(--text-muted); }
+.facts dd { margin: 0; text-align: end; font-variant-numeric: tabular-nums; }
+.log { display: grid; align-content: start; gap: var(--space-0-5); min-height: calc(var(--unit) * 18); margin: 0; padding: var(--space-2) var(--space-3); list-style: none; border-radius: var(--radius-control); background: var(--surface-muted); font: var(--weight-regular) var(--text-xs) / var(--leading-relaxed) var(--font-mono); overflow-wrap: anywhere; }
+@container (max-width: 420px) { .layer { gap: var(--space-1); } .node { flex-direction: column; gap: var(--space-0-5); padding-inline: var(--space-1); font-size: var(--text-xs); } }
+@media (prefers-reduced-motion: reduce) { .node, .edgeGroup, .progress { transition: none; } .node:active { scale: none; } .flow { animation: none; } }
+:root[data-motion="reduced"] .flow { animation: none; }

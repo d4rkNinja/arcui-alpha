@@ -9,7 +9,7 @@ import { InputGroup, InputGroupInput } from '../../components/inputs/input-group
 import { SearchField } from '../../components/inputs/search-field/search-field'
 import { Select } from '../../components/inputs/select/select'
 import { TextMorph } from '../../components/typography/text-morph/text-morph'
-import { collapse, pop, transitions } from '../../design-system/motion/presets'
+import { collapse, enter, pop, transitions } from '../../design-system/motion/presets'
 import { duration, iconSize } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
@@ -105,7 +105,11 @@ export function TeamMembers({ seats = 12 }: {
     setRemoving(null)
     window.requestAnimationFrame(() => list.current?.querySelector<HTMLElement>(`[data-remove="${email}"]`)?.focus())
   }
-  const remove = (m: Member) => {
+  const trail = reduced ? { initial: false as const, exit: { opacity: 0, transition: transitions.instant } } : enter
+  const remove = (m: Member, row: Element | null | undefined) => {
+    // Keep the keyboard in the list: move to the neighbouring row's remove button.
+    const neighbour = row?.nextElementSibling ?? row?.previousElementSibling
+    neighbour?.querySelector<HTMLElement>('[data-remove]')?.focus({ preventScroll: true })
     setMembers((current) => current.filter((x) => x.email !== m.email))
     setRemoving(null)
     setStatus(`${m.name} was removed.`)
@@ -189,13 +193,13 @@ export function TeamMembers({ seats = 12 }: {
         <div className={s.group}>
           <div className={s.groupHead}>
             <h4>Members <span>{members.length}</span></h4>
-            <div className={s.search}><SearchField label="Search members" placeholder="Search by name or email" value={query} onValueChange={setQuery} /></div>
+            <div className={s.search}><SearchField label="Search members" placeholder="Name or email" value={query} onValueChange={setQuery} /></div>
           </div>
           <ul ref={list} aria-label="Members">
             <AnimatePresence initial={false}>
               {shown.map((m) => (
                 <motion.li key={m.email} className={s.clip} {...collapse} onKeyDown={(e) => { if (e.key === 'Escape' && removing === m.email) { e.stopPropagation(); cancelRemove(m.email) } }}>
-                  <div className={s.row} data-removing={removing === m.email || undefined}>
+                  <div className={s.row}>
                     <span className={s.identity}>
                       <Avatar name={m.name} size="md" status={m.online ? 'online' : undefined} />
                       <span className={s.who}>
@@ -203,25 +207,27 @@ export function TeamMembers({ seats = 12 }: {
                         <span className={s.meta}>{m.email}</span>
                       </span>
                     </span>
-                    {removing === m.email ? (
-                      <span className={s.confirm}>
-                        <span>Remove {m.name.split(' ')[0]}?</span>
-                        <Button size="sm" variant="danger" autoFocus onClick={() => remove(m)}>Remove</Button>
-                        <Button size="sm" variant="ghost" onClick={() => cancelRemove(m.email)}>Cancel</Button>
-                      </span>
-                    ) : (
-                      <>
-                        <span className={s.active}>{m.active}</span>
-                        <span className={s.role}>
-                          {m.role === 'Owner'
-                            ? <span className={s.owner}><Crown size={iconSize.sm} aria-hidden="true" />Owner</span>
-                            : <Select variant="inline" value={m.role} label={`Role for ${m.name}`} options={roleOptions} onValueChange={(r) => { setMembers((current) => current.map((x) => (x.email === m.email ? { ...x, role: r as Role } : x))); setStatus(`${m.name} is now ${r}.`) }} />}
-                        </span>
-                        <span className={s.remove}>
-                          {m.role !== 'Owner' && <Button type="button" variant="ghost" size="sm" iconOnly data-remove={m.email} aria-label={`Remove ${m.name}`} onClick={() => setRemoving(m.email)}><UserX size={iconSize.md} aria-hidden="true" /></Button>}
-                        </span>
-                      </>
-                    )}
+                    <AnimatePresence mode="popLayout" initial={false}>
+                      {removing === m.email ? (
+                        <motion.span key="confirm" className={s.confirm} {...trail}>
+                          <span>Remove {m.name.split(' ')[0]}?</span>
+                          <Button size="sm" variant="danger" autoFocus onClick={(e) => remove(m, e.currentTarget.closest('li'))}>Remove</Button>
+                          <Button size="sm" variant="ghost" onClick={() => cancelRemove(m.email)}>Cancel</Button>
+                        </motion.span>
+                      ) : (
+                        <motion.span key="cells" className={s.cells} {...trail}>
+                          <span className={s.active}>{m.active}</span>
+                          <span className={s.role}>
+                            {m.role === 'Owner'
+                              ? <span className={s.owner}><Crown size={iconSize.sm} aria-hidden="true" />Owner</span>
+                              : <Select variant="inline" value={m.role} label={`Role for ${m.name}`} options={roleOptions} onValueChange={(r) => { setMembers((current) => current.map((x) => (x.email === m.email ? { ...x, role: r as Role } : x))); setStatus(`${m.name} is now ${r}.`) }} />}
+                          </span>
+                          <span>
+                            {m.role !== 'Owner' && <Button type="button" variant="ghost" size="sm" iconOnly data-remove={m.email} aria-label={`Remove ${m.name}`} onClick={() => setRemoving(m.email)}><UserX size={iconSize.md} aria-hidden="true" /></Button>}
+                          </span>
+                        </motion.span>
+                      )}
+                    </AnimatePresence>
                   </div>
                 </motion.li>
               ))}

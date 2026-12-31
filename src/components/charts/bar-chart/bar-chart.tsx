@@ -160,11 +160,14 @@ function TickLabel({ value, scale, height, avoid, format }: { value: number; sca
   </motion.span>;
 }
 
-function AxisLabel({ text, size, shift, place, frame, reduced }: { text: string; size: number; shift: number; place: number; frame: Frame; reduced: boolean }) {
+function AxisLabel({ text, size, shift, stride, place, frame, reduced }: { text: string; size: number; shift: number; stride: number; place: number; frame: Frame; reduced: boolean }) {
   const slot = usePlace(place, reduced);
   // Centred under its bar and carried by the zoom. A label at either end keeps the nudge that holds it inside the settled plot.
   const x = useTransform(() => centerOf(frame, slot.get()) - size / 2 + shift);
-  return <motion.span className={styles.axisLabel} style={{ x }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: fadeFast }} transition={{ duration: duration.standard, ease: [...ease.standard] }}>{text}</motion.span>;
+  // While the axis is still zoomed out, neighbours would print over each other, so a label shows only once it has room.
+  // Settled labels are at least this far apart, so they rest fully opaque.
+  const room = useTransform(() => clamp((frame.width.get() * frame.unit.get() * stride - size) / 6, 0, 1));
+  return <motion.span className={styles.axisLabel} style={{ x }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: fadeFast }} transition={{ duration: duration.standard, ease: [...ease.standard] }}><motion.span style={{ opacity: room }}>{text}</motion.span></motion.span>;
 }
 
 /** Axis labels that fit once the range has settled: every label, else every second, third, and so on, counted back from the latest so the newest date always shows and spacing stays even. */
@@ -293,6 +296,11 @@ export function BarChart({ data, label, period, unit = "", averageLabel = "Daily
     return () => observer.disconnect();
   }, [labelTexts, width]);
   const shownLabels = useMemo(() => fittingLabels(data, plotWidth, labelSizes), [data, plotWidth, labelSizes]);
+  /** Slots between one shown label and the next, the tightest pair winning. */
+  const stride = useMemo(() => {
+    const places = data.flatMap((item, at) => shownLabels.has(item.key) ? [at] : []);
+    return places.length > 1 ? Math.min(...places.slice(1).map((at, i) => at - places[i]!)) : data.length;
+  }, [data, shownLabels]);
 
   // A new range zooms the time axis around the latest bar, rescales the gridlines, and moves the average, all on springs that can be retargeted mid-flight.
   useEffect(() => {
@@ -382,7 +390,7 @@ export function BarChart({ data, label, period, unit = "", averageLabel = "Daily
       </div>
       <div className={styles.axis} aria-hidden="true">
         <AnimatePresence initial={false}>
-          {data.map((item, at) => item.axisLabel && shownLabels.has(item.key) ? <AxisLabel key={`${item.key}:${item.axisLabel}`} text={item.axisLabel} size={labelSizes[item.axisLabel] ?? 0} shift={shownLabels.get(item.key) ?? 0} place={last - at} frame={frame} reduced={reduced} /> : null)}
+          {data.map((item, at) => item.axisLabel && shownLabels.has(item.key) ? <AxisLabel key={`${item.key}:${item.axisLabel}`} text={item.axisLabel} size={labelSizes[item.axisLabel] ?? 0} shift={shownLabels.get(item.key) ?? 0} stride={stride} place={last - at} frame={frame} reduced={reduced} /> : null)}
         </AnimatePresence>
         <span ref={measure} className={styles.measure}>{labelTexts.split("\n").filter(Boolean).map(text => <span key={text} data-text={text}>{text}</span>)}</span>
       </div>

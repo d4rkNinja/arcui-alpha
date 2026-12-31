@@ -60,18 +60,19 @@ declare function save(markdown: string): void;
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
-Built from: `button`.
+Built from: `button`, `copy-button`, `segmented-control`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--accent-strong`, `--accent-subtle`, `--border-strong`, `--control-height-sm`, `--foreground`, `--menu-item-radius`, `--menu-pad`, `--radius-panel`, `--shadow-floating`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-line`, `--accent-soft`, `--accent-strong`, `--accent-subtle`, `--border-strong`, `--card-edge`, `--card-pad`, `--card-shadow`, `--control-height-sm`, `--foreground`, `--menu-item-radius`, `--menu-pad`, `--radius-control`, `--radius-panel`, `--shadow-floating`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-sm`, `--radius-panel`, `--space-3`, `--space-4`.
+Follows the density mode through `--card-pad`, `--control-height-sm`, `--radius-control`, `--radius-panel`, `--space-3`, `--space-4`.
 
 ## Motion
 
+- Presets: `collapse`.
 - Entrances and exits are animated and can be interrupted.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.

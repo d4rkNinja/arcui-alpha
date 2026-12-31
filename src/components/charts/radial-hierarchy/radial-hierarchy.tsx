@@ -181,7 +181,16 @@ export function RadialHierarchy({
   const rootTotal = root?.value ?? 0
   const empty = rootTotal <= 0
 
+  // Opening a segment removes the row or step that was pressed, which would drop keyboard focus on the page.
+  const ringRef = useRef<HTMLDivElement>(null)
+  const refocus = useRef(false)
+  useEffect(() => {
+    if (refocus.current && document.activeElement === document.body) ringRef.current?.focus({ preventScroll: true })
+    refocus.current = false
+  }, [focusNode?.id])
+
   const setFocus = (id: string) => {
+    refocus.current = document.activeElement !== document.body
     if (focusProp === undefined) setInnerFocus(id)
     onFocusChange?.(id)
     setKb(null)
@@ -327,6 +336,7 @@ export function RadialHierarchy({
         <div className={s.stage} ref={stageRef} style={{ minHeight: px }}>
           {loading ? <ChartState state="loading" shape="ring" height={px} /> : empty ? <ChartState state="empty" shape="ring" height={px} message={emptyLabel} /> : (
             <div
+              ref={ringRef}
               className={s.ring}
               role="group"
               tabIndex={0}

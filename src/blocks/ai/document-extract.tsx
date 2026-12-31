@@ -67,6 +67,8 @@ interface Value {
   confidence: number
   note?: string
   status: 'read' | 'checked' | 'edited' | 'accepted'
+  /** What the run read, kept so an edit can be compared and undone. */
+  read?: string
 }
 interface Row {
   cells: string[]
@@ -171,7 +173,7 @@ export function DocumentExtract({ schema = invoiceSchema, reviewThreshold = 0.8,
     const ev = script[step]
     if (!ev) { setPhase('done'); setLive(`Finished. ${flagged} values need a check.`); return }
     if (ev.row) setRows((r) => [...r, { cells: ev.row ?? [], confidence: ev.confidence }])
-    else setValues((v) => ({ ...v, [ev.path]: { text: ev.value ?? '', source: ev.source, confidence: ev.confidence, note: ev.note, status: 'read' } }))
+    else setValues((v) => ({ ...v, [ev.path]: { text: ev.value ?? '', read: ev.value ?? '', source: ev.source, confidence: ev.confidence, note: ev.note, status: 'read' } }))
     setStep(step + 1)
   }, running ? TICK_MS : null)
 
@@ -197,8 +199,14 @@ export function DocumentExtract({ schema = invoiceSchema, reviewThreshold = 0.8,
     setPhase('running')
     setLive('Reading the document. This run is simulated.')
   }
-  const stop = () => { setPhase('stopped'); setLive('Reading stopped') }
-  const edit = (key: string, text: string) => setValues((v) => ({ ...v, [key]: { ...(v[key] ?? { confidence: 1 }), text, status: 'edited' } as Value }))
+  const stop = () => { setPhase('stopped'); setLive('Reading stopped. Resume keeps the values already read.') }
+  const resume = () => { setView('fields'); setPhase('running'); setLive('Reading resumed') }
+  const edit = (key: string, text: string) => setValues((v) => ({ ...v, [key]: { ...(v[key] ?? { confidence: 1 }), text, status: text === v[key]?.read ? 'read' : 'edited' } as Value }))
+  const revert = (key: string) => {
+    setValues((v) => ({ ...v, [key]: { ...v[key], text: v[key].read ?? '', status: 'read' } }))
+    setLive('Restored the value that was read')
+    requestAnimationFrame(() => root.current?.querySelector<HTMLElement>(`[id="${uid}-${key}"]`)?.focus({ preventScroll: true }))
+  }
   const check = (key: string) => {
     setValues((v) => ({ ...v, [key]: { ...v[key], status: 'checked' } }))
     setLive('Marked as checked')
@@ -251,7 +259,7 @@ export function DocumentExtract({ schema = invoiceSchema, reviewThreshold = 0.8,
             aria-describedby={parsed?.error ? `${uid}-${f.key}-err` : low ? `${uid}-${f.key}-note` : undefined}
           />
         ) : (
-          <span className={s.placeholder} aria-hidden data-busy={reading || undefined} />
+          <span className={s.placeholder} aria-hidden data-busy={reading || undefined}><i /></span>
         )}
         <span className={s.mark}>
           {!v ? <span>{f.type === 'money' ? 'Amount' : f.type === 'date' ? 'Date' : f.type === 'iban' ? 'IBAN' : f.type === 'currency' ? 'Code' : 'Text'}</span>
@@ -270,6 +278,13 @@ export function DocumentExtract({ schema = invoiceSchema, reviewThreshold = 0.8,
                 <AlertTriangle size={iconSize.sm} aria-hidden />
                 <span id={`${uid}-${f.key}-note`}>{v.note}</span>
                 <Button type="button" variant="soft" size="sm" className={s.looks} aria-label={`${f.label} looks right`} onClick={() => check(f.key)}>Looks right</Button>
+              </div>
+            </motion.div>
+          ) : v?.status === 'edited' && v.read !== undefined ? (
+            <motion.div key="edited" className={s.note} data-tone="edited" {...expand}>
+              <div className={s.noteBody}>
+                <span>Read as {v.read || 'empty'}</span>
+                <Button type="button" variant="ghost" size="sm" aria-label={`Restore ${f.label} to what was read`} onClick={() => revert(f.key)}>Restore</Button>
               </div>
             </motion.div>
           ) : null}
@@ -292,11 +307,14 @@ export function DocumentExtract({ schema = invoiceSchema, reviewThreshold = 0.8,
       <header className={s.head}>
         <div className={s.titles}>
           <h3 className={s.title}>{schema.title} extraction</h3>
-          <p className={s.file}><FileText size={iconSize.sm} aria-hidden />fernwood-inv-2041.pdf</p>
+          <p className={s.file}><FileText size={iconSize.sm} aria-hidden />fernwood-inv-2041.pdf, simulated reading</p>
         </div>
-        <Button type="button" variant={running || phase === 'idle' ? 'primary' : 'secondary'} onClick={running ? stop : start}>
-          {running ? <><Square size={iconSize.sm} fill="currentColor" aria-hidden />Stop</> : <><ScanLine size={iconSize.md} aria-hidden />{phase === 'idle' ? 'Extract' : 'Extract again'}</>}
-        </Button>
+        <span className={s.run}>
+          {phase === 'stopped' && <Button type="button" variant="ghost" onClick={start}>Start over</Button>}
+          <Button type="button" variant={phase === 'done' ? 'secondary' : 'primary'} onClick={running ? stop : phase === 'stopped' ? resume : start}>
+            {running ? <><Square size={iconSize.sm} fill="currentColor" aria-hidden />Stop</> : <><ScanLine size={iconSize.md} aria-hidden />{phase === 'idle' ? 'Extract' : phase === 'stopped' ? 'Resume' : 'Extract again'}</>}
+          </Button>
+        </span>
       </header>
 
       <div className={s.body}>
@@ -383,7 +401,7 @@ export function DocumentExtract({ schema = invoiceSchema, reviewThreshold = 0.8,
         <span className={s.model}><ProviderMark provider="anthropic" size="sm" />{MODEL_NAME}<span className={s.clock}><AnimatedCounter value={Number((ticks * TICK_MS / 1000).toFixed(1))} decimals={1} suffix=" s" /></span></span>
         <span className={s.actions}>
           {flagged > 0 && <Button type="button" variant="secondary" onClick={goNext}>Next to check</Button>}
-          <Button type="button" variant={phase === 'done' && !flagged ? 'primary' : 'secondary'} disabled={!filled || running || accepted} onClick={accept}>
+          <Button type="button" variant={phase === 'done' && !flagged ? 'primary' : 'secondary'} disabled={!filled || running} aria-disabled={accepted || undefined} onClick={() => { if (!accepted) accept() }}>
             {accepted ? <><Check size={iconSize.md} aria-hidden />Accepted</> : 'Accept all'}
           </Button>
         </span>

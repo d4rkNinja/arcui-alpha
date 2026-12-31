@@ -3,6 +3,9 @@
 .who h3 { margin: 0; font: var(--weight-medium) var(--text-lg) / var(--leading-snug) var(--font-display); letter-spacing: var(--tracking-snug); }
 .stack { display: flex; flex: 1; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
 .muted { margin: 0; color: var(--text-muted); }
+/* A connected app keeps its name readable: the resync button drops below before the text is crushed. */
+.list li:has(> .stack) { flex-wrap: wrap; }
+.list li > .stack { flex-basis: calc(var(--unit) * 32); }
 .presence { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-3); margin: 0; color: var(--text-muted); }
 .presence[data-online] { color: var(--success); }
 .presence span { color: var(--text-muted); }

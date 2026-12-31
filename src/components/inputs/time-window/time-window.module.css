@@ -173,9 +173,14 @@
   top: calc(var(--space-1) * -1);
   bottom: calc(var(--space-1) * -1);
   min-width: var(--frame-min);
-  border-block: var(--border-width-thick) solid var(--link-accent);
+  border-block: var(--border-width) solid var(--link-accent);
   border-radius: var(--radius-control);
   will-change: left, width;
+}
+
+.grip[data-quiet],
+.edge[data-quiet] {
+  --focus-outline: transparent;
 }
 
 .frame[data-dragging] .grip {
@@ -191,9 +196,9 @@
 
 .edge {
   position: absolute;
-  top: calc(var(--border-width-thick) * -1);
-  bottom: calc(var(--border-width-thick) * -1);
-  width: var(--space-3-5);
+  top: calc(var(--border-width) * -1);
+  bottom: calc(var(--border-width) * -1);
+  width: var(--space-2);
   background: var(--link-accent);
   cursor: ew-resize;
   outline-offset: var(--space-0-5);
@@ -236,8 +241,8 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  width: var(--border-width-thick);
-  height: var(--space-6);
+  width: var(--border-width);
+  height: var(--space-4);
   border-radius: var(--radius-pill);
   background: var(--surface);
   content: '';
@@ -324,4 +329,9 @@
   .edge {
     transition: none;
   }
+}
+
+/* A finger needs more than the drawn handle: the hit area grows outwards, so the two edges never overlap. */
+@media (pointer: coarse) {
+  .edge::before { width: var(--space-5); }
 }

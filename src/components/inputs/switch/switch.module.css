@@ -27,7 +27,9 @@
 .copy { display: grid; gap: var(--space-0-5); min-width: 0; padding-block: calc((var(--control-height-md) - var(--text-sm) * 1.4) / 2); }
 .label { line-height: var(--leading-body); font-weight: var(--weight-medium); }
 .description { color: var(--text-muted); font-size: var(--text-sm); line-height: var(--leading-body); }
-.error { color: var(--danger); font-size: var(--text-sm); line-height: var(--leading-body); }
+/* The negative margin cancels the copy gap, so the slot opens and closes from exactly zero. */
+.errorSlot { display: block; margin-top: calc(-1 * var(--space-0-5)); overflow: hidden; }
+.error { display: block; padding-top: var(--space-0-5); color: var(--danger-text); font-size: var(--text-sm); line-height: var(--leading-body); }
 .switch[data-error] .track { animation: shake var(--duration-considered) var(--ease-standard); }
 @keyframes shake { 20% { translate: calc(-1 * var(--space-1)) 0; } 45% { translate: var(--space-1) 0; } 70% { translate: calc(-1 * var(--space-0-5)) 0; } }
 .tick { position: absolute; inset: 0; margin: auto; width: 70%; height: 70%; fill: none; stroke: var(--control-on); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }

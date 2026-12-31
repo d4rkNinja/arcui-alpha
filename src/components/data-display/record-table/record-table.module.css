@@ -35,7 +35,9 @@ th[aria-sort="ascending"] .sortBtn, th[aria-sort="descending"] .sortBtn { color:
 th[aria-sort="ascending"] .arrow, th[aria-sort="descending"] .arrow { opacity: 1; }
 .openBtn { color: var(--link-accent); text-decoration: underline; text-underline-offset: 2px; }
 .empty { margin: 0; padding: var(--space-8) var(--space-4); color: var(--text-muted); text-align: center; }
+.footClip { overflow: hidden; }
 .foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) var(--space-3) var(--space-2) var(--table-cell-pad-x); border-top: var(--border-width) solid var(--border); color: var(--text-secondary); font-size: var(--text-sm); }
-@media (max-width: 30rem) { .search { max-width: none; } }
-@media (pointer: coarse) { .search { height: var(--touch-target); } .table th, .table td { height: var(--touch-target); } }
+/* On a phone the search takes its own row, so the placeholder is never cut off. */
+@media (max-width: 30rem) { .search { flex-basis: 100%; max-width: none; } }
+@media (pointer: coarse) { .search { height: var(--touch-target); } .table th, .table td { height: var(--touch-target); } .sortBtn, .openBtn { min-width: var(--touch-target); min-height: var(--touch-target); } }
 @media (prefers-reduced-motion: reduce) { .search, .table tbody tr, .arrow, .arrow > svg { transition: none; } }

@@ -42,7 +42,7 @@
 .thinking span { height: var(--space-3); border-radius: var(--radius-pill); background: var(--surface-muted); animation: pulse var(--loop-pulse) var(--ease-in-out) infinite; }
 .thinking span:last-child { width: 64%; }
 
-.action { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-4); padding: var(--space-4); border-radius: var(--radius-panel); background: var(--surface-muted); }
+.action { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-4); }
 .actionText { flex: 1 1 calc(var(--unit) * 56); min-width: 0; }
 .actionTitle { font-weight: var(--weight-medium); }
 

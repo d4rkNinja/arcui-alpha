@@ -137,6 +137,17 @@ export function SplitSignup({
 
   const open = reduced ? { ...collapse, transition: transitions.instant } : collapse
   const swap = reduced ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: transitions.instant } : enter
+  const noteLine = (
+    <div className={s.live} role="status">
+      <AnimatePresence initial={false}>
+        {note && (
+          <motion.div className={s.clip} {...open}>
+            <p className={s.note}>{note}</p>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  )
 
   return (
     <section className={cx(s.root, className)} aria-label={`Sign in to ${brand}`} data-house="">
@@ -194,7 +205,7 @@ export function SplitSignup({
                     <span>Not you?</span>
                     <Button type="button" variant="ghost" size="sm" onClick={() => { setSession(null); setNote(''); setPassword('') }}>Sign out</Button>
                   </div>
-                  <p className={s.note} role="status">{note}</p>
+                  {noteLine}
                 </motion.div>
               ) : (
                 <motion.div key="form" className={s.stack} {...swap}>
@@ -234,7 +245,7 @@ export function SplitSignup({
                         Forgot password?
                       </button>
                     </div>
-                    <div id={`${uid}-reset`} role="status">
+                    <div id={`${uid}-reset`} className={s.live} role="status">
                       <AnimatePresence initial={false}>
                         {reset && (
                           <motion.div className={s.clip} {...open}>
@@ -250,14 +261,14 @@ export function SplitSignup({
                     <span>New to {brand}?</span>
                     <Button type="button" variant="ghost" size="sm" onClick={() => { onCreateAccount?.(); if (!onCreateAccount) setNote('Simulated. Connect onCreateAccount to open your sign up.') }}>Create an account</Button>
                   </div>
-                  <p className={s.note} role="status">{note}</p>
+                  {noteLine}
                 </motion.div>
               )}
             </AnimatePresence>
           </div>
 
           <p className={s.terms}>
-            By continuing you agree to the <a href="#terms">Terms</a> and <a href="#privacy">Privacy Policy</a>.
+            By continuing you agree to the <a href="#terms" onClick={(event) => { event.preventDefault(); setNote('Terms open in your app.') }}>Terms</a> and <a href="#privacy" onClick={(event) => { event.preventDefault(); setNote('Privacy policy opens in your app.') }}>Privacy Policy</a>.
           </p>
         </div>
       </div>

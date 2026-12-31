@@ -28,8 +28,10 @@ export const sources = import.meta.glob<string>(['../components/**/*.{ts,tsx,css
 
 const pascal = (s: string) => s.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join('')
 const human = (s: string) => pascal(s).replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^Ai /, 'AI ')
-const helpers = ['core', 'kit', 'template-shell']
+const helpers = ['core', 'kit', 'sim', 'template-shell']
 const arcNames = new Set(arcFree.map((i) => i.name))
+/** The loader for the demo file beside an item, if it has one. */
+export const demoModule = (path: string) => modules[path.replace(/\.tsx$/, '-demo.tsx')]
 
 type Entry = Omit<Item, 'ai' | 'aka'>
 
@@ -43,7 +45,11 @@ const vendored: Entry[] = arcFree.map((i) => {
     origin: 'arc',
     description: i.description,
     path: `../${file}`,
-    Demo: lazy(async () => {
+    Demo: lazy(async (): Promise<{ default: ComponentType }> => {
+      // A `<name>-demo.tsx` beside the component replaces the shared hand written demo, so each item can own its demo.
+      const own = await demoModule(`../${file}`)?.()
+      const demo = own?.[`${pascal(i.name)}Demo`]
+      if (demo) return { default: () => createElement(demo as ComponentType) }
       const { arcDemos } = await import('./arc-demos')
       return { default: arcDemos[i.name] }
     }),
@@ -72,7 +78,7 @@ const original: Entry[] = Object.entries(modules).flatMap(([path, load]) => {
     path,
     Demo: lazy(async () => {
       const mod = await load()
-      const component = mod[`${pascal(name)}Demo`] ?? mod[pascal(name)]
+      const component = mod[`${pascal(name)}Demo`] ?? (await demoModule(path)?.())?.[`${pascal(name)}Demo`] ?? mod[pascal(name)]
       if (!component) throw new Error(`No export ${pascal(name)} in ${path}`)
       return { default: () => createElement(component) }
     }),

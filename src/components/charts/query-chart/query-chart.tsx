@@ -202,7 +202,7 @@ function Panels({ result, view, reduced }: { result: AskYourDataResult; view: 'b
               {active !== null && <rect x={PAD_X + band * active} y={PAD_T} width={band} height={innerH} className={styles.hover} />}
               {view === 'bar'
                 ? s.values.map((v, i) => (
-                    <motion.rect key={i} x={cx0(i) - band * 0.3} y={y(v)} width={band * 0.6} height={Math.max(0, y(0) - y(v))} fill={color} opacity={active === null || active === i ? 1 : 0.45} className={styles.bar} initial={reduced ? false : { scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ ...transitions.chart, delay: reduced ? 0 : Math.min(i * stagger.word / 2, duration.spring) }} />
+                    <motion.rect key={i} x={cx0(i) - band * 0.3} y={y(v)} width={band * 0.6} height={Math.max(0, y(0) - y(v))} fill={color} opacity={active === null || active === i ? 1 : 0.45} className={styles.bar} style={{ originY: 1 }} initial={reduced ? false : { scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ ...transitions.chart, delay: reduced ? 0 : Math.min(i * stagger.word / 2, duration.spring) }} />
                   ))
                 : (
                   <>
@@ -438,7 +438,7 @@ export function QueryChart({
   return (
     <div ref={root} className={styles.shell}>
       <ChartCard className={className} title={title} detail={`Read only on ${source.name}`}>
-        {loading ? <ChartState state="loading" height={360} shape="line" /> : (
+        {loading ? <div data-pending=""><ChartState state="loading" height={360} shape="line" /></div> : (
           <>
             <form className={styles.ask} onSubmit={(e) => { e.preventDefault(); if (busy) stop(); else ask() }}>
               <input className={styles.input} value={q} placeholder={placeholder} aria-label="Question" onChange={(e) => setQuestion(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape' && busy) stop() }} />

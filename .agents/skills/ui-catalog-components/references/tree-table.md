@@ -83,12 +83,11 @@ Built from: `button`, `checkbox`.
 
 ## Density
 
-Follows the density mode through `--control-height-xs`, `--radius-control`, `--radius-surface`, `--space-10`, `--space-3`, `--space-4`, `--space-5`, `--table-head-height`, `--table-row-height`.
+Follows the density mode through `--control-height-xs`, `--radius-control`, `--radius-surface`, `--space-10`, `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--table-head-height`, `--table-row-height`.
 
 ## Motion
 
 - Entrances and exits are animated and can be interrupted.
-- Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 

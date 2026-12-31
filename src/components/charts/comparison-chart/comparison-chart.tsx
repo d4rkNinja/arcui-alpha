@@ -1,5 +1,5 @@
 'use client'
-import { motion } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
 import { useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { transitions } from '../../../design-system/motion/presets'
@@ -136,23 +136,28 @@ function Comparison({ labels = sampleLabels, current = sampleCurrent, previous =
             <>
               <svg className={`${s.svg} ${m.svg}`} viewBox={`0 0 ${width} ${HEIGHT}`} role="application" aria-label={`${title}. Arrow keys inspect points.`} tabIndex={0}
                 onKeyDown={key} onBlur={() => setHover(null)} onPointerDown={point} onPointerMove={point} onPointerLeave={(e) => { if (e.pointerType !== 'touch') setHover(null) }}>
-                {ticks.map((t) => (
-                  <motion.g key={t} initial={{ opacity: 0, y: y(t) }} animate={{ opacity: 1, y: y(t) }} transition={morph}>
-                    <line className={t === ticks[0] ? s.baseline : s.grid} x1={left} x2={width - 8} />
-                    <text className={s.axis} x={left - 8} dy="0.32em" textAnchor="end">{tick(t)}</text>
-                  </motion.g>
-                ))}
+                <AnimatePresence initial={false}>
+                  {ticks.map((t) => (
+                    // A tick that has to move is replaced, so labels never travel through one another.
+                    <motion.g key={`${t}:${Math.round(y(t))}`} initial={{ opacity: 0, y: y(t) }} animate={{ opacity: 1, y: y(t) }} exit={{ opacity: 0, transition: reduced ? { duration: 0 } : transitions.instant }} transition={morph}>
+                      <line className={t === ticks[0] ? s.baseline : s.grid} x1={left} x2={width - 8} />
+                      <text className={s.axis} x={left - 8} dy="0.32em" textAnchor="end">{tick(t)}</text>
+                    </motion.g>
+                  ))}
+                </AnimatePresence>
                 {at !== null && <motion.rect className={s.band} rx="6" y="4" width={slot} height={HEIGHT - 28} initial={{ x: x(at) - slot / 2 }} animate={{ x: x(at) - slot / 2 }} transition={travel} />}
                 <g className={s.wipe}>
-                  {shown.map((line) => {
-                    const points = line.values.map((v, j) => [x(j), y(v)] as [number, number])
-                    return (
-                      <g key={line.name}>
-                        {!line.dashed && <motion.path fill={line.color} fillOpacity="0.1" initial={false} animate={{ d: areaPath(points, points.map(([px]) => [px, y(ticks[0])] as [number, number])) }} transition={morph} />}
-                        <motion.path fill="none" stroke={line.color} strokeWidth={line.dashed ? 1.75 : 2.25} strokeDasharray={line.dashed ? '4 5' : undefined} strokeLinejoin="round" strokeLinecap="round" initial={false} animate={{ d: linePath(points) }} transition={morph} />
-                      </g>
-                    )
-                  })}
+                  <AnimatePresence initial={false}>
+                    {shown.map((line) => {
+                      const points = line.values.map((v, j) => [x(j), y(v)] as [number, number])
+                      return (
+                        <motion.g key={line.name} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: reduced ? { duration: 0 } : transitions.exit }} transition={reduced ? { duration: 0 } : transitions.enter}>
+                          {!line.dashed && <motion.path fill={line.color} fillOpacity="0.1" initial={false} animate={{ d: areaPath(points, points.map(([px]) => [px, y(ticks[0])] as [number, number])) }} transition={morph} />}
+                          <motion.path fill="none" stroke={line.color} strokeWidth={line.dashed ? 1.75 : 2.25} strokeDasharray={line.dashed ? '4 5' : undefined} strokeLinejoin="round" strokeLinecap="round" initial={false} animate={{ d: linePath(points) }} transition={morph} />
+                        </motion.g>
+                      )
+                    })}
+                  </AnimatePresence>
                 </g>
                 {at !== null && shown.map((line) => <motion.circle key={line.name} r="4.5" fill="var(--surface)" stroke={line.color} strokeWidth="2" initial={{ cx: x(at), cy: y(line.values[at]) }} animate={{ cx: x(at), cy: y(line.values[at]) }} transition={travel} />)}
                 <text className={s.axis} x={left} y={diffTop - 10}>Difference</text>

@@ -26,7 +26,8 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-6);
-  padding-left: var(--space-10);
+  /* The top space is the lane the message label travels in. */
+  padding: var(--space-8) 0 0 var(--space-10);
 }
 .servers { display: grid; gap: var(--space-3); min-width: 0; }
 
@@ -150,7 +151,7 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr);
     align-items: center;
     column-gap: var(--space-12);
-    padding: var(--space-4) 0;
+    padding: var(--space-8) 0 var(--space-4);
   }
   .diagram > .node { flex-direction: column; justify-content: center; text-align: center; }
   .diagram > .node .text { justify-items: center; width: 100%; }
@@ -161,3 +162,10 @@
 }
 
 .demoScene { width: 100%; max-width: calc(var(--unit) * 184); min-width: 0; margin-inline: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  .link, .tile, .play, .bar, .ttl circle { transition: none; }
+  .node:active .tile, .play:active:not(:disabled) { scale: none; }
+  .step:hover .bar { scale: none; }
+}
+[data-motion='reduced'] .link, [data-motion='reduced'] .tile, [data-motion='reduced'] .play, [data-motion='reduced'] .bar, [data-motion='reduced'] .ttl circle { transition: none; }

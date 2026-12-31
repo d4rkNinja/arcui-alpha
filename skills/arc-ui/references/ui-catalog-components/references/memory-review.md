@@ -35,9 +35,18 @@ One signature piece per page, with a plain alternative path to the same result.
 
 Built from: `button`, `switch`.
 
+## Tokens
+
+`--control-height-xl`, `--foreground`, `--text-muted`
+
 ## Density
 
-Sizes are fixed artwork or inherit from its container.
+Follows the density mode through `--control-height-xl`.
+
+## Motion
+
+- State changes also transition in CSS with the motion tokens.
+- Has an explicit reduced motion branch.
 
 ## Accessibility
 

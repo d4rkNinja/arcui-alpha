@@ -61,7 +61,7 @@ export function Raised({ amount }: { amount: number }) {
 
 A heading row with filters, then the table or list, then the selection bar. Numbers right aligned with tabular figures. Set `data-density="compact"` on the data region when people scan many rows.
 
-Used by: `access-panel`, `account-health`, `activity-feed`, `activity-heatmap`, `activity-surface`, `add-to-cart`, `agent-approvals`, `announcement-bar`, `app-shell`, `bar-chart`, `billing-overview`, `billing-toggle` and 65 more.
+Used by: `access-panel`, `account-health`, `activity-feed`, `activity-heatmap`, `activity-surface`, `add-to-cart`, `agent-approvals`, `announcement-bar`, `app-shell`, `bar-chart`, `billing-overview`, `billing-toggle` and 68 more.
 
 ## Tokens
 

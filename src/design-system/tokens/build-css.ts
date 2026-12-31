@@ -20,7 +20,7 @@ export function buildCss(t: typeof Tokens, type: string): string {
   const curve = (c: readonly number[]) => `cubic-bezier(${c.join(', ')})`
   const zero = (record: Record<string, string>) => Object.fromEntries(Object.keys(record).map((k) => [k, '0ms']))
   const motionOff = [
-    '  --scale-press: 1;', '  --scale-press-wide: 1;', '  --scale-press-icon: 1;', '  --hover-lift: 0px;',
+    '  --scale-press: 1;', '  --scale-press-wide: 1;', '  --scale-press-icon: 1;', '  --scale-press-firm: 1;', '  --hover-lift: 0px;',
     vars(zero(durations), 'duration-'), vars(zero(delays), 'delay-'),
     '  --blur-enter: 0px;', '  --blur-exit: 0px;',
   ].join('\n')
@@ -51,7 +51,7 @@ export function buildCss(t: typeof Tokens, type: string): string {
   const sized = Object.fromEntries(Object.entries(t.component).filter(([k]) => densityKeys.includes(k)))
 
   const transitions = {
-    'transition-popover': 'opacity var(--duration-fast) var(--ease-enter), transform var(--duration-overlay) var(--ease-enter), filter var(--duration-standard) var(--ease-enter)',
+    'transition-popover': 'opacity var(--duration-instant) linear, transform var(--duration-overlay) var(--ease-enter), filter var(--duration-standard) var(--ease-enter)',
     'transition-popover-exit': ['opacity', 'transform', 'filter'].map((p) => `${p} var(--duration-exit) var(--ease-standard)`).join(', '),
     'transition-field': 'border-color var(--duration-fast) var(--ease-standard), background-size var(--duration-considered) var(--ease-enter), background-color var(--duration-fast) var(--ease-standard)',
     'transition-colors': ['color', 'background-color', 'border-color', 'opacity', 'fill', 'stroke'].map((p) => `${p} var(--duration-fast) var(--ease-standard)`).join(', '),

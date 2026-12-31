@@ -54,6 +54,7 @@ export function BrandColor() {
 | `onSwatchesChange` | `(swatches: ColorSwatch[]) => void` |  |  |
 | `maxSwatches` | `number` | `7` | Most saved swatches. Saving past it drops the oldest. |
 | `defaultFormat` | `"hex" \| "rgb" \| "hsl" \| "oklch"` | `"hex"` |  |
+| `disabled` | `boolean` | `false` | Shows the color without letting it be changed: the swatch does not open. |
 | `className` | `string` |  |  |
 
 ## Composition
@@ -64,7 +65,7 @@ Built from: `button`.
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--border-strong`, `--chip-radius`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-height`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-panel`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-secondary`
+`--accent`, `--accent-line`, `--border-strong`, `--chip-radius`, `--danger`, `--danger-text`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-height`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-panel`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-secondary`
 
 ## Density
 

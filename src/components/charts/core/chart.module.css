@@ -5,6 +5,7 @@
 .figure { display: flex; flex-direction: column; gap: var(--space-3); margin: 0; width: 100%; min-width: 0; color: var(--foreground); font: var(--weight-regular) var(--text-sm) / var(--leading-body) var(--font-body); }
 .plot { position: relative; width: 100%; min-width: 0; }
 .svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+.svg:focus-visible { border-radius: var(--radius-control); outline: var(--focus-outline-width) solid var(--accent); outline-offset: var(--focus-outline-offset); }
 
 /* ── Axis and grid ── quiet hairlines, one stronger baseline, tabular labels. */
 .grid { stroke: var(--border-subtle); stroke-width: var(--border-width); shape-rendering: crispEdges; }
@@ -55,6 +56,8 @@
 .swatch { width: var(--space-2); height: var(--space-2); flex: none; border-radius: var(--radius-2xs); background: var(--series, var(--series-1)); box-shadow: inset 0 0 0 var(--border-width-medium) var(--series, var(--series-1)); transition: var(--transition-colors); }
 .key[data-dashed] .swatch { width: var(--space-3); height: var(--border-width-thick); box-shadow: none; background: repeating-linear-gradient(to right, var(--series, var(--series-1)) 0 calc(var(--unit) * 1.25), transparent calc(var(--unit) * 1.25) calc(var(--unit) * 1.75)); }
 .key[aria-pressed="false"] .swatch { background: transparent; }
+/* A dashed swatch has no outline to empty, so its dashes turn grey instead of disappearing. */
+.key[data-dashed][aria-pressed="false"] .swatch { background: repeating-linear-gradient(to right, var(--border-strong) 0 calc(var(--unit) * 1.25), transparent calc(var(--unit) * 1.25) calc(var(--unit) * 1.75)); }
 .keyValue { margin-inline-start: var(--space-0-5); color: var(--foreground); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
 @media (hover: hover) and (pointer: fine) { .key:hover { background: var(--highlight); color: var(--foreground); } }
 
@@ -85,10 +88,12 @@
 
 /* A chart that brings its own chrome keeps its box while loading or empty: it is hidden in place and the state is laid over it. */
 .idle { display: contents; }
-.busy { position: relative; display: grid; width: 100%; min-width: 0; min-height: calc(var(--unit) * 24); }
+.busy { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: inherit; width: 100%; min-width: 0; min-height: calc(var(--unit) * 24); }
 .busy > :not(.veil) { visibility: hidden; opacity: 0; pointer-events: none; }
-.veil { position: absolute; inset: 0; display: grid; }
+.veil { position: absolute; inset: 0; display: grid; transition: opacity var(--duration-standard) var(--ease-enter); }
+@starting-style { .veil { opacity: 0; } }
 .veil > * { height: 100%; }
 .srTable { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (pointer: coarse) { .key { min-height: var(--touch-target); } }
 @media (prefers-reduced-motion: reduce) { .wipe, .appear, .skeleton { animation: none; } .key, .swatch, .tooltip:not([data-instant]) { transition: none; } }
+.emptyIcon[data-tone='danger'] { background: color-mix(in oklab, var(--danger) 12%, var(--surface)); color: var(--danger-text); }

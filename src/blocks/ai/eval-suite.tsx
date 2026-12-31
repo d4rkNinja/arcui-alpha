@@ -478,7 +478,14 @@ export function EvalSuite({ suite = sampleSuite, runs = sampleRuns, onRun, onTri
   }
 
   const busy = status === 'running'
-  const runLabel = busy ? 'Stop' : finished || status === 'error' ? 'Run again' : 'Run suite'
+  // A stopped sample run keeps its cursor, so it can carry on instead of paying for the same cases twice.
+  const resumable = simulated && status === 'stopped' && stats.scored < total
+  const resume = () => {
+    setStatus('running')
+    setFlight(order.slice(cursor, cursor + WORKERS))
+    setAnnounce(`Run resumed with ${total - stats.scored} cases left.`)
+  }
+  const runLabel = busy ? 'Stop' : resumable ? 'Resume' : finished || status === 'error' ? 'Run again' : 'Run suite'
   const delta = score - baseScore
   const verdict = finished ? (delta >= 0 ? 'good' : 'bad') : undefined
   const visible = rows.slice(0, limit)
@@ -499,10 +506,13 @@ export function EvalSuite({ suite = sampleSuite, runs = sampleRuns, onRun, onTri
           <h3 className={styles.title}>{suite.name}</h3>
           <p className={styles.sub}>{total} cases, {suite.candidate.version} against {suite.baseline.version}</p>
         </div>
-        <Button type="button" variant={finished ? 'secondary' : 'primary'} onClick={busy ? stop : start}>
-          {busy ? <Square size={iconSize.xs} fill="currentColor" aria-hidden="true" /> : finished ? <RotateCcw size={iconSize.sm} aria-hidden="true" /> : <Play size={iconSize.sm} aria-hidden="true" />}
-          {runLabel}
-        </Button>
+        <span className={styles.run}>
+          {resumable && <Button type="button" variant="ghost" onClick={start}>Start over</Button>}
+          <Button type="button" variant={finished && !resumable ? 'secondary' : 'primary'} onClick={busy ? stop : resumable ? resume : start}>
+            {busy ? <Square size={iconSize.xs} fill="currentColor" aria-hidden="true" /> : finished && !resumable ? <RotateCcw size={iconSize.sm} aria-hidden="true" /> : <Play size={iconSize.sm} aria-hidden="true" />}
+            {runLabel}
+          </Button>
+        </span>
         <ul className={styles.models} aria-label="Models">
           <li><ModelMark model={suite.candidate.model} />{suite.candidate.model.name}<span className={styles.ver}>{suite.candidate.version}</span></li>
           <li><ModelMark model={suite.baseline.model} />{suite.baseline.model.name}<span className={styles.ver}>{suite.baseline.version}</span></li>
@@ -551,23 +561,29 @@ export function EvalSuite({ suite = sampleSuite, runs = sampleRuns, onRun, onTri
             return (
               <li key={cat.name}>
                 {/* reuse-ok: the whole category row is one toggle that filters the case list */}
-                <button type="button" data-glide-row="" className={styles.cat} aria-pressed={on} aria-label={`${cat.name}: ${caption || 'not run yet'}, ${size} cases. Show only these.`} onClick={() => { setCategory(on ? null : cat.name); setLimit(PAGE); setOpen(null) }}>
-                  <span className={styles.catName}>{cat.name}</span>
+                <button type="button" data-glide-row="" className={styles.cat} disabled={!started} aria-pressed={started ? on : undefined} aria-label={started ? `${cat.name} ${cat.scored ? `${Math.round(now)}%` : '\u2013'}, ${caption || 'not scored yet'}, ${size} cases. Show only these.` : `${cat.name} ${cat.base}/${size} passed by ${suite.baseline.version}`} onClick={() => { setCategory(on ? null : cat.name); setLimit(PAGE); setOpen(null) }}>
+                  <span className={styles.catName}>{cat.name}</span>{' '}
                   <span className={styles.band} aria-hidden="true">
+                    {/* The baseline share stays underneath, so the new result reads against it. */}
+                    <span className={styles.base} style={{ transform: `scaleX(${size ? cat.base / size : 0})` }} />
                     {bandKinds.map((k) => <span key={k} className={styles.seg} data-kind={k} style={{ width: `${size ? (counts[k] / size) * 100 : 0}%` }} />)}
                   </span>
-                  <span className={styles.catPct}>{started && cat.scored ? `${Math.round(now)}%` : '\u2013'}</span>
+                  <span className={styles.catPct}>{started && cat.scored ? `${Math.round(now)}%` : `${cat.base}/${size}`}</span>
                 </button>
               </li>
             )
           })}
         </ul>
-        <ul className={styles.legend} aria-label="Bar colours">
-          {bandKinds.map((k) => <li key={k}><span className={styles.swatch} data-kind={k} aria-hidden="true" />{bandLabel[k]}</li>)}
-        </ul>
+        {started ? (
+          <ul className={styles.legend} aria-label="Bar colours">
+            {bandKinds.map((k) => <li key={k}><span className={styles.swatch} data-kind={k} aria-hidden="true" />{bandLabel[k]}</li>)}
+          </ul>
+        ) : <p className={styles.meta}>Bars show what {suite.baseline.version} passed. {emptyText}</p>}
       </div>
 
-      <div className={styles.listArea}>
+      <AnimatePresence initial={false}>
+      {started && (
+      <motion.div key="cases" className={styles.listArea} initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : transitions.enter}>
         <SegmentedControl
           label="Show cases"
           className={styles.filter}
@@ -592,7 +608,7 @@ export function EvalSuite({ suite = sampleSuite, runs = sampleRuns, onRun, onTri
               const tag = k === 'regression' ? 'Regressed' : k === 'improved' ? 'Fixed' : r.outcome === 'error' ? 'Error' : r.outcome === 'fail' ? 'Failed' : 'Passed'
               const t = triage[c.id]
               return (
-                <motion.li key={c.id} className={styles.caseItem} initial={reduced ? false : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={reduced ? transitions.instant : transitions.enter}>
+                <motion.li key={c.id} initial={reduced ? false : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={reduced ? transitions.instant : transitions.enter}>
                   {can ? (
                     // reuse-ok: the whole case row is one disclosure hit area
                     <button type="button" className={styles.caseRow} aria-expanded={isOpen} aria-controls={isOpen ? drillId : undefined} onClick={() => setOpen(isOpen ? null : c.id)}>
@@ -624,8 +640,10 @@ export function EvalSuite({ suite = sampleSuite, runs = sampleRuns, onRun, onTri
             <Button type="button" variant="ghost" size="sm" onClick={() => void start()}>Try again</Button>
           </p>
         )}
-        {simulated && <p className={styles.meta}>Sample data. Runs are simulated.</p>}
-      </div>
+      </motion.div>
+      )}
+      </AnimatePresence>
+      {simulated && <p className={styles.meta}>Sample data. Runs are simulated.</p>}
       <p className={styles.sr} role="status" aria-live="polite">{announce}</p>
     </section>
   )

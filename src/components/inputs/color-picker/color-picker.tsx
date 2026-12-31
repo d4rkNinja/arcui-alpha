@@ -38,6 +38,8 @@ export interface ColorPickerProps {
   /** Most saved swatches. Saving past it drops the oldest. */
   maxSwatches?: number;
   defaultFormat?: ColorFormat;
+  /** Shows the color without letting it be changed: the swatch does not open. */
+  disabled?: boolean;
   className?: string;
 }
 
@@ -264,7 +266,7 @@ const newId = () => `swatch-${Date.now().toString(36)}-${swatchCount++}`;
 
 export function ColorPicker({
   value, defaultValue = "#2F6BFF", onValueChange, background = "#FFFFFF", label = "Color", swatches: swatchesProp, defaultSwatches, onSwatchesChange, // token-ok: sample picked colour and background, data
-  maxSwatches = 7, defaultFormat = "hex", className,
+  maxSwatches = 7, defaultFormat = "hex", disabled = false, className,
 }: ColorPickerProps) {
   const uid = useId().replace(/[^a-zA-Z0-9-]/g, "");
   const hydrated = useHydrated();
@@ -466,13 +468,13 @@ export function ColorPicker({
   const style = { "--picker-color": css, "--picker-opaque": opaque, "--picker-hue": pure, "--picker-bg": backdrop } as CSSProperties;
 
   return <div ref={rootRef} className={[styles.root, className].filter(Boolean).join(" ")} style={style}>
-    <Button variant="secondary" ref={triggerRef} type="button" className={styles.trigger} aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? `${uid}-panel` : undefined}
+    <Button variant="secondary" ref={triggerRef} type="button" className={styles.trigger} disabled={disabled} aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? `${uid}-panel` : undefined}
       onClick={() => open ? hide() : show()}>
       <Chip color={css} />
       <span className={styles.triggerText}><span className={styles.name}>{label}</span><span className={styles.hex}>{hex}</span></span>
     </Button>
 
-    {shown && <div className={styles.float} data-open={open || undefined}>
+    {shown && !disabled && <div className={styles.float} data-open={open || undefined}>
       <motion.div ref={panelRef} id={`${uid}-panel`} role="dialog" aria-label={`${label} color`} className={styles.panel} inert={!open} style={{ clipPath, opacity: fade }}>
         <div className={styles.head}>
           <Chip color={css} />
@@ -502,6 +504,7 @@ export function ColorPicker({
           <Slider label="Opacity" value={hsva.a * 100} valueText={`${Math.round(hsva.a * 100)}%`} max={100} unit={1} className={styles.alpha} reduced={reduced} fill={css}
             onChange={a => commit({ ...hsva, a: clamp(a / 100) })} active={active === "alpha"} onActive={on => setActive(on ? "alpha" : null)} />
 
+          <div>
           <motion.div className={styles.field} data-invalid={invalid || undefined}>
             <Button variant="ghost" size="sm" type="button" className={styles.format} onClick={cycleFormat} aria-label={`Format: ${formatNames[kind]}. Switch format`}>
               <span className={styles.formatLabel} aria-hidden="true">{formats.map(name => <span key={name} className={styles.formatSizer}>{formatNames[name]}</span>)}<SwapText text={formatNames[kind]} reduced={reduced} /></span>
@@ -518,7 +521,11 @@ export function ColorPicker({
               {morph && <span className={styles.morph} aria-hidden="true"><SwapText text={morph.phase === 0 ? morph.from : morph.to} reduced={reduced} /></span>}
             </span>
           </motion.div>
-          <p id={`${uid}-error`} className={styles.error} aria-live="polite">{invalid ? "Enter a hex, RGB, HSL, or OKLCH color" : ""}</p>
+          {/* The line opens its height, so the contrast row below slides instead of jumping. */}
+          <motion.div className={styles.errorSlot} initial={false} animate={{ height: invalid ? "auto" : 0, opacity: invalid ? 1 : 0 }} transition={reduced ? instant : spring.smooth}>
+            <p id={`${uid}-error`} className={styles.error} aria-live="polite">{invalid ? "Enter a hex, RGB, HSL, or OKLCH color" : ""}</p>
+          </motion.div>
+          </div>
 
           <div className={styles.contrast}>
             <Button variant="ghost" size="sm" type="button" className={styles.sample} aria-pressed={flipped} aria-label={`Check against a ${lightOwn ? "dark" : "light"} background`} onClick={() => setFlipped(value => !value)}>Aa</Button>

@@ -193,6 +193,7 @@ export function MultiSelect({ label, options, value, defaultValue = [], onValueC
         </div>}
         <ScrollArea fade={0} viewportTabIndex={-1} id={`${id}-listbox`} viewportClassName={styles.listbox} role="listbox" aria-label={label} aria-multiselectable="true">
           <GlideHighlight className={styles.glide} selector='[data-active="true"]' hover={`.${styles.option}`} />
+          {!options.length && <p className={styles.empty}>No options</p>}
           {options.map((option, index) => <button type="button" role="option" id={`${id}-option-${index}`} tabIndex={-1} onMouseDown={event => event.preventDefault()} aria-selected={selectedSet.has(option.value)} aria-disabled={option.disabled || undefined} key={option.value} className={styles.option} data-active={activeIndex === index || undefined} disabled={option.disabled} onPointerMove={() => { if (activeIndex !== index) setActiveIndex(index); }} onClick={() => toggle(option)}>
             <span className={styles.box} aria-hidden="true"><AnimatePresence initial={false}>{selectedSet.has(option.value) && <CheckMark key="check" reduce={reduce} />}</AnimatePresence></span><span>{option.label}</span>
           </button>)}

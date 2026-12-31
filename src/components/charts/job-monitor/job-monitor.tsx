@@ -9,7 +9,7 @@ import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval, useTimeout } from '../../../hooks/use-timers'
 import { Button } from '../../actions/button/button'
 import SegmentedControl from '../../inputs/segmented-control/segmented-control'
-import { Pill, Swap, type Tone } from '../../kit/kit'
+import { Pill, type Tone } from '../../kit/kit'
 import { ChartState, chartStyles as cs, DataTable, useWidth } from '../core/chart'
 import { areaPath, linePath, niceTicks } from '../core/scale'
 import { ChartCard, ChartHeadline } from '../radial-chart/radial-chart-card'
@@ -251,7 +251,7 @@ export function JobMonitor(props: JobMonitorProps) {
         className={p.className}
         title={name}
         detail={[model.name, ...(p.details ?? [])].join(', ')}
-        actions={<span className={s.badge}><Pill tone={badge.tone}>{status === 'running' && <span className={s.spinner} aria-hidden="true" />}<Swap id={badge.label}>{badge.label}</Swap></Pill></span>}
+        actions={<span className={s.badge}><Pill tone={badge.tone}>{status === 'running' && <span className={s.spinner} aria-hidden="true" />}<AnimatePresence mode="wait" initial={false}><motion.span key={badge.label} {...fade} exit={{ opacity: 0, transition: transitions.instant }}>{badge.label}</motion.span></AnimatePresence></Pill></span>}
       >
         <ChartHeadline
           loading={props.loading}

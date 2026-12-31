@@ -59,13 +59,16 @@ export function Projects() {
 | `loading` | `boolean` | `false` | Shows placeholder rows while the data is on its way. |
 | `title` | `ReactNode` |  | A heading inside the table's surface. With it, the count and the selection actions live in the heading and there is no footer bar. |
 | `description` | `ReactNode` |  | A short note after the count under the title. |
+| `toolbar` | `ReactNode` |  | A row of filters or search under the heading. Filter `rows` yourself; the table moves what stays. |
+| `renderDetail` | `(row: T) => ReactNode` |  | Content shown under a row when its disclosure button is opened. Adds the button column. |
+| `pageSize` | `number` |  | Rows per page. Leave empty to show every row. |
 
 ## Composition
 
 A heading row with filters, then the table or list, then the selection bar. Numbers right aligned with tabular figures. Set `data-density="compact"` on the data region when people scan many rows.
 
-Built from: `button`.
-Used by: `crm-contacts`, `gantt-timeline`, `invoice-studio`, `journey-flow`, `market-terminal`, `metrics-dashboard`, `product-listing`, `team-directory`.
+Built from: `avatar`, `badge`, `button`, `copy-button`, `pagination`, `segmented-control`.
+Used by: `crm-contacts`, `gantt-timeline`, `invoice-studio`, `journey-flow`, `market-terminal`, `metrics-dashboard`, `product-listing`, `record-table`, `team-directory`.
 
 ## Tokens
 
@@ -77,6 +80,7 @@ Follows the density mode through `--check-size`, `--control-height-md`, `--radiu
 
 ## Motion
 
+- Presets: `collapse`.
 - Entrances and exits are animated and can be interrupted.
 - Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.

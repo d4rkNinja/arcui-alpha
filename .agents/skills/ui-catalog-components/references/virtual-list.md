@@ -51,6 +51,8 @@ Follows the density mode through `--card-pad`, `--control-height-md`, `--control
 ## Motion
 
 - A `GlideHighlight` follows the pointer and keyboard between rows.
+- Presets: `collapse`.
+- Entrances and exits are animated and can be interrupted.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 
@@ -60,7 +62,7 @@ Follows the density mode through `--card-pad`, `--control-height-md`, `--control
 
 ## Responsive
 
-- Has breakpoints for narrow screens.
+- Adapts to its container width.
 - Grows targets to 44px on touch screens.
 
 ## Anti-patterns

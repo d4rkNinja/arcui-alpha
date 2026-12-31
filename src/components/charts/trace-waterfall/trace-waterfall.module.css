@@ -12,7 +12,7 @@
 .playhead { background: var(--trace-accent); }
 .list { margin: 0; padding: 0; list-style: none; }
 .row { width: 100%; min-height: var(--control-height-md); padding: 0 var(--space-2); border: 0; border-radius: var(--radius-control); background: transparent; color: var(--foreground); font: inherit; text-align: start; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard), opacity var(--duration-standard) var(--ease-standard); }
-.row:focus-visible { outline: var(--focus-outline-width) solid var(--accent); outline-offset: calc(-1 * var(--focus-outline-width)); }
+.row:focus-visible { --focus-outline-offset: calc(-1 * var(--focus-outline-width)); outline: var(--focus-outline-width) solid var(--accent); }
 .row[data-dim] { opacity: var(--opacity-disabled); }
 .row[data-lit], .row[aria-pressed="true"] { background: var(--highlight); }
 .name { grid-column: 1; grid-row: 1; overflow: hidden; padding-inline-start: calc(var(--depth) * var(--space-3)); font-family: var(--font-mono); font-size: var(--text-sm); text-overflow: ellipsis; white-space: nowrap; }

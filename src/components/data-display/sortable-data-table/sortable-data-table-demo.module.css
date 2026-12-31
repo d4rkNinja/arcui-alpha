@@ -1,0 +1,9 @@
+.scene { display: grid; justify-items: center; gap: var(--space-4); width: min(100%, calc(var(--unit) * 210)); min-width: 0; margin-inline: auto; }
+.scene > :first-child { justify-self: stretch; }
+.filter { max-width: 100%; overflow-x: auto; scrollbar-width: none; margin: calc(-1 * var(--space-1)); padding: var(--space-1); }
+.person { display: flex; min-width: 0; align-items: center; gap: var(--space-2); }
+/* A smaller face leaves room for the whole name at every density. Where the column is narrower still, the name takes a second line. */
+.person > :first-child { --face: var(--space-6); flex: none; }
+.person > span:last-child { min-width: 0; }
+.due { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.note { max-width: 60ch; margin: 0; }

@@ -18,6 +18,8 @@ export interface SegmentedControlProps {
   /** Stretch to the container's width and share it equally between the segments, like an iOS segmented control on a phone. */
   fullWidth?: boolean;
   className?: string;
+  /** Keep the current choice visible but stop it changing. */
+  disabled?: boolean;
   /** Pass { duration: 0 } to move the indicator without travel. */
   indicatorTransition?: Transition;
   /** `lg` is a taller control with roomier segments, for a view switch that leads a page. Defaults to "md". */
@@ -26,7 +28,7 @@ export interface SegmentedControlProps {
   overflow?: "compact" | "scroll";
 }
 
-export default function SegmentedControl({ options, value, onValueChange, label, onOptionIntent, fullWidth, className, indicatorTransition, size = "md", overflow = "compact" }: SegmentedControlProps) {
+export default function SegmentedControl({ options, value, onValueChange, label, onOptionIntent, fullWidth, className, indicatorTransition, size = "md", overflow = "compact", disabled = false }: SegmentedControlProps) {
   const id = useId();
   const reduced = useReducedMotion();
   const [keyboard, setKeyboard] = useState(false);
@@ -97,10 +99,10 @@ export default function SegmentedControl({ options, value, onValueChange, label,
     track.current?.querySelector<HTMLElement>(`[data-value="${CSS.escape(next.value)}"]`)?.focus({ preventScroll: true });
   };
 
-  return <div className={`${styles.root} ${className ?? ""}`} role="group" aria-label={label} data-full-width={fullWidth || undefined} data-size={size} data-overflow={overflow}>
+  return <div className={`${styles.root} ${className ?? ""}`} role="group" aria-label={label} data-full-width={fullWidth || undefined} data-size={size} data-overflow={overflow} data-disabled={disabled || undefined}>
     <div ref={track} className={styles.track}>
       <ElasticIndicator selector={'[aria-pressed="true"]'} instant={reduced || keyboard || indicatorTransition?.duration === 0} className={styles.selection} />
-      {options.map((option, index) => <button key={option.value} id={`${id}-${option.value}`} className={styles.button} type="button" data-value={option.value} aria-pressed={value === option.value} disabled={option.disabled} tabIndex={index === selectedIndex ? 0 : -1} onClick={event => { setKeyboard(event.detail === 0); onValueChange(option.value); }} onKeyDown={onKeyDown} onPointerEnter={onOptionIntent ? () => onOptionIntent(option.value) : undefined} onFocus={onOptionIntent ? () => onOptionIntent(option.value) : undefined}>
+      {options.map((option, index) => <button key={option.value} id={`${id}-${option.value}`} className={styles.button} type="button" data-value={option.value} aria-pressed={value === option.value} disabled={disabled || option.disabled} tabIndex={index === selectedIndex ? 0 : -1} onClick={event => { setKeyboard(event.detail === 0); onValueChange(option.value); }} onKeyDown={onKeyDown} onPointerEnter={onOptionIntent ? () => onOptionIntent(option.value) : undefined} onFocus={onOptionIntent ? () => onOptionIntent(option.value) : undefined}>
         <span className={styles.label}>{option.icon && <span className={styles.icon} aria-hidden="true">{option.icon}</span>}{option.label}{option.accessory}</span>
       </button>)}
     </div>

@@ -43,11 +43,11 @@ Built from: `avatar`, `button`, `segmented-control`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--shadow-floating`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--accent-foreground`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--shadow-floating`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
-Follows the density mode through `--radius-control`, `--radius-panel`, `--space-16`, `--space-3`, `--space-4`, `--space-8`.
+Follows the density mode through `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-16`, `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--space-8`.
 
 ## Motion
 

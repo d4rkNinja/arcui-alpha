@@ -39,11 +39,11 @@ Built from: `app-shell`, `avatar`, `button`, `progress`, `search-field`, `toolti
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--accent-soft`, `--accent-strong`, `--control-height-md`, `--foreground`, `--nav-item-height`, `--radius-control`, `--radius-panel`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-line`, `--accent-soft`, `--accent-strong`, `--control-height-md`, `--foreground`, `--nav-item-height`, `--radius-control`, `--radius-panel`, `--row-height`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--nav-item-height`, `--radius-control`, `--radius-panel`, `--space-3`, `--space-4`, `--space-6`.
+Follows the density mode through `--control-height-md`, `--nav-item-height`, `--radius-control`, `--radius-panel`, `--row-height`, `--space-3`, `--space-4`, `--space-6`.
 
 ## Motion
 

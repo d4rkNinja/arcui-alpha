@@ -18,3 +18,10 @@
 @media (prefers-reduced-motion: no-preference) {
   .settled .sun, .settled .moon { transition: transform var(--duration-spring) var(--ease-spring), opacity var(--duration-fast) var(--ease-standard); }
 }
+
+/* The faces also trade focus: the leaving one softens as it turns, so the swap reads as one object changing. */
+.sun, .moon, .themeSwitch[data-mode="dark"] .sun { filter: blur(var(--blur-exit)); }
+.themeSwitch[data-mode="light"] .sun, .themeSwitch[data-mode="dark"] .moon { filter: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .settled .sun, .settled .moon { transition: transform var(--duration-spring) var(--ease-spring), opacity var(--duration-fast) var(--ease-standard), filter var(--duration-fast) var(--ease-standard); }
+}

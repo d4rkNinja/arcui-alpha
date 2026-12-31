@@ -1,8 +1,8 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
-import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, animate, motion, useInView, useMotionValue, useTransform, type MotionValue, type Transition, type Variants } from "motion/react";
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { AnimatePresence, animate, motion, useMotionValue, useTransform, type MotionValue, type Transition, type Variants } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { motionTokens } from "../../../design-system/motion/motion-tokens";
 import styles from "./animated-counter.module.css";
@@ -142,6 +142,11 @@ export function RollingDigit({ digit, direction, reduced, base = 10, armed = fal
   const wheel = useRef({ digit: armed ? 0 : digit, target: armed ? 0 : digit, revealed: !armed });
   useEffect(() => {
     if (!armed) turn(position, wheel.current, { digit, direction, reduced, base, delay, transition });
+    else if (wheel.current.revealed) {
+      // Armed after it had already shown its digit: drop back to zero so there is somewhere to roll from.
+      position.jump(0);
+      wheel.current = { digit: 0, target: 0, revealed: false };
+    }
   }, [armed, base, delay, digit, direction, position, reduced, transition]);
   return <><span className={styles.sizer}>{digit}</span><DigitFaces position={position} base={base} /></>;
 }
@@ -162,14 +167,55 @@ function Column(props: DigitProps) {
   </motion.span>;
 }
 
+/** Share of the node's height that can be seen, counting the window and any clipping ancestor. */
+function shownShare(node: Element) {
+  const box = node.getBoundingClientRect();
+  if (!box.height) return 0;
+  let top = Math.max(box.top, 0);
+  let bottom = Math.min(box.bottom, window.innerHeight);
+  for (let parent = node.parentElement; parent && parent !== document.body; parent = parent.parentElement) {
+    if (getComputedStyle(parent).overflowY === "visible") continue;
+    const clip = parent.getBoundingClientRect();
+    top = Math.max(top, clip.top);
+    bottom = Math.min(bottom, clip.bottom);
+  }
+  return Math.max(0, bottom - top) / box.height;
+}
+
+/* Local change to the vendored counter: it rests on the real number, so server markup, print and a page nobody has scrolled
+   all read correctly. It drops to zero only as the roll starts: at mount when already in view, otherwise as its first pixel
+   scrolls in. */
+function useRollFromZero(ref: RefObject<Element | null>, enabled: boolean) {
+  const [armed, setArmed] = useState(false);
+  useLayoutEffect(() => {
+    const node = ref.current;
+    if (!enabled || !node || typeof IntersectionObserver === "undefined") return;
+    const atMount = shownShare(node);
+    // Partly in view at mount: it can already be read, so leave it alone.
+    if (atMount > 0 && atMount < 0.6) return;
+    if (atMount) setArmed(true);
+    let frame = 0;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) return;
+      setArmed(true);
+      if (entry.intersectionRatio < 0.6) return;
+      observer.disconnect();
+      // A painted frame at zero first, then the wheels roll.
+      frame = requestAnimationFrame(() => { frame = requestAnimationFrame(() => setArmed(false)); });
+    }, { threshold: [0, 0.6] });
+    observer.observe(node);
+    return () => { observer.disconnect(); cancelAnimationFrame(frame); };
+  }, [enabled, ref]);
+  return enabled && armed;
+}
+
 export function AnimatedCounter({ value, label, prefix = "", suffix = "", decimals = 0, animateOnView = false, locale = "en-US", transition, size }: AnimatedCounterProps) {
   const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, amount: .6 });
   const reduceMotion = !!useReducedMotion();
   const direction = useRollDirection(value);
   const parts = partsFor(value, decimals, locale);
   const text = `${prefix}${parts.map(part => "text" in part ? part.text : part.digit).join("")}${suffix}`;
-  const armed = animateOnView && !inView;
+  const armed = useRollFromZero(ref, animateOnView && !reduceMotion);
   return <span ref={ref} className={size ? `${styles.counter} ${styles[size]}` : styles.counter}>
     {label && <span className={styles.label}><span className={styles.labelSwap}><AnimatePresence mode="popLayout" initial={false}><motion.span key={label} className={styles.labelText} variants={reduceMotion ? fade : rise} initial="hidden" animate="shown" exit="gone">{label}</motion.span></AnimatePresence></span></span>}
     <span className={styles.srOnly}>{text}</span>

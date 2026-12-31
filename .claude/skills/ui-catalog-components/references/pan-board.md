@@ -42,11 +42,11 @@ Built from: `button`.
 
 ## Tokens
 
-`--accent`, `--control-height-lg`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--shadow-control`, `--shadow-floating`, `--shadow-raised`, `--surface`, `--surface-muted`
+`--accent`, `--control-height-lg`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--shadow-control`, `--shadow-floating`, `--shadow-raised`, `--shadow-resting`, `--surface`, `--surface-muted`
 
 ## Density
 
-Follows the density mode through `--control-height-lg`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-3`, `--space-4`, `--space-6`.
+Follows the density mode through `--control-height-lg`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-3`, `--space-4`, `--space-6`, `--space-8`.
 
 ## Motion
 

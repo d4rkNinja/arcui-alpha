@@ -276,7 +276,7 @@ export function AgentPillView({ status = 'idle', activity = { label: 'Ready' }, 
       </span>
       <span className={s.activity}>
         <AnimatePresence mode="popLayout" initial={false}>
-          <motion.span key={label} className={s.roll} initial={reduced ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: -10, transition: { duration: duration.exit } }} transition={gone}>
+          <motion.span key={label} className={s.roll} initial={reduced ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: -10, transition: { duration: duration.instant } }} transition={reduced ? gone : { ...gone, delay: duration.instant }}>
             {Icon && shown === 'working' && <Icon className={s.activityIcon} size={iconSize.sm} aria-hidden="true" />}
             <span className={s.text}>{label}</span>
             {progress && <span className={s.count}>{progress.value}/{progress.total}</span>}

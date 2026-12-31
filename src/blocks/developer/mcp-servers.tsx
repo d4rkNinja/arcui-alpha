@@ -440,11 +440,11 @@ export function McpServers({ servers: initial = sampleServers, directory = sampl
 
       <AnimatePresence initial={false} mode="popLayout">
         {panel ? (
-          <motion.div key={`add-${panel.step}`} initial={reduced ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: still ?? transitions.exit }} transition={still ?? transitions.enter}>
+          <motion.div key={`add-${panel.step}`} initial={reduced ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: transitions.instant }} transition={still ?? transitions.enter}>
             {adding(panel)}
           </motion.div>
         ) : (
-          <motion.ul key="list" className={s.list} aria-label="Servers" initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={still ?? transitions.enter}>
+          <motion.ul key="list" className={s.list} aria-label="Servers" initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: transitions.instant }} transition={still ?? transitions.enter}>
             <AnimatePresence initial={false}>
               {servers.map((server) => {
                 const isOpen = sel === server.id
@@ -487,7 +487,7 @@ export function McpServers({ servers: initial = sampleServers, directory = sampl
       )}
       <AnimatePresence initial={false}>
         {undo && (
-          <motion.p key="undo" className={s.undo} initial={reduced ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={still ?? transitions.enter}>
+          <motion.p key="undo" className={s.undo} initial={reduced ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: transitions.instant }} transition={still ?? transitions.enter}>
             Removed {undo.server.name}. <Button type="button" variant="ghost" size="sm" onClick={restore}><Undo2 size={iconSize.md} aria-hidden="true" />Undo</Button>
           </motion.p>
         )}

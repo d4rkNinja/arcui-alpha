@@ -1,15 +1,14 @@
 'use client'
 import { iconSize } from '../../../design-system/tokens/tokens'
-import { motion } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
 import { Pause, Play } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
-import { transitions } from '../../../design-system/motion/presets'
+import { fade, transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval } from '../../../hooks/use-timers'
 import { ChartState, chartStyles, DataTable, useHidden, useWidth } from '../core/chart'
 import { ChartCard, ChartHeadline } from '../radial-chart/radial-chart-card'
 import { percentChange } from '../sparkline/sparkline-delta'
-import { Swap } from '../../kit/kit'
 import { niceTicks, seriesColor } from '../core/scale'
 import s from './ranking-race.module.css'
 
@@ -343,7 +342,7 @@ export function RankingRace({
       title={label}
       detail={subtitle}
       className={className}
-      actions={!empty && !loading && <span className={s.period} aria-hidden="true"><Swap id={period}>{period}</Swap></span>}
+      actions={!empty && !loading && <span className={s.period} aria-hidden="true"><AnimatePresence mode="wait" initial={false}><motion.span key={period} {...fade} exit={{ opacity: 0, transition: transitions.instant }}>{period}</motion.span></AnimatePresence></span>}
     >
       <ChartHeadline
         loading={loading}
@@ -393,7 +392,7 @@ export function RankingRace({
                       className={s.row}
                       data-reading={r.it.id === readingId || undefined}
                       data-highlight={r.it.id === highlight || undefined}
-                      style={{ '--hue': hue(r.it.group), '--fill': `${fill}%`, height: rowHeight, pointerEvents: shownRow ? 'auto' : 'none' } as CSSProperties}
+                      style={{ '--hue': hue(r.it.group), '--fill': `${fill}%`, height: rowHeight, zIndex: ranked.length - r.rank, pointerEvents: shownRow ? 'auto' : 'none' } as CSSProperties}
                       initial={false}
                       animate={{ y: Math.min(r.rank, visible) * rowHeight, opacity: shownRow ? 1 : 0 }}
                       transition={move}

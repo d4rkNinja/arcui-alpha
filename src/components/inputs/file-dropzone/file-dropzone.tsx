@@ -38,6 +38,8 @@ export type FileDropzoneProps = {
   compactAt?: number;
   /** Adds a line under the list with the file count, their total size and a button that clears them all. */
   showSummary?: boolean;
+  /** No files can be added, dropped, pasted, retried or removed. The list stays readable. */
+  disabled?: boolean;
 };
 
 const MB = 1024 * 1024;
@@ -79,7 +81,7 @@ function Swap(props: HTMLMotionProps<"span">) {
 
 /** Crossfade labels in a single slot. */
 function TextSwap({ text, className, reduce }: { text: string; className?: string; reduce: boolean }) {
-  return <AnimatePresence mode="popLayout" initial={false}><Swap key={text} className={className} initial={reduce ? { opacity: 0 } : textIn} animate={shown} exit={reduce ? { opacity: 0, transition: instant } : textOut} transition={reduce ? instant : enter}>{text}</Swap></AnimatePresence>;
+  return <AnimatePresence mode="popLayout" initial={false}><Swap key={text} className={className} initial={reduce ? { opacity: 0 } : textIn} animate={shown} exit={reduce ? { opacity: 0, transition: instant } : { ...textOut, transition: instant }} transition={reduce ? instant : { ...enter, delay: motionTokens.duration.instant }}>{text}</Swap></AnimatePresence>;
 }
 
 /** Changed words rise in and unblur while unchanged words hold still. Assistive tech reads the plain copy. */
@@ -88,8 +90,8 @@ function MotionText({ text }: { text: string }) {
   const words = text.split(" ");
   return <><span className={styles.srOnly}>{text}</span><span className={styles.words} aria-hidden="true"><AnimatePresence initial={false} mode="popLayout">{words.map((word, index) => <motion.span key={`${index}:${word}`} className={styles.word}
     initial={reduced ? { opacity: 0 } : { opacity: 0 }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-    exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, transition: exitFast }}
-    transition={reduced ? instant : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }}>{index < words.length - 1 ? `${word} ` : word}</motion.span>)}</AnimatePresence></span></>;
+    exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, transition: instant }}
+    transition={reduced ? instant : { duration: motionTokens.duration.standard, delay: motionTokens.duration.instant, ease: [...motionTokens.ease.enter] }}>{index < words.length - 1 ? `${word} ` : word}</motion.span>)}</AnimatePresence></span></>;
 }
 
 /** The error row opens on a spring and follows the measured copy, so a longer message that wraps opens its next line instead of snapping. */
@@ -109,7 +111,7 @@ function ErrorRow({ text }: { text: string }) {
   </motion.div>;
 }
 
-type RowProps = { item: FileDropzoneItem; reduce: boolean; canRetry: boolean; onRemove: () => void; onRetry: () => void; removeRef: (node: HTMLButtonElement | null) => void };
+type RowProps = { item: FileDropzoneItem; reduce: boolean; canRetry: boolean; disabled: boolean; onRemove: () => void; onRetry: () => void; removeRef: (node: HTMLButtonElement | null) => void };
 
 function Thumb({ item }: { item: FileDropzoneItem }) {
   const [broken, setBroken] = useState(false);
@@ -118,7 +120,7 @@ function Thumb({ item }: { item: FileDropzoneItem }) {
   return <span className={styles.thumb}><img src={item.preview} alt="" width={40} height={40} decoding="async" onError={() => setBroken(true)} /></span>;
 }
 
-function FileRow({ item, reduce, canRetry, onRemove, onRetry, removeRef }: RowProps) {
+function FileRow({ item, reduce, canRetry, disabled, onRemove, onRetry, removeRef }: RowProps) {
   const { status } = item;
   // One spring drives the bar and the counted percentage, so both always agree.
   const progress = useMotionValue(status === "uploaded" ? 100 : item.progress ?? 0);
@@ -154,7 +156,7 @@ function FileRow({ item, reduce, canRetry, onRemove, onRetry, removeRef }: RowPr
         <span className={styles.meta}>
           <span>{formatFileSize(item.size)}</span>
           {phase && <><span className={styles.dot} aria-hidden="true">·</span><span className={styles.phase}><AnimatePresence mode="popLayout" initial={false}>
-            <Swap key={phase} className={`${styles.state} ${phase === "uploaded" ? styles.uploaded : phase === "failed" ? styles.failed : ""}`} initial={reduce ? { opacity: 0 } : textIn} animate={shown} exit={reduce ? { opacity: 0, transition: instant } : textOut} transition={reduce ? instant : enter}>
+            <Swap key={phase} className={`${styles.state} ${phase === "uploaded" ? styles.uploaded : phase === "failed" ? styles.failed : ""}`} initial={reduce ? { opacity: 0 } : textIn} animate={shown} exit={reduce ? { opacity: 0, transition: instant } : { ...textOut, transition: instant }} transition={reduce ? instant : { ...enter, delay: motionTokens.duration.instant }}>
               {phase === "uploading" ? <span>Uploading <motion.span className={styles.percent}>{percent}</motion.span></span>
                 : phase === "uploaded" ? <><Icon icon={Tick02Icon} className={styles.stateIcon} size={iconSize.sm} /><span>Uploaded</span></>
                 : <><Icon icon={AlertCircleIcon} className={styles.stateIcon} size={iconSize.sm} /><span className={styles.reason} title={item.error}><span className={styles.srOnly}>Failed: </span>{item.error || "Upload failed"}</span></>}
@@ -174,16 +176,16 @@ function FileRow({ item, reduce, canRetry, onRemove, onRetry, removeRef }: RowPr
           exit={reduce ? { opacity: 0, transition: instant } : { width: 0, opacity: 0, transition: { width: collapse, opacity: { duration: motionTokens.duration.instant } } }}
           transition={reduce ? instant : { width: motionTokens.spring.smooth, opacity: enter }}>
           <motion.span className={styles.retryInner} initial={reduce ? false : { scale: .8, filter: `blur(${motionTokens.blur.subtle}px)` }} animate={{ scale: 1, filter: "blur(0px)" }} transition={reduce ? instant : motionTokens.spring.snappy}>
-            <Button size="sm" variant="ghost" type="button" className={styles.retry} onClick={onRetry} aria-label={`Retry ${item.name}`} title="Retry"><Icon icon={RotateCwIcon} size={iconSize.sm} /><span className={styles.retryLabel}>Retry</span></Button>
+            <Button size="sm" variant="ghost" type="button" className={styles.retry} onClick={onRetry} disabled={disabled} aria-label={`Retry ${item.name}`} title="Retry"><Icon icon={RotateCwIcon} size={iconSize.sm} /><span className={styles.retryLabel}>Retry</span></Button>
           </motion.span>
         </motion.span>}</AnimatePresence>
-        <Button size="sm" variant="ghost" ref={removeRef} type="button" className={styles.remove} onClick={onRemove} aria-label={`Remove ${item.name}`} title="Remove"><Icon icon={Cancel01Icon} /></Button>
+        <Button size="sm" variant="ghost" ref={removeRef} type="button" className={styles.remove} onClick={onRemove} disabled={disabled} aria-label={`Remove ${item.name}`} title="Remove"><Icon icon={Cancel01Icon} /></Button>
       </span>
     </motion.div>
   </motion.li>;
 }
 
-export function FileDropzone({ accept, multiple = true, maxFiles = 5, onFilesChange, label = "Add files", description = "Drop files here or choose from your device", defaultItems, onUpload, maxSize, listPlacement = "below", note, dropLabel, compactAt, showSummary = false }: FileDropzoneProps) {
+export function FileDropzone({ accept, multiple = true, maxFiles = 5, onFilesChange, label = "Add files", description = "Drop files here or choose from your device", defaultItems, onUpload, maxSize, listPlacement = "below", note, dropLabel, compactAt, showSummary = false, disabled = false }: FileDropzoneProps) {
   const [items, setItems] = useState<FileDropzoneItem[]>(() => defaultItems ?? []);
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState("");
@@ -263,6 +265,7 @@ export function FileDropzone({ accept, multiple = true, maxFiles = 5, onFilesCha
   }
 
   function addFiles(incoming: FileList | File[]) {
+    if (disabled) return;
     const list = Array.from(incoming);
     const accepted = accept?.split(",").map(value => value.trim().toLowerCase()).filter(Boolean) ?? [];
     const matching = list.filter(file => accepted.length === 0 || accepted.some(type => type.startsWith(".") ? file.name.toLowerCase().endsWith(type) : type.endsWith("/*") ? file.type.startsWith(type.slice(0, -1)) : file.type === type));
@@ -348,7 +351,7 @@ export function FileDropzone({ accept, multiple = true, maxFiles = 5, onFilesCha
   }
 
   // Paste works while the pointer is over the target or focus is inside it, so a screenshot on the clipboard is one keystroke away.
-  const pasteArmed = hovered || focusWithin;
+  const pasteArmed = !disabled && (hovered || focusWithin);
   const addRef = useRef(addFiles);
   useLayoutEffect(() => { addRef.current = addFiles; });
   useEffect(() => {
@@ -375,20 +378,20 @@ export function FileDropzone({ accept, multiple = true, maxFiles = 5, onFilesCha
   // The list's own padding opens with the first row, so the gap under the target never appears in one frame.
   const list = <motion.ul className={styles.list} aria-label="Files" aria-hidden={items.length ? undefined : true} onKeyDown={moveFocus} initial={false}
     animate={{ paddingTop: items.length && !inside ? 4 : 0, paddingBottom: items.length && inside ? 12 : 0 }} transition={reduce ? instant : motionTokens.spring.smooth}>
-    <AnimatePresence initial={false}>{items.map(item => <FileRow key={item.id} item={item} reduce={reduce} canRetry={!!onUpload}
+    <AnimatePresence initial={false}>{items.map(item => <FileRow key={item.id} item={item} reduce={reduce} canRetry={!!onUpload} disabled={disabled}
       onRemove={() => removeItem(item)} onRetry={() => retryItem(item)} removeRef={node => { if (node) removeRefs.current.set(item.id, node); else removeRefs.current.delete(item.id); }} />)}</AnimatePresence>
   </motion.ul>;
 
   return <div className={styles.wrapper} onPointerEnter={() => setHovered(true)} onPointerLeave={() => setHovered(false)}
     onFocus={() => setFocusWithin(true)} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocusWithin(false); }}>
-    <div ref={zoneRef} className={`${styles.dropzone} ${dragging ? styles.dragging : ""} ${inside ? styles.inside : ""} ${compact ? styles.compact : ""}`}
-      onDragEnter={event => { if (!carriesFiles(event)) return; event.preventDefault(); dragDepth.current += 1; setDragging(true); }}
-      onDragOver={event => { if (!carriesFiles(event)) return; event.preventDefault(); event.dataTransfer.dropEffect = "copy"; }}
+    <div ref={zoneRef} className={`${styles.dropzone} ${dragging ? styles.dragging : ""} ${inside ? styles.inside : ""} ${disabled ? styles.disabled : ""} ${compact ? styles.compact : ""}`}
+      onDragEnter={event => { if (!carriesFiles(event)) return; event.preventDefault(); if (disabled) return; dragDepth.current += 1; setDragging(true); }}
+      onDragOver={event => { if (!carriesFiles(event)) return; event.preventDefault(); event.dataTransfer.dropEffect = disabled ? "none" : "copy"; }}
       onDragLeave={event => { if (!carriesFiles(event)) return; dragDepth.current = Math.max(0, dragDepth.current - 1); if (!dragDepth.current) setDragging(false); }}
       onDrop={event => { event.preventDefault(); dragDepth.current = 0; setDragging(false); if (event.dataTransfer.files.length) addFiles(event.dataTransfer.files); }}>
       <svg className={styles.edge} aria-hidden="true"><rect ref={edgeRef} width="100%" height="100%" rx={33.5} pathLength={1358} /></svg>
       {/* Children ignore pointer events, so the whole target is one hit area for clicks and drags. */}
-      <motion.button ref={dropRef} type="button" className={styles.trigger} onClick={() => inputRef.current?.click()} aria-describedby={compact ? descriptionId : `${descriptionId} ${noteId}`}
+      <motion.button ref={dropRef} disabled={disabled} type="button" className={styles.trigger} onClick={() => inputRef.current?.click()} aria-describedby={compact ? descriptionId : `${descriptionId} ${noteId}`}
         initial={false} animate={{ paddingTop: compact ? 16 : 26, paddingBottom: compact ? (rowsInside ? 8 : 16) : rowsInside ? 26 : 34 }} transition={reduce ? instant : motionTokens.spring.smooth}>
         {/* Three sheets fan open on hover and spread wider under a file; a folded prompt opens them again to receive it. */}
         <AnimatePresence initial={false}>{(!compact || dragging) && <motion.span key="icon" className={styles.iconSlot} {...slot}>
@@ -411,7 +414,7 @@ export function FileDropzone({ accept, multiple = true, maxFiles = 5, onFilesCha
       {showSummary && items.length > 0 && <motion.div key="summary" className={styles.summarySlot} {...slot}>
         <div className={styles.summary}>
           <span><TextSwap text={`${items.length} ${items.length === 1 ? "file" : "files"} · ${formatFileSize(items.reduce((total, item) => total + item.size, 0))}`} reduce={reduce} /></span>
-          <Button size="sm" variant="ghost" type="button" onClick={clearAll}>Clear all</Button>
+          <Button size="sm" variant="ghost" type="button" disabled={disabled} onClick={clearAll}>Clear all</Button>
         </div>
       </motion.div>}
     </AnimatePresence>

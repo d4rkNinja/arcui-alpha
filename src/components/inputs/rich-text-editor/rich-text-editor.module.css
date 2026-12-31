@@ -94,12 +94,12 @@
   position: absolute;
   z-index: var(--z-dropdown);
   translate: -50% -100%;
-  overflow: hidden;
   border: var(--border-width) solid var(--border);
   border-radius: var(--radius-xl);
   background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter);
   box-shadow: var(--shadow-floating);
 }
+.toolbar[data-settled] { overflow: hidden; }
 .toolbar[data-below] { translate: -50% 0; }
 .face { position: absolute; top: 0; left: 0; width: max-content; }
 .face[inert] { pointer-events: none; }
@@ -181,3 +181,6 @@
   @container (max-width: 420px) { :root .blockTools { display: none; } }
 }
 :root .editor strong { font-weight: var(--weight-medium); }
+
+/* Text surfaces mark focus with an edge, not an outline; here only when the keyboard put it there. */
+.editor:focus-visible:not([data-pointer]) { border-radius: var(--radius-sm); box-shadow: 0 0 0 var(--space-2) var(--surface), 0 0 0 calc(var(--space-2) + var(--border-width)) var(--accent-line); }

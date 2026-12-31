@@ -39,8 +39,8 @@ const { spring, duration, ease } = motionTokens;
 const instant = { duration: 0 };
 const crossfade: Variants = {
   enter: { opacity: 0 },
-  center: { opacity: 1, transition: { duration: motionTokens.spring.snappy.visualDuration, ease: motionTokens.ease.standard } },
-  exit: { opacity: 0, transition: { duration: motionTokens.duration.exit } },
+  center: { opacity: 1, transition: { duration: motionTokens.duration.fast, delay: motionTokens.duration.instant, ease: motionTokens.ease.standard } },
+  exit: { opacity: 0, transition: { duration: motionTokens.duration.instant } },
 };
 const instantFade: Variants = { enter: { opacity: 1 }, center: { opacity: 1 }, exit: { opacity: 0, transition: { duration: 0 } } };
 

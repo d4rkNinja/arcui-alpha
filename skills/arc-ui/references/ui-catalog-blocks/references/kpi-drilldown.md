@@ -43,11 +43,11 @@ Built from: `button`, `segmented-control`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--border-strong`, `--card-pad`, `--chip-radius`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--ring`, `--ring-strong`, `--row-height`, `--shadow-floating`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-soft`, `--border-strong`, `--card-pad`, `--chip-radius`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--row-height`, `--shadow-floating`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--card-pad`, `--radius-control`, `--radius-panel`, `--row-height`, `--space-10`, `--space-16`, `--space-3`, `--space-4`, `--space-6`, `--space-8`.
+Follows the density mode through `--card-pad`, `--radius-control`, `--radius-panel`, `--row-height`, `--space-10`, `--space-16`, `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--space-8`.
 
 ## Motion
 

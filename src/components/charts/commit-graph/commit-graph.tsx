@@ -2,6 +2,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
+import { duration } from '../../../design-system/tokens/tokens'
 import SegmentedControl from '../../inputs/segmented-control/segmented-control'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval } from '../../../hooks/use-timers'
@@ -284,7 +285,12 @@ export function CommitGraph({
             empty={empty}
             figure={<span className={s.totals}><InlineCounter value={added} prefix="+" /><span className={s.removed}><InlineCounter value={removed} prefix={'\u2212'} /></span></span>}
             unit="lines"
-            caption={activeRow ? `${activeRow.body ?? activeRow.message} ${activeRow.files} ${activeRow.files === 1 ? 'file' : 'files'}.` : <Swap id={current.caption}>{current.caption}</Swap>}
+            caption={activeRow ? `${activeRow.body ?? activeRow.message} ${activeRow.files} ${activeRow.files === 1 ? 'file' : 'files'}.` : (
+              // One sentence leaves before the next arrives, so two are never printed over each other.
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span key={current.caption} className={s.caption} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: transitions.instant }} transition={transitions.instant}>{current.caption}</motion.span>
+              </AnimatePresence>
+            )}
           />
         </div>
 
@@ -334,8 +340,9 @@ export function CommitGraph({
                     style={{ '--tag': r.color } as CSSProperties}
                     initial={reduced ? false : { opacity: 0, y: i * ROW_H }}
                     animate={{ opacity: activeRow && r.branch !== activeRow.branch ? 0.56 : 1, y: i * ROW_H }}
-                    exit={{ opacity: 0, transition: reduced ? transitions.instant : transitions.exit }}
-                    transition={tween}
+                    exit={{ opacity: 0, transition: transitions.instant }}
+                    // A new row waits for the one leaving its slot, so their text never prints together.
+                    transition={reduced ? tween : { ...tween, opacity: { ...transitions.instant, delay: duration.instant } }}
                     onPointerEnter={(e) => { if (e.pointerType === 'mouse') setHover(r.id) }}
                     onClick={() => setPicked((p) => (p === r.id ? null : r.id))}
                   >

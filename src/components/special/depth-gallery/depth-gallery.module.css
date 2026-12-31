@@ -32,7 +32,8 @@
 .sampleNote { margin: 0; color: var(--text-muted); font: var(--weight-regular) var(--text-xs) / var(--leading-body) var(--font-body); text-align: center; }
 
 @media (pointer: coarse), (max-width: 640px) {
-  .stop { width: var(--space-8); height: var(--touch-target); }
+  .stop { width: var(--control-height-md); height: var(--touch-target); }
+  .stop[aria-current] { width: var(--space-12); }
   .save { min-height: var(--touch-target); }
 }
 @media (prefers-reduced-motion: reduce) { .tick { transition: none; } }

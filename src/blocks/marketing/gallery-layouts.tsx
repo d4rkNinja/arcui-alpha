@@ -6,7 +6,7 @@ import { Button } from '../../components/actions/button/button'
 import { InlineCounter } from '../../components/kit/kit'
 import { ToggleGroup } from '../../components/inputs/toggle-group/toggle-group'
 import { transitions } from '../../design-system/motion/presets'
-import { iconSize, spring, stagger } from '../../design-system/tokens/tokens'
+import { duration, iconSize, spring, stagger } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
 import { clamp, money } from '../../utilities/cx'
@@ -45,6 +45,9 @@ const VIEWS: Array<{ id: Mode; label: string; Icon: LucideIcon }> = [
 const CAPTION = 52
 const CAPTION_MIN = 104
 const PER_TURN = 12
+/** List rows: the inset around the thumbnail and its size. */
+const ROW_PAD = 8
+const THUMB = 48
 
 interface Slot { x: number; y: number; w: number; h: number; rot: number; rotY: number; z: number; s: number; o: number; zi: number; bare: boolean }
 interface Arrangement { slots: Slot[]; height: number; content: number; cols: number }
@@ -295,6 +298,8 @@ export function GalleryLayouts({ items = MORPH_ITEMS, initialView = 'grid', titl
             const t = slots[i]
             const delay = wave === null || reduced ? 0 : Math.min(Math.abs(i - wave), 10) * stagger.item
             const picture = image(item)
+            const row = view === 'list'
+            const move = reduced ? transitions.instant : { ...transitions.layout, delay }
             return (
               // reuse-ok: each card is a positioned artwork tile that flies between layouts.
               <motion.button
@@ -310,7 +315,7 @@ export function GalleryLayouts({ items = MORPH_ITEMS, initialView = 'grid', titl
                 aria-hidden={t.o === 0 || undefined}
                 initial={false}
                 animate={{ x: t.x, y: t.y, z: t.z, width: t.w, height: t.h, rotate: t.rot, rotateY: t.rotY, scale: t.s, opacity: t.o }}
-                transition={reduced ? transitions.instant : { ...transitions.layout, delay }}
+                transition={move}
                 style={{ zIndex: t.zi, pointerEvents: t.o === 0 ? 'none' : undefined }}
                 onClick={() => {
                   if (panned.current) return
@@ -319,14 +324,28 @@ export function GalleryLayouts({ items = MORPH_ITEMS, initialView = 'grid', titl
                 }}
                 onKeyDown={(e) => key(e, i)}
               >
-                <span className={s.cover}>
+                {/* The cover travels between tile and thumbnail on the same spring as its card. */}
+                <motion.span
+                  className={s.cover}
+                  initial={false}
+                  animate={row ? { x: ROW_PAD, y: ROW_PAD, width: THUMB, height: THUMB } : { x: 0, y: 0, width: t.w, height: t.bare ? t.h : t.h - CAPTION }}
+                  transition={move}
+                >
                   {picture ? <img src={picture} alt="" draggable={false} data-maker={item.kind === 'maker' || undefined} /> : <span className={s.noteText}>{item.note}</span>}
-                </span>
-                <span className={s.meta}>
+                </motion.span>
+                {/* Row text is set at the final row width from the start, so it is never squeezed into a tile; it fades in as the box arrives. */}
+                <motion.span
+                  key={row ? 'row' : 'tile'}
+                  className={s.meta}
+                  style={row ? { left: ROW_PAD + THUMB, width: t.w - THUMB - ROW_PAD * 2 } : undefined}
+                  initial={wave === null || reduced ? false : { opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ ...transitions.enter, delay: delay + duration.fast }}
+                >
                   <span className={s.name}>{item.name}</span>{' '}
                   <span className={s.by}>{item.by}</span>{' '}
                   {item.price !== undefined && <span className={s.price}>{money(item.price)}</span>}
-                </span>
+                </motion.span>
               </motion.button>
             )
           })}

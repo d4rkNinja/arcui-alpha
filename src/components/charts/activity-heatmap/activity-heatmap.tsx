@@ -164,7 +164,7 @@ export function ActivityHeatmap({ days, label, period, unit: unitProp = CONTRIBU
   const scrollerRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLSpanElement>(null);
   const measureRef = useRef<HTMLSpanElement>(null);
-  const inView = useInView(plotRef, { once: true, amount: .35 });
+  const inView = useInView(scrollerRef, { once: true, amount: .35 });
 
   const model = useMemo(() => buildModel(days, weekStartsOn, thresholds, locale), [days, weekStartsOn, thresholds, locale]);
   // Keep partially scrolled month names from peeking out behind the pinned weekdays.
@@ -206,6 +206,18 @@ export function ActivityHeatmap({ days, label, period, unit: unitProp = CONTRIBU
   const hasSelection = selectedIndex >= 0 && selectedIndex < model.length;
   const [focusIndex, setFocusIndex] = useState<number | null>(null);
   const tabIndexDay = focusIndex !== null && focusIndex < model.length ? focusIndex : hasSelection ? selectedIndex : model.length - 1;
+
+  // A narrow grid scrolls sideways and opens on the latest weeks. A selected day outside that view is brought into it,
+  // so whatever the page says about the selection can be seen. Only the grid scrolls, never the page.
+  useLayoutEffect(() => {
+    const scroller = scrollerRef.current;
+    const cell = gridRef.current?.querySelector<HTMLElement>(`[data-index="${selectedIndex}"]`);
+    if (!scroller || !cell || typeof scroller.scrollBy !== "function") return;
+    const box = scroller.getBoundingClientRect(), day = cell.getBoundingClientRect();
+    const labels = scroller.querySelector<HTMLElement>("." + styles.weekdays)?.offsetWidth ?? 0;
+    if (day.left >= box.left + labels && day.right <= box.right) return;
+    scroller.scrollBy({ left: day.left + day.width / 2 - (box.left + labels + (box.width - labels) / 2) });
+  }, [selectedIndex, model]);
 
   // Legend: hovering or focusing a level previews it on the grid, clicking pins it. The caption says how many days sit at that level.
   const [preview, setPreview] = useState<number | null>(null);

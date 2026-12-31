@@ -192,7 +192,8 @@ export function GooeyMenu({
               onClick={() => choose(it)}
             >
               <motion.span className={styles.icon} aria-hidden="true" initial={reduced ? false : { opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={travel(i)}>{it.icon}</motion.span>
-              <motion.span className={styles.label} initial={reduced ? false : { opacity: 0, x: vertical ? (labelSide === 'start' ? distance.md : -distance.md) : 0 }} animate={{ opacity: 1, x: 0 }} transition={reduced ? { duration: 0 } : { ...transitions.enter, delay: duration.exit + i * stagger.item }}>
+              {/* Labels leave at once on close, before the buttons stack up and their words would land on each other. */}
+              <motion.span className={styles.label} initial={reduced ? false : { opacity: 0, x: vertical ? (labelSide === 'start' ? distance.md : -distance.md) : 0 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, transition: reduced ? { duration: 0 } : transitions.instant }} transition={reduced ? { duration: 0 } : { ...transitions.enter, delay: duration.exit + i * stagger.item }}>
                 <span>{it.label}</span>
                 {it.shortcut && vertical && <kbd className={styles.kbd} aria-hidden="true">{it.shortcut.toUpperCase()}</kbd>}
               </motion.span>

@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { AlertCircle, KeyRound, Trash2, UserMinus } from 'lucide-react'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { draw, transitions } from '../../../design-system/motion/presets'
-import { iconSize, duration as dur } from '../../../design-system/tokens/tokens'
+import { delay, iconSize, duration as dur } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval, useTimeout } from '../../../hooks/use-timers'
 import { cx } from '../../../utilities/cx'
@@ -255,7 +255,8 @@ export function InlineConfirm({
   const success = phase === 'success'
   const failed = phase === 'error'
   const pct = Math.round(progress * 100)
-  const confirmText = failed ? retryLabel : working ? `${pendingLabel}${reported ? ` ${pct}%` : ''}` : confirmLabel
+  // Success keeps the running label, so the button does not flip back to its first words while the card folds away.
+  const confirmText = failed ? retryLabel : working || success ? `${pendingLabel}${reported ? ` ${pct}%` : ''}` : confirmLabel
   const fill = working || success ? progress : failed ? 1 : phrase ? typedShare(typed, phrase) : 1
   const heading = title ?? `${label}?`
   const spring = reduced ? transitions.instant : transitions.morph
@@ -281,7 +282,9 @@ export function InlineConfirm({
           initial={reduced ? { ...closed, opacity: 0 } : closed} animate={open ? { ...target, opacity: 1 } : { ...closed, opacity: reduced ? 0 : 1 }} transition={spring}
           onAnimationComplete={() => { if (!open) finish() }}
         >
-          <motion.span className={cx(s.face, tone === 'neutral' && s.faceNeutral)} aria-hidden="true" initial={{ opacity: 1 }} animate={{ opacity: success || !open ? 1 : 0 }} transition={transitions.instant}>
+          <motion.span className={cx(s.face, tone === 'neutral' && s.faceNeutral)} aria-hidden="true" initial={{ opacity: 1 }} animate={{ opacity: success || !open ? 1 : 0 }}
+            // The question leaves first; only then does the trigger's face return, so the two never print over each other.
+            transition={{ ...transitions.instant, delay: success || !open ? dur.instant : 0 }}>
             <span ref={face} className={s.faceContent}>
               {success ? (
                 <>
@@ -295,7 +298,7 @@ export function InlineConfirm({
           </motion.span>
           <motion.div
             className={s.content} style={{ width: place.width }} inert={success || undefined} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: success || !open ? 0 : 1, x: failed && !reduced ? [0, -6, 6, -4, 4, 0] : 0 }}
-            transition={{ ...transitions.page, delay: success || !open ? 0 : dur.instant }}
+            transition={success || !open ? transitions.instant : { ...transitions.enter, delay: delay.follow }}
           >
             <h3 id={titleId} className={s.title}>{heading}</h3>
             <p id={descId} className={s.description}>{consequence}</p>

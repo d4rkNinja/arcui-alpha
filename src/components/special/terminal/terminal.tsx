@@ -364,9 +364,9 @@ export function Terminal({ steps = sampleSteps, title = 'zsh', cwd = '~', symbol
 
   return (
     <figure ref={root} data-house="" className={cx(s.root, className)} style={{ '--rows': rows, ...style } as CSSProperties} aria-label={label}>
-      <div className={s.panel}>
+      <div className={s.panel} data-theme="dark">
         <div className={s.head}>
-          <span className={s.lights} aria-hidden="true"><i /><i /><i /></span>
+          <span className={s.lights} aria-hidden="true"><i /><i /><i data-live={(isPlaying && !done && !reduced) || undefined} /></span>
           <span className={s.title}>{title}</span>
           {copyable ? (
             <button type="button" className={s.btn} onClick={copy} aria-label={copied ? 'Commands copied' : 'Copy the commands'}>

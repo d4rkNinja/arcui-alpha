@@ -11,7 +11,8 @@
 .title { min-width: 0; margin: 0; font-size: var(--text-lg); font-weight: var(--weight-medium); letter-spacing: var(--tracking-body); line-height: var(--leading-snug); overflow-wrap: anywhere; }
 .blockTitle { display: flex; align-items: baseline; gap: var(--space-2); margin: 0 0 var(--space-2); color: var(--text-secondary); font-size: var(--text-sm); font-weight: var(--weight-medium); }
 .count { color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.blockTitle .count * { font-size: var(--text-sm); font-weight: var(--weight-regular); letter-spacing: normal; line-height: var(--line-sm); }
+/* The counter takes the heading type; its own line height stays, or the neighbouring digit shows through the wheel. */
+.blockTitle .count > span { color: inherit; font-size: inherit; font-weight: var(--weight-regular); letter-spacing: normal; }
 
 .fieldWrap { position: relative; }
 .field { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); box-sizing: border-box; min-height: var(--field-height); padding: var(--space-1) var(--space-3); border: var(--border-width) solid var(--field-border); border-radius: var(--radius-control); background: var(--focus-edge) / 0% var(--border-width-thick), var(--field-bg); box-shadow: var(--field-shadow); cursor: text; transition: var(--transition-field); }
@@ -55,8 +56,8 @@
 .morphText { display: inline-block; }
 .sizer { position: absolute; visibility: hidden; white-space: nowrap; pointer-events: none; }
 
-.menu { z-index: calc(var(--z-raised) + 8); min-width: calc(var(--unit) * 44); padding: var(--menu-pad); border-radius: var(--radius-panel); background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); box-shadow: var(--shadow-floating); color: var(--foreground); font-size: var(--text-sm); transform-origin: var(--radix-dropdown-menu-content-transform-origin); animation: menuIn var(--duration-fast) var(--ease-enter); }
-@keyframes menuIn { from { opacity: 0; scale: var(--scale-enter); filter: blur(var(--blur-enter)); } }
+.menu { z-index: calc(var(--z-raised) + 8); min-width: calc(var(--unit) * 44); padding: var(--menu-pad); border-radius: var(--radius-panel); background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); box-shadow: var(--shadow-floating); color: var(--foreground); font-size: var(--text-sm); transform-origin: var(--radix-dropdown-menu-content-transform-origin); animation: menuIn var(--duration-instant) var(--ease-standard); }
+@keyframes menuIn { from { opacity: 0; scale: var(--scale-enter); } }
 .menuItem { display: flex; min-height: var(--menu-item-height); align-items: center; gap: var(--space-2); padding: var(--space-1) var(--menu-item-pad-x); border-radius: var(--menu-item-radius); outline: 0; cursor: pointer; user-select: none; }
 .menuItem[data-highlighted] { background: var(--highlight); }
 .menuDanger { color: var(--danger); }

@@ -37,8 +37,6 @@
 
 .tile[data-branch][data-level="1"][data-tight] .tileValue { display: none; }
 
-.message { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--text-muted); font-size: var(--text-sm); pointer-events: none; }
-
 .tooltip { composes: tooltipSurface from '../core/chart.module.css'; position: absolute; top: 0; left: 0; z-index: var(--z-overlay); grid-template-columns: minmax(0, 1fr); opacity: 0; pointer-events: none; scale: var(--scale-enter); filter: blur(var(--blur-exit)); transition: opacity var(--duration-fast) var(--ease-standard), scale var(--duration-fast) var(--ease-standard), filter var(--duration-fast) var(--ease-standard); }
 .stage[data-active] .tooltip { opacity: 1; scale: 1; filter: none; }
 .tipTitle { margin: 0; overflow: hidden; color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-body); text-overflow: ellipsis; white-space: nowrap; }

@@ -252,7 +252,8 @@ export function UsageForecast({ title = 'Usage forecast', subtitle = 'Northwind,
             return (
               <motion.g key={`${p}-${width}`} initial={false} animate={{ x: x(f), y: y((m.b * p) / 100) }} transition={move}>
                 <line className={s.notch} x1={0} x2={0} y1={-7} y2={7} />
-                <text className={s.tick} y={-12} textAnchor="end">{p}%</text>
+                {/* On a phone the chips below name each alert date, and a label here would sit on the lines. */}
+                {width >= 420 && <text className={s.tick} y={-12} textAnchor="end">{p}%</text>}
               </motion.g>
             )
           })}

@@ -43,7 +43,7 @@ Built from: `button`, `chip-group`, `input`, `model-picker`, `segmented-control`
 
 ## Tokens
 
-`--accent`, `--border-strong`, `--card-pad`, `--control-height-lg`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--ring`, `--series-`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--border-strong`, `--card-pad`, `--control-height-lg`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--series-`, `--shadow-resting`, `--success`, `--surface`, `--text-muted`, `--text-secondary`
 
 ## Density
 

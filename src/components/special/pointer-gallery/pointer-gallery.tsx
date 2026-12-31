@@ -73,6 +73,7 @@ export function PointerGallery({
   const shown = useRef(0)
   const last = useRef<{ x: number; y: number; t: number } | null>(null)
   const touched = useRef(false)
+  const aim = useRef({ x: 0, y: 0, cx: 0, cy: 0, raf: 0 })
   const list = images.map((i) => (typeof i === 'string' ? { src: i } : i))
 
   useEffect(() => {
@@ -106,7 +107,8 @@ export function PointerGallery({
     el.animate(
       [
         { transform: `${base} scale(0.6) rotate(0deg)`, opacity: 0, easing: enterEase },
-        { transform: `${base} scale(1) rotate(${tilt}deg)`, opacity: 1, offset: 0.2 },
+        { transform: `${base} scale(1.05) rotate(${tilt * 1.3}deg)`, opacity: 1, offset: 0.14, easing: 'ease-out' },
+        { transform: `${base} scale(1) rotate(${tilt}deg)`, opacity: 1, offset: 0.26 },
         { transform: `translate(${x + nx * drift}px, ${y + ny * drift}px) translate(-50%, -50%) scale(0.85) rotate(${tilt}deg)`, opacity: 0 },
       ],
       lifetime,
@@ -127,12 +129,31 @@ export function PointerGallery({
     if (image) setAnnounce(image.alt ?? 'Photo laid down')
   }
 
+  /** Eases the cover toward the pointer. One rAF loop that stops when it has arrived. */
+  const glide = (field: HTMLElement) => {
+    const a = aim.current
+    if (a.raf || reduced) return
+    const step = () => {
+      a.cx += (a.x - a.cx) * 0.12
+      a.cy += (a.y - a.cy) * 0.12
+      field.style.setProperty('--px', a.cx.toFixed(3))
+      field.style.setProperty('--py', a.cy.toFixed(3))
+      a.raf = Math.abs(a.x - a.cx) + Math.abs(a.y - a.cy) > 0.002 ? requestAnimationFrame(step) : 0
+    }
+    a.raf = requestAnimationFrame(step)
+  }
+  useEffect(() => () => cancelAnimationFrame(aim.current.raf), [])
+
   const onMove = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (disabled) return
     touched.current = true
     const rect = e.currentTarget.getBoundingClientRect()
     const x = e.clientX - rect.left
     const y = e.clientY - rect.top
+    e.currentTarget.dataset.touched = ''
+    aim.current.x = (x / rect.width - 0.5) * 2
+    aim.current.y = (y / rect.height - 0.5) * 2
+    glide(e.currentTarget)
     const prev = last.current
     if (!prev) { last.current = { x, y, t: e.timeStamp }; return }
     const dist = Math.hypot(x - prev.x, y - prev.y)
@@ -177,7 +198,7 @@ export function PointerGallery({
         onKeyDown={onKey}
         onPointerMove={onMove}
         onPointerDown={(e) => { last.current = { x: e.clientX - e.currentTarget.getBoundingClientRect().left, y: e.clientY - e.currentTarget.getBoundingClientRect().top, t: e.timeStamp - MIN_GAP_MS } }}
-        onPointerLeave={() => { last.current = null }}
+        onPointerLeave={(e) => { last.current = null; aim.current.x = 0; aim.current.y = 0; glide(e.currentTarget) }}
         onPointerCancel={() => { last.current = null }}
       >
         <div className={styles.content}>{children ?? <Cover images={list} />}</div>

@@ -108,7 +108,14 @@ function ActionItem({ action, index, count, angle, radius, open, reduced, px, py
   }
   const x = useTransform([p, px, py], ([pv, a, b]: number[]) => place(pv ?? 0, a ?? 0, b ?? 0, 0))
   const y = useTransform([p, px, py], ([pv, a, b]: number[]) => place(pv ?? 0, a ?? 0, b ?? 0, 1))
-  const scale = useTransform(p, (v) => (reduced ? 1 : 0.7 + 0.3 * clamp(v, 0, 1)))
+  // The targeted action swells on a spring, so a drag across the arc feels like a magnet passing under the finger.
+  const boost = useMotionValue(0)
+  useEffect(() => {
+    if (reduced) return
+    const c = animate(boost, active ? 1 : 0, transitions.gesture)
+    return () => c.stop()
+  }, [active, reduced, boost])
+  const scale = useTransform([p, boost], ([v, b]: number[]) => (reduced ? 1 : (0.7 + 0.3 * clamp(v ?? 0, 0, 1)) * (1 + 0.14 * (b ?? 0))))
   return (
     <motion.button
       ref={setRef}
@@ -338,7 +345,7 @@ export function RadialMenu({
     <div ref={root} data-house className={cx(styles.root, className)} onKeyDown={onKeyDown} onBlur={onBlur}>
       <div className={styles.layer}>
         <svg className={styles.arc} width="1" height="1" aria-hidden="true" data-open={open || undefined} style={{ overflow: 'visible' }}>
-          {count > 1 && <path d={`M${arcPoint(first)}A${radius} ${radius} 0 ${spread > 180 ? 1 : 0} 1 ${arcPoint(last)}`} />}
+          {count > 1 && <motion.path initial={false} animate={{ pathLength: open ? 1 : 0 }} transition={reduced ? transitions.instant : { ...transitions.enter, delay: open ? 0 : 0.05 }} d={`M${arcPoint(first)}A${radius} ${radius} 0 ${spread > 180 ? 1 : 0} 1 ${arcPoint(last)}`} />}
         </svg>
         <motion.span
           className={styles.lens}
@@ -377,7 +384,7 @@ export function RadialMenu({
         <div className={styles.pillAnchor} style={{ left: dirX, top: dirY }}>
           <AnimatePresence initial={false}>
             {pill && (
-              <motion.div key="pill" className={styles.pill} style={{ width: pillWidth ? width : undefined }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.enter} aria-hidden="true">
+              <motion.div key="pill" className={styles.pill} style={{ width: pillWidth ? width : undefined }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : { ...transitions.enter, delay: target === null && open ? 0.18 : 0 }} aria-hidden="true">
                 <AnimatePresence initial={false} mode="popLayout">
                   <PillText key={pill} text={pill} onWidth={(w) => setPillWidth(w + 32)} reduced={reduced} />
                 </AnimatePresence>

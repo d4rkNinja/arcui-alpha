@@ -10,10 +10,11 @@ import { ModelMark, type PickerMark } from './model-picker'
 import { Button } from '../../components/actions/button/button'
 import { AnimatedCounter } from '../../components/data-display/animated-counter/animated-counter'
 import { ChipGroup } from '../../components/inputs/chip-group/chip-group'
-import { Input } from '../../components/inputs/input/input'
+import { Textarea } from '../../components/inputs/textarea/textarea'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 import { Switch } from '../../components/inputs/switch/switch'
 import { TextShimmer } from '../../components/typography/text-shimmer/text-shimmer'
+import { useKeepFocus } from '../../components/ai/sim/sim'
 import s from './model-compare.module.css'
 
 export interface ArenaModel {
@@ -133,7 +134,7 @@ function Swap({ id, children }: { id: string; children: ReactNode }) {
         initial={reduce ? false : { opacity: 0, y: 2 }}
         animate={{ opacity: 1, y: 0 }}
         exit={reduce ? { opacity: 0, transition: transitions.instant } : { opacity: 0, transition: { duration: duration.instant, ease: easing.exit } }}
-        transition={reduce ? transitions.instant : { duration: duration.fast, ease: easing.enter }}
+        transition={reduce ? transitions.instant : { duration: duration.fast, ease: easing.enter, delay: duration.instant }}
       >
         {children}
       </motion.span>
@@ -186,6 +187,7 @@ function Lane({ letter, model, words, count, think, tick, reveal, first, id, pha
           </Swap>
         </span>
       </header>
+      <span className={s.written} aria-hidden="true"><i style={{ transform: `scaleX(${words.length ? count / words.length : 0})` }} /></span>
       <div
         ref={body}
         id={id}
@@ -291,6 +293,13 @@ export function ModelCompare({ contestants = arenaModels, prompts = arenaPrompts
     setPhase('running')
     setLive('Running. The answers are simulated sample text.')
   }
+  // Stopping leaves both answers part written; this carries them on from the same word.
+  const cut = voting && (counts[0] < words[0].length || counts[1] < words[1].length)
+  const resume = () => {
+    setTick((t) => Math.max(t, ...THINK))
+    setPhase('running')
+    setLive('Carrying on with both answers.')
+  }
   const run = () => start(Math.max(0, prompts.findIndex((p) => p.text === text)), text)
   const stop = () => {
     setPhase('voting')
@@ -320,11 +329,14 @@ export function ModelCompare({ contestants = arenaModels, prompts = arenaPrompts
   }
 
   const result = choice === 'a' ? `You picked ${pair[0].name}` : choice === 'b' ? `You picked ${pair[1].name}` : choice === 'tie' ? 'You called it a tie' : 'You rejected both'
-  const fade = { initial: reduce ? (false as const) : { opacity: 0, y: 2 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, transition: reduce ? transitions.instant : { duration: duration.instant } }, transition: reduce ? transitions.instant : { duration: duration.fast, ease: easing.enter } }
+  // The outgoing layer goes at once: the next one is a different height, so a cross fade prints text over text.
+  const fade = { initial: reduce ? (false as const) : { opacity: 0, y: 2 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, transition: { duration: 0 } }, transition: reduce ? transitions.instant : { duration: duration.fast, ease: easing.enter } }
   const laneStatus = (i: 0 | 1) => laneLabel[laneState(phase, counts[i], words[i].length, tick, THINK[i], first === i)]
 
+  const hold = useKeepFocus<HTMLElement>()
   return (
     <div
+      ref={hold}
       className={`${s.root} ${className ?? ''}`}
       data-house
       onKeyDown={(e) => {
@@ -372,8 +384,8 @@ export function ModelCompare({ contestants = arenaModels, prompts = arenaPrompts
       </AnimatePresence>
 
       <form className={s.promptRow} onSubmit={(e) => { e.preventDefault(); if (running) stop(); else run() }}>
-        <div className={s.input}><Input label="Prompt" value={text} onChange={(e) => setText(e.target.value)} /></div>
-        <Button variant="primary" type="submit" className={s.run} aria-keyshortcuts="Control+Enter Meta+Enter">
+        <div className={s.input}><Textarea label="Prompt" rows={2} autoResize className={s.prompt} value={text} onChange={(e) => setText(e.target.value)} /></div>
+        <Button variant="primary" type="submit" data-focus-home className={s.run} aria-keyshortcuts="Control+Enter Meta+Enter">
           <Swap id={running ? 'stop' : 'run'}>{running ? <><Square size={iconSize.sm} aria-hidden fill="currentColor" />Stop</> : <><Play size={iconSize.sm} aria-hidden />Run</>}</Swap>
         </Button>
       </form>
@@ -406,17 +418,20 @@ export function ModelCompare({ contestants = arenaModels, prompts = arenaPrompts
 
       <div className={s.vote}>
         <AnimatePresence mode="popLayout" initial={false}>
-          {phase === 'revealed' ? (
+          {running || phase === 'idle' ? (
+            <motion.p key="wait" className={s.waitText} {...fade}>{running ? 'You can vote when both answers finish.' : 'Run the prompt to compare two answers.'}</motion.p>
+          ) : phase === 'revealed' ? (
             <motion.div key="result" className={s.result} {...fade}>
               <p className={s.voteText}>{result}</p>
               <Button type="button" variant="secondary" onClick={nextRound} autoFocus><RotateCcw size={iconSize.md} aria-hidden />Next round</Button>
             </motion.div>
           ) : (
-            <motion.div key="vote" className={s.votes} role="group" aria-label={voting ? 'Which answer is better?' : 'Vote, available when both answers finish'} {...fade}>
-              <Button type="button" variant="secondary" disabled={!voting} onClick={() => vote('a')}><ArrowLeft size={iconSize.md} aria-hidden />Prefer A</Button>
-              <Button type="button" variant="secondary" disabled={!voting} onClick={() => vote('tie')}><Equal size={iconSize.md} aria-hidden />Tie</Button>
-              <Button type="button" variant="secondary" disabled={!voting} onClick={() => vote('bad')}><ThumbsDown size={iconSize.md} aria-hidden />Neither</Button>
-              <Button type="button" variant="secondary" disabled={!voting} onClick={() => vote('b')}>Prefer B<ArrowRight size={iconSize.md} aria-hidden /></Button>
+            <motion.div key="vote" className={s.votes} role="group" aria-label="Which answer is better?" {...fade}>
+              <Button type="button" variant="secondary" onClick={() => vote('a')}><ArrowLeft size={iconSize.md} aria-hidden />Prefer A</Button>
+              <Button type="button" variant="secondary" onClick={() => vote('tie')}><Equal size={iconSize.md} aria-hidden />Tie</Button>
+              <Button type="button" variant="secondary" onClick={() => vote('bad')}><ThumbsDown size={iconSize.md} aria-hidden />Neither</Button>
+              <Button type="button" variant="secondary" onClick={() => vote('b')}>Prefer B<ArrowRight size={iconSize.md} aria-hidden /></Button>
+              {cut && <Button type="button" variant="soft" className={s.resume} onClick={resume}>Carry on writing</Button>}
             </motion.div>
           )}
         </AnimatePresence>

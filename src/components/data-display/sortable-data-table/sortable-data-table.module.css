@@ -1,5 +1,4 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. */
-/* Cells are opaque so rows passing each other during a sort cover one another cleanly instead of blending text. */
 .wrapper { --row-h: calc(var(--table-row-height) + var(--space-2)); --head-h: var(--table-head-height); position: relative; width: 100%; min-width: 0; max-width: 100%; overflow: hidden; border: var(--border-width) solid var(--card-edge); border-radius: var(--radius-surface); background: var(--surface); color: var(--foreground); box-shadow: var(--card-shadow); font-family: var(--font-body); }
 .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: var(--space-3); padding: var(--space-4) var(--space-4) var(--space-3) var(--table-cell-pad-x); }
 .heading { display: grid; flex: 1 1 calc(var(--unit) * 40); align-content: center; gap: var(--space-0-5); min-width: 0; min-height: var(--control-height-md); }
@@ -7,6 +6,8 @@
 .summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); color: var(--text-muted); font-size: var(--text-sm); }
 .note { color: var(--text-muted); }
 .headActions { overflow: clip; overflow-clip-margin: var(--space-1); }
+.toolbar { flex: 1 0 100%; min-width: 0; padding-top: var(--space-3); }
+.top > .toolbar:first-child { padding-top: 0; }
 .scroller { position: relative; overflow-x: auto; overscroll-behavior-x: contain; }
 .scroller[data-capped] { overflow-y: auto; scrollbar-width: thin; }
 .table { position: relative; z-index: var(--z-raised); width: 100%; min-width: calc(var(--unit) * 140); border-collapse: separate; border-spacing: 0; font-size: var(--text-base); line-height: var(--leading-body); letter-spacing: var(--tracking-body); text-align: start; }
@@ -30,6 +31,21 @@
 /* The selected row carries an accent bar as well as the wash, so it reads without relying on colour strength. */
 .table[data-selectable] tbody tr[data-selected] td:first-child { box-shadow: inset var(--border-width-thick) 0 0 var(--accent); }
 .table[data-selectable] [data-primary]:not([data-sortable]), .table[data-selectable] th[data-primary] .sortButton { padding-inline-start: var(--space-2); }
+
+.expandCol, .expandCell { width: calc(var(--control-height-md) + var(--space-3)); }
+.table td.expandCell { padding: 0 var(--space-2) 0 0; text-align: end; }
+.chevron { width: var(--icon-sm); height: var(--icon-sm); transition: transform var(--duration-standard) var(--ease-standard); }
+.expandCell [aria-expanded="true"] .chevron { transform: rotate(180deg); }
+.table tbody tr[data-open] td { border-bottom-color: transparent; }
+.table td.detailCell { height: auto; padding: 0; color: var(--text-secondary); }
+.table tbody tr:not(:last-child) td.detailCell { border-bottom: var(--border-width) solid var(--border-subtle); }
+.detailClip { overflow: hidden; }
+.detail { padding: var(--space-1) var(--table-cell-pad-x) var(--space-4); font-size: var(--text-sm); }
+.table[data-selectable] .detail { padding-inline-start: calc(var(--control-height-md) + var(--space-2)); }
+.table .filler td { height: var(--row-h); border-bottom-color: transparent; background: transparent; }
+.table[data-selectable] tbody tr.filler, .table tbody tr.detailRow { cursor: default; }
+.pager { display: flex; justify-content: flex-end; padding: var(--space-2) var(--space-2) var(--space-2) var(--table-cell-pad-x); border-top: var(--border-width) solid var(--border-subtle); }
+.pager > nav { flex: 1; justify-content: space-between; min-width: 0; }
 
 .sortButton { display: flex; width: 100%; height: var(--head-h); align-items: center; justify-content: flex-start; border: 0; padding: 0 var(--table-cell-pad-x); background: transparent; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .sortButton:focus-visible { outline: var(--focus-outline-width) solid var(--accent); outline-offset: calc(-1 * var(--focus-outline-width)); border-radius: var(--radius-sm); }
@@ -75,6 +91,7 @@ td .selectHit { height: var(--row-h); }
 @media (hover: hover) and (pointer: fine) {
   .table tbody tr:not([data-skeleton]):hover td { --cell-fill: color-mix(in oklab, var(--foreground) 3%, var(--cell-base)); }
   .table[data-selectable] tbody tr[data-selected]:hover td { --cell-fill: color-mix(in oklab, var(--accent) 13%, var(--cell-base)); }
+  .table tbody tr.detailRow:hover td, .table tbody tr.filler:hover td { --cell-fill: var(--cell-base); }
   .table tbody tr:has(.empty):hover td { --cell-fill: var(--cell-base); }
   .sortButton:hover .sortInner { color: var(--foreground); }
   .sortButton:hover .sortHint { opacity: var(--opacity-muted); }
@@ -122,10 +139,22 @@ td .selectHit { height: var(--row-h); }
   .table td.selectCell .selectHit { justify-content: center; height: 100%; }
   .table .empty { flex: 1 0 100%; height: auto; padding: var(--space-8) 0; }
   .table[data-selectable] tbody tr:has(.empty) { padding-inline-start: var(--space-3); }
+  .table[data-expandable] tbody tr:not([data-skeleton]) { padding-inline-end: var(--touch-target); }
+  .table thead .expandCell { display: none; }
+  .table td.expandCell { position: absolute; top: var(--space-1); inset-inline-end: var(--space-1); width: auto; padding: 0; }
+  .table tbody tr[data-open] { border-bottom-color: transparent; }
+  .table tbody tr.detailRow, .table[data-selectable] tbody tr.detailRow { display: block; min-height: 0; padding: 0; }
+  .table tbody tr.detailRow:last-child { border-bottom: 0; }
+  .table tbody tr.detailRow::after { content: none; }
+  .table tbody tr td.detailCell { width: 100%; }
+  .table tbody .detail, .table[data-selectable] tbody .detail { padding: 0 var(--space-3) var(--space-3); }
+  .table[data-selectable] tbody .detail { padding-inline-start: var(--touch-target); }
+  .table tbody tr.filler { min-height: calc(var(--row-h) + var(--space-6)); border-bottom-color: transparent; }
+  .table tbody tr.filler::after { content: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .table th, .table td, .table tbody tr, .sortInner, .sortHint, .selectBox, .count, .footer { transition: none; }
+  .table th, .table td, .table tbody tr, .chevron, .sortInner, .sortHint, .selectBox, .count, .footer { transition: none; }
   .selectInput:active + .selectBox { scale: none; }
   .skeleton { animation: none; }
 }

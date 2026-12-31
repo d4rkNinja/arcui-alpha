@@ -7,7 +7,7 @@ import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
 import styles from "./line-chart.module.css";
 import { RollingTextDigits } from "../../data-display/animated-counter/animated-counter";
-import { ChartState } from "../core/chart";
+import { ChartState, useChartStatus } from "../core/chart";
 import "../core/chart.module.css";
 import { SparklineDelta, percentChange } from "../sparkline/sparkline-delta";
 
@@ -59,6 +59,10 @@ export interface LineChartProps {
   onActiveChange?: (index: number | null, datum: LineChartDatum | null) => void;
   /** Keeps the current lines on screen, dimmed, while the next range loads. */
   loading?: boolean;
+  /** Shows an error state in the plot, with a retry button when `onRetry` is given. Pass a string to say what went wrong. */
+  error?: boolean | string;
+  /** Called when the retry button in the error state is pressed. */
+  onRetry?: () => void;
   /** Shown when there are no points. */
   emptyLabel?: string;
   /** Series toggles above the plot. Shown by default when there is more than one series. */
@@ -190,7 +194,7 @@ function axisPicks(data: LineChartDatum[], width: number) {
   return labeled.reverse().filter((_, rank) => rank % stride === 0).reverse();
 }
 
-export function LineChart({ data, series, label, unit = "", height = 220, formatValue, formatTick, domain = "zero", hiddenSeries, defaultHiddenSeries, onHiddenSeriesChange, onActiveChange, loading = false, emptyLabel = "No data for this range", legend, categoryLabel = "Date", curve = "smooth", headline = false, headlineValue = "latest", goodDirection = "up", ref, className }: LineChartProps) {
+export function LineChart({ data, series, label, unit = "", height = 220, formatValue, formatTick, domain = "zero", hiddenSeries, defaultHiddenSeries, onHiddenSeriesChange, onActiveChange, loading = false, error: ownError, onRetry: ownRetry, emptyLabel = "No data for this range", legend, categoryLabel = "Date", curve = "smooth", headline = false, headlineValue = "latest", goodDirection = "up", ref, className }: LineChartProps) {
   const reduced = useReducedMotionSafe();
   const figure = useRef<HTMLElement>(null);
   const plot = useRef<HTMLDivElement>(null);
@@ -239,6 +243,14 @@ export function LineChart({ data, series, label, unit = "", height = 220, format
   if (seenSignature !== signature) { setSeenSignature(signature); setActive(null); }
   const index = active === null || empty ? null : Math.min(active, last);
   const scrubbing = index !== null;
+  // Hover emphasis: the legend key under the pointer or focus, or the line nearest the pointer while scrubbing, steps the others back.
+  const [pointed, setEmphasis] = useState<string | null>(null);
+  // A series hidden while its key is still pointed at must not keep the visible ones dimmed.
+  const emphasis = pointed && !hidden.includes(pointed) ? pointed : null;
+  const status = useChartStatus();
+  const error = ownError ?? status.error;
+  const onRetry = ownRetry ?? status.onRetry;
+  const failed = !!error && !loading;
 
   const width = useRef(0);
   const [plotWidth, setPlotWidth] = useState(0);
@@ -375,7 +387,7 @@ export function LineChart({ data, series, label, unit = "", height = 220, format
     return clamp(Math.round(((clientX - rect.left) / rect.width) * last), 0, last);
   };
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === "Escape" && scrubbing) { event.preventDefault(); setActive(null); return; }
+    if (event.key === "Escape" && scrubbing) { event.preventDefault(); setActive(null); setEmphasis(null); return; }
     const from = index ?? last + 1, page = Math.max(1, Math.round(data.length / 6));
     const next = ({ ArrowLeft: from - 1, ArrowDown: from - 1, ArrowRight: index === null ? last : from + 1, ArrowUp: index === null ? last : from + 1, PageDown: from - page, PageUp: from + page, Home: 0, End: last } as Record<string, number>)[event.key];
     if (next === undefined || empty) return;
@@ -383,11 +395,28 @@ export function LineChart({ data, series, label, unit = "", height = 220, format
     setActive(clamp(next, 0, last));
   };
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (empty) return;
+    if (empty || failed) return;
     if (event.pointerType !== "mouse") event.currentTarget.setPointerCapture?.(event.pointerId);
     setActive(pointAt(event.clientX));
   };
-  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => { if (!empty && (event.pointerType === "mouse" || event.buttons)) setActive(pointAt(event.clientX)); };
+  const nearest = (clientX: number, clientY: number) => {
+    const rect = plot.current?.getBoundingClientRect();
+    if (!rect?.width || live.current.series.length - live.current.hidden.length < 2) return null;
+    const at = clamp((clientX - rect.left) / rect.width, 0, 1), lo = scale.min.get(), span = scale.max.get() - lo || 1;
+    let best: string | null = null, gap = Infinity;
+    for (const line of live.current.series) {
+      const track = tracks.current.get(line.key);
+      if (!track || live.current.hidden.includes(line.key)) continue;
+      const distance = Math.abs(TOP + (1 - (valueAt(track.shape, at) - lo) / span) * (height - TOP) - (clientY - rect.top));
+      if (distance < gap) { gap = distance; best = line.key; }
+    }
+    return best;
+  };
+  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (empty || failed || !(event.pointerType === "mouse" || event.buttons)) return;
+    setActive(pointAt(event.clientX));
+    if (event.pointerType === "mouse") setEmphasis(nearest(event.clientX, event.clientY));
+  };
 
   const format = (value: number, line: LineChartSeries) => `${formatValue ? formatValue(value, line) : grouped.format(value)}${unit ? ` ${unit}` : ""}`;
   const reading = index === null ? null : data[index];
@@ -418,14 +447,14 @@ export function LineChart({ data, series, label, unit = "", height = 220, format
       {compare && compareValue !== undefined && <span className={styles.headlineNote}>{compare.label}: {format(compareValue, compare)}</span>}
     </div>}
     {showLegend && <div className={styles.legend} role="group" aria-label={`${label} series`}>
-      {series.map((line, at) => <button key={line.key} type="button" className={styles.toggle} aria-pressed={!hidden.includes(line.key)} onClick={() => toggle(line.key)} style={{ "--series": colorOf(line, at) } as CSSProperties}>
+      {series.map((line, at) => <button key={line.key} type="button" className={styles.toggle} aria-pressed={!hidden.includes(line.key)} onClick={() => toggle(line.key)} onPointerEnter={event => { if (event.pointerType === "mouse" && !hidden.includes(line.key)) setEmphasis(line.key); }} onPointerLeave={() => setEmphasis(null)} onFocus={event => { if (event.currentTarget.matches(":focus-visible") && !hidden.includes(line.key)) setEmphasis(line.key); }} onBlur={() => setEmphasis(null)} style={{ "--series": colorOf(line, at) } as CSSProperties}>
         <span className={styles.swatch} data-dashed={line.dashed || undefined} aria-hidden="true" />
         <span className={styles.toggleLabel}>{line.label}</span>
       </button>)}
     </div>}
-    <div className={styles.chart} style={tickLength > 5 ? { "--line-gutter": `calc(var(--unit) * 2.5 + ${tickLength}ch)` } as CSSProperties : undefined} data-scrubbing={scrubbing || undefined} data-loading={loading || undefined}>
+    <div className={styles.chart} style={tickLength > 5 ? { "--line-gutter": `calc(var(--unit) * 2.5 + ${tickLength}ch)` } as CSSProperties : undefined} data-scrubbing={scrubbing || undefined} data-loading={loading || undefined} data-error={failed || undefined}>
       <div ref={plot} className={styles.plot} style={{ height }} role="slider" tabIndex={empty ? -1 : 0} aria-label={`${label}, explore by ${categoryLabel.toLowerCase()}`} aria-orientation="horizontal" aria-valuemin={1} aria-valuemax={Math.max(1, data.length)} aria-valuenow={(index ?? last) + 1} aria-valuetext={valueText}
-        onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={event => { if (event.pointerType !== "mouse") setActive(null); }} onPointerCancel={() => setActive(null)} onPointerLeave={event => { if (event.pointerType === "mouse") setActive(null); }} onKeyDown={onKeyDown} onBlur={() => setActive(null)}
+        onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={event => { if (event.pointerType !== "mouse") setActive(null); }} onPointerCancel={() => setActive(null)} onPointerLeave={event => { if (event.pointerType === "mouse") { setActive(null); setEmphasis(null); } }} onKeyDown={onKeyDown} onBlur={() => setActive(null)}
         onFocus={event => { if (event.currentTarget.matches(":focus-visible") && !empty) setActive(current => current ?? last); }}>
         <svg className={styles.svg} width="100%" height={height} aria-hidden="true" focusable="false">
           <defs><clipPath id={`${uid}-draw`} clipPathUnits="userSpaceOnUse"><rect ref={clip} x={-8} y={-16} width={0} height={height + 32} /></clipPath></defs>
@@ -433,12 +462,12 @@ export function LineChart({ data, series, label, unit = "", height = 220, format
           <line className={styles.baseline} x1={0} x2="100%" y1={height - .5} y2={height - .5} />
           <line ref={crosshair} className={styles.crosshair} y1={TOP - 4} y2={height} />
           <g className={styles.series} clipPath={`url(#${uid}-draw)`}>
-            {series.map((line, at) => <g key={line.key} ref={node => { if (node) groups.current.set(line.key, node); else groups.current.delete(line.key); }} style={{ "--series": colorOf(line, at) } as CSSProperties}>
+            {series.map((line, at) => <g key={line.key} ref={node => { if (node) groups.current.set(line.key, node); else groups.current.delete(line.key); }} data-dim={emphasis && emphasis !== line.key || undefined} style={{ "--series": colorOf(line, at) } as CSSProperties}>
               {(line.area ?? at === 0) && <path ref={node => { if (node) areas.current.set(line.key, node); else areas.current.delete(line.key); }} className={styles.area} />}
               <path ref={node => { if (node) lines.current.set(line.key, node); else lines.current.delete(line.key); }} className={styles.line} data-dashed={line.dashed || undefined} />
             </g>)}
           </g>
-          {series.map((line, at) => <circle key={line.key} ref={node => { if (node) dots.current.set(line.key, node); else dots.current.delete(line.key); }} className={styles.dot} r={4} data-hidden={hidden.includes(line.key) || undefined} style={{ "--series": colorOf(line, at) } as CSSProperties} />)}
+          {series.map((line, at) => <circle key={line.key} ref={node => { if (node) dots.current.set(line.key, node); else dots.current.delete(line.key); }} className={styles.dot} r={4} data-hidden={hidden.includes(line.key) || undefined} data-dim={emphasis && emphasis !== line.key || undefined} style={{ "--series": colorOf(line, at) } as CSSProperties} />)}
         </svg>
         <motion.div ref={tip} className={styles.tooltip} style={{ x: tipX, y: tipY }} aria-hidden="true">
           <p className={styles.tipTitle}>{(reading ?? data[last])?.label ?? ""}</p>
@@ -449,7 +478,8 @@ export function LineChart({ data, series, label, unit = "", height = 220, format
           </p>)}
         </motion.div>
         <AnimatePresence initial={false}>
-          {(empty || allHidden) && !loading && <motion.p key={empty ? "empty" : "hidden"} className={styles.message} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: fadeFast }}>{empty ? emptyLabel : "Choose a series to show"}</motion.p>}
+          {(empty || allHidden) && !loading && !failed && <motion.p key={empty ? "empty" : "hidden"} className={styles.message} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: fadeFast }}>{empty ? emptyLabel : "Choose a series to show"}</motion.p>}
+          {failed && <motion.div key="error" className={styles.skeleton} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: fadeFast }}><ChartState state="error" height={height} message={typeof error === "string" ? error : "Could not load this chart"} onRetry={onRetry} /></motion.div>}
           {loading && empty && <motion.div key="skeleton" className={styles.skeleton} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: fadeFast }}><ChartState state="loading" height={height} shape="line" /></motion.div>}
         </AnimatePresence>
       </div>

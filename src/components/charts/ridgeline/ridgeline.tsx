@@ -160,7 +160,9 @@ export function Ridgeline({ series, label, unit = "", formatValue, domain, overl
   const narrow = width > 0 && width < 420;
   // The label column grows with the longest name, within limits.
   const longest = series.reduce((most, entry) => Math.max(most, entry.label.length), 0);
-  const gutter = clamp(longest * 7.5 + 20, narrow ? 36 : 52, narrow ? 92 : 120);
+  // A narrow chart has no room for a label column: the names sit at the far end of each baseline, where the tails
+  // are flat, and the ridges take the full width.
+  const gutter = narrow ? 2 : clamp(longest * 7.5 + 20, 52, 120);
   const top = Math.ceil((overlap - 1) * rowHeight) + LIFT + 8;
   // An empty chart keeps the room of a short one, so the surface around it does not collapse.
   const height = top + (series.length || 8) * rowHeight + AXIS;
@@ -311,14 +313,14 @@ export function Ridgeline({ series, label, unit = "", formatValue, domain, overl
   const ridgeColor = (value: number) => tint ? toneOf((value - model.lo) / (model.hi - model.lo || 1)) : "var(--series-1)";
   const describe = (entry: RidgelineSeries) => { const s = model.stats.get(entry.id)!; return `${entry.label}: median ${format(s.median)}, middle half ${format(s.q1)} to ${format(s.q3)}, range ${format(s.min)} to ${format(s.max)}, ${s.n} values`; };
 
-  return <ChartFrame loading={loading} shape="line"><figure ref={figure} className={[styles.figure, className].filter(Boolean).join(" ")} aria-label={label}>
+  return <ChartFrame loading={loading} empty={empty} message={emptyLabel} shape="line"><figure ref={figure} className={[styles.figure, className].filter(Boolean).join(" ")} aria-label={label}>
     <div ref={plot} className={styles.plot} style={{ height }} data-active={current ? true : undefined} data-cursor={reading ? true : undefined} role="group" tabIndex={empty ? -1 : 0} aria-roledescription="ridgeline chart"
       aria-label={`${label}. Up and down arrows choose a ridge, left and right arrows move along the values.`}
       onPointerMove={onPointerMove} onPointerDown={onPointerMove} onPointerLeave={event => { if (event.pointerType === "mouse") { setCurrent(null); setCursor(null); } }} onKeyDown={onKeyDown} onBlur={() => { setCurrent(null); setCursor(null); }}>
       <div className={styles.ticks} aria-hidden="true" style={{ height: height - AXIS + 22 }}>
         {ticks.map((value, at) => <div key={value} ref={element => { if (element) tickRefs.current.set(value, element); else tickRefs.current.delete(value); }} className={styles.tick} style={{ top: top - rowHeight * .5 }}>
           {/* On a narrow plot every other value is named, and the last one stays inside the chart. */}
-          {(ticks.length * 60 <= plotWidth || at % 2 === 0) && <span className={styles.tickLabel} data-end={value >= model.hi - step / 2 || undefined}>{format(value)}</span>}
+          {(ticks.length * 60 <= plotWidth || at % 2 === 0) && <span className={styles.tickLabel} data-end={value >= model.hi - step / 2 || undefined} data-start={value <= model.lo + step / 2 || undefined}>{format(value)}</span>}
         </div>)}
       </div>
       <div ref={cross} className={styles.crosshair} style={{ top: top - rowHeight * .5, height: height - AXIS - top + rowHeight * .5 }} aria-hidden="true" />
@@ -335,10 +337,9 @@ export function Ridgeline({ series, label, unit = "", formatValue, domain, overl
           <path ref={element => { lifted.current.line = element; }} className={styles.lensLine} />
         </g>
       </svg>
-      <div className={styles.labels} aria-hidden="true">
-        {series.map((entry, index) => <span key={entry.id} className={styles.rowLabel} data-active={current === entry.id || undefined} style={{ top: baselineOf(index) - 18, width: gutter - 10 }}>{entry.label}</span>)}
+      <div className={styles.labels} data-narrow={narrow || undefined} aria-hidden="true">
+        {series.map((entry, index) => <span key={entry.id} className={styles.rowLabel} data-active={current === entry.id || undefined} style={{ top: baselineOf(index) - (narrow ? 21 : 18), width: narrow ? undefined : gutter - 10 }}>{entry.label}</span>)}
       </div>
-      {empty && <p className={styles.message}>{emptyLabel}</p>}
       <motion.div ref={tip} className={styles.tooltip} style={{ x: reduced ? tipX : tipSpringX, y: reduced ? tipY : tipSpringY }} aria-hidden="true">
         {tipSeries && tipStats && <>
           <p className={styles.tipTitle}>{tipSeries.label}</p>

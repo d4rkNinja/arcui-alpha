@@ -1,5 +1,5 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. */
-/* One surface. The two plans are soft tiles and the features read down the same three columns, a hairline between rows. */
+/* One surface. Only the chosen plan takes a soft fill; the two plans and the features read down the same three columns, a hairline between rows. */
 .comparison { container: plans / inline-size; box-sizing: border-box; width: min(100%, calc(var(--unit) * 240)); min-width: 0; margin-inline: auto; border: var(--border-width) solid var(--card-edge); border-radius: var(--radius-surface); background: var(--surface); box-shadow: var(--card-shadow); color: var(--foreground); font-family: var(--font-body); font-size: var(--text-sm); letter-spacing: var(--tracking-body); line-height: var(--leading-body); }
 .comparison *, .comparison *::before, .comparison *::after { box-sizing: border-box; }
 .comparison h2, .comparison h3, .comparison p { margin: 0; }
@@ -13,8 +13,8 @@
 .table { padding-inline: var(--space-4); }
 .planHeader, .featureRow { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-3); }
 .planHeader { position: relative; }
-.featureHeader { display: flex; min-width: 0; align-items: flex-end; padding: 0 var(--space-4) var(--space-4); }
-.planCell { display: flex; min-width: 0; flex-direction: column; border-radius: var(--radius-panel); padding: var(--space-6); background: var(--surface-muted); transition: background-color var(--duration-standard) var(--ease-standard); }
+.featureHeader { display: flex; min-width: 0; align-items: flex-end; padding: 0 var(--space-2) var(--space-4); }
+.planCell { display: flex; min-width: 0; flex-direction: column; border-radius: var(--radius-panel); padding: var(--space-4); transition: background-color var(--duration-standard) var(--ease-standard); }
 .planCell[data-selected="true"] { background: var(--accent-soft); }
 .planCell h3 { font-size: var(--text-lg); font-weight: var(--weight-medium); line-height: var(--leading-tight); }
 .planDescription { flex: 1; color: var(--text-secondary); text-wrap: pretty; }
@@ -28,8 +28,8 @@
 .rows { margin-top: var(--space-3); }
 .collapse { overflow: hidden; }
 .collapse:not(:first-child) .featureRow { border-top: var(--border-width) solid var(--border-subtle); }
-.featureName, .featureValue { display: flex; min-width: 0; min-height: var(--row-height); align-items: center; padding: var(--space-3) var(--space-4); }
-.featureValue { padding-inline: var(--space-6); color: var(--text-secondary); font-variant-numeric: tabular-nums; transition: color var(--duration-standard) var(--ease-standard); }
+.featureName, .featureValue { display: flex; min-width: 0; min-height: var(--row-height); align-items: center; padding: var(--space-3) var(--space-2); }
+.featureValue { padding-inline: var(--space-4); color: var(--text-secondary); font-variant-numeric: tabular-nums; transition: color var(--duration-standard) var(--ease-standard); }
 .valueSelected { color: var(--foreground); font-weight: var(--weight-medium); }
 .included { display: inline-flex; align-items: center; gap: var(--space-2); }
 .included svg { flex: none; color: var(--success); }

@@ -41,11 +41,11 @@ Built from: `agent-approvals`, `button`, `segmented-control`.
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--accent-soft`, `--card-edge`, `--card-shadow`, `--chip-radius`, `--control-height-md`, `--control-height-sm`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--accent-line`, `--accent-soft`, `--border-strong`, `--card-edge`, `--card-shadow`, `--chip-radius`, `--control-height-md`, `--danger`, `--foreground`, `--radius-control`, `--radius-surface`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--control-height-sm`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-3`, `--space-4`, `--space-5`, `--space-6`.
+Follows the density mode through `--control-height-md`, `--radius-control`, `--radius-surface`, `--space-3`, `--space-4`, `--space-5`, `--space-6`.
 
 ## Motion
 

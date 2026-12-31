@@ -1,5 +1,5 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. */
-.figure { display: grid; min-width: 0; margin: 0; color: var(--foreground); font-family: var(--font-body); letter-spacing: var(--tracking-body); }
+.figure { container-type: inline-size; display: grid; min-width: 0; margin: 0; color: var(--foreground); font-family: var(--font-body); letter-spacing: var(--tracking-body); }
 
 /* Series colors (--series-1 to --series-4) come from registry/foundation.css. */
 
@@ -11,6 +11,7 @@
 .baseline { stroke: var(--border-strong); stroke-width: var(--border-width); shape-rendering: crispEdges; }
 .line { fill: none; stroke: var(--series-1); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 .area { fill: color-mix(in oklab, var(--series-1) 10%, transparent); stroke: none; }
+.line, .area, .trend, .band { transition: opacity var(--duration-standard) var(--ease-standard); }
 .trend { fill: none; stroke: var(--series-1); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 .band { fill: color-mix(in oklab, var(--series-1) 14%, transparent); stroke: none; }
 .crosshair { stroke: var(--foreground); stroke-opacity: .45; stroke-width: var(--border-width); shape-rendering: crispEdges; opacity: 0; transition: opacity var(--duration-instant) var(--ease-standard); pointer-events: none; }
@@ -36,8 +37,6 @@
 .tipNote { margin: 0; color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-body); font-variant-numeric: tabular-nums; }
 .tipEvent { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-1) 0 0; color: var(--foreground); font-size: var(--text-xs); line-height: var(--leading-body); }
 .tipEventDot { width: calc(var(--unit) * 1.75); height: calc(var(--unit) * 1.75); flex: none; border-radius: 50%; background: var(--series-2); }
-
-.message { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--text-muted); font-size: var(--text-sm); pointer-events: none; }
 
 .gutter { position: relative; grid-area: 1 / 2; min-width: 0; }
 .tick { position: absolute; left: calc(var(--unit) * 2.5); color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-none); white-space: nowrap; font-variant-numeric: tabular-nums; translate: 0 -50%; pointer-events: none; }
@@ -68,8 +67,14 @@
 
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
+/* A narrow chart gives the value axis only what its labels need. */
+@container (max-width: 24rem) {
+  .chart { grid-template-columns: minmax(0, 1fr) calc(var(--unit) * 8); }
+  .tick { left: var(--space-2); }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .crosshair, .dot, .tooltip, .eventRule, .eventLabel, .eventDot::before, .grip, .window { transition: none; }
+  .line, .area, .trend, .band, .crosshair, .dot, .tooltip, .eventRule, .eventLabel, .eventDot::before, .grip, .window { transition: none; }
 }
 
 @media (pointer: coarse) { .handle.handle { width: var(--touch-target); margin-left: calc(-1 * var(--space-8)); } }

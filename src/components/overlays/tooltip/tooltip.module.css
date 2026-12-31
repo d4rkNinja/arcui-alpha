@@ -1,10 +1,12 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. Restyled: a compact inverted label with an optional key hint. */
-.tooltip { --tooltip-y: var(--distance-nudge); z-index: calc(var(--z-tooltip) + 10); display: flex; max-width: calc(var(--unit) * 60); align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); border-radius: var(--radius-control); background: color-mix(in oklab, var(--foreground) calc(var(--opacity-near) * 100%), transparent); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); color: var(--background); box-shadow: var(--shadow-floating); font-size: var(--text-sm); font-weight: var(--weight-regular); line-height: var(--leading-snug); overflow-wrap: anywhere; transform-origin: var(--radix-tooltip-content-transform-origin); transition: opacity var(--duration-fast) var(--ease-enter), transform var(--duration-fast) var(--ease-enter), filter var(--duration-standard) var(--ease-enter); }
+.tooltip { --tooltip-x: 0px; --tooltip-y: var(--distance-nudge); z-index: calc(var(--z-tooltip) + 10); display: flex; max-width: calc(var(--unit) * 60); align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); border-radius: var(--radius-control); background: color-mix(in oklab, var(--foreground) calc(var(--opacity-near) * 100%), transparent); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); color: var(--background); box-shadow: var(--shadow-floating); font-size: var(--text-sm); font-weight: var(--weight-regular); line-height: var(--leading-snug); overflow-wrap: anywhere; transform-origin: var(--radix-tooltip-content-transform-origin); transition: opacity var(--duration-instant) var(--ease-standard), transform var(--duration-fast) var(--ease-enter); }
 .tooltip[data-side="bottom"] { --tooltip-y: calc(-1 * var(--distance-nudge)); }
+.tooltip[data-side="left"] { --tooltip-x: var(--distance-nudge); --tooltip-y: 0px; }
+.tooltip[data-side="right"] { --tooltip-x: calc(-1 * var(--distance-nudge)); --tooltip-y: 0px; }
 .tooltip:has(.shortcut) { padding-right: var(--space-2); }
 /* The first tooltip rises toward its trigger; while warm (data-instant) the next one only appears. */
 @starting-style {
-  .tooltip:not([data-instant]) { opacity: 0; transform: translateY(var(--tooltip-y)) scale(var(--scale-enter)); filter: blur(var(--blur-enter)); }
+  .tooltip:not([data-instant]) { opacity: 0; transform: translate(var(--tooltip-x), var(--tooltip-y)) scale(var(--scale-enter)); }
 }
 /* Radix unmounts when the exit animation ends, so a no-op keyframe times the exit while the transition does the visual work. */
 .tooltip[data-state="closed"] { opacity: 0; transition: opacity var(--duration-exit) var(--ease-standard), filter var(--duration-instant) var(--ease-standard); animation: tooltip-exit var(--duration-exit) linear both; pointer-events: none; filter: blur(var(--blur-exit)); }
@@ -17,4 +19,4 @@
 /* The key hint sits on the inverted bubble, so it borrows the bubble's own ink. */
 .shortcut { flex: none; min-width: var(--space-5); padding: 0 var(--space-1); border-radius: max(var(--radius-xs), calc(var(--radius-control) - var(--space-1))); background: color-mix(in oklab, var(--background) 18%, transparent); font-family: var(--font-body); font-size: var(--text-2xs); line-height: var(--line-sm); letter-spacing: var(--tracking-wide); text-align: center; }
 @keyframes tooltip-exit { to { --tooltip-exit: 1; } }
-@media (prefers-reduced-motion: reduce) { .tooltip { transform: none; transition: none; } .tooltip[data-state="closed"] { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .tooltip, .tooltip[data-state] { transform: none; filter: none; transition: none; } .tooltip[data-state="closed"] { animation: none; } }

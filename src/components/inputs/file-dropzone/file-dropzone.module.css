@@ -4,6 +4,8 @@
 .dropzone { position: relative; display: grid; min-width: 0; border-radius: var(--radius-surface); background: var(--surface); transition: background-color var(--duration-standard) var(--ease-standard), border-radius var(--duration-spring) var(--ease-spring); }
 /* A folded prompt is a slimmer surface, so its corners step down to the panel radius. */
 .dropzone.compact { border-radius: var(--radius-panel); }
+.dropzone.disabled { background: var(--surface-muted); }
+.dropzone.disabled .trigger { cursor: not-allowed; opacity: var(--opacity-disabled); }
 /* The edge is a drawn stroke, fitted to the perimeter in script, so a drag can close its dashes into one line. */
 .edge { position: absolute; top: calc(var(--space-px) / 2); left: calc(var(--space-px) / 2); width: calc(100% - var(--space-px)); height: calc(100% - var(--space-px)); overflow: visible; pointer-events: none; }
 .edge rect { fill: none; stroke: var(--border-strong); stroke-width: 1; stroke-dasharray: 3.5 3.5; stroke-dashoffset: 0; transition: stroke var(--duration-fast) var(--ease-standard), stroke-dasharray var(--duration-standard) var(--ease-standard), stroke-dashoffset var(--duration-standard) var(--ease-standard); }
@@ -48,7 +50,7 @@
 .note { padding-top: var(--space-2); color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-body); }
 .input { position: absolute; width: var(--space-px); height: var(--space-px); overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 .messageSlot { overflow: hidden; }
-.error { display: flex; align-items: flex-start; gap: var(--space-2); padding-top: var(--space-3); color: var(--danger); font-size: var(--text-sm); line-height: var(--leading-body); }
+.error { display: flex; align-items: flex-start; gap: var(--space-2); padding-top: var(--space-3); color: var(--danger-text); font-size: var(--text-sm); line-height: var(--leading-body); }
 /* The icon sits on the first line's optical center, so a wrapped message keeps it at the top. */
 .errorIcon { flex: 0 0 auto; margin-top: calc(var(--space-0-5) + var(--space-px)); }
 .errorCopy { position: relative; min-width: 0; flex: 1; }
@@ -71,7 +73,7 @@
 .state { display: inline-flex; min-width: 0; align-items: center; gap: calc(var(--space-1) + var(--space-px)); }
 .uploaded { color: var(--text-secondary); }
 .uploaded .stateIcon { color: var(--success); }
-.failed { color: var(--danger); }
+.failed { color: var(--danger-text); }
 .stateIcon { flex: 0 0 auto; }
 .reason { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .percent { font-variant-numeric: tabular-nums; }
@@ -109,6 +111,8 @@
 :root .sheet[data-sheet="front"] { color: var(--link-accent); }
 @media (pointer: coarse), (max-width: 640px) {
   :root :is(.retry.retry, .remove.remove) { min-width: var(--touch-target); min-height: var(--touch-target); padding-inline: 0; }
+  /* Retry keeps side room, so its word never touches the border. */
+  :root .retry.retry { padding-inline: var(--space-2-5); }
 }
 
 /* Count and size of everything listed, with one way to clear it. */
@@ -118,3 +122,9 @@
 
 /* A wrapped failure takes its own line, so no separator is left dangling after the size. */
 @container dropzone-list (max-width: 440px) { .isFailed .dot { display: none; } .isFailed .phase { flex: 0 0 100%; } }
+
+/* A locked list keeps its actions in place, visibly off. */
+:root :is(.retry, .remove):disabled { cursor: not-allowed; opacity: var(--opacity-disabled); background: transparent; transform: none; }
+
+/* These parts clip their overflow, so the focus ring is drawn inside the control. The global rule reads this variable. */
+.retrySlot, .summarySlot { --focus-outline-offset: calc(var(--focus-outline-width) * -1); }

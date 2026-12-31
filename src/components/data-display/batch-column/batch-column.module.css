@@ -4,7 +4,7 @@
 .title { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-medium); line-height: var(--leading-tight); }
 .meta { margin: var(--space-1) 0 0; color: var(--text-secondary); }
 
-.column { position: relative; overflow: hidden; border-radius: var(--radius-panel); background: var(--surface-muted); }
+.column { position: relative; overflow: hidden; border-block: var(--border-width) solid var(--border-subtle); }
 .colHead { display: grid; grid-template-columns: var(--control-height-sm) minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-3); padding: var(--space-3); }
 .spark { justify-self: center; color: var(--link-accent); }
 .colText { display: grid; min-width: 0; overflow-wrap: anywhere; }

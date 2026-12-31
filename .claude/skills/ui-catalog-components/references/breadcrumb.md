@@ -47,11 +47,11 @@ Used by: `app-shell`, `docs-site`, `org-zoom`.
 
 ## Tokens
 
-`--accent-soft`, `--accent-strong`, `--border-strong`, `--control-height-sm`, `--foreground`, `--menu-item-height`, `--menu-item-pad-x`, `--menu-item-radius`, `--menu-pad`, `--radius-control`, `--radius-panel`, `--shadow-floating`, `--text-muted`, `--text-secondary`
+`--accent-soft`, `--accent-strong`, `--border-strong`, `--card-edge`, `--card-shadow`, `--control-height-sm`, `--foreground`, `--menu-item-height`, `--menu-item-pad-x`, `--menu-item-radius`, `--menu-pad`, `--radius-control`, `--radius-panel`, `--row-height`, `--shadow-floating`, `--surface`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-sm`, `--menu-item-height`, `--radius-control`, `--radius-panel`.
+Follows the density mode through `--control-height-sm`, `--menu-item-height`, `--radius-control`, `--radius-panel`, `--row-height`, `--space-3`, `--space-4`.
 
 ## Motion
 

@@ -97,3 +97,8 @@
 @media (prefers-reduced-motion: reduce) {
   .bar, .pick { transition: none; }
 }
+
+/* Touch: the 24px day strip reaches into the space above and below it. */
+@media (pointer: coarse) {
+  .history::before { content: ''; position: absolute; inset: calc(var(--space-1) * -1) 0; }
+}

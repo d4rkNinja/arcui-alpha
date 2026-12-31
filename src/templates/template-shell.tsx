@@ -26,6 +26,8 @@ export type TemplatePage = Omit<NavItem, 'content' | 'tabs' | 'children'> & {
   tabs?: { id: string; label: string; count?: number; content: Content }[]
   /** The content brings its own `h1`, so the shell does not add one. */
   ownHeading?: boolean
+  /** The content is a full frame of its own and fills the space under the top bar (site layout only). */
+  flush?: boolean
 }
 export type TemplateProps = { brand?: Partial<Branding> }
 
@@ -98,15 +100,17 @@ export function TemplateShell({ brand, pages, layout = 'app' }: {
             </Button>
           </div>
         </header>
-        <motion.div key={current.id} className={styles.siteContent} {...enter}>
-          {heading}
-          {wrap(current.content)}
-        </motion.div>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div key={current.id} className={styles.siteContent} data-flush={(current.flush && state === 'ready') || undefined} {...enter}>
+            {heading}
+            {wrap(current.content)}
+          </motion.div>
+        </AnimatePresence>
       </div>
     )
   }
 
-  const items: NavItem[] = pages.map(({ content, tabs, ownHeading: _, ...p }) => ({
+  const items: NavItem[] = pages.map(({ content, tabs, ownHeading: _, flush: __, ...p }) => ({
     ...p,
     content: tabs ? null : wrap(content),
     tabs: tabs?.map((t) => ({ ...t, content: wrap(t.content) })),

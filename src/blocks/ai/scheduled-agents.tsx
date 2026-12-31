@@ -289,6 +289,8 @@ export function ScheduledAgents({ routines: initial = sampleRoutines, onRun, onT
   const now = nowProp === undefined ? clock : typeof nowProp === 'number' ? nowProp : nowProp.getTime()
   const [open, setOpen] = useState<string | null>(defaultOpenId)
   const [running, setRunning] = useState<Record<string, number>>({})
+  // The step a stopped run had reached, so it can carry on from there.
+  const [halted, setHalted] = useState<Record<string, number>>({})
   const [note, setNote] = useState('')
   const [adding, setAdding] = useState(false)
   const [sentence, setSentence] = useState('')
@@ -308,6 +310,7 @@ export function ScheduledAgents({ routines: initial = sampleRoutines, onRun, onT
 
   const start = useCallback((r: Routine) => {
     setRunning((m) => (r.id in m ? m : { ...m, [r.id]: 0 }))
+    setHalted((m) => { const next = { ...m }; delete next[r.id]; return next })
     setNote(`${r.name} started. The preview simulates the run and the post.`)
     const result = onRun?.(r)
     if (result) {
@@ -324,8 +327,16 @@ export function ScheduledAgents({ routines: initial = sampleRoutines, onRun, onT
   }, [onRun, clearRun])
 
   const stop = (r: Routine) => {
+    // A backend run cannot be picked up again from here, so only the simulation remembers its place.
+    if (!driven.current.has(r.id)) setHalted((m) => ({ ...m, [r.id]: running[r.id] ?? 0 }))
     clearRun(r.id)
     setNote(`${r.name} stopped`)
+  }
+  const resume = (r: Routine) => {
+    const from = halted[r.id] ?? 0
+    setHalted((m) => { const next = { ...m }; delete next[r.id]; return next })
+    setRunning((m) => ({ ...m, [r.id]: from }))
+    setNote(`${r.name} carried on`)
   }
 
   // Steps advance on a short interval. Runs driven by an onRun promise wait on the last step for it to resolve.
@@ -380,7 +391,9 @@ export function ScheduledAgents({ routines: initial = sampleRoutines, onRun, onT
     if (!complete || !draft.schedule) return
     const id = `routine-${seq.current++}-${list.length}`
     const base = (sentence.split(',').slice(1).join(',').trim() || sentence || 'Untitled routine').replace(/\s*(to|in) #[\w-]+/i, '').trim()
-    const name = base.charAt(0).toUpperCase() + base.slice(1, 36)
+    // A long sentence is cut at a whole word, not mid word.
+  const short = base.length > 36 ? base.slice(0, 37).replace(/\s+\S*$/, '') : base
+  const name = short.charAt(0).toUpperCase() + short.slice(1)
     const routine: Routine = { id, name, instruction: sentence, schedule: draft.schedule, sources: draft.sources, destination: draft.destination, model: 'atlas-medium', enabled: true, history: [], accent: ((list.length % 4) + 1) as 1 | 2 | 3 | 4 }
     setList((l) => [routine, ...l])
     onSave?.(routine, { created: true })
@@ -434,6 +447,8 @@ export function ScheduledAgents({ routines: initial = sampleRoutines, onRun, onT
             const isOpen = open === r.id
             const step = running[r.id]
             const isRunning = step !== undefined
+            const at = halted[r.id]
+            const isHalted = !isRunning && at !== undefined
             const steps = r.steps ?? defaultSteps
             const model = modelInfo[r.model] ?? { name: r.model, mark: 'spark' as PickerMark }
             const history = r.history.slice(-maxRuns)
@@ -451,7 +466,7 @@ export function ScheduledAgents({ routines: initial = sampleRoutines, onRun, onT
                     <div className={s.switch}><Switch aria-label={`${r.name} schedule`} checked={r.enabled} onCheckedChange={(enabled) => { patch(r.id, { enabled }); onToggle?.(r.id, enabled); setNote(`${r.name} ${enabled ? 'on' : 'paused'}`) }} /></div>
                   </div>
                   <p className={s.when}>
-                    {isRunning ? <TextShimmer>{`${steps[Math.min(step, steps.length - 1)]}…`}</TextShimmer> : <>{words(r.schedule)}<span className={s.dot} aria-hidden="true">·</span><span className={s.count}>{r.enabled ? countdown(nextRun(r.schedule, now) - now) : 'Paused'}</span></>}
+                    {isRunning ? <TextShimmer>{`${steps[Math.min(step, steps.length - 1)]}…`}</TextShimmer> : isHalted ? <span>Stopped at step {at + 1} of {steps.length}</span> : <>{words(r.schedule)}<span className={s.dot} aria-hidden="true">·</span><span className={s.count}>{r.enabled ? countdown(nextRun(r.schedule, now) - now) : 'Paused'}</span></>}
                   </p>
                   <div className={s.meta}>
                     <span className={s.route}>
@@ -465,7 +480,7 @@ export function ScheduledAgents({ routines: initial = sampleRoutines, onRun, onT
                       {history.map((h) => <span key={h.id} className={s.tick} data-status={h.status} data-new={h.id.startsWith('run-') || undefined} style={{ height: `${Math.round((h.durationMs / longest) * 100)}%` }} />)}
                     </span>
                   </div>
-                  <span className={s.progress} data-on={isRunning || undefined} style={{ transform: `scaleX(${isRunning ? (step + 1) / steps.length : 0})` }} aria-hidden="true" />
+                  <span className={s.progress} data-on={isRunning || isHalted || undefined} data-halted={isHalted || undefined} style={{ transform: `scaleX(${isRunning ? (step + 1) / steps.length : isHalted ? (at + 1) / steps.length : 0})` }} aria-hidden="true" />
                 </div>
 
                 <AnimatePresence initial={false}>
@@ -473,22 +488,26 @@ export function ScheduledAgents({ routines: initial = sampleRoutines, onRun, onT
                     <motion.div key="panel" id={`${uid}-${r.id}`} className={s.reveal} {...grow}>
                       <section className={s.panel} aria-label={`${r.name} details`} onKeyDown={(e) => { if (e.key === 'Escape') { setOpen(null); names.current[r.id]?.focus() } }}>
                         <p className={s.instruction}>{r.instruction}</p>
-                        {isRunning ? (
+                        {isRunning || isHalted ? (
                           <ol className={s.steps} aria-label="Run steps">
-                            {steps.map((st, i) => (
-                              <li key={st} aria-current={i === step ? 'step' : undefined} data-state={i < step ? 'done' : i === step ? 'now' : 'next'}>
-                                {i < step ? <Check size={iconSize.md} aria-hidden="true" /> : i === step ? <LoaderCircle size={iconSize.md} className={s.spin} aria-hidden="true" /> : <span className={s.pending} aria-hidden="true" />}
-                                {st}
-                              </li>
-                            ))}
+                            {steps.map((st, i) => {
+                              const reached = step ?? at
+                              return (
+                                <li key={st} aria-current={i === reached ? 'step' : undefined} data-state={i < reached ? 'done' : i === reached ? 'now' : 'next'}>
+                                  {i < reached ? <Check size={iconSize.md} aria-hidden="true" /> : i === reached ? (isRunning ? <LoaderCircle size={iconSize.md} className={s.spin} aria-hidden="true" /> : <Square size={iconSize.md} aria-hidden="true" />) : <span className={s.pending} aria-hidden="true" />}
+                                  {st}
+                                </li>
+                              )
+                            })}
                           </ol>
                         ) : r.report ? <Report text={r.report} /> : null}
                         <History routine={r} now={now} />
                         <ScheduleFields value={r.schedule} onChange={(schedule) => { patch(r.id, { schedule }); onSave?.({ ...r, schedule }, { created: false }); setNote(`${r.name}: ${words(schedule)}`) }} />
                         <div className={s.actions}>
-                          <Button type="button" variant={isRunning ? 'secondary' : 'primary'} onClick={() => (isRunning ? stop(r) : start(r))}>
-                            {isRunning ? <Square size={iconSize.sm} fill="currentColor" aria-hidden="true" /> : <Play size={iconSize.sm} aria-hidden="true" />}{isRunning ? 'Stop' : 'Run now'}
+                          <Button type="button" variant={isRunning ? 'secondary' : 'primary'} onClick={() => (isRunning ? stop(r) : isHalted ? resume(r) : start(r))}>
+                            {isRunning ? <Square size={iconSize.sm} fill="currentColor" aria-hidden="true" /> : <Play size={iconSize.sm} aria-hidden="true" />}{isRunning ? 'Stop' : isHalted ? 'Resume' : 'Run now'}
                           </Button>
+                          {isHalted && <Button type="button" variant="ghost" onClick={() => start(r)}>Start over</Button>}
                         </div>
                       </section>
                     </motion.div>

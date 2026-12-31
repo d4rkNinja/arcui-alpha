@@ -55,6 +55,8 @@ export function SignupsChart() {
 | `onHiddenSeriesChange` | `(hidden: string[]) => void` |  |  |
 | `onActiveChange` | `(index: number \| null, datum: LineChartDatum \| null) => void` |  | Called as the crosshair moves, and with null when it leaves. Use it to drive a headline readout. |
 | `loading` | `boolean` | `false` | Keeps the current lines on screen, dimmed, while the next range loads. |
+| `error` | `boolean \| string` |  | Shows an error state in the plot, with a retry button when `onRetry` is given. Pass a string to say what went wrong. |
+| `onRetry` | `() => void` |  | Called when the retry button in the error state is pressed. |
 | `emptyLabel` | `string` | `"No data for this range"` | Shown when there are no points. |
 | `legend` | `boolean` |  | Series toggles above the plot. Shown by default when there is more than one series. |
 | `categoryLabel` | `string` | `"Date"` | Header of the first column in the data table read by screen readers. |
@@ -74,11 +76,11 @@ Used by: `metric-explorer`, `status-page`.
 
 ## Tokens
 
-`--accent`, `--border-strong`, `--control-height-xs`, `--foreground`, `--surface`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-line`, `--border-strong`, `--control-height-xs`, `--foreground`, `--radius-control`, `--surface`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-xs`, `--space-3`, `--space-4`.
+Follows the density mode through `--control-height-xs`, `--radius-control`, `--space-3`, `--space-4`.
 
 ## Motion
 

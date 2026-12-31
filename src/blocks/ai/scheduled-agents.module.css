@@ -8,7 +8,7 @@
 .reveal { flex: none; overflow: hidden; }
 .quiet { margin: 0; color: var(--text-muted); font-size: var(--text-xs); }
 
-.composer { display: flex; flex-direction: column; gap: var(--space-4); margin-block: var(--space-2); padding: var(--space-4); border-radius: var(--radius-control); background: var(--surface-muted); }
+.composer { display: flex; flex-direction: column; gap: var(--space-4); margin-block: var(--space-2); padding-block: var(--space-2); padding-inline-start: var(--space-3); border-inline-start: var(--border-width-thick) solid var(--accent); }
 .fields { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); min-width: 0; max-width: 100%; }
 .fieldRow { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 .fieldRow > * { width: calc(var(--unit) * 44); max-width: 100%; }
@@ -17,7 +17,6 @@
 .list { position: relative; isolation: isolate; display: flex; flex-direction: column; margin: 0 calc(-1 * var(--space-2)); padding: 0; list-style: none; }
 .glide { z-index: -1; border-radius: var(--radius-control); background: var(--highlight); }
 .item { min-width: 0; overflow: hidden; }
-.item + .item { border-top: var(--border-width) solid var(--border-subtle); }
 .row { position: relative; display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-4) var(--space-2); }
 .rowTop { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .name { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; padding: 0; border: 0; background: none; color: var(--foreground); font: var(--weight-medium) var(--text-base) / var(--leading-snug) var(--font-body); text-align: start; cursor: pointer; }
@@ -42,10 +41,11 @@
 .row[data-paused] .spark { opacity: var(--opacity-muted); }
 .progress { position: absolute; inset: auto var(--space-2) 0; height: var(--border-width-thick); border-radius: var(--radius-pill); background: var(--series); transform-origin: left; opacity: 0; transition: transform var(--duration-considered) var(--ease-standard), opacity var(--duration-standard) var(--ease-standard); }
 .progress[data-on] { opacity: 1; }
+.progress[data-halted] { background: var(--border-strong); }
 
-.panel { display: flex; flex-direction: column; gap: var(--space-4); margin: 0 var(--space-2) var(--space-3); padding: var(--space-4); border-radius: var(--radius-control); background: var(--surface-muted); }
+.panel { display: flex; flex-direction: column; gap: var(--space-4); margin: var(--space-1) var(--space-2) var(--space-4); padding-inline-start: var(--space-3); border-inline-start: var(--border-width-thick) solid var(--border-strong); }
 .instruction { margin: 0; color: var(--text-secondary); }
-.report { padding: var(--space-3) var(--space-4); border-radius: var(--radius-control); background: var(--surface); box-shadow: inset 0 0 0 var(--border-width) var(--ring); }
+.report { min-width: 0; }
 .reportTitle { margin: 0; font-weight: var(--weight-medium); }
 .reportList { margin: var(--space-2) 0 0; padding-inline-start: var(--space-4); }
 .reportText { margin: var(--space-2) 0 0; color: var(--text-muted); font-size: var(--text-xs); }

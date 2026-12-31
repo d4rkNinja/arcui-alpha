@@ -47,6 +47,15 @@
 .srOnly { position: absolute; width: var(--space-px); height: var(--space-px); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @keyframes spin { to { rotate: 360deg; } }
+/* The time left before a toast closes itself. Tucked toasts keep their clock to themselves. */
+.drain { --tile: var(--text-muted); position: absolute; right: var(--space-3); bottom: 0; left: var(--space-3); height: var(--border-width-thick); border-radius: var(--radius-pill); background: color-mix(in oklab, var(--tile) 70%, transparent); pointer-events: none; transform-origin: left; animation: drain var(--toast-duration) linear forwards; transition: opacity var(--duration-fast) var(--ease-standard); }
+.drain[data-type="success"] { --tile: var(--success); }
+.drain[data-type="info"] { --tile: var(--info, var(--accent)); }
+.drain[data-type="warning"] { --tile: var(--warning); }
+.drain[data-type="error"] { --tile: var(--danger); }
+.drain[data-paused] { animation-play-state: paused; }
+.item[data-front="false"][data-expanded="false"] .drain { opacity: 0; }
+@keyframes drain { to { transform: scaleX(0); } }
 @media (prefers-reduced-motion: reduce) {
   .card, .icon { transition: none; }
   .spinner { animation: none; }

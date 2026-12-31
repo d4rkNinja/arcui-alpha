@@ -214,7 +214,7 @@ export function StoryExpander({
                     aria-hidden="true"
                     initial={reduced ? false : { opacity: 0 }}
                     animate={{ opacity: 1 }}
-                    exit={{ opacity: 0, transition: transitions.exit }}
+                    exit={{ opacity: 0, transition: transitions.instant }}
                     transition={transitions.enter}
                   />
                   <motion.div layoutScroll className={styles.scroller} onScroll={onScroll} onWheel={onWheel} tabIndex={-1}>
@@ -254,7 +254,7 @@ export function StoryExpander({
                       className={styles.article}
                       initial={reduced ? false : { opacity: 0, y: 16 }}
                       animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, transition: transitions.exit }}
+                      exit={{ opacity: 0, transition: transitions.instant }}
                       transition={{ ...transitions.page, delay: reduced ? 0 : duration.fast }}
                     >
                       {open.author && (

@@ -1,6 +1,6 @@
 'use client'
 import { iconSize } from '../../../design-system/tokens/tokens'
-import { motion } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
 import { Check } from 'lucide-react'
 import { useEffect, useMemo, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
@@ -168,7 +168,8 @@ export function ModelBenchmark({ prompt, models = sampleModels, answers, round, 
     setInnerKept(next)
     onKeep?.(next)
   }
-  const toggleBlind = () => { setInnerBlind(!isBlind); onBlindChange?.(!isBlind) }
+  // Hiding names takes the pick back, because a pick reveals them.
+  const toggleBlind = () => { if (!isBlind && keptId !== null) { setInnerKept(null); onKeep?.(null) } setInnerBlind(!isBlind); onBlindChange?.(!isBlind) }
   const ask = (index: number) => { setSimRound(index); setT(reduced ? 99 : 0); setInnerKept(null); setScrub(null) }
 
   const info = order.map((m, i) => {
@@ -231,15 +232,17 @@ export function ModelBenchmark({ prompt, models = sampleModels, answers, round, 
         suffix="s"
         caption={fastest ? `Fastest full answer so far, ${fastest.x.label}` : 'Waiting for the first full answer'}
       />
+      {/* Reordered rows fade in as one board, so they never slide across each other. */}
       {loading || empty ? <ChartState state={loading ? 'loading' : 'empty'} height={360} shape="rows" message={emptyLabel} /> : (
-        <div className={s.board} style={{ ...style, '--lines': lines } as CSSProperties}>
+        <AnimatePresence mode="wait" initial={false}>
+        <motion.div key={order.map((m) => m.id).join()} className={s.board} style={{ ...style, '--lines': lines } as CSSProperties} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: transitions.instant }} transition={transitions.enter}>
           {info.map((x) => {
             const first = x.seen[0]
             const last = x.seen[x.seen.length - 1]
             const count = winCount(x.m.id)
             const picked = keptId === x.m.id
             return (
-              <motion.article key={x.m.id} layout={reduced ? false : 'position'} transition={transitions.layout} className={s.lane} style={{ '--lane': x.color } as CSSProperties} data-kept={picked || undefined} aria-label={`${x.label} row`} aria-busy={x.status === 'streaming' || undefined}>
+              <article key={x.m.id} className={s.lane} style={{ '--lane': x.color } as CSSProperties} data-kept={picked || undefined} aria-label={`${x.label} row`} aria-busy={x.status === 'streaming' || undefined}>
                 <div className={s.who}>
                   <span className={s.badge} aria-hidden="true">{hidden ? <i className={s.blindMark}>{letters[x.i]}</i> : x.m.mark}</span>
                   <div className={s.names}>
@@ -262,7 +265,7 @@ export function ModelBenchmark({ prompt, models = sampleModels, answers, round, 
                   {last && <span className={s.head} data-done={x.status === 'done' || undefined} style={{ left: `${sx(last.at)}%` }} />}
                   {scrub !== null && <span className={s.cursor} style={{ left: `${sx(scrub)}%` }} />}
                 </div>
-              </motion.article>
+              </article>
             )
           })}
 
@@ -282,7 +285,8 @@ export function ModelBenchmark({ prompt, models = sampleModels, answers, round, 
           >
             {Array.from({ length: domain + 1 }, (_, k) => <span key={k} className={s.mark} style={{ left: `${sx(k)}%` }}>{k}s</span>)}
           </div>
-        </div>
+        </motion.div>
+        </AnimatePresence>
       )}
       {!loading && !empty && (
         <div className={s.foot}>

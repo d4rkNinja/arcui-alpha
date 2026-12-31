@@ -38,6 +38,8 @@ export interface UploadQueueProps {
   onChange?: (items: UploadQueueItem[]) => void
   /** Accepted file types, as in the accept attribute of a file input. */
   accept?: string
+  /** Files above this many bytes are turned away with a reason. */
+  maxSize?: number
   /** Heading of the queue. */
   title?: string
   /** Class on the root element. */
@@ -52,6 +54,12 @@ const sampleItems: UploadQueueItem[] = [
   { id: 'sample-3', name: 'App icon.png', size: 380_000, progress: 1, status: 'done' },
   { id: 'sample-4', name: 'October export.zip', size: 9_100_000, progress: 0.61, status: 'error' },
 ]
+
+/** Whether a file matches an accept attribute such as ".pdf,image/*". */
+function accepts(file: File, accept: string | undefined) {
+  const rules = accept?.split(',').map((rule) => rule.trim().toLowerCase()).filter(Boolean) ?? []
+  return !rules.length || rules.some((rule) => rule.startsWith('.') ? file.name.toLowerCase().endsWith(rule) : rule.endsWith('/*') ? file.type.startsWith(rule.slice(0, -1)) : file.type === rule)
+}
 
 /** Human readable size. */
 function formatSize(bytes: number) {
@@ -104,12 +112,13 @@ function statusText(item: UploadQueueItem) {
 
 /** Upload list on one surface: drop anywhere to add, a ring of progress per file with pause, retry and remove, and one overall bar. */
 export function UploadQueue({
-  defaultItems = sampleItems, onUpload, onChange, accept, title = 'Uploads', className, style,
+  defaultItems = sampleItems, onUpload, onChange, accept, maxSize, title = 'Uploads', className, style,
 }: UploadQueueProps) {
   const reduced = useReducedMotion()
   const uid = useId()
   const [items, setItems] = useState<UploadQueueItem[]>(defaultItems)
   const [dragging, setDragging] = useState(false)
+  const [rejected, setRejected] = useState('')
   const counter = useRef(0)
   const input = useRef<HTMLInputElement>(null)
   const controllers = useRef(new Map<string, AbortController>())
@@ -159,7 +168,12 @@ export function UploadQueue({
   }, [onUpload, patch])
 
   const addFiles = (files: FileList | File[]) => {
-    const added = Array.from(files).map((file): UploadQueueItem => ({
+    // A drop bypasses the input's accept attribute, so the same rules are applied here.
+    const incoming = Array.from(files)
+    const allowed = incoming.filter((file) => accepts(file, accept) && (maxSize === undefined || file.size <= maxSize))
+    const turned = incoming.filter((file) => !allowed.includes(file))
+    setRejected(!turned.length ? '' : turned.length === 1 ? `${turned[0]!.name} ${accepts(turned[0]!, accept) ? `is larger than ${formatSize(maxSize!)}` : 'is not an accepted file type'}` : `${turned.length} files were not added. Check their type and size.`)
+    const added = allowed.map((file): UploadQueueItem => ({
       id: `${uid}-file-${serial.current++}`,
       name: file.name, size: file.size, progress: 0, status: 'uploading', file,
     }))
@@ -262,6 +276,16 @@ export function UploadQueue({
           </motion.div>
         )}
       </AnimatePresence>
+
+      <div role="alert">
+        <AnimatePresence initial={false}>
+          {rejected && (
+            <motion.div key="rejected" className={s.clip} {...collapse} transition={reduced ? transitions.instant : transitions.collapse}>
+              <p className={s.rejected}>{rejected}</p>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
 
       <ul className={s.list} id={`${uid}-list`} aria-label="Files">
         <AnimatePresence initial={false}>

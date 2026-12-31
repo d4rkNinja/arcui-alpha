@@ -45,24 +45,26 @@ export function EmailField() {
 | `clearable` | `boolean` |  | Show a clear button while there is a value. Clearing fires onChange like typing does. |
 | `showCount` | `boolean` |  | Show the used and allowed character count beside the label. Needs maxLength. |
 | `success` | `boolean` |  | Draw a tick in the field once the value has been accepted. |
+| `loading` | `boolean` |  | The value is being checked: a spinner holds the tick's place and the field reports itself busy. |
 
 ## Composition
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
-Built from: `animated-counter`.
-Used by: `api-keys`, `batch-column`, `billing-overview`, `contact-section`, `crm-contacts`, `design-sync-card`, `domain-verify`, `env-variables`, `expandable-screen`, `gantt-timeline`, `goal-tracker`, `help-center` and 33 more.
+Built from: `animated-counter`, `button`.
+Used by: `agent-memory-explorer`, `agent-workflow-builder`, `api-keys`, `approval-workflow`, `batch-column`, `billing-overview`, `contact-section`, `crm-contacts`, `design-sync-card`, `domain-verify`, `env-variables`, `expandable-screen` and 36 more.
 
 ## Tokens
 
-`--accent-line`, `--control-height-xs`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-gap`, `--field-height`, `--field-pad-x`, `--field-shadow`, `--foreground`, `--radius-control`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--accent-line`, `--border-strong`, `--card-edge`, `--card-pad`, `--card-shadow`, `--control-height-xs`, `--danger`, `--danger-text`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-gap`, `--field-height`, `--field-pad-x`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-panel`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning-text`
 
 ## Density
 
-Follows the density mode through `--control-height-xs`, `--field-height`, `--radius-control`, `--space-3`.
+Follows the density mode through `--card-pad`, `--control-height-xs`, `--field-height`, `--radius-control`, `--radius-panel`, `--space-3`, `--space-4`.
 
 ## Motion
 
+- Presets: `pop`.
 - Entrances and exits are animated and can be interrupted.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.

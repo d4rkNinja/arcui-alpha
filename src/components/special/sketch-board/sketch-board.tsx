@@ -1,5 +1,6 @@
 'use client'
 import { animate, AnimatePresence, motion, useMotionValue, useTransform } from 'motion/react'
+import { duration } from '../../../design-system/tokens/tokens'
 import { Check, PencilLine, Shapes, Trash2, Undo2, WandSparkles } from 'lucide-react'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
 import { ElasticIndicator } from '../../../design-system/motion/indicator'
@@ -217,7 +218,7 @@ function SnapInk({ item, color, reduced }: { item: Item; color: string; reduced:
     return () => controls.stop()
   }, [item.snapped, reduced, t])
   const d = useTransform(t, (v) => poly(from.map((p, i) => [p[0] + (to[i][0] - p[0]) * v, p[1] + (to[i][1] - p[1]) * v] as Pt), item.closed))
-  return <motion.path d={d} fill="none" stroke={color} strokeWidth={item.width} strokeLinecap="round" strokeLinejoin="round" />
+  return <motion.path d={d} fill="none" stroke={color} strokeWidth={item.width} strokeLinecap="round" strokeLinejoin="round" exit={reduced ? undefined : { opacity: 0, transition: { duration: duration.fast } }} />
 }
 
 interface Trail { x: number; y: number; t: number }
@@ -444,13 +445,15 @@ export function SketchBoard({
           onKeyDown={onBoardKey}
         >
           <svg className={s.svg} viewBox={`0 ${top} ${W} ${height}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+            <AnimatePresence initial={false}>
             {items.map((item) =>
               item.clean ? (
                 <SnapInk key={item.id} item={item} color={colorOf(item.color)} reduced={reduced} />
               ) : (
-                <motion.path key={item.id} d={ribbon(item.drawn, item.widths)} fill={colorOf(item.color)} initial={false} />
+                <motion.path key={item.id} d={ribbon(item.drawn, item.widths)} fill={colorOf(item.color)} initial={false} exit={reduced ? undefined : { opacity: 0, transition: { duration: duration.fast } }} />
               ),
             )}
+            </AnimatePresence>
             {live && <path d={ribbon(live.pts, live.widths)} fill={inkColor} />}
             {tool === 'laser' && fade > 0 && trail.length > 1 && (
               <path d={ribbon(trail.map((p): Pt => [p.x, p.y]), trail.map((p) => 4 + 10 * clamp(1 - (now - p.t) / fade, 0, 1)))} fill={laserColor} opacity={0.8} />

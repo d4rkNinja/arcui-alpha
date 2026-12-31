@@ -1,8 +1,10 @@
 /* One surface: a pill at rest, a small sheet while booking, a ticket at the end. Width and height spring between them. */
 .root { container-type: inline-size; display: flex; justify-content: center; width: 100%; min-width: 0; color: var(--foreground); font: var(--weight-regular) var(--text-sm) / var(--leading-body) var(--font-body); }
 .shape { position: relative; flex: none; overflow: hidden; border-radius: var(--radius-surface); background: var(--surface-raised); box-shadow: var(--shadow-floating); transition: border-radius var(--duration-considered) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard); }
-.shape[data-step='start'] { border-radius: var(--radius-pill); box-shadow: var(--shadow-raised); }
+/* Half the trigger height, not the pill token: a very large radius would hold an oval for most of the morph. */
+.shape[data-step='start'] { border-radius: calc((var(--control-height-lg) + var(--space-3)) / 2); box-shadow: var(--shadow-raised); }
 .face { position: absolute; inset: 0 0 auto; display: flex; justify-content: center; }
+.shape[data-morphing] .face { top: 50%; translate: 0 -50%; }
 .measure { flex: none; width: max-content; max-width: 100cqi; }
 .card { width: min(calc(var(--unit) * 84), 100cqi); }
 
@@ -30,6 +32,7 @@
 .track { position: relative; display: flex; width: max-content; height: 100%; margin-left: 50%; }
 .day { display: flex; flex-direction: column; align-items: center; justify-content: center; width: calc(var(--unit) * 14); user-select: none; transition: color var(--duration-fast) var(--ease-standard); }
 .day[data-selected] { color: var(--accent-foreground); }
+.past { position: absolute; inset-block: 0; right: 100%; display: flex; color: var(--text-muted); cursor: default; opacity: var(--opacity-disabled); }
 .dow { font-size: var(--text-xs); }
 .dom { font-size: var(--text-lg); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
 .strip:focus-visible { outline: var(--focus-outline-width) solid var(--accent); outline-offset: calc(-1 * var(--focus-outline-width)); }
@@ -65,6 +68,8 @@
 }
 .pill:focus-visible, .chip:focus-visible, .close:focus-visible, .time:focus-visible { outline: var(--focus-outline-width) solid var(--accent); outline-offset: calc(-1 * var(--focus-outline-width)); }
 .time[aria-checked='true']:focus-visible { outline-color: var(--accent-foreground); }
+/* The surface clips at its edge and the trigger fills it, so its ring is drawn inside. */
+.pill { --focus-outline-offset: calc(-1 * var(--focus-outline-width)); }
 
 .demoShell { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: var(--space-4); width: 100%; min-width: 0; min-height: calc(var(--unit) * 108); padding-block: var(--space-4); }
 .sampleNote { margin: 0; color: var(--text-muted); font: var(--weight-regular) var(--text-xs) / var(--leading-body) var(--font-body); text-align: center; }

@@ -66,7 +66,7 @@
 .error {
   margin: 0;
   padding: 0 var(--card-pad) var(--space-3);
-  color: var(--danger);
+  color: var(--danger-text);
   font-size: var(--text-sm);
 }
 
@@ -79,7 +79,9 @@
 .chip { position: relative; display: inline-flex; align-items: center; gap: var(--space-1); max-width: min(16em, 100%); height: calc(var(--space-6) + var(--space-1)); padding: 0 var(--space-2) 0 var(--space-1); border: var(--border-width) solid color-mix(in oklab, var(--link-accent) 38%, transparent); border-radius: var(--chip-radius); background: color-mix(in oklab, var(--link-accent) 11%, var(--surface)); color: color-mix(in oklab, var(--link-accent) 70%, var(--foreground)); font: var(--weight-regular) var(--text-base) / 1 var(--font-body); cursor: pointer; overflow: hidden; transition: background-color var(--duration-fast) var(--ease-standard); }
 @media (hover: hover) and (pointer: fine) { .chip:hover { background: color-mix(in oklab, var(--link-accent) 17%, var(--surface)); } }
 .chip[data-loading]::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--surface) 70%, transparent), transparent); transform: translateX(-100%); animation: sweep calc(var(--loop-shimmer) * 16 / 9) var(--ease-in-out) infinite; pointer-events: none; }
-.chipText { display: block; min-width: 0; flex: 0 1 auto; overflow: hidden; }
+.chip[data-failed] { border-style: dashed; border-color: var(--border-strong); background: var(--surface-muted); color: var(--text-secondary); }
+.errorSlot { overflow: hidden; }
+.chipText { position: relative; display: block; min-width: 0; flex: 0 1 auto; overflow: hidden; }
 .chipSwap { display: block !important; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @keyframes sweep { to { transform: translateX(100%); } }
 
@@ -318,6 +320,11 @@
   .chip {
     height: var(--space-10);
   }
+
+  .iconButton {
+    width: var(--touch-target);
+    height: var(--touch-target);
+  }
 }
 
 .cardDescription {
@@ -480,4 +487,9 @@
   .cardActions {
     transition: none;
   }
+}
+
+/* Sample links grow to a full touch target. */
+@media (pointer: coarse) {
+  .sample { height: var(--touch-target); }
 }

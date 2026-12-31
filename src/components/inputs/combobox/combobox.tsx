@@ -21,6 +21,7 @@ import {
 import type { InputHTMLAttributes, KeyboardEvent, MouseEvent as ReactMouseEvent, ReactNode } from "react";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
 import { GlideHighlight } from "../../../design-system/motion/indicator";
+import { collapse } from "../../../design-system/motion/presets";
 import styles from "./combobox.module.css";
 
 export interface ComboboxOption {
@@ -43,6 +44,10 @@ export interface ComboboxProps
   description?: string;
   placeholder?: string;
   emptyMessage?: string;
+  /** Validation message under the field. Marks it invalid and replaces the description. */
+  error?: string;
+  /** Shows the choice without letting it change: focusable and selectable, but the list never opens. */
+  readOnly?: boolean;
   /** Shows a quiet progress row while options are being fetched. */
   loading?: boolean;
   className?: string;
@@ -93,6 +98,8 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
     id,
     className,
     disabled,
+    error,
+    readOnly = false,
     onFocus,
     ...inputProps
   },
@@ -102,6 +109,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
   const controlId = id ?? generatedId;
   const listboxId = `${controlId}-listbox`;
   const hintId = description ? `${controlId}-description` : undefined;
+  const errorId = error ? `${controlId}-error` : undefined;
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const optionRefs = useRef<Record<string, HTMLDivElement | null>>({});
@@ -189,14 +197,14 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
   };
 
   const openMenu = () => {
-    if (disabled) return;
+    if (disabled || readOnly) return;
     setOpen(true);
     setQuery("");
     setActiveIndex(-1);
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (disabled) return;
+    if (disabled || readOnly) return;
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
       if (!open) {
@@ -229,9 +237,9 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
   const activeOption = activeIndex >= 0 ? rows[activeIndex] : undefined;
 
   return (
-    <div ref={rootRef} className={styles.field}>
+    <div ref={rootRef} className={styles.field} onBlur={event => { if (open && !event.currentTarget.contains(event.relatedTarget as Node | null)) { setOpen(false); setQuery(""); } }}>
       <label htmlFor={controlId}>{label}</label>
-      <div className={[styles.control, open ? styles.open : "", disabled ? styles.disabled : "", className ?? ""].filter(Boolean).join(" ")}>
+      <div className={[styles.control, open ? styles.open : "", disabled ? styles.disabled : "", readOnly ? styles.readOnly : "", error ? styles.invalid : "", className ?? ""].filter(Boolean).join(" ")}>
         {(!query && selectedOption?.icon) || <Icon icon={Search01Icon} size={iconSize.md} className={styles.searchIcon} />}
         <input
           {...inputProps}
@@ -243,7 +251,9 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
           // While searching, the chosen label stays in place as muted placeholder copy instead of vanishing.
           placeholder={selectedOption?.label ?? placeholder}
           disabled={disabled}
-          aria-describedby={hintId}
+          readOnly={readOnly}
+          aria-describedby={error ? errorId : hintId}
+          aria-invalid={error ? true : undefined}
           aria-expanded={open}
           aria-controls={open ? listboxId : undefined}
           aria-autocomplete="list"
@@ -261,15 +271,20 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
           }}
           onKeyDown={handleKeyDown}
         />
-        {selectedOption && !disabled && (
+        {selectedOption && !disabled && !readOnly && (
           <Button iconOnly variant="ghost" size="sm" type="button" className={styles.clear} aria-label="Clear selection"
             onMouseDown={event => event.preventDefault()} onClick={clear}>
             <Icon icon={Cancel01Icon} />
           </Button>
         )}
-        <Icon icon={ArrowDown01Icon} size={iconSize.md} className={styles.chevron} />
+        {!readOnly && <Icon icon={ArrowDown01Icon} size={iconSize.md} className={styles.chevron} />}
       </div>
-      {description && <span id={hintId} className={styles.hint}>{description}</span>}
+      {description && !error && <span id={hintId} className={styles.hint}>{description}</span>}
+      <div role="alert">
+        <AnimatePresence initial={false}>
+          {error && <motion.span key="error" className={styles.errorSlot} {...collapse} transition={reduceMotion ? { duration: 0 } : collapse.transition}><span id={errorId} className={styles.error}>{error}</span></motion.span>}
+        </AnimatePresence>
+      </div>
       <AnimatePresence initial={false}>
         {open && (
           <motion.div

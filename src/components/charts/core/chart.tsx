@@ -1,10 +1,11 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
-import { ChartNoAxesColumn } from 'lucide-react'
+import { ChartNoAxesColumn, TriangleAlert } from 'lucide-react'
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { pop, transitions } from '../../../design-system/motion/presets'
 import { iconSize } from '../../../design-system/tokens/tokens'
+import { Button } from '../../actions/button/button'
 import s from './chart.module.css'
 
 export { s as chartStyles }
@@ -20,10 +21,31 @@ export function useHoverIndex() {
   return useContext(SyncContext) ?? local
 }
 
+export type ChartStatusValue = {
+  /** Shows the error state. Pass a string to say what went wrong. */
+  error?: boolean | string
+  /** Adds a retry button to the error state. */
+  onRetry?: () => void
+}
+
+const NO_STATUS: ChartStatusValue = {}
+const StatusContext = createContext<ChartStatusValue>(NO_STATUS)
+
+/**
+ * Hands a failed request to every chart inside: each keeps its card and controls and shows the error in the space the
+ * plot held. Wrap one chart or a whole dashboard section.
+ */
+export function ChartStatus({ error, onRetry, children }: ChartStatusValue & { children: ReactNode }) {
+  const value = useMemo(() => ({ error, onRetry }), [error, onRetry])
+  return <StatusContext.Provider value={value}>{children}</StatusContext.Provider>
+}
+export const useChartStatus = () => useContext(StatusContext)
+
 /** Measured width so text stays at its token size at every viewport. */
 export function useWidth(fallback = 560) {
   const ref = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(fallback)
+  const [measured, setMeasured] = useState(false)
   const [node, setNode] = useState<HTMLDivElement | null>(null)
   // The measured element can be replaced (a layout switch, a loading state), so follow whichever one the ref holds now.
   useEffect(() => {
@@ -31,11 +53,16 @@ export function useWidth(fallback = 560) {
   })
   useEffect(() => {
     if (!node || typeof ResizeObserver === 'undefined') return
-    const observer = new ResizeObserver(([entry]) => entry && entry.contentRect.width > 0 && setWidth(Math.round(entry.contentRect.width)))
+    const observer = new ResizeObserver(([entry]) => {
+      if (!entry || entry.contentRect.width <= 0) return
+      setWidth(Math.round(entry.contentRect.width))
+      // One frame later, so the first measured shape is drawn in place and only later changes travel.
+      requestAnimationFrame(() => setMeasured(true))
+    })
     observer.observe(node)
     return () => observer.disconnect()
   }, [node])
-  return [ref, width] as const
+  return [ref, width, measured] as const
 }
 
 export function useHidden() {
@@ -102,7 +129,11 @@ export function Tooltip({ show, x, width, top, instant, children }: { show: bool
   )
 }
 
-export type ChartStateShape = 'line' | 'bars' | 'ring' | 'rows' | 'cells'
+export type ChartStateShape = 'line' | 'bars' | 'ring' | 'rows' | 'cells' | 'graph'
+
+/* Node centres of the graph skeleton, and the pairs joined by an edge. */
+const NODES: [number, number][] = [[34, 8], [86, 8], [60, 24], [32, 36], [88, 36], [24, 52], [60, 52], [96, 52]]
+const EDGES: [number, number][] = [[0, 2], [1, 2], [3, 2], [0, 6], [1, 6], [3, 6], [1, 4], [3, 5], [4, 7]]
 
 function Skeleton({ shape }: { shape: ChartStateShape }) {
   if (shape === 'ring') return <svg className={s.skeleton} viewBox="0 0 100 100" aria-hidden="true"><circle className={s.ring} cx="50" cy="50" r="36" fill="none" /></svg>
@@ -112,22 +143,24 @@ function Skeleton({ shape }: { shape: ChartStateShape }) {
       {shape === 'line' && <path d="M0 44C14 40 20 28 34 30S56 42 70 32 96 12 120 16" />}
       {shape === 'bars' && [30, 20, 36, 14, 26, 8, 22, 18].map((y, i) => <rect key={i} x={3 + i * 15} y={y} width="9" height={60 - y} rx="1" />)}
       {shape === 'rows' && [104, 82, 66, 48, 30].map((w, i) => <rect key={i} x="0" y={3 + i * 12} width={w} height="6" rx="1" />)}
+      {shape === 'graph' && EDGES.map(([a, b]) => <line key={`${a}-${b}`} className={s.guide} x1={NODES[a][0]} y1={NODES[a][1]} x2={NODES[b][0]} y2={NODES[b][1]} />)}
+      {shape === 'graph' && NODES.map(([x, y]) => <rect key={`${x}-${y}`} x={x - 8} y={y - 4} width="16" height="8" rx="2" />)}
       {shape === 'cells' && Array.from({ length: 48 }, (_, i) => <rect key={i} x={(i % 12) * 10 + 1} y={Math.floor(i / 12) * 15 + 1} width="8" height="12" rx="1" />)}
     </svg>
   )
 }
 
-/** What a data region shows while it loads or when there is nothing to draw. */
-export function ChartState({ state, height, shape = 'line', message = 'No data for this range', action }: { state: 'loading' | 'empty'; height?: number; shape?: ChartStateShape; message?: ReactNode; action?: ReactNode }) {
+/** What a data region shows while it loads, when there is nothing to draw, or when the data failed to load. */
+export function ChartState({ state, height, shape = 'line', message = 'No data for this range', action, onRetry }: { state: 'loading' | 'empty' | 'error'; height?: number; shape?: ChartStateShape; message?: ReactNode; action?: ReactNode; onRetry?: () => void }) {
   return (
     <div className={s.state} style={{ height }} data-state={state}>
       {state === 'loading' ? (
         <><Skeleton shape={shape} /><span role="status" className={s.srTable}>Loading chart</span></>
       ) : (
-        <div className={s.empty}>
-          <span className={s.emptyIcon} aria-hidden="true"><ChartNoAxesColumn size={iconSize.md} /></span>
+        <div className={s.empty} role={state === 'error' ? 'alert' : undefined}>
+          <span className={s.emptyIcon} data-tone={state === 'error' ? 'danger' : undefined} aria-hidden="true">{state === 'error' ? <TriangleAlert size={iconSize.md} /> : <ChartNoAxesColumn size={iconSize.md} />}</span>
           <span>{message}</span>
-          {action}
+          {state === 'error' && onRetry ? <Button size="xs" variant="secondary" onClick={onRetry}>Try again</Button> : action}
         </div>
       )}
     </div>
@@ -135,19 +168,21 @@ export function ChartState({ state, height, shape = 'line', message = 'No data f
 }
 
 /**
- * Loading and empty states for charts with their own chrome. The chart stays mounted, so its measurements and
+ * Loading, empty and error states for charts with their own chrome. The chart stays mounted, so its measurements and
  * observers survive, and the state takes exactly its box.
  */
-export function ChartFrame({ loading = false, empty = false, shape, message, children }: { loading?: boolean; empty?: boolean; shape?: ChartStateShape; message?: ReactNode; children: ReactNode }) {
-  const state = loading ? 'loading' : empty ? 'empty' : null
+export function ChartFrame({ loading = false, empty = false, error: ownError, onRetry, shape, message, children }: ChartStatusValue & { loading?: boolean; empty?: boolean; shape?: ChartStateShape; message?: ReactNode; children: ReactNode }) {
+  const status = useChartStatus()
+  const error = ownError ?? status.error
+  const state = error && !loading ? 'error' : loading ? 'loading' : empty ? 'empty' : null
   return (
     <div className={state ? s.busy : s.idle} aria-busy={loading || undefined}>
-      {children}
-      {state && <div className={s.veil}><ChartState state={state} shape={shape} message={message} /></div>}
+      {/* The outermost frame reports an error once; frames inside it stay quiet. */}
+      <StatusContext.Provider value={state === 'error' ? NO_STATUS : status}>{children}</StatusContext.Provider>
+      {state && <div className={s.veil}><ChartState state={state} shape={shape} message={state === 'error' ? (typeof error === 'string' ? error : 'Could not load this chart') : message} onRetry={onRetry ?? status.onRetry} /></div>}
     </div>
   )
 }
-
 /** The same data as a table for screen readers. */
 export function DataTable({ caption, head, rows }: { caption: string; head: string[]; rows: (string | number)[][] }) {
   return (

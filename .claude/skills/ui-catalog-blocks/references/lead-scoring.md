@@ -48,7 +48,7 @@ Used by: `crm-app`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--chip-radius`, `--danger`, `--foreground`, `--radius-panel`, `--radius-surface`, `--ring`, `--ring-strong`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--accent-soft`, `--danger`, `--foreground`, `--radius-panel`, `--radius-surface`, `--ring-strong`, `--shadow-resting`, `--success`, `--surface`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
@@ -57,9 +57,8 @@ Follows the density mode through `--radius-panel`, `--radius-surface`, `--space-
 ## Motion
 
 - A `GlideHighlight` follows the pointer and keyboard between rows.
-- Presets: `transitions`.
+- Presets: `fade`, `transitions`.
 - Entrances and exits are animated and can be interrupted.
-- Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 

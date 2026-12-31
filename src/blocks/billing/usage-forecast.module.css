@@ -42,7 +42,7 @@
 .dot { fill: var(--accent); stroke: var(--surface); stroke-width: var(--border-width-thick); }
 .crossDot { fill: var(--surface); stroke: var(--danger); stroke-width: var(--border-width-heavy); }
 .drop { stroke: var(--danger); stroke-dasharray: 2 3; }
-.crossText { fill: var(--danger); font-size: var(--text-sm); font-weight: var(--weight-medium); }
+.crossText { fill: var(--danger); font-size: var(--text-sm); font-weight: var(--weight-medium); paint-order: stroke; stroke: var(--surface); stroke-width: var(--space-1); stroke-linejoin: round; }
 .cursor { stroke: var(--border-strong); }
 .plot { position: absolute; border-radius: var(--radius-control); touch-action: pan-y; cursor: crosshair; }
 .plot:focus-visible { outline: var(--border-width-thick) solid var(--ring-strong); }

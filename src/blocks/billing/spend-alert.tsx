@@ -1,7 +1,7 @@
 'use client'
 import { motion } from 'motion/react'
 import { Hash, Mail, Siren } from 'lucide-react'
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
+import { Fragment, useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { Button, type ButtonStatus } from '../../components/actions/button/button'
 import { Badge, type BadgeTone } from '../../components/data-display/badge/badge'
 import { Input } from '../../components/inputs/input/input'
@@ -13,6 +13,9 @@ import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
 import { clamp, cx } from '../../utilities/cx'
 import s from './spend-alert.module.css'
+
+/** Lets an address or event name wrap between its parts instead of mid-word. */
+const breakable = (text: string) => text.split(/(?=[@._])|(?<=\/)/).map((part, i) => <Fragment key={i}>{i > 0 && <wbr />}{part}</Fragment>)
 
 export type SpendAlertChannel = 'email' | 'slack' | 'pagerduty'
 
@@ -259,7 +262,7 @@ export function SpendAlert({
               <span className={s.icon}>{c.icon}</span>
               <span className={s.grow}>
                 <span>{c.name}</span>
-                <span className={s.detail}>{c.detail}</span>
+                <span className={s.detail}>{breakable(c.detail)}</span>
               </span>
               <Switch aria-label={`${c.name}, ${c.detail}`} checked={channels[c.key]} onCheckedChange={(on) => update({ channels: { ...channels, [c.key]: on } })} />
             </li>

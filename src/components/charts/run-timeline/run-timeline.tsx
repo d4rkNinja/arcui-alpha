@@ -678,7 +678,7 @@ export function RunTimeline({
         {!loading && items.length > 0 && (
           <>
             <div className={styles.readout} aria-hidden="true">
-              <AnimatePresence mode="popLayout" initial={false}>
+              <AnimatePresence mode="wait" initial={false}>
                 <motion.div key={readout.key} className={styles.readoutInner} initial={reduced ? false : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: transitions.instant }} transition={transitions.enter}>
                   <span className={styles.dot} style={{ background: readout.color }} />
                   <span className={styles.readoutHead}>{readout.head}</span>

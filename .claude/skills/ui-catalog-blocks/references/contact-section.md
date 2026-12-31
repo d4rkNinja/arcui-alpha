@@ -52,16 +52,16 @@ import { ContactSection } from './components/ui-system/blocks/marketing/contact-
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `avatar`, `button`, `copy-button`, `input`, `segmented-control`, `textarea`, `toggle-group`.
+Built from: `avatar`, `button`, `copy-button`, `customer-logos`, `input`, `segmented-control`, `textarea`, `toggle-group`.
 Used by: `marketing-site`, `portfolio-site`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-soft`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-10`, `--space-12`, `--space-24`, `--space-3`, `--space-4`, `--space-6`, `--space-8`.
+Follows the density mode through `--radius-control`, `--radius-panel`, `--space-10`, `--space-12`, `--space-24`, `--space-3`, `--space-4`, `--space-6`, `--space-8`.
 
 ## Motion
 

@@ -49,11 +49,11 @@ Built from: `button`, `input`, `text-shimmer`, `textarea`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--border-strong`, `--card-edge`, `--card-shadow`, `--chip-radius`, `--control-height-sm`, `--control-height-xs`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-soft`, `--border-strong`, `--card-edge`, `--card-shadow`, `--chip-radius`, `--control-height-sm`, `--control-height-xs`, `--danger`, `--foreground`, `--radius-control`, `--radius-surface`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-sm`, `--control-height-xs`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-3`, `--space-4`, `--space-5`.
+Follows the density mode through `--control-height-sm`, `--control-height-xs`, `--radius-control`, `--radius-surface`, `--space-3`, `--space-4`, `--space-5`.
 
 ## Motion
 

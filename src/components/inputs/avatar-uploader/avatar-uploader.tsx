@@ -3,7 +3,7 @@ import { iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, animate, motion, useMotionValue, type MotionStyle } from 'motion/react'
 import { AlertCircle, Camera, Check, ImagePlus, Minus, Plus } from 'lucide-react'
 import { useCallback, useEffect, useId, useImperativeHandle, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type Ref } from 'react'
-import { collapse, fade, shake, success, transitions } from '../../../design-system/motion/presets'
+import { collapse, fade, success, transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { v2Avatar } from '../../../utilities/arc/v2-avatars'
@@ -389,7 +389,7 @@ export function AvatarUploader({
     >
       <input ref={input} type="file" className={s.file} accept={accept.join(',')} tabIndex={-1} aria-hidden="true" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) selectFile(f) }} />
       <div className={s.body} data-crop={crop || undefined} data-over={over || undefined}>
-        <motion.div className={s.portrait} animate={phase === 'error' && !reduced ? shake.animate : { x: 0 }} transition={shake.transition}>
+        <motion.div className={s.portrait} data-error={phase === 'error' ? '' : undefined}>
           <motion.div ref={stage} className={cx(s.stage, crop && s.stageCrop)} initial={false} animate={{ width: stageSize, height: stageSize }} transition={spring}>
             {crop && pending && <motion.img className={cx(s.dim, dragging && s.dimLit)} src={pending.url} alt="" draggable={false} style={picStyle} />}
             <motion.div className={cx(s.window, crop && s.windowCrop, over && s.over)} initial={false} animate={{ width: windowSize, height: windowSize }} transition={spring}>
@@ -420,7 +420,7 @@ export function AvatarUploader({
             </svg>
           )}
           {showPercent && <span className={s.percent} aria-hidden="true"><InlineCounter value={pct} suffix="%" /></span>}
-          <AnimatePresence initial={false} mode="popLayout">
+          <AnimatePresence initial={false}>
             {!crop && phase !== 'uploading' && (
               <motion.span key={phase} className={cx(s.badge, phase === 'settling' && s.badgeDone, phase === 'error' && s.badgeFailed)} aria-hidden="true" {...success} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : success.transition}>
                 {phase === 'settling' ? <Check size={iconSize.md} /> : phase === 'error' ? <AlertCircle size={iconSize.md} /> : <Camera size={iconSize.md} />}

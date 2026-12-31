@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { AlertTriangle, CalendarDays, Check, ChevronLeft, Clock, Sun, Users, Video } from 'lucide-react'
+import { AlertTriangle, CalendarDays, Check, ChevronLeft, Clock, Square, Sun, Users, Video } from 'lucide-react'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
 import { transitions } from '../../design-system/motion/presets'
@@ -15,6 +15,7 @@ import { Avatar } from '../../components/data-display/avatar/avatar'
 import { ElasticIndicator } from '../../design-system/motion/indicator'
 import { Input } from '../../components/inputs/input/input'
 import { TextShimmer } from '../../components/typography/text-shimmer/text-shimmer'
+import { useKeepFocus } from '../../components/ai/sim/sim'
 import styles from './smart-scheduler.module.css'
 
 const notNames = new Set(['Find', 'Fit', 'Book', 'Schedule', 'Set', 'Plan', 'Arrange', 'Next', 'This', 'Week', 'Morning', 'Mornings', 'Afternoon', 'Afternoons', 'Any', 'Time', 'And', 'Min'])
@@ -262,12 +263,16 @@ export function SmartScheduler({
   const [initial] = useState(() => {
     if (parse || findSlots) return null
     const first = parseScheduleRequest(defaultQuery, directory)
-    return { req: first, slots: findScheduleSlots(first, organizer).slice(0, 3) }
+    const every = findScheduleSlots(first, organizer)
+    return { req: first, slots: every.slice(0, 3), all: every }
   })
   const [query, setQuery] = useState(defaultQuery)
   const [phase, setPhase] = useState<Phase>(initial ? (initial.slots.length ? 'ready' : 'none') : 'idle')
   const [req, setReq] = useState<ScheduleRequest | null>(initial?.req ?? null)
   const [slots, setSlots] = useState<SlotSuggestion[]>(initial?.slots ?? [])
+  // Every time that fits, strongest first; the three on screen are one page of it.
+  const [all, setAll] = useState<SlotSuggestion[]>(initial?.all ?? [])
+  const [page, setPage] = useState(0)
   const [chosen, setChosen] = useState(initial?.slots[0]?.id ?? '')
   const [draft, setDraft] = useState(false)
   const [title, setTitle] = useState('')
@@ -297,6 +302,8 @@ export function SmartScheduler({
     setDraft(false)
     setReq(null)
     setSlots([])
+    setAll([])
+    setPage(0)
     setError('')
     setAnnounce(!parse && !findSlots ? 'Reading the request. Times come from sample calendars.' : 'Reading the request.')
     try {
@@ -319,6 +326,7 @@ export function SmartScheduler({
       if (c.signal.aborted) return
       const top = s.slice(0, 3)
       setSlots(top)
+      setAll(s)
       setChosen(top[0]?.id ?? '')
       setPhase(top.length ? 'ready' : 'none')
       setAnnounce(top.length ? `${top.length} times found. The best fit is ${top[0].day.label}, ${formatRange(top[0].start, top[0].end)}.` : 'No time fits everyone.')
@@ -328,6 +336,21 @@ export function SmartScheduler({
       setPhase('error')
       setAnnounce('That request could not be read.')
     }
+  }
+
+  const stop = () => {
+    ctl.current?.abort()
+    setPhase('idle')
+    setAnnounce('Stopped. Nothing was sent.')
+  }
+  const pages = Math.ceil(all.length / 3)
+  const others = () => {
+    const next = (page + 1) % pages
+    const list = all.slice(next * 3, next * 3 + 3)
+    setPage(next)
+    setSlots(list)
+    setChosen(list[0].id)
+    setAnnounce(`${list.length} times shown, set ${next + 1} of ${pages}.`)
   }
 
   const shown = slots.find((s) => s.id === chosen) ?? slots[0]
@@ -388,8 +411,9 @@ export function SmartScheduler({
     : []
   const fade = { initial: reduced ? (false as const) : { opacity: 0, y: 4 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, transition: still ?? transitions.exit }, transition: still ?? transitions.enter }
 
+  const hold = useKeepFocus<HTMLElement>()
   return (
-    <section data-house className={cx(styles.root, className)} aria-label="Find a time">
+    <section ref={hold} data-house className={cx(styles.root, className)} aria-label="Find a time">
       <header>
         <h3 className={styles.heading}>Find a time</h3>
         <p className={styles.sub}>Sample calendars. Nothing is sent.</p>
@@ -397,7 +421,9 @@ export function SmartScheduler({
 
       <form className={styles.form} role="search" onSubmit={(e) => { e.preventDefault(); void run() }}>
         <div className={styles.field}><Input label="Describe the meeting" placeholder={placeholder} value={query} onChange={(e) => setQuery(e.target.value)} /></div>
-        <Button variant={draft ? 'secondary' : 'primary'} type="submit" className={styles.find} loading={busyNow} disabled={!query.trim()}>Find times</Button>
+        {busyNow
+          ? <Button key="stop" variant="secondary" type="button" className={styles.find} onClick={stop}><Square size={iconSize.xs} fill="currentColor" aria-hidden="true" />Stop</Button>
+          : <Button key="find" variant={draft || phase === 'ready' ? 'secondary' : 'primary'} type="submit" className={styles.find} disabled={!query.trim()}>Find times</Button>}
       </form>
 
       {chips.length > 0 && (
@@ -435,15 +461,15 @@ export function SmartScheduler({
                 <button ref={(el) => { options.current[i] = el }} type="button" className={styles.slot} aria-pressed={s.id === shown.id} tabIndex={s.id === shown.id ? 0 : -1} onClick={() => { setChosen(s.id); setDraft(false) }} onKeyDown={(e) => step(e, i)}>
                   <span className={styles.day}>{s.day.label}</span>
                   <span className={styles.time}>{formatRange(s.start, s.end)}</span>
-                  <span className={styles.fit} data-tone={s.conflicts.length ? 'warn' : rank === 0 ? 'best' : undefined}>
-                    {s.conflicts.length ? <><AlertTriangle size={iconSize.sm} aria-hidden="true" />Maybe</> : rank === 0 ? <><Check size={iconSize.sm} aria-hidden="true" />Best fit</> : 'Everyone free'}
+                  <span className={styles.fit} data-tone={s.conflicts.length ? 'warn' : rank === 0 && page === 0 ? 'best' : undefined}>
+                    {s.conflicts.length ? <><AlertTriangle size={iconSize.sm} aria-hidden="true" />Maybe</> : rank === 0 && page === 0 ? <><Check size={iconSize.sm} aria-hidden="true" />Best fit</> : 'Everyone free'}
                   </span>
                 </button>
               </li>
             ))}
           </ol>
 
-          <AnimatePresence mode="popLayout" initial={false}>
+          <AnimatePresence mode="wait" initial={false}>
             {draft ? (
               <motion.form key="draft" className={styles.draft} aria-label="Invite draft" {...fade} onSubmit={(e) => { e.preventDefault(); void send() }} onKeyDown={(e) => { if (e.key === 'Escape') back() }}>
                 <Input label="Title" value={title} onChange={(e) => setTitle(e.target.value)} autoFocus />
@@ -491,7 +517,8 @@ export function SmartScheduler({
                   {labelled.map((h) => <span key={h} style={{ left: `${pct(h)}%` }} data-edge={h === win.start ? 'start' : h === win.end ? 'end' : undefined}>{hour(h)}</span>)}
                 </div>
                 <div className={styles.actions}>
-                  <Button ref={opener} type="button" variant="secondary" className={styles.send} onClick={openDraft}>Draft invite</Button>
+                  {pages > 1 && <Button type="button" variant="ghost" onClick={others}>Other times</Button>}
+                  <Button ref={opener} type="button" variant="primary" className={styles.send} onClick={openDraft}>Draft invite</Button>
                 </div>
               </motion.div>
             )}

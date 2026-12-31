@@ -512,3 +512,6 @@
     transition: none;
   }
 }
+
+/* These parts clip their overflow, so the focus ring is drawn inside the control. The global rule reads this variable. */
+.stage { --focus-outline-offset: calc(var(--focus-outline-width) * -1); }

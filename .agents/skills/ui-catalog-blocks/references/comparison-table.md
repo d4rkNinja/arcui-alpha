@@ -45,7 +45,7 @@ import { ComparisonTable } from './components/ui-system/blocks/marketing/compari
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`, `segmented-control`, `switch`.
+Built from: `button`, `customer-logos`, `segmented-control`, `switch`.
 
 ## Tokens
 

@@ -1,5 +1,5 @@
 'use client'
-import { iconSize } from '../../../design-system/tokens/tokens'
+import { duration, iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowUp, Mic, Pause, Play, RotateCcw, Square, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
@@ -244,7 +244,7 @@ export function AudioRecorder({
     }
   }
 
-  const shift = reduced ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0, transition: { duration: 0 } } } : { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -8 } }
+  const shift = reduced ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0, transition: { duration: 0 } } } : { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0, transition: { ...transitions.enter, delay: duration.instant } }, exit: { opacity: 0, y: -8, transition: transitions.instant } }
   const mainLabel = mode === 'idle' ? 'Record a voice note' : mode === 'recording' ? `Stop recording at ${mmss(tenths / 10)}` : 'Send voice note'
 
   return (

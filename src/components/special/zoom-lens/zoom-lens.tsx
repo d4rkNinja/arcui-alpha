@@ -71,6 +71,7 @@ export function ZoomLens({
   const [coarse, setCoarse] = useState(false)
   const [hover, setHover] = useState(false)
   const [readout, setReadout] = useState(false)
+  const [held, setHeld] = useState(false)
   const [innerZoom, setInnerZoom] = useState(defaultZoom)
   const z = clamp(zoom ?? innerZoom, minZoom, maxZoom)
   const modeNow = mode === 'auto' ? (coarse ? 'drag' : 'follow') : mode
@@ -167,6 +168,7 @@ export function ZoomLens({
     g.moved = false
     lx.stop(); ly.stop()
     g.grab = overLens(p) ? { x: p.x - lx.get(), y: p.y - ly.get() } : null
+    setHeld(g.grab !== null)
   }
 
   const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -191,6 +193,7 @@ export function ZoomLens({
     if (modeNow !== 'drag' || !pointers.current.has(e.pointerId)) return
     const p = local(e)
     pointers.current.delete(e.pointerId)
+    setHeld(false)
     const g = gesture.current
     if (pointers.current.size > 0) { g.grab = null; return }
     if (g.grab && g.moved) {
@@ -250,7 +253,7 @@ export function ZoomLens({
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
-      onPointerEnter={() => { if (modeNow === 'follow') setHover(true) }}
+      onPointerEnter={(e) => { if (modeNow === 'follow') { if (!hover && e.pointerType === 'mouse') { const p = local(e); place(p.x, p.y, false) } setHover(true) } }}
       onPointerLeave={(e) => { if (modeNow === 'follow' && e.pointerType === 'mouse') setHover(false) }}
       onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) setHover(true) }}
       onBlur={() => { if (modeNow === 'follow') setHover(false) }}
@@ -261,8 +264,8 @@ export function ZoomLens({
         className={styles.lens}
         aria-hidden="true"
         initial={false}
-        animate={{ opacity: visible ? 1 : 0, scale: visible || reduced ? 1 : 0.85 }}
-        transition={reduced ? { duration: duration.fast } : { duration: duration.standard, ease: easing.enter }}
+        animate={{ opacity: visible ? 1 : 0, scale: reduced ? 1 : held ? 1.06 : visible ? 1 : 0.85 }}
+        transition={reduced ? { duration: duration.fast } : held ? transitions.press : { duration: duration.standard, ease: easing.enter }}
         style={{ width: size, height: size, left, top }}
       >
         <motion.div className={styles.copy} style={{ ...copy, transform: lens }} inert>{children}</motion.div>

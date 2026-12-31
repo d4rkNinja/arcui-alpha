@@ -43,7 +43,7 @@ Built from: `button`, `checkbox`, `copy-button`, `input`, `segmented-control`, `
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--control-height-md`, `--control-height-sm`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--ring-strong`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--accent-soft`, `--control-height-md`, `--control-height-sm`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--ring-strong`, `--shadow-resting`, `--success`, `--surface`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 

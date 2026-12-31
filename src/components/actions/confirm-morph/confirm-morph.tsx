@@ -104,7 +104,9 @@ function Face({ id, reduced, onSize, children, labelledBy }: { id: FaceKey; redu
     return () => observer.disconnect();
   }, [id, onSize, present]);
   return <motion.div ref={ref} className={styles.face} data-face={id} role={labelledBy ? "group" : undefined} aria-labelledby={labelledBy}
-    {...morphFade(reduced)} inert={!present || undefined}>{children}</motion.div>;
+    {...morphFade(reduced)}
+    // The old question clears before the new one appears, so their words never sit on top of each other.
+    transition={{ ...morphFade(reduced).transition, delay: reduced ? 0 : motionTokens.duration.instant }} inert={!present || undefined}>{children}</motion.div>;
 }
 
 /** A ring that drains with the countdown. */

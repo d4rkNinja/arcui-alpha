@@ -1,7 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
-import { iconSize } from "../../../design-system/tokens/tokens";
+import { distance, iconSize } from "../../../design-system/tokens/tokens";
 import { useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { CSSProperties, KeyboardEvent, ReactNode } from "react";
 import { ArrowDown01Icon, ArrowLeft01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
@@ -65,12 +65,18 @@ const serverSnapshot = () => false;
 /** The viewer's local date (lib/use-today.ts, shared with date-range-picker). Re-exported so existing imports from calendar keep working. */
 export { useToday } from "../../../utilities/arc/use-today";
 
-const { spring, duration, ease } = motionTokens;
-const crossfade: Variants = {
-  enter: { opacity: 0 },
-  center: { opacity: 1, transition: { duration: spring.snappy.visualDuration, ease: ease.standard } },
-  exit: { opacity: 0, transition: { duration: duration.exit, ease: ease.standard } },
-};
+const { spring, duration, ease, delay } = motionTokens;
+/** A later month arrives from the right and pushes the old one out to the left; an earlier month does the reverse. */
+/* Direction 0 is a keyboard move: the month swaps in place with no travel and no fade. */
+const travel = (step: number, leave: number): Variants => ({
+  enter: (direction: number) => (direction ? { opacity: 0, x: step * direction } : { opacity: 1, x: 0 }),
+  center: (direction: number) => ({ opacity: 1, x: 0, transition: direction ? { x: spring.snappy, opacity: { duration: duration.fast, delay: delay.follow, ease: ease.enter } } : { duration: 0 } }),
+  exit: (direction: number) => ({ opacity: 0, x: -step * direction, transition: { duration: direction ? leave : 0, ease: ease.standard } }),
+});
+// The leaving month is gone before the arriving one shows, so two sets of numbers are never legible on top of each other.
+const slide = travel(distance.xl, duration.instant);
+/** The month name rolls the same way, a shorter distance. */
+const titleSlide = travel(distance.md, duration.instant);
 const titleFade: Variants = { enter: { opacity: 1, x: 0 }, center: { opacity: 1, x: 0, transition: { duration: 0 } }, exit: { opacity: 0, transition: { duration: 0 } } };
 
 /**
@@ -106,9 +112,9 @@ function SelectionDisc({ cell, reduced }: { cell: number; reduced: boolean }) {
 }
 
 /** Only the incoming month participates in keyboard navigation. */
-function MonthPane({ reduced, children }: { reduced: boolean; children: ReactNode }) {
+function MonthPane({ reduced, direction, children }: { reduced: boolean; direction: number; children: ReactNode }) {
   const present = useIsPresent();
-  return <motion.div className={styles.monthBody} variants={reduced ? titleFade : crossfade}
+  return <motion.div className={styles.monthBody} variants={reduced ? titleFade : slide} custom={direction}
     initial="enter" animate="center" exit="exit" data-present={present || undefined}
     aria-hidden={present ? undefined : true} inert={!present}>{children}</motion.div>;
 }
@@ -156,9 +162,13 @@ export function Calendar({
   // Direction is read from the month itself, so arrows, keys, Today, and a controlled month all travel the same way.
   const [shownMonth, setShownMonth] = useState(monthTime);
   const [direction, setDirection] = useState(0);
+  const [changed, setChanged] = useState(false);
+  // Keys move through months often and fast, so a keyboard change of month does not travel.
+  const [keyed, setKeyed] = useState(false);
   if (shownMonth !== monthTime) {
     setShownMonth(monthTime);
-    setDirection(shownMonth === undefined || monthTime === undefined ? 0 : monthTime > shownMonth ? 1 : -1);
+    setChanged(shownMonth !== undefined);
+    setDirection(keyed || shownMonth === undefined || monthTime === undefined ? 0 : monthTime > shownMonth ? 1 : -1);
   }
   const weeks = useMemo(() => (monthTime === undefined ? [] : makeWeeks(new Date(monthTime))), [monthTime]);
   const formatter = useMemo(() => new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }), [locale]);
@@ -196,8 +206,9 @@ export function Calendar({
     return open(focusedDate) || open(value) || open(today) || dateKey(weeks.flat().find((date) => sameMonth(date, month) && !isDisabled(date)) ?? new Date(0));
   })();
 
-  const changeMonth = (target: Date) => {
+  const changeMonth = (target: Date, byKeyboard = false) => {
     const normalized = monthStart(target);
+    setKeyed(byKeyboard);
     if (!controlledMonth) setInternalMonth(normalized);
     onMonthChange?.(normalized);
   };
@@ -217,7 +228,7 @@ export function Calendar({
     if (isDisabled(next) || sameDay(next, from)) return;
     setFocusedDate(next);
     focusRequest.current = dateKey(next);
-    if (!sameMonth(next, month)) changeMonth(next);
+    if (!sameMonth(next, month)) changeMonth(next, true);
   };
 
   const onDayKeyDown = (event: KeyboardEvent<HTMLButtonElement>, date: Date) => {
@@ -356,11 +367,11 @@ export function Calendar({
             <Icon icon={ArrowDown01Icon} size={iconSize.sm} />
           </button> : <span className={styles.title} aria-hidden="true">
             <AnimatePresence initial={false} custom={direction}>
-              {month && <motion.span key={monthKey} className={styles.titleRow} custom={direction} variants={reducedMotion || !direction ? titleFade : crossfade} initial="enter" animate="center" exit="exit">{monthLabel}</motion.span>}
+              {month && <motion.span key={monthKey} className={styles.titleRow} custom={direction} variants={reducedMotion ? titleFade : titleSlide} initial="enter" animate="center" exit="exit">{monthLabel}</motion.span>}
             </AnimatePresence>
           </span>}
         </h2>
-        <span className={styles.srOnly} aria-live="polite">{direction ? monthLabel : ""}</span>
+        <span className={styles.srOnly} aria-live="polite">{changed ? monthLabel : ""}</span>
         <div className={styles.navigation}>
           {showToday && <Button type="button" variant="ghost" size="sm" className={styles.todayButton} aria-disabled={todayIdle || undefined} aria-label={today ? `Today, ${today.toLocaleDateString(locale, { dateStyle: "full" })}` : "Today"} onClick={goToToday}>Today</Button>}
           <Button iconOnly type="button" variant="ghost" size="sm" className={styles.navButton} aria-label={picking ? "Previous year" : "Previous month"} aria-disabled={(picking ? previousYearDisabled : previousDisabled) || undefined} onClick={() => { if (picking) { if (!previousYearDisabled) setPickerYear(pickerYear - 1); } else if (!previousDisabled && previousMonth) changeMonth(previousMonth); }}><Icon icon={ArrowLeft01Icon} size={iconSize.md} /></Button>
@@ -373,7 +384,7 @@ export function Calendar({
       <div className={styles.monthViewport} ref={viewportRef} onPointerDown={onSwipeStart} onPointerMove={onSwipeMove} onPointerUp={onSwipeEnd} onPointerCancel={onSwipeEnd}
         onClickCapture={(event) => { if (swiped.current) { swiped.current = false; event.preventDefault(); event.stopPropagation(); } }}>
         <motion.div className={styles.swipeLayer} style={{ x: swipeX }}>
-          {month ? <AnimatePresence initial={false}><MonthPane key={monthKey} reduced={reducedMotion || !direction}>{renderMonth(month)}</MonthPane></AnimatePresence>
+          {month ? <AnimatePresence initial={false} custom={direction}><MonthPane key={monthKey} direction={direction} reduced={reducedMotion}>{renderMonth(month)}</MonthPane></AnimatePresence>
             : <div className={styles.monthBody} aria-hidden="true"><div className={styles.grid}>{Array.from({ length: 6 }, (_, week) => <div key={week} className={styles.week}>{Array.from({ length: 7 }, (_, day) => <span key={day} className={styles.placeholderDay} />)}</div>)}</div></div>}
         </motion.div>
       </div>

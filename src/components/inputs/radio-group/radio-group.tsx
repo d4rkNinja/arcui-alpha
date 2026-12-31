@@ -1,10 +1,11 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 import { useId } from "react";
-import { motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { GlideHighlight } from "../../../design-system/motion/indicator";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
+import { swap, transitions } from "../../../design-system/motion/presets";
 import { spring } from "../../../design-system/tokens/tokens";
 import styles from "./radio-group.module.css";
 
@@ -40,7 +41,12 @@ export function RadioGroup({ label, options, value, onValueChange, name, descrip
   const descriptionId = `${id}-description`;
   return <fieldset className={styles.group} disabled={disabled} aria-invalid={invalid || undefined} aria-describedby={description ? descriptionId : undefined} data-invalid={invalid || undefined}>
     <legend>{label}</legend>
-    {description ? <span id={descriptionId} className={styles.description}>{description}</span> : null}
+    {/* The line swaps in place, so a validation message is noticed without the list jumping. */}
+    <span className={styles.descriptionSlot} aria-live="polite">
+      <AnimatePresence mode="popLayout" initial={false}>
+        {description ? <motion.span key={description} id={descriptionId} className={styles.description} {...swap(1)} exit={{ ...swap(1).exit, transition: transitions.instant }} transition={{ ...transitions.enter, delay: reduced ? 0 : transitions.instant.duration }} {...(reduced ? { initial: false as const, exit: { opacity: 0, transition: { duration: 0 } } } : {})}>{description}</motion.span> : null}
+      </AnimatePresence>
+    </span>
     <div className={styles.options}>
       <GlideHighlight selector={'.option:has(input:focus-visible)'} hover=".option:not([data-disabled])" className={styles.highlight} />
       {options.map(option => {

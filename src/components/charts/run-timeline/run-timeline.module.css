@@ -10,10 +10,12 @@
 .tick[data-edge="start"] { translate: 0 0; }
 .connectors { position: absolute; left: 0; overflow: visible; pointer-events: none; }
 .connector { fill: none; stroke: currentColor; stroke-width: var(--border-width); }
+/* On a narrow plot the handoffs cross the lane names, so they step back and leave the bars and names to lead. */
+.chart[data-narrow] .connector { stroke-opacity: var(--opacity-muted); }
 .port { fill: currentColor; stroke: var(--surface); stroke-width: var(--border-width-medium); }
 .lanes { position: absolute; inset-inline: 0; }
 .lane { position: absolute; inset-inline: 0; border-top: var(--border-width) solid var(--border-subtle); }
-.caption { position: absolute; top: var(--space-1); left: 0; display: inline-flex; align-items: center; gap: var(--space-2); padding-inline-end: var(--space-2); background: var(--surface); font-size: var(--text-sm); white-space: nowrap; }
+.caption { position: absolute; top: var(--space-0-5); left: 0; display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-0-5) var(--space-2) var(--space-0-5) 0; border-radius: var(--radius-xs); background: var(--surface); font-size: var(--text-sm); white-space: nowrap; }
 .track { position: absolute; inset-inline: 0; }
 .span { position: absolute; top: 0; bottom: 0; padding: 0; border: 0; background: transparent; color: var(--foreground); font: inherit; cursor: pointer; transition: opacity var(--duration-standard) var(--ease-standard); -webkit-tap-highlight-color: transparent; }
 .span[data-dim] { opacity: var(--opacity-faint); }

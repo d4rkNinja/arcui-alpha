@@ -1,5 +1,5 @@
 'use client'
-import { distance, iconSize } from '../../../design-system/tokens/tokens'
+import { distance, duration, iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { Plus, Redo2, Trash2, Undo2 } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState, type CSSProperties, type FormEvent } from 'react'
@@ -286,7 +286,9 @@ export function UndoHistoryDemo() {
             {items.map((item) => (
               <motion.li
                 key={item.name} className={s.row} layout={reduced ? false : 'position'} initial={reduced ? false : { opacity: 0, y: -distance.md }} animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, transition: { duration: 0 } }} transition={reduced ? { duration: 0 } : transitions.layout}
+                exit={{ opacity: 0, transition: { duration: 0 } }}
+                // A returning row waits for the rows below to make room before it shows.
+                transition={reduced ? { duration: 0 } : { ...transitions.layout, opacity: { ...transitions.enter, delay: duration.fast } }}
               >
                 <span className={cx(s.check, item.done && s.done)}>
                   <Checkbox label={item.name} checked={item.done} onCheckedChange={(value) => toggle(item.name, value === true)} />

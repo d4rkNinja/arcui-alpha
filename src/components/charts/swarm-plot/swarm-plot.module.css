@@ -8,7 +8,8 @@
 .count { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 
 .plot { position: relative; width: 100%; min-width: 0; }
-.surface:focus-visible { outline: var(--focus-outline-width) solid var(--accent); outline-offset: calc(-1 * var(--focus-outline-width)); }
+/* Drawn inside: the figure clips sideways overflow, which would cut the sides of an outer ring. */
+.surface:focus-visible { --focus-outline-offset: calc(-1 * var(--focus-outline-width)); outline: var(--focus-outline-width) solid var(--accent); }
 .surface { position: relative; width: 100%; height: 100%; touch-action: pan-y; cursor: crosshair; border-radius: 0; user-select: none; -webkit-user-select: none; }
 .svg { display: block; max-width: 100%; overflow: visible; }
 .grid { stroke: var(--border-subtle); stroke-width: var(--border-width); }

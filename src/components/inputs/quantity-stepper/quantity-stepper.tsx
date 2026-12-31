@@ -8,6 +8,7 @@ import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { cx, money } from '../../../utilities/cx'
 import { InlineCounter } from '../../kit/kit'
+import Button, { type ButtonStatus } from '../../actions/button/button'
 import s from './quantity-stepper.module.css'
 
 type Reason = 'min' | 'max'
@@ -237,6 +238,16 @@ export function QuantityStepperDemo({
   items?: Item[]
 }) {
   const [order, setOrder] = useState<Record<string, number>>({ [items[0]?.id ?? '']: 1 })
+  const [status, setStatus] = useState<ButtonStatus>('idle')
+  const later = useTimeout()
+  // Quantities are locked while the order is on its way, so what was sent is what is shown.
+  const place = () => {
+    setStatus('loading')
+    later(() => {
+      setStatus('success')
+      later(() => setStatus('idle'), 1700)
+    }, 900)
+  }
   const lines = items.reduce((n, d) => n + (order[d.id] ?? 0), 0)
   const total = items.reduce((sum, d) => sum + d.price * (order[d.id] ?? 0), 0)
   return (
@@ -258,7 +269,7 @@ export function QuantityStepperDemo({
                 <span className={s.price}>{money(d.price)}</span>
               </div>
               <div className={s.stepCell}>
-                <QuantityStepper label={d.name} max={5} value={qty} onChange={(n) => setOrder((o) => ({ ...o, [d.id]: n }))} />
+                <QuantityStepper label={d.name} max={5} value={qty} disabled={status !== 'idle'} onChange={(n) => setOrder((o) => ({ ...o, [d.id]: n }))} />
               </div>
             </li>
           )
@@ -267,6 +278,7 @@ export function QuantityStepperDemo({
       <footer className={s.cardFooter}>
         <span className={s.cardNote} role="status">{lines === 1 ? '1 item' : `${lines} items`}</span>
         <span className={s.total}><span className={s.cardNote}>Total</span> <InlineCounter value={total} prefix="$" /></span>
+        <Button className={s.place} status={status} successLabel="Order placed" disabled={!lines} onClick={place}>Place order</Button>
       </footer>
     </section>
   )

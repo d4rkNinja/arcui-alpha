@@ -44,6 +44,7 @@ export function ReviewForm() {
 | `readOnly` | `boolean` | `false` |  |
 | `disabled` | `boolean` | `false` |  |
 | `description` | `string` |  |  |
+| `error` | `string` |  | Validation message under the stars, such as a required rating that was skipped. Marks the group invalid. |
 | `size` | `"sm" \| "md" \| "lg"` | `"md"` |  |
 | `className` | `string` |  |  |
 | `allowHalf` | `boolean` | `false` | Pointer, touch, and arrow keys move in half stars. |
@@ -57,16 +58,19 @@ export function ReviewForm() {
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
+Built from: `avatar`, `button`, `textarea`.
+
 ## Tokens
 
-`--border-strong`, `--foreground`, `--radius-control`, `--text-muted`, `--text-secondary`, `--warning`
+`--border-strong`, `--card-edge`, `--card-pad`, `--card-shadow`, `--danger-text`, `--foreground`, `--radius-control`, `--radius-panel`, `--surface`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
-Follows the density mode through `--radius-control`.
+Follows the density mode through `--card-pad`, `--radius-control`, `--radius-panel`, `--space-3`, `--space-4`.
 
 ## Motion
 
+- Presets: `collapse`.
 - Entrances and exits are animated and can be interrupted.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.

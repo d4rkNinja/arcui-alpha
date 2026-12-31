@@ -73,8 +73,8 @@
 .input { width: 100%; min-width: 0; border: 0; background: transparent; color: var(--foreground); caret-color: var(--foreground); }
 .input[data-morphing] { color: transparent; }
 .morph { position: absolute; inset: 0; display: flex; align-items: center; overflow: hidden; color: var(--foreground); pointer-events: none; white-space: nowrap; }
-.error { min-height: 0; margin: calc(-1 * var(--space-3)) var(--space-0-5) calc(-1 * var(--space-1)); color: var(--danger); font-size: var(--text-xs); }
-.error:empty { display: none; }
+.errorSlot { overflow: hidden; }
+.error { margin: 0; padding: var(--space-1) var(--space-0-5) 0; color: var(--danger-text); font-size: var(--text-xs); line-height: var(--leading-body); }
 
 .contrast { display: flex; align-items: center; gap: var(--space-3); font-size: var(--text-sm); }
 .sample { display: grid; width: calc(var(--unit) * 9); height: calc(var(--unit) * 7); flex: none; place-items: center; border: var(--border-width) solid var(--border); border-radius: calc(var(--radius-md) + var(--space-px)); background: var(--picker-bg); color: var(--picker-color); font-weight: var(--weight-medium); }
@@ -131,3 +131,7 @@
 .root .sample { width: calc(var(--unit) * 9); height: calc(var(--unit) * 7); min-height: 0; padding: 0; border: var(--border-width) solid var(--border); border-radius: calc(var(--radius-md) + var(--space-px)); background: var(--picker-bg); color: var(--picker-color); cursor: pointer; }
 @media (hover: hover) and (pointer: fine) { .root .sample:hover { border-color: var(--border-strong); background: var(--picker-bg); color: var(--picker-color); } }
 @media (pointer: coarse) { .root .sample { width: var(--touch-target); height: var(--touch-target); } }
+
+/* Disabled has to read at a glance: the swatch and the value dim together. */
+:root .trigger:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
+:root .trigger:disabled:hover { border-color: var(--border); }

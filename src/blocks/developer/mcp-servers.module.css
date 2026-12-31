@@ -45,7 +45,7 @@
 .chevron[data-open] { rotate: 180deg; }
 
 .reveal { overflow: hidden; }
-.detail { display: flex; flex-direction: column; gap: var(--space-3); margin: 0 var(--space-2) var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-control); background: var(--surface-muted); }
+.detail { display: flex; flex-direction: column; gap: var(--space-3); padding: 0 var(--space-2) var(--space-3) calc(var(--space-2) + var(--icon-lg) + var(--space-3)); }
 .tools { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
 .tool { display: grid; grid-template-columns: minmax(0, 1fr) auto calc(var(--unit) * 10) auto; align-items: center; gap: var(--space-3); min-height: var(--row-height); }
 .toolName { min-width: 0; overflow: hidden; font-family: var(--font-mono); font-size: var(--text-xs); text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
@@ -89,7 +89,7 @@
   .tool { grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--space-2); }
   .accessWord { position: absolute; width: var(--space-px); height: var(--space-px); overflow: hidden; clip-path: inset(50%); }
   .tokens { display: none; }
-  .detail { padding-inline: var(--space-3); }
+  .detail { padding-inline: var(--space-2); }
 }
 @media (prefers-reduced-motion: reduce) {
   .plus, .chevron, .segment { transition: none; }

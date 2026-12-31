@@ -6,6 +6,7 @@
 .jump { display: flex; align-items: center; gap: var(--space-1-5); }
 .field { width: calc(var(--unit) * 30); height: var(--control-height-sm); font-size: var(--text-sm); font-variant-numeric: tabular-nums; appearance: textfield; }
 .field::-webkit-inner-spin-button, .field::-webkit-outer-spin-button { appearance: none; margin: 0; }
+.clip { overflow: hidden; }
 .error { margin: 0; font-size: var(--text-sm); color: var(--danger); }
 .probe { position: absolute; visibility: hidden; width: 0; height: var(--row-height); pointer-events: none; }
 .frame { position: relative; min-width: 0; margin: 0 calc(-1 * var(--space-2)); }
@@ -17,7 +18,8 @@
 /* An inset hairline, so the rounded highlight is not crossed by a full-width border. */
 .row::after { content: ""; position: absolute; inset: auto var(--space-2) 0; border-bottom: var(--border-width) solid var(--border-subtle); }
 .row[data-target] { border-radius: var(--radius-control); background: var(--accent-soft); box-shadow: inset var(--border-width-heavy) 0 0 var(--accent); font-weight: var(--weight-medium); animation: found var(--duration-considered) var(--ease-enter); }
-@keyframes found { from { opacity: 0; } }
+/* The wash arrives around the row; the row itself never blinks out. */
+@keyframes found { from { background-color: transparent; box-shadow: inset 0 0 0 var(--accent); } }
 .empty { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--text-muted); }
 .skeleton { display: grid; grid-auto-rows: max-content; overflow: hidden; padding: 0 var(--space-2); }
 .skeleton > span { display: block; background: linear-gradient(var(--surface-muted), var(--surface-muted)) left center / 100% var(--space-3) no-repeat; animation: pulse var(--loop-pulse) var(--ease-standard) infinite; }
@@ -38,3 +40,11 @@
 
 @media (pointer: coarse) { .field { height: var(--touch-target); font-size: var(--text-field); } .scrub { height: var(--touch-target); } }
 @media (prefers-reduced-motion: reduce) { .row[data-target], .skeleton > span { animation: none; } .scrub::-webkit-slider-thumb { transition: none; } }
+
+/* Rows fade at an edge only when more rows lie past it, so the window reads as a window onto a longer list. */
+.row { contain: layout paint style; }
+.scroller { --edge: var(--space-4); }
+.scroller[data-more-above] { mask-image: linear-gradient(to bottom, transparent, black var(--edge)); }
+.scroller[data-more-below] { mask-image: linear-gradient(to top, transparent, black var(--edge)); }
+.scroller[data-more-above][data-more-below] { mask-image: linear-gradient(to bottom, transparent, black var(--edge), black calc(100% - var(--edge)), transparent); }
+@media (prefers-reduced-motion: reduce) { .scroller { scroll-behavior: auto; } }

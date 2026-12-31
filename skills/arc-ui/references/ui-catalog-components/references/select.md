@@ -52,17 +52,18 @@ export function RegionSelect() {
 | `variant` | `"field" \| "inline"` | `"field"` | `inline` is the bare value with a small chevron, for rows that already show the label. The label stays for assistive tech. |
 | `side` | `"top" \| "bottom"` | `"bottom"` | Preferred edge for the options. The menu flips if that side has too little room. |
 | `aria-describedby` | `string` |  |  |
+| `error` | `string` |  | Why the current choice is not accepted. Turns the edge red, is announced, and is linked to the trigger. |
 | `options` (required) | `{ value: string; label: string; description?: string; icon?: ReactNode; disabled?: boolean }[]` |  | `icon` is an optional leading glyph or logo (16px), shown in the list and in the trigger. `description` is one quiet line under the label in the list. |
 
 ## Composition
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
-Used by: `alert-rules`, `chat-workspace`, `crm-contacts`, `env-variables`, `expandable-screen`, `filter-builder`, `gantt-timeline`, `help-center`, `import-wizard`, `inline-translate`, `invite-people`, `invoice-studio` and 17 more.
+Used by: `agent-communication-network`, `alert-rules`, `chat-workspace`, `crm-contacts`, `env-variables`, `expandable-screen`, `filter-builder`, `gantt-timeline`, `help-center`, `import-wizard`, `inline-translate`, `invite-people` and 18 more.
 
 ## Tokens
 
-`--accent-line`, `--accent-strong`, `--control-height-xs`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-gap`, `--field-height`, `--field-pad-x`, `--foreground`, `--menu-item-height`, `--menu-item-pad-x`, `--menu-item-radius`, `--menu-pad`, `--menu-x`, `--menu-y`, `--radius-control`, `--radius-panel`, `--shadow-control`, `--shadow-control-hover`, `--shadow-floating`, `--shadow-pressed`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent-line`, `--accent-strong`, `--control-height-xs`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-gap`, `--field-height`, `--field-pad-x`, `--foreground`, `--menu-item-height`, `--menu-item-pad-x`, `--menu-item-radius`, `--menu-pad`, `--menu-x`, `--menu-y`, `--radius-control`, `--radius-panel`, `--shadow-control`, `--shadow-control-hover`, `--shadow-floating`, `--shadow-pressed`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
@@ -81,6 +82,7 @@ Follows the density mode through `--control-height-xs`, `--field-height`, `--men
 - The real value renders in a visually hidden Radix Value; the animated copy is aria-hidden.
 - Label is linked with htmlFor, and description through aria-describedby.
 - Built on Radix primitives for focus and keyboard behaviour.
+- Announces results to screen readers.
 
 ## Responsive
 

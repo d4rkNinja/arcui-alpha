@@ -161,6 +161,10 @@
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-morph: cubic-bezier(0.4, 0.1, 0.4, 1);
   --ease-landing: cubic-bezier(0.12, 0.8, 0.16, 1);
+  --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --ease-decelerate: cubic-bezier(0, 0, 0.2, 1);
+  --ease-accelerate: cubic-bezier(0.3, 0, 1, 1);
+  --ease-snap: cubic-bezier(0.25, 1, 0.5, 1);
   --ease-spring: linear(0, 0.0213, 0.0739, 0.1443, 0.2235, 0.305, 0.3849, 0.4606, 0.5305, 0.594, 0.6508, 0.7011, 0.7452, 0.7836, 0.8168, 0.8454, 0.8699, 0.8907, 0.9084, 0.9234, 0.9361, 0.9467, 0.9557, 0.9632, 0.9694, 0.9747, 0.979, 0.9826, 0.9857, 0.9882, 0.9902, 0.992, 0.9934, 0.9946, 0.9955, 0.9963, 1);
   --ease-bounce: linear(0, 0.0232, 0.083, 0.1664, 0.2632, 0.3654, 0.467, 0.5636, 0.6524, 0.7317, 0.8007, 0.8591, 0.9074, 0.9463, 0.9767, 0.9996, 1.0161, 1.0273, 1.0341, 1.0376, 1.0384, 1.0373, 1.0349, 1.0316, 1.0278, 1.0239, 1.02, 1.0163, 1.0129, 1.0099, 1.0074, 1.0052, 1.0033, 1.0019, 1.0008, 0.9999, 1);
   --duration-instant: 80ms;
@@ -198,6 +202,7 @@
   --scale-press: 0.978;
   --scale-press-wide: 0.985;
   --scale-press-icon: 0.955;
+  --scale-press-firm: 0.97;
   --scale-enter: 0.98;
   --scale-exit: 0.985;
   --scale-drag: 1.03;
@@ -229,6 +234,7 @@
   --border-strong: oklch(21% .012 275 / 0.13);
   --control-track: #dcdde1;
   --control-track-hover: #d0d1d6;
+  --control-border: #8a8d96;
   --control-thumb: #ffffff;
   --control-thumb-shadow: 0 0 0 .5px oklch(21% .012 275 / 0.07), 0 1px 2px oklch(21% .012 275 / 0.14), 0 2px 6px oklch(21% .012 275 / 0.07);
   --edge-light: oklch(100% 0 0 / 0.9);
@@ -299,6 +305,7 @@
   --border-strong: oklch(100% 0 0 / 0.17);
   --control-track: #35353a;
   --control-track-hover: #404046;
+  --control-border: #76767e;
   --control-thumb: #f7f7f8;
   --control-thumb-shadow: 0 0 0 .5px oklch(0% 0 0 / 0.28), 0 1px 2px oklch(0% 0 0 / 0.32), 0 2px 6px oklch(0% 0 0 / 0.18);
   --edge-light: oklch(100% 0 0 / 0.055);
@@ -568,6 +575,9 @@
   --material-frosted-filter: blur(var(--blur-frosted)) saturate(var(--glass-saturation));
   --material-floating: color-mix(in oklab, var(--surface-raised) var(--glass-floating-opacity), transparent);
   --material-floating-filter: blur(var(--blur-floating)) saturate(var(--glass-saturation));
+  --glass-border: color-mix(in oklab, var(--border-strong) 70%, transparent);
+  --glass-shadow-frosted: var(--shadow-floating);
+  --glass-shadow-floating: var(--shadow-modal);
   --atmosphere-dot: color-mix(in oklab, var(--foreground) 8%, transparent);
   --atmosphere-dots: radial-gradient(circle at center, var(--atmosphere-dot) 1px, transparent 1.5px) center / 20px 20px;
   --atmosphere-light: radial-gradient(120% 80% at 50% 0%, var(--surface), transparent 68%);
@@ -599,15 +609,15 @@
   --field-gap: var(--space-2);
   --field-bg: var(--surface);
   --field-shadow: inset 0 1px 2px var(--highlight), 0 1px 0 var(--edge-light);
-  --field-border: var(--border-strong);
-  --field-border-hover: color-mix(in oklab, var(--text-muted) 38%, var(--border-strong));
+  --field-border: var(--control-border);
+  --field-border-hover: color-mix(in oklab, var(--text-muted) 55%, var(--control-border));
   --menu-pad: var(--space-1);
   --menu-item-height: var(--control-height-sm);
   --menu-item-pad-x: var(--space-3);
   --menu-item-radius: max(var(--radius-xs), calc(var(--radius-panel) - var(--menu-pad)));
   --track-shadow: inset 0 0 0 var(--border-width) var(--border-subtle), inset 0 1px 2px var(--highlight);
   --selection-shadow: 0 0 0 var(--border-width) var(--border-subtle), var(--shadow-control);
-  --tab-height: var(--control-height-sm);
+  --tab-height: calc(var(--control-height-md) + var(--space-0-5));
   --tab-pad-x: var(--space-3);
   --indicator-radius: max(var(--radius-xs), calc(var(--radius-control) - var(--space-0-5)));
   --nav-item-height: var(--control-height-sm);
@@ -623,7 +633,7 @@
   --chip-pad-x: var(--space-2);
   --avatar-size: var(--control-height-sm);
   --slider-track: .25rem;
-  --transition-popover: opacity var(--duration-fast) var(--ease-enter), transform var(--duration-overlay) var(--ease-enter), filter var(--duration-standard) var(--ease-enter);
+  --transition-popover: opacity var(--duration-instant) linear, transform var(--duration-overlay) var(--ease-enter), filter var(--duration-standard) var(--ease-enter);
   --transition-popover-exit: opacity var(--duration-exit) var(--ease-standard), transform var(--duration-exit) var(--ease-standard), filter var(--duration-exit) var(--ease-standard);
   --transition-field: border-color var(--duration-fast) var(--ease-standard), background-size var(--duration-considered) var(--ease-enter), background-color var(--duration-fast) var(--ease-standard);
   --transition-colors: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard), opacity var(--duration-fast) var(--ease-standard), fill var(--duration-fast) var(--ease-standard), stroke var(--duration-fast) var(--ease-standard);
@@ -850,6 +860,7 @@
   --scale-press: 1;
   --scale-press-wide: 1;
   --scale-press-icon: 1;
+  --scale-press-firm: 1;
   --hover-lift: 0px;
   --duration-instant: 0ms;
   --duration-press: 0ms;
@@ -874,6 +885,7 @@
   --scale-press: 1;
   --scale-press-wide: 1;
   --scale-press-icon: 1;
+  --scale-press-firm: 1;
   --hover-lift: 0px;
   --duration-instant: 0ms;
   --duration-press: 0ms;

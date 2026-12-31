@@ -47,7 +47,7 @@ export function ProjectActions() {
 `dialog` for a decision (with `icon`, `tone` and `footer`), `drawer` for side work, `popover` for small controls, `dropdown-menu` for actions, `tooltip` for a short name. Overlays return focus to their trigger.
 
 Built from: `button`.
-Used by: `agent-approvals`, `alert-rules`, `crm-contacts`, `docs-sidebar`, `docs-site`, `inbox-triage`, `knowledge-base`, `metrics-dashboard`, `product-listing`, `support-conversation`, `task-queue`.
+Used by: `agent-approvals`, `agent-workflow-builder`, `alert-rules`, `context-menu`, `crm-contacts`, `docs-sidebar`, `docs-site`, `inbox-triage`, `knowledge-base`, `metrics-dashboard`, `multi-agent-task-board`, `product-listing` and 2 more.
 
 ## Tokens
 
@@ -55,11 +55,12 @@ Used by: `agent-approvals`, `alert-rules`, `crm-contacts`, `docs-sidebar`, `docs
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--radius-panel`, `--space-3`.
+Follows the density mode through `--control-height-md`, `--radius-panel`, `--space-3`, `--space-4`, `--space-6`.
 
 ## Motion
 
 - A `GlideHighlight` follows the pointer and keyboard between rows.
+- Presets: `collapse`.
 - Entrances and exits are animated and can be interrupted.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
@@ -70,6 +71,7 @@ Follows the density mode through `--control-height-md`, `--radius-panel`, `--spa
 - Icons and the highlight are aria-hidden; destructive items are marked by color and should say what they destroy.
 - Disabled items are skipped by the keyboard.
 - Built on Radix primitives for focus and keyboard behaviour.
+- Announces results to screen readers.
 
 ## Responsive
 

@@ -43,11 +43,11 @@ Built from: `action-menu`, `button`, `input-group`, `tooltip`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-line`, `--accent-soft`, `--border-strong`, `--card-edge`, `--card-shadow`, `--control-height-lg`, `--control-height-md`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--series-`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--accent-line`, `--accent-soft`, `--border-strong`, `--card-edge`, `--card-shadow`, `--control-height-lg`, `--control-height-md`, `--foreground`, `--radius-control`, `--radius-surface`, `--series-`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-lg`, `--control-height-md`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--space-8`.
+Follows the density mode through `--control-height-lg`, `--control-height-md`, `--radius-control`, `--radius-surface`, `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--space-8`.
 
 ## Motion
 

@@ -6,13 +6,14 @@
 .root svg { width: var(--icon-md); height: var(--icon-md); }
 .stage { display: grid; margin-top: var(--space-3); align-items: start; grid-template-columns: minmax(0, 1fr); }
 .anchor, .panel { grid-area: 1 / 1; }
-.anchor { position: relative; justify-self: center; }
-.shape { position: absolute; inset: 0; pointer-events: none; background: var(--surface); box-shadow: var(--shadow-resting), 0 0 0 var(--border-width) var(--ring); border-radius: var(--radius-panel); }
-.anchor .shape { background: var(--foreground); border-radius: var(--radius-pill); }
-.root .launch { position: relative; border-radius: var(--radius-pill); }
-.root[data-open="true"] .launch { visibility: hidden; }
-.panel { min-width: 0; overflow: clip; overflow-clip-margin: var(--space-2); text-align: start; }
-.inner { position: relative; }
+/* The action and the panel share one place. The surface grows out of the action's own footprint and returns into it:
+   a clip does the reshaping, so corners, shadow and type are never stretched. It reverses from wherever it is. */
+.anchor { position: relative; z-index: var(--z-raised); justify-self: center; transition: opacity var(--duration-fast) var(--ease-enter) var(--delay-follow); }
+.root[data-open="true"] .anchor { opacity: 0; pointer-events: none; transition: opacity var(--duration-fast) linear; }
+.root .launch { border-radius: var(--radius-pill); }
+/* The panel is the surface itself, so its corners stay round at every height on the way in and out. */
+.panel { min-width: 0; overflow: clip; border-radius: var(--radius-panel); background: var(--surface); box-shadow: var(--shadow-resting), 0 0 0 var(--border-width) var(--ring); text-align: start; opacity: 0; clip-path: inset(0 calc(50% - var(--unit) * 18) round var(--radius-panel)); transition: clip-path var(--duration-standard) var(--ease-standard), opacity var(--duration-fast) linear var(--delay-follow); }
+.root[data-open="true"] .panel { opacity: 1; clip-path: inset(calc(-1 * var(--space-6)) round var(--radius-panel)); transition: clip-path var(--duration-considered) var(--ease-enter), opacity var(--duration-instant) var(--ease-standard); }
 .content { position: relative; display: grid; gap: var(--space-4); padding: var(--card-pad); }
 .header, .foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .foot { flex-wrap: wrap; }
@@ -22,12 +23,12 @@
 .pair { display: grid; gap: var(--space-4); grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .result { justify-items: center; text-align: center; }
 .result > svg { color: var(--success); width: var(--icon-xl); height: var(--icon-xl); }
-.header, .form { min-width: 0; opacity: 0; translate: 0 var(--distance-sm); filter: blur(var(--blur-enter)); transition: opacity var(--duration-fast) var(--ease-standard), translate var(--duration-fast) var(--ease-standard), filter var(--duration-fast) var(--ease-standard); }
-.root[data-open="true"] :is(.header, .form) { opacity: 1; translate: none; filter: none; transition-duration: var(--duration-standard); transition-timing-function: var(--ease-enter); transition-delay: var(--delay-follow); }
-.root[data-open="true"] .form { transition-delay: calc(2 * var(--delay-follow)); }
+.header, .form { min-width: 0; opacity: 0; translate: 0 var(--distance-sm); transition: opacity var(--duration-fast) linear, translate var(--duration-fast) var(--ease-standard); }
+.root[data-open="true"] :is(.header, .form) { opacity: 1; translate: none; transition-duration: var(--duration-standard); transition-timing-function: var(--ease-enter); }
+.root[data-open="true"] .form { transition-delay: var(--delay-follow); }
 @container (max-width: 480px) {
   .pair { grid-template-columns: minmax(0, 1fr); }
   .foot button { width: 100%; }
   .root h2 { font-size: var(--text-2xl); }
 }
-@media (prefers-reduced-motion: reduce) { .header, .form { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .anchor, .panel, .header, .form, .root[data-open="true"] :is(.anchor, .panel) { transition: none; } }

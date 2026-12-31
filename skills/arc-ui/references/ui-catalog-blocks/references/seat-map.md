@@ -68,6 +68,7 @@ Follows the density mode through `--card-pad`, `--radius-control`, `--radius-pan
 ## Responsive
 
 - Adapts to its container width.
+- Grows targets to 44px on touch screens.
 
 ## Anti-patterns
 

@@ -55,16 +55,16 @@ import { FaqSection } from './components/ui-system/blocks/marketing/faq-section/
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`, `search-field`, `segmented-control`.
-Used by: `marketing-site`.
+Built from: `button`, `customer-logos`, `search-field`, `segmented-control`.
+Used by: `marketing-site`, `portfolio-site`.
 
 ## Tokens
 
-`--accent-soft`, `--accent-subtle`, `--foreground`, `--radius-control`, `--radius-surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent-soft`, `--accent-subtle`, `--foreground`, `--radius-control`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--radius-control`, `--radius-surface`, `--space-10`, `--space-16`, `--space-24`, `--space-3`, `--space-4`, `--space-6`, `--space-8`.
+Follows the density mode through `--radius-control`, `--space-10`, `--space-16`, `--space-24`, `--space-3`, `--space-4`, `--space-6`, `--space-8`.
 
 ## Motion
 

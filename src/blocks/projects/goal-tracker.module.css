@@ -20,8 +20,9 @@
 .overall { display: inline-flex; align-items: baseline; gap: var(--space-1); font-variant-numeric: tabular-nums; }
 .overall > span:first-child, .pct > span:last-child { font-size: inherit; font-family: var(--font-body); font-weight: inherit; color: inherit; letter-spacing: var(--tracking-body); line-height: var(--leading-body); }
 .selector { display: inline-flex; align-items: center; gap: var(--space-1); }
-.quarterLabel { display: inline-flex; justify-content: center; min-width: calc(var(--unit) * 18); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.quarterLabel { position: relative; display: inline-flex; justify-content: center; min-width: calc(var(--unit) * 18); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
+.boards { overflow: hidden; }
 .board { margin: 0; padding: 0 var(--space-3); list-style: none; }
 .goal { padding-block: var(--space-2); }
 .goal + .goal { border-top: var(--border-width) solid var(--border-subtle); }

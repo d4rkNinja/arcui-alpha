@@ -49,11 +49,11 @@ Used by: `crm-app`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-line`, `--accent-soft`, `--border-strong`, `--card-edge`, `--card-shadow`, `--chip-radius`, `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring-strong`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--accent-foreground`, `--accent-line`, `--accent-soft`, `--border-strong`, `--card-edge`, `--card-shadow`, `--chip-radius`, `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--danger`, `--foreground`, `--radius-control`, `--radius-surface`, `--ring-strong`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
-Follows the density mode through `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-3`, `--space-4`, `--space-6`, `--space-8`.
+Follows the density mode through `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--radius-control`, `--radius-surface`, `--space-3`, `--space-6`, `--space-8`.
 
 ## Motion
 
@@ -72,6 +72,7 @@ Follows the density mode through `--control-height-lg`, `--control-height-md`, `
 ## Responsive
 
 - Adapts to its container width.
+- Grows targets to 44px on touch screens.
 
 ## Anti-patterns
 

@@ -4,7 +4,7 @@ import { Check, ChevronDown, Code2, FileText, Globe, Link2, Lock, Mail, MessageS
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { collapse, draw, fade, pop, shake, transitions } from '../../../design-system/motion/presets'
 import { GlideHighlight } from '../../../design-system/motion/indicator'
-import { iconSize, spring } from '../../../design-system/tokens/tokens'
+import { delay, iconSize, spring } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { cx } from '../../../utilities/cx'
@@ -93,7 +93,9 @@ function Face({ current, onSize, className, children }: { current: boolean; onSi
   }, [current, onSize])
   const hidden = reduced ? { opacity: 0 } : { opacity: 0, scale: 0.96 }
   return (
-    <motion.div ref={ref} className={cx(styles.face, className)} initial={hidden} animate={{ opacity: 1, scale: 1 }} exit={{ ...hidden, transition: transitions.exit }} transition={transitions.enter}>
+    <motion.div ref={ref} className={cx(styles.face, className)} initial={hidden} animate={{ opacity: 1, scale: 1 }} exit={{ ...hidden, transition: transitions.exit }}
+      // The content arrives as the surface starts to grow. Waiting longer than a beat leaves an empty box on screen.
+      transition={{ ...transitions.enter, delay: reduced ? 0 : delay.follow }}>
       {children}
     </motion.div>
   )
@@ -127,7 +129,8 @@ export function SharePanel({ title = 'Q3 roadmap', link, url, people: peopleProp
   const [note, setNote] = useState('')
   const [shakes, setShakes] = useState(0)
   const [closed, setClosed] = useState({ w: 96, h: 36 })
-  const [size, setSize] = useState({ w: 96, h: 36 })
+  // One size per face: a face revived mid-exit does not report again, so its last size has to survive a close.
+  const [sizes, setSizes] = useState<{ panel?: typeof closed; sent?: typeof closed }>({})
   /** Where the trigger sat when the panel opened, so a tall panel can slide up to stay on screen. */
   const [spot, setSpot] = useState({ top: 0, height: 800 })
   const current = access.find((a) => a.value === accessValue) ?? access[0]
@@ -135,13 +138,13 @@ export function SharePanel({ title = 'Q3 roadmap', link, url, people: peopleProp
   const morphing = open && !asSheet
 
   useEffect(() => { alive.current = true; return () => { alive.current = false } }, [])
-  const sizeClosed = useCallback((w: number, h: number) => {
-    setClosed((c) => (c.w === w && c.h === h ? c : { w, h }))
-    setSize((s) => (s.w === w && s.h === h ? s : { w, h }))
-  }, [])
-  const sizeOpen = useCallback((w: number, h: number) => setSize((s) => (s.w === w && s.h === h ? s : { w, h })), [])
+  const sizeClosed = useCallback((w: number, h: number) => setClosed((c) => (c.w === w && c.h === h ? c : { w, h })), [])
+  const measure = useCallback((face: 'panel' | 'sent', w: number, h: number) => setSizes((s) => (s[face]?.w === w && s[face]?.h === h ? s : { ...s, [face]: { w, h } })), [])
+  const sizePanel = useCallback((w: number, h: number) => measure('panel', w, h), [measure])
+  const sizeSent = useCallback((w: number, h: number) => measure('sent', w, h), [measure])
+  const size = (sent ? sizes.sent : sizes.panel) ?? closed
 
-  const reset = () => { setOpen(false); setSent(null); setListOpen(false); setBusy(false); setError(''); setSize(closed) }
+  const reset = () => { setOpen(false); setSent(null); setListOpen(false); setBusy(false); setError('') }
   const close = () => { refocus.current = true; reset() }
   const show = () => {
     const box = trigger.current?.getBoundingClientRect()
@@ -160,10 +163,10 @@ export function SharePanel({ title = 'Q3 roadmap', link, url, people: peopleProp
   }, [listOpen, uid])
   useEffect(() => {
     if (!morphing) return
-    const away = (e: PointerEvent) => { if (root.current && !root.current.contains(e.target as Node)) { refocus.current = false; setOpen(false); setSent(null); setListOpen(false); setSize(closed) } }
+    const away = (e: PointerEvent) => { if (root.current && !root.current.contains(e.target as Node)) { refocus.current = false; setOpen(false); setSent(null); setListOpen(false) } }
     document.addEventListener('pointerdown', away)
     return () => document.removeEventListener('pointerdown', away)
-  }, [morphing, closed])
+  }, [morphing])
 
   const copyLink = async () => {
     try { await navigator.clipboard?.writeText(href) } catch { /* the link stays visible so it can be copied by hand */ }
@@ -315,7 +318,7 @@ export function SharePanel({ title = 'Q3 roadmap', link, url, people: peopleProp
             </Face>
           )}
           {morphing && !sent && (
-            <Face key="panel" current onSize={sizeOpen} className={styles.panelFace}>
+            <Face key="panel" current onSize={sizePanel} className={styles.panelFace}>
               <div role="dialog" aria-labelledby={`${uid}-title`} aria-describedby={`${uid}-name`} onKeyDown={onKeyDown}>
                 <div className={styles.head}>
                   <div className={styles.heading}>
@@ -329,7 +332,7 @@ export function SharePanel({ title = 'Q3 roadmap', link, url, people: peopleProp
             </Face>
           )}
           {morphing && sent && (
-            <Face key="sent" current onSize={sizeOpen} className={styles.sentFace}>
+            <Face key="sent" current onSize={sizeSent} className={styles.sentFace}>
               <div role="dialog" aria-label="Sent">{confirmation}</div>
             </Face>
           )}

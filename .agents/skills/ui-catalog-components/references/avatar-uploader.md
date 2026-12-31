@@ -62,7 +62,7 @@ Follows the density mode through `--card-pad`, `--control-height-md`, `--control
 
 ## Motion
 
-- Presets: `collapse`, `fade`, `shake`, `success`, `transitions`.
+- Presets: `collapse`, `fade`, `success`, `transitions`.
 - Entrances and exits are animated and can be interrupted.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.

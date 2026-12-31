@@ -2,9 +2,9 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { ChevronRight, File, FileCode2, FileJson, FileSearch, FileText, Folder, FolderOpen, Search, X } from 'lucide-react'
 import { useRef, useState, type KeyboardEvent } from 'react'
-import { collapse, fade } from '../../../design-system/motion/presets'
+import { collapse, fade, transitions } from '../../../design-system/motion/presets'
 import { ElasticIndicator, GlideHighlight } from '../../../design-system/motion/indicator'
-import { iconSize } from '../../../design-system/tokens/tokens'
+import { duration, iconSize } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { Button } from '../../actions/button/button'
 import { CodeBlock } from '../../data-display/code-block/code-block'
@@ -170,9 +170,10 @@ export function FileExplorer({ files = sample, title = 'Files', description, def
         )}
       </div>
       <div className={css.viewer} role="region" aria-label="File preview">
+        {/* Keyed by file: the old source clears before the new one arrives, so two files are never printed over each other. */}
         <AnimatePresence mode="popLayout" initial={false}>
           {selected ? (
-            <motion.div key="code" {...fade}>
+            <motion.div key={selected.path} initial={fade.initial} animate={{ opacity: 1, transition: { ...transitions.enter, delay: reduced ? 0 : duration.instant } }} exit={{ opacity: 0, transition: reduced ? { duration: 0 } : transitions.instant }}>
               <CodeBlock code={selected.content} filename={selected.path} language={languageFor(selected.path)} lineNumbers />
             </motion.div>
           ) : (

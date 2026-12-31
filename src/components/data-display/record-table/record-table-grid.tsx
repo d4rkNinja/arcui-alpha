@@ -4,8 +4,8 @@ import * as Menu from '@radix-ui/react-dropdown-menu'
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from 'motion/react'
 import { ArrowDown, ArrowUp, Check, Copy, CornerUpLeft, CornerUpRight, Download, Eye, FileDown, ListFilter, Search, StretchHorizontal, Trash2, X } from 'lucide-react'
 import { memo, useEffect, useId, useMemo, useRef, useState, type ClipboardEvent, type CSSProperties, type KeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
-import { defocus, enter, transitions } from '../../../design-system/motion/presets'
-import { blur as blurToken, iconSize, spring } from '../../../design-system/tokens/tokens'
+import { defocus, transitions } from '../../../design-system/motion/presets'
+import { blur as blurToken, distance, duration, easing, iconSize, spring } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { clamp, seeded } from '../../../utilities/cx'
@@ -238,7 +238,8 @@ function Roll({ value, format }: { value: number; format: (n: number) => string 
   const text = useTransform(mv, format)
   useEffect(() => {
     if (reduced) { mv.set(value); return }
-    const controls = animate(mv, value, transitions.number)
+    // A tween, not the digit spring: a count that falls by thousands must not lag behind the rows it describes.
+    const controls = animate(mv, value, { duration: duration.slow, ease: [...easing.enter] })
     return () => controls.stop()
   }, [value, reduced, mv])
   return <motion.span>{text}</motion.span>
@@ -292,14 +293,17 @@ type RowProps = {
   ri: number; row: GridRow; cols: GridColumn[]; lefts: number[]; widths: number[]; h: number; gid: string; pinned: number
   rng: string; active: number; fill: string; flash: string; checked: boolean; reduced: boolean
   editC: number; editNode: ReactNode; onCheck: (id: string) => void
+  /** True when the row mounts because the view was sorted or filtered. */
+  arriving: boolean; ring: string
 }
 const BodyRow = memo(function BodyRow(p: RowProps) {
   const { ri, row, cols, lefts, widths, h, gid, pinned } = p
   const [r0, r1, c0, c1] = p.rng ? p.rng.split(',').map(Number) : [-1, -1, -1, -1]
   const [f0, f1] = p.fill ? p.fill.split(',').map(Number) : [-1, -1]
   const flashed = p.flash ? p.flash.split(',').map(Number) : []
+  const [settle, setSettle] = useState(p.arriving)
   return (
-    <div role="row" aria-rowindex={ri + 2} aria-selected={p.checked} className={styles.row} data-checked={p.checked || undefined} style={{ height: h, transform: `translateY(${ri * h}px)` }}>
+    <div role="row" aria-rowindex={ri + 2} aria-selected={p.checked} className={styles.row} data-checked={p.checked || undefined} data-settle={settle || undefined} onAnimationEnd={(e) => { if (e.target === e.currentTarget) setSettle(false) }} style={{ height: h, transform: `translateY(${ri * h}px)` }}>
       <div role="rowheader" className={styles.gutter} data-r={ri} data-gutter="" style={{ width: GUTTER }}>
         <span className={styles.num} aria-hidden="true">{ri + 1}</span>
         <span className={styles.gutterBox}><Box checked={p.checked} label={`Select ${String(row[cols[0]?.key ?? 'id'] ?? ri + 1)}`} onChange={() => p.onCheck(row.id)} /></span>
@@ -321,7 +325,7 @@ const BodyRow = memo(function BodyRow(p: RowProps) {
                 <span className={styles.text}>{text}</span>
               </span>
             )}
-            {active && <motion.span className={styles.active} layoutId={p.reduced ? undefined : `${gid}-active`} transition={spring.snappy} aria-hidden="true" />}
+            {active && <motion.span key={p.ring} className={styles.active} layoutId={p.reduced ? undefined : p.ring} transition={spring.snappy} aria-hidden="true" />}
             {inRange && ri === r1 && ci === c1 && !editing && <span className={styles.handle} data-handle="" aria-hidden="true" />}
           </div>
         )
@@ -331,6 +335,7 @@ const BodyRow = memo(function BodyRow(p: RowProps) {
 })
 
 const emptyFilters: Record<string, string> = {}
+const plural = (n: number, word: string) => `${n.toLocaleString('en-US')} ${word}${n === 1 ? '' : 's'}`
 const initialsOf = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
 
 /** A spreadsheet grid: range selection, inline editing, fill handle, clipboard, undo, animated sorting, filters and a totals row over thousands of rows. */
@@ -369,6 +374,11 @@ export function DataGrid({ label = 'Accounts', columns = sampleColumns, defaultR
   const [flash, setFlash] = useState<Map<number, string>>(new Map())
   const [fillTo, setFillTo] = useState<number | null>(null)
   const [first, setFirst] = useState(0)
+  // Sorting gives every row a new identity, so none of them slides across another; filtering keeps them and closes the gaps.
+  const [sorted, setSorted] = useState(0)
+  const [viewed, setViewed] = useState(0)
+  const [arriving, setArriving] = useState(false)
+  const settleLater = useTimeout()
 
   const ordered = useMemo(() => [...columns.filter((c) => c.pinned), ...columns.filter((c) => !c.pinned)], [columns])
   const cols = useMemo(() => ordered.filter((c) => !hidden.includes(c.key)), [ordered, hidden])
@@ -380,8 +390,13 @@ export function DataGrid({ label = 'Accounts', columns = sampleColumns, defaultR
   const [order, setOrder] = useState<number[]>(() => buildOrder(rows, cols, sort, filters, search))
   const h = rowHeights[density]
   const headH = HEAD + (showFilters ? FILTER : 0) + TOTAL
-  const view = (next: Partial<{ rows: GridRow[]; sort: GridSort[]; filters: Record<string, string>; search: string; cols: GridColumn[] }>) =>
+  const view = (next: Partial<{ rows: GridRow[]; sort: GridSort[]; filters: Record<string, string>; search: string; cols: GridColumn[] }>) => {
     setOrder(buildOrder(next.rows ?? rows, next.cols ?? cols, next.sort ?? sort, next.filters ?? filters, next.search ?? search))
+    // The selection ring glides between cells, but appears in place when the rows under it change.
+    setViewed((n) => n + 1)
+    setArriving(true)
+    settleLater(() => setArriving(false), duration.deliberate * 1000)
+  }
   const announce = (message: string) => { setStatus(message); later(() => setStatus(''), 3200) }
   const focusGrid = () => scroller.current?.focus({ preventScroll: true })
   const maxR = order.length - 1, maxC = cols.length - 1
@@ -449,7 +464,7 @@ export function DataGrid({ label = 'Accounts', columns = sampleColumns, defaultR
       for (let r = range.r0; r <= range.r1; r++) source.push(valueAt(r, c))
       extend(source, toRow - range.r1).forEach((value, i) => changes.push({ r: range.r1 + 1 + i, c, value }))
     }
-    if (changes.length && patch(changes, `Filled ${changes.length} cells downward`, true)) setSel((s) => ({ ...s, fr: toRow, ar: Math.min(s.ar, range.r0), fc: s.fc }))
+    if (changes.length && patch(changes, `Filled ${plural(changes.length, 'cell')} downward`, true)) setSel((s) => ({ ...s, fr: toRow, ar: Math.min(s.ar, range.r0), fc: s.fc }))
   }
   const fillDown = () => {
     if (range.r1 === range.r0) return
@@ -466,7 +481,7 @@ export function DataGrid({ label = 'Accounts', columns = sampleColumns, defaultR
     if (edit || !order.length) return
     e.preventDefault()
     e.clipboardData.setData('text/plain', toTsv(matrix()))
-    announce(`Copied ${(range.r1 - range.r0 + 1) * (range.c1 - range.c0 + 1)} cells`)
+    announce(`Copied ${plural((range.r1 - range.r0 + 1) * (range.c1 - range.c0 + 1), 'cell')}`)
   }
   const onCut = (e: ClipboardEvent<HTMLDivElement>) => { onCopy(e); if (!edit) clearRange() }
   const onPaste = (e: ClipboardEvent<HTMLDivElement>) => {
@@ -486,7 +501,7 @@ export function DataGrid({ label = 'Accounts', columns = sampleColumns, defaultR
       const parsed = parseCell(m[i % hh][j % w] ?? '', cols[c])
       if (parsed.ok) changes.push({ r, c, value: parsed.value }); else skipped++
     }
-    if (changes.length && patch(changes, `Pasted ${changes.length} cells${skipped ? `, ${skipped} did not fit` : ''}`, true)) setSel({ ar: range.r0, ac: range.c0, fr: Math.min(maxR, range.r0 + rowsToFill - 1), fc: Math.min(maxC, range.c0 + colsToFill - 1) })
+    if (changes.length && patch(changes, `Pasted ${plural(changes.length, 'cell')}${skipped ? `, ${skipped} did not fit` : ''}`, true)) setSel({ ar: range.r0, ac: range.c0, fr: Math.min(maxR, range.r0 + rowsToFill - 1), fc: Math.min(maxC, range.c0 + colsToFill - 1) })
     else if (skipped) announce(`Skipped ${skipped} values that did not fit`)
   }
 
@@ -496,7 +511,7 @@ export function DataGrid({ label = 'Accounts', columns = sampleColumns, defaultR
     let next: GridSort[]
     if (additive) next = !cur ? [...sort, { key, dir: 'asc' }] : cur.dir === 'asc' ? sort.map((s) => (s.key === key ? { key, dir: 'desc' as const } : s)) : sort.filter((s) => s.key !== key)
     else next = !cur || sort.length > 1 ? [{ key, dir: 'asc' }] : cur.dir === 'asc' ? [{ key, dir: 'desc' }] : []
-    setSort(next); view({ sort: next })
+    setSort(next); setSorted((n) => n + 1); view({ sort: next })
     const name = cols.find((c) => c.key === key)?.label ?? key
     announce(next.find((s) => s.key === key) ? `Sorted by ${name} ${next.find((s) => s.key === key)?.dir === 'asc' ? 'ascending' : 'descending'}` : `Sort by ${name} cleared`)
   }
@@ -516,7 +531,7 @@ export function DataGrid({ label = 'Accounts', columns = sampleColumns, defaultR
   const checkedRows = rows.filter((r) => checkedSet.has(r.id))
   const deleteChecked = () => {
     const next = rows.filter((r) => !checkedSet.has(r.id))
-    commit(next, `Removed ${checked.length} rows`)
+    commit(next, `Removed ${plural(checked.length, 'row')}`)
     setChecked([])
     view({ rows: next })
   }
@@ -527,11 +542,11 @@ export function DataGrid({ label = 'Accounts', columns = sampleColumns, defaultR
     a.href = url; a.download = `${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.csv`
     document.body.appendChild(a); a.click(); a.remove()
     window.setTimeout(() => URL.revokeObjectURL(url), 0)
-    announce(`Exported ${list.length} rows`)
+    announce(`Exported ${plural(list.length, 'row')}`)
   }
   const copyChecked = () => {
     const text = toTsv([cols.map((c) => c.label), ...checkedRows.map((r) => cols.map((c) => formatCell(r[c.key], c)))])
-    void navigator.clipboard?.writeText(text).then(() => announce(`Copied ${checkedRows.length} rows`), () => announce('Could not copy to the clipboard'))
+    void navigator.clipboard?.writeText(text).then(() => announce(`Copied ${plural(checkedRows.length, 'row')}`), () => announce('Could not copy to the clipboard'))
   }
 
   /* ----- editing ----- */
@@ -684,7 +699,12 @@ export function DataGrid({ label = 'Accounts', columns = sampleColumns, defaultR
   const rngFor = (ri: number) => (ri >= range.r0 && ri <= range.r1 ? `${range.r0},${range.r1},${range.c0},${range.c1}` : '')
   const fillFor = (ri: number) => (fillTo !== null && ri > range.r1 && ri <= fillTo ? `${range.c0},${range.c1}` : '')
   const bulk = checked.length > 0
-  const swap = reduced ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } } : enter
+  // The outgoing face leaves almost at once, so the two never read on top of each other.
+  const swap = {
+    initial: { opacity: 0, y: reduced ? 0 : distance.sm },
+    animate: { opacity: 1, y: 0, transition: { ...transitions.enter, delay: reduced ? 0 : duration.instant } },
+    exit: { opacity: 0, transition: { duration: reduced ? 0 : duration.instant } },
+  }
   const filtered = order.length !== rows.length
   const fmtRows = (n: number) => `${Math.round(n).toLocaleString('en-US')} rows`
 
@@ -698,7 +718,7 @@ export function DataGrid({ label = 'Accounts', columns = sampleColumns, defaultR
     const typedKey = ed?.typed ?? null
     const initial = typedKey === null ? current : edCol?.type === 'select' ? (edCol.options ?? []).find((o) => o.toLowerCase().startsWith(typedKey.toLowerCase())) ?? current : typedKey
     body.push(
-      <BodyRow key={row.id} ri={ri} row={row} cols={cols} lefts={lefts} widths={widths} h={h} gid={gid} pinned={pinned} rng={rngFor(ri)} active={ri === sel.ar ? sel.ac : -1}
+      <BodyRow key={`${sorted}:${row.id}`} arriving={arriving} ring={`${gid}-active-${viewed}`} ri={ri} row={row} cols={cols} lefts={lefts} widths={widths} h={h} gid={gid} pinned={pinned} rng={rngFor(ri)} active={ri === sel.ar ? sel.ac : -1}
         fill={fillFor(ri)} flash={flash.get(ri) ?? ''} checked={checkedSet.has(row.id)} reduced={reduced} onCheck={onCheck}
         editC={ed ? ed.c : -1}
         editNode={ed && edCol ? <Editor key={`${ri}-${ed.c}`} col={edCol} label={`${edCol.label}, row ${ri + 1}`} typed={typedKey !== null} initial={initial} onCommit={commitEdit} onCancel={cancelEdit} /> : null} />,
@@ -712,10 +732,13 @@ export function DataGrid({ label = 'Accounts', columns = sampleColumns, defaultR
   return (
     <div ref={root} className={styles.root} data-house="" data-row-height={density}>
       <div className={styles.titleBand}>
-        <h3 className={styles.title}>{label}</h3>
-        <span className={styles.rowCount}><Roll value={order.length} format={fmtRows} /></span>
-        {filtered && <button type="button" className={styles.link} onClick={clearFilters}>Show every row</button>}
-        <span className={styles.spacer} />
+        <div className={styles.heading}>
+          <h3 className={styles.title}>{label}</h3>
+          <span className={styles.rowCount}>
+            <Roll value={order.length} format={fmtRows} />
+            {filtered && <button type="button" className={styles.link} onClick={clearFilters}>Show every row</button>}
+          </span>
+        </div>
         <span className={styles.tools}>
           {toolButton('Download CSV', <FileDown size={iconSize.md} aria-hidden="true" />, () => exportCsv(order.map((i) => rows[i])))}
           <Menu.Root>
@@ -801,8 +824,9 @@ export function DataGrid({ label = 'Accounts', columns = sampleColumns, defaultR
               )
             })}
           </div>
+          <AnimatePresence initial={false}>
           {showFilters && (
-            <div role="row" aria-rowindex={2} className={styles.filters}>
+            <motion.div key="filters" role="row" aria-rowindex={2} className={styles.filters} initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height: FILTER, opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={reduced ? { duration: 0 } : transitions.collapse}>
               <div className={styles.hcell} data-gutter="" data-pinned="" style={{ width: GUTTER, left: 0 }} />
               {cols.map((c, ci) => {
                 const bad = isNumeric(c.type) && numberFilterInvalid(filters[c.key] ?? '')
@@ -814,8 +838,9 @@ export function DataGrid({ label = 'Accounts', columns = sampleColumns, defaultR
                   </div>
                 )
               })}
-            </div>
+            </motion.div>
           )}
+          </AnimatePresence>
           <div className={styles.body} style={{ height: Math.max(order.length * h, order.length ? 0 : 120) }}>
             {loading ? Array.from({ length: 6 }, (_, i) => <div key={i} className={styles.skeleton} style={{ top: i * h, height: h }}><span /></div>) : body}
             {!loading && !order.length && (
@@ -853,7 +878,7 @@ export function DataGrid({ label = 'Accounts', columns = sampleColumns, defaultR
           <button type="button" className={styles.textBtn} disabled={!history.future.length} onClick={redo}><CornerUpRight size={iconSize.sm} aria-hidden="true" />Redo</button>
         </span>
         <span className={styles.msgWrap}>
-          <AnimatePresence mode="popLayout" initial={false}>
+          <AnimatePresence mode="wait" initial={false}>
             {status
               ? <motion.span key={status} className={styles.message} {...swap}>{status}</motion.span>
               : null}

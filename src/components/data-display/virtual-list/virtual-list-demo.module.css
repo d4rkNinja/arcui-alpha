@@ -1,9 +1,10 @@
-.scene { display: flex; flex-direction: column; gap: var(--space-3); width: 100%; max-width: calc(var(--unit) * 152); min-width: 0; margin-inline: auto; }
+.scene { display: flex; flex-direction: column; gap: var(--space-3); width: 100%; max-width: calc(var(--unit) * 152); min-width: 0; margin-inline: auto; container-type: inline-size; }
 .id { flex: none; min-width: 12ch; }
 .customer { flex: 1; min-width: 0; overflow: hidden; color: var(--text-muted); text-overflow: ellipsis; }
 .amount { flex: none; margin-inline-start: auto; }
 .state { display: flex; flex: none; justify-content: flex-end; min-width: 9ch; }
 .note { margin: 0; color: var(--text-muted); font-size: var(--text-sm); text-align: center; }
 
-@media (max-width: 32rem) { .customer { visibility: hidden; } }
-@media (max-width: 23rem) { .customer { display: none; } .amount { display: none; } .state { margin-inline-start: auto; } }
+/* In a narrow list the customer says more than the record number, which the footer already tracks. */
+@container (max-width: 30rem) { .id { display: none; } .customer { color: var(--foreground); } }
+@container (max-width: 16rem) { .amount { display: none; } }

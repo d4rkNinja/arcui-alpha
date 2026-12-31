@@ -39,7 +39,7 @@ import { CustomerLogos } from './components/ui-system/blocks/marketing/customer-
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
 Built from: `button`, `dialog`.
-Used by: `lead-scoring`, `marketing-site`.
+Used by: `comparison-table`, `contact-section`, `cta-section`, `faq-section`, `lead-scoring`, `marketing-site`, `site-footer`, `testimonial-stories`.
 
 ## Tokens
 

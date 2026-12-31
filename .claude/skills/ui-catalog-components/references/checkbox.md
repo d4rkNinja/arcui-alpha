@@ -38,24 +38,26 @@ export function TermsCheckbox() {
 | `label` | `string` |  |  |
 | `description` | `string` |  |  |
 | `error` | `string` |  | Validation message under the label; marks the box invalid. |
+| `readOnly` | `boolean` |  | Shows the value without letting it change: still focusable and announced as read-only. |
 
 ## Composition
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
-Used by: `api-keys`, `call-insights`, `code-review`, `crm-contacts`, `env-variables`, `gantt-timeline`, `inbox-triage`, `kanban-board`, `metrics-dashboard`, `multi-step-form`, `notification-preferences`, `product-listing` and 12 more.
+Built from: `animated-counter`, `button`.
+Used by: `api-keys`, `call-insights`, `code-review`, `crm-contacts`, `env-variables`, `feature-launch`, `gantt-timeline`, `inbox-triage`, `kanban-board`, `metrics-dashboard`, `multi-step-form`, `notification-preferences` and 13 more.
 
 ## Tokens
 
-`--check-size`, `--control-height-md`, `--danger`, `--field-bg`, `--field-border-hover`, `--field-shadow`, `--foreground`, `--radius-control`, `--shadow-accent`, `--text-muted`
+`--border-strong`, `--card-edge`, `--card-pad`, `--card-shadow`, `--check-size`, `--control-height-md`, `--danger`, `--danger-text`, `--field-bg`, `--field-border-hover`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-panel`, `--shadow-accent`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--check-size`, `--control-height-md`, `--radius-control`.
+Follows the density mode through `--card-pad`, `--check-size`, `--control-height-md`, `--radius-control`, `--radius-panel`, `--space-3`, `--space-4`, `--space-5`, `--space-6`.
 
 ## Motion
 
-- Presets: `collapse`, `shake`.
+- Presets: `collapse`.
 - Entrances and exits are animated and can be interrupted.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.

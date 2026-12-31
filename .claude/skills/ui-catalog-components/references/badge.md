@@ -54,20 +54,22 @@ export function DeployStatus({ live }: { live: boolean }) {
 
 A heading row with filters, then the table or list, then the selection bar. Numbers right aligned with tabular figures. Set `data-density="compact"` on the data region when people scan many rows.
 
-Built from: `button`.
-Used by: `account-health`, `activity-feed`, `agent-approvals`, `agent-session`, `api-keys`, `billing-overview`, `cancel-flow`, `crm-contacts`, `docs-site`, `gantt-timeline`, `goal-tracker`, `help-center` and 23 more.
+Built from: `avatar`, `button`, `segmented-control`.
+Used by: `account-health`, `activity-feed`, `agent-approvals`, `agent-session`, `api-keys`, `billing-overview`, `cancel-flow`, `crm-contacts`, `docs-site`, `filter-toolbar`, `gantt-timeline`, `goal-tracker` and 25 more.
 
 ## Tokens
 
-`--chip-height`, `--chip-pad-x`, `--chip-radius`, `--danger`, `--foreground`, `--success`, `--text-secondary`, `--warning`
+`--card-edge`, `--card-pad`, `--card-shadow`, `--chip-height`, `--chip-pad-x`, `--chip-radius`, `--danger`, `--foreground`, `--radius-surface`, `--success`, `--surface`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
-Follows the density mode through `--chip-height`.
+Follows the density mode through `--card-pad`, `--chip-height`, `--radius-surface`, `--space-3`, `--space-4`.
 
 ## Motion
 
+- Presets: `fade`, `transitions`.
 - Entrances and exits are animated and can be interrupted.
+- Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 
@@ -77,6 +79,11 @@ Follows the density mode through `--chip-height`.
 - The icon is aria-hidden; the label must state the status on its own, not rely on tone color.
 - Outgoing labels are hidden from assistive tech while they fade, so only the current text is read.
 - It does not announce changes. Put it inside a live region if a status update must be spoken.
+- Announces results to screen readers.
+
+## Responsive
+
+- Adapts to its container width.
 
 ## Anti-patterns
 

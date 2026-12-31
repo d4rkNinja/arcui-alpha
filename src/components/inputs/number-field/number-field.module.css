@@ -21,6 +21,10 @@
 @media (hover: hover) and (pointer: fine) { .control[data-warn]:hover { border-color: color-mix(in oklab, var(--warning) 55%, var(--border)); background: color-mix(in oklab, var(--warning) 5%, var(--surface)); } }
 .control[data-warn]:has(input:focus) { border-color: color-mix(in oklab, var(--warning) 80%, var(--border)); }
 .control[data-disabled] { opacity: var(--opacity-disabled); background: var(--surface-muted); box-shadow: none; }
+.control[data-invalid], .control[data-invalid]:hover, .control[data-invalid]:has(input:focus) { border-color: var(--danger); background: linear-gradient(var(--danger), var(--danger)) no-repeat center bottom / 100% var(--border-width-thick), var(--field-bg); }
+/* Read-only: flat and dashed, and the steppers leave their space empty so the number stays centred. */
+.control[data-readonly], .control[data-readonly]:hover, .control[data-readonly]:has(input:focus) { border-style: dashed; border-color: var(--border-strong); background: var(--surface-muted); box-shadow: none; }
+:root .control[data-readonly] .step { visibility: hidden; }
 /* Radius steps in by the shell's inset, so the pressed fill sits concentric with the shell. */
 .step { display: grid; width: var(--nf-step); height: var(--nf-step); flex: 0 0 var(--nf-step); place-items: center; border: 0; border-radius: calc(var(--radius-control) - var(--nf-inset) - var(--space-px)); padding: 0; background: transparent; color: var(--text-secondary); cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), opacity var(--duration-standard) var(--ease-standard); }
 .icon { display: grid; place-items: center; }
@@ -56,6 +60,7 @@
 .symbol { display: inline-block; overflow-x: clip; white-space: pre; }
 /* The row's space is padding inside the clipped slot, so the height animates from a true zero. */
 .messageSlot { display: block; overflow: hidden; }
+.error { display: block; padding-top: var(--space-2); color: var(--danger-text); font-size: var(--text-xs); line-height: var(--leading-body); letter-spacing: var(--tracking-body); }
 .hint { display: block; padding-top: var(--space-2); color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-body); letter-spacing: var(--tracking-body); font-variant-numeric: tabular-nums; }
 /* Words are measured against their slot when they pop out to leave, so the slot must be the positioned parent. */
 .words { position: relative; display: block; }

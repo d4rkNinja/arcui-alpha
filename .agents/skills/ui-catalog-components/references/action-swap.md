@@ -52,15 +52,15 @@ export function SendInvite() {
 
 One primary `Button` per surface. Put the second action beside it as `soft` or `secondary` and dismissals as `ghost`. Report the outcome on the button itself with `status`, and reserve a toast for results that happen elsewhere.
 
-Built from: `button`.
+Built from: `avatar`, `button`, `switch`.
 
 ## Tokens
 
-`--button-size`, `--warning`
+`--button-size`, `--card-edge`, `--card-shadow`, `--radius-panel`, `--surface`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
-Sizes are fixed artwork or inherit from its container.
+Follows the density mode through `--radius-panel`, `--space-3`, `--space-4`.
 
 ## Motion
 

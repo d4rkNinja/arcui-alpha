@@ -2,8 +2,8 @@
 import { AnimatePresence, motion, useAnimationFrame, useMotionValue, useMotionValueEvent, useTransform, type MotionValue } from 'motion/react'
 import { Pause, Play } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
-import { enter } from '../../../design-system/motion/presets'
-import { iconSize } from '../../../design-system/tokens/tokens'
+import { enter, transitions } from '../../../design-system/motion/presets'
+import { duration, iconSize } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { clamp, cx } from '../../../utilities/cx'
 import { STATION_PATHS } from './request-path-art'
@@ -248,7 +248,8 @@ export function RequestPath({
     tag.style.opacity = '1'
     const width = tag.offsetWidth
     const x = clamp(point.x - width / 2, 0, Math.max(0, box.clientWidth - width))
-    tag.style.transform = `translate(${x}px, ${point.y - tag.offsetHeight - 10}px)`
+    // The label keeps to its own lane above the stations and follows the dot across, so it never covers their text.
+    tag.style.transform = `translateX(${x}px)`
   }, [paths, reduced])
 
   const sync = useCallback((time: number) => {
@@ -344,7 +345,7 @@ export function RequestPath({
         <span className={styles.meta}>{info[key].meta}</span>
         <span className={styles.status}>
           <AnimatePresence initial={false} mode="popLayout">
-            <motion.span key={key === 'resolver' && done >= 7 ? 'cached' : status[key]} {...enter}>{status[key]}</motion.span>
+            <motion.span key={key === 'resolver' && done >= 7 ? 'cached' : status[key]} initial={enter.initial} animate={enter.animate} exit={{ opacity: 0, transition: transitions.instant }} transition={{ ...transitions.enter, delay: duration.instant }}>{status[key]}</motion.span>
           </AnimatePresence>
         </span>
         <span className={styles.srOnly}>. Show this step.</span>

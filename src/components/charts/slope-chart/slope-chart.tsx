@@ -135,6 +135,9 @@ export function SlopeChart({ data, label, startLabel, endLabel, formatValue, for
   const l0 = spread(data.map(item => yOf(item.start)), LABEL_GAP, 8, plotHeight - 8);
   const l1 = spread(data.map(item => yOf(item.end)), LABEL_GAP, 8, plotHeight - 8);
   const rows: Row[] = data.map((item, i) => ({ item, y0: yOf(item.start), y1: yOf(item.end), l0: l0[i]!, l1: l1[i]!, rank0: r0(item), rank1: r1(item), order: 0 }));
+  // Gliding labels that keep their order never touch. When the order changes they would cross, so that column fades in at its new places.
+  const orderOf = (field: "l0" | "l1") => [...rows].sort((a, b) => a[field] - b[field]).map(row => row.item.key).join();
+  const startOrder = orderOf("l0"), endOrder = orderOf("l1");
   const byEnd = [...rows].sort((a, b) => a.rank1 - b.rank1);
   byEnd.forEach((row, k) => { row.order = k; });
 
@@ -202,7 +205,7 @@ export function SlopeChart({ data, label, startLabel, endLabel, formatValue, for
   const settle = reduced ? { duration: 0 } : spring.morph;
   const drawn = inView || reduced;
 
-  return <ChartFrame loading={loading} shape="line"><figure ref={figure} className={[styles.figure, className].filter(Boolean).join(" ")} aria-label={label}>
+  return <ChartFrame loading={loading} empty={empty} message={emptyLabel} shape="line"><figure ref={figure} className={[styles.figure, className].filter(Boolean).join(" ")} aria-label={label}>
     <div ref={stage} className={styles.stage} data-narrow={narrow || undefined} data-active={active ? true : undefined}
       role="group" tabIndex={empty ? -1 : 0} aria-roledescription="slope chart" aria-label={`${label}. Use up and down arrows to move between items in ${endLabel} order.`}
       onPointerMove={onPointerMove} onPointerDown={event => { if (event.pointerType !== "mouse") { event.currentTarget.setPointerCapture?.(event.pointerId); setActive(nearest(event.clientX, event.clientY)); } }}
@@ -235,11 +238,11 @@ export function SlopeChart({ data, label, startLabel, endLabel, formatValue, for
             const key = row.item.key, on = active === key, accent = highlightKey === key;
 
             return <div key={key} className={styles.labels} data-on={on || undefined} data-accent={accent || undefined} data-dim={(active !== null && !on) || undefined} aria-hidden="true">
-              <motion.span className={styles.start} style={{ right: width - x0 + 10, maxWidth: x0 - 10 }} initial={reduced ? false : { y: row.l0, opacity: 0 }} animate={{ y: row.l0, opacity: drawn ? 1 : 0 }} transition={{ y: settle, opacity: { duration: reduced ? 0 : motionTokens.duration.fast } }}>
+              <motion.span key={startOrder} className={styles.start} style={{ right: width - x0 + 10, maxWidth: x0 - 10 }} initial={reduced ? false : { y: row.l0, opacity: 0 }} animate={{ y: row.l0, opacity: drawn ? 1 : 0 }} transition={{ y: settle, opacity: { duration: reduced ? 0 : motionTokens.duration.fast } }}>
                 <span className={styles.name}>{row.item.label}</span>
                 <span className={styles.value}>{format(row.item.start)}</span>
               </motion.span>
-              <motion.span className={styles.end} style={{ left: x1 + 10 }} initial={reduced ? false : { y: row.l1, opacity: 0 }} animate={{ y: row.l1, opacity: drawn ? 1 : 0 }} transition={{ y: settle, opacity: { duration: reduced ? 0 : motionTokens.duration.fast } }}>
+              <motion.span key={endOrder} className={styles.end} style={{ left: x1 + 10 }} initial={reduced ? false : { y: row.l1, opacity: 0 }} animate={{ y: row.l1, opacity: drawn ? 1 : 0 }} transition={{ y: settle, opacity: { duration: reduced ? 0 : motionTokens.duration.fast } }}>
                 <span className={styles.value}>{format(row.item.end)}</span>
                 {ranks && <Rank move={row.rank0 - row.rank1} reduced={reduced} />}
               </motion.span>
@@ -253,7 +256,6 @@ export function SlopeChart({ data, label, startLabel, endLabel, formatValue, for
         <p className={styles.tipRow}><span className={styles.tipName}>{endLabel}</span><span className={styles.tipValue}>{tipRow ? format(tipRow.item.end) : ""}</span></p>
         <p className={styles.tipMeta}>{tipRow ? `${change(tipRow.item)}, ${rankText(tipRow)}` : ""}</p>
       </motion.div>
-      {empty && <p className={styles.message}>{emptyLabel}</p>}
     </div>
     <p className={styles.srOnly} aria-live="polite" aria-atomic="true">{announce}</p>
     <p className={styles.srOnly}>{summary}</p>

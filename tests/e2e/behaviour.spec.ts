@@ -24,7 +24,8 @@ test('every documentation section loads without errors or overflow', async ({ pa
 
 test('global search, viewport switching, appearance and source copy work', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
-  await ready(page, '')
+  // The root route is the landing page; the library search lives in the docs shell.
+  await ready(page, 'overview')
   await page.getByRole('combobox', { name: 'Search every item' }).fill('kanban')
   await page.keyboard.press('Enter')
   await expect(page.getByRole('heading', { level: 1, name: 'Kanban', exact: true })).toBeVisible()
@@ -128,10 +129,12 @@ test('animations run by default and stop under reduced motion', async ({ page })
 test('a label that is mid swap does not overflow when the window narrows', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 800 })
   await ready(page, 'preview/streaming-chart')
-  // The leaving label is positioned against its offset parent. Two copies exist only while one is leaving.
-  await page.waitForFunction(() => [...document.querySelectorAll('p span span')].filter((n) => n.textContent?.endsWith('vs average') && !n.children.length).length > 1, null, { polling: 'raf' })
+  // The change label updates in place while readings arrive. Narrow the window as one lands.
+  const label = page.getByText(/vs average$/).first()
+  const before = await label.textContent()
+  await expect(label).not.toHaveText(before!)
   await page.setViewportSize({ width: 320, height: 800 })
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
 })
 
 test('a faded list highlight does not hold a narrowed page open', async ({ page }) => {

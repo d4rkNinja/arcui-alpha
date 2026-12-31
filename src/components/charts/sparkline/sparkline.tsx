@@ -34,8 +34,8 @@ export interface SparklineProps {
   caption?: boolean
 }
 
-/** Copy that holds a number enters from the side it moved toward: a larger value rises from below, a smaller one drops from above. */
-const rise: Variants = { hidden: (direction: number) => ({ opacity: 0, y: `${.3 * direction}em`, filter: `blur(${motionTokens.blur.soft}px)` }), shown: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] } }, gone: (direction: number) => ({ opacity: 0, y: `${-.3 * direction}em`, filter: `blur(${motionTokens.blur.subtle}px)`, transition: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] } }) };
+/** Copy that holds a number enters from the side it moved toward: a larger value rises from below, a smaller one drops from above. The old copy leaves at once, so two numbers never print over each other. */
+const rise: Variants = { hidden: (direction: number) => ({ opacity: 0, y: `${.3 * direction}em`, filter: `blur(${motionTokens.blur.soft}px)` }), shown: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] } }, gone: { opacity: 0, transition: { duration: 0 } } };
 const fade: Variants = { hidden: { opacity: 0, y: 0, filter: "blur(0px)" }, shown: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0 } }, gone: { opacity: 0, y: 0, filter: "blur(0px)", transition: { duration: 0 } } };
 const amountIn = (text: string) => Number(text.replace(/,/g, "").replace(/−/g, "-").match(/-?\d+(?:\.\d+)?/)?.[0] ?? NaN);
 const grouped = new Intl.NumberFormat("en-US");
@@ -68,7 +68,9 @@ function Roll({ text, direction, whole = false, morph = false, tone }: { text: s
     const observer = new ResizeObserver(([entry]) => {
       if (!entry) return;
       const next = entry.borderBoxSize?.[0]?.inlineSize ?? node.offsetWidth;
-      if (measured !== null && measured !== node.textContent && !reduceMotion) animate(width, next, motionTokens.spring.morph);
+      // Room for longer text is made at once, or its first or last character would sit clipped while the box caught up.
+      const shrinking = next < Number(width.get());
+      if (measured !== null && measured !== node.textContent && shrinking && !reduceMotion) animate(width, next, motionTokens.spring.morph);
       else width.jump(next);
       measured = node.textContent;
     });

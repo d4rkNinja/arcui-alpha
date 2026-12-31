@@ -17,13 +17,20 @@
 .box[aria-invalid="true"] .visual { border-color: var(--danger); }
 .box[aria-invalid="true"] .fill { background: var(--danger); }
 .box:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
+/* Read-only reads as a fact rather than a control: a sunken square, a plain mark, no halo and no press. */
+.box[data-readonly] { color: var(--text-secondary); cursor: default; }
+.box[data-readonly] .visual { border-color: var(--border-strong); background: var(--surface-muted); box-shadow: none; }
+.box[data-readonly] .fill { background: var(--surface-muted); box-shadow: none; }
+.box[data-readonly]:active .visual { scale: none; }
+.field[data-readonly]:hover .box .visual { border-color: var(--border-strong); box-shadow: none; }
+.field[data-readonly] .copy label, .field[data-readonly] .description { cursor: default; }
 /* The label's first line centres on the square. */
 .copy { display: grid; gap: var(--space-0-5); min-width: 0; padding-top: calc((var(--control-height-md) - var(--text-sm) * 1.4) / 2); }
 .copy label { color: var(--foreground); font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--leading-body); cursor: pointer; }
 .box:disabled + .copy label { color: var(--text-muted); cursor: not-allowed; }
 .copy span { color: var(--text-muted); font-size: var(--text-sm); line-height: var(--leading-body); }
-.copy .errorSlot { display: block; overflow: hidden; }
-.copy .error { display: block; color: var(--danger); }
+.copy .errorSlot { display: block; margin-top: calc(-1 * var(--space-0-5)); overflow: hidden; }
+.copy .error { display: block; padding-top: var(--space-0-5); color: var(--danger-text); }
 .description { cursor: pointer; }
 .box:disabled + .copy .description { cursor: not-allowed; }
 @media (pointer: coarse) {

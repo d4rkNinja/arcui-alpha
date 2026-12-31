@@ -331,7 +331,7 @@ export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defa
   }
 
   return (
-    <section className={`${s.root} ${className ?? ''}`} data-house="" aria-labelledby={titleId}>
+    <motion.section layout={reduced ? false : 'position'} transition={transitions.layout} className={`${s.root} ${className ?? ''}`} data-house="" aria-labelledby={titleId}>
       <header className={s.top}>
         <div className={s.titles}>
           <h2 id={titleId} className={s.title}>{title}</h2>
@@ -431,7 +431,7 @@ export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defa
       </div>
       </div>
       <p className={s.srOnly} role="status" aria-live="polite">{note}</p>
-    </section>
+    </motion.section>
   )
 }
 

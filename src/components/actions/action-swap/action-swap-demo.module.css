@@ -1,0 +1,9 @@
+.scene { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); width: calc(var(--unit) * 92); max-width: 100%; min-width: 0; margin-inline: auto; }
+.card { width: 100%; margin: 0; padding: var(--space-2) var(--space-4); border-radius: var(--radius-panel); background: var(--surface); box-shadow: 0 0 0 var(--border-width) var(--card-edge), var(--card-shadow); list-style: none; }
+.card li { display: flex; align-items: center; gap: var(--space-3); padding-block: var(--space-3); }
+.card li + li { border-top: var(--border-width) solid var(--border-subtle); }
+.text { display: flex; flex: 1; min-width: 0; flex-direction: column; font-size: var(--text-sm); line-height: var(--leading-snug); }
+.text strong { font-weight: var(--weight-medium); }
+.text span { color: var(--text-muted); font-size: var(--text-xs); }
+.status { min-height: calc(var(--text-sm) * var(--leading-body)); margin: 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-body); text-align: center; }
+.note { margin: 0; color: var(--text-muted); font-size: var(--text-xs); text-align: center; }

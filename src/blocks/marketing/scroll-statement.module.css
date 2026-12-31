@@ -10,7 +10,7 @@
 .stage { position: sticky; top: 0; display: flex; align-items: center; justify-content: center; box-sizing: border-box; padding: var(--space-6) var(--space-10) var(--space-6) var(--space-6); }
 
 .content { min-width: 0; max-width: calc(var(--unit) * 180); }
-.text { margin: 0; font: var(--weight-medium) var(--text-2xl) / var(--leading-tight) var(--font-display); letter-spacing: var(--tracking-display); text-wrap: pretty; }
+.text { margin: 0; font: var(--weight-medium) var(--text-3xl) / var(--leading-tight) var(--font-display); letter-spacing: var(--tracking-display); text-wrap: pretty; }
 /* --lit runs from 0 to 100% as the reading head passes the word. */
 .word { --lit: 0%; --word-on: var(--accent); --word-off: color-mix(in oklab, var(--text-muted) 74%, var(--surface)); display: inline-block; color: color-mix(in oklab, var(--word-on) var(--lit), var(--word-off)); transition: color var(--duration-considered) var(--ease-standard); }
 .settled { --word-on: var(--foreground); }

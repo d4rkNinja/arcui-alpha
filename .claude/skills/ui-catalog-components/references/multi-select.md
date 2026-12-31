@@ -61,7 +61,7 @@ Used by: `filter-builder`.
 
 ## Tokens
 
-`--accent-line`, `--accent-soft`, `--check-size`, `--chip-height`, `--chip-pad-x`, `--chip-radius`, `--control-height-xs`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-gap`, `--field-height`, `--field-pad-x`, `--field-shadow`, `--foreground`, `--menu-item-height`, `--menu-item-pad-x`, `--menu-item-radius`, `--menu-pad`, `--radius-control`, `--radius-panel`, `--shadow-floating`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent-line`, `--accent-soft`, `--check-size`, `--chip-height`, `--chip-pad-x`, `--chip-radius`, `--control-height-xs`, `--danger`, `--danger-text`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-gap`, `--field-height`, `--field-pad-x`, `--field-shadow`, `--foreground`, `--menu-item-height`, `--menu-item-pad-x`, `--menu-item-radius`, `--menu-pad`, `--radius-control`, `--radius-panel`, `--shadow-floating`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 

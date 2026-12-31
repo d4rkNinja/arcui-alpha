@@ -1,9 +1,9 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Check, CircleAlert } from 'lucide-react'
 import { fade, swap, transitions } from '../../../design-system/motion/presets'
-import { iconSize, stagger } from '../../../design-system/tokens/tokens'
+import { duration, iconSize, stagger } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { cx } from '../../../utilities/cx'
 import { Button } from '../../actions/button/button'
@@ -76,6 +76,12 @@ const defaultPlan: UpgradePlan = {
   ],
 }
 
+/** The old words leave before the new ones arrive, so two lines are never printed on top of each other. */
+const textSwap = () => {
+  const base = swap()
+  return { ...base, exit: { ...base.exit, transition: { duration: duration.instant } }, transition: { ...base.transition, delay: duration.instant } }
+}
+
 const symbol = (currency: string) => (currency === 'USD' ? '$' : currency === 'EUR' ? '\u20ac' : currency === 'GBP' ? '\u00a3' : `${currency} `)
 const fmt = (n: number) => n.toLocaleString('en-GB')
 
@@ -117,6 +123,18 @@ export function LimitUpsell({
   const root = useRef<HTMLElement>(null)
   const seen = useRef(view)
   useEffect(() => () => { ctl.current?.abort(); window.clearTimeout(timer.current) }, [])
+  // The card is only as tall as the view on show: measure it and spring the stack to that height.
+  const stack = useRef<HTMLDivElement>(null)
+  const [stackHeight, setStackHeight] = useState<number | null>(null)
+  useLayoutEffect(() => {
+    const node = stack.current?.querySelector<HTMLElement>(':scope > [data-active="true"]')
+    if (!node || typeof ResizeObserver === 'undefined') return
+    const measure = () => setStackHeight(node.offsetHeight || null)
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [view])
   // The view that had focus goes inert, so hand focus to the next view's action.
   useEffect(() => {
     if (seen.current === view) return
@@ -175,7 +193,7 @@ export function LimitUpsell({
     inert: view !== key,
     initial: false as const,
     animate: { opacity: view === key ? 1 : 0, y: view === key || reduced ? 0 : 8 },
-    transition: reduced ? transitions.instant : transitions.enter,
+    transition: reduced ? transitions.instant : view === key ? { ...transitions.enter, delay: duration.instant } : transitions.exit,
   })
   const heading = view === 'done' ? `${plan.name} is active` : view === 'later' ? 'Staying on Free' : title ?? (atLimit ? `All ${fmt(limit)} ${unit} used` : `${fmt(left)} ${unit} left`)
   const lede = view === 'done' ? 'Your new limit is ready to use.' : view === 'later' ? `Your ${unit} reset on ${resetsOn}.` : description ?? `The free allowance resets on ${resetsOn}.`
@@ -184,7 +202,7 @@ export function LimitUpsell({
     <section ref={root} data-house="" className={cx(s.card, className)} aria-labelledby={`${uid}-h`}>
       <header className={s.head}>
         <AnimatePresence mode="popLayout" initial={false}>
-          <motion.div key={view} className={s.headText} {...(reduced ? fade : swap())}>
+          <motion.div key={view} className={s.headText} {...(reduced ? fade : textSwap())}>
             <h3 id={`${uid}-h`} className={s.title}>
               {done && <Mark />}
               <span>{heading}</span>
@@ -208,7 +226,7 @@ export function LimitUpsell({
         <UsageMeter value={used} max={max} full={atLimit && !done} label={`${fmt(used)} of ${fmt(max)} ${unit} used`} />
       </div>
 
-      <div className={s.stack}>
+      <motion.div ref={stack} className={s.stack} initial={false} animate={stackHeight ? { height: stackHeight } : undefined} transition={reduced ? transitions.instant : transitions.layout}>
         <motion.div {...panel('offer')}>
           <div className={s.plan}>
             <div className={s.planTop}>
@@ -251,12 +269,12 @@ export function LimitUpsell({
         </motion.div>
 
         <motion.div {...panel('later')}>
-          <div className={cx(s.plan, s.later)}><p>You can upgrade whenever you need to. Your work and past exports stay where they are.</p></div>
+          <p className={s.later}>You can upgrade whenever you need to. Your work and past exports stay where they are.</p>
           <div className={s.actions}>
             <Button variant="secondary" size="lg" className={s.grow} data-primary="" onClick={() => setView('offer')}>{`See the ${plan.name} plan`}</Button>
           </div>
         </motion.div>
-      </div>
+      </motion.div>
       <div className={s.sr} role="status" aria-live="polite">{live}</div>
     </section>
   )

@@ -45,7 +45,7 @@ Built from: `agent-approvals`, `animated-counter`, `button`, `copy-button`, `mod
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--border-strong`, `--card-pad`, `--control-height-sm`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--border-strong`, `--card-pad`, `--control-height-sm`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 

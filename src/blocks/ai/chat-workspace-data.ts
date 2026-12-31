@@ -37,6 +37,8 @@ export interface ChatVariant {
   /** Id of the model that wrote the reply. */
   model?: string
   status?: 'streaming' | 'done' | 'stopped' | 'error'
+  /** The whole sample reply, kept when it is stopped so it can carry on. */
+  full?: string
   rating?: 'up' | 'down' | null
 }
 export interface ChatTurn {

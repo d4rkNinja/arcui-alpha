@@ -1,4 +1,4 @@
-/* Vendored from Arc (https://uiarc.dev), MIT. One layer: one elastic ring travels between cards; the chosen card also carries a quiet tint. */
+/* Vendored from Arc (https://uiarc.dev), MIT. One layer: one ring travels between cards; the chosen card also carries a quiet tint. */
 .root {
   position: relative;
   display: grid;
@@ -13,9 +13,12 @@
 .root[data-layout="grid"] { grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--min-column, calc(var(--unit) * 45))), 1fr)); }
 .root[data-layout="list"] { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 
-/* The one moving part: the shared elastic indicator, shaped as the selection ring. It sits over the card border, so cards never resize. */
+/* The one moving part: the selection ring. It sits over the card border, so cards never resize. */
 .ring {
+  position: absolute;
+  inset: calc(-1 * var(--border-width));
   z-index: var(--z-raised);
+  pointer-events: none;
   border: var(--border-width-medium) solid var(--control-on);
   border-radius: var(--radius-panel);
 }
@@ -59,7 +62,8 @@
 .root[data-layout="grid"] .indicator { margin-top: var(--space-px); }
 .card[data-checked] .indicator { border-color: var(--control-on); background: var(--control-on); }
 .indicatorDot { width: calc(var(--check-size) * .375); height: calc(var(--check-size) * .375); border-radius: 50%; background: var(--control-glyph); }
-.card[aria-disabled="true"] .indicator { border-color: var(--border); }
+.card[aria-disabled="true"] .indicator { border-color: var(--field-border-hover); background: var(--surface-muted); opacity: var(--opacity-disabled); }
+.card[aria-disabled="true"][data-checked] .indicator { border-color: var(--control-on); background: var(--control-on); }
 
 .body { display: grid; min-width: 0; gap: var(--space-0-5); grid-area: body; }
 .label { display: flex; min-width: 0; align-items: center; gap: var(--space-2); font-weight: var(--weight-medium); }

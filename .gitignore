@@ -24,6 +24,7 @@ dist-ssr
 *.sw?
 
 # generated
+.qa
 public/r
 test-results
 playwright-report

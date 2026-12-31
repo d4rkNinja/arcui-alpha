@@ -71,3 +71,15 @@
 :root .footer .link, :root .footer .brand, :root .footer .status { min-height: calc(var(--unit) * 6); padding: 0; font-size: var(--v2-text-body); border-radius: var(--radius-md); }
 :root .footer .link:hover { color: var(--link-accent); }
 :root .footer .newsletterButton { min-width: calc(var(--unit) * 30); border-radius: max(var(--radius-md), calc(var(--radius-control) - calc(var(--radius-2xs) + var(--space-px)))); }
+
+/* One staggered entrance, the first time the section scrolls into view. */
+.top[data-reveal] > * { transition: opacity var(--duration-considered) var(--ease-enter), translate var(--duration-considered) var(--ease-enter); }
+.top[data-reveal] > :nth-child(2) { transition-delay: var(--delay-follow); }
+.top[data-reveal] > :nth-child(3) { transition-delay: calc(var(--delay-follow) * 2); }
+.top[data-reveal] > :nth-child(n+4) { transition-delay: calc(var(--delay-follow) * 3); }
+.top[data-reveal="waiting"] > * { translate: 0 var(--distance-md); transition: none; }
+
+/* Paper has no scrolling, so a section still waiting to be scrolled into view prints as if it had been. */
+@media print {
+  .top[data-reveal="waiting"] > * { translate: none; }
+}

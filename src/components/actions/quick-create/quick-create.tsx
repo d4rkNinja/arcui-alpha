@@ -4,7 +4,7 @@ import { ArrowLeft, Bell, Check, FileText, ListChecks, Plus, X } from 'lucide-re
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { GlideHighlight } from '../../../design-system/motion/indicator'
 import { draw, shake, transitions } from '../../../design-system/motion/presets'
-import { iconSize, blur, spring } from '../../../design-system/tokens/tokens'
+import { delay, iconSize, blur, spring } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { cx } from '../../../utilities/cx'
@@ -84,7 +84,8 @@ function Face({ current, onSize, className, children }: { current: boolean; onSi
   }, [current, onSize])
   const hidden = reduced ? { opacity: 0 } : { opacity: 0, scale: 0.96, filter: `blur(${blur.subtle}px)` }
   return (
-    <motion.div ref={ref} className={cx(styles.face, className)} initial={hidden} animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1, filter: 'blur(0px)' }} exit={{ ...hidden, transition: transitions.instant }} transition={reduced ? transitions.instant : transitions.press}>
+    <motion.div ref={ref} className={cx(styles.face, className)} initial={hidden} animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1, filter: 'blur(0px)' }} exit={{ ...hidden, transition: transitions.instant }} // The words arrive as the surface starts to move. Waiting longer leaves an empty box on screen.
+      transition={reduced ? transitions.instant : { ...transitions.press, delay: delay.follow }}>
       {children}
     </motion.div>
   )

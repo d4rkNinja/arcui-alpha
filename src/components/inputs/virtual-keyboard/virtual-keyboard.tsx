@@ -29,6 +29,8 @@ export interface VirtualKeyboardProps {
   showOutput?: boolean
   /** Accessible name for the board. */
   label?: string
+  /** Keys cannot be pressed, on screen or from a physical keyboard. The text stays readable. */
+  disabled?: boolean
   /** Extra class on the root. */
   className?: string
 }
@@ -89,17 +91,19 @@ interface CapProps {
   flex: number
   pressed: boolean
   latched: boolean
+  disabled: boolean
   onDown: (id: string) => void
   onUp: (id: string) => void
   onActivate: (id: string) => void
 }
 
-const Cap = memo(function Cap({ id, flex, pressed, latched, onDown, onUp, onActivate }: CapProps) {
+const Cap = memo(function Cap({ id, flex, pressed, latched, disabled, onDown, onUp, onActivate }: CapProps) {
   const legend = legends[id] ?? id
   const label = names[id] ?? id
   const toggle = id === 'shift' || id === 'caps'
   const down = (e: ReactPointerEvent<HTMLButtonElement>) => {
-    if (e.pointerType === 'mouse' && e.button !== 0) return
+    // React still delivers pointer events to a disabled button.
+    if (disabled || (e.pointerType === 'mouse' && e.button !== 0)) return
     // A pointer press leaves focus on the board, so Space and Enter typed next do not press this key again.
     e.preventDefault()
     try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* pointer already released */ }
@@ -109,6 +113,7 @@ const Cap = memo(function Cap({ id, flex, pressed, latched, onDown, onUp, onActi
   return (
     <button
       type="button"
+      disabled={disabled}
       className={cx(styles.cap, small.has(id) && styles.small, id === 'enter' && styles.primary)}
       style={{ '--w': flex } as CSSProperties}
       data-pressed={pressed || undefined}
@@ -136,7 +141,7 @@ function isTextTarget(t: EventTarget | null): boolean {
 /** An on screen keyboard for short notes. Typing on a physical keyboard or clicking a key presses the matching cap, lights the key and adds the character to the note above. */
 export function VirtualKeyboard({
   value, defaultValue = '', onValueChange, onChange, layout = 'compact', rows, maxLength = 280,
-  listen = 'focus', placeholder = 'Start typing', showOutput = true, label = 'Keyboard', className,
+  listen = 'focus', placeholder = 'Start typing', showOutput = true, label = 'Keyboard', disabled = false, className,
 }: VirtualKeyboardProps) {
   const [inner, setInner] = useState(defaultValue)
   const text = value ?? inner
@@ -191,7 +196,7 @@ export function VirtualKeyboard({
   useEffect(() => {
     const root = rootRef.current
     const target: HTMLElement | Window | null = listen === 'window' ? window : root
-    if (!target) return
+    if (!target || disabled) return
     const onDown = (ev: Event) => {
       const e = ev as KeyboardEvent
       if (e.metaKey || e.ctrlKey || e.altKey) { const id = capFor(e); if (id) mark(id, true); return }
@@ -228,7 +233,7 @@ export function VirtualKeyboard({
       target.removeEventListener('keyup', onUp)
       window.removeEventListener('blur', onBlur)
     }
-  }, [listen, apply, mark])
+  }, [listen, apply, mark, disabled])
 
   const down = useCallback((id: string) => mark(id, true), [mark])
   const up = useCallback((id: string) => mark(id, false), [mark])
@@ -244,7 +249,7 @@ export function VirtualKeyboard({
   }, [text])
 
   return (
-    <div ref={rootRef} className={cx(styles.root, className)} tabIndex={-1} onPointerDown={() => rootRef.current?.focus({ preventScroll: true })}>
+    <div ref={rootRef} className={cx(styles.root, className)} data-disabled={disabled || undefined} tabIndex={-1} onPointerDown={() => rootRef.current?.focus({ preventScroll: true })}>
       {showOutput && (
         <div>
           <div ref={outRef} className={styles.output} role="textbox" aria-multiline="true" aria-readonly="true" aria-label="Typed text" tabIndex={0}>
@@ -276,6 +281,7 @@ export function VirtualKeyboard({
                     onDown={down}
                     onUp={up}
                     onActivate={activate}
+                    disabled={disabled}
                   />
                 ))}
               </div>

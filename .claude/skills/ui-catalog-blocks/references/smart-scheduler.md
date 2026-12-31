@@ -47,11 +47,11 @@ Used by: `productivity-workspace`.
 
 ## Tokens
 
-`--accent`, `--border-strong`, `--card-pad`, `--chip-radius`, `--control-height-sm`, `--danger`, `--field-height`, `--foreground`, `--indicator-radius`, `--radius-control`, `--radius-panel`, `--shadow-control`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--surface-selected`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--accent-line`, `--accent-soft`, `--border-strong`, `--card-pad`, `--control-height-sm`, `--danger`, `--field-height`, `--foreground`, `--indicator-radius`, `--radius-control`, `--radius-panel`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
-Follows the density mode through `--card-pad`, `--control-height-sm`, `--field-height`, `--radius-control`, `--radius-panel`, `--space-3`, `--space-4`, `--space-6`.
+Follows the density mode through `--card-pad`, `--control-height-sm`, `--field-height`, `--radius-control`, `--radius-panel`, `--space-3`, `--space-4`, `--space-5`, `--space-6`.
 
 ## Motion
 

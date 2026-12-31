@@ -107,7 +107,7 @@ export function CancelFlow({ plan = 'Team plan', summary = 'Northwind workspace,
     switch: { title: 'Keep your history on a solo plan', body: 'One seat keeps every project readable and exportable.', to: 12, per: 'a month', points: [`Starts on ${endDate}`, 'Full export stays available'], action: 'Switch to solo' },
   }[reason || 'price']
   const losses = [`Editing stops on ${endDate} for all 8 members`, 'Projects are kept read only for 45 days', 'You can restart inside that window']
-  const slide = reduced ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } } : page(dir)
+  const slide = reduced ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: transitions.instant } : page(dir)
 
   return (
     <section className={s.root} aria-labelledby={`${uid}-t`}>

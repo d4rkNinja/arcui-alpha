@@ -64,7 +64,7 @@ Follows the density mode through `--control-height-md`, `--space-3`, `--space-4`
 ## Motion
 
 - Presets: `transitions`.
-- Position and size changes are animated with shared layout.
+- Entrances and exits are animated and can be interrupted.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 

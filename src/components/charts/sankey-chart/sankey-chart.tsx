@@ -102,6 +102,14 @@ type ALink = SankeyLink & { a: number; b: number; sPos: number; tPos: number; w:
 type Arranged = { nodes: ANode[]; links: ALink[]; cols: number; spacing: number }
 type Focus = { kind: 'node' | 'link'; i: number }
 
+/** Centres for labels of the given widths, as close to their wanted spot as they can sit without touching. */
+export function spread(wanted: number[], widths: number[], span: number, gap = 8) {
+  const at = wanted.map((v, i) => clamp(v, widths[i]! / 2, span - widths[i]! / 2))
+  for (let i = at.length - 2; i >= 0; i--) at[i] = Math.min(at[i]!, at[i + 1]! - (widths[i]! + widths[i + 1]!) / 2 - gap)
+  for (let i = 0; i < at.length; i++) at[i] = Math.max(at[i]!, i ? at[i - 1]! + (widths[i]! + widths[i - 1]!) / 2 + gap : widths[i]! / 2)
+  return at
+}
+
 function arrange(nodes: SankeyNode[], links: SankeyLink[], W: number, H: number, vertical: boolean, gutter: number): Arranged {
   const idx = new Map(nodes.map((n, i) => [n.id, i]))
   const valid = links.filter((l) => l.value > 0 && l.source !== l.target && idx.has(l.source) && idx.has(l.target))
@@ -581,15 +589,11 @@ export function SankeyChart({
                   let anchor = 0
                   let lines: string[] = []
                   if (vertical) {
-                    const centers = arr.nodes.filter((o) => o.c === n.c && o.value > 0).map((o) => o.pos + o.len / 2).sort((a, b) => a - b)
-                    const own = n.pos + n.len / 2
-                    const under = [...centers].reverse().find((v) => v < own)
-                    const over = centers.find((v) => v > own)
-                    const lo = under === undefined ? 0 : (under + own) / 2
-                    const hi = over === undefined ? W : (over + own) / 2
-                    lines = wrapLabel(n.label, Math.max(4, Math.floor((hi - lo - 2) / 6.5)))
-                    const half = (Math.max(...lines.map((l) => l.length)) * 7) / 2
-                    anchor = clamp(mid, Math.min(lo + half, W / 2), Math.max(hi - half, W / 2))
+                    const column = arr.nodes.filter((o) => o.c === n.c && o.value > 0).sort((a, b) => a.pos - b.pos)
+                    const room = Math.max(4, Math.floor(W / column.length / 7.6))
+                    const widths = column.map((o) => Math.max(formatValue(o.value).length, ...wrapLabel(o.label, room).map((l) => l.length)) * 7.6)
+                    lines = wrapLabel(n.label, room)
+                    anchor = spread(column.map((o) => o.pos + o.len / 2), widths, W)[column.findIndex((o) => o.id === n.id)] ?? mid
                   }
                   return (
                     <g key={n.id} className={s.node} data-dim={(hot && !lit.has(i)) || undefined} onPointerEnter={(e) => e.pointerType === 'mouse' && setHover({ kind: 'node', i })} onClick={() => pin({ kind: 'node', i })}>

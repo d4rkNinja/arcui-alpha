@@ -2,6 +2,26 @@
 
 This project follows [Semantic Versioning](https://semver.org).
 
+## 2.3.0
+
+A second pass over every item's design, motion and behaviour. No prop was removed or renamed; some defaults behave differently.
+
+- New agent components: communication network, dependency graph, execution replay, memory explorer, workflow builder, workspace activity, approval workflow, context compaction, multi-agent task board, parallel execution timeline, recovery and retry flow, token budget forecast and tool call inspector. The agent blocks gained working stop, resume, retry, compare and approve controls. All of them are simulated in the browser.
+- Filter Toolbar is rebuilt: reorder chips by dragging or with Alt and the arrow keys (`onReorder`), animated menus and count, and a bottom drawer on phones.
+- Charts morph between data sets, keep bars and points in place across range changes and can show an error state with retry.
+- Many inputs gained `disabled`, `readOnly` or `error`. `SearchField` gained `hideLabel`, `ModelPicker` gained `showSample`, and `AgentRunState.status` gained `paused`.
+- New landing page at the root of the docs site. The library overview moved to `#/overview`.
+- Text fields have a darker edge for 3:1 contrast.
+- Fixed: old and new text overlapping during transitions, menus showing the page through while opening, lost keyboard focus, clipped focus rings and small touch targets.
+
+Behaviour changes to check when updating:
+
+- `Slider` shows the drag bubble by default only when `showValue` is false.
+- `UploadQueue` rejects dropped files that do not match `accept`.
+- `FilterToolbar` shows each chip's operator, applies `maxVisible` on phones, wraps chips instead of scrolling them, and aligns the add filter panel to the start.
+- `FormField` over `maxLength` replaces the hint with how far to shorten the value.
+- `AnimatedCounter` shows the real number at rest and skips the roll when it is only partly in view on load.
+
 ## 2.2.0
 
 A calmer visual identity. Props and behaviour are unchanged; sizes and tokens are not.

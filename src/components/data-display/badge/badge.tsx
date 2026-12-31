@@ -41,7 +41,10 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 
 const exitFast: Transition = { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] };
 const textIn: TargetAndTransition = { opacity: 0 };
-const textOut: TargetAndTransition = { opacity: 0, transition: exitFast };
+/** The new label waits for the old one to leave and the pill to make room, so a longer label is never seen cut off. */
+const textAfter: Transition = { duration: motionTokens.duration.fast, delay: motionTokens.duration.instant, ease: [...motionTokens.ease.enter] };
+/* The old label is gone before the new one starts, without leaving the pill empty for long. */
+const textOut: TargetAndTransition = { opacity: 0, transition: { duration: motionTokens.duration.instant } };
 const iconIn: TargetAndTransition = { opacity: 0, scale: .97, filter: `blur(${motionTokens.blur.subtle}px)` };
 const shown: TargetAndTransition = { opacity: 1, y: "0em", scale: 1, filter: "blur(0px)" };
 const fadeOnly: TargetAndTransition = { opacity: 0, transition: { duration: 0 } };
@@ -99,7 +102,7 @@ export function Badge({ tone = "neutral", size = "md", icon, dot = false, pulse 
       <span ref={content} className={styles.content}>
         {!icon && dot ? <span className={styles.icon} aria-hidden="true"><span className={styles.dot} data-pulse={pulse || undefined} /></span> : null}
         {icon ? <span className={styles.icon} aria-hidden="true"><AnimatePresence mode="popLayout" initial={false}><Swap key={glyphKey} className={styles.glyph} initial={reduce ? { opacity: 0 } : iconIn} animate={shown} exit={reduce ? fadeOnly : { ...iconIn, transition: exitFast }} transition={reduce ? enter : motionTokens.spring.snappy}>{icon}</Swap></AnimatePresence></span> : null}
-        {text === null ? children : <span className={styles.label}><AnimatePresence mode="popLayout" initial={false}><Swap key={text} className={styles.text} initial={reduce ? { opacity: 0 } : textIn} animate={shown} exit={reduce ? fadeOnly : textOut} transition={enter}>{text}</Swap></AnimatePresence></span>}
+        {text === null ? children : <span className={styles.label}><AnimatePresence mode="popLayout" initial={false}><Swap key={text} className={styles.text} initial={reduce ? { opacity: 0 } : textIn} animate={shown} exit={reduce ? fadeOnly : textOut} transition={reduce ? enter : textAfter}>{text}</Swap></AnimatePresence></span>}
       </span>
     </motion.span>
     {onRemove && <Button

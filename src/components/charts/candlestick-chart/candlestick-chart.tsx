@@ -1,6 +1,6 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
-import { useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { useId, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { transitions } from '../../../design-system/motion/presets'
 import { clamp, compact, seeded } from '../../../utilities/cx'
@@ -28,6 +28,8 @@ const sample: Candle[] = dates.map((date) => {
   return { label: day.format(date), open, close, high: cents(Math.max(open, close) + r() * 4), low: cents(Math.min(open, close) - r() * 4), volume: Math.round(200 + r() * 800) * 1000 }
 })
 
+const RANGES = [15, 30, 60]
+
 export interface CandlestickChartProps {
   /** Trading days, oldest first. Labels must be unique. */
   data?: Candle[]
@@ -50,8 +52,10 @@ export function CandlestickChart({ data = sample, height = 300, title = 'Northbe
   const [ref, width] = useWidth()
   const reduced = useReducedMotion()
   const [range, setRange] = useState('30')
+  const clip = useId()
   const [at, setAt] = useState<number | null>(null)
   const [keyboard, setKeyboard] = useState(false)
+  const all = data.slice(-Math.max(...RANGES))
   const shown = data.slice(-Number(range))
   const empty = shown.length === 0
   const ticks = niceTicks(Math.min(...shown.map((c) => c.low)), Math.max(...shown.map((c) => c.high)))
@@ -95,7 +99,7 @@ export function CandlestickChart({ data = sample, height = 300, title = 'Northbe
     <ChartCard
       title={title}
       detail={detail}
-      actions={<SegmentedControl label="Range" value={range} onValueChange={(v) => { setRange(v); setAt(null) }} options={['15', '30', '60'].map((v) => ({ value: v, label: `${v} days` }))} />}
+      actions={<SegmentedControl label="Range" value={range} onValueChange={(v) => { setRange(v); setAt(null) }} options={RANGES.map((v) => ({ value: String(v), label: `${v} days` }))} />}
     >
       <div className={m.summary}>
         <ChartHeadline
@@ -118,33 +122,38 @@ export function CandlestickChart({ data = sample, height = 300, title = 'Northbe
           {loading ? <ChartState state="loading" height={height} shape="bars" /> : empty ? <ChartState state="empty" height={height} message={emptyLabel} /> : (
             <svg className={`${s.svg} ${m.svg}`} viewBox={`0 0 ${width} ${height}`} role="application" aria-label={`${title}. Arrow keys inspect days, Home and End jump to either end.`} tabIndex={0}
               onKeyDown={key} onBlur={() => setAt(null)} onPointerDown={point} onPointerMove={point} onPointerLeave={(e) => { if (e.pointerType !== 'touch') setAt(null) }}>
-              {ticks.map((t) => (
-                <motion.g key={t} initial={{ opacity: 0, y: y(t) }} animate={{ opacity: 1, y: y(t) }} transition={morph}>
-                  <line className={s.grid} x1="0" x2={width - axis} />
-                  {/* The price tag owns the gutter, so a tick that would collide with it steps aside. */}
-                  <text className={s.axis} x={width} dy="0.32em" textAnchor="end" opacity={Math.abs(y(t) - y(head.close)) > 16 ? 1 : 0}>{t}</text>
-                </motion.g>
-              ))}
+              <AnimatePresence initial={false}>
+                {ticks.map((t) => (
+                  // A tick that has to move is replaced, so labels never travel through one another.
+                  <motion.g key={`${t}:${Math.round(y(t))}`} initial={{ opacity: 0, y: y(t) }} animate={{ opacity: 1, y: y(t) }} exit={{ opacity: 0, transition: reduced ? { duration: 0 } : transitions.instant }} transition={morph}>
+                    <line className={s.grid} x1="0" x2={width - axis} />
+                    {/* The price tag owns the gutter, so a tick that would collide with it steps aside. */}
+                    <text className={s.axis} x={width} dy="0.32em" textAnchor="end" opacity={Math.abs(y(t) - y(head.close)) > 16 ? 1 : 0}>{t}</text>
+                  </motion.g>
+                ))}
+              </AnimatePresence>
               <line className={s.baseline} x1="0" x2={width - axis} y1={floor} y2={floor} />
               {shown.map((k, i) => (shown.length - 1 - i) % every === 0 && (
                 <text key={k.label} className={s.axis} x={i === shown.length - 1 ? x(i) + body / 2 : tagX(i)} y={height - 6} textAnchor={i === shown.length - 1 ? 'end' : 'middle'} opacity={index !== null && Math.abs(tagX(i) - tagX(index)) < widest ? 0 : 1}>{k.label}</text>
               ))}
               {index !== null && <motion.line className={s.cross} y1="0" y2={floor} initial={{ x1: x(index), x2: x(index) }} animate={{ x1: x(index), x2: x(index) }} transition={move} />}
-              <g className={s.wipe}>
-                <AnimatePresence initial={false}>
-                  {shown.map((k, i) => {
-                    const up = k.close >= k.open
-                    const color = up ? 'var(--success)' : 'var(--danger)'
-                    const bar = (k.volume / maxVol) * volume
-                    return (
-                      <motion.g key={k.label} initial={{ opacity: 0, x: x(i) }} animate={{ opacity: index === null || index === i ? 1 : 0.5, x: x(i) }} exit={{ opacity: 0 }} transition={morph}>
-                        <motion.line stroke={color} strokeWidth="1.25" x1="0" x2="0" initial={false} animate={{ y1: y(k.high), y2: y(k.low) }} transition={morph} />
-                        <motion.rect rx="1.5" stroke={color} strokeWidth="1.25" fill={up ? 'var(--surface)' : color} initial={false} animate={{ x: -body / 2, width: body, y: y(Math.max(k.open, k.close)), height: Math.max(1, Math.abs(y(k.open) - y(k.close))) }} transition={morph} />
-                        <motion.rect className={m.volume} rx="1.5" fill={color} initial={false} animate={{ x: -body / 2, width: body, y: floor - bar, height: bar }} transition={morph} />
-                      </motion.g>
-                    )
-                  })}
-                </AnimatePresence>
+              <clipPath id={clip}><rect x="0" y="0" width={Math.max(0, width - axis)} height={floor} /></clipPath>
+              <g className={s.wipe} clipPath={`url(#${clip})`}>
+                {/* Every day the longest range holds is always mounted, so a range change is one pan and zoom: nothing
+                    enters late or leaves early, and days outside the range wait clipped off the left edge. */}
+                {all.map((k, n) => {
+                  const i = n - (all.length - shown.length)
+                  const up = k.close >= k.open
+                  const color = up ? 'var(--success)' : 'var(--danger)'
+                  const bar = (k.volume / maxVol) * volume
+                  return (
+                    <motion.g key={k.label} initial={false} animate={{ opacity: index === null || index === i ? 1 : 0.5, x: x(i) }} transition={morph}>
+                      <motion.line stroke={color} strokeWidth="1.25" x1="0" x2="0" initial={false} animate={{ y1: y(k.high), y2: y(k.low) }} transition={morph} />
+                      <motion.rect rx="1.5" stroke={color} strokeWidth="1.25" fill={up ? 'var(--surface)' : color} initial={false} animate={{ x: -body / 2, width: body, y: y(Math.max(k.open, k.close)), height: Math.max(1, Math.abs(y(k.open) - y(k.close))) }} transition={morph} />
+                      <motion.rect className={m.volume} rx="1.5" fill={color} initial={false} animate={{ x: -body / 2, width: body, y: floor - bar, height: bar }} transition={morph} />
+                    </motion.g>
+                  )
+                })}
               </g>
               <motion.g initial={false} animate={{ y: y(head.close) }} transition={move} pointerEvents="none" aria-hidden="true">
                 <line className={s.cross} x1="0" x2={width - axis} strokeDasharray="3 4" />

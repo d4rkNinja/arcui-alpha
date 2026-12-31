@@ -62,7 +62,6 @@ Follows the density mode through `--control-height-lg`, `--radius-control`, `--r
 
 - Presets: `fade`, `pressIcon`, `transitions`.
 - Entrances and exits are animated and can be interrupted.
-- Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 

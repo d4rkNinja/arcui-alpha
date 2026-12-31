@@ -44,15 +44,16 @@ export function UploadProgress({ sent, size }: { sent: number; size: number }) {
 
 Each data region has `skeleton` while loading, `empty-state` when there is nothing, `alert` with a retry when it fails. `toast` confirms results that leave no other trace.
 
+Built from: `button`, `segmented-control`.
 Used by: `account-health`, `billing-overview`, `code-review`, `file-manager`, `help-center`, `import-wizard`, `kanban-board`, `onboarding-survey`, `org-zoom`, `page-header`, `project-board`, `release-readiness` and 1 more.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--border-strong`, `--foreground`, `--ring`, `--success`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--border-strong`, `--card-pad`, `--foreground`, `--radius-surface`, `--ring`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--space-3`.
+Follows the density mode through `--card-pad`, `--radius-surface`, `--space-3`, `--space-5`.
 
 ## Motion
 

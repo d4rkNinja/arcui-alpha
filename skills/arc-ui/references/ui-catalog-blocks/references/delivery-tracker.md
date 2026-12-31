@@ -46,7 +46,7 @@ Follows the density mode through `--card-pad`, `--radius-control`, `--radius-pan
 
 ## Motion
 
-- Presets: `collapse`, `transitions`.
+- Presets: `collapse`, `fade`, `transitions`.
 - Entrances and exits are animated and can be interrupted.
 - Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.

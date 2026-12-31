@@ -4,6 +4,7 @@ import { useRef, useState } from 'react'
 import { pop } from '../../../design-system/motion/presets'
 import { useTimeout } from '../../../hooks/use-timers'
 import { Button } from '../../actions/button/button'
+import SegmentedControl from '../segmented-control/segmented-control'
 import { CodeEditor } from './code-editor'
 import s from './code-editor.module.css'
 
@@ -38,6 +39,8 @@ export function CodeEditorDemo() {
   const [saved, setSaved] = useState(sample)
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
   const [problem, setProblem] = useState<ReturnType<typeof findProblem>>(null)
+  const [mode, setMode] = useState('edit')
+  const locked = mode === 'read'
   const later = useTimeout()
   const busy = useRef(false)
   const dirty = code !== saved
@@ -63,21 +66,25 @@ export function CodeEditorDemo() {
         value={code}
         saved={saved}
         problem={problem}
+        readOnly={locked}
         onSave={save}
         onChange={(next) => { setCode(next); if (problem) setProblem(findProblem(next)) }}
         actions={
           <>
             <AnimatePresence initial={false}>
-              {dirty && status === 'idle' && (
+              {!locked && dirty && status === 'idle' && (
                 <motion.span key="revert" {...pop}>
                   <Button size="sm" variant="ghost" onClick={() => { setCode(saved); setProblem(null) }}>Revert</Button>
                 </motion.span>
               )}
             </AnimatePresence>
-            <Button size="sm" status={status} successLabel="Saved" errorLabel="Not saved" disabled={!dirty && status === 'idle'} onClick={save}>Save</Button>
+            <Button size="sm" status={status} successLabel="Saved" errorLabel="Not saved" disabled={locked || (!dirty && status === 'idle')} onClick={save}>Save</Button>
           </>
         }
       />
+      <div className={s.views}>
+        <SegmentedControl label="Access" value={mode} onValueChange={setMode} options={[{ value: 'edit', label: 'Editing' }, { value: 'read', label: 'Read only' }]} />
+      </div>
       <p className={s.note}>Sample script. Saving is simulated and nothing is deployed.</p>
     </div>
   )

@@ -100,7 +100,9 @@ export function Countdown({ target, timeZone, units = DEFAULT_UNITS, variant = "
   const pageVisible = useSyncExternalStore(subscribeVisibility, () => document.visibilityState === "visible", () => true);
   const inView = useInView(root, { amount: 0 });
   const running = pageVisible && inView && valid;
-  const [now, setNow] = useState<number | null>(null);
+  // Server markup and the first hydration pass stay blank. A countdown mounted later reads the clock at once, so it never flashes zeros.
+  const [mountedOnClient] = useState(hydrated);
+  const [now, setNow] = useState<number | null>(() => mountedOnClient ? clock() : null);
   const clockRef = useRef(clock);
   useLayoutEffect(() => { clockRef.current = clock; });
   useEffect(() => {

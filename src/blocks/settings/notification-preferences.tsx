@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEv
 import { Button } from '../../components/actions/button/button'
 import { Badge } from '../../components/data-display/badge/badge'
 import { Checkbox } from '../../components/inputs/checkbox/checkbox'
+import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 import { Select } from '../../components/inputs/select/select'
 import { Drawer, DrawerClose, DrawerContent } from '../../components/overlays/drawer/drawer'
 import { collapse, defocus, fade, pop, transitions } from '../../design-system/motion/presets'
@@ -68,6 +69,7 @@ export function NotificationPreferences({ title = 'Notifications', description =
   const [strip, setStrip] = useState<{ id: number; text: string } | null>(null)
   const [announce, setAnnounce] = useState('')
   const [panel, setPanel] = useState(false)
+  const [view, setView] = useState<ChannelId>('email')
   const [project, setProject] = useState(projects[0]?.id ?? '')
   const history = useRef<NotificationPreferencesState[]>([])
   const dirty = useRef<Set<string>>(new Set())
@@ -213,6 +215,8 @@ export function NotificationPreferences({ title = 'Notifications', description =
   const swap = { ...fade, transition: reduced ? transitions.instant : fade.transition }
   const projectDifferences = differences(project)
   const projectName = projects.find((p) => p.id === project)?.name ?? ''
+  // The preview follows the channel the person picked while it stays on, and falls back to the first one that is.
+  const shown = live.find((c) => c.id === view) ?? live[0]
 
   return (
     <section data-house="" className={cx(s.root, className)} aria-labelledby={`${uid}-title`} onKeyDown={undoKey}>
@@ -312,31 +316,26 @@ export function NotificationPreferences({ title = 'Notifications', description =
 
       {selected && (
         <div className={s.preview}>
-          <div>
-            <h3 className={s.previewTitle}>Preview</h3>
-            <p className={s.previewSub}>{selected.label}, {selectedMuted ? 'muted' : `sent to ${live.length} of ${channels.length} channels`}</p>
+          <div className={s.previewHead}>
+            <div className={s.previewText}>
+              <h3 className={s.previewTitle}>Preview</h3>
+              <p className={s.previewSub}>{selected.label}, {selectedMuted ? 'muted' : `sent to ${live.length} of ${channels.length} channels`}</p>
+            </div>
+            {shown && live.length > 1 && <SegmentedControl label="Preview channel" value={shown.id} onValueChange={(v) => setView(v as ChannelId)} options={live.map((c) => ({ value: c.id, label: c.label }))} />}
           </div>
-          <AnimatePresence initial={false} mode="popLayout">
-            <motion.div key={selected.id} {...swap}>
-              <AnimatePresence initial={false}>
-                {live.map((c) => {
-                  const Icon = channelIcons[c.id]
-                  return (
-                    <motion.div key={c.id} className={s.clip} {...unfold}>
-                      <div className={s.sample}>
-                        <div className={s.sampleHead}>
-                          <span><Icon size={iconSize.sm} aria-hidden="true" />{c.label}</span>
-                          <span className={s.destination}>{destination(c.id)}</span>
-                        </div>
-                        {message(selected, c.id)}
-                      </div>
-                    </motion.div>
-                  )
-                })}
-              </AnimatePresence>
-              <p className={s.silent}>{selectedMuted ? 'Muted events are not sent anywhere.' : !live.length ? 'No channel is on, so nothing is sent.' : silent.length ? `Not sent by ${listNames(silent.map((c) => c.label))}.` : 'Sent everywhere.'}</p>
-            </motion.div>
+          <AnimatePresence initial={false}>
+            {shown && (
+              <motion.div key="sample" className={s.clip} {...unfold}>
+                <AnimatePresence initial={false} mode="popLayout">
+                  <motion.div key={`${selected.id}:${shown.id}`} {...swap}>
+                    <p className={s.destination}>{shown.label}, {destination(shown.id)}</p>
+                    {message(selected, shown.id)}
+                  </motion.div>
+                </AnimatePresence>
+              </motion.div>
+            )}
           </AnimatePresence>
+          <p className={s.silent}>{selectedMuted ? 'Muted events are not sent anywhere.' : !live.length ? 'No channel is on, so nothing is sent.' : silent.length ? `Not sent by ${listNames(silent.map((c) => c.label))}.` : 'Sent everywhere.'}</p>
         </div>
       )}
 

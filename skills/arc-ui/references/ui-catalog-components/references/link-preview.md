@@ -43,9 +43,11 @@ import { LinkPreview } from './components/ui-system/components/inputs/link-previ
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
+Built from: `segmented-control`.
+
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-line`, `--accent-soft`, `--card-pad`, `--chip-radius`, `--control-height-md`, `--control-height-sm`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--shadow-accent`, `--shadow-raised`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--accent-line`, `--accent-soft`, `--border-strong`, `--card-pad`, `--chip-radius`, `--control-height-md`, `--control-height-sm`, `--danger-text`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--shadow-accent`, `--shadow-raised`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
@@ -53,7 +55,7 @@ Follows the density mode through `--card-pad`, `--control-height-md`, `--control
 
 ## Motion
 
-- Presets: `swap`, `transitions`.
+- Presets: `collapse`, `swap`, `transitions`.
 - Entrances and exits are animated and can be interrupted.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.

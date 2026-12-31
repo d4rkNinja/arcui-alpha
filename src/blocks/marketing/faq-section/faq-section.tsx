@@ -14,6 +14,7 @@ import { SearchField } from "../../../components/inputs/search-field/search-fiel
 import SegmentedControl from "../../../components/inputs/segmented-control/segmented-control";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
 import { GlideHighlight } from "../../../design-system/motion/indicator";
+import { useReveal } from "../customer-logos-reveal";
 import styles from "./faq-section.module.css";
 
 export type FaqSectionVariant = "accordion" | "columns" | "search";
@@ -183,6 +184,7 @@ export const FaqSection = forwardRef<HTMLElement, FaqSectionProps>(function FaqS
 }, ref) {
   const id = useId();
   const reduced = !!useReducedMotion();
+  const reveal = useReveal();
   const [innerOpen, setInnerOpen] = useState<string[]>(defaultValue ?? (items[0] ? [keyOf(items[0])] : []));
   const open = value ?? innerOpen;
   const categories = useMemo(() => Array.from(new Set(items.map(item => item.category ?? "General"))), [items]);
@@ -215,13 +217,13 @@ export const FaqSection = forwardRef<HTMLElement, FaqSectionProps>(function FaqS
   </ul>;
 
   return <section ref={ref} className={[styles.faq, styles[variant], className].filter(Boolean).join(" ")} aria-labelledby={`${id}-title`}>
-    {variant === "accordion" && <div className={styles.stack}>
+    {variant === "accordion" && <div className={styles.stack} {...reveal}>
       {heading}
       {list(items)}
       {contact && <Contact contact={contact} />}
     </div>}
 
-    {variant === "columns" && <div className={styles.columnsGrid}>
+    {variant === "columns" && <div className={styles.columnsGrid} {...reveal}>
       <div className={styles.rail}>
         {heading}
         <div className={styles.categories} role="group" aria-label="Question topics">
@@ -249,7 +251,7 @@ export const FaqSection = forwardRef<HTMLElement, FaqSectionProps>(function FaqS
       </div>
     </div>}
 
-    {variant === "search" && <div className={styles.stack}>
+    {variant === "search" && <div className={styles.stack} {...reveal}>
       {heading}
       <div className={styles.searchRow}>
         <SearchField label="Search questions" placeholder="Try invoice, webhook or trial" value={query} onValueChange={setQuery} />

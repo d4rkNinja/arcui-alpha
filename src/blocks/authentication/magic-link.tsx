@@ -140,6 +140,13 @@ export function MagicLink({
   const domain = at > 0 ? typos[value.slice(at + 1).toLowerCase()] : undefined
   const fix = domain ? `${value.slice(0, at)}@${domain}` : ''
 
+  /** A placeholder "#" link would leave the page, so it says what a real one would do. */
+  const openLegal = (href: string, label: string) => (event: { preventDefault: () => void }) => {
+    if (!href.startsWith('#')) return
+    event.preventDefault()
+    setNotice(`${label} in your app.`)
+  }
+
   const begin = () => {
     ctl.current?.abort()
     const controller = new AbortController()
@@ -240,7 +247,7 @@ export function MagicLink({
           </form>
           <p className={s.note} role="status">{sent ? '' : notice}</p>
           <p className={s.terms}>
-            By continuing, you agree to the <a href={termsHref}>Terms</a> and <a href={privacyHref}>Privacy Policy</a>.
+            By continuing, you agree to the <a href={termsHref} onClick={openLegal(termsHref, 'Terms open')}>Terms</a> and <a href={privacyHref} onClick={openLegal(privacyHref, 'Privacy policy opens')}>Privacy Policy</a>.
           </p>
         </div>
 

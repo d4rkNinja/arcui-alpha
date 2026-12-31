@@ -1,0 +1,17 @@
+.scene { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); width: calc(var(--unit) * 104); max-width: 100%; min-width: 0; margin-inline: auto; }
+.card { width: 100%; padding: var(--space-3) var(--space-2) var(--space-2); border-radius: var(--radius-panel); background: var(--surface); box-shadow: 0 0 0 var(--border-width) var(--card-edge), var(--card-shadow); }
+.path { padding: 0 var(--space-1) var(--space-2); }
+/* Four rows tall, so the card keeps its size while folders change. */
+.viewport { position: relative; min-height: calc(var(--row-height) * 4); overflow: hidden; }
+.viewport ul { position: relative; isolation: isolate; width: 100%; margin: 0; padding: 0; list-style: none; }
+.highlight { z-index: -1; border-radius: var(--menu-item-radius); background: var(--highlight); }
+.row { display: flex; width: 100%; min-height: var(--row-height); align-items: center; gap: var(--space-3); padding: 0 var(--space-3); border: 0; border-radius: var(--menu-item-radius); background: transparent; color: var(--foreground); font: inherit; font-size: var(--text-sm); text-align: start; }
+button.row { cursor: pointer; }
+.row > svg { flex: none; color: var(--text-muted); }
+.row > span:first-of-type { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row small { flex: none; color: var(--text-muted); font-size: var(--text-xs); }
+/* Reserved for the chevron, so the notes stay in one column. */
+.go { display: inline-flex; flex: none; width: var(--icon-sm); color: var(--text-muted); }
+.viewport button:focus-visible { --focus-outline-offset: calc(-1 * var(--border-width-thick)); }
+.note { margin: 0; color: var(--text-muted); font-size: var(--text-xs); }
+@media (pointer: coarse) { .row { min-height: var(--touch-target); } .viewport { min-height: calc(var(--touch-target) * 4); } }

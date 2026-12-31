@@ -50,3 +50,16 @@
 @media (hover: hover) and (pointer: fine) { .field[data-variant="inline"] .trigger:hover:not([data-disabled]) { background: none; box-shadow: none; color: var(--foreground); } }
 .field[data-variant="inline"] .trigger[data-state="open"] .chevron { rotate: none; }
 .content[data-variant="inline"] { width: auto; min-width: calc(var(--unit) * 44); }
+/* The inline rules above outrank the shared touch size, so it is restated for the bare trigger. */
+@media (pointer: coarse) {
+  .field[data-variant="inline"] .trigger { min-width: var(--touch-target); min-height: var(--touch-target); justify-content: flex-end; }
+}
+
+/* Error: the edge and the base line turn danger. The tick draws itself when a row becomes the choice. */
+.trigger[aria-invalid="true"] { border-color: var(--danger); background-image: linear-gradient(var(--danger), var(--danger)); background-size: 100% var(--border-width-thick); background-repeat: no-repeat; background-position: center bottom; }
+.error { color: var(--danger); font-size: var(--text-sm); line-height: var(--leading-body); }
+.check { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.check path { stroke-dasharray: 1; animation: check-draw var(--duration-standard) var(--ease-enter) both; }
+@keyframes check-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .check path { animation: none; } }
+.empty { margin: 0; padding: var(--space-2) var(--space-3); color: var(--text-muted); font-size: var(--text-sm); }

@@ -40,7 +40,7 @@
 .stops li:last-child { justify-content: flex-end; text-align: end; }
 .stops li[data-current] { color: var(--foreground); font-weight: var(--weight-medium); }
 
-.block { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: var(--space-4) var(--card-pad); border-top: var(--border-width) solid var(--border-subtle); }
+.block { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: var(--space-3) var(--card-pad); }
 .clip { overflow: hidden; }
 .heading { margin: 0; font-size: var(--text-base); font-weight: var(--weight-medium); }
 
@@ -60,11 +60,13 @@
 .thumb { flex: none; width: var(--space-12); height: var(--space-12); border-radius: var(--radius-control); object-fit: cover; background: var(--surface-muted); }
 .address { display: flex; align-items: center; gap: var(--space-2); margin: 0; color: var(--text-secondary); }
 .address svg { flex: none; color: var(--text-muted); }
-.demo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-4) var(--card-pad) var(--card-pad); border-top: var(--border-width) solid var(--border-subtle); }
+.demo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--card-pad) var(--card-pad); }
 
-.contact { display: flex; width: 100%; align-items: center; gap: var(--space-3); border: 0; padding: var(--space-3); background: var(--surface-muted); color: var(--foreground); font: inherit; text-align: start; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard); }
+/* The trigger is a plain row; only the open conversation gets a fill. Negative margin keeps its text on the card edge. */
+.contact { display: flex; align-items: center; gap: var(--space-3); margin-inline: calc(-1 * var(--space-2)); border: 0; padding: var(--space-2); background: transparent; color: var(--foreground); font: inherit; text-align: start; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard); }
 .contact svg { flex: none; color: var(--text-secondary); }
-.panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: var(--space-3); background: var(--surface-muted); }
+.panel { overflow: hidden; padding: var(--space-3); background: var(--surface-muted); }
+.panelBody { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
 .panelHead { display: flex; align-items: center; gap: var(--space-3); }
 .lines { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .line { max-width: 80%; justify-self: start; border-radius: var(--radius-panel); padding: var(--space-2) var(--space-3); background: var(--surface); }
@@ -74,7 +76,7 @@
 .callRow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
 
 @media (hover: hover) and (pointer: fine) {
-  .contact:hover { background: var(--highlight-strong); }
+  .contact:hover { background: var(--highlight); }
 }
 @container tracker (max-width: 400px) {
   .eta { justify-items: start; }

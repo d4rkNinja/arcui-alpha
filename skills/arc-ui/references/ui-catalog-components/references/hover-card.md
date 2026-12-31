@@ -62,11 +62,11 @@ export function Mention() {
 
 ## Tokens
 
-`--control-height-lg`, `--foreground`, `--radius-panel`, `--ring`, `--shadow-floating`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--border-strong`, `--card-edge`, `--card-pad`, `--card-shadow`, `--control-height-lg`, `--foreground`, `--radius-panel`, `--ring`, `--shadow-floating`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-lg`, `--radius-panel`, `--space-3`, `--space-5`, `--space-6`.
+Follows the density mode through `--avatar-size`, `--card-pad`, `--control-height-lg`, `--radius-panel`, `--space-3`, `--space-4`, `--space-5`, `--space-6`.
 
 ## Motion
 
@@ -80,6 +80,10 @@ Follows the density mode through `--control-height-lg`, `--radius-panel`, `--spa
 - Focus never moves into the card, so keep its content read only.
 - On touch, a tap toggles the card instead of relying on hover.
 - Built on Radix primitives for focus and keyboard behaviour.
+
+## Responsive
+
+- Grows targets to 44px on touch screens.
 
 ## Anti-patterns
 

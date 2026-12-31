@@ -82,9 +82,22 @@ Once you have chosen an item, read `references/<id>.md` in this folder for its e
 
 ## AI components
 
+- `agent-communication-network`: Agents message each other directly and people need to see routes, traffic and what a broken link does. Avoid: For a handoff history in order use `agent-handoffs`.
+- `agent-dependency-graph`: Show which agent steps wait on which, with node status changing live and a click to inspect what a step depended on and unblocks. Avoid: Use `pipeline-diagram` for a static flow, or `parallel-execution-timeline` to see how steps overlap in time.
+- `agent-execution-replay`: Replay a finished or live agent run: scrub or play a timeline by agent, step between start and end events, and inspect any step as it was at that moment. Avoid: Use `agent-log` for a live transcript of one run, or `run-timeline` for a plain list of past runs. The run is simulated unless you pass `steps`.
+- `agent-memory-explorer`: Browse an agent's memories: search with highlighting, filter by kind, pin what must stay, forget with undo. Avoid: Use `memory-review` to choose which preferences go into the next reply. Edits only change the local list.
+- `agent-workflow-builder`: Someone builds a small agent workflow by adding and connecting steps, then runs it with approval and retry. Avoid: To only show a graph use `agent-dependency-graph`; for a fixed pipeline use `pipeline-diagram`.
+- `agent-workspace-activity`: A shared workspace needs a live view of which agent is in which file, with a lock to keep files safe. Avoid: For people rather than agents use `live-presence`.
+- `approval-workflow`: Put a person between an agent and a risky action: approve, deny or edit the target, a countdown that denies on timeout, and an audit trail. Avoid: Use `agent-approvals` for a full approvals screen. Decisions here change nothing outside the panel.
+- `context-compaction`: Explain or control how a context window fills and how the oldest unpinned messages are merged into a summary, with token counts before and after. Avoid: Use `token-budget` for a single usage meter, or `cache-visualizer` for prompt cache hits. Messages are simulated and no summary is written by a model.
 - `memory-review`: Choose which remembered preferences to include in the next reply. Avoid: Selection is local. Connect onSelection to your app to persist it.
+- `multi-agent-task-board`: Show tasks handed to the least busy agent, with pinning a task to an agent, a queue, per-agent columns and a finished list. Avoid: Use `task-plan` for one agent's plan, or `task-queue` for a single worker queue.
+- `parallel-execution-timeline`: Compare how many workers an agent run needs: lanes per worker, a worker slider, run time, speedup and peak concurrency. Avoid: Use `agent-execution-replay` to inspect individual steps, and `run-timeline` for history.
 - `prompt-variables`: Fill reusable prompt fields and copy the completed instructions. Avoid: Use prompt-composer to send a chat message.
+- `recovery-retry-flow`: Show or teach retry behaviour: attempts, exponential backoff with jitter, honoring Retry-After and a fallback model. Avoid: Use `job-monitor` to watch real jobs. Failures here are scripted.
 - `response-versions`: Browse and copy alternative drafts of one reply. Avoid: Use model-compare for a blind comparison between models.
+- `token-budget-forecast`: Project when a token budget runs out from the recent burn rate, with what-if sliders for traffic and cache hit rate. Avoid: Use `token-budget` for current use only. The forecast assumes a flat burn rate and sample usage.
+- `tool-call-inspector`: Inspect tool calls: syntax coloured request, a response that streams in, every attempt, and a retry for calls that failed. Avoid: Use `tool-step` for a single step inside a chat, or `agent-log` for the whole run. The tools are simulated.
 
 ## Data display components
 

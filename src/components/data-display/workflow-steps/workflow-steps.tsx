@@ -1,5 +1,5 @@
 'use client'
-import { iconSize } from '../../../design-system/tokens/tokens'
+import { duration, iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { AlertCircle, Check, ChevronDown, GitBranch, Play, Plus, Search, Square, X } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
@@ -542,15 +542,18 @@ export function WorkflowSteps({
               <li key={s.id}>{row(s, steps[i + 1] ?? activePath?.steps[0])}</li>
             ))}
           </ol>
-          {activePath && (
-            <ol className={styles.chain} data-lane="" aria-label={`${activePath.label} path`}>
-              <AnimatePresence initial={false} mode="popLayout">
-                {activePath.steps.map((s, i) => (
-                  <motion.li key={s.id} {...(reduced ? {} : fade)}>{row(s, activePath.steps[i + 1])}</motion.li>
-                ))}
-              </AnimatePresence>
-            </ol>
-          )}
+          {/* One path leaves at once and the next fades in after it, so two paths are never read on top of each other. */}
+          <AnimatePresence initial={false} mode="popLayout">
+            {activePath && (
+              <motion.ol key={activePath.id} className={styles.chain} data-lane="" aria-label={`${activePath.label} path`} {...(reduced ? {} : { ...fade, exit: { opacity: 0, transition: transitions.instant }, transition: { ...transitions.enter, delay: duration.instant } })}>
+                <AnimatePresence initial={false} mode="popLayout">
+                  {activePath.steps.map((s, i) => (
+                    <motion.li key={s.id} {...(reduced ? {} : { ...fade, exit: { opacity: 0, transition: transitions.instant } })}>{row(s, activePath.steps[i + 1])}</motion.li>
+                  ))}
+                </AnimatePresence>
+              </motion.ol>
+            )}
+          </AnimatePresence>
         </div>
       )}
 

@@ -2,7 +2,7 @@
 import { iconSize } from '../../design-system/tokens/tokens'
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { AlertCircle, BookOpen, Building2, CircleDot, Clock, Loader2, RotateCcw, Search, Sparkles, X } from 'lucide-react'
+import { AlertCircle, BookOpen, Building2, CircleDot, Clock, Loader2, Play, RotateCcw, Search, Sparkles, Square, X } from 'lucide-react'
 import { useInterval, useTimeout } from '../../hooks/use-timers'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { cx } from '../../utilities/cx'
@@ -131,7 +131,7 @@ function Highlight({ text, query }: { text: string; query: string }) {
 
 const readerIcon = <ModelMark mark="burst" size={iconSize.md} />
 
-type Phase = 'idle' | 'thinking' | 'writing' | 'done' | 'error'
+type Phase = 'idle' | 'thinking' | 'writing' | 'done' | 'stopped' | 'error'
 type Nav = { kind: 'ask' } | { kind: 'result'; result: AiSearchResult } | { kind: 'recent'; text: string } | { kind: 'suggest'; text: string }
 const chunks = [3, 5, 8, 4, 6]
 
@@ -308,6 +308,20 @@ export function AiSearchBar({
       if (reduced) setAnnounce(`Answer ready with ${made.ids.length} sources.`)
     }, reduced ? 0 : 500)
   }
+  // Stopping keeps what arrived. The sample answer can carry on; a live stream is asked again.
+  const stop = () => {
+    ctl.current?.abort()
+    later(() => {}, 0)
+    if (!answer) setShown(visible)
+    setPhase('stopped')
+    setAnnounce('Answer stopped.')
+    input.current?.focus()
+  }
+  const resume = () => {
+    setPhase('writing')
+    setAnnounce('Carrying on with the answer.')
+    input.current?.focus()
+  }
   const closeAnswer = () => {
     ctl.current?.abort()
     setAsked(false)
@@ -373,7 +387,7 @@ export function AiSearchBar({
     if (i >= 0) setActive(i)
     input.current?.focus()
   }
-  const status = phase === 'thinking' ? 'Thinking' : phase === 'writing' ? 'Writing' : phase === 'done' ? `${sources.length} sources` : ''
+  const status = phase === 'thinking' ? 'Thinking' : phase === 'writing' ? 'Writing' : phase === 'done' ? `${sources.length} sources` : phase === 'stopped' ? 'Stopped' : ''
   const renderUnit = (u: string, i: number) => (
     <span key={i} className={styles.word} data-fresh={(phase === 'writing' && i >= visible - 8 && !reduced) || undefined}>
       {u.split(/(`[^`]+`|\[\d+\])/).map((p, k) => {
@@ -457,11 +471,15 @@ export function AiSearchBar({
                   <span className={styles.modelMark}>{model.mark ?? readerIcon}</span>
                   <span className={styles.answerTitle}>AI answer</span>
                   <span className={styles.status}>{working ? <TextShimmer>{status}</TextShimmer> : status}</span>
-                  <span className={styles.spacer} />
+                  <span className={styles.answerActions}>
+                  {working && <Button type="button" variant="ghost" size="sm" onClick={stop}><Square size={iconSize.xs} fill="currentColor" aria-hidden="true" />Stop</Button>}
+                  {phase === 'stopped' && !answer && visible > 0 && <Button type="button" variant="soft" size="sm" onClick={resume}><Play size={iconSize.sm} aria-hidden="true" />Carry on</Button>}
+                  {(phase === 'done' || phase === 'stopped') && <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Ask again" onClick={() => { ask(query, flat); input.current?.focus() }}><RotateCcw size={iconSize.md} aria-hidden="true" /></Button>}
                   {phase === 'done' && <CopyButton value={text.replace(/\s+/g, ' ')} label="Copy reply" iconOnly variant="plain" />}
                   <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Dismiss answer" onClick={() => { closeAnswer(); input.current?.focus() }}>
                     <X size={iconSize.md} aria-hidden="true" />
                   </Button>
+                  </span>
                 </div>
                 {phase === 'error' ? (
                   <p className={styles.error}>
@@ -469,7 +487,7 @@ export function AiSearchBar({
                     <Button type="button" variant="ghost" size="sm" onClick={() => ask(query, flat)}><RotateCcw size={iconSize.sm} aria-hidden="true" /> Try again</Button>
                   </p>
                 ) : (
-                  <p className={styles.answer}>{units.map(renderUnit)}</p>
+                  <p className={styles.answer}>{phase === 'stopped' && !visible ? 'Stopped before the first word.' : units.slice(0, phase === 'stopped' ? visible : units.length).map(renderUnit)}</p>
                 )}
               </div>
             </motion.div>

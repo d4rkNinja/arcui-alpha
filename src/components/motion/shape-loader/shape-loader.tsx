@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useActive } from '../../../hooks/use-active'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import SegmentedControl from '../../inputs/segmented-control/segmented-control'
@@ -81,6 +82,8 @@ type Sim = { cur: number[][]; vel: number[][]; t: number }
 /** A small wait indicator drawn from four strokes. They bob, rise, circle or turn while waiting, then fold into a tick or a cross. */
 export function ShapeLoader({ variant = 'dots', state = 'loading', size = 24, strokeWidth = 2.5, tone = true, label = 'Reading gauge', successLabel = 'Reading stored', errorLabel = 'Gauge offline', decorative = false, className, style }: ShapeLoaderProps) {
   const reduced = useReducedMotion()
+  const root = useRef<HTMLSpanElement>(null)
+  const active = useActive(root)
   const paths = useRef<(SVGPathElement | null)[]>([])
   const sim = useRef<Sim | null>(null)
   const [initial] = useState(() => shapeFor(variant, state, 0, strokeWidth))
@@ -102,6 +105,8 @@ export function ShapeLoader({ variant = 'dots', state = 'loading', size = 24, st
       s.cur = target(0).map((p) => [...p]); s.vel = s.cur.map(() => [0, 0, 0, 0, 0, 0]); draw()
       return
     }
+    // Off screen the strokes hold where they are and carry on from there.
+    if (!active) return
     let raf = 0
     let last = performance.now()
     const frame = (now: number) => {
@@ -130,12 +135,12 @@ export function ShapeLoader({ variant = 'dots', state = 'loading', size = 24, st
     }
     raf = requestAnimationFrame(frame)
     return () => cancelAnimationFrame(raf)
-  }, [variant, state, strokeWidth, reduced])
+  }, [variant, state, strokeWidth, reduced, active])
 
   const color = state === 'done' && tone ? 'var(--success)' : state === 'error' && tone ? 'var(--danger)' : 'currentColor'
   const text = state === 'loading' ? label : state === 'done' ? successLabel : errorLabel
   return (
-    <span className={[styles.root, className].filter(Boolean).join(' ')} data-house="" style={{ width: size, height: size, ...style }} role={decorative ? undefined : 'status'}>
+    <span ref={root} className={[styles.root, className].filter(Boolean).join(' ')} data-house="" data-paused={!active || undefined} style={{ width: size, height: size, ...style }} role={decorative ? undefined : 'status'}>
       <span key={state} aria-hidden="true" className={styles.art} data-state={state} data-still={reduced || undefined}>
         <svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" strokeLinecap="round" strokeLinejoin="round">
           {initial.map((p, i) => (

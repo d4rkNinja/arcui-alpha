@@ -67,7 +67,7 @@ const glide = physical(spring.snappy, .01);
 const follow = { stiffness: glide.stiffness, damping: glide.damping, restDelta: .01 };
 // motion: the series drawing in is a chart reveal, so it keeps a longer settle than interface motion.
 const draw = physical(spring.smooth);
-const TOP = 28, GAP = 14, GRIP = 14;
+const TOP = 28, GAP = 14, GRIP = 14, DETAIL_PX = 2.2;
 const compact = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
 const grouped = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
 const utc = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-US", { timeZone: "UTC", ...options });
@@ -247,9 +247,10 @@ export function BrushChart({ data, label, unit = "", formatValue = value => grou
   const area = line ? `${line}L${x(points[to - 1]!.t).toFixed(1)},${plotH}L${x(points[from]!.t).toFixed(1)},${plotH}Z` : "";
   const trend = width && !empty ? linePath(smooth, from, to, x, y, width * 4) : "";
   const band = trend ? `${linePath(smooth.map(point => ({ t: point.t, value: point.high })), from, to, x, y, width * 4)}L${linePath(smooth.map(point => ({ t: point.t, value: point.low })), from, to, x, y, width * 4).slice(1).split("L").reverse().join("L")}Z` : "";
-  // How much of the raw line shows: all of it past about four pixels a point, none below about three.
+  // The raw line shows while a point has room of its own; denser than that, the average takes over. One or the other at
+  // rest, never a half mix of both; crossing the threshold cross-fades.
   const pxPerPoint = empty ? width : (width * (lastT - first)) / (points.length - 1) / span;
-  const detail = clamp((pxPerPoint - 2.75) / 1.5, 0, 1);
+  const detail = pxPerPoint >= DETAIL_PX ? 1 : 0;
   const ticks = !empty && scale.top > 0 ? Array.from({ length: Math.round(scale.top / scale.step) + 1 }, (_, index) => clean(index * scale.step)) : [];
   const xTicks = width && !empty ? timeTicks(start, end, width) : [];
 
@@ -329,7 +330,10 @@ export function BrushChart({ data, label, unit = "", formatValue = value => grou
     if (empty || event.button > 0) return;
     const rect = strip.current!.getBoundingClientRect(), px = event.clientX - rect.left;
     const grip = event.pointerType === "touch" ? 22 : GRIP;
-    const mode: Drag["mode"] = Math.abs(px - wx0) <= grip && px <= (wx0 + wx1) / 2 ? "start" : Math.abs(px - wx1) <= grip ? "end" : px > wx0 && px < wx1 ? "pan" : "new";
+    // Edges are caught generously from outside, but never take more than a quarter of the window each, so a narrow
+    // window on a phone can still be panned by its middle.
+    const inner = Math.min(grip, (wx1 - wx0) / 4);
+    const mode: Drag["mode"] = px >= wx0 - grip && px <= wx0 + inner ? "start" : px >= wx1 - inner && px <= wx1 + grip ? "end" : px > wx0 && px < wx1 ? "pan" : "new";
     drag.current = { mode, pointerX: event.clientX, from: viewRef.current, anchor: toTime(event.clientX), moved: false };
     event.currentTarget.setPointerCapture?.(event.pointerId);
     flight.current?.stop();
@@ -395,7 +399,7 @@ export function BrushChart({ data, label, unit = "", formatValue = value => grou
   const announce = reading ? `${formatDate(new Date(reading.t))}, ${format(reading.value)}${eventAt ? `. ${eventAt.label}` : ""}` : "";
   const summary = empty ? `${label}. ${emptyLabel}.` : `${label}, ${shortDate.format(first)} to ${shortDate.format(lastT)}. Showing ${windowText}.`;
 
-  return <ChartFrame loading={loading} shape="line"><figure ref={figure} className={[styles.figure, className].filter(Boolean).join(" ")} aria-label={label}>
+  return <ChartFrame loading={loading} empty={empty} message={emptyLabel} shape="line"><figure ref={figure} className={[styles.figure, className].filter(Boolean).join(" ")} aria-label={label}>
     <div className={styles.chart} data-active={tipOn || undefined}>
       <div ref={plot} className={styles.plot} style={{ height: plotH }} role="group" tabIndex={empty ? -1 : 0} aria-roledescription="chart" aria-label={`${label}, ${windowText}. Use left and right arrows to read values.`}
         onPointerMove={onPlotMove} onPointerDown={event => { if (event.pointerType !== "mouse") { event.currentTarget.setPointerCapture?.(event.pointerId); setActive(nearest(event.clientX)); } }}
@@ -433,7 +437,6 @@ export function BrushChart({ data, label, unit = "", formatValue = value => grou
             {eventAt && <p className={styles.tipEvent}><span className={styles.tipEventDot} />{eventAt.label}</p>}
           </> : null}
         </motion.div>
-        {empty && <p className={styles.message}>{emptyLabel}</p>}
       </div>
       <div className={styles.gutter} aria-hidden="true">
         {ticks.map(value => <span key={value} className={styles.tick} style={{ top: y(value) }}>{formatTick(value)}</span>)}

@@ -63,7 +63,7 @@ Built from: `animated-counter`.
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-shadow`, `--foreground`, `--radius-panel`, `--text-muted`, `--text-secondary`
+`--accent`, `--foreground`, `--radius-panel`, `--text-muted`, `--text-secondary`
 
 ## Density
 

@@ -1,7 +1,7 @@
 'use client'
-import { AnimatePresence, motion, useInView } from 'motion/react'
+import { AnimatePresence, animate, motion, useInView } from 'motion/react'
 import { Check, ChevronLeft, ChevronRight, CircleAlert, CreditCard, Gauge, Headset, X, type LucideIcon } from 'lucide-react'
-import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Button } from '../../components/actions/button/button'
 import { AnimatedCounter } from '../../components/data-display/animated-counter/animated-counter'
 import { Badge, type BadgeTone } from '../../components/data-display/badge/badge'
@@ -261,12 +261,26 @@ export function GoalTracker({
 
   useEffect(() => () => controller.current?.abort(), [])
 
+  // The card eases from the old quarter's height to the new one instead of jumping.
+  const boards = useRef<HTMLDivElement>(null)
+  const fromHeight = useRef(0)
+  useLayoutEffect(() => {
+    const node = boards.current
+    const from = fromHeight.current
+    fromHeight.current = 0
+    if (!node || !from || reduced) return
+    const run = animate(node, { height: [from, node.scrollHeight] }, transitions.collapse)
+    void run.then(() => { node.style.height = '' })
+    return () => { run.stop(); node.style.height = '' }
+  }, [quarter.id, reduced])
+
   const overall = quarter.objectives.length ? Math.round(quarter.objectives.reduce((sum, o) => sum + objectiveProgress(o), 0) / quarter.objectives.length) : 0
   const editable = quarter.status === 'active'
 
   const step = (by: 1 | -1) => {
     const next = data[index + by]
     if (!next) return
+    fromHeight.current = boards.current?.offsetHeight ?? 0
     setDirection(by)
     setTarget(null)
     setLogged('')
@@ -388,8 +402,8 @@ export function GoalTracker({
         </div>
       </header>
 
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.ul key={quarter.id} className={s.board} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : transitions.press}>
+      <div ref={boards} className={s.boards}>
+        <motion.ul key={quarter.id} className={s.board} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={reduced ? transitions.instant : transitions.enter}>
           {quarter.objectives.map((o) => {
             const pct = objectiveProgress(o)
             const conf = objectiveConfidence(o)
@@ -480,7 +494,7 @@ export function GoalTracker({
             )
           })}
         </motion.ul>
-      </AnimatePresence>
+      </div>
 
       <footer className={s.foot}>
         <p className={s.footnote}>{logged || quarter.footnote}</p>

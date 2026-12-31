@@ -119,7 +119,7 @@ export function HorizonChart({ series = sample, title = 'CPU load by service', d
           <div className={s.plot}>
             <div className={m.rows} tabIndex={0} role="group" aria-label={`${title}. Arrow keys move the cursor.`} onKeyDown={key} onBlur={() => setAt(null)} onPointerLeave={(e) => { if (e.pointerType !== 'touch') setAt(null) }}>
               {rows.map((row, k) => (
-                <motion.div key={row.name} layout={reduced ? false : 'position'} transition={transitions.layout} className={m.row}>
+                <motion.div key={row.name} layout={reduced ? false : 'position'} transition={transitions.layout} className={m.row} style={{ zIndex: rows.length - k }}>
                   <span className={m.name}>{row.name}</span>
                   <svg className={m.plot} viewBox="0 0 400 24" preserveAspectRatio="none" role="img" aria-label={`${row.name}, latest ${row.values[n - 1]}${suffix}, peak ${peak(row.values)}${suffix}`} onPointerMove={point} onPointerDown={point}>
                     <clipPath id={`${uid}-${k}`}><rect width="400" height="24" /></clipPath>

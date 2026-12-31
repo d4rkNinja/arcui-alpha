@@ -47,11 +47,11 @@ Built from: `animated-counter`, `avatar`, `button`, `drawer`, `input`, `tabs`, `
 
 ## Tokens
 
-`--accent-soft`, `--accent-strong`, `--control-height-sm`, `--danger`, `--foreground`, `--radius-panel`, `--radius-surface`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent-soft`, `--accent-strong`, `--control-height-sm`, `--danger`, `--foreground`, `--radius-control`, `--radius-surface`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
-Follows the density mode through `--control-height-sm`, `--radius-panel`, `--radius-surface`, `--space-12`, `--space-3`, `--space-4`, `--space-5`, `--space-6`.
+Follows the density mode through `--control-height-sm`, `--radius-control`, `--radius-surface`, `--space-12`, `--space-3`, `--space-4`, `--space-5`, `--space-6`.
 
 ## Motion
 

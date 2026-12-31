@@ -145,6 +145,8 @@ function Cell({ filled, done, index }: { filled: boolean; done: boolean; index: 
   const [copied, setCopied] = useState(false)
   const [shared, setShared] = useState<ReferralChannel | null>(null)
   const [chips, setChips] = useState<string[]>([])
+  // Sent addresses leave at once. Fading them would cross the placeholder that takes their place.
+  const [batch, setBatch] = useState(0)
   const [draft, setDraft] = useState('')
   const [hint, setHint] = useState('')
   const [error, setError] = useState('')
@@ -287,6 +289,7 @@ function Cell({ filled, done, index }: { filled: boolean; done: boolean; index: 
       const now = new Date().toISOString()
       setList((l) => [...pending.map((email, i) => ({ id: `n-${now}-${i}`, email, stage: 'invited' as const, invitedAt: now })), ...l])
       setChips([])
+      setBatch((n) => n + 1)
       setDraft('')
       setSent(true)
       sentLater(() => setSent(false), 1600)
@@ -360,7 +363,7 @@ function Cell({ filled, done, index }: { filled: boolean; done: boolean; index: 
           <label className={cx(styles.field, error && styles.fieldError)}>
             <span className={styles.srOnly}>Email addresses to invite</span>
             <span className={styles.chips}>
-              <AnimatePresence initial={false} mode="popLayout">
+              <AnimatePresence key={batch} initial={false} mode="popLayout">
                 {chips.map((c) => (
                   <motion.span key={c} layout={reduced ? false : 'position'} className={styles.chip} initial={reduced ? false : { opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : transitions.press}>
                     <span className={styles.chipText}>{c}</span>

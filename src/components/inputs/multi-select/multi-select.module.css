@@ -3,21 +3,22 @@
 .control { position: relative; min-width: 0; }
 .label { margin-bottom: var(--field-gap); font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--leading-body); }
 /* The trigger anchors the menu, so press feedback stays in color; it never scales. */
-.trigger { position: relative; display: flex; width: 100%; min-height: var(--field-height); align-items: center; gap: var(--space-2); border: var(--border-width) solid var(--field-border); border-radius: var(--radius-control); padding: calc(var(--space-1) + var(--space-px)) var(--field-pad-x); background: var(--focus-edge) / 0% var(--border-width-thick), var(--field-bg); box-shadow: var(--field-shadow); color: var(--foreground); font: inherit; font-size: var(--text-field); text-align: left; cursor: pointer; transition: var(--transition-field); }
+.trigger { position: relative; display: flex; width: 100%; min-height: var(--field-height); align-items: center; gap: var(--space-2); border: var(--border-width) solid var(--field-border); border-radius: var(--radius-control); padding: 0 var(--field-pad-x); background: var(--focus-edge) / 0% var(--border-width-thick), var(--field-bg); box-shadow: var(--field-shadow); color: var(--foreground); font: inherit; font-size: var(--text-field); text-align: left; cursor: pointer; transition: var(--transition-field); }
 @media (hover: hover) and (pointer: fine) { .trigger:hover:not(:disabled):not(:focus-visible) { border-color: var(--field-border-hover); } }
 .trigger:focus-visible { outline: none; border-color: var(--accent-line); background-size: 100% var(--border-width-thick); }
 .trigger[aria-expanded="true"] { border-color: var(--accent-line); background-size: 100% var(--border-width-thick); }
 .trigger:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; background: var(--surface-muted); box-shadow: none; }
 /* The clear button sits just before the chevron; the value makes room for it, so the chevron never moves. */
 .hasClear .value { margin-inline-end: calc(var(--control-height-xs) + var(--space-1)); }
-.value { position: relative; display: flex; min-width: 0; min-height: calc(var(--field-height) - var(--border-width) * 2 - var(--space-1) * 2); flex: 1; align-items: center; overflow: hidden; }
+.value { position: relative; display: flex; min-width: 0; min-height: calc(var(--field-height) - var(--border-width) * 2); flex: 1; align-items: center; overflow: hidden; container-type: inline-size; }
 .placeholder, .description { color: var(--text-muted); }
 .placeholder { position: absolute; inset: 0; display: flex; align-items: center; overflow: hidden; white-space: nowrap; font-size: var(--text-field); }
 .slot { display: flex; flex: 0 1 auto; min-width: 0; overflow: hidden; }
 .slot:has(.more) { flex-shrink: 0; }
 .chip, .more { box-sizing: border-box; display: flex; flex: 0 0 auto; align-items: center; max-width: calc(var(--unit) * 36); min-height: var(--chip-height); overflow: hidden; margin-right: var(--space-1); border: var(--border-width) solid var(--accent-line); border-radius: var(--chip-radius); padding: 0 var(--chip-pad-x); background: var(--accent-soft); color: var(--link-accent); text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-xs); }
-/* On narrow fields chips shorten with an ellipsis instead of being cut off behind the clear button. */
-.chip { display: block; flex: 0 1 auto; min-width: 0; line-height: calc(var(--chip-height) - var(--border-width) * 2); }
+/* A chip keeps its own width while its slot opens, so the label is never retyped letter by letter as it arrives. A label
+   wider than a narrow field still shortens with an ellipsis. */
+.chip { display: block; flex: 0 0 auto; max-width: min(calc(var(--unit) * 36), calc(100cqi - var(--space-1))); min-width: 0; line-height: calc(var(--chip-height) - var(--border-width) * 2); }
 .more { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 .count { display: inline-grid; }
 .count > span { grid-area: 1 / 1; }
@@ -37,13 +38,14 @@
 .glide { border-radius: var(--menu-item-radius); background: var(--accent-soft); }
 .option { position: relative; display: flex; width: 100%; min-height: var(--menu-item-height); align-items: center; gap: var(--space-3); border: 0; border-radius: var(--menu-item-radius); padding: 0 var(--menu-item-pad-x); background: transparent; color: var(--foreground); font: inherit; font-size: var(--text-sm); text-align: left; cursor: pointer; }
 .option > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.empty { margin: 0; padding: var(--space-2) var(--menu-item-pad-x); color: var(--text-muted); font-size: var(--text-sm); }
 .option:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
 /* The same square as the checkbox, so an unchosen row still reads as something you can tick. */
 .box { display: grid; flex: none; width: var(--check-size); height: var(--check-size); place-items: center; border: var(--border-width) solid var(--field-border-hover); border-radius: var(--radius-xs); background: var(--field-bg); color: var(--control-glyph); transition: background-color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard); }
 .option[aria-selected="true"] .box { border-color: var(--control-on); background: var(--control-on); }
 .check { width: var(--icon-xs); height: var(--icon-xs); }
 .trigger[aria-invalid="true"] { border-color: var(--danger); }
-.error { padding-top: var(--field-gap); color: var(--danger); font-size: var(--text-xs); line-height: var(--leading-body); }
+.error { padding-top: var(--field-gap); color: var(--danger-text); font-size: var(--text-xs); line-height: var(--leading-body); }
 @media (prefers-reduced-motion: reduce) { .trigger, .chevron, .box { transition: none; } }
 @media (pointer: coarse), (max-width: 640px) {
   .field :is(.trigger, .option, .clear) { min-height: var(--touch-target); }

@@ -58,6 +58,7 @@ export function PriceFilter({ prices }: { prices: number[] }) {
 | `thumbLabels` | `[string, string]` |  |  |
 | `name` | `string` |  | Submits the range with a form, one hidden input per thumb. |
 | `disabled` | `boolean` |  |  |
+| `emptyMessage` | `string` | `"Nothing to filter yet"` | Shown instead of the chart when `data` is empty. |
 | `className` | `string` |  |  |
 
 ## Composition
@@ -68,7 +69,7 @@ Built from: `animated-counter`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--control-height-sm`, `--foreground`, `--radius-control`, `--ring-strong`, `--shadow-floating`, `--slider-thumb`, `--slider-track`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-soft`, `--border-strong`, `--control-height-sm`, `--foreground`, `--radius-control`, `--ring-strong`, `--shadow-floating`, `--slider-thumb`, `--slider-track`, `--text-muted`, `--text-secondary`
 
 ## Density
 

@@ -285,7 +285,7 @@ export function DragConfirm({
         <motion.div className={styles.fill} aria-hidden="true" style={{ x: fillShift, opacity: phase === 'idle' ? fillOpacity : 0 }} />
         {max > 0 && <span className={styles.tear} aria-hidden="true" style={{ left: tear }} />}
       </motion.div>
-      <motion.span key={`label-${failures}`} className={styles.instruction} aria-hidden="true" data-error={failed || undefined} animate={{ opacity: phase === 'idle' ? 1 : 0, x: failed && !reduced ? shake.animate.x : 0 }} transition={shake.transition}>
+      <motion.span key={`label-${failures}`} className={styles.instruction} aria-hidden="true" data-error={failed || undefined} animate={{ opacity: phase === 'idle' ? 1 : 0, x: failed && !reduced ? shake.animate.x : 0 }} transition={{ ...shake.transition, opacity: reduced ? instant : transitions.instant }}>
         <span>{instruction}</span>
       </motion.span>
       {phase === 'idle' && (
@@ -299,7 +299,8 @@ export function DragConfirm({
         initial={false}
         style={{ left: rest + track }}
         animate={{ opacity: phase === 'idle' ? 0 : 1 }}
-        transition={reduced ? instant : transitions.enter}
+        // The instruction is gone before the status shows, so two sentences never share the track.
+        transition={reduced ? instant : phase === 'idle' ? transitions.instant : { ...transitions.enter, delay: duration.instant }}
       >
         <span ref={message}>{statusText}</span>
       </motion.span>

@@ -44,6 +44,7 @@ import { ModelPicker } from './components/ui-system/blocks/ai/model-picker'
 | `defaultOpen` | `boolean` | `false` | Opens the menu on first render. |
 | `onOpenChange` | `(open: boolean) => void` |  | Called when the menu opens or closes. |
 | `showSummary` | `boolean` | `true` | Shows the short review of the chosen model under the pill. |
+| `showSample` | `boolean` | `models === sampleModels` | Lets someone ask the chosen model a sample question and compare the last replies. On with the sample catalog, needs `showSummary`. |
 | `variant` | `'pill' \| 'inline'` | `'pill'` | `pill` is the standalone control; `inline` is a quieter, smaller button for a composer or settings toolbar. |
 | `className` | `string` |  | Class on the root element. |
 
@@ -63,11 +64,11 @@ Used by: `model-compare`, `orchestration`, `prompt-composer`, `prompt-lab`, `sch
 
 ## Tokens
 
-`--accent`, `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--foreground`, `--indicator-radius`, `--menu-item-pad-x`, `--menu-item-radius`, `--menu-pad`, `--radius-control`, `--radius-panel`, `--ring`, `--shadow-control`, `--shadow-floating`, `--surface-muted`, `--surface-selected`, `--text-muted`, `--text-secondary`
+`--accent`, `--card-edge`, `--card-pad`, `--card-shadow`, `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--foreground`, `--indicator-radius`, `--menu-item-pad-x`, `--menu-item-radius`, `--menu-pad`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--shadow-control`, `--shadow-floating`, `--surface`, `--surface-muted`, `--surface-selected`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--radius-control`, `--radius-panel`, `--space-10`, `--space-3`, `--space-4`.
+Follows the density mode through `--card-pad`, `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-10`, `--space-3`, `--space-4`, `--space-5`.
 
 ## Motion
 
@@ -75,6 +76,7 @@ Follows the density mode through `--control-height-lg`, `--control-height-md`, `
 - A `GlideHighlight` follows the pointer and keyboard between rows.
 - Presets: `collapse`, `transitions`.
 - Entrances and exits are animated and can be interrupted.
+- Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 

@@ -6,11 +6,16 @@
 .plot[data-narrow] { --label-w: 0px; }
 .axis { position: relative; height: var(--space-6); margin-inline-start: calc(var(--rank-w) + var(--label-w)); }
 .tick { position: absolute; top: 0; translate: -50% 0; color: var(--text-muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; white-space: nowrap; animation: rise-in var(--duration-standard) var(--ease-enter) both; }
-.rows { position: relative; }
+/* A row leaving or joining the top places is cut at the edge of the plot, so it never prints over the timeline. */
+.rows { position: relative; overflow-y: clip; }
 .grid { position: absolute; inset: 0; margin-inline-start: calc(var(--rank-w) + var(--label-w)); border-inline-start: var(--border-width) solid var(--border-strong); pointer-events: none; }
 .line { position: absolute; top: 0; bottom: 0; width: var(--border-width); background: var(--border-subtle); }
 .row { position: absolute; inset-inline: 0; top: 0; display: grid; grid-template-columns: var(--rank-w) var(--label-w) minmax(0, 1fr); align-items: center; border-radius: var(--radius-control); }
 .row[data-reading] { background: var(--highlight); }
+/* Rows are stacked by place and their text is opaque, so two rows passing each other cover one another. */
+.place, .name, .value { background: var(--surface); }
+.name, .value { justify-self: start; max-width: 100%; border-radius: var(--radius-2xs); }
+.row[data-reading] :is(.place, .name, .value) { background: transparent; }
 .place { color: var(--text-muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; text-align: center; }
 .name { overflow: hidden; padding-inline-end: var(--space-3); color: var(--text-secondary); text-overflow: ellipsis; white-space: nowrap; }
 .row[data-reading] .name, .row[data-highlight] .name { color: var(--foreground); font-weight: var(--weight-medium); }

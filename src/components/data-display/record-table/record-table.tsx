@@ -2,8 +2,9 @@
 import { iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowUp, ChevronsUpDown, RotateCcw, Search } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
-import { enter, fade, transitions } from '../../../design-system/motion/presets'
+import { useRef, useState, type ReactNode } from 'react'
+import { collapse, enter } from '../../../design-system/motion/presets'
+import { useRowFlow } from '../sortable-data-table/row-flow'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { Swap } from '../../kit/kit'
 import { Button } from '../../actions/button/button'
@@ -48,7 +49,9 @@ export function RecordTable<T extends { id: string }>({ rows = projects as unkno
   if (sort) shown = [...shown].sort((a, b) => sort.dir * String(a[sort.key]).localeCompare(String(b[sort.key]), 'en', { numeric: true }))
   const all = shown.length > 0 && shown.every((r) => selected.includes(r.id))
   const bar = reduced ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } } : enter
-  const rowMotion = reduced ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } } : fade
+  const tableRef = useRef<HTMLTableElement>(null)
+  const scrollRef = useRef<HTMLDivElement>(null)
+  useRowFlow(tableRef, scrollRef, shown.map((r) => r.id), 1, sort ? `${sort.key}:${sort.dir}` : '', false, Boolean(reduced))
   return (
     <section className={styles.panel} data-house="" aria-label={label}>
       <div className={styles.band}>
@@ -74,8 +77,8 @@ export function RecordTable<T extends { id: string }>({ rows = projects as unkno
         )}
       </AnimatePresence>
       </div>
-      <div className={styles.scroll} tabIndex={0} role="region" aria-label={`${label} table`}>
-        <table className={styles.table}>
+      <div ref={scrollRef} className={styles.scroll} tabIndex={0} role="region" aria-label={`${label} table`}>
+        <table ref={tableRef} className={styles.table}>
           <thead>
             <tr>
               {columns.map((c) => (
@@ -90,26 +93,28 @@ export function RecordTable<T extends { id: string }>({ rows = projects as unkno
             </tr>
           </thead>
           <tbody>
-            <AnimatePresence initial={false}>
               {shown.map((r) => (
-                <motion.tr key={r.id} layout={reduced ? false : 'position'} {...rowMotion} transition={transitions.layout} aria-selected={selected.includes(r.id)}>
+                <tr key={r.id} data-key={r.id} data-row={r.id} aria-selected={selected.includes(r.id)}>
                   {columns.map((c, i) => (
                     <td key={c.key}>{i === 0 && onOpen ? <button type="button" className={styles.openBtn} onClick={() => onOpen(r)}>{c.render?.(r) ?? String(r[c.key])}</button> : c.render?.(r) ?? String(r[c.key])}</td>
                   ))}
                   <td className={styles.pick}><Checkbox aria-label={`Select ${String(r[columns[0].key])}`} checked={selected.includes(r.id)} onCheckedChange={(v) => setSelected(v ? [...selected, r.id] : selected.filter((x) => x !== r.id))} /></td>
-                </motion.tr>
+                </tr>
               ))}
-            </AnimatePresence>
           </tbody>
         </table>
       </div>
       {!shown.length && <p className={styles.empty} role="status">{empty}</p>}
-      {removed.length > 0 && (
-        <footer className={styles.foot}>
-          <span role="status">{removed.length} removed</span>
-          <Button size="sm" variant="secondary" onClick={() => setRemoved([])}>Undo</Button>
-        </footer>
-      )}
+      <AnimatePresence initial={false}>
+        {removed.length > 0 && (
+          <motion.div className={styles.footClip} {...collapse} {...(reduced ? { initial: false, transition: { duration: 0 } } : null)}>
+            <footer className={styles.foot}>
+              <span role="status">{removed.length} removed</span>
+              <Button size="sm" variant="secondary" onClick={() => setRemoved([])}>Undo</Button>
+            </footer>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   )
 }

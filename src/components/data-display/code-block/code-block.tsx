@@ -186,7 +186,7 @@ export function CodeBlock({ code: source = "", tabs, filename: sourceName, langu
           {highlightLines?.filter(line => line >= 1 && line <= lineCount).map(line => <span key={line} className={styles.mark} style={{ "--line": line - 1 } as CSSProperties} aria-hidden="true" />)}
           {lineNumbers && <span className={styles.gutter} aria-hidden="true">{Array.from({ length: lineCount }, (_, line) => <span key={line} data-mark={highlightLines?.includes(line + 1) || undefined}>{line + 1}</span>)}</span>}
           <AnimatePresence initial={false} mode="popLayout">
-            <motion.code key={code} className={styles.code} initial={reduced ? false : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, transition: textExit }} transition={reduced ? { duration: 0 } : textEnter}>{highlight(code, displayLanguage)}</motion.code>
+            <motion.code key={code} className={styles.code} initial={reduced ? false : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, transition: textExit }} transition={reduced ? { duration: 0 } : { ...textEnter, delay: motionTokens.duration.instant }}>{highlight(code, displayLanguage)}</motion.code>
           </AnimatePresence>
         </pre>
       </motion.div>

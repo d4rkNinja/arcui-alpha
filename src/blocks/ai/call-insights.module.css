@@ -13,7 +13,6 @@
 .riskIn { display: inline-flex; align-items: center; gap: var(--space-1); }
 
 .section { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
-.section + .section { padding-top: var(--space-6); border-top: var(--border-width) solid var(--border-subtle); }
 .band { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); min-width: 0; }
 .h { display: inline-flex; align-items: center; gap: var(--space-2); margin: 0; margin-inline-end: auto; font: var(--weight-medium) var(--text-base) / var(--leading-snug) var(--font-body); }
 .spark { color: var(--link-accent); }
@@ -40,7 +39,8 @@
 .types { display: inline-flex; flex-wrap: wrap; gap: var(--space-3); }
 .types span { display: inline-flex; align-items: center; gap: var(--space-1); }
 
-.quote { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); border-radius: var(--radius-panel); background: var(--surface-muted); }
+.quote { display: flex; flex-direction: column; gap: var(--space-3); padding-inline-start: var(--space-3); border-inline-start: var(--border-width-thick) solid var(--accent); }
+.quoteActions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 .qHead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
 .avatar { flex: none; width: var(--space-8); height: var(--space-8); border-radius: var(--radius-pill); }
 .avatar[data-small] { width: var(--space-6); height: var(--space-6); }
@@ -88,3 +88,5 @@
   .types { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .spin { animation: none; } .line i, .w, .marker { transition: none; } }
+/* Markers are small on purpose; touch screens get a full size hit area around them. */
+@media (pointer: coarse) { .marker::after { content: ''; position: absolute; inset: calc((var(--marker) - var(--touch-target)) / 2); } }

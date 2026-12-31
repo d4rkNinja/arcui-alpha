@@ -178,7 +178,8 @@ export function FolderStack({ items = SAMPLE, label = 'Moodboard', open: openPro
           className={styles.trigger}
           aria-expanded={open}
           aria-controls={`${uid}-files`}
-          onClick={() => { pinned.current = !open; setOpen(!open) }}
+          // A click on a folder that hover already opened keeps it open; the next click closes it.
+          onClick={() => { if (open && !pinned.current) { pinned.current = true; return } pinned.current = !open; setOpen(!open) }}
         >
           <span className={styles.label}>{label}</span>
           <span className={styles.count}>{count} {count === 1 ? 'file' : 'files'}</span>

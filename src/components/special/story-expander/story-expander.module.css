@@ -35,7 +35,7 @@
   list-style: none;
 }
 
-.item { position: relative; min-width: 0; }
+.item { position: relative; min-width: 0; isolation: isolate; }
 .item[data-returning] { z-index: var(--z-raised); }
 
 .row {

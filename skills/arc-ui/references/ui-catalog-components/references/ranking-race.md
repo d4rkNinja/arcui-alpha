@@ -65,7 +65,8 @@ Follows the density mode through `--control-height-lg`, `--radius-control`, `--s
 
 ## Motion
 
-- Presets: `transitions`.
+- Presets: `fade`, `transitions`.
+- Entrances and exits are animated and can be interrupted.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 

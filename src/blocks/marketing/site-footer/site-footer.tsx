@@ -12,6 +12,7 @@ import { Button } from "../../../components/actions/button/button";
 import { InputGroup, InputGroupInput } from "../../../components/inputs/input-group/input-group";
 import SegmentedControl from "../../../components/inputs/segmented-control/segmented-control";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
+import { useReveal } from "../customer-logos-reveal";
 import styles from "./site-footer.module.css";
 
 export type SiteFooterVariant = "columns" | "minimal" | "logo";
@@ -167,6 +168,7 @@ export const SiteFooter = forwardRef<HTMLElement, SiteFooterProps>(function Site
   className,
 }, ref) {
   const reduced = !!useReducedMotion();
+  const reveal = useReveal();
   const [currentYear] = useState(() => new Date().getFullYear());
   const brandNode = <FooterLink link={{ label: brand.name, href: brand.href }} onNavigate={onNavigate} className={styles.brand} />;
   const brandWithMark = <span className={styles.brandRow}>{brand.mark ?? <BrandMark className={styles.brandMark} />}{brandNode}</span>;
@@ -204,7 +206,7 @@ export const SiteFooter = forwardRef<HTMLElement, SiteFooterProps>(function Site
   }
 
   return <footer ref={ref} className={[styles.footer, variant === "logo" ? styles.logo : "", className].filter(Boolean).join(" ")}>
-    <div className={styles.top}>
+    <div className={styles.top} {...reveal}>
       <div className={styles.intro}>
         {brandWithMark}
         {tagline && <p className={styles.tagline}>{tagline}</p>}

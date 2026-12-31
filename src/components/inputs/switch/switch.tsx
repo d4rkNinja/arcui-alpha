@@ -4,6 +4,9 @@
 import { forwardRef, useId, useState } from "react";
 import type { ComponentPropsWithoutRef, ElementRef } from "react";
 import * as SwitchPrimitive from "@radix-ui/react-switch";
+import { AnimatePresence, motion } from "motion/react";
+import { collapse } from "../../../design-system/motion/presets";
+import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import styles from "./switch.module.css";
 
 export interface SwitchProps extends ComponentPropsWithoutRef<typeof SwitchPrimitive.Root> {
@@ -23,6 +26,7 @@ export const Switch = forwardRef<ElementRef<typeof SwitchPrimitive.Root>, Switch
   ref,
 ) {
   const generatedId = useId();
+  const reduced = useReducedMotion();
   const [internal, setInternal] = useState(defaultChecked ?? false);
   const on = checked ?? internal;
   const descriptionId = `${id ?? generatedId}-description`;
@@ -50,7 +54,7 @@ export const Switch = forwardRef<ElementRef<typeof SwitchPrimitive.Root>, Switch
           <svg className={styles.tick} viewBox="0 0 12 12"><path pathLength={1} d="M3 6.25 5.1 8.3 9 4" /></svg>
         </span>
       </span>
-      {label || description || error ? <span className={styles.copy}>{label ? <span className={styles.label}>{label}</span> : null}{description ? <span id={descriptionId} className={styles.description}>{description}</span> : null}{error ? <span id={errorId} className={styles.error} role="alert">{error}</span> : null}</span> : null}
+      {label || description || error ? <span className={styles.copy}>{label ? <span className={styles.label}>{label}</span> : null}{description ? <span id={descriptionId} className={styles.description}>{description}</span> : null}<AnimatePresence initial={false}>{error ? <motion.span key="error" className={styles.errorSlot} {...collapse} transition={reduced ? { duration: 0 } : collapse.transition}><span id={errorId} className={styles.error} role="alert">{error}</span></motion.span> : null}</AnimatePresence></span> : null}
     </SwitchPrimitive.Root>
   );
 });

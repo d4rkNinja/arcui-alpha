@@ -23,12 +23,12 @@ const periods: Record<string, { segments: SplitSegment[]; previous: number; span
 }
 const usd: Intl.NumberFormatOptions = { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }
 
-/** A value that rolls vertically when its text changes. */
+/** A value that rises into place when its text changes. The old one leaves at once, so the two never overlap. */
 function Roll({ value, reduced }: { value: string; reduced: boolean }) {
   return (
     <span className={s.roll}>
       <AnimatePresence mode="popLayout" initial={false}>
-        <motion.span key={value} className={s.rollText} initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? { opacity: 0 } : { opacity: 0, y: -8 }} transition={reduced ? transitions.instant : transitions.enter}>{value}</motion.span>
+        <motion.span key={value} className={s.rollText} initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0 } }} transition={reduced ? transitions.instant : transitions.enter}>{value}</motion.span>
       </AnimatePresence>
     </span>
   )

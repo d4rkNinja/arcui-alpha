@@ -77,7 +77,7 @@ Built from: `animated-counter`.
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-height`, `--field-pad-x`, `--field-shadow`, `--foreground`, `--radius-control`, `--success`, `--surface-muted`, `--text-muted`
+`--accent`, `--accent-line`, `--border-strong`, `--danger`, `--danger-text`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-height`, `--field-pad-x`, `--field-shadow`, `--foreground`, `--radius-control`, `--success-text`, `--surface-muted`, `--text-muted`
 
 ## Density
 

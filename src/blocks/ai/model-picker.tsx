@@ -14,6 +14,7 @@ import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { Button } from '../../components/actions/button/button'
 import { AnimatedCounter } from '../../components/data-display/animated-counter/animated-counter'
 import { markShapes, type MarkName } from './model-picker-art'
+import { ModelTry } from './model-picker-try'
 import s from './model-picker.module.css'
 
 export type Effort = 'low' | 'medium' | 'high' | 'xhigh' | 'max'
@@ -162,6 +163,8 @@ export interface ModelPickerProps {
   onOpenChange?: (open: boolean) => void
   /** Shows the short review of the chosen model under the pill. */
   showSummary?: boolean
+  /** Lets someone ask the chosen model a sample question and compare the last replies. On with the sample catalog, needs `showSummary`. */
+  showSample?: boolean
   /** `pill` is the standalone control; `inline` is a quieter, smaller button for a composer or settings toolbar. */
   variant?: 'pill' | 'inline'
   /** Class on the root element. */
@@ -183,6 +186,7 @@ export function ModelPicker({
   defaultOpen = false,
   onOpenChange,
   showSummary = true,
+  showSample = models === sampleModels,
   variant = 'pill',
   className,
 }: ModelPickerProps) {
@@ -246,7 +250,7 @@ export function ModelPicker({
   )
 
   return (
-    <div className={`${s.root} ${className ?? ''}`} data-variant={variant}>
+    <div className={`${s.root} ${className ?? ''}`} data-variant={variant} data-summary={showSummary || undefined}>
       <Menu.Root open={isOpen} onOpenChange={setOpen}>
         <Menu.Trigger asChild>
           <Button variant={variant === 'inline' ? 'ghost' : 'secondary'} size={variant === 'inline' ? 'sm' : 'md'} type="button" className={s.pill}>
@@ -325,6 +329,7 @@ export function ModelPicker({
           <p className={s.note}>{models === sampleModels ? 'Sample models and prices, per million tokens.' : 'Prices per million tokens.'}</p>
         </section>
       )}
+      {showSummary && showSample && <ModelTry model={model} effort={current} effortText={(e) => effortLabel[e]} />}
       <p className={s.sr} role="status" aria-live="polite">{status}</p>
     </div>
   )

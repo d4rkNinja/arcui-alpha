@@ -121,6 +121,11 @@
   background: var(--accent-soft);
 }
 
+/* The pill clips its overflow, so the ring is drawn inside each part. The global rule reads this variable. */
+.pill {
+  --focus-outline-offset: calc(var(--focus-outline-width) * -1);
+}
+
 .note {
   position: absolute;
   right: 0;
@@ -254,3 +259,6 @@
     display: none;
   }
 }
+
+.cardFooter { flex-wrap: wrap; }
+.place { flex: 1 0 100%; }

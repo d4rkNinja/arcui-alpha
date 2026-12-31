@@ -3,6 +3,9 @@
 .root { --thumb: calc(var(--slider-thumb) + var(--space-2)); --track: calc(var(--slider-track) + var(--space-1)); --thumb-rest: 0 0 0 var(--border-width) var(--ring-strong), var(--control-thumb-shadow); --thumb-held: inset 0 0 0 var(--border-width-thick) var(--control-fill), var(--control-thumb-shadow); display: grid; width: 100%; min-width: 0; color: var(--foreground); font-size: var(--text-sm); line-height: var(--leading-body); letter-spacing: var(--tracking-body); user-select: none; -webkit-user-select: none; }
 .header { display: flex; min-width: 0; align-items: baseline; justify-content: space-between; gap: var(--space-4); }
 .label { min-width: 0; font-weight: var(--weight-medium); }
+/* The bubble floats above the thumb, so a slider that shows one keeps that room free of its label and value. */
+.root[data-bubble] .header { margin-bottom: calc(var(--unit) * 8); }
+@media (pointer: coarse) { .root[data-bubble] .header { margin-bottom: calc(var(--unit) * 10); } }
 .root[data-size="lg"] .header { flex-direction: column; align-items: flex-start; gap: var(--space-1); margin-bottom: var(--space-2); }
 .root[data-size="lg"] .label { color: var(--text-secondary); font-weight: var(--weight-regular); }
 .root[data-size="lg"] .readout { font-size: var(--text-3xl); line-height: var(--leading-display); letter-spacing: var(--tracking-display); }

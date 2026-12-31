@@ -1478,7 +1478,9 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
       onKeyDown={onKeyDown}
       onPaste={onPaste}
       onDrop={event => event.preventDefault()}
-      onPointerDown={() => { dragging.current = true; }}
+      // A pressed editor shows its caret; one reached by keyboard also draws a ring.
+      onPointerDown={event => { dragging.current = true; event.currentTarget.dataset.pointer = ""; }}
+      onBlur={event => { delete event.currentTarget.dataset.pointer; }}
       onCompositionEnd={() => { record("type", true); emit(); }}
     />
     <span className={styles.srOnly} aria-live="polite">{announce}</span>
@@ -1497,6 +1499,9 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
         exit={reduced ? { opacity: 0 } : { opacity: 0, scale: .96, transition: { duration: duration.exit * .8, ease: standard } }}
         transition={reduced ? { duration: 0 } : { ...spring.snappy, opacity: { duration: duration.fast, ease: enter } }}
         onKeyDown={onToolbarKey}
+        // The surface clips its faces only once it has arrived: Chromium keeps the zero-size clip of an unplaced bar
+        // for the whole entrance, which showed an empty capsule until the animation ended.
+        onAnimationComplete={() => rootRef.current?.querySelector(`[data-toolbar="${uid}"]`)?.setAttribute("data-settled", "")}
       >
         <AnimatePresence initial={false}>
           {face === "format" ? <Face key="format" reduced={reduced} onSize={onFaceSize}>

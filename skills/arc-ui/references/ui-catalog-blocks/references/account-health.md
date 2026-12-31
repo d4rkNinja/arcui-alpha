@@ -46,11 +46,11 @@ Used by: `crm-app`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--foreground`, `--radius-panel`, `--radius-surface`, `--shadow-resting`, `--surface`, `--surface-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--foreground`, `--radius-surface`, `--shadow-resting`, `--surface`, `--surface-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--radius-panel`, `--radius-surface`, `--space-10`, `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--space-8`.
+Follows the density mode through `--radius-surface`, `--space-10`, `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--space-8`.
 
 ## Motion
 

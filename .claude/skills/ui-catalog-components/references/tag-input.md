@@ -44,23 +44,26 @@ export function TopicsField() {
 | `id` | `string` |  |  |
 | `validate` | `(tag: string) => string \| null` |  | Returns why a value cannot be added, or null when it can. The text stays in the field so it can be fixed. |
 | `suggestions` | `string[]` | `[]` | Common values offered under the field; choosing one adds it. |
+| `disabled` | `boolean` | `false` | Nothing can be added or removed, and the field reads as unavailable. |
+| `readOnly` | `boolean` | `false` | The tags can be read and copied but not changed: no remove buttons, suggestions or typing. |
 
 ## Composition
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
+Built from: `button`.
+
 ## Tokens
 
-`--accent`, `--accent-line`, `--accent-soft`, `--accent-subtle`, `--border-strong`, `--chip-height`, `--chip-radius`, `--control-height-sm`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-gap`, `--field-height`, `--field-shadow`, `--foreground`, `--radius-control`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-line`, `--accent-soft`, `--accent-subtle`, `--border-strong`, `--card-edge`, `--card-pad`, `--card-shadow`, `--chip-height`, `--chip-radius`, `--control-height-sm`, `--danger`, `--danger-text`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-gap`, `--field-height`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-panel`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--chip-height`, `--control-height-sm`, `--field-height`, `--radius-control`, `--space-3`.
+Follows the density mode through `--card-pad`, `--chip-height`, `--control-height-sm`, `--field-height`, `--radius-control`, `--radius-panel`, `--space-3`, `--space-4`.
 
 ## Motion
 
 - Entrances and exits are animated and can be interrupted.
-- Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 

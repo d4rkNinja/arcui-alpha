@@ -60,7 +60,7 @@ Built from: `segmented-control`.
 
 ## Density
 
-Follows the density mode through `--card-pad`, `--radius-control`, `--radius-surface`, `--space-3`, `--space-3-5`, `--space-5`, `--space-6`, `--space-8`.
+Follows the density mode through `--card-pad`, `--radius-control`, `--radius-surface`, `--space-3`, `--space-3-5`, `--space-4`, `--space-5`, `--space-6`, `--space-8`.
 
 ## Motion
 
@@ -75,6 +75,7 @@ Follows the density mode through `--card-pad`, `--radius-control`, `--radius-sur
 ## Responsive
 
 - Adapts to its container width.
+- Grows targets to 44px on touch screens.
 
 ## Anti-patterns
 

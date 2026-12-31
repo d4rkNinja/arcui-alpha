@@ -59,8 +59,9 @@ Follows the density mode through `--card-pad`, `--control-height-md`, `--control
 
 - A travelling `ElasticIndicator` marks the selection.
 - A `GlideHighlight` follows the pointer and keyboard between rows.
-- Presets: `transitions`.
+- Presets: `enter`, `fade`, `transitions`.
 - Entrances and exits are animated and can be interrupted.
+- Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 

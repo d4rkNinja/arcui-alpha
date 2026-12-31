@@ -54,7 +54,7 @@ import { SiteFooter } from './components/ui-system/blocks/marketing/site-footer/
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`, `input-group`, `segmented-control`.
+Built from: `button`, `customer-logos`, `input-group`, `segmented-control`.
 Used by: `marketing-site`.
 
 ## Tokens

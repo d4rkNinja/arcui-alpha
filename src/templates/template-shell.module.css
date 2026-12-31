@@ -12,7 +12,7 @@
 .state { display: inline-flex; align-items: center; }
 .demo { display: inline-flex; }
 
-.site { width: 100%; min-width: 0; box-sizing: border-box; container-type: inline-size; overflow: clip; border: var(--border-width) solid var(--border); border-radius: var(--radius-panel); background: var(--background); color: var(--foreground); font: var(--weight-regular) var(--text-sm) / var(--leading-body) var(--font-body); }
+.site { display: flex; flex-direction: column; width: 100%; min-width: 0; min-height: var(--height-screen); box-sizing: border-box; container-type: inline-size; overflow: clip; border: var(--border-width) solid var(--border); border-radius: var(--radius-panel); background: var(--background); color: var(--foreground); font: var(--weight-regular) var(--text-sm) / var(--leading-body) var(--font-body); }
 .siteBar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); padding: var(--space-2) var(--space-4); border-bottom: var(--border-width) solid var(--border); background: var(--surface); }
 .siteBrand { display: flex; align-items: center; gap: var(--space-2); min-width: 0; margin: 0; font-family: var(--font-display); font-size: var(--text-lg); font-weight: var(--weight-medium); white-space: nowrap; }
 .monogram { display: inline-grid; width: var(--control-height-xs); height: var(--control-height-xs); place-items: center; border-radius: var(--radius-control); background: var(--accent); color: var(--accent-foreground); font-size: var(--text-sm); }
@@ -20,7 +20,15 @@
 .current { z-index: -1; border-radius: var(--radius-control); background: var(--surface-muted); }
 .siteTools { display: flex; align-items: center; gap: var(--space-2); margin-inline-start: auto; }
 .themeIcon { display: inline-flex; }
-.siteContent { display: flex; box-sizing: border-box; width: 100%; max-width: var(--width-page); min-width: 0; margin-inline: auto; padding: var(--space-6) var(--card-pad); flex-direction: column; gap: var(--card-gap); }
+.siteContent { display: flex; flex: 1; box-sizing: border-box; width: 100%; max-width: var(--width-page); min-width: 0; margin-inline: auto; padding: var(--space-6) var(--card-pad); flex-direction: column; gap: var(--card-gap); }
+
+/* A page that is one full frame of its own, such as a docs reader, meets the top bar without a second box around it. */
+.siteContent[data-flush] { max-width: none; padding: 0; gap: 0; }
+.siteContent[data-flush] .docs { flex: 1; max-height: none; border: 0; border-radius: 0; }
+/* The width the story grid draws at, so the intro above it starts on the same edge. */
+.page > .column:not(:empty) { max-width: calc(var(--unit) * 180); margin-inline: auto; }
+/* A wider centred column for a public page that shows work side by side. */
+.page > .showcase:not(:empty) { max-width: calc(var(--unit) * 232); margin-inline: auto; }
 
 /* Page intro and supporting copy for templates that write their own. */
 .intro { display: grid; gap: var(--space-3); padding-block: var(--space-6); }

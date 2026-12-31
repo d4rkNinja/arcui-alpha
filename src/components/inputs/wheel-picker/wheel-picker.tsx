@@ -7,6 +7,7 @@ import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { clamp, cx } from '../../../utilities/cx'
 import { Button } from '../../actions/button/button'
+import SegmentedControl from '../segmented-control/segmented-control'
 import styles from './wheel-picker.module.css'
 
 /** A reel that turns one column of choices, with momentum, snapping and a rubber band at the ends. */
@@ -25,6 +26,7 @@ interface ReelProps {
   align?: 'start' | 'center' | 'end'
   /** Seconds to wait before an outside change spins this reel. */
   delay?: number
+  disabled?: boolean
 }
 
 function ReelItem({ pos, i, text }: { pos: MotionValue<number>; i: number; text: string }) {
@@ -45,7 +47,7 @@ interface Gesture {
   samples: { t: number; y: number }[]
 }
 
-function Reel({ label, items, index, onIndex, loop = false, align = 'center', delay = 0 }: ReelProps) {
+function Reel({ label, items, index, onIndex, loop = false, align = 'center', delay = 0, disabled = false }: ReelProps) {
   const reduced = useReducedMotion()
   const n = items.length
   const node = useRef<HTMLDivElement>(null)
@@ -68,7 +70,8 @@ function Reel({ label, items, index, onIndex, loop = false, align = 'center', de
       anim.current = animate(
         pos,
         to,
-        reduced ? transitions.instant : { ...spring.gentle, velocity, delay: wait },
+        // Reduced motion lands the reel: the shared instant preset still travels for a beat.
+        reduced ? { duration: 0 } : { ...spring.gentle, velocity, delay: wait },
       )
     },
     [pos, reduced],
@@ -108,7 +111,8 @@ function Reel({ label, items, index, onIndex, loop = false, align = 'center', de
     const el = node.current
     if (!el) return
     const onWheel = (event: WheelEvent) => {
-      if (event.deltaY === 0) return
+      // A locked reel leaves the wheel to the page.
+      if (event.deltaY === 0 || disabled) return
       event.preventDefault()
       if (event.timeStamp - lastWheel.current < 80) return
       lastWheel.current = event.timeStamp
@@ -116,10 +120,10 @@ function Reel({ label, items, index, onIndex, loop = false, align = 'center', de
     }
     el.addEventListener('wheel', onWheel, { passive: false })
     return () => el.removeEventListener('wheel', onWheel)
-  }, [go])
+  }, [go, disabled])
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.pointerType === 'mouse' && event.button !== 0) return
+    if (disabled || (event.pointerType === 'mouse' && event.button !== 0)) return
     event.currentTarget.setPointerCapture(event.pointerId)
     event.currentTarget.focus({ preventScroll: true })
     anim.current?.stop()
@@ -161,6 +165,7 @@ function Reel({ label, items, index, onIndex, loop = false, align = 'center', de
   }
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (disabled) return
     const step = { ArrowDown: 1, ArrowUp: -1, PageDown: 5, PageUp: -5 }[event.key]
     const base = Math.round(target.current)
     if (step) {
@@ -182,7 +187,8 @@ function Reel({ label, items, index, onIndex, loop = false, align = 'center', de
     <div
       ref={node}
       role="spinbutton"
-      tabIndex={0}
+      tabIndex={disabled ? -1 : 0}
+      aria-disabled={disabled || undefined}
       aria-label={label}
       aria-valuenow={index}
       aria-valuemin={0}
@@ -286,6 +292,8 @@ export interface DateReelProps {
   confirmButton?: boolean
   /** Words for translation. */
   labels?: DateReelLabels
+  /** Shows the moment without letting it change or be confirmed. */
+  disabled?: boolean
   /** Extra class on the root element. */
   className?: string
 }
@@ -316,6 +324,7 @@ export function DateReel({
   onConfirm,
   confirmButton = true,
   labels,
+  disabled = false,
   className,
 }: DateReelProps) {
   const L = { day: 'Day', month: 'Month', date: 'Date', year: 'Year', hour: 'Hour', minute: 'Minute', period: 'AM or PM', at: 'at', quickPicks: 'Quick times', confirm: 'Schedule', pending: 'Scheduling', done: 'Scheduled', failed: 'Try again', ...labels }
@@ -455,7 +464,7 @@ export function DateReel({
   const d = (order: number) => order * stagger.item * 2
 
   return (
-    <div className={cx(styles.card, className)} data-house role="group" aria-label={title}>
+    <div className={cx(styles.card, className)} data-house role="group" aria-label={title} data-disabled={disabled || undefined}>
       <div className={styles.lead}>
         {title ? <span className={styles.leadTitle}>{title}</span> : null}
         <p className={styles.summary} aria-live="polite">
@@ -474,23 +483,23 @@ export function DateReel({
           <span className={styles.lens} aria-hidden="true" />
           {mode === 'datetime' ? (
             <>
-              <Reel label={L.day} items={dayLabels} index={idx.day} onIndex={change('day')} align="end" delay={d(0)} />
-              <Reel label={L.hour} items={hours} index={idx.hour} onIndex={change('hour')} loop delay={d(1)} />
-              <Reel label={L.minute} items={minutes} index={idx.minute} onIndex={change('minute')} loop delay={d(2)} />
-              {hourCycle === 12 ? <Reel label={L.period} items={periods} index={idx.period} onIndex={change('period')} align="start" delay={d(3)} /> : <span />}
+              <Reel label={L.day} items={dayLabels} index={idx.day} onIndex={change('day')} align="end" delay={d(0)} disabled={disabled} />
+              <Reel label={L.hour} items={hours} index={idx.hour} onIndex={change('hour')} loop delay={d(1)} disabled={disabled} />
+              <Reel label={L.minute} items={minutes} index={idx.minute} onIndex={change('minute')} loop delay={d(2)} disabled={disabled} />
+              {hourCycle === 12 ? <Reel label={L.period} items={periods} index={idx.period} onIndex={change('period')} align="start" delay={d(3)} disabled={disabled} /> : <span />}
             </>
           ) : mode === 'date' ? (
             <>
-              <Reel label={L.month} items={months} index={idx.month} onIndex={change('month')} loop align="end" delay={d(0)} />
-              <Reel key={dateNumbers.length} label={L.date} items={dateNumbers} index={Math.min(idx.date, dateNumbers.length - 1)} onIndex={change('date')} delay={d(1)} />
-              <Reel label={L.year} items={years} index={idx.year} onIndex={change('year')} align="start" delay={d(2)} />
+              <Reel label={L.month} items={months} index={idx.month} onIndex={change('month')} loop align="end" delay={d(0)} disabled={disabled} />
+              <Reel key={dateNumbers.length} label={L.date} items={dateNumbers} index={Math.min(idx.date, dateNumbers.length - 1)} onIndex={change('date')} delay={d(1)} disabled={disabled} />
+              <Reel label={L.year} items={years} index={idx.year} onIndex={change('year')} align="start" delay={d(2)} disabled={disabled} />
             </>
           ) : (
             <>
               <span />
-              <Reel label={L.hour} items={hours} index={idx.hour} onIndex={change('hour')} loop delay={d(0)} />
-              <Reel label={L.minute} items={minutes} index={idx.minute} onIndex={change('minute')} loop delay={d(1)} />
-              {hourCycle === 12 ? <Reel label={L.period} items={periods} index={idx.period} onIndex={change('period')} align="start" delay={d(2)} /> : <span />}
+              <Reel label={L.hour} items={hours} index={idx.hour} onIndex={change('hour')} loop delay={d(0)} disabled={disabled} />
+              <Reel label={L.minute} items={minutes} index={idx.minute} onIndex={change('minute')} loop delay={d(1)} disabled={disabled} />
+              {hourCycle === 12 ? <Reel label={L.period} items={periods} index={idx.period} onIndex={change('period')} align="start" delay={d(2)} disabled={disabled} /> : <span />}
             </>
           )}
         </div>
@@ -503,6 +512,7 @@ export function DateReel({
                 type="button"
                 className={styles.pick}
                 aria-pressed={sameMinute(q.at, value)}
+                disabled={disabled}
                 onClick={() => commit(clampValue(q.at))}
               >
                 {q.label}
@@ -511,7 +521,7 @@ export function DateReel({
           </div>
         ) : null}
         {confirmButton ? (
-          <Button className={styles.confirm} size="lg" status={send === 'pending' ? 'loading' : send === 'done' ? 'success' : send === 'error' ? 'error' : 'idle'} successLabel={L.done} errorLabel={L.failed} onClick={() => void confirm()}>
+          <Button className={styles.confirm} size="lg" status={send === 'pending' ? 'loading' : send === 'done' ? 'success' : send === 'error' ? 'error' : 'idle'} successLabel={L.done} errorLabel={L.failed} disabled={disabled} onClick={() => void confirm()}>
             {L.confirm}
           </Button>
         ) : null}
@@ -556,5 +566,11 @@ export function WheelPicker({ dayOptions = days, onChange }: { /** Entries of th
 
 /** Preview of the send later picker. Scheduling is simulated. */
 export function WheelPickerDemo() {
-  return <DateReel onConfirm={() => new Promise<void>((resolve) => window.setTimeout(resolve, 900))} />
+  const [state, setState] = useState('draft')
+  return (
+    <div className={styles.demo}>
+      <DateReel disabled={state === 'sent'} title={state === 'sent' ? 'Already sent' : 'Send later'} onConfirm={() => new Promise<void>((resolve) => window.setTimeout(resolve, 900))} />
+      <SegmentedControl label="Message state" value={state} onValueChange={setState} options={[{ value: 'draft', label: 'Draft' }, { value: 'sent', label: 'Sent' }]} />
+    </div>
+  )
 }

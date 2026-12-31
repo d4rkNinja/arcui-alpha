@@ -15,6 +15,8 @@ export interface BillingToggleOption {
   badge?: string;
   /** Badge text once this option is selected, e.g. "You save $48". Defaults to `badge`. */
   activeBadge?: string;
+  /** This period cannot be chosen; arrow keys and dragging pass over it. */
+  disabled?: boolean;
 }
 
 export interface BillingToggleProps {
@@ -24,6 +26,8 @@ export interface BillingToggleProps {
   /** Accessible name of the group. */
   label?: string;
   size?: "md" | "lg";
+  /** Show the current period without letting it change. */
+  disabled?: boolean;
   className?: string;
 }
 
@@ -67,7 +71,7 @@ const DRAG_SLOP = 6;
  * A billing period switch. One thumb glides between the options on a critically damped spring, and
  * the savings note on the cheaper period tints and rewrites itself in place once it is chosen.
  */
-export function BillingToggle({ value, onValueChange, options = DEFAULT_OPTIONS, label = "Billing period", size = "md", className }: BillingToggleProps) {
+export function BillingToggle({ value, onValueChange, options = DEFAULT_OPTIONS, label = "Billing period", size = "md", disabled = false, className }: BillingToggleProps) {
   const reduced = !!useReducedMotion();
   const rootRef = useRef<HTMLDivElement>(null);
   const refs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -76,6 +80,8 @@ export function BillingToggle({ value, onValueChange, options = DEFAULT_OPTIONS,
   /** A horizontal drag across the track scrubs between options; the thumb springs after the pointer. */
   const drag = useRef<{ id: number; x: number; active: boolean } | null>(null);
   const [dragging, setDragging] = useState(false);
+  /** Arrow keys move the thumb at once; a pointer watches it travel. */
+  const [keyboard, setKeyboard] = useState(false);
   const endDrag = () => { drag.current = null; setDragging(false); };
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
     const state = drag.current;
@@ -87,7 +93,7 @@ export function BillingToggle({ value, onValueChange, options = DEFAULT_OPTIONS,
       setDragging(true);
     }
     const over = refs.current.findIndex(node => { const box = node?.getBoundingClientRect(); return box && event.clientX >= box.left && event.clientX < box.right; });
-    if (over >= 0 && over !== selectedIndex) onValueChange(options[over]!.value);
+    if (over >= 0 && over !== selectedIndex && !options[over]!.disabled) { setKeyboard(false); onValueChange(options[over]!.value); }
   };
 
   const measure = useCallback(() => {
@@ -107,16 +113,19 @@ export function BillingToggle({ value, onValueChange, options = DEFAULT_OPTIONS,
 
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
     const step = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0;
-    const target = event.key === "Home" ? 0 : event.key === "End" ? options.length - 1 : step ? (index + step + options.length) % options.length : -1;
-    if (target < 0) return;
+    const enabled = options.map((option, at) => option.disabled ? -1 : at).filter(at => at >= 0);
+    const from = enabled.indexOf(index);
+    const target = event.key === "Home" ? enabled[0] : event.key === "End" ? enabled[enabled.length - 1] : step ? enabled[(from + step + enabled.length) % enabled.length] : undefined;
+    if (target === undefined) return;
     event.preventDefault();
+    setKeyboard(true);
     onValueChange(options[target]!.value);
     refs.current[target]?.focus();
   };
 
   return (
-    <div ref={rootRef} role="radiogroup" aria-label={label} className={[styles.root, className].filter(Boolean).join(" ")} data-size={size} data-dragging={dragging || undefined}
-      onPointerDown={event => { if (event.button === 0 && event.isPrimary) drag.current = { id: event.pointerId, x: event.clientX, active: false }; }}
+    <div ref={rootRef} role="radiogroup" aria-label={label} className={[styles.root, className].filter(Boolean).join(" ")} data-size={size} data-dragging={dragging || undefined} data-disabled={disabled || undefined} aria-disabled={disabled || undefined}
+      onPointerDown={event => { if (!disabled && event.button === 0 && event.isPrimary) drag.current = { id: event.pointerId, x: event.clientX, active: false }; }}
       onPointerMove={onPointerMove} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag}>
       {thumb ? (
         <motion.span
@@ -124,7 +133,7 @@ export function BillingToggle({ value, onValueChange, options = DEFAULT_OPTIONS,
           aria-hidden="true"
           initial={false}
           animate={{ x: thumb.x, width: thumb.width }}
-          transition={reduced ? { duration: 0 } : glide}
+          transition={reduced || keyboard ? { duration: 0 } : glide}
         />
       ) : null}
       {options.map((option, index) => {
@@ -141,7 +150,8 @@ export function BillingToggle({ value, onValueChange, options = DEFAULT_OPTIONS,
             tabIndex={selected ? 0 : -1}
             className={styles.option}
             data-selected={selected || undefined}
-            onClick={() => onValueChange(option.value)}
+            disabled={disabled || option.disabled}
+            onClick={event => { setKeyboard(event.detail === 0); onValueChange(option.value); }}
             onKeyDown={event => onKeyDown(event, index)}
           >
             {selected && !thumb ? <span className={styles.thumbStatic} aria-hidden="true" /> : null}

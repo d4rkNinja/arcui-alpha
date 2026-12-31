@@ -129,10 +129,17 @@ function Mirror({ text, vars, active, flash }: { text: string; vars: string[]; a
   )
 }
 
-const replyFor = (v: Record<string, string>) => {
+/** The sample reply follows the template: each rule in the prompt adds or removes a sentence, so editing it changes the run. */
+const replyFor = (v: Record<string, string>, template: string) => {
   const first = (v.customer_name || 'there').split(' ')[0]
   const about = (v.ticket || 'your request').toLowerCase()
-  return `Hi ${first}, thanks for writing in about this: ${about}. I have checked invoice ${v.invoice_id || 'on your account'}. ${v.policy || ''} I will confirm the date with our billing team before promising one. If this does not solve it, I can escalate to a team lead.`
+  return [
+    /greet/i.test(template) ? `Hi ${first}, thanks for writing in about this: ${about}.` : `Thanks for writing in about this: ${about}.`,
+    template.includes('{{invoice_id}}') && `I have checked invoice ${v.invoice_id || 'on your account'}.`,
+    template.includes('{{policy}}') && (v.policy || ''),
+    /confirmed|promise a date/i.test(template) && 'I will confirm the date with our billing team before promising one.',
+    /escalat/i.test(template) && 'If this does not solve it, I can escalate to a team lead.',
+  ].filter(Boolean).join(' ')
 }
 
 export interface PromptLabProps {
@@ -169,13 +176,16 @@ export function PromptLab({ name = 'Support reply', versions = sampleVersions, p
   const [focusVar, setFocusVar] = useState<string | null>(null)
   const [run, setRun] = useState<{ phase: 'idle' | 'thinking' | 'writing' | 'done' | 'error' | 'stopped'; count: number; tick: number; failedOnce: boolean }>({ phase: 'idle', count: 0, tick: 0, failedOnce: false })
   const [live, setLive] = useState('')
+  // The last finished replies, so a new run can be compared with the one before it.
+  const [history, setHistory] = useState<{ text: string; label: string }[]>([])
+  const [against, setAgainst] = useState(false)
   const [flash, setFlash] = useState<{ name: string; at: number } | null>(null)
   const model = models.find((m) => m.id === modelId) ?? models[0]
   const version = versions.find((v) => v.id === open) ?? versions[0]
   const prevVersion = versions[versions.indexOf(version) + 1]
   const all = useMemo(() => variablesOf(`${draft.user}\n${draft.system}`), [draft])
   const missing = all.filter((v) => !values[v])
-  const reply = useMemo(() => replyFor(values), [values])
+  const reply = useMemo(() => replyFor(values, `${draft.system}\n${draft.user}`), [values, draft])
   const words = useMemo(() => reply.match(/\S+\s*/g) ?? [], [reply])
   const grow = { ...collapse, transition: reduce ? transitions.instant : collapse.transition }
   const comparing = compare && !!prevVersion
@@ -211,6 +221,7 @@ export function PromptLab({ name = 'Support reply', versions = sampleVersions, p
   const idle = () => setRun((r) => ({ ...r, phase: 'idle', count: 0 }))
   const start = () => {
     setRun((r) => ({ ...r, phase: 'thinking', count: 0, tick: 0 }))
+    setAgainst(false)
     setLive('Run started. The reply is simulated.')
   }
   const stop = () => {
@@ -232,13 +243,19 @@ export function PromptLab({ name = 'Support reply', versions = sampleVersions, p
     })
   }, running ? 40 : null)
   useEffect(() => {
-    if (run.phase === 'done') setLive('Reply ready')
+    if (run.phase === 'done') {
+      setLive('Reply ready')
+      const label = `${version.label}, ${testCases.find((c) => c.id === caseId)?.label.toLowerCase()}, ${model.name}`
+      setHistory((h) => [{ text: reply, label }, ...h].slice(0, 2))
+    }
     if (run.phase === 'error') setLive('Run failed. Retry is available.')
-  }, [run.phase])
+  }, [run.phase]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const tokens = Math.round(draft[section].length / 3.8)
   const outTokens = Math.round(words.length * 1.4)
   const cost = ((Math.round((draft.system.length + draft.user.length) / 4) * model.price.input + outTokens * model.price.output) / 1e6).toFixed(4)
+  const previous = history[1]
+  const comparingReply = against && run.phase === 'done' && !!previous
   const status = run.phase === 'thinking' ? 'Thinking' : run.phase === 'writing' ? 'Writing' : run.phase === 'error' ? 'Run failed. The model is busy.' : run.phase === 'stopped' ? 'Stopped' : 'Reply'
 
   return (
@@ -362,9 +379,24 @@ export function PromptLab({ name = 'Support reply', versions = sampleVersions, p
             <section className={s.out} data-state={run.phase} aria-label="Reply">
               <div className={s.outHead}>
                 <span className={s.status}>{running ? <TextShimmer>{status}</TextShimmer> : status}</span>
-                {run.phase === 'done' && <CopyButton value={reply} label="Copy reply" iconOnly variant="plain" />}
+                <span className={s.outActions}>
+                  {run.phase === 'done' && previous && <Button type="button" variant="ghost" size="sm" aria-pressed={comparingReply} onClick={() => setAgainst(!against)}><GitCompare size={iconSize.md} aria-hidden />Compare runs</Button>}
+                  {run.phase === 'done' && <CopyButton value={reply} label="Copy reply" iconOnly variant="plain" />}
+                </span>
               </div>
-              {run.count > 0 && run.phase !== 'error' && <p className={s.reply}>{words.slice(0, run.count).map((w, i) => <motion.span key={i} initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={reduce ? transitions.instant : { duration: duration.fast, ease: easing.enter }}>{w}</motion.span>)}</p>}
+              {comparingReply && (
+                <>
+                  <p className={s.hint}>Against the run before: {previous.label}</p>
+                  <div className={s.replyDiff} role="group" aria-label="Changes since the run before">
+                    {previous.text === history[0].text
+                      ? 'Both runs wrote the same reply.'
+                      : diff(previous.text, history[0].text).map((d, i) =>
+                        d.k === 'same' ? <Fragment key={i}>{d.w}</Fragment> : d.k === 'ins' ? <ins key={i}><span className={s.sr}>Added </span>{d.w}</ins> : <del key={i}><span className={s.sr}>Removed </span>{d.w}</del>,
+                      )}
+                  </div>
+                </>
+              )}
+              {!comparingReply && run.count > 0 && run.phase !== 'error' && <p className={s.reply}>{words.slice(0, run.count).map((w, i) => <motion.span key={i} initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={reduce ? transitions.instant : { duration: duration.fast, ease: easing.enter }}>{w}</motion.span>)}</p>}
               {run.phase === 'done' && <p className={s.meta}>{model.name} · 0.9 s · {outTokens} tokens · ${cost} (sample)</p>}
             </section>
           </motion.div>

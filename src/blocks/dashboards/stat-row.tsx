@@ -42,37 +42,41 @@ const signed = (change: number) => `${change < 0 ? '\u2212' : '+'}${Math.abs(cha
 /** Colour follows whether the change is welcome, not its sign. */
 const welcome = (stat: Stat) => (stat.change ?? 0) >= 0 === (stat.goodWhen !== 'down')
 
-/** A row of headline numbers, each with its signed change and a line you can scrub to read earlier values. */
+/** A row of headline numbers on one surface, each with its signed change and a line you can scrub to read earlier values. */
 export function StatRow({ stats = sample, period = 'vs last month', loading = false }: StatRowProps) {
-  const changeText = (change: number) => (period ? `${signed(change)} ${period}` : signed(change))
   return (
-    <motion.ul className={s.row} variants={list} initial="hidden" animate="shown" aria-busy={loading || undefined}>
-      {stats.map((stat) => (
-        <motion.li key={stat.label} variants={item} className={s.cell}>
-          {loading ? (
-            <Skeleton lines={3} label={`Loading ${stat.label}`} />
-          ) : stat.trend && stat.trend.length > 1 ? (
-            <Sparkline
-              size="lg"
-              label={stat.label}
-              value={format(stat, stat.value)}
-              change={stat.change === undefined ? undefined : changeText(stat.change)}
-              tone={stat.change === undefined || welcome(stat) ? 'accent' : 'danger'}
-              data={stat.trend}
-              labels={stat.trendLabels}
-              formatValue={(value) => format(stat, value)}
-              width={320}
-              height={64}
-            />
-          ) : (
-            <div className={s.plain}>
-              <span className={s.label}>{stat.label}</span>
-              <span className={s.value}><InlineCounter value={stat.value} decimals={String(stat.value).split('.')[1]?.length ?? 0} prefix={stat.prefix} suffix={stat.suffix} /></span>
-              {stat.change !== undefined && <span><Pill tone={welcome(stat) ? 'success' : 'danger'}>{changeText(stat.change)}</Pill></span>}
-            </div>
-          )}
-        </motion.li>
-      ))}
-    </motion.ul>
+    <section className={s.root} aria-label="Key figures" aria-busy={loading || undefined}>
+      <motion.ul className={s.row} variants={list} initial="hidden" animate="shown">
+        {stats.map((stat) => (
+          <motion.li key={stat.label} variants={item} className={s.cell}>
+            <Skeleton loading={loading} lines={3} label={`Loading ${stat.label}`}>
+              {stat.trend && stat.trend.length > 1 ? (
+                <Sparkline
+                  size="lg"
+                  label={stat.label}
+                  value={format(stat, stat.value)}
+                  change={stat.change === undefined ? undefined : signed(stat.change)}
+                  tone={stat.change === undefined || welcome(stat) ? 'accent' : 'danger'}
+                  data={stat.trend}
+                  labels={stat.trendLabels}
+                  formatValue={(value) => format(stat, value)}
+                  width={320}
+                  height={64}
+                />
+              ) : (
+                <div className={s.plain}>
+                  <span className={s.label}>{stat.label}</span>
+                  <span className={s.figure}>
+                    <span className={s.value}><InlineCounter value={stat.value} decimals={String(stat.value).split('.')[1]?.length ?? 0} prefix={stat.prefix} suffix={stat.suffix} /></span>
+                    {stat.change !== undefined && <Pill tone={welcome(stat) ? 'success' : 'danger'}>{signed(stat.change)}</Pill>}
+                  </span>
+                </div>
+              )}
+            </Skeleton>
+          </motion.li>
+        ))}
+      </motion.ul>
+      {period && stats.some((stat) => stat.change !== undefined) && <p className={s.note}>Change {period}</p>}
+    </section>
   )
 }

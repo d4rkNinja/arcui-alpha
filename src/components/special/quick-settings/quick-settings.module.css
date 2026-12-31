@@ -25,6 +25,11 @@
 .tile[data-on] .surface { background: var(--accent-soft); }
 .hit { position: absolute; inset: 0; padding: 0; border: 0; border-radius: var(--radius-panel); background: transparent; cursor: pointer; }
 .hit:hover { background: var(--highlight); }
+.tile { transition: scale var(--duration-instant) var(--ease-standard); }
+.tile:has(.hit:active) { scale: var(--press-scale); }
+.meter { transition: scale var(--duration-fast) var(--ease-enter); }
+.meter[data-dragging] { scale: 1.015; }
+.meter[data-dragging] .meterValue { color: var(--accent-strong); }
 .orb { position: relative; display: grid; place-items: center; flex: none; width: calc(var(--unit) * 11); height: calc(var(--unit) * 11); padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--surface-raised); box-shadow: var(--shadow-control); color: var(--foreground); cursor: pointer; transition: background-color var(--duration-standard) var(--ease-standard), color var(--duration-standard) var(--ease-standard); }
 .tile[data-on] .orb { background: var(--accent); color: var(--accent-foreground); box-shadow: var(--shadow-accent); }
 .tileText { display: grid; min-width: 0; max-width: 100%; pointer-events: none; }
@@ -84,3 +89,4 @@
 @media (prefers-reduced-motion: reduce) {
   .fill, .surface, .orb, .mode { transition: none; }
 }
+@media (prefers-reduced-motion: reduce) { .tile, .meter { transition: none; } .tile:has(.hit:active), .meter[data-dragging] { scale: none; } }

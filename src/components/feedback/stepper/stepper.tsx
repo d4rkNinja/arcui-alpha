@@ -59,8 +59,9 @@ type GlyphKind = "number" | "check" | "error";
 
 const blur = (radius: number) => `blur(${radius}px)`;
 const still = { duration: 0 } as const;
-const leave = { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] } as const;
-const settle = { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] } as const;
+const leave = { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] } as const;
+/* The new text waits for the old to leave, so a hint and an error are never printed on top of each other. */
+const settle = { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter], delay: motionTokens.duration.instant } as const;
 const textFrom = { opacity: 0 };
 const textRest = { opacity: 1 };
 const textGone = { opacity: 0 };

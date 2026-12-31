@@ -1,0 +1,11 @@
+.scene {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: var(--space-4);
+  width: min(100%, calc(var(--unit) * 140));
+  min-width: 0;
+  margin-inline: auto;
+}
+
+.scene > :first-child { width: 100%; }

@@ -5,7 +5,7 @@ import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { transitions } from '../../../design-system/motion/presets'
 import { clamp } from '../../../utilities/cx'
 import { Button } from '../../actions/button/button'
-import { ChartState, chartStyles as s, DataTable, Legend, useHidden, useWidth } from '../core/chart'
+import { ChartFrame, ChartState, chartStyles as s, DataTable, Legend, useHidden, useWidth } from '../core/chart'
 import { polar, seriesColor } from '../core/scale'
 import { ChartHeadline } from '../radial-chart/radial-chart-card'
 import { percentChange } from '../sparkline/sparkline-delta'
@@ -16,7 +16,8 @@ export type GraphNode = { id: string; group: number; x?: number; y?: number; /**
 export interface NetworkGraphProps {
   /** Nodes. `x` and `y` place them on a 400 by 260 board; left out, they sit around the first node. */
   nodes?: GraphNode[]
-  links?: [string, string][]
+  /** Connections from caller to callee. The optional third value is the traffic on that connection and sets its thickness. */
+  links?: [string, string, number?][]
   /** Accessible name of the graph. */
   title?: string
   /** Names for the node groups, in order. They make a legend that hides a group. */
@@ -39,10 +40,10 @@ const nodeSample: GraphNode[] = [
   { id: 'Queue', group: 3, x: 330, y: 224, value: 220 },
   { id: 'Mailer', group: 3, x: 70, y: 224, value: 90 },
 ]
-const linkSample: [string, string][] = [['Gateway', 'Auth'], ['Gateway', 'Orders'], ['Gateway', 'Search'], ['Orders', 'Billing'], ['Orders', 'Database'], ['Search', 'Database'], ['Auth', 'Database'], ['Billing', 'Queue'], ['Search', 'Mailer']]
+const linkSample: [string, string, number][] = [['Gateway', 'Auth', 610], ['Gateway', 'Orders', 420], ['Gateway', 'Search', 380], ['Orders', 'Billing', 160], ['Orders', 'Database', 520], ['Search', 'Database', 360], ['Auth', 'Database', 600], ['Billing', 'Queue', 150], ['Search', 'Mailer', 90]]
 const groupSample = ['Edge', 'Core', 'Data', 'Workers']
 
-/** A draggable node-link graph under a headline. Focusing a node traces its neighbours and reads its traffic; arrow keys nudge it. */
+/** A draggable node-link graph under a headline. Thicker connections carry more traffic. Focusing a node traces its neighbours, shows which way requests flow and reads each connection; arrow keys nudge it. */
 export function NetworkGraph({ nodes = nodeSample, links = linkSample, title = 'Service dependencies', groups = nodes === nodeSample ? groupSample : undefined, unit = 'req/s', previous = nodes === nodeSample ? 1150 : undefined, loading = false, emptyLabel = 'No connections to draw' }: NetworkGraphProps) {
   const [ref, width] = useWidth(400)
   const height = Math.round(clamp(width * 0.62, 300, 400))
@@ -59,9 +60,16 @@ export function NetworkGraph({ nodes = nodeSample, links = linkSample, title = '
   const gone = (id: string) => { const n = nodes.find((x) => x.id === id); return !!n && !!groups && hidden.includes(groups[n.group]) }
   const wanted = focus || selected
   const active = nodes.some((n) => n.id === wanted) && !gone(wanted) ? wanted : ''
-  const neighbours = (id: string) => links.filter((l) => l.includes(id)).map(([a, b]) => (a === id ? b : a))
+  const neighbours = (id: string) => links.filter(([a, b]) => a === id || b === id).map(([a, b]) => (a === id ? b : a))
+  const busiest = Math.max(0, ...links.map((l) => l[2] ?? 0))
+  // Width follows the square root, so a quiet connection stays visible beside a busy one.
+  const weight = (v?: number) => (v === undefined || !busiest ? 1.5 : 1 + 6 * Math.sqrt(v / busiest))
+  const read = (v: number) => v.toLocaleString('en-US')
   const near = active ? neighbours(active) : []
-  const sizeOf = (id: string) => id.length * 7.1 + 38
+  const sizeOf = (id: string) => {
+    const v = nodes.find((n) => n.id === id)?.value
+    return Math.max(id.length * 7.4 + 36, v === undefined ? 0 : read(v).length * 7 + 36)
+  }
   const at = (id: string): [number, number] => {
     const p = pos[id] ?? [0.5, 0.5]
     const half = sizeOf(id) / 2
@@ -90,17 +98,25 @@ export function NetworkGraph({ nodes = nodeSample, links = linkSample, title = '
   const caption = empty ? '' : !hasValues ? (active ? `Connections of ${active}` : `Connections between ${nodes.length} nodes`) : active ? `Through ${active}, ${near.length} ${near.length === 1 ? 'connection' : 'connections'}` : `Into ${nodes[0].id}. Select a node to trace it`
 
   return (
+    <ChartFrame shape="graph">
     <figure className={`${s.figure} ${m.figure}`} aria-busy={loading || undefined}>
       <ChartHeadline loading={loading} empty={empty} value={value} unit={hasValues ? unit : undefined} change={!active && hasValues && previous ? percentChange(value, previous) : null} caption={caption} />
       {groups && !empty && <Legend items={groups.map((name, i) => ({ name, color: seriesColor(i) }))} hidden={hidden} onToggle={toggle} />}
       <div ref={ref} className={s.plot}>
-        {loading ? <ChartState state="loading" height={height} shape="ring" /> : empty ? <ChartState state="empty" height={height} message={emptyLabel} /> : (
+        {loading ? <ChartState state="loading" height={height} shape="graph" /> : empty ? <ChartState state="empty" height={height} message={emptyLabel} /> : (
           <svg viewBox={`0 0 ${width} ${height}`} height={height} className={m.svg} role="group" aria-label={title} onPointerMove={move} onPointerUp={() => (dragging.current = '')} onPointerCancel={() => (dragging.current = '')} onPointerLeave={() => (dragging.current = '')}>
-            {links.map(([a, b]) => {
+            {links.map(([a, b, v]) => {
               const on = !!active && (a === active || b === active)
               const [x1, y1] = at(a)
               const [x2, y2] = at(b)
-              return <motion.line key={a + b} className={m.link} data-on={on || undefined} initial={reduced ? false : { pathLength: 0, x1, y1, x2, y2 }} animate={{ pathLength: 1, x1, y1, x2, y2, opacity: gone(a) || gone(b) ? 0.12 : !active || on ? 1 : 0.3 }} transition={travel} />
+              const ends = { x1, y1, x2, y2 }
+              return (
+                <motion.g key={a + b} initial={false} animate={{ opacity: gone(a) || gone(b) ? 0.12 : !active || on ? 1 : 0.3 }} transition={travel}>
+                  <motion.line className={m.link} data-on={on || undefined} style={{ strokeWidth: weight(v) }} initial={ends} animate={ends} transition={travel} />
+                  {/* Dashes run from caller to callee, only on the connections being read. */}
+                  {on && <motion.line className={m.flow} initial={ends} animate={ends} transition={travel} />}
+                </motion.g>
+              )
             })}
             {nodes.map((n) => {
               const [x, y] = at(n.id)
@@ -111,12 +127,20 @@ export function NetworkGraph({ nodes = nodeSample, links = linkSample, title = '
                   initial={false} animate={{ x, y, opacity: gone(n.id) ? 0.24 : !active || n.id === active || near.includes(n.id) ? 1 : 0.4 }} transition={travel}
                   onFocus={() => setFocus(n.id)} onBlur={() => setFocus('')} onPointerEnter={() => !dragging.current && setFocus(n.id)} onPointerLeave={() => !dragging.current && setFocus('')}
                   onPointerDown={() => { dragging.current = n.id; travelled.current = false }} onClick={() => { if (!travelled.current) setSelected((v) => (v === n.id ? '' : n.id)) }} onKeyDown={key(n.id)}>
-                  <rect className={m.hit} x={-w / 2} y="-22" width={w} height="44" />
-                  <rect className={m.pill} x={-w / 2} y="-17" width={w} height="34" rx="17" />
-                  <circle r="4.5" cx={-w / 2 + 16} fill={seriesColor(n.group)} />
-                  <text className={m.label} x={-w / 2 + 27} dy="0.35em">{n.id}</text>
+                  <rect className={m.pill} x={-w / 2} y="-22" width={w} height="44" rx="12" />
+                  <circle r="4" cx={-w / 2 + 14} cy={n.value === undefined ? 0 : -8} fill={seriesColor(n.group)} />
+                  <text className={m.label} x={-w / 2 + 24} y={n.value === undefined ? 0 : -8} dy="0.35em">{n.id}</text>
+                  {' '}
+                  {n.value !== undefined && <text className={m.amount} x={-w / 2 + 24} y="9" dy="0.35em">{read(n.value)}</text>}
                 </motion.g>
               )
+            })}
+            {/* What each traced connection carries, drawn last so no line crosses a figure. */}
+            {links.map(([a, b, v]) => {
+              if (v === undefined || !active || (a !== active && b !== active) || gone(a) || gone(b)) return null
+              const [x1, y1] = at(a)
+              const [x2, y2] = at(b)
+              return <text key={a + b} className={m.carried} x={(x1 + x2) / 2} y={(y1 + y2) / 2} dy="0.35em" textAnchor="middle" aria-hidden="true">{read(v)}</text>
             })}
           </svg>
         )}
@@ -132,8 +156,9 @@ export function NetworkGraph({ nodes = nodeSample, links = linkSample, title = '
         </div>
       )}
       <span className={s.srTable} role="status">{active ? `${active}: connected to ${near.join(', ')}` : ''}</span>
-      <DataTable caption={title} head={['Node', 'Connected to']} rows={nodes.map((n) => [n.id, neighbours(n.id).join(', ')])} />
+      <DataTable caption={title} head={['Node', 'Connections']} rows={nodes.map((n) => [n.id, links.filter(([a, b]) => a === n.id || b === n.id).map(([a, b, v]) => `${a === n.id ? `to ${b}` : `from ${a}`}${v === undefined ? '' : ` ${read(v)} ${unit}`}`).join(', ')])} />
     </figure>
+    </ChartFrame>
   )
 }
 

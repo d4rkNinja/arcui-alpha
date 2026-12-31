@@ -52,7 +52,7 @@ Follows the density mode through `--control-height-lg`, `--radius-surface`, `--r
 
 ## Motion
 
-- Presets: `page`, `pop`, `transitions`.
+- Presets: `pop`, `transitions`.
 - Entrances and exits are animated and can be interrupted.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.

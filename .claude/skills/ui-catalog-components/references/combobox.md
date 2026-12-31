@@ -42,6 +42,8 @@ export function TimezoneField() {
 | `description` | `string` |  |  |
 | `placeholder` | `string` | `"Search or select…"` |  |
 | `emptyMessage` | `string` | `"No matches found"` |  |
+| `error` | `string` |  | Validation message under the field. Marks it invalid and replaces the description. |
+| `readOnly` | `boolean` | `false` | Shows the choice without letting it change: focusable and selectable, but the list never opens. |
 | `loading` | `boolean` | `false` | Shows a quiet progress row while options are being fetched. |
 | `className` | `string` |  |  |
 | `onCreate` | `(label: string) => string \| void` |  | Adds a last row for text that matches no label. Return the new option's value to select it. |
@@ -51,20 +53,21 @@ export function TimezoneField() {
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
-Built from: `button`, `scroll-area`.
+Built from: `avatar`, `button`, `scroll-area`, `segmented-control`.
 Used by: `filter-builder`.
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--accent-soft`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-gap`, `--field-height`, `--field-pad-x`, `--field-shadow`, `--foreground`, `--menu-item-height`, `--menu-item-pad-x`, `--menu-item-radius`, `--menu-pad`, `--radius-control`, `--radius-panel`, `--shadow-floating`, `--surface-muted`, `--text-muted`
+`--accent`, `--accent-line`, `--accent-soft`, `--border-strong`, `--card-edge`, `--card-pad`, `--card-shadow`, `--danger`, `--danger-text`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-gap`, `--field-height`, `--field-pad-x`, `--field-shadow`, `--foreground`, `--menu-item-height`, `--menu-item-pad-x`, `--menu-item-radius`, `--menu-pad`, `--radius-control`, `--radius-panel`, `--shadow-floating`, `--surface`, `--surface-muted`, `--text-muted`
 
 ## Density
 
-Follows the density mode through `--field-height`, `--menu-item-height`, `--radius-control`, `--radius-panel`, `--space-3`.
+Follows the density mode through `--card-pad`, `--field-height`, `--menu-item-height`, `--radius-control`, `--radius-panel`, `--space-3`, `--space-4`.
 
 ## Motion
 
 - A `GlideHighlight` follows the pointer and keyboard between rows.
+- Presets: `collapse`.
 - Entrances and exits are animated and can be interrupted.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.

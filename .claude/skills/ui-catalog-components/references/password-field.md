@@ -49,7 +49,7 @@ Used by: `login-split`, `security-settings`, `signup-form`, `split-signup`.
 
 ## Tokens
 
-`--accent-line`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-gap`, `--field-height`, `--field-pad-x`, `--field-shadow`, `--foreground`, `--radius-control`, `--surface-muted`, `--text-muted`, `--warning`
+`--accent-line`, `--border-strong`, `--danger`, `--danger-text`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-gap`, `--field-height`, `--field-pad-x`, `--field-shadow`, `--foreground`, `--radius-control`, `--surface-muted`, `--text-muted`, `--warning`, `--warning-text`
 
 ## Density
 

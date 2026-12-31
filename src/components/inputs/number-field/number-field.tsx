@@ -26,6 +26,10 @@ export interface NumberFieldProps {
   largeStep?: number;
   description?: string;
   disabled?: boolean;
+  /** Show the value without letting it change: still focusable and selectable, with the steppers out of the way. */
+  readOnly?: boolean;
+  /** Validation message under the field, such as a seat count below the people already using one. Replaces the description. */
+  error?: string;
   id?: string;
   /** Text before the number, such as "$". */
   prefix?: NumberFieldAffix;
@@ -200,7 +204,7 @@ function StepButton({ toward, label, disabled, controls, limit, pressed, onPress
  * large steps, Home and End jump to the limits, and `scrub` lets the label be dragged. Typing edits a plain draft that
  * applies live while valid; the rolling digits return once it commits on Enter, blur, or the next step.
  */
-export function NumberField({ label, value, defaultValue = 0, onValueChange, min = 0, max = Number.MAX_SAFE_INTEGER, step: stepProp = 1, largeStep, description, disabled, id, prefix, suffix, scrub = false, locale = "en-US", formatOptions, size = "md", limitHint = true }: NumberFieldProps) {
+export function NumberField({ label, value, defaultValue = 0, onValueChange, min = 0, max = Number.MAX_SAFE_INTEGER, step: stepProp = 1, largeStep, description, disabled, readOnly, error, id, prefix, suffix, scrub = false, locale = "en-US", formatOptions, size = "md", limitHint = true }: NumberFieldProps) {
   const reduced = useReducedMotion();
   const generatedId = useId();
   const inputId = id ?? generatedId;
@@ -277,7 +281,7 @@ export function NumberField({ label, value, defaultValue = 0, onValueChange, min
   }
   /** Every change lands here. A value past a limit clamps and says which limit it met. */
   function commitValue(next: number, source: Source) {
-    if (!Number.isFinite(next)) return false;
+    if (!Number.isFinite(next) || readOnly) return false;
     const clamped = clamp(next);
     const limit = Math.sign(next - clamped);
     if (limit && source !== "scrub") { strain(limit > 0 ? 1 : -1); setAnnouncement(`${spoken(clamped)}, ${limit > 0 ? "maximum" : "minimum"}`); }
@@ -341,6 +345,7 @@ export function NumberField({ label, value, defaultValue = 0, onValueChange, min
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (readOnly) return;
     const large = largeStep ?? step * 10;
     const move = ({ ArrowUp: [1, event.shiftKey ? large : step], ArrowDown: [-1, event.shiftKey ? large : step], PageUp: [1, large], PageDown: [-1, large] } as Record<string, [1 | -1, number]>)[event.key];
     if (move) { event.preventDefault(); if (!event.repeat) startHold(move[0], move[1], "key"); return; }
@@ -368,7 +373,7 @@ export function NumberField({ label, value, defaultValue = 0, onValueChange, min
 
   function onScrubStart(event: PointerEvent<HTMLLabelElement>) {
     suppressClick.current = false;
-    if (!scrub || disabled || event.button !== 0) return;
+    if (!scrub || disabled || readOnly || event.button !== 0) return;
     commitDraft();
     drag.current = { pointer: event.pointerId, x: event.clientX, from: latest.current, active: false };
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -396,20 +401,21 @@ export function NumberField({ label, value, defaultValue = 0, onValueChange, min
     setAnnouncement(spoken(latest.current));
   }
 
-  const stepper = (toward: 1 | -1) => ({ toward, label, disabled, controls: inputId, limit: toward > 0 ? shown >= max : shown <= min, pressed: pressed === toward });
+  const stepper = (toward: 1 | -1) => ({ toward, label, disabled: disabled || readOnly, controls: inputId, limit: toward > 0 ? shown >= max : shown <= min, pressed: pressed === toward });
   /** A typed value past a limit holds a calm warning until it commits and springs back. */
   const outside: 1 | -1 | 0 = typed === null ? 0 : typed > max ? 1 : typed < min && underWarn ? -1 : 0;
   const noteEdge = limitHint ? outside || pushed : 0;
   const noteLimit = noteEdge > 0 ? max : min;
   const noteText = !noteEdge ? "" : typeof limitHint === "function" ? limitHint(noteEdge > 0 ? "max" : "min", noteLimit) : `${noteEdge > 0 ? "Max" : "Min"} ${spoken(noteLimit)}`;
-  const describedBy = [hintId, outside && limitHint ? limitId : undefined].filter(Boolean).join(" ") || undefined;
+  const errorId = error ? `${inputId}-error` : undefined;
+  const describedBy = [error ? errorId : hintId, outside && limitHint ? limitId : undefined].filter(Boolean).join(" ") || undefined;
 
   return <div className={styles.field} data-size={size}>
     <div className={styles.head}>
-      <label htmlFor={inputId} className={styles.label} data-scrub={(scrub && !disabled) || undefined} onPointerDown={onScrubStart} onPointerMove={onScrubMove} onPointerUp={onScrubEnd} onPointerCancel={onScrubEnd} onClick={event => { if (suppressClick.current) { event.preventDefault(); suppressClick.current = false; } }}>{label}</label>
+      <label htmlFor={inputId} className={styles.label} data-scrub={(scrub && !disabled && !readOnly) || undefined} onPointerDown={onScrubStart} onPointerMove={onScrubMove} onPointerUp={onScrubEnd} onPointerCancel={onScrubEnd} onClick={event => { if (suppressClick.current) { event.preventDefault(); suppressClick.current = false; } }}>{label}</label>
       <LimitNote id={limitId} edge={noteEdge} text={noteText} />
     </div>
-    <div ref={controlRef} className={styles.control} data-scrubbing={scrubbing || undefined} data-disabled={disabled || undefined} data-warn={outside ? (outside > 0 ? "max" : "min") : undefined}>
+    <div ref={controlRef} className={styles.control} data-scrubbing={scrubbing || undefined} data-disabled={disabled || undefined} data-readonly={readOnly || undefined} data-invalid={error ? "" : undefined} data-warn={outside ? (outside > 0 ? "max" : "min") : undefined}>
       <StepButton {...stepper(-1)} onPress={() => startHold(-1, step, "button")} onRelease={stopHold} onActivate={() => { commitDraft(); nudge(-1, 1, "button"); }} />
       <div className={styles.valueWrap} onMouseDown={event => { if (event.target !== inputRef.current) event.preventDefault(); }} onClick={event => { if (!disabled && event.target !== inputRef.current) { inputRef.current?.focus(); inputRef.current?.select(); } }}>
         <motion.span ref={groupRef} className={styles.value} style={{ x }}>
@@ -418,7 +424,7 @@ export function NumberField({ label, value, defaultValue = 0, onValueChange, min
             <span className={styles.display} data-hidden={editing || undefined} aria-hidden="true"><Digits value={shown} format={format} direction={direction} instant={editing} /></span>
             {editing && <span className={styles.mirror} aria-hidden="true">{draft}</span>}
             <input ref={inputRef} id={inputId} className={styles.input} type="text" role="spinbutton" inputMode={min < 0 ? "text" : decimals || maxFraction ? "decimal" : "numeric"} autoComplete="off" spellCheck={false}
-              value={editing ? draft : format.format(current)} disabled={disabled} aria-describedby={describedBy} aria-invalid={outside ? true : undefined} aria-valuenow={current} aria-valuetext={spoken(current)}
+              value={editing ? draft : format.format(current)} disabled={disabled} readOnly={readOnly} aria-describedby={describedBy} aria-invalid={outside || error ? true : undefined} aria-valuenow={current} aria-valuetext={spoken(current)}
               aria-valuemin={Number.isFinite(min) ? min : undefined} aria-valuemax={max < Number.MAX_SAFE_INTEGER ? max : undefined}
               onChange={event => onChange(event.currentTarget.value)} onKeyDown={onKeyDown} onKeyUp={event => { if (/^(Arrow(Up|Down)|Page(Up|Down))$/.test(event.key)) stopHold(); }} onBlur={() => { stopHold(); commitDraft(); }} />
           </span>
@@ -427,7 +433,8 @@ export function NumberField({ label, value, defaultValue = 0, onValueChange, min
       </div>
       <StepButton {...stepper(1)} onPress={() => startHold(1, step, "button")} onRelease={stopHold} onActivate={() => { commitDraft(); nudge(1, 1, "button"); }} />
     </div>
-    <FieldMessage id={hintId} text={description} className={styles.hint} />
+    <FieldMessage id={hintId} text={error ? undefined : description} className={styles.hint} />
+    <div role="alert"><FieldMessage id={errorId} text={error} className={styles.error} /></div>
     <span className={styles.srOnly} aria-live="polite" aria-atomic="true">{announcement}</span>
   </div>;
 }

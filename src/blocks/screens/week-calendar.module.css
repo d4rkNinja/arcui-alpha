@@ -72,7 +72,9 @@
 .ghost .card { padding: var(--space-1) var(--space-2); }
 .open { display: flex; min-width: 0; min-height: 0; flex: 1; flex-direction: column; align-items: stretch; justify-content: flex-start; overflow: hidden; border: 0; background: transparent; padding: var(--space-1) var(--space-1) var(--space-1) var(--space-2); color: inherit; font: inherit; text-align: start; cursor: inherit; }
 .open:focus-visible { outline: var(--border-width-thick) solid var(--ring-strong); outline-offset: calc(-1 * var(--border-width-thick)); border-radius: var(--radius-sm); }
-.eventTitle { display: -webkit-box; overflow: hidden; color: var(--foreground); font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--leading-snug); overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.eventTitle { display: -webkit-box; overflow: hidden; color: var(--foreground); font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--leading-snug); overflow-wrap: break-word; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+/* Side by side events are too narrow to wrap: one clipped line reads better than a word broken in two. */
+@container (max-width: 96px) { .event .eventTitle { display: block; text-overflow: ellipsis; white-space: nowrap; } }
 .eventTime { overflow: hidden; color: var(--text-secondary); font-size: var(--text-xs); line-height: var(--leading-snug); white-space: nowrap; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
 .event[data-size="short"] .open { flex-direction: row; align-items: center; gap: var(--space-1); padding-block: 0; }
 .event[data-size="short"] .eventTitle, .event[data-size="medium"] .eventTitle { -webkit-line-clamp: 1; }

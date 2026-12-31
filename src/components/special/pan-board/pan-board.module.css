@@ -16,13 +16,14 @@
   overflow: clip;
   border-radius: inherit;
   touch-action: none;
+  background: var(--surface-muted);
   cursor: grab;
   user-select: none;
   -webkit-user-select: none;
   contain: layout paint;
 }
 /* The ring is drawn above the pictures, which would otherwise cover an inset outline. */
-.frame::after { content: ''; position: absolute; inset: 0; z-index: var(--z-sticky); border-radius: inherit; box-shadow: inset 0 0 0 var(--border-width) var(--ring); pointer-events: none; }
+.frame::after { content: ''; position: absolute; inset: 0; z-index: var(--z-sticky); border-radius: inherit; box-shadow: inset 0 0 0 var(--border-width) var(--ring), inset 0 0 var(--space-8) calc(var(--space-2) * -1) var(--surface-muted); pointer-events: none; }
 .frame:focus-visible { outline: none; }
 .frame:focus-visible::after { box-shadow: inset 0 0 0 var(--border-width-heavy) var(--accent); }
 .frame[data-dragging='true'] { cursor: grabbing; }
@@ -38,6 +39,7 @@
   border: 0;
   border-radius: var(--radius-panel);
   background: var(--surface-muted);
+  box-shadow: var(--shadow-resting);
   overflow: hidden;
   cursor: inherit;
   will-change: transform;

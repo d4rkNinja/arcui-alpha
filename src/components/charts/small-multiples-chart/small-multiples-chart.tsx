@@ -9,7 +9,7 @@ import { clamp, seeded } from '../../../utilities/cx'
 import SegmentedControl from '../../inputs/segmented-control/segmented-control'
 import { Switch } from '../../inputs/switch/switch'
 import { ChartState, chartStyles as s, DataTable } from '../core/chart'
-import { areaPath, linePath } from '../core/scale'
+import { MorphPath } from '../core/morph'
 import { ChartCard, ChartHeadline } from '../radial-chart/radial-chart-card'
 import { percentChange } from '../sparkline/sparkline-delta'
 import m from './small-multiples-chart.module.css'
@@ -98,7 +98,7 @@ export function SmallMultiplesChart({ panels = sample, title = 'Weekly active te
         change={empty || index === 0 ? null : percentChange(total(index), total(0))}
         caption={empty ? undefined : index === 0 ? `All panels, ${name(0)}` : `All panels, ${name(index)}, compared with ${name(0)}`}
       />
-      {loading || empty ? <ChartState state={loading ? 'loading' : 'empty'} height={256} shape="cells" message={emptyLabel} /> : (
+      {loading || empty ? <ChartState state={loading ? 'loading' : 'empty'} height={256} shape="line" message={emptyLabel} /> : (
         <>
           <div className={m.grid} tabIndex={0} role="group" aria-label={`${title}. Arrow keys move the cursor across every panel.`} onKeyDown={key} onBlur={(e) => e.target === e.currentTarget && setAt(null)} onPointerLeave={(e) => e.pointerType === 'mouse' && setAt(null)}>
             {ordered.map((p) => {
@@ -117,11 +117,12 @@ export function SmallMultiplesChart({ panels = sample, title = 'Weekly active te
                   <svg className={m.plot} viewBox="0 0 140 64" preserveAspectRatio="none" role="img" aria-label={`${p.name}: latest ${formatValue(p.values[n - 1] ?? 0)}`} onPointerMove={point} onPointerDown={point}>
                     <line className={m.base} x1="0" x2="140" y1="63.5" y2="63.5" />
                     <g className={s.wipe}>
-                      <motion.path className={m.area} initial={false} animate={{ d: areaPath(pts, pts.map(([px]) => [px, 64])) }} transition={reduced ? { duration: 0 } : transitions.chart} />
-                      <motion.path className={m.line} initial={false} animate={{ d: linePath(pts) }} transition={reduced ? { duration: 0 } : transitions.chart} />
+                      <MorphPath className={m.area} points={pts} base={pts.map(([px]) => [px, 64])} />
+                      <MorphPath className={m.line} points={pts} />
                     </g>
                     {at !== null && <line className={m.cursor} x1={x(at)} x2={x(at)} y1="0" y2="64" />}
-                    {pts[index] && <path className={m.dot} d={`M${pts[index][0]},${pts[index][1]}h0`} />}
+                    {/* The dot travels with its line on a range or scale change, and keeps up with the cursor while reading. */}
+                    {pts[index] && <motion.path className={m.dot} initial={false} animate={{ d: `M${pts[index][0]},${pts[index][1]}h0` }} transition={reduced || at !== null ? { duration: 0 } : transitions.chart} />}
                   </svg>
                 </motion.div>
               )

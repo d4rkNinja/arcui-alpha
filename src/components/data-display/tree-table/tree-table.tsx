@@ -12,6 +12,7 @@ import { ArrowUp02Icon, ArrowRight01Icon, ArrowShrink02Icon, ArrowExpand02Icon, 
 import { Icon } from "../../../utilities/arc/icons";
 import { Checkbox } from "../../inputs/checkbox/checkbox";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
+import { opacity as opacityToken, stagger } from "../../../design-system/tokens/tokens";
 import styles from "./tree-table.module.css";
 
 export interface TreeTableRow<T> {
@@ -380,10 +381,26 @@ export function TreeTable<T>({
   const active = hoverId ?? current;
   const activeBranch = active ? (byId.get(active)?.expanded ? active : byId.get(active)?.parentId) : null;
   const sortKey = sort ? `${sort.columnId}:${sort.direction}` : "none";
-  const height: Transition = reduced ? { duration: 0 } : spring.smooth;
+  // A new sort order never slides rows across each other: each moved row settles into its slot from the side it came from.
+  const placed = useRef<{ sortKey: string; keys: string[] } | null>(null);
+  useLayoutEffect(() => {
+    const before = placed.current;
+    const keys = lines.map(line => line.key);
+    placed.current = { sortKey, keys };
+    if (!before || before.sortKey === sortKey) return;
+    const was = new Map(before.keys.map((key, at) => [key, at]));
+    keys.slice(0, 40).forEach((key, at) => {
+      const node = rowRefs.current.get(key), from = was.get(key);
+      if (!node?.animate || from === undefined || from === at) return;
+      node.getAnimations().forEach(animation => { if (animation.id === "row-sort") animation.cancel(); });
+      node.animate(reduced ? [{ opacity: Number(opacityToken.soft) }, { opacity: 1 }] : [{ opacity: Number(opacityToken.disabled), transform: `translateY(${from > at ? motionTokens.distance.md : -motionTokens.distance.md}px)` }, { opacity: 1, transform: "translate(0)" }],
+        { duration: duration.standard * 1000, delay: reduced ? 0 : Math.min(at, 6) * stagger.char * 1000, easing: `cubic-bezier(${ease.enter.join(",")})`, fill: "backwards" }).id = "row-sort";
+    });
+  });
+  const height: Transition = reduced ? { duration: 0 } : spring.collapse;
   const still: Transition = { duration: 0 };
   const fade: Transition = reduced ? { duration: 0 } : { ...height, opacity: { duration: duration.standard, ease: [...ease.enter] } };
-  const exit = reduced ? { opacity: 0, transition: { duration: duration.instant } } : { height: 0, opacity: 0, transition: { height, opacity: { duration: duration.fast, ease: [...ease.standard] } } };
+  const exit = reduced ? { opacity: 0, transition: { duration: duration.instant } } : { height: 0, opacity: 0, transition: { height, opacity: { duration: duration.standard, ease: [...ease.standard] } } };
   // A loading row whose children just arrived leaves at once; its first child already fills the slot.
   const pendingVariants = (parentId: string) => ({
     leave: (taken?: Set<string>) => taken?.has(parentId) ? { height: 0, opacity: 0, transition: { duration: 0 } } : exit,
@@ -463,7 +480,6 @@ export function TreeTable<T>({
               aria-selected={selectable ? checked === true : undefined} aria-busy={loading || undefined}
               tabIndex={tabId === line.key ? 0 : -1} className={styles.row} data-selected={checked === true || undefined} data-expandable={line.expandable || undefined}
               initial={enter} animate={{ height: ROW, opacity: 1 }} exit={exit} transition={settled ? fade : still}
-              layout="position" layoutDependency={sortKey}
               onFocus={event => { if (event.target === event.currentTarget) setFocusId(line.key); }}
               onPointerEnter={() => setHoverId(line.key)} onPointerLeave={() => setHoverId(id => id === line.key ? null : id)}
               onClick={() => { setFocusId(line.key); if (line.expandable) setOpen(row, !line.expanded); else onRowActivate?.(row); }}

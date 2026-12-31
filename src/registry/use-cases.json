@@ -1062,5 +1062,57 @@
  "zoom-lens": {
   "use": "Users need to magnify small detail on a map, chart or picture without leaving the page.",
   "avoid": "Use `image-compare` to compare two images; content renders again inside the lens, so avoid heavy or stateful children."
+ },
+ "agent-execution-replay": {
+  "use": "Replay a finished or live agent run: scrub or play a timeline by agent, step between start and end events, and inspect any step as it was at that moment.",
+  "avoid": "Use `agent-log` for a live transcript of one run, or `run-timeline` for a plain list of past runs. The run is simulated unless you pass `steps`."
+ },
+ "agent-dependency-graph": {
+  "use": "Show which agent steps wait on which, with node status changing live and a click to inspect what a step depended on and unblocks.",
+  "avoid": "Use `pipeline-diagram` for a static flow, or `parallel-execution-timeline` to see how steps overlap in time."
+ },
+ "context-compaction": {
+  "use": "Explain or control how a context window fills and how the oldest unpinned messages are merged into a summary, with token counts before and after.",
+  "avoid": "Use `token-budget` for a single usage meter, or `cache-visualizer` for prompt cache hits. Messages are simulated and no summary is written by a model."
+ },
+ "parallel-execution-timeline": {
+  "use": "Compare how many workers an agent run needs: lanes per worker, a worker slider, run time, speedup and peak concurrency.",
+  "avoid": "Use `agent-execution-replay` to inspect individual steps, and `run-timeline` for history."
+ },
+ "tool-call-inspector": {
+  "use": "Inspect tool calls: syntax coloured request, a response that streams in, every attempt, and a retry for calls that failed.",
+  "avoid": "Use `tool-step` for a single step inside a chat, or `agent-log` for the whole run. The tools are simulated."
+ },
+ "token-budget-forecast": {
+  "use": "Project when a token budget runs out from the recent burn rate, with what-if sliders for traffic and cache hit rate.",
+  "avoid": "Use `token-budget` for current use only. The forecast assumes a flat burn rate and sample usage."
+ },
+ "approval-workflow": {
+  "use": "Put a person between an agent and a risky action: approve, deny or edit the target, a countdown that denies on timeout, and an audit trail.",
+  "avoid": "Use `agent-approvals` for a full approvals screen. Decisions here change nothing outside the panel."
+ },
+ "recovery-retry-flow": {
+  "use": "Show or teach retry behaviour: attempts, exponential backoff with jitter, honoring Retry-After and a fallback model.",
+  "avoid": "Use `job-monitor` to watch real jobs. Failures here are scripted."
+ },
+ "multi-agent-task-board": {
+  "use": "Show tasks handed to the least busy agent, with pinning a task to an agent, a queue, per-agent columns and a finished list.",
+  "avoid": "Use `task-plan` for one agent's plan, or `task-queue` for a single worker queue."
+ },
+ "agent-memory-explorer": {
+  "use": "Browse an agent's memories: search with highlighting, filter by kind, pin what must stay, forget with undo.",
+  "avoid": "Use `memory-review` to choose which preferences go into the next reply. Edits only change the local list."
+ },
+ "agent-communication-network": {
+  "use": "Agents message each other directly and people need to see routes, traffic and what a broken link does.",
+  "avoid": "For a handoff history in order use `agent-handoffs`."
+ },
+ "agent-workflow-builder": {
+  "use": "Someone builds a small agent workflow by adding and connecting steps, then runs it with approval and retry.",
+  "avoid": "To only show a graph use `agent-dependency-graph`; for a fixed pipeline use `pipeline-diagram`."
+ },
+ "agent-workspace-activity": {
+  "use": "A shared workspace needs a live view of which agent is in which file, with a lock to keep files safe.",
+  "avoid": "For people rather than agents use `live-presence`."
  }
 }

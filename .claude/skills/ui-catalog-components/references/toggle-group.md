@@ -55,11 +55,11 @@ Used by: `contact-section`, `gallery-layouts`, `goal-tracker`, `layered-showcase
 
 ## Tokens
 
-`--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--foreground`, `--radius-control`, `--radius-panel`, `--surface-muted`, `--surface-selected`, `--text-secondary`
+`--card-edge`, `--card-pad`, `--card-shadow`, `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--foreground`, `--radius-control`, `--radius-panel`, `--surface`, `--surface-muted`, `--surface-selected`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--radius-control`, `--radius-panel`, `--space-3`.
+Follows the density mode through `--card-pad`, `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--radius-control`, `--radius-panel`, `--space-3`, `--space-4`.
 
 ## Motion
 

@@ -11,6 +11,7 @@ import { Button } from '../../components/actions/button/button'
 import { Kbd } from '../../components/data-display/kbd/kbd'
 import { TextShimmer } from '../../components/typography/text-shimmer/text-shimmer'
 import { GlideHighlight } from '../../design-system/motion/indicator'
+import { useKeepFocus } from '../../components/ai/sim/sim'
 import s from './inline-ai-edit.module.css'
 
 /** Where the floating rewrite toolbar sits, in the scroll space of the page. */
@@ -205,6 +206,11 @@ export function InlineAiEdit({
   const [note, setNote] = useState('')
   const [errorMsg, setErrorMsg] = useState('')
   const root = useRef<HTMLDivElement>(null)
+  const hold = useKeepFocus<HTMLDivElement>()
+  const setRoot = useCallback((el: HTMLDivElement | null) => {
+    root.current = el
+    hold(el)
+  }, [hold])
   const page = useRef<HTMLDivElement>(null)
   const abort = useRef<AbortController | null>(null)
   const ghostAbort = useRef<AbortController | null>(null)
@@ -591,7 +597,7 @@ export function InlineAiEdit({
   const cardStyle = place ? ({ top: place.top, '--x': `${place.left}px` } as CSSProperties) : undefined
   return (
     <MotionConfig reducedMotion={reduced ? 'always' : 'never'}>
-      <div ref={root} data-house="" className={`${s.root} ${className ?? ''}`} onKeyDown={onRootKey}>
+      <div ref={setRoot} data-house="" className={`${s.root} ${className ?? ''}`} onKeyDown={onRootKey}>
         <header className={s.head}>
           <img className={s.avatar} src={author.photo ?? v2Avatar(author.name)} alt="" />
           <div className={s.who}><span className={s.name}>{author.name}</span><span className={s.saved}>{saved ? 'Saved' : 'Saving'}</span></div>
@@ -625,7 +631,7 @@ export function InlineAiEdit({
                   style={cardStyle}
                   initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={transitions.press}>
                   <AnimatePresence mode="popLayout" initial={false}>
-                    <motion.div key={layerKey} className={s.cardBody} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.instant}>
+                    <motion.div key={layerKey} className={s.cardBody} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0 } }} transition={transitions.instant}>
                       {session.mode === 'prompt' && (
                         <>
                           <div className={s.ask}>
@@ -655,6 +661,7 @@ export function InlineAiEdit({
                       {session.mode === 'review' && (
                         <div className={s.bar}>
                           <span role="status">{hunks.length ? `${left} of ${hunks.length} ${hunks.length === 1 ? 'edit' : 'edits'} to check` : 'Nothing changed'}</span>
+                          <Button type="button" variant="ghost" size="sm" className={s.barBtn} onClick={() => void run(session.instruction, session.action)}>Try again</Button>
                           <Button type="button" variant="ghost" size="sm" className={s.barBtn} onClick={() => finalize(decisions, 'rejected')}>Drop all</Button>
                           <Button type="button" variant="primary" size="sm" data-keep-all className={s.barPrimary} onClick={() => finalize(decisions, 'accepted')}>Keep all</Button>
                         </div>

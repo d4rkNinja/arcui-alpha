@@ -32,8 +32,8 @@
 .hintText { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text-secondary); font-size: var(--text-sm); }
 .gap[data-phase='armed'] .hintText { color: var(--accent-strong); font-weight: var(--weight-medium); }
 .gap[data-phase='error'] .hintText { color: var(--danger); }
-.hintText svg { flex: none; transition: rotate var(--duration-standard) var(--ease-standard); }
-.flipped { rotate: 180deg; }
+.hintText svg { flex: none; }
+.arrow { display: inline-flex; transform-origin: 50% 50%; }
 .tick { fill: none; stroke: var(--success); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .spinning { animation: spin var(--loop-spin) linear infinite; }
 @keyframes spin { to { rotate: 360deg; } }
@@ -60,5 +60,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .spinning, .item[data-new] .row { animation: none; }
-  .hintText svg, .string path { transition: none; }
+  .string path { transition: none; }
 }

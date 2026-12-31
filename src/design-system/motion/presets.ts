@@ -15,8 +15,10 @@ const exitTween: Transition = { duration: duration.exit, ease: easing.exit }
 
 /** A blur for the focus pull. Reduced motion keeps the fade and drops the blur. Read it at render, not at module load. */
 export function defocus(px: number = blur.enter): string {
-  const still = typeof document !== 'undefined' && (document.documentElement.dataset.motion === 'reduced' || (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false))
-  return `blur(${still ? 0 : px}px)`
+  return `blur(${reducedNow() ? 0 : px}px)`
+}
+function reducedNow() {
+  return typeof document !== 'undefined' && (document.documentElement.dataset.motion === 'reduced' || (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false))
 }
 /* `transitionEnd` removes the filter once settled: a leftover `blur(0px)` still traps fixed children and nested backdrop filters. */
 const sharp = { filter: 'blur(0px)', transitionEnd: { filter: 'none' } }
@@ -59,7 +61,7 @@ export const pop = {
   get initial() { return { opacity: 0, scale: scale.enter, filter: defocus(blur.soft) } },
   animate: { opacity: 1, scale: 1, ...sharp },
   get exit() { return { opacity: 0, scale: scale.exit, filter: defocus(blur.exit), transition: exitTween } },
-  transition: spring.snappy,
+  transition: { ...spring.snappy, opacity: transitions.instant },
 }
 
 /** Content that comes into focus: for headline values and results worth noticing. */
@@ -75,8 +77,9 @@ export const swap = (direction: 1 | -1 = 1) =>
   ({
     initial: { opacity: 0, y: distance.md * direction, filter: defocus(blur.soft) },
     animate: { opacity: 1, y: 0, ...sharp },
-    exit: { opacity: 0, y: -distance.md * direction, filter: defocus(blur.soft), transition: exitTween },
-    transition: spring.snappy,
+    exit: { opacity: 0, y: -distance.md * direction, filter: defocus(blur.soft), transition: transitions.instant },
+    // The new value waits a moment to appear, so two long labels are never legible on top of each other.
+    transition: { ...spring.snappy, opacity: { duration: duration.fast, delay: duration.instant } },
   }) as const
 
 /** Expand and collapse (height is the sanctioned layout animation). */
@@ -122,7 +125,8 @@ export const popover = (side: 'top' | 'bottom' | 'left' | 'right' = 'bottom') =>
     initial: { opacity: 0, scale: scale.enter, [axis]: distance.sm * sign, filter: defocus(blur.soft) },
     animate: { opacity: 1, scale: 1, [axis]: 0, ...sharp },
     exit: { opacity: 0, scale: scale.exit, filter: defocus(blur.exit), transition: exitTween },
-    transition: spring.snappy,
+    // A floating surface is glass: a slow fade shows the page through its own text, so opacity lands first.
+    transition: { ...spring.snappy, opacity: transitions.instant },
   }
 }
 export const sheet = (side: 'left' | 'right' | 'top' | 'bottom') => {
@@ -132,13 +136,16 @@ export const sheet = (side: 'left' | 'right' | 'top' | 'bottom') => {
 }
 
 /** Page navigation: direction is -1 or 1. */
-export const page = (direction = 1) =>
-  ({
-    initial: { opacity: 0, x: distance.lg * direction, filter: defocus(blur.soft) },
+export const page = (direction = 1) => {
+  const shift = reducedNow() ? 0 : distance.lg * direction
+  return {
+    initial: { opacity: 0, x: shift, filter: defocus(blur.soft) },
     animate: { opacity: 1, x: 0, ...sharp },
-    exit: { opacity: 0, x: -distance.lg * direction, filter: defocus(blur.soft), transition: exitTween },
-    transition: transitions.page,
-  }) as const
+    // The old view is gone before the new one is legible, so two pages of text never cross.
+    exit: { opacity: 0, x: -shift, filter: defocus(blur.soft), transition: transitions.instant },
+    transition: { ...transitions.page, opacity: { duration: duration.standard, delay: duration.instant } },
+  } as const
+}
 
 /** Success and error feedback. */
 export const success = { initial: { scale: scale.enter, opacity: 0 }, animate: { scale: 1, opacity: 1 }, transition: spring.playful } as const

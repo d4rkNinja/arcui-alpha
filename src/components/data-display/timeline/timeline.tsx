@@ -186,8 +186,10 @@ export function Timeline({ events, now, label, timeZone = "UTC", locale = "en-US
   const [known, setKnown] = useState(() => ({ ids, set: new Set(events.map(event => event.id)), fresh: new Set<string>(), announcement: "" }));
   if (known.ids !== ids) {
     const added = loading || !known.ids ? [] : events.filter(event => !known.set.has(event.id));
-    setKnown({ ids, set: new Set(events.map(event => event.id)), fresh: new Set([...known.fresh, ...added.map(event => event.id)]), announcement: added.length ? `New update: ${added.map(event => [event.actor, event.title].filter(Boolean).join(" ")).join(". ")}` : known.announcement });
+    setKnown({ ids, set: new Set(events.map(event => event.id)), fresh: loading || !known.ids || !ids ? new Set() : new Set([...known.fresh, ...added.map(event => event.id)]), announcement: added.length ? `New update: ${added.map(event => [event.actor, event.title].filter(Boolean).join(" ")).join(". ")}` : known.announcement });
   }
+  // A feed coming back from loading or empty shows what is already known, so earlier arrivals do not replay.
+  if (loading && known.fresh.size) setKnown({ ...known, fresh: new Set() });
   // The bottom edge feathers while more updates wait below, and clears once the end is in view.
   const trackRef = useRef<HTMLDivElement>(null);
   const scrolls = maxHeight !== undefined;

@@ -36,6 +36,8 @@ export interface RangeHistogramSliderProps {
   /** Submits the range with a form, one hidden input per thumb. */
   name?: string;
   disabled?: boolean;
+  /** Shown instead of the chart when `data` is empty. */
+  emptyMessage?: string;
   className?: string;
 }
 
@@ -67,7 +69,7 @@ export function histogram(data: number[], min: number, max: number, bins: number
  * press anywhere on the histogram or track springs the nearest thumb there. Arrows step, Shift+arrows and PageUp or PageDown move one
  * bar, and Home or End go to a thumb's limit.
  */
-export function RangeHistogramSlider({ label, data, value, defaultValue, onValueChange, onValueCommit, min: minProp, max: maxProp, step: stepProp = 1, bins = 32, snapToBins = true, minStepsBetweenThumbs = 1, format, countLabel, thumbLabels, name, disabled, className }: RangeHistogramSliderProps) {
+export function RangeHistogramSlider({ label, data, value, defaultValue, onValueChange, onValueCommit, min: minProp, max: maxProp, step: stepProp = 1, bins = 32, snapToBins = true, minStepsBetweenThumbs = 1, format, countLabel, thumbLabels, name, disabled, emptyMessage = "Nothing to filter yet", className }: RangeHistogramSliderProps) {
   const reduced = useReducedMotion() ?? false;
   const labelId = useId();
   const step = stepProp > 0 ? stepProp : 1;
@@ -261,6 +263,12 @@ export function RangeHistogramSlider({ label, data, value, defaultValue, onValue
 
   const names = thumbLabels ?? [`${label}, minimum`, `${label}, maximum`];
   const bars = counts.map((count, index) => <span key={index} className={styles.bar} data-peek={peek === index || undefined} style={{ height: `${count ? Math.max(4, (count / tallest) * 100) : 0}%`, "--i": index } as CSSProperties} />);
+
+  // With nothing counted there is no range to choose, so the chart gives way to a plain reason.
+  if (!data.length) return <div className={[styles.root, className].filter(Boolean).join(" ")}>
+    <div className={styles.header}><span className={styles.label}>{label}</span></div>
+    <p className={styles.empty}>{emptyMessage}</p>
+  </div>;
 
   return <div className={[styles.root, className].filter(Boolean).join(" ")} data-disabled={disabled || undefined} data-dragging={dragging !== null || undefined}>
     <div className={styles.header}>

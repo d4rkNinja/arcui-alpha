@@ -40,6 +40,9 @@ interface Version {
   tokens: number
   seconds: number
   thought: number
+  mode: Mode
+  /** Set when the reply was stopped: how many words had arrived. */
+  stoppedAt?: number
 }
 
 export const answerSources: AnswerSource[] = [
@@ -142,10 +145,11 @@ export function AnswerCard({ question: initialQuestion = 'How should we roll out
   const uid = useId()
   const heading = useRef<HTMLHeadingElement>(null)
   const composer = useRef<HTMLInputElement>(null)
+  const carryOn = useRef<HTMLButtonElement>(null)
   const [question, setQuestion] = useState(initialQuestion)
   const [versions, setVersions] = useState<Version[]>([])
   const [idx, setIdx] = useState(0)
-  const [phase, setPhase] = useState<'thinking' | 'writing' | 'done' | 'stopped'>('thinking')
+  const [phase, setPhase] = useState<'thinking' | 'writing' | 'done'>('thinking')
   const [tick, setTick] = useState(0)
   const [count, setCount] = useState(0)
   const [pending, setPending] = useState<{ mode: Mode; model: string }>({ mode: 'answer', model: answerModels[0] })
@@ -163,7 +167,8 @@ export function AnswerCard({ question: initialQuestion = 'How should we roll out
   const shownVersion = !streaming && versions.length ? versions[idx] : null
   const activeUnits = shownVersion ? shownVersion.units : units
   const total = useMemo(() => activeUnits.reduce((n, u) => n + wordsOf(u).length, 0), [activeUnits])
-  const visible = shownVersion || phase === 'done' ? total : count
+  const visible = shownVersion?.stoppedAt ?? (shownVersion || phase === 'done' ? total : count)
+  const stopped = !streaming && shownVersion?.stoppedAt !== undefined
   const model = shownVersion?.model ?? pending.model
 
   useInterval(() => {
@@ -177,7 +182,7 @@ export function AnswerCard({ question: initialQuestion = 'How should we roll out
     setCount(next)
     if (next >= total) {
       setPhase('done')
-      setVersions((v) => [...v, { units, model: pending.model, tokens: pending.mode === 'answer' && units === base ? 97 : Math.round(total * 1.4), seconds: units === base ? 7.8 : Math.round((5 + total * 0.2) * 10) / 10, thought: 6 }])
+      setVersions((v) => [...v, { units, model: pending.model, mode: pending.mode, tokens: pending.mode === 'answer' && units === base ? 97 : Math.round(total * 1.4), seconds: units === base ? 7.8 : Math.round((5 + total * 0.2) * 10) / 10, thought: 6 }])
       setIdx(versions.length)
       setLive('Reply is finished')
     }
@@ -193,7 +198,37 @@ export function AnswerCard({ question: initialQuestion = 'How should we roll out
     setLit(null)
     setLive('Reading the sources')
   }
-  const regenerate = (mode: Mode, nextModel = pending.model) => ask(question, mode, nextModel, false)
+  const rewrote = useRef(false)
+  const regenerate = (mode: Mode, nextModel = pending.model) => {
+    rewrote.current = true
+    ask(question, mode, nextModel, false)
+  }
+  // The menu's trigger is off while the reply streams, so focus goes to the question instead of the page.
+  const rewriteClosed = (open: boolean) => {
+    if (open || !rewrote.current) return
+    rewrote.current = false
+    later(() => heading.current?.focus({ preventScroll: true }), 320)
+  }
+  // A stopped reply is kept as its own version, so it can be read, compared or carried on.
+  const stop = () => {
+    const words = phase === 'thinking' ? 0 : count
+    setVersions((v) => [...v, { units, model: pending.model, mode: pending.mode, tokens: Math.round(words * 1.4), seconds: words ? Math.round((6 + (2 * words) / total) * 10) / 10 : Math.round(tick * 2) / 10, thought: words ? 6 : Math.round(tick * 2) / 10, stoppedAt: words }])
+    setIdx(versions.length)
+    setPhase('done')
+    setLive('Reply stopped')
+    // The stop button is about to disable itself, so focus moves to the way back in.
+    later(() => carryOn.current?.focus({ preventScroll: true }), 0)
+  }
+  const resume = () => {
+    const from = versions[idx]
+    if (from?.stoppedAt === undefined) return
+    setVersions((v) => v.filter((_, i) => i !== idx))
+    setPending({ mode: from.mode, model: from.model })
+    setCount(from.stoppedAt)
+    setTick(from.stoppedAt ? 30 : 0)
+    setPhase(from.stoppedAt ? 'writing' : 'thinking')
+    setLive('Carrying on with the reply')
+  }
   const flash = (k: 'copy' | 'share', msg: string) => {
     setCopied(k)
     setLive(msg)
@@ -292,7 +327,7 @@ export function AnswerCard({ question: initialQuestion = 'How should we roll out
         {phase === 'thinking' ? (
           <div className={s.skeleton} aria-hidden><span /><span /><span /><span /></div>
         ) : (
-          <motion.div key={`${idx}-${pending.mode}-${question}`} initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: reduce ? 0 : duration.fast, ease: easing.enter }}>
+          <motion.div key={`-${shownVersion ? idx : versions.length}`} initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: reduce ? 0 : duration.fast, ease: easing.enter }}>
             {grouped.map((g, gi) =>
               g.kind === 'p' ? (
                 <p key={gi} className={s.p}>
@@ -316,7 +351,13 @@ export function AnswerCard({ question: initialQuestion = 'How should we roll out
         )}
       </div>
 
-      {phase === 'stopped' && <p className={s.note}>Stopped before it finished. <Button type="button" variant="ghost" size="xs" onClick={() => regenerate('retry')}>Try again</Button></p>}
+      {stopped && (
+        <p className={s.note}>
+          {visible ? 'Stopped before it finished.' : 'Stopped before the first word.'}
+          <Button ref={carryOn} type="button" variant="soft" size="sm" onClick={resume}>Carry on</Button>
+          <Button type="button" variant="ghost" size="sm" onClick={() => regenerate('retry')}>Try again</Button>
+        </p>
+      )}
 
       <div className={s.replyBar}>
         <div className={s.actions} role="group" aria-label="Reply actions">
@@ -328,6 +369,7 @@ export function AnswerCard({ question: initialQuestion = 'How should we roll out
           <ActionMenu
             trigger={<Button type="button" variant="ghost" size="sm" iconOnly aria-label="Rewrite" disabled={streaming}><RotateCcw size={iconSize.md} aria-hidden /></Button>}
             announce={false}
+            onOpenChange={rewriteClosed}
             actions={[
               ...([['retry', 'Try again'], ['concise', 'Shorter'], ['detailed', 'Longer']] as const).map(([m, label]) => ({ id: m, label, run: () => { setDir(1); regenerate(m) } })),
               ...answerModels.map((m) => ({ id: m, label: m, group: 'Switch model', icon: m === model ? <Check size={iconSize.md} aria-hidden /> : undefined, description: m === model ? 'Current' : undefined, run: () => { setDir(1); regenerate('model', m) } })),
@@ -348,14 +390,14 @@ export function AnswerCard({ question: initialQuestion = 'How should we roll out
           </Tooltip>
           {versions.length > 1 && !streaming && (
             <span className={s.versions}>
-              <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Previous version" disabled={idx === 0} onClick={() => { setDir(-1); setIdx(idx - 1) }}><ChevronLeft size={iconSize.md} aria-hidden /></Button>
+              <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Previous version" aria-disabled={idx === 0 || undefined} onClick={() => { if (idx > 0) { setDir(-1); setIdx(idx - 1) } }}><ChevronLeft size={iconSize.md} aria-hidden /></Button>
               <span className={s.vnum} aria-label={`Version ${idx + 1} of ${versions.length}`}>
                 <AnimatePresence mode="popLayout" initial={false}>
                   <motion.span key={idx} initial={reduce ? false : { opacity: 0, y: 6 * dir }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 * dir }} transition={{ duration: reduce ? 0 : duration.fast, ease: easing.enter }}>{idx + 1}</motion.span>
                 </AnimatePresence>
                 /{versions.length}
               </span>
-              <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Next version" disabled={idx >= versions.length - 1} onClick={() => { setDir(1); setIdx(idx + 1) }}><ChevronRight size={iconSize.md} aria-hidden /></Button>
+              <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Next version" aria-disabled={idx >= versions.length - 1 || undefined} onClick={() => { if (idx < versions.length - 1) { setDir(1); setIdx(idx + 1) } }}><ChevronRight size={iconSize.md} aria-hidden /></Button>
             </span>
           )}
         </div>
@@ -363,6 +405,7 @@ export function AnswerCard({ question: initialQuestion = 'How should we roll out
           <span className={s.model}><ModelGlyph kind={kindOf(model)} size={14} />{model}</span>
           <span>{shownVersion ? `${shownVersion.tokens} tokens` : 'Writing'}</span>
           {shownVersion && <span>{shownVersion.seconds.toFixed(1)}s</span>}
+          <span>Simulated</span>
         </p>
       </div>
 
@@ -382,11 +425,11 @@ export function AnswerCard({ question: initialQuestion = 'How should we roll out
         </ul>
       </div>
 
-      <form className={s.composer} onSubmit={(e) => { e.preventDefault(); if (streaming) { setPhase('stopped'); setLive('Answer stopped'); return } sendFollow(draft); setDraft('') }}>
+      <form className={s.composer} onSubmit={(e) => { e.preventDefault(); if (streaming) { stop(); return } sendFollow(draft); setDraft('') }}>
         <InputGroup className={s.input}>
           <InputGroupInput ref={composer} aria-label="Ask a follow-up question" placeholder="Ask a follow-up" value={draft} onChange={(e) => setDraft(e.target.value)} />
         </InputGroup>
-        <Button variant="primary" iconOnly type="submit" className={s.send} aria-label={streaming ? 'Stop' : 'Send'} disabled={!streaming && !draft.trim()}>
+        <Button variant="primary" iconOnly type="submit" className={s.send} aria-label={streaming ? 'Stop' : 'Send'} aria-disabled={(!streaming && !draft.trim()) || undefined}>
           <Morph id={streaming ? 's' : 'a'}>{streaming ? <Square size={iconSize.xs} fill="currentColor" aria-hidden /> : <ArrowUp size={iconSize.md} aria-hidden />}</Morph>
         </Button>
       </form>

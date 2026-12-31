@@ -31,7 +31,8 @@
 .main { display: grid; flex: 1; min-width: 0; }
 .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--weight-medium); }
 .status { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-.statusError { color: var(--danger); }
+.statusError { color: var(--danger-text); }
+.rejected { margin: 0; padding: var(--space-3) var(--card-pad) 0; color: var(--danger-text); overflow-wrap: anywhere; }
 .actions { display: flex; flex: none; align-items: center; gap: var(--space-1); }
 
 .empty { display: grid; justify-items: center; gap: var(--space-3); margin: var(--space-4) var(--card-pad) var(--space-3); padding: var(--space-8) var(--space-4); border: var(--border-width) dashed var(--border-strong); border-radius: var(--radius-panel); color: var(--text-secondary); text-align: center; }
@@ -45,10 +46,13 @@
 @media (max-width: 26rem) {
   .root { padding-top: var(--space-4); }
   .head, .total { padding-inline: var(--space-4); }
-  .list { padding-inline: var(--space-4); }
+  .list, .rejected { padding-inline: var(--space-4); }
   .retryText, .totalSize { display: none; }
   .total { grid-template-columns: auto minmax(0, 1fr); }
   .row { gap: var(--space-2); }
   .actions { gap: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .fill, .ringFill { transition: none; } }
+
+/* These parts clip their overflow, so the focus ring is drawn inside the control. The global rule reads this variable. */
+.rowWrap { --focus-outline-offset: calc(var(--focus-outline-width) * -1); }

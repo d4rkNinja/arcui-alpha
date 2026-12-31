@@ -37,11 +37,11 @@ Built from: `avatar-group`, `breadcrumb`, `button`, `progress`.
 
 ## Tokens
 
-`--accent`, `--border-strong`, `--card-pad`, `--control-height-sm`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-secondary`, `--warning`
+`--accent`, `--border-strong`, `--card-pad`, `--control-height-sm`, `--danger`, `--foreground`, `--radius-control`, `--radius-surface`, `--ring`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-secondary`, `--warning`
 
 ## Density
 
-Follows the density mode through `--card-pad`, `--control-height-sm`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-3`, `--space-4`, `--space-5`.
+Follows the density mode through `--card-pad`, `--control-height-sm`, `--radius-control`, `--radius-surface`, `--space-3`, `--space-4`, `--space-5`.
 
 ## Motion
 
@@ -56,6 +56,7 @@ Follows the density mode through `--card-pad`, `--control-height-sm`, `--radius-
 ## Responsive
 
 - Adapts to its container width.
+- Grows targets to 44px on touch screens.
 
 ## Anti-patterns
 

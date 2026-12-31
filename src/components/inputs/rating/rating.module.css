@@ -30,7 +30,12 @@
 .value { display: inline-grid; color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-body); letter-spacing: var(--tracking-body); font-variant-numeric: tabular-nums; white-space: nowrap; transition: color var(--duration-fast) var(--ease-standard); }
 .value[data-empty] { color: var(--text-muted); }
 .value > * { grid-area: 1 / 1; }
+/* The leaving word is popped out of flow; it must not wrap while it goes. */
+.value .word { white-space: nowrap; }
 .sizer { visibility: hidden; }
+/* The row's space is padding inside the clipped slot, so it opens from a true zero. */
+.errorSlot { display: block; overflow: hidden; margin-top: calc(-1 * var(--space-2)); }
+.error { display: block; padding-top: var(--space-2); color: var(--danger-text); font-size: var(--text-xs); line-height: var(--leading-body); }
 .description { color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-body); letter-spacing: var(--tracking-body); font-variant-numeric: tabular-nums; }
 .roll { position: relative; display: block; }
 .word { display: inline-block; white-space: pre-wrap; }

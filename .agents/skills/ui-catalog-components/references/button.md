@@ -50,7 +50,8 @@ export function SaveBar() {
 
 One primary `Button` per surface. Put the second action beside it as `soft` or `secondary` and dismissals as `ghost`. Report the outcome on the button itself with `status`, and reserve a toast for results that happen elsewhere.
 
-Used by: `access-panel`, `account-clusters`, `account-health`, `action-button`, `action-menu`, `action-swap`, `action-system`, `action-toolbar`, `activity-feed`, `activity-popups`, `activity-surface`, `add-to-cart` and 248 more.
+Built from: `segmented-control`.
+Used by: `access-panel`, `account-clusters`, `account-health`, `action-button`, `action-menu`, `action-swap`, `action-system`, `action-toolbar`, `activity-feed`, `activity-popups`, `activity-surface`, `add-to-cart` and 274 more.
 
 ## Tokens
 
@@ -58,7 +59,7 @@ Used by: `access-panel`, `account-clusters`, `account-health`, `action-button`, 
 
 ## Density
 
-Follows the density mode through `--button-height`, `--control-height-lg`, `--control-height-sm`, `--control-height-xs`, `--radius-control`, `--space-3`, `--space-4`.
+Follows the density mode through `--button-height`, `--control-height-lg`, `--control-height-sm`, `--control-height-xs`, `--radius-control`, `--space-3`, `--space-4`, `--space-6`.
 
 ## Motion
 

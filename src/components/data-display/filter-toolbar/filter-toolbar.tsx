@@ -1,73 +1,69 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
-import { iconSize } from "../../../design-system/tokens/tokens";
-// Keep search, multiple choices and the calendar in one surface so nested menus never clip.
-import { Calendar } from "../../inputs/calendar/calendar";
-import { SearchField } from "../../inputs/search-field/search-field";
-import { ScrollArea } from "../../disclosure/scroll-area/scroll-area";
-import { GlideHighlight } from "../../../design-system/motion/indicator";
+import { delay, distance, iconSize, scale } from "../../../design-system/tokens/tokens";
 import { Button } from "../../actions/button/button";
-import { useCallback, useEffect, useImperativeHandle, useId, useLayoutEffect, useRef, useState } from "react";
-import type { FocusEvent, KeyboardEvent, MouseEvent, ReactNode, RefObject } from "react";
-import { Tick02Icon, ArrowLeft01Icon, ArrowRight01Icon, Add01Icon, Cancel01Icon } from "@hugeicons/core-free-icons";
+import { AnimatedCounter } from "../animated-counter/animated-counter";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import type { KeyboardEvent, MouseEvent, PointerEvent as ReactPointerEvent, ReactNode, Ref } from "react";
+import { flushSync } from "react-dom";
+import { Cancel01Icon, Search01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "../../../utilities/arc/icons";
-import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, useTransform, type HTMLMotionProps, type MotionValue } from "motion/react";
+import { AnimatePresence, animate, motion, useDragControls, useMotionValue, type MotionValue } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { morphFade, motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
+import { Floating, MenuSurface, useFollowHeight, type EditFilter, type FilterMenuProps } from "./filter-menu";
+import { FilterSheet } from "./filter-sheet";
+import { filterOperators, operatorLabel, useMediaQuery } from "./filter-shared";
+import type { FilterChip, FilterField } from "./filter-shared";
 import styles from "./filter-toolbar.module.css";
 
-export interface FilterChip {
-  id: string;
-  label: string;
-  /** Display text for the chip. */
-  value?: string;
-  /** Stable option keys for multiple choices, independent of their display labels. */
-  values?: string[];
-  /** Local calendar day in YYYY-MM-DD format. */
-  date?: string;
-}
-/** One value a field can take. `hint` sits at the end of the row, for example a count. */
-export interface FilterOption { value: string; label?: string; hint?: string | number; icon?: ReactNode; }
-export interface FilterField {
-  id: string;
-  label: string;
-  icon?: ReactNode;
-  /** Defaults to a single choice. Multiple choices are staged until Apply. */
-  type?: "select" | "multi" | "date" | "text";
-  /** Choices for select and multi fields. */
-  options?: (string | FilterOption)[];
-  /** Show a search input above choices. Enabled by default. */
-  searchable?: boolean;
-  /** First visible month when a date has not yet been selected. */
-  initialMonth?: Date;
-}
-export interface FilterMenuProps {
-  fields: FilterField[];
-  /** Receives a chip whose id is the field id, so a second pick for a field replaces the first. */
-  onSelect: (filter: FilterChip, field: FilterField) => void;
-  /** Applied filters. Each field shows its current value and the value step marks it. */
-  active?: FilterChip[];
+export type { FilterChip, FilterField, FilterOption, FilterOperator, FilterDraft } from "./filter-shared";
+export { filterOperators };
+export { FilterMenu } from "./filter-menu";
+export type { FilterMenuProps };
+
+/** A search that waits as an icon and grows into an input. It filters; it does not list results. */
+export interface FilterToolbarSearch {
+  value: string;
+  onChange: (value: string) => void;
+  /** Names the button and the input. */
   label?: string;
-  /** The trigger edge the panel lines up with. It flips or shifts when the viewport, or a clipping ancestor, has no room. */
-  align?: "start" | "end";
+  placeholder?: string;
+  /** The widest the input grows on a wide toolbar, in rem. */
+  maxWidth?: number;
 }
 export interface FilterToolbarProps {
   filters: FilterChip[];
   onRemove: (id: string) => void;
   onClearAll?: () => void;
+  /** Extra controls, placed before the search. */
   children?: ReactNode;
   label?: string;
   /** "plain" drops the border and padding, for a toolbar that already sits inside a card. */
   variant?: "surface" | "plain";
-  /** Adds an Add filter trigger that morphs into a two step field and value menu. */
+  /** Adds an Add filter trigger that opens a field, condition and value panel. Under 640px it becomes a Filters button and a bottom sheet. */
   addFilter?: { fields: FilterField[]; onAdd: (filter: FilterChip, field: FilterField) => void; label?: string; align?: "start" | "end" };
+  /** Adds a search that grows from an icon. It stays open while it has text. */
+  search?: FilterToolbarSearch;
+  /** How many records match. Announced politely whenever it changes. */
+  resultCount?: number;
+  /** Chips shown before the rest gather under a "+N" button. Defaults to 4. */
+  maxVisible?: number;
+  /** Lets people rearrange chips by dragging them, or with Alt and the left or right arrow keys. Receives the new order. */
+  onReorder?: (filters: FilterChip[]) => void;
+  /** Control height for the toolbar and everything in it. Follows the page density when omitted. */
+  density?: "compact" | "default" | "comfortable";
+  /** Use the bottom sheet under 640px. Set false to keep the popover. Defaults to true. */
+  sheet?: boolean;
 }
 
 const still = { duration: 0 };
-const clamp = (value: number) => Math.min(1, Math.max(0, value));
-const toOption = (entry: string | FilterOption): FilterOption => typeof entry === "string" ? { value: entry } : entry;
-const optionText = (entry: FilterOption) => entry.label ?? entry.value;
+/** A finger rests this long on a chip before it lifts, so a swipe across chips still scrolls the page. */
+const LONG_PRESS = delay.tooltip * 1000;
+/** A finger may drift this far, in px, while resting. */
+const DRIFT = 8;
+
 /** Keep changing values on the same baseline while their slot resizes. */
 function MorphText({ text }: { text: string }) {
   const reduced = useReducedMotion() ?? false;
@@ -77,12 +73,10 @@ function MorphText({ text }: { text: string }) {
     const node = measure.current;
     if (!node || typeof ResizeObserver === "undefined") return;
     let last: string | null = null;
-    // Read the layout width independently of ancestor transforms.
     const observer = new ResizeObserver(([entry]) => {
       if (!entry) return;
       const next = Math.ceil(entry.borderBoxSize?.[0]?.inlineSize ?? node.offsetWidth), changed = last !== null && last !== node.textContent;
       last = node.textContent;
-      // Only a new value morphs; the first measure and font swaps settle at once.
       if (changed && !reduced) animate(width as MotionValue<number>, next, motionTokens.spring.resize); else width.jump(next);
     });
     observer.observe(node);
@@ -94,452 +88,379 @@ function MorphText({ text }: { text: string }) {
   </motion.span>;
 }
 
-/** Springs a wrapper to the height of its content while filters change; other resizes follow at once. */
-function useFollowHeight(list: RefObject<HTMLElement | null>, armed: RefObject<number>, reduced: boolean) {
-  const height = useMotionValue<number | "auto">("auto");
-  useLayoutEffect(() => {
-    const node = list.current;
-    if (!node || typeof ResizeObserver === "undefined") return;
-    let known = false;
-    const observer = new ResizeObserver(() => {
-      const next = node.offsetHeight;
-      if (!known || reduced || performance.now() > armed.current) { known = true; height.jump(next); return; }
-      animate(height as MotionValue<number>, next, motionTokens.spring.resize);
-    });
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [armed, height, list, reduced]);
-  return height;
-}
-
-/** Chips glide with the slot widths, but a chip that wraps to another line would teleport. Resize observers run after
- *  layout and before paint, so each jump is offset in the same frame and springs back to zero from where it was seen. */
-function useReflowGlide(list: RefObject<HTMLElement | null>, armed: RefObject<number>, reduced: boolean) {
-  useLayoutEffect(() => {
-    const node = list.current;
-    if (!node || typeof ResizeObserver === "undefined") return;
-    type Track = { x: number; y: number; dx: number; dy: number; stop?: () => void };
-    const tracks = new Map<Element, Track>();
-    const check = () => {
-      const now = performance.now();
-      for (const child of Array.from(node.children) as HTMLElement[]) {
-        const x = child.offsetLeft, y = child.offsetTop, track = tracks.get(child);
-        if (!track) { tracks.set(child, { x, y, dx: 0, dy: 0 }); continue; }
-        const jx = track.x - x, jy = track.y - y;
-        track.x = x; track.y = y;
-        if (reduced || now > armed.current || (Math.abs(jy) < 1 && Math.abs(jx) < 40)) continue;
-        track.stop?.();
-        const fromX = track.dx + jx, fromY = track.dy + jy;
-        const apply = (progress: number) => { track.dx = fromX * (1 - progress); track.dy = fromY * (1 - progress); child.style.translate = progress >= 1 ? "" : `${track.dx}px ${track.dy}px`; };
-        apply(0);
-        track.stop = animate(0, 1, { ...motionTokens.spring.resize, onUpdate: apply, onComplete: () => apply(1) }).stop;
-      }
-      for (const child of tracks.keys()) if (child.parentElement !== node) tracks.delete(child);
-    };
-    const observer = new ResizeObserver(check);
-    const watch = () => { for (const child of Array.from(node.children)) observer.observe(child); };
-    const mutations = new MutationObserver(() => { watch(); check(); });
-    observer.observe(node); watch();
-    mutations.observe(node, { childList: true });
-    return () => { observer.disconnect(); mutations.disconnect(); for (const track of tracks.values()) track.stop?.(); };
-  }, [armed, list, reduced]);
-}
-
 function describeChange(before: FilterChip[], after: FilterChip[]) {
   const text = (filter: FilterChip) => filter.value ? `${filter.label}: ${filter.value}` : filter.label;
   const removed = before.filter(old => !after.some(filter => filter.id === old.id));
   if (!after.length && removed.length > 1) return "All filters cleared";
   const added = after.filter(filter => !before.some(old => old.id === filter.id));
-  const changed = after.filter(filter => before.some(old => old.id === filter.id && old.value !== filter.value));
+  const changed = after.filter(filter => before.some(old => old.id === filter.id && (old.value !== filter.value || old.operator !== filter.operator)));
   return [...added.map(filter => `Added ${text(filter)}`), ...changed.map(filter => `${filter.label} changed to ${filter.value ?? "any"}`), ...removed.map(filter => `Removed ${text(filter)}`)].join(". ");
 }
 
-type Row = { key: string; label: string; icon?: ReactNode; meta?: ReactNode; checked?: boolean; drill?: boolean };
-type FocusRequest = "first" | "last" | "checked" | "panel" | { key: string };
-
-/** A roving list with one highlight that glides under the pointer and jumps with the keyboard. */
-function MenuList({ rows, labelledBy, onChoose, onBack, radio, multi }: { rows: Row[]; labelledBy: string; onChoose: (row: Row, keyboard: boolean) => void; onBack?: (keyboard: boolean) => void; radio?: boolean; multi?: boolean }) {
-  const present = useIsPresent();
-  const list = useRef<HTMLDivElement>(null);
-
-  const typed = useRef({ text: "", at: 0 });
-  const [current, setCurrent] = useState(() => Math.max(0, rows.findIndex(row => row.checked)));
-  const items = () => Array.from(list.current?.querySelectorAll<HTMLElement>("[data-row]") ?? []);
-  const move = (item: HTMLElement | undefined) => {
-    const node = list.current;
-    if (!item || !node) return;
-    item.focus({ preventScroll: true });
-    if (item.offsetTop < node.scrollTop) node.scrollTop = item.offsetTop;
-    else if (item.offsetTop + item.offsetHeight > node.scrollTop + node.clientHeight) node.scrollTop = item.offsetTop + item.offsetHeight - node.clientHeight;
-  };
-  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    const all = items(), index = all.indexOf(document.activeElement as HTMLElement);
-    const go = (next: number) => { event.preventDefault(); move(all[next]); };
-    if (event.key === "ArrowDown") return go(index < 0 ? 0 : (index + 1) % all.length);
-    if (event.key === "ArrowUp") return go(index < 0 ? all.length - 1 : (index - 1 + all.length) % all.length);
-    if (event.key === "Home") return go(0);
-    if (event.key === "End") return go(all.length - 1);
-    if (event.key === "ArrowRight" && index >= 0 && rows[index]?.drill) { event.preventDefault(); onChoose(rows[index], true); return; }
-    if (event.key === "ArrowLeft" && onBack) { event.preventDefault(); onBack(true); return; }
-    if (event.key.length === 1 && /\S/.test(event.key) && !event.metaKey && !event.ctrlKey && !event.altKey) {
-      const now = performance.now();
-      typed.current = { text: now - typed.current.at < 700 ? typed.current.text + event.key.toLowerCase() : event.key.toLowerCase(), at: now };
-      const order = [...all.slice(index + (typed.current.text.length > 1 ? 0 : 1)), ...all.slice(0, index + (typed.current.text.length > 1 ? 0 : 1))];
-      const match = order.find(item => (item.dataset.text ?? "").toLowerCase().startsWith(typed.current.text));
-      if (match) go(all.indexOf(match));
-    }
-  }
-  function onFocus(event: FocusEvent<HTMLDivElement>) {
-    const item = (event.target as HTMLElement).closest<HTMLElement>("[data-row]");
-    if (!item) return;
-    setCurrent(items().indexOf(item));
-  }
-  return <ScrollArea viewportRef={list} viewportTabIndex={-1} fade={0} viewportClassName={styles.list} role="menu" aria-labelledby={labelledBy} data-current={present ? "" : undefined} onKeyDown={onKeyDown} onFocus={onFocus}>
-    <GlideHighlight className={styles.highlight} selector="[data-row]:focus-visible" hover="[data-row]" />
-    {rows.map((row, index) => <button key={row.key} type="button" className={styles.item} role={multi ? "menuitemcheckbox" : radio ? "menuitemradio" : "menuitem"} aria-checked={radio ? !!row.checked : undefined}
-      tabIndex={index === Math.min(current, rows.length - 1) ? 0 : -1} data-row={row.key} data-text={row.label}
-      onClick={(event: MouseEvent<HTMLButtonElement>) => onChoose(row, event.detail === 0)}>
-      {row.icon ? <span className={styles.itemIcon} aria-hidden="true">{row.icon}</span> : null}
-      <span className={styles.itemLabel}>{row.label}</span>
-      {row.meta ? <span className={styles.itemMeta}>{row.meta}</span> : null}
-    </button>)}
-  </ScrollArea>;
-}
-
-type Phase = "closed" | "open" | "closing";
-
-/** The room the panel may use: the viewport, narrowed on each axis by any ancestor that clips that axis, so a panel
- *  inside a scrolling or clipped container flips and shifts within what is actually visible. */
-function roomFor(node: HTMLElement) {
-  const room = { left: 0, top: 0, right: document.documentElement.clientWidth, bottom: window.innerHeight };
-  for (let parent = node.parentElement; parent && parent !== document.body; parent = parent.parentElement) {
-    const style = getComputedStyle(parent);
-    if (style.overflowX === "visible" && style.overflowY === "visible") continue;
-    const box = parent.getBoundingClientRect();
-    if (style.overflowX !== "visible") { room.left = Math.max(room.left, box.left); room.right = Math.min(room.right, box.right); }
-    if (style.overflowY !== "visible") { room.top = Math.max(room.top, box.top); room.bottom = Math.min(room.bottom, box.bottom); }
-  }
-  return room;
-}
-
-/** An Add filter button that grows into its own menu: pick a field, then a value. The shape springs between the
- *  button and the panel, and the panel renders in place, so keep its ancestors free of overflow clipping. */
-export function FilterMenu(props: FilterMenuProps) {
-  return <MenuSurface {...props} />;
-}
-
-type EditFilter = (field: FilterField, button: HTMLButtonElement, keyboard: boolean) => void;
-
-function MenuSurface({ editRef, fields, onSelect, active = [], label = "Add filter", align = "end" }: FilterMenuProps & { editRef?: RefObject<EditFilter | null> }) {
+/** The search icon that grows into an input. Width is one motion value, so a quick toggle reverses from where it is. */
+function ToolbarSearch({ search, onOpenChange }: { search: FilterToolbarSearch; onOpenChange: (open: boolean) => void }) {
+  const { value, onChange, label = "Search", placeholder = label, maxWidth = 13 } = search;
   const reduced = useReducedMotion() ?? false;
-  const id = useId(), panelId = `${id}panel`;
-  const root = useRef<HTMLDivElement>(null), trigger = useRef<HTMLButtonElement>(null), panel = useRef<HTMLDivElement>(null);
-  const origin = useRef<HTMLButtonElement | null>(null);
-  const phaseRef = useRef<Phase>("closed"), run = useRef(0), focusNext = useRef<FocusRequest | null>(null);
-  const [phase, setPhase] = useState<Phase>("closed");
-  const [fieldId, setFieldId] = useState<string | null>(null);
-  const [query, setQuery] = useState("");
-  const [month, setMonth] = useState<Date>();
-  const [draft, setDraft] = useState<string[]>([]);
-  const titleId = `${id}title-${fieldId ?? "fields"}`;
-  const [up, setUp] = useState(false);
-  // The surface is the button's own rounded rectangle. At rest it fills the trigger; while open it springs to the panel.
-  const width = useMotionValue<number | string>("100%"), height = useMotionValue<number | string>("100%");
-  const left = useMotionValue(0), target = useMotionValue(0);
-  // The panel content stays put at its final position while the surface edge travels across it.
-  const panelX = useTransform(() => target.get() - left.get());
-  // How far the shape has grown from the button (0) to the panel (1). The label and the content read it, so they
-  // reveal with the morph, never ahead of the growing edge, and reverse with it when a close interrupts an open.
-  const from = useMotionValue(0), to = useMotionValue(0);
-  const progress = useTransform(() => { const now = width.get(), start = from.get(), end = to.get(); return typeof now !== "number" ? 0 : end > start ? clamp((now - start) / (end - start)) : 1; });
-  const faceOut = useTransform(() => clamp(progress.get() / .5)), contentIn = useTransform(() => clamp((progress.get() - .3) / .6));
-  // Reduced motion jumps the shape, so progress goes 0 to 1 in one frame and these in-between values never paint.
-  const faceStyle = { opacity: useTransform(() => 1 - faceOut.get()) };
-  const contentStyle = { opacity: contentIn };
-  const open = phase === "open", field = fields.find(entry => entry.id === fieldId) ?? null;
-
-  const fitMenu = useCallback(() => {
-    const button = trigger.current, content = panel.current;
-    if (!button || !content) return;
-    const room = roomFor(root.current ?? button), gutter = 16;
-    const rect = button.getBoundingClientRect();
-    const below = room.bottom - rect.top, above = rect.bottom - room.top;
-    content.style.maxWidth = Math.max(0, room.right - room.left - gutter * 2) + "px";
-    content.style.maxHeight = Math.max(0, Math.max(above, below) - gutter) + "px";
-    const panelWidth = content.offsetWidth + 2, panelHeight = content.offsetHeight + 2;
-    const min = room.left + gutter - rect.left, max = room.right - gutter - rect.left - panelWidth, end = rect.width - panelWidth;
-    let x = align === "end" ? (end >= min ? end : 0 <= max ? 0 : end) : (0 <= max ? 0 : end >= min ? end : 0);
-    x = Math.min(Math.max(x, min), Math.max(min, max));
-    const nextUp = below < panelHeight + gutter && above > below;
-    if (phaseRef.current === "closed") { width.jump(rect.width); height.jump(rect.height); left.jump(0); }
-    target.jump(x); from.jump(rect.width); to.jump(panelWidth);
-    setUp(nextUp);
-    const transition = reduced ? still : motionTokens.spring.resize;
-    animate(left, x, transition);
-    animate(width as MotionValue<number>, panelWidth, transition);
-    animate(height as MotionValue<number>, panelHeight, transition);
-  }, [align, from, height, left, reduced, target, to, width]);
-
-  const openMenu = useCallback((focus: FocusRequest) => {
-    fitMenu();
-    phaseRef.current = "open";
-    run.current += 1;
-    focusNext.current = focus;
-    setPhase("open");
-    setFieldId(null);
-  }, [fitMenu]);
-
-  const closeMenu = useCallback((restore: false | "keyboard" | "pointer") => {
-    const button = trigger.current;
-    if (phaseRef.current !== "open" || !button) return;
-    phaseRef.current = "closing";
-    const token = (run.current += 1);
-    setPhase("closing");
-    // Focus returns to the trigger; its ring shows only when the menu was closed from the keyboard.
-    if (restore) (origin.current?.isConnected ? origin.current : button).focus({ preventScroll: true, focusVisible: restore === "keyboard" } as FocusOptions);
-    origin.current = null;
-    // Closing is quicker than opening: the collapse spring lands the shape back on the button.
-    const transition = reduced ? still : motionTokens.spring.collapse;
-    animate(left, 0, transition);
-    const rect = button.getBoundingClientRect();
-    animate(height as MotionValue<number>, rect.height, transition);
-    animate(width as MotionValue<number>, rect.width, { ...transition, onComplete: () => {
-      if (token !== run.current) return;
-      phaseRef.current = "closed";
-      width.jump("100%"); height.jump("100%");
-      setPhase("closed"); setFieldId(null);
-    } });
-  }, [height, left, reduced, width]);
-
-  // A new step changes the panel height; the surface follows on the resize spring instead of snapping.
+  const [open, setOpen] = useState(!!value);
+  const cell = useRef<HTMLDivElement>(null), input = useRef<HTMLInputElement>(null), toggle = useRef<HTMLButtonElement>(null);
+  const width = useMotionValue<number | "auto">("auto");
+  const expanded = open || !!value;
+  const first = useRef(true);
+  useEffect(() => { onOpenChange(expanded); }, [expanded, onOpenChange]);
   useLayoutEffect(() => {
-    const content = panel.current;
-    if (!content || typeof ResizeObserver === "undefined") return;
-    if (!open) return;
-    const observer = new ResizeObserver(fitMenu);
-    observer.observe(content);
-    window.addEventListener("resize", fitMenu);
-    return () => { observer.disconnect(); window.removeEventListener("resize", fitMenu); };
-  }, [fitMenu, open]);
-
-  // Focus moves into the panel once it is interactive: an item for keyboard users, the dialog itself for the pointer.
-  useLayoutEffect(() => {
-    const request = focusNext.current, content = panel.current;
-    if (!request || !content || phase !== "open") return;
-    focusNext.current = null;
-    content.scrollTop = 0;
-    const search = content.querySelector<HTMLInputElement>("[data-editing] input");
-    if (fieldId && search && request !== "panel") { search.focus({ preventScroll: true }); return; }
-    if (request === "panel") { content.focus({ preventScroll: true }); return; }
-    const items = Array.from(content.querySelectorAll<HTMLElement>("[data-current] [data-row]"));
-    const next = request === "first" ? items[0] : request === "last" ? items.at(-1) : request === "checked" ? items.find(item => item.getAttribute("aria-checked") === "true") ?? items[0] : items.find(item => item.dataset.row === request.key) ?? items[0];
-    (next ?? content.querySelector<HTMLElement>("[data-editing] button[tabindex='0']") ?? content).focus({ preventScroll: true });
-  }, [phase, fieldId]);
-
-  useEffect(() => {
-    if (phase !== "open") return;
-    const onPointerDown = (event: PointerEvent) => {
-      const node = root.current, hit = event.target as Element | null;
-      if (!node || (hit && node.contains(hit))) return;
-      closeMenu(false);
-      // A press on empty space hands focus back to the trigger; a press on another control keeps its own focus.
-      if (!hit?.closest?.("button, a[href], input, select, textarea, [tabindex], [contenteditable]")) window.setTimeout(() => {
-        const focused = document.activeElement;
-        if (!focused || focused === document.body || node.contains(focused)) trigger.current?.focus({ preventScroll: true, focusVisible: false } as FocusOptions);
-      }, 0);
+    const node = cell.current;
+    if (!node) return;
+    const rest = () => toggle.current?.offsetHeight ?? 0;
+    const target = () => {
+      if (!expanded) return rest() + 2;
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      return Math.max(rest(), Math.min(maxWidth * rem, node.clientWidth));
     };
-    document.addEventListener("pointerdown", onPointerDown, true);
-    return () => document.removeEventListener("pointerdown", onPointerDown, true);
-  }, [closeMenu, phase]);
-
-  function onPanelKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.defaultPrevented || field?.type === "date") return;
-    if (event.target instanceof HTMLInputElement && event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
-    const items = Array.from(panel.current?.querySelectorAll<HTMLElement>("[data-current] [data-row]") ?? []);
-    if (event.key === "ArrowDown" || event.key === "ArrowUp") { event.preventDefault(); (event.key === "ArrowDown" ? items[0] : items.at(-1))?.focus({ preventScroll: true }); }
-    if (event.key === "ArrowLeft" && field) { event.preventDefault(); goBack(true); }
-  }
-  function goBack(keyboard: boolean) {
-    if (!field) return;
-    focusNext.current = keyboard ? { key: field.id } : "panel";
-    setFieldId(null);
-  }
-  function chooseField(row: Row, keyboard: boolean) {
-    focusNext.current = keyboard ? "checked" : "panel";
-    const entry = fields.find(option => option.id === row.key);
-    const chip = active.find(option => option.id === row.key);
-    if (entry?.type === "date") setMonth(chip?.date ? new Date(chip.date + "T00:00:00") : entry.initialMonth ?? new Date());
-    setQuery(entry?.type === "text" ? chip?.value ?? "" : "");
-    setDraft(chip?.values ?? (entry?.options ?? []).map(toOption).filter(option => optionText(option) === chip?.value).map(option => option.value));
-    setFieldId(row.key);
-  }
-  useImperativeHandle(editRef, () => (field, button, keyboard) => {
-    origin.current = button;
-    openMenu("panel");
-    chooseField({ key: field.id, label: field.label }, keyboard);
-  });
-  function chooseValue(row: Row, keyboard: boolean) {
-    if (!field) return;
-    if (field.type === "multi") {
-      setDraft(previous => previous.includes(row.key) ? previous.filter(key => key !== row.key) : [...previous, row.key]);
-      return;
+    const travel = () => animate(width as MotionValue<number>, target(), { ...motionTokens.spring.resize, onComplete: () => { if (!expanded) width.jump("auto"); } });
+    if (first.current || reduced) { if (expanded) width.jump(target()); else width.jump("auto"); first.current = false; }
+    else {
+      if (width.get() === "auto") width.jump(rest() + 2);
+      travel();
     }
-    onSelect({ id: field.id, label: field.label, value: row.label }, field);
-    closeMenu(keyboard ? "keyboard" : "pointer");
-  }
-
-  const choices = (field?.options ?? []).map(toOption);
-  const multi = field?.type === "multi";
-  const text = field?.type === "text";
-  const searchable = field?.searchable !== false;
-  const day = active.find(chip => chip.id === fieldId)?.date;
-  const selectedDate = day ? new Date(day + "T00:00:00") : undefined;
-  function apply(keyboard: boolean) {
-    if (!field) return;
-    const selected = choices.filter(option => draft.includes(option.value));
-    const value = text ? query.trim() : selected.map(optionText).join(", ");
-    if (!value) return;
-    onSelect({ id: field.id, label: field.label, value, values: multi ? selected.map(option => option.value) : undefined }, field);
-    closeMenu(keyboard ? "keyboard" : "pointer");
-  }
-  const current = (entry: FilterField) => active.find(filter => filter.id === entry.id)?.value;
-  const fieldRows: Row[] = fields.map(entry => ({ key: entry.id, label: entry.label, icon: entry.icon, drill: true,
-    meta: <>{current(entry) ? <span className={styles.metaValue}>{current(entry)}</span> : null}<Icon icon={ArrowRight01Icon} /></> }));
-  const valueRows: Row[] = field ? choices.filter(entry => !searchable || optionText(entry).toLowerCase().includes(query.trim().toLowerCase())).map(entry => {
-    const text = optionText(entry), checked = multi ? draft.includes(entry.value) : current(field) === text;
-    return { key: entry.value, label: text, icon: entry.icon ?? field.icon, checked, meta: entry.hint != null || checked || multi ? <>{entry.hint != null ? <span className={styles.hint}>{entry.hint}</span> : null}<span className={styles.check} data-on={checked || undefined}><Icon icon={Tick02Icon} /></span></> : null };
-  }) : [];
-  return <div ref={root} className={styles.menu} data-calendar={fields.some(entry => entry.type === "date") || undefined} data-state={phase} data-y={up ? "up" : "down"}
-    onKeyDown={event => { if (!event.defaultPrevented && event.key === "Escape" && phaseRef.current === "open") { event.preventDefault(); event.stopPropagation(); closeMenu("keyboard"); } }}
-    onBlur={event => { const next = event.relatedTarget as Node | null; if (phaseRef.current === "open" && next && !root.current?.contains(next)) closeMenu(false); }}>
-    <Button variant="secondary" size="sm" ref={trigger} type="button" className={styles.trigger} data-filter-trigger="" aria-haspopup="dialog" aria-expanded={open} aria-controls={panelId} tabIndex={open ? -1 : undefined}
-      onClick={event => { if (phaseRef.current !== "open") openMenu(event.detail === 0 ? "first" : "panel"); }}
-      onKeyDown={event => { if (event.key === "ArrowDown" || event.key === "ArrowUp") { event.preventDefault(); openMenu(event.key === "ArrowDown" ? "first" : "last"); } }}>
-      <motion.span className={styles.face} style={faceStyle}>
-        <Icon icon={Add01Icon} />{label}
-      </motion.span>
-    </Button>
-    <motion.div className={styles.surface} style={{ left, width, height }}>
-      <motion.div ref={panel} id={panelId} className={styles.panel} role="dialog" aria-labelledby={titleId} tabIndex={-1} inert={!open} style={{ x: panelX }} onKeyDown={onPanelKeyDown}>
-        <motion.div style={contentStyle}>
-          <div className={styles.head}>
-            <AnimatePresence initial={false} mode="popLayout">
-              <motion.div key={field?.id ?? "fields"} className={styles.heading} {...morphFade(reduced)}>
-                {field && <Button variant="ghost" size="sm" type="button" className={styles.back} aria-label="Back to fields" onClick={event => goBack(event.detail === 0)}>
-                  <Icon icon={ArrowLeft01Icon} />
-                </Button>}
-                <span className={styles.title} id={titleId}>{field ? field.label : label}</span>
-              </motion.div>
-            </AnimatePresence>
-          </div>
-          <div className={styles.stage}>
-            <AnimatePresence mode="popLayout" initial={false}>
-              <motion.div key={field?.id ?? "fields"} className={styles.step} data-editing={field ? "" : undefined} {...morphFade(reduced)}>
-                {!field ? (
-                  <MenuList rows={fieldRows} labelledBy={titleId} onChoose={chooseField} />
-                ) : field.type === "date" ? (
-                  <Calendar key={field.id} value={selectedDate} month={month} onMonthChange={setMonth} onChange={date => {
-                    const iso = [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
-                    onSelect({ id: field.id, label: field.label, date: iso, value: date.toLocaleDateString("en-US", { dateStyle: "medium" }) }, field);
-                    closeMenu("keyboard");
-                  }} />
-                ) : <>
-                  {(text || searchable) && <div className={styles.search}>
-                    <SearchField label={text ? field.label : "Search " + field.label.toLowerCase()} value={query} onValueChange={setQuery}
-                      placeholder={text ? field.label : "Search " + field.label.toLowerCase()}
-                      onKeyDown={event => {
-                        if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
-                        event.preventDefault();
-                        if (text) apply(true);
-                        else if (valueRows[0]) chooseValue(valueRows[0], true);
-                      }} />
-                  </div>}
-                  {!text && (valueRows.length
-                    ? <MenuList rows={valueRows} labelledBy={titleId} radio multi={multi} onChoose={chooseValue} onBack={goBack} />
-                    : <p className={styles.noMatches} role="status">No matching options</p>)}
-                  {(multi || text) && <div className={styles.apply}>
-                    {multi && <span role="status">{draft.length} selected</span>}
-                    <Button size="sm" type="button" disabled={text ? !query.trim() : !draft.length} onClick={event => apply(event.detail === 0)}>Apply</Button>
-                  </div>}
-                </>}
-
-              </motion.div>
-            </AnimatePresence>
-          </div>
-        </motion.div>
-      </motion.div>
+    if (!expanded || typeof ResizeObserver === "undefined") return;
+    // The room can change while the field is still travelling (the hint beside it hides), so it retargets.
+    const observer = new ResizeObserver(() => { if (width.isAnimating()) travel(); else width.jump(target()); });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [expanded, maxWidth, reduced, width]);
+  function expand() { setOpen(true); window.requestAnimationFrame(() => input.current?.focus({ preventScroll: true })); }
+  function collapse(restore: boolean) { setOpen(false); if (restore) toggle.current?.focus({ preventScroll: true }); }
+  return <div ref={cell} className={styles.searchCell} data-open={expanded || undefined}>
+    <motion.div className={styles.search2} style={{ width }} data-expanded={expanded || undefined}>
+      <button ref={toggle} type="button" className={styles.searchToggle} data-search-toggle="" aria-label={label} aria-expanded={expanded} tabIndex={expanded ? -1 : 0} onClick={expand}><Icon icon={Search01Icon} size={iconSize.md} /></button>
+      <input ref={input} type="search" role="searchbox" className={styles.searchInput} aria-label={label} placeholder={placeholder} value={value} tabIndex={expanded ? 0 : -1} inert={!expanded} autoComplete="off"
+        onChange={event => onChange(event.target.value)}
+        onBlur={() => { if (!value) setOpen(false); }}
+        onKeyDown={event => { if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); if (value) onChange(""); else collapse(true); } }} />
+      <AnimatePresence initial={false}>
+        {value ? <motion.button key="x" type="button" className={styles.searchClear} aria-label={`Clear ${label.toLowerCase()}`} initial={reduced ? false : { opacity: 0, scale: scale.enter }} animate={{ opacity: 1, scale: 1 }} exit={reduced ? { opacity: 0, transition: still } : { opacity: 0, scale: scale.exit, transition: { duration: motionTokens.duration.instant } }} transition={reduced ? still : motionTokens.spring.snappy}
+          onClick={() => { onChange(""); input.current?.focus({ preventScroll: true }); }}><Icon icon={Cancel01Icon} size={iconSize.sm} /></motion.button> : null}
+      </AnimatePresence>
     </motion.div>
   </div>;
 }
 
-export function FilterToolbar({ filters, onRemove, onClearAll, children, label = "Active filters", addFilter, variant = "surface" }: FilterToolbarProps) {
+const chipParts = (filter: FilterChip, field: FilterField | undefined) => {
+  const operator = operatorLabel(field, filter.operator);
+  return { operator, text: [filter.label, operator, filter.value].filter(Boolean).join(" ") };
+};
+
+/** The "+N" button and the list of chips that did not fit. */
+function OverflowMenu({ hidden, fields, onEdit, onRemove }: { hidden: FilterChip[]; fields: FilterField[]; onEdit: EditFilter; onRemove: (id: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLSpanElement>(null), trigger = useRef<HTMLButtonElement>(null);
+  const id = useId();
+  useEffect(() => { if (!hidden.length) setOpen(false); }, [hidden.length]);
+  useEffect(() => {
+    if (!open) return;
+    const down = (event: PointerEvent) => { if (!root.current?.contains(event.target as Node)) setOpen(false); };
+    document.addEventListener("pointerdown", down, true);
+    return () => document.removeEventListener("pointerdown", down, true);
+  }, [open]);
+  return <span ref={root} className={styles.more} onBlur={event => { const next = event.relatedTarget as Node | null; if (open && next && !root.current?.contains(next)) setOpen(false); }}>
+    <Button ref={trigger} variant="ghost" size="sm" type="button" className={styles.moreTrigger} data-more="" aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? id : undefined} aria-label={`${hidden.length} more ${hidden.length === 1 ? "filter" : "filters"}`}
+      onClick={() => setOpen(value => !value)}><span className={styles.inline}>+<AnimatedCounter value={hidden.length} size="sm" /></span></Button>
+    <AnimatePresence>
+      {open && <Floating key="more" id={id} role="dialog" aria-label="More filters" rootRef={root} anchor={() => trigger.current} align="start"
+        onKeyDown={event => { if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); setOpen(false); trigger.current?.focus({ preventScroll: true, focusVisible: true } as FocusOptions); } }}>
+        <ul className={styles.moreList}>
+          <AnimatePresence initial={false}>
+            {hidden.map(filter => {
+              const field = fields.find(entry => entry.id === filter.id), { text } = chipParts(filter, field);
+              return <motion.li key={filter.id} className={styles.moreRow} exit={{ opacity: 0, height: 0 }} transition={motionTokens.spring.collapse}>
+                <button type="button" className={styles.moreEdit} disabled={!field} aria-label={`Edit ${text}`} title={text} onClick={event => { if (field && trigger.current) { setOpen(false); onEdit(field, trigger.current, event.detail === 0); } }}>{text}</button>
+                <button type="button" className={styles.moreRemove} aria-label={`Remove ${filter.label}${filter.value ? `: ${filter.value}` : ""}`} onClick={() => onRemove(filter.id)}><Icon icon={Cancel01Icon} size={iconSize.sm} /></button>
+              </motion.li>;
+            })}
+          </AnimatePresence>
+        </ul>
+      </Floating>}
+    </AnimatePresence>
+  </span>;
+}
+
+interface ChipProps {
+  ref?: Ref<HTMLSpanElement>;
+  filter: FilterChip;
+  field: FilterField | undefined;
+  /** Place in the clear-all sweep. */
+  order: number;
+  sweeping: boolean;
+  editing: boolean;
+  reorderable: boolean;
+  dragged: boolean;
+  hintId: string;
+  onEdit: (button: HTMLElement, keyboard: boolean) => void;
+  onRemove: (event: MouseEvent<HTMLButtonElement>) => void;
+  onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => void;
+  onDragStart: () => void;
+  onDrag: (x: number, y: number) => void;
+  onDragEnd: () => void;
+}
+
+/** One applied filter. The label edits it, the cross removes it, and the whole chip can be picked up and moved. */
+function Chip({ ref, filter, field, order, sweeping, editing, reorderable, dragged, hintId, onEdit, onRemove, onKeyDown, onDragStart, onDrag, onDragEnd }: ChipProps) {
   const reduced = useReducedMotion() ?? false;
-  const root = useRef<HTMLDivElement>(null), list = useRef<HTMLDivElement>(null);
+  const controls = useDragControls();
+  const moved = useRef(false);
+  const [lifted, setLifted] = useState(false);
+  const release = useRef<(() => void) | null>(null);
+  useEffect(() => () => release.current?.(), []);
+  const { operator, text } = chipParts(filter, field);
+
+  function pointerDown(event: ReactPointerEvent<HTMLSpanElement>) {
+    moved.current = false;
+    if (!reorderable || event.button !== 0 || (event.target as HTMLElement).closest("[data-chip-remove]")) return;
+    if (event.pointerType !== "touch") { controls.start(event); return; }
+    // Touch: rest to lift. Until then the page scrolls as usual.
+    release.current?.();
+    const native = event.nativeEvent, x = event.clientX, y = event.clientY;
+    let held = false;
+    const scroll = (next: TouchEvent) => { if (held && next.cancelable) next.preventDefault(); };
+    const move = (next: PointerEvent) => { if (!held && Math.hypot(next.clientX - x, next.clientY - y) > DRIFT) done(); };
+    const timer = window.setTimeout(() => { held = true; moved.current = true; setLifted(true); controls.start(native); }, LONG_PRESS);
+    function done() {
+      window.clearTimeout(timer);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", done);
+      window.removeEventListener("pointercancel", done);
+      window.removeEventListener("touchmove", scroll);
+      setLifted(false);
+      release.current = null;
+    }
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", done);
+    window.addEventListener("pointercancel", done);
+    window.addEventListener("touchmove", scroll, { passive: false });
+    release.current = done;
+  }
+
+  const body = <>
+    {field?.icon ? <span className={styles.chipIcon} aria-hidden="true">{field.icon}</span> : null}
+    <span className={styles.chipField}>{filter.label}</span>{" "}
+    {operator ? <><span className={styles.operator}>{operator}</span>{" "}</> : null}
+    {filter.value ? <span className={styles.value}><MorphText text={filter.value} /></span> : null}
+  </>;
+
+  return <motion.span ref={ref} className={styles.chip} data-chip={filter.id} data-editing={editing || undefined} data-dragging={dragged || lifted || undefined} data-reorder={reorderable || undefined}
+    layout={reduced && !reorderable ? false : "position"}
+    initial={reduced ? false : { opacity: 0, scale: scale.enter, y: -distance.md }}
+    animate={{ opacity: 1, scale: lifted ? scale.drag : 1, y: 0 }}
+    exit={reduced ? { opacity: 0, transition: still } : { opacity: 0, scale: scale.press, y: distance.sm, transition: { duration: motionTokens.duration.exit, delay: sweeping ? Math.min(order, 8) * motionTokens.stagger.item : 0 } }}
+    transition={reduced ? still : { ...motionTokens.spring.snappy, layout: motionTokens.spring.resize }}
+    drag={reorderable} dragListener={false} dragControls={controls} dragSnapToOrigin dragMomentum={false}
+    // The floating shadow comes from CSS on data-dragging, so nothing is left behind after the drop.
+    whileDrag={{ scale: scale.drag }}
+    onDragStart={() => { moved.current = true; onDragStart(); }}
+    onDrag={event => { const pointer = event as PointerEvent; onDrag(pointer.clientX, pointer.clientY); }}
+    onDragEnd={() => { onDragEnd(); window.setTimeout(() => { moved.current = false; }, 0); }}
+    onPointerDown={pointerDown}
+    // A drag ends with a click on the same element; it must not open the editor.
+    onClickCapture={event => { if (moved.current && event.detail > 0) { event.preventDefault(); event.stopPropagation(); } }}>
+    {field ? <button type="button" className={styles.chipLabel} data-chip-edit={filter.id} aria-haspopup="dialog" aria-expanded={editing} title={text}
+      aria-label={`Edit ${filter.label}${operator ? ` ${operator}` : ""}: ${filter.value ?? ""}`} aria-describedby={reorderable ? hintId : undefined} onKeyDown={onKeyDown}
+      onClick={event => onEdit(event.currentTarget, event.detail === 0)}>{body}</button>
+      : <span className={styles.chipLabel} title={text}>{body}</span>}
+    <button type="button" className={styles.chipRemove} data-chip-remove={filter.id} aria-label={`Remove ${filter.label}${filter.value ? `: ${filter.value}` : ""}`} aria-describedby={reorderable ? hintId : undefined}
+      onKeyDown={onKeyDown} onClick={onRemove}>
+      <Icon icon={Cancel01Icon} size={iconSize.sm} />
+    </button>
+  </motion.span>;
+}
+
+type PendingFocus = { index: number } | { id: string; kind: "edit" | "remove" };
+
+export function FilterToolbar({ filters, onRemove, onClearAll, children, label = "Active filters", addFilter, variant = "surface", search, resultCount, maxVisible = 4, onReorder, density, sheet = true }: FilterToolbarProps) {
+  const reduced = useReducedMotion() ?? false;
+  const root = useRef<HTMLDivElement>(null), list = useRef<HTMLDivElement>(null), tray = useRef<HTMLDivElement>(null), inner = useRef<HTMLDivElement>(null);
   const edit = useRef<EditFilter | null>(null);
-  const armed = useRef(0), pendingFocus = useRef<number | null>(null);
+  const pendingFocus = useRef<PendingFocus | null>(null);
+  const hintId = useId();
+  const [sweeping, setSweeping] = useState(false);
+  const [editing, setEditing] = useState<string | null>(null);
+  const [searching, setSearching] = useState(false);
+  const [sheetState, setSheetState] = useState<{ open: boolean; field?: string }>({ open: false });
+  /** Ids in their order while a chip is being dragged. */
+  const [drag, setDrag] = useState<{ id: string; order: string[] } | null>(null);
+  const dragRef = useRef(drag);
+  const compact = useMediaQuery("(max-width: 639px)");
+  const useSheet = compact && sheet && !!addFilter;
   const [seen, setSeen] = useState(filters);
   const [message, setMessage] = useState("");
   if (seen !== filters) { setSeen(filters); const next = describeChange(seen, filters); if (next) setMessage(next); }
-  const signature = filters.map(filter => `${filter.id}:${filter.value ?? ""}`).join("|");
-  // Layout motion runs only for a moment after the filters change, so window resizes and font swaps settle at once.
-  useLayoutEffect(() => { armed.current = performance.now() + 900; }, [signature]);
-  const frameHeight = useFollowHeight(list, armed, reduced);
-  useReflowGlide(list, armed, reduced);
-  // A removed chip hands focus to its neighbor, or to the Add filter trigger once the list is empty.
+
+  const hasBar = !!(addFilter || search || children);
+  const height = useFollowHeight(inner, reduced);
+  // The tray clips only while its height is moving, so menus and a lifted chip are free the rest of the time.
+  useEffect(() => {
+    const node = tray.current;
+    if (!node) return;
+    const clip = () => { node.style.overflow = "clip"; };
+    const free = () => { node.style.overflow = ""; };
+    const stop = [height.on("animationStart", clip), height.on("animationComplete", free), height.on("animationCancel", free)];
+    return () => stop.forEach(off => off());
+  }, [height]);
+
+  // A removed chip hands focus to its neighbor, or to the add trigger once the list is empty.
+  // A chip moved with the keyboard keeps focus where it lands.
   useLayoutEffect(() => {
-    const index = pendingFocus.current, node = root.current;
-    if (index === null || !node) return;
+    const pending = pendingFocus.current, node = root.current;
+    if (!pending || !node) return;
     pendingFocus.current = null;
-    const next = filters[Math.min(index, filters.length - 1)];
-    const target = next ? node.querySelector<HTMLElement>(`[data-chip-remove="${CSS.escape(next.id)}"]`) : node.querySelector<HTMLElement>("[data-filter-trigger]");
+    let target: HTMLElement | null = null;
+    if ("id" in pending) target = node.querySelector<HTMLElement>(`[data-chip-${pending.kind}="${CSS.escape(pending.id)}"]`) ?? node.querySelector<HTMLElement>("[data-more]");
+    else {
+      const next = filters[Math.min(pending.index, filters.length - 1)];
+      target = next && pending.index >= 0 ? node.querySelector<HTMLElement>(`[data-chip-remove="${CSS.escape(next.id)}"]`) ?? node.querySelector<HTMLElement>("[data-more]") : node.querySelector<HTMLElement>("[data-filter-trigger]");
+    }
     target?.focus({ preventScroll: true });
   }, [filters]);
-  const still = { duration: 0 };
-  // Each chip sits in a slot whose width grows or collapses, so the chips beside it, the toolbar, and its
-  // actions all follow in the normal flow. While the slot moves it clips, and the chip keeps its natural width.
-  // (Popping chips out of the flow would glide the chips but snap the width of a content-sized toolbar.)
-  const slot: HTMLMotionProps<"span"> = {
-    initial: reduced ? false : { width: 0, "--slot-gap": 1, overflow: "clip", "--slot-moving": 1 },
-    animate: { width: "auto", "--slot-gap": 0, transitionEnd: { overflow: "visible", "--slot-moving": 0 } },
-    exit: reduced ? { opacity: 0, transition: still } : { width: 0, "--slot-gap": 1, overflow: "clip", "--slot-moving": 1, pointerEvents: "none", transition: { ...motionTokens.spring.collapse, "--slot-moving": still } },
-    transition: reduced ? still : motionTokens.spring.resize,
-  };
-  const text = morphFade(reduced);
-  return <div ref={root} className={styles.toolbar} data-variant={variant} role="group" aria-label={label}>
-    <motion.div className={styles.frame} style={{ height: frameHeight }}>
-      <div ref={list} className={styles.chips}>
-        <AnimatePresence initial={false}>
-          {filters.map((filter, index) => {
-            const field = addFilter?.fields.find(entry => entry.id === filter.id);
-            const label = <>{filter.label}{filter.value ? <span className={styles.value}><span className={styles.separator}> &middot; </span><MorphText text={filter.value} /></span> : null}</>;
-            return <motion.span className={styles.slot} key={filter.id} {...slot}>
-              <motion.span className={styles.chip} {...text}>
-                {field ? <button type="button" className={styles.chipLabel} aria-haspopup="dialog"
-                  aria-label={`Edit ${filter.label}: ${filter.value ?? ""}`}
-                  onClick={event => edit.current?.(field, event.currentTarget, event.detail === 0)}>{label}</button>
-                  : <span className={styles.chipLabel}>{label}</span>}
-                <button type="button" data-chip-remove={filter.id} aria-label={`Remove ${filter.label}${filter.value ? `: ${filter.value}` : ""}`}
-                  onClick={event => { if (document.activeElement === event.currentTarget) pendingFocus.current = index; onRemove(filter.id); }}>
-                  <Icon icon={Cancel01Icon} size={iconSize.sm} />
-                </button>
-              </motion.span>
-            </motion.span>;
-          })}
-        </AnimatePresence>
-        {/* The empty note sits over the leading edge instead of in the flow, so it fades in where the chips were rather than riding their collapsing slots across the row. */}
-        <AnimatePresence initial={false}>
-          {filters.length ? null : <motion.span key="empty" className={styles.empty} {...text}>No filters applied</motion.span>}
-        </AnimatePresence>
+
+  const fields = addFilter?.fields ?? [];
+  const ordered = drag ? [...drag.order.flatMap(id => filters.filter(filter => filter.id === id)), ...filters.filter(filter => !drag.order.includes(filter.id))] : filters;
+  const limit = Math.max(1, maxVisible);
+  const shown = ordered.length > limit ? ordered.slice(0, limit - 1) : ordered, hidden = ordered.slice(shown.length);
+  const reorderable = !!onReorder && filters.length > 1;
+
+  const onEdit: EditFilter = (field, button, keyboard) => { if (useSheet) setSheetState({ open: true, field: field.id }); else edit.current?.(field, button, keyboard); };
+
+  function remove(index: number, id: string, fromControl: boolean) {
+    if (fromControl) pendingFocus.current = { index };
+    onRemove(id);
+  }
+  /** Moves a chip one step and says where it went. */
+  function shift(id: string, step: number, kind: "edit" | "remove") {
+    const from = filters.findIndex(filter => filter.id === id), to = Math.max(0, Math.min(filters.length - 1, from + step));
+    if (from < 0 || from === to || !onReorder) return;
+    const next = [...filters];
+    const [moving] = next.splice(from, 1);
+    next.splice(to, 0, moving!);
+    pendingFocus.current = { id, kind };
+    onReorder(next);
+    setMessage(`${moving!.label} moved to position ${to + 1} of ${next.length}`);
+  }
+  function chipKey(event: KeyboardEvent<HTMLButtonElement>, filter: FilterChip, index: number) {
+    const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
+    const horizontal = event.key === "ArrowRight" ? (rtl ? -1 : 1) : event.key === "ArrowLeft" ? (rtl ? 1 : -1) : 0;
+    if (event.altKey && horizontal && onReorder) {
+      event.preventDefault();
+      shift(filter.id, horizontal, event.currentTarget.hasAttribute("data-chip-remove") ? "remove" : "edit");
+      return;
+    }
+    if (event.key === "Delete" || event.key === "Backspace") { event.preventDefault(); remove(index, filter.id, true); }
+  }
+  function roving(event: KeyboardEvent<HTMLDivElement>) {
+    const keys = ["ArrowLeft", "ArrowRight", "Home", "End"];
+    const target = event.target as HTMLElement;
+    if (!keys.includes(event.key) || event.defaultPrevented || event.altKey || target instanceof HTMLInputElement || !target.closest("[data-chip-edit], [data-chip-remove]")) return;
+    const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>("[data-chip-edit], [data-chip-remove]"));
+    const rtl = getComputedStyle(event.currentTarget).direction === "rtl", index = items.indexOf(target);
+    const step = event.key === "ArrowRight" ? (rtl ? -1 : 1) : event.key === "ArrowLeft" ? (rtl ? 1 : -1) : 0;
+    const next = event.key === "Home" ? items[0] : event.key === "End" ? items.at(-1) : items[Math.min(items.length - 1, Math.max(0, index + step))];
+    event.preventDefault();
+    next?.focus({ preventScroll: false });
+  }
+
+  const startDrag = (id: string) => { const next = { id, order: filters.map(filter => filter.id) }; dragRef.current = next; setDrag(next); };
+  /** Swaps in the dragged chip once the pointer passes the middle of another. Layout offsets ignore chips still in motion. */
+  function moveDrag(x: number, y: number) {
+    const state = dragRef.current, host = list.current;
+    if (!state || !host) return;
+    const box = host.getBoundingClientRect(), px = x - box.left, py = y - box.top;
+    const chips = Array.from(host.querySelectorAll<HTMLElement>("[data-chip]"));
+    const self = chips.find(chip => chip.dataset.chip === state.id);
+    const over = chips.find(chip => chip !== self && px >= chip.offsetLeft && px <= chip.offsetLeft + chip.offsetWidth && py >= chip.offsetTop && py <= chip.offsetTop + chip.offsetHeight);
+    if (!self || !over) return;
+    const from = state.order.indexOf(state.id), to = state.order.indexOf(over.dataset.chip!);
+    if (to < 0 || from === to) return;
+    const middle = over.offsetLeft + over.offsetWidth / 2, sameRow = Math.abs(over.offsetTop - self.offsetTop) < over.offsetHeight / 2;
+    const rtl = getComputedStyle(host).direction === "rtl";
+    if (sameRow && ((from < to) !== rtl ? px < middle : px > middle)) return;
+    const order = [...state.order];
+    order.splice(from, 1);
+    order.splice(to, 0, state.id);
+    dragRef.current = { id: state.id, order };
+    setDrag(dragRef.current);
+  }
+  function endDrag() {
+    const state = dragRef.current;
+    dragRef.current = null;
+    setDrag(null);
+    if (!state) return;
+    const next = state.order.flatMap(id => filters.filter(filter => filter.id === id));
+    if (next.every((filter, index) => filter.id === filters[index]?.id)) return;
+    onReorder?.(next);
+    const at = next.findIndex(filter => filter.id === state.id);
+    setMessage(`${next[at]!.label} moved to position ${at + 1} of ${next.length}`);
+  }
+
+  function clearAll() {
+    pendingFocus.current = { index: -1 };
+    flushSync(() => setSweeping(true));
+    onClearAll?.();
+    // If nothing was cleared, do not leave the sweep armed for the next single removal.
+    window.setTimeout(() => setSweeping(false), motionTokens.duration.slow * 2000);
+  }
+
+  const live = [message, resultCount !== undefined ? `${resultCount} ${resultCount === 1 ? "result" : "results"}` : ""].filter(Boolean).join(". ");
+
+  const empty = <AnimatePresence initial={false}>
+    {filters.length ? null : <motion.span key="empty" className={hasBar ? styles.hint : styles.empty} {...morphFade(reduced)}>No filters applied</motion.span>}
+  </AnimatePresence>;
+
+  // On a phone Clear all takes the place of the empty hint beside the trigger, so it never wraps onto a line of its own.
+  const clearInBar = compact && hasBar;
+  // Without a filter trigger to carry it, the count sits inside Clear all.
+  const clearButton = <Button variant="ghost" size="sm" className={styles.clear} type="button" onClick={clearAll}>Clear all{addFilter ? null : <span className={styles.count} aria-hidden="true"><span className={styles.inline}><AnimatedCounter value={filters.length} size="sm" /></span></span>}</Button>;
+
+  return <div ref={root} className={styles.toolbar} data-toolbar="" data-variant={variant} data-bar={hasBar || undefined} data-compact={compact || undefined} data-searching={searching || undefined} data-density={density} role="group" aria-label={label}>
+    {hasBar && <div className={styles.bar}>
+      <div className={styles.lead}>
+        {addFilter ? (useSheet
+          ? <FilterSheet fields={addFilter.fields} active={filters} onSelect={addFilter.onAdd} onRemove={onRemove} label="Filters" condensed={searching} open={sheetState.open} focusField={sheetState.field} onOpenChange={open => setSheetState(open ? { open } : { open: false })} />
+          : <MenuSurface editRef={edit} fields={addFilter.fields} onSelect={addFilter.onAdd} onReset={onRemove} active={filters} label={addFilter.label} align={addFilter.align ?? "start"} count={filters.length} onEditingChange={setEditing} />) : null}
+        <div className={styles.hintSlot}>
+          {empty}
+          <AnimatePresence initial={false} mode="popLayout">
+            {clearInBar && filters.length ? <motion.span key="clear" className={styles.clearSlot} {...morphFade(reduced)}>{clearButton}</motion.span> : null}
+          </AnimatePresence>
+        </div>
+      </div>
+      <div className={styles.tail}>
+        {children}
+        {search ? <ToolbarSearch search={search} onOpenChange={setSearching} /> : null}
+      </div>
+    </div>}
+    <motion.div ref={tray} className={styles.tray} style={{ height }}>
+      <div ref={inner} className={styles.trayInner}>
+        <div ref={list} className={styles.chips} onKeyDown={roving}>
+          <AnimatePresence initial={false} mode={sweeping ? "sync" : "popLayout"} onExitComplete={() => setSweeping(false)}>
+            {shown.map((filter, index) => {
+              const field = fields.find(entry => entry.id === filter.id);
+              return <Chip key={filter.id} filter={filter} field={field} order={index} sweeping={sweeping} editing={editing === filter.id} reorderable={reorderable} dragged={drag?.id === filter.id} hintId={hintId}
+                onEdit={(button, keyboard) => { if (field) onEdit(field, button, keyboard); }}
+                onRemove={event => remove(index, filter.id, document.activeElement === event.currentTarget)}
+                onKeyDown={event => chipKey(event, filter, index)}
+                onDragStart={() => startDrag(filter.id)} onDrag={moveDrag} onDragEnd={endDrag} />;
+            })}
+            {hidden.length ? <motion.span key="more" className={styles.moreSlot} layout={reduced ? false : "position"} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: reduced ? still : { duration: motionTokens.duration.exit } }} transition={reduced ? still : { layout: motionTokens.spring.resize }}>
+              <OverflowMenu hidden={hidden} fields={fields} onEdit={onEdit} onRemove={onRemove} />
+            </motion.span> : null}
+            {filters.length && !clearInBar ? <motion.span key="end" className={styles.end} data-slot="clear" layout={reduced ? false : "position"} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: reduced ? still : { duration: motionTokens.duration.exit } }} transition={reduced ? still : { layout: motionTokens.spring.resize }}>
+              {clearButton}
+            </motion.span> : null}
+          </AnimatePresence>
+          {!hasBar && empty}
+        </div>
       </div>
     </motion.div>
-    <div className={styles.actions}>
-      {addFilter ? <MenuSurface editRef={edit} fields={addFilter.fields} onSelect={addFilter.onAdd} active={filters} label={addFilter.label} align={addFilter.align} /> : null}
-      {children}
-      <AnimatePresence initial={false}>
-        {filters.length > 0 ? <motion.span key="clear" className={styles.slot} {...slot}><Button variant="ghost" size="sm" className={styles.clear} type="button" onClick={() => { pendingFocus.current = -1; onClearAll?.(); }}><motion.span className={styles.clearText} {...text}>Clear all</motion.span></Button></motion.span> : null}
-      </AnimatePresence>
-    </div>
-    <span className={styles.srOnly} role="status">{message}</span>
+    {reorderable && <span id={hintId} className={styles.srOnly}>Drag, or press Alt and an arrow key, to reorder.</span>}
+    <span className={styles.srOnly} role="status">{live}</span>
   </div>;
 }
 

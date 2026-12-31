@@ -30,9 +30,9 @@
 .rulerIcon { display: inline-block; flex: none; width: var(--icon-md); height: var(--icon-md); }
 .rulerIcon > svg { display: block; }
 
-.tip { z-index: var(--z-tooltip); display: grid; gap: var(--space-0-5); max-width: min(calc(var(--unit) * 64), var(--radix-tooltip-content-available-width)); padding: var(--space-2) var(--space-3); border-radius: var(--radius-control); background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); color: var(--foreground); box-shadow: var(--shadow-floating); font-size: var(--text-xs); transform-origin: var(--radix-tooltip-content-transform-origin); transition: opacity var(--duration-fast) var(--ease-enter), transform var(--duration-fast) var(--ease-enter), filter var(--duration-standard) var(--ease-enter); }
+.tip { z-index: var(--z-tooltip); display: grid; gap: var(--space-0-5); max-width: min(calc(var(--unit) * 64), var(--radix-tooltip-content-available-width)); padding: var(--space-2) var(--space-3); border-radius: var(--radius-control); background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); color: var(--foreground); box-shadow: var(--shadow-floating); font-size: var(--text-xs); transform-origin: var(--radix-tooltip-content-transform-origin); transition: opacity var(--duration-instant) var(--ease-standard), transform var(--duration-fast) var(--ease-enter); }
 @starting-style {
-  .tip[data-state='delayed-open'] { opacity: 0; transform: translateY(calc(-1 * var(--distance-nudge))); filter: blur(var(--blur-enter)); }
+  .tip[data-state='delayed-open'] { opacity: 0; transform: translateY(calc(-1 * var(--distance-nudge))); }
 }
 .tipLine { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .tipName { font-weight: var(--weight-medium); }

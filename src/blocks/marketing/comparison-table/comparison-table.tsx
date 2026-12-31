@@ -14,6 +14,7 @@ import { Icon } from "../../../utilities/arc/icons";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
 import { comparisonColumns, comparisonSections } from "./comparison-table-data";
 import type { ComparisonColumn, ComparisonSection, ComparisonValue } from "./comparison-table-data";
+import { useReveal } from "../customer-logos-reveal";
 import styles from "./comparison-table.module.css";
 
 export type { ComparisonColumn, ComparisonRow, ComparisonSection, ComparisonValue } from "./comparison-table-data";
@@ -89,6 +90,7 @@ export function ComparisonTable({
   className,
 }: ComparisonTableProps) {
   const reduced = Boolean(useReducedMotion());
+  const reveal = useReveal();
   const uid = useId();
   const rootRef = useRef<HTMLElement>(null);
   const [narrow, setNarrow] = useState(false);
@@ -142,7 +144,7 @@ export function ComparisonTable({
   </div>;
 
   return <section ref={rootRef} className={[styles.root, className].filter(Boolean).join(" ")} aria-labelledby={`${uid}-title`} data-narrow={narrow || undefined}>
-    <div className={styles.inner}>
+    <div className={styles.inner} {...reveal}>
       <header className={styles.header}>
         <div className={styles.intro}>
           <h2 id={`${uid}-title`} className={styles.title}>{title}</h2>

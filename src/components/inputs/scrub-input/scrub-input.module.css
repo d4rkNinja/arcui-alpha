@@ -32,10 +32,14 @@
   transition: background-size var(--duration-considered) var(--ease-enter), border-color var(--duration-fast) var(--ease-standard);
   will-change: transform;
 }
-/* How far the value sits between its limits, as a quiet wash from the left. */
-.fill { position: absolute; inset: 0; background: var(--scrub-fill); transform-origin: left center; pointer-events: none; }
-/* The wash stops above the focus edge, so the edge reads as one unbroken line. */
-.root:focus-within .fill, .root[data-scrubbing] .fill, .root[data-invalid] .fill { clip-path: inset(0 0 var(--border-width-thick)); }
+/* How far the value sits between its limits. At rest it is a short bar on the bottom edge; hover opens it into a wash, and
+   focus or a scrub keeps the wash above the focus edge so that edge reads as one unbroken line. */
+.fill { position: absolute; inset: 0; background: var(--border-strong); transform-origin: left center; pointer-events: none; clip-path: inset(calc(100% - var(--border-width-thick)) 0 0); transition: clip-path var(--duration-standard) var(--ease-enter), background-color var(--duration-fast) var(--ease-standard); }
+.root:focus-within .fill, .root[data-scrubbing] .fill { background: var(--scrub-fill); clip-path: inset(0 0 var(--border-width-thick)); }
+.root[data-invalid] .fill { opacity: 0; }
+@media (hover: hover) and (pointer: fine) {
+  .root:not([data-disabled], [data-invalid]):hover .fill { background: var(--scrub-fill); clip-path: inset(0 0 var(--border-width-thick)); }
+}
 
 /* The label is the grab area. It reads as a label until the pointer finds it, then the cursor says it can be dragged. */
 .handle {
@@ -131,7 +135,7 @@ span.unit {
 .multiplier { padding: var(--space-px) var(--space-2); border-radius: var(--radius-pill); background: var(--static-black); color: var(--static-white); font-family: var(--font-body); font-size: var(--text-xs); font-variant-numeric: tabular-nums; line-height: var(--line-xs); }
 
 @media (prefers-reduced-motion: reduce) {
-  .shell, .handle, .unit[data-cycle] { transition-duration: var(--duration-instant); }
+  .shell, .handle, .fill, .unit[data-cycle] { transition-duration: var(--duration-instant); }
 }
 
 :root .root { --scrub-fill: var(--accent-soft); --scrub-radius: var(--radius-control); }

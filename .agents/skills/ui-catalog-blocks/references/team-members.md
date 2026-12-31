@@ -45,7 +45,7 @@ Follows the density mode through `--avatar-size`, `--control-height-md`, `--cont
 
 ## Motion
 
-- Presets: `collapse`, `pop`, `transitions`.
+- Presets: `collapse`, `enter`, `pop`, `transitions`.
 - Entrances and exits are animated and can be interrupted.
 - Position and size changes are animated with shared layout.
 - Has an explicit reduced motion branch.

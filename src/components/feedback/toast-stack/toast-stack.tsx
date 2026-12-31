@@ -5,7 +5,7 @@ import { iconSize } from "../../../design-system/tokens/tokens";
 import { Button } from "../../actions/button/button";
 
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { FocusEvent, KeyboardEvent, MouseEvent, PointerEvent as ReactPointerEvent, ReactNode } from "react";
+import type { CSSProperties, FocusEvent, KeyboardEvent, MouseEvent, PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, usePresence, useTransform } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import type { HTMLMotionProps, MotionProps, TargetAndTransition, Transition } from "motion/react";
@@ -393,6 +393,8 @@ function ToastItem({ toast, target, expanded, front, hidden, paused, reduce, sto
           <Glyph icon={X} />
         </Button>
       </motion.div>
+      {/* The time left, draining along the bottom edge. It stops with the timer: on hover, focus, drag or a hidden tab. */}
+      {!reduce && Number.isFinite(toast.duration) && toast.duration > 0 ? <span key={toast.version} className={styles.drain} data-type={toast.type} data-paused={paused || undefined} style={{ "--toast-duration": `${toast.duration}ms` } as CSSProperties} aria-hidden="true" /> : null}
     </motion.div>
   </motion.li>;
 }

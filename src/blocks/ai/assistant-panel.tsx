@@ -227,7 +227,11 @@ export function AssistantPanel({
     stream.current = { id: aid, pending: '', finished: false }
     try {
       const request: PanelRequest = { prompt: text, page, selection: ctx, signal: ctl.signal }
-      await new Promise<void>((r) => window.setTimeout(r, CHUNK_MS * 8))
+      // The pause is cleared with the request, so Stop or unmount leaves no timer behind.
+      await new Promise<void>((r) => {
+        const wait = window.setTimeout(r, CHUNK_MS * 8)
+        ctl.signal.addEventListener('abort', () => { window.clearTimeout(wait); r() }, { once: true })
+      })
       if (ctl.signal.aborted) return
       const reply = await (respond ? respond(request) : scripted(request))
       if (ctl.signal.aborted) return
@@ -449,6 +453,9 @@ export function AssistantPanel({
                             </div>
                           )}
                           {m.card && <ChangeCard m={m} onApply={() => apply(m)} onDiscard={() => discard(m)} />}
+                          {idle && m === last && (m.status === 'stopped' || (m.status === 'done' && m.card?.state !== 'applied')) && (
+                            <Button type="button" variant="ghost" size="sm" className={s.again} onClick={() => { composer.current?.focus(); void send(m.prompt ?? '', m.id) }}><RotateCcw size={iconSize.sm} aria-hidden="true" />Regenerate</Button>
+                          )}
                         </>
                       )}
                     </motion.div>
@@ -456,7 +463,7 @@ export function AssistantPanel({
                   {showSuggest && (
                     <ul className={s.prompts} aria-label="Suggested prompts">
                       {offered.map((x) => (
-                        <li key={x}><Button type="button" variant="secondary" size="sm" onClick={() => void send(x)}>{x}</Button></li>
+                        <li key={x}><Button type="button" variant="secondary" size="sm" onClick={(e) => { if (e.detail === 0) composer.current?.focus(); void send(x) }}>{x}</Button></li>
                       ))}
                     </ul>
                   )}

@@ -53,8 +53,8 @@ export function PriceFilter() {
 | `marks` | `(number \| SliderMark)[]` |  | Ticks on the track. A number draws a tick; a mark with a label also prints it under the track, and clicking it moves there. |
 | `minStepsBetweenThumbs` | `number` | `0` | The closest two range thumbs may sit, in steps. |
 | `format` | `(value: number) => string` |  | Formats the readout, the bubble, and the spoken value. |
-| `showValue` | `boolean` | `true` | Show the value beside the label. The bubble over the thumb still appears while dragging or focused. |
-| `bubble` | `boolean` | `true` | Show the value over the thumb while dragging or focused. Turn it off where the value beside the label is enough. |
+| `showValue` | `boolean` | `true` | Show the value beside the label. Without it, the value appears in a bubble over the thumb while dragging or focused. |
+| `bubble` | `boolean` | `!showValue` | Show the value over the thumb while dragging or focused. On by default only when showValue is false, so the bubble never  repeats or covers the value beside the label. Setting it to true reserves room above the track. |
 | `thumbLabels` | `[string, string]` |  | Accessible names for the two range thumbs. |
 | `start` | `ReactNode` |  | Content beside the track, such as an icon or a mute button. |
 | `end` | `ReactNode` |  |  |
@@ -68,7 +68,7 @@ export function PriceFilter() {
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
 Built from: `animated-counter`.
-Used by: `connected-scatter`, `gantt-timeline`, `knowledge-base`, `pricing-calculator`, `settings-search`, `undo-history`, `usage-estimator`.
+Used by: `connected-scatter`, `gantt-timeline`, `knowledge-base`, `pricing-calculator`, `settings-search`, `token-budget-forecast`, `undo-history`, `usage-estimator`.
 
 ## Tokens
 

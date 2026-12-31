@@ -32,7 +32,7 @@
 .card .hintError { color: var(--danger); }
 .fade { display: inline-flex; align-items: center; gap: var(--space-1); }
 
-.progress { display: grid; gap: var(--space-3); padding: var(--space-4); border-radius: var(--radius-panel); background: var(--surface-muted); }
+.progress { display: grid; gap: var(--space-3); padding-block: var(--space-4); border-block: var(--border-width) solid var(--border-subtle); }
 .funnel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); margin: 0; }
 .funnel > div { display: flex; flex-direction: column; justify-content: flex-start; }
 .funnel dt { color: var(--text-secondary); }
@@ -70,10 +70,11 @@
   .url { overflow-wrap: anywhere; white-space: normal; }
   .date { display: none; }
   .funnel dd { font-size: var(--text-xl); }
-  .progress { padding: var(--space-3); }
   .person { column-gap: var(--space-2); }
   .avatar { display: none; }
   .person { grid-template-columns: minmax(0, 1fr) auto; }
 }
 @media (max-width: 26rem) { .card { padding: var(--space-4); } }
 @media (prefers-reduced-motion: reduce) { .field, .chevron { transition: none; } }
+/* A link that has to wrap breaks before the referral code, never inside it. */
+.url > span:last-child { display: inline-block; max-width: 100%; }

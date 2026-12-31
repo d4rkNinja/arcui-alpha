@@ -6,8 +6,8 @@ import s from './upload-queue.module.css'
 export function UploadQueueDemo() {
   return (
     <div className={s.demo}>
-      <UploadQueue />
-      <p className={s.note}>Sample files. Uploads are simulated and files you add stay on this device.</p>
+      <UploadQueue maxSize={100_000_000} />
+      <p className={s.note}>Sample files up to 100 MB. Uploads are simulated and files you add stay on this device.</p>
     </div>
   )
 }

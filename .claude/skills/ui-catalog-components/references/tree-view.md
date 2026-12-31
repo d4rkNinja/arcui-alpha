@@ -44,22 +44,26 @@ export function Files() {
 | `showCount` | `boolean` | `true` | Shows how many items a closed folder holds. |
 | `defaultSelectedId` | `string` |  | The row selected on the first render. |
 | `bare` | `boolean` | `false` | Drops the border and padding, for a tree that already sits inside a surface. |
+| `onReorder` | `(nodes: TreeNode[]) => void` |  | Turns on reordering among siblings: drag a row, or Alt with the arrow keys. Receives the whole tree in its new order. |
 
 ## Composition
 
 A heading row with filters, then the table or list, then the selection bar. Numbers right aligned with tabular figures. Set `data-density="compact"` on the data region when people scan many rows.
 
+Built from: `button`.
+
 ## Tokens
 
-`--accent`, `--accent-soft`, `--chip-height`, `--chip-radius`, `--control-height-md`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-soft`, `--card-edge`, `--card-pad`, `--card-shadow`, `--chip-height`, `--chip-radius`, `--control-height-md`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--chip-height`, `--control-height-md`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-3`, `--space-5`.
+Follows the density mode through `--card-pad`, `--chip-height`, `--control-height-md`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-3`, `--space-4`, `--space-5`, `--space-6`.
 
 ## Motion
 
 - A `GlideHighlight` follows the pointer and keyboard between rows.
+- Presets: `fade`, `transitions`.
 - Entrances and exits are animated and can be interrupted.
 - Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.
@@ -70,10 +74,12 @@ Follows the density mode through `--chip-height`, `--control-height-md`, `--radi
 - Uses role="tree" and role="treeitem" with aria-level, aria-posinset, aria-setsize, aria-expanded, and aria-selected.
 - Roving tabindex keeps one row in the tab order.
 - Icons, chevrons, and branch lines are aria-hidden.
-- Handles `ArrowDown`, `ArrowUp`, `Home`, `End`, `ArrowRight`, `ArrowLeft`, `Enter`, `Space`.
+- Handles `Escape`, `ArrowUp`, `ArrowDown`, `Home`, `End`, `ArrowRight`, `ArrowLeft`, `Enter`, `Space`.
+- Announces results to screen readers.
 
 ## Responsive
 
+- Adapts to its container width.
 - Grows targets to 44px on touch screens.
 
 ## Anti-patterns

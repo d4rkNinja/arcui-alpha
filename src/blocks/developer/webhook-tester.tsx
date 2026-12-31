@@ -527,7 +527,7 @@ export function WebhookTester({ defaultEndpoint = 'https://api.acme.example/webh
                 <motion.li key={d.id} className={s.item} data-selected={d.id === selectedId || undefined} {...collapse} transition={reduced ? transitions.instant : transitions.collapse}>
                   {/* reuse-ok: status, event, time and latency are one row hit area */}
                   <button type="button" className={s.row} aria-current={d.id === selectedId || undefined} onClick={() => choose(d.id)}>
-                    <Badge size="sm" tone={ok(d.response.status) ? 'success' : 'danger'}>{d.response.status || (d.response.timedOut ? 'Timeout' : 'Error')}</Badge>
+                    <span className={s.status}><Badge size="sm" tone={ok(d.response.status) ? 'success' : 'danger'}>{d.response.status || (d.response.timedOut ? 'Timeout' : 'Error')}</Badge></span>
                     <span className={s.rowText}>
                       <span className={cx(s.rowEvent, s.mono)}>{d.event}</span>
                       <span className={s.rowMeta}>{d.time}{ok(d.response.status) ? ` · ${d.response.durationMs} ms` : ''}</span>

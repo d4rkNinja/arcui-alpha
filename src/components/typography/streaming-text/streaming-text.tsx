@@ -1,7 +1,8 @@
 'use client'
 import { Play, RotateCcw, Square } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { iconSize } from '../../../design-system/tokens/tokens'
+import { useActive } from '../../../hooks/use-active'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useStream } from '../../../hooks/use-timers'
 import { cx } from '../../../utilities/cx'
@@ -21,7 +22,10 @@ export function StreamingText({ text = 'Your export is being prepared. It includ
 }) {
   const reduced = useReducedMotion()
   const [stopped, setStopped] = useState(false)
-  const stream = useStream(text, !reduced && !stopped, 2)
+  const root = useRef<HTMLDivElement>(null)
+  // Off screen or in a hidden tab the response waits, so it is still arriving when someone looks.
+  const active = useActive(root)
+  const stream = useStream(text, !reduced && !stopped && active, 2)
   const done = reduced || stream.done
   const shown = reduced ? text : stream.text
   const act = () => {
@@ -30,7 +34,7 @@ export function StreamingText({ text = 'Your export is being prepared. It includ
     stream.restart()
   }
   return (
-    <div className={s.root}>
+    <div ref={root} className={s.root}>
       <div className={s.stack}>
         {/* The full text holds the final height, so nothing below moves while it streams. */}
         <p aria-hidden="true" className={cx(s.text, s.ghost, className)}>{text}</p>

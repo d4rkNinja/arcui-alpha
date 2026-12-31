@@ -48,13 +48,14 @@ import { WheelPicker } from './components/ui-system/components/inputs/wheel-pick
 | `onConfirm` | `(value: Date) => void \| Promise<void>` |  | Called with the picked moment when the confirm button is pressed. Return a promise to show pending, success and failure in place. |
 | `confirmButton` | `boolean` | `true` | Shows the confirm button in the header band. Without onConfirm it goes straight to success. |
 | `labels` | `DateReelLabels` |  | Words for translation. |
+| `disabled` | `boolean` | `false` | Shows the moment without letting it change or be confirmed. |
 | `className` | `string` |  | Extra class on the root element. |
 
 ## Composition
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
-Built from: `button`.
+Built from: `button`, `segmented-control`.
 
 ## Tokens
 

@@ -362,6 +362,7 @@ export function VoiceInput({
   const [inner, setInner] = useState(defaultValue)
   const [sending, setSending] = useState(false)
   const [live, setLive] = useState('')
+  const [unsent, setUnsent] = useState(false)
   const [now, setNow] = useState(0)
   const [onScreen, setOnScreen] = useState(true)
   const text = value ?? inner
@@ -441,6 +442,7 @@ export function VoiceInput({
     const message = textRef.current.trim()
     if (!message || sending) return
     setSending(true)
+    setUnsent(false)
     setLive('Sending')
     const done = () => {
       setText('')
@@ -450,7 +452,8 @@ export function VoiceInput({
     if (onSend) {
       void Promise.resolve(onSend(message)).then(done, () => {
         setSending(false)
-        setLive('The message did not send')
+        setUnsent(true)
+        setLive('')
       })
     } else sendLater(done, 700)
   }, [onSend, sending, sendLater, setText])
@@ -506,7 +509,7 @@ export function VoiceInput({
   const grow = { initial: { opacity: 0, clipPath: 'inset(0% 0% 0% 80% round 999px)' }, animate: { opacity: 1, clipPath: 'inset(0% 0% 0% 0% round 999px)' }, exit: { opacity: 0, transition: { duration: duration.instant } }, transition: transitions.morph }
 
   return (
-    <div ref={root} className={[styles.root, className].filter(Boolean).join(' ')} data-house="" data-listening={listening || undefined} onKeyDown={onKeyDown} onPointerDownCapture={touch} onKeyDownCapture={touch} onFocusCapture={touch}>
+    <div ref={root} className={[styles.root, className].filter(Boolean).join(' ')} data-house="" data-listening={listening || undefined} data-disabled={disabled || undefined} onKeyDown={onKeyDown} onPointerDownCapture={touch} onKeyDownCapture={touch} onFocusCapture={touch}>
       <div className={styles.fieldWrap}>
         {recording || status === 'processing' ? (
           <div className={styles.live} role="textbox" aria-readonly="true" aria-label={ariaLabel}>
@@ -516,10 +519,19 @@ export function VoiceInput({
             {!text && !transcript.final && !transcript.interim && <span className={styles.hint}>Listening…</span>}
           </div>
         ) : (
-          <textarea ref={field} className={styles.field} aria-label={ariaLabel} rows={2} placeholder={placeholder} value={text} disabled={disabled || sending} onChange={(event) => setText(event.target.value)} onKeyDown={fieldKey} />
+          <textarea ref={field} className={styles.field} aria-label={ariaLabel} rows={2} placeholder={placeholder} value={text} disabled={disabled || sending} onChange={(event) => { setUnsent(false); setText(event.target.value) }} onKeyDown={fieldKey} />
         )}
       </div>
       <AnimatePresence initial={false}>
+        {unsent && face !== 'error' && (
+          <motion.p key="unsent" className={styles.blocked} role="alert" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={settle}>
+            <AlertCircle size={iconSize.md} aria-hidden="true" />
+            <span>The message did not send. Your text is still here.</span>
+            <button type="button" className={styles.retry} onClick={send}>
+              Try again
+            </button>
+          </motion.p>
+        )}
         {face === 'error' && (
           <motion.p key="blocked" className={styles.blocked} role="status" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={settle}>
             {status === 'denied' ? <MicOff size={iconSize.md} aria-hidden="true" /> : <AlertCircle size={iconSize.md} aria-hidden="true" />}
@@ -588,17 +600,21 @@ export function VoiceInputDemo(props: VoiceInputProps) {
   const recognizer = createSimulatedRecognizer({ script: props.transcript, deny: mic === 'blocked' })
   return (
     <div className={styles.demo} data-house="">
-      <VoiceInput key={mic} {...props} recognizer={props.recognizer ?? recognizer} autoPlay={props.autoPlay ?? false} />
+      <VoiceInput key={mic} {...props} recognizer={props.recognizer ?? recognizer} autoPlay={props.autoPlay ?? false}
+        disabled={mic === 'off'} defaultValue={mic === 'fails' ? 'The pricing review moves to Thursday.' : props.defaultValue}
+        onSend={mic === 'fails' ? () => new Promise((_, reject) => window.setTimeout(reject, 700)) : props.onSend} />
       <SegmentedControl
-        label="Microphone"
+        label="Preview state"
         value={mic}
         onValueChange={setMic}
         options={[
           { value: 'allowed', label: 'Mic allowed' },
           { value: 'blocked', label: 'Mic blocked' },
+          { value: 'fails', label: 'Send fails' },
+          { value: 'off', label: 'Disabled' },
         ]}
       />
-      <p className={styles.note}>Dictation is simulated here. No sound is recorded.</p>
+      <p className={styles.note}>Dictation and sending are simulated. No sound is recorded.</p>
     </div>
   )
 }

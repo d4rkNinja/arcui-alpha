@@ -41,3 +41,14 @@
 @media (prefers-reduced-motion: reduce) {
   .card, .step::before { transition: none; }
 }
+
+/* One staggered entrance, the first time the section scrolls into view. */
+.root[data-reveal] > * { transition: opacity var(--duration-considered) var(--ease-enter), translate var(--duration-considered) var(--ease-enter); }
+.root[data-reveal] > :nth-child(2) { transition-delay: var(--delay-follow); }
+.root[data-reveal="waiting"] > * { translate: 0 var(--distance-md); transition: none; }
+.root[data-reveal="shown"] > .card { transition: opacity var(--duration-considered) var(--ease-enter), translate var(--duration-considered) var(--ease-enter), grid-template-columns var(--duration-considered) var(--ease-enter); }
+
+/* Paper has no scrolling, so a section still waiting to be scrolled into view prints as if it had been. */
+@media print {
+  .root[data-reveal="waiting"] > * { translate: none; }
+}

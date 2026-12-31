@@ -24,3 +24,9 @@
 .frame { position: relative; display: flow-root; }
 @keyframes skeleton-pulse { 0%, 100% { opacity: 1; } 50% { opacity: var(--opacity-disabled); } }
 @media (prefers-reduced-motion: reduce) { .block { animation: none; } }
+
+/* A slow light sweep rides over the pulse so loading reads as direction, not blinking. Transform only, finite like the pulse. */
+.block { position: relative; overflow: hidden; }
+.block::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, var(--highlight), transparent); transform: translateX(-100%); animation: skeleton-sweep calc(var(--loop-shimmer) * 1.5) var(--ease-in-out) calc(var(--index, 0) * var(--duration-fast)) 8 both; }
+@keyframes skeleton-sweep { 0% { transform: translateX(-100%); } 60%, 100% { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .block::after { animation: none; display: none; } }

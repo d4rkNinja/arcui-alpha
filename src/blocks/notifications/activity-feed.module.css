@@ -8,7 +8,8 @@
 .strip > * { max-width: 100%; }
 
 .frame { position: relative; }
-.scroll { max-height: calc(var(--unit) * 128); overflow-y: auto; overscroll-behavior: contain; }
+/* A fixed height, so filtering never resizes the card under the pointer. */
+.scroll { block-size: calc(var(--unit) * 128); overflow-y: auto; overscroll-behavior: contain; }
 .scroll:focus-visible { outline-offset: calc(-1 * var(--border-width-heavy)); }
 .list { position: relative; isolation: isolate; padding: 0 var(--space-3) var(--space-16); }
 .glide { z-index: -1; background: var(--highlight); border-radius: var(--radius-panel); }
@@ -18,7 +19,8 @@
 .event { position: relative; overflow: hidden; }
 /* The timeline: a short line from each avatar to the next one in the same day. */
 .event:not(:last-child)::before { content: ''; position: absolute; top: calc(var(--space-3) + var(--avatar-size) + var(--space-1)); bottom: 0; left: calc(var(--space-3) + var(--avatar-size) / 2); width: var(--border-width); background: var(--border); }
-.row { display: flex; align-items: flex-start; gap: var(--space-3); width: 100%; padding: var(--space-3); border: 0; border-radius: var(--radius-panel); background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.row { display: flex; align-items: flex-start; gap: var(--space-3); width: 100%; padding: var(--space-3); border: 0; border-radius: var(--radius-panel); background: none; color: inherit; font: inherit; text-align: start; }
+button.row { cursor: pointer; }
 .row:focus-visible { outline-offset: calc(-1 * var(--border-width-heavy)); }
 .face { position: relative; flex: none; width: var(--avatar-size); height: var(--avatar-size); }
 .avatar { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }

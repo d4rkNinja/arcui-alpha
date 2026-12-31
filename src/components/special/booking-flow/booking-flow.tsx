@@ -4,7 +4,7 @@ import { CalendarDays, Check, Minus, Plus, X } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { ElasticIndicator } from '../../../design-system/motion/indicator'
 import { defocus, transitions } from '../../../design-system/motion/presets'
-import { blur, iconSize, stagger } from '../../../design-system/tokens/tokens'
+import { blur, delay, duration, iconSize } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { clamp, cx } from '../../../utilities/cx'
 import { Button } from '../../actions/button/button'
@@ -91,10 +91,13 @@ function Face({ id, dir, onSize, className, reduced, children }: { id: BookingSt
     observer.observe(el)
     return () => observer.disconnect()
   }, [id, onSize])
+  // A short crossfade with no empty frame: the new face starts before the old one has gone, soft, so two lines of text are never readable together.
+  const fadeIn = { duration: duration.fast, delay: delay.follow, ease: 'linear' as const }
+  const fadeOut = { duration: duration.instant, ease: 'linear' as const }
   const variants: Variants = {
     enter: (d: number) => (reduced ? { opacity: 0 } : { opacity: 0, x: d * 32, filter: defocus(blur.soft) }),
-    center: { opacity: 1, x: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' }, transition: { ...transitions.enter, delay: reduced ? 0 : stagger.item } },
-    exit: (d: number) => (reduced ? { opacity: 0 } : { opacity: 0, x: d * -32, filter: defocus(blur.exit), transition: transitions.exit }),
+    center: { opacity: 1, x: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' }, transition: { x: transitions.enter, opacity: fadeIn, filter: fadeIn } },
+    exit: (d: number) => (reduced ? { opacity: 0, transition: fadeOut } : { opacity: 0, x: d * -32, filter: defocus(blur.exit), transition: fadeOut }),
   }
   return (
     <motion.div className={styles.face} custom={dir} variants={variants} initial="enter" animate="center" exit="exit">
@@ -155,16 +158,26 @@ export function BookingFlow({
     setSizes((cur) => (cur[id]?.w === size.w && cur[id]?.h === size.h ? cur : { ...cur, [id]: size }))
   }, [])
   const target = sizes[step]
+  // While the surface is between sizes the faces sit on its centre, so it always has their content in view.
+  const shownStep = useRef(step)
+  useLayoutEffect(() => {
+    if (shownStep.current === step) return
+    shownStep.current = step
+    shape.current?.setAttribute('data-morphing', '')
+  }, [step])
   useEffect(() => {
     if (!target) return
+    const settle = () => shape.current?.removeAttribute('data-morphing')
     if (!placed.current || reduced) {
       placed.current = true
       width.set(target.w)
       height.set(target.h)
+      settle()
       return
     }
     const a = animate(width, target.w, transitions.morph)
     const b = animate(height, target.h, transitions.morph)
+    void Promise.all([a.then(() => {}), b.then(() => {})]).then(settle)
     return () => { a.stop(); b.stop() }
   }, [target, reduced, width, height])
 
@@ -186,8 +199,9 @@ export function BookingFlow({
     const labels: Record<BookingStep, string> = { start: '', party: 'Step 1 of 4, party size', date: 'Step 2 of 4, choose a day', time: 'Step 3 of 4, choose a time', review: 'Step 4 of 4, check your booking', booked: 'Booking confirmed' }
     setAnnounce(labels[step])
     if (!moved.current) return
-    const targets = shape.current?.querySelectorAll<HTMLElement>('[data-autofocus]')
-    ;(targets?.[targets.length - 1] ?? null)?.focus({ preventScroll: true })
+    // A face on its way out is inert, so focus goes to the last target that is not.
+    const targets = Array.from(shape.current?.querySelectorAll<HTMLElement>('[data-autofocus]') ?? []).filter((el) => !el.closest('[inert]'))
+    targets[targets.length - 1]?.focus({ preventScroll: true })
   }, [step])
 
   // The day strip follows the drag 1:1 and comes to rest with a day under the centre pill.
@@ -338,6 +352,15 @@ export function BookingFlow({
                     onDrag={() => setDayIndex(indexFrom(x.get()))}
                     onDragEnd={onDragEnd}
                   >
+                    {/* The days before the first bookable one, greyed, so the strip never opens onto a blank half. */}
+                    <span className={styles.past} aria-hidden="true">
+                      {[-3, -2, -1].map((i) => (
+                        <span key={i} className={styles.day}>
+                          <span className={styles.dow}>{fmtDate(iso(startDate, i), { weekday: 'short' })}</span>
+                          <span className={styles.dom}>{fmtDate(iso(startDate, i), { day: 'numeric' })}</span>
+                        </span>
+                      ))}
+                    </span>
                     {Array.from({ length: days }, (_, i) => {
                       const d = iso(startDate, i)
                       return (

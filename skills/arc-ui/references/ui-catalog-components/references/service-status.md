@@ -48,11 +48,11 @@ Built from: `animated-counter`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--border-strong`, `--card-pad`, `--control-height-lg`, `--control-height-md`, `--danger`, `--danger-text`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--shadow-floating`, `--shadow-raised`, `--success`, `--success-text`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`, `--warning-text`
+`--accent`, `--accent-soft`, `--border-strong`, `--card-pad`, `--control-height-lg`, `--control-height-md`, `--danger`, `--danger-text`, `--foreground`, `--radius-control`, `--radius-surface`, `--shadow-floating`, `--shadow-raised`, `--success`, `--success-text`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`, `--warning-text`
 
 ## Density
 
-Follows the density mode through `--card-pad`, `--control-height-lg`, `--control-height-md`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--space-8`.
+Follows the density mode through `--card-pad`, `--control-height-lg`, `--control-height-md`, `--radius-control`, `--radius-surface`, `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--space-8`.
 
 ## Motion
 

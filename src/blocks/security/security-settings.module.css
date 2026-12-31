@@ -63,9 +63,10 @@
 .formActions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); }
 
 .sessions { margin: var(--space-3) 0 0; padding: 0; list-style: none; }
-.session { display: flex; align-items: center; gap: var(--space-3); padding-block: var(--space-3); border-top: var(--border-width) solid var(--border-subtle); }
+.session { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); padding-block: var(--space-3); border-top: var(--border-width) solid var(--border-subtle); }
 .sessions > li:first-child .session { border-top: 0; }
-.session .sectionText { min-width: 0; }
+.session .sectionText { min-width: calc(var(--unit) * 36); }
+.revoke { margin-inline-start: auto; }
 .device { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin: 0; font-size: var(--text-sm); font-weight: var(--weight-medium); }
 .detail { margin: var(--space-1) 0 0; font-size: var(--text-sm); color: var(--text-secondary); }
 .sessionsFoot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding-top: var(--space-3); border-top: var(--border-width) solid var(--border-subtle); }

@@ -12,6 +12,7 @@ import { Button } from "../../../components/actions/button/button";
 import SegmentedControl from "../../../components/inputs/segmented-control/segmented-control";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
 import { ctaCopy, ctaFaces, ctaSetup, type CtaAction } from "./cta-section-data";
+import { useReveal } from "../customer-logos-reveal";
 import styles from "./cta-section.module.css";
 
 export type { CtaAction } from "./cta-section-data";
@@ -131,6 +132,7 @@ export const CtaSection = forwardRef<HTMLElement, CtaSectionProps>(function CtaS
 }, ref) {
   const id = useId();
   const reduced = !!useReducedMotion();
+  const reveal = useReveal();
   const [open, setOpen] = useState(true);
   const copy = ctaCopy[variant];
   const heading = title ?? copy.title;
@@ -195,7 +197,7 @@ export const CtaSection = forwardRef<HTMLElement, CtaSectionProps>(function CtaS
   const small = note ?? ctaCopy.centered.note;
   return <section ref={ref} className={classes} data-variant="centered" aria-labelledby={`${id}-title`}>
     <div className={styles.centeredWrap}>
-      <div className={styles.centered}>
+      <div className={styles.centered} {...reveal}>
         <h2 id={`${id}-title`} className={styles.title}>{heading}</h2>
         <p className={styles.description}>{text}</p>
         <div className={styles.actions}>

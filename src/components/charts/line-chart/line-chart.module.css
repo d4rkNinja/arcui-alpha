@@ -21,6 +21,12 @@
 .chart[data-scrubbing] .crosshair { opacity: 1; }
 
 .series { transition: opacity var(--duration-standard) var(--ease-standard); }
+.series g .line, .series g .area, .dot { transition: opacity var(--duration-fast) var(--ease-standard), stroke var(--duration-standard) var(--ease-standard); }
+.series g[data-dim] .line, .series g[data-dim] .area { opacity: var(--opacity-soft); }
+.chart[data-scrubbing] .dot[data-dim]:not([data-hidden]) { opacity: var(--opacity-soft); }
+.chart[data-error] .series { opacity: var(--opacity-faint); }
+.chart[data-error] .tooltip, .chart[data-error] .crosshair { display: none; }
+.plot:focus-visible { outline: var(--border-width-thick) solid var(--accent-line); outline-offset: var(--space-2); border-radius: var(--radius-control); }
 .chart[data-loading] .series { opacity: var(--opacity-soft); animation: breathe var(--loop-pulse) var(--ease-in-out) infinite alternate; }
 .line { fill: none; stroke: var(--series); stroke-width: var(--border-width-thick); stroke-linecap: round; stroke-linejoin: round; transition: stroke var(--duration-standard) var(--ease-standard); }
 .line[data-dashed] { stroke-dasharray: 4 5; stroke-width: 1.75; }
@@ -53,7 +59,7 @@
 
 @keyframes breathe { from { opacity: var(--opacity-faint); } to { opacity: var(--opacity-disabled); } }
 @media (prefers-reduced-motion: reduce) {
-  .swatch::before, .line, .tooltip, .crosshair, .dot, .series { transition: none; }
+  .swatch::before, .line, .tooltip, .crosshair, .dot, .series, .series g .line, .series g .area { transition: none; }
   .chart[data-loading] .series { animation: none; }
 }
 

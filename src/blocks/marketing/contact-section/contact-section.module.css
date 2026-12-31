@@ -89,7 +89,7 @@
 }
 
 .preview { display: grid; width: 100%; justify-items: center; gap: var(--space-4); }
-.frame { width: 100%; overflow: hidden; border: var(--border-width) solid var(--border); border-radius: var(--radius-surface); background: var(--background); }
+.frame { width: 100%; overflow: hidden; }
 .previewNote { min-height: calc(var(--unit) * 5); margin: 0; color: var(--text-muted); font-size: var(--text-xs); }
 
 @media (prefers-reduced-motion: reduce) {
@@ -107,3 +107,15 @@
 /* Every column may shrink, so the topic control can adapt inside the card on the narrowest phones. */
 .formCard, .face { min-width: 0; }
 .formBody, .topicField { grid-template-columns: minmax(0, 1fr); }
+
+/* One staggered entrance, the first time the section scrolls into view. */
+.inner[data-reveal] > * { transition: opacity var(--duration-considered) var(--ease-enter), translate var(--duration-considered) var(--ease-enter); }
+.inner[data-reveal] > :nth-child(2) { transition-delay: var(--delay-follow); }
+.inner[data-reveal] > :nth-child(3) { transition-delay: calc(var(--delay-follow) * 2); }
+.inner[data-reveal] > :nth-child(n+4) { transition-delay: calc(var(--delay-follow) * 3); }
+.inner[data-reveal="waiting"] > * { translate: 0 var(--distance-md); transition: none; }
+
+/* Paper has no scrolling, so a section still waiting to be scrolled into view prints as if it had been. */
+@media print {
+  .inner[data-reveal="waiting"] > * { translate: none; }
+}

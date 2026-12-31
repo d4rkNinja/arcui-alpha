@@ -17,7 +17,7 @@
 .face { display: inline-flex; align-items: center; gap: var(--space-2); }
 
 .clip { overflow: hidden; }
-.panel { display: flex; flex-direction: column; gap: var(--space-4); margin-bottom: var(--space-3); padding: var(--space-4); border-radius: var(--radius-panel); background: var(--surface-muted); }
+.panel { display: flex; flex-direction: column; gap: var(--space-4); margin-bottom: var(--space-3); padding: var(--space-4) var(--space-3); border-block: var(--border-width) solid var(--border); }
 .panelHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .panelTitle { margin: 0; font-size: var(--text-base); font-weight: var(--weight-medium); }
 .form { display: flex; flex-direction: column; gap: var(--space-4); }
@@ -38,8 +38,8 @@
 
 .list { position: relative; isolation: isolate; margin: 0; padding: 0; list-style: none; }
 .glide { z-index: -1; border-radius: var(--radius-panel); background: var(--highlight); }
-.item { overflow: hidden; border-radius: var(--radius-panel); transition: background-color var(--duration-standard) var(--ease-standard); }
-.item[data-open] { background: var(--surface-muted); }
+.item { overflow: hidden; transition: background-color var(--duration-standard) var(--ease-standard); }
+.item + .item { border-top: var(--border-width) solid var(--border-subtle); }
 .item[data-fresh] { background: var(--accent-soft); }
 .row {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) auto auto; align-items: center; gap: var(--space-4);
@@ -52,8 +52,8 @@
 .nameLine { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .name { font-size: var(--text-sm); font-weight: var(--weight-medium); overflow-wrap: anywhere; }
 .prefix { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-secondary); }
-.scopeChips { display: flex; flex-wrap: wrap; gap: var(--space-1); }
-.scopeChips code { padding: var(--space-0-5) var(--space-2); border-radius: var(--chip-radius); box-shadow: inset 0 0 0 var(--border-width) var(--ring); font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-secondary); }
+.scopeChips { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); }
+.scopeChips code { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-secondary); }
 .used { align-items: flex-end; text-align: end; }
 .usedLine { display: inline-flex; align-items: center; gap: var(--space-1-5); font-size: var(--text-sm); white-space: nowrap; }
 .usedLine[data-stale] svg { color: var(--warning); }
@@ -86,7 +86,6 @@
 }
 @media (max-width: 400px) {
   .root { padding-inline: var(--space-2); }
-  .panel { padding: var(--space-3); }
 }
 @media (prefers-reduced-motion: reduce) {
   .item, .chevron { transition: none; }

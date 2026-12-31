@@ -7,7 +7,7 @@ import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { draw, fade, transitions } from "../../../design-system/motion/presets";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
-import { iconSize } from "../../../design-system/tokens/tokens";
+import { duration, iconSize } from "../../../design-system/tokens/tokens";
 import { Button } from "../../actions/button/button";
 import { AnimatedCounter } from "../animated-counter/animated-counter";
 import styles from "./metric-card.module.css";
@@ -67,7 +67,7 @@ function Swap({ text, morph = false, block = false }: { text: string; morph?: bo
   }, [morph, reduceMotion, width]);
   return <motion.span className={block ? styles.swapBlock : styles.swap} style={morph ? { width } : undefined}>
     {morph && <span ref={sizer} className={styles.sizer} aria-hidden="true">{text}</span>}
-    <AnimatePresence mode="popLayout" initial={false}><motion.span key={text} className={styles.text} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduceMotion ? 0 : motionTokens.duration.fast }}>{text}</motion.span></AnimatePresence>
+    <AnimatePresence mode="popLayout" initial={false}><motion.span key={text} className={styles.text} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: reduceMotion ? 0 : duration.instant } }} transition={{ duration: reduceMotion ? 0 : motionTokens.duration.fast, delay: reduceMotion ? 0 : duration.instant }}>{text}</motion.span></AnimatePresence>
   </motion.span>;
 }
 
@@ -153,9 +153,13 @@ export function MetricCard({ label, value, suffix, context, change, prefix, deci
         <Arrow size={iconSize.xs} aria-hidden="true" /><Swap text={change} morph />
       </motion.small>}</AnimatePresence>
     </div>
-    {loading ? <div className={styles.skeleton} role="status" aria-label={`Loading ${label}`}><span /><span />{points && <span data-spark="" />}{goal !== undefined && <span data-goal="" />}</div> : failed ? <motion.div className={styles.error} data-tall={points ? "" : undefined} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: reduceMotion ? 0 : motionTokens.duration.standard }}>
-      <p role="alert">{error}</p>
-      {onRetry && <Button size="sm" variant="secondary" onClick={onRetry}>Retry</Button>}
+    {loading ? <div className={styles.skeleton} role="status" aria-label={`Loading ${label}`}><span /><span />{points && <span data-spark="" />}{goal !== undefined && <span data-goal="" />}</div> : failed ? <motion.div className={styles.error} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: reduceMotion ? 0 : motionTokens.duration.standard }}>
+      {/* The unseen placeholders keep the card at the height of its data, so a failed refresh does not resize it. */}
+      <div className={styles.skeleton} data-reserve="" aria-hidden="true"><span /><span />{points && <span data-spark="" />}{goal !== undefined && <span data-goal="" />}</div>
+      <div className={styles.errorBody}>
+        <p role="alert">{error}</p>
+        {onRetry && <Button size="sm" variant="secondary" onClick={onRetry}>Retry</Button>}
+      </div>
     </motion.div> : <>
       <div className={styles.value}><AnimatedCounter value={shown} prefix={prefix} suffix={suffix} decimals={decimals} animateOnView /></div>
       <p className={styles.context}><Swap text={caption} block /></p>

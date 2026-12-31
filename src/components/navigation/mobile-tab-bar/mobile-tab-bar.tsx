@@ -2,8 +2,8 @@
 import { animate, AnimatePresence, motion, useMotionValue, useTransform, type AnimationPlaybackControls } from 'motion/react'
 import { FolderKanban, House, Inbox, UserRound } from 'lucide-react'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
-import { page, pop, transitions } from '../../../design-system/motion/presets'
-import { duration, iconSize, spring } from '../../../design-system/tokens/tokens'
+import { pop, transitions } from '../../../design-system/motion/presets'
+import { distance, duration, iconSize, spring } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { clamp, cx } from '../../../utilities/cx'
 import { Button } from '../../actions/button/button'
@@ -306,7 +306,10 @@ export function MobileTabBarDemo() {
               role="tabpanel"
               id={liquidPanelId(id, value)}
               aria-labelledby={liquidTabId(id, value)}
-              {...(reduced ? {} : page(direction))}
+              // The old screen clears first, then the new one arrives from the side of its tab.
+              initial={reduced ? false : { opacity: 0, x: distance.lg * direction }}
+              animate={{ opacity: 1, x: 0, transition: reduced ? transitions.instant : { ...transitions.page, delay: duration.instant } }}
+              exit={{ opacity: 0, x: reduced ? 0 : -distance.md * direction, transition: transitions.instant }}
             >
               <div className={css.screenHead}>
                 <div>

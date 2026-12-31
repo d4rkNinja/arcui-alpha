@@ -75,7 +75,7 @@
 .uptime { min-width: 7ch; text-align: end; font-size: var(--text-sm); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 
 .clip { overflow: hidden; }
-.report { display: grid; justify-items: start; gap: var(--space-1); margin-top: var(--space-2); padding: var(--space-4) var(--space-4) var(--space-2); border-radius: var(--radius-panel); background: var(--surface-muted); }
+.report { display: grid; justify-items: start; gap: var(--space-1); margin-top: var(--space-2); padding-top: var(--space-3); border-top: var(--border-width) solid var(--border-subtle); }
 .incTitle { margin: 0; font-size: var(--text-base); font-weight: var(--weight-medium); }
 .started { margin: 0; font-size: var(--text-sm); color: var(--text-secondary); }
 .notes { display: grid; margin: var(--space-3) 0 var(--space-1); padding: 0; list-style: none; }

@@ -1,13 +1,16 @@
 .figure { gap: var(--space-4); }
 .svg { display: block; width: 100%; overflow: visible; touch-action: none; user-select: none; }
-.link { stroke: var(--border-strong); stroke-width: var(--border-width-medium); transition: stroke var(--duration-fast) var(--ease-standard); }
-.link[data-on] { stroke: var(--accent); stroke-width: var(--border-width-thick); }
+.link { stroke: var(--border-strong); stroke-linecap: round; transition: stroke var(--duration-fast) var(--ease-standard), stroke-width var(--duration-slow) var(--ease-enter); }
+.link[data-on] { stroke: var(--accent-line); }
+.flow { stroke: var(--accent); stroke-width: var(--border-width-thick); stroke-linecap: round; stroke-dasharray: 1 11; pointer-events: none; animation: flow var(--loop-spin) linear infinite; }
+@keyframes flow { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
 .node { cursor: grab; --focus-outline-width: 0; }
 .node:active { cursor: grabbing; }
 .node[aria-disabled] { cursor: default; pointer-events: none; }
-.hit { fill: transparent; }
 .pill { fill: var(--surface); stroke: var(--border-strong); stroke-width: var(--border-width); filter: drop-shadow(var(--shadow-control)); transition: stroke var(--duration-fast) var(--ease-standard), fill var(--duration-fast) var(--ease-standard); }
 .label { fill: var(--foreground); font-size: var(--text-sm); }
+.amount { fill: var(--text-secondary); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+.carried { fill: var(--foreground); stroke: var(--surface); stroke-width: var(--border-width-heavy); paint-order: stroke; font-size: var(--text-xs); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; pointer-events: none; }
 @media (hover: hover) and (pointer: fine) { .node:hover .pill { stroke: var(--foreground); } }
 .node[data-near] .pill { stroke: var(--accent); }
 .node[data-on] .pill { fill: var(--accent-soft); stroke: var(--accent); stroke-width: var(--border-width-thick); }
@@ -18,4 +21,4 @@
 .chip::before { width: var(--space-2); height: var(--space-2); border-radius: var(--radius-pill); background: var(--series); content: ''; }
 @media (hover: hover) and (pointer: fine) { .chip:hover { background: var(--surface-muted); } }
 @media (pointer: coarse) { .chip { min-height: var(--touch-target); } }
-@media (prefers-reduced-motion: reduce) { .link, .pill, .chip { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .link, .pill, .chip { transition: none; } .flow { animation: none; } }

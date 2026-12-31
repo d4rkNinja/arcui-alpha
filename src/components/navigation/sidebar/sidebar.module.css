@@ -28,13 +28,17 @@
   font-variant-numeric: tabular-nums;
   letter-spacing: var(--tracking-body);
   container-type: inline-size;
+  /* A real width change, so neighbours move with the edge instead of jumping over a scaled copy of the panel. */
+  transition: width var(--duration-considered) var(--ease-enter), flex-basis var(--duration-considered) var(--ease-enter); /* motion-ok: collapsing the panel is an expand/collapse on the inline axis; a transform would leave neighbours in place */
 }
 .frame *, .frame *::before, .frame *::after { box-sizing: border-box; }
 .frame svg { flex: none; }
 .frame small, .detail { color: var(--text-muted); font: var(--weight-regular) var(--text-xs) / var(--leading-body) var(--font-body); }
 .frame[data-compact="true"] { width: var(--width-rail); flex-basis: var(--width-rail); }
 .body, .scroll, .rail, .group, .bottom, .card { display: flex; flex-direction: column; min-width: 0; }
-.body { flex: 1; }
+.body { flex: 1; min-width: min(calc(var(--unit) * 76), calc(100vw - var(--space-16))); }
+/* The content keeps its open width while the panel unfolds, so no label wraps on the way. */
+.rail + .body { min-width: min(calc(var(--unit) * 76 - var(--width-rail)), calc(100vw - var(--space-16) - var(--width-rail))); }
 .head { padding: var(--space-4) var(--space-3) var(--space-2); background: var(--surface); color: var(--foreground); }
 .brand, .line { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
 .brand { padding-left: var(--space-2); gap: var(--space-1); }

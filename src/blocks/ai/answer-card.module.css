@@ -3,6 +3,9 @@
 
 .context { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); margin-block: calc(var(--space-2) * -1); }
 .toggle { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--control-height-md); margin-inline-start: calc(var(--space-2) * -1); padding: 0 var(--space-2); border: 0; border-radius: var(--radius-control); background: none; color: var(--text-secondary); font: inherit; cursor: pointer; transition: var(--transition-colors); }
+.cite { position: relative; }
+/* The chip stays small in the sentence; the finger gets more than the chip. */
+@media (pointer: coarse) { .cite::after { content: ''; position: absolute; inset: calc(var(--space-2) * -1) calc(var(--space-0-5) * -1); } }
 .toggle:focus-visible, .cite:focus-visible, .relatedBtn:focus-visible { outline: var(--border-width-thick) solid var(--accent-line); }
 .chev { flex: none; color: var(--text-muted); transition: var(--transition-transform); }
 .chev[data-open] { rotate: 180deg; }
@@ -13,14 +16,16 @@
 
 .clip { overflow: hidden; }
 .reasonText { margin: 0; padding-inline-start: var(--space-3); border-inline-start: var(--border-width-thick) solid var(--border-strong); color: var(--text-secondary); }
-.sources { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--unit) * 56)), 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-.source { display: flex; align-items: center; gap: var(--space-2); min-width: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-panel); background: var(--surface-muted); transition: var(--transition-colors); }
+.sources { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--unit) * 56)), 1fr)); gap: var(--space-1) var(--space-3); margin: 0 calc(var(--space-2) * -1); padding: 0; list-style: none; }
+.source { display: flex; align-items: center; gap: var(--space-2); min-width: 0; padding: var(--space-1) var(--space-2); border-radius: var(--radius-control); transition: var(--transition-colors); }
 .source[data-lit] { background: var(--accent-soft); }
 .srcText { display: flex; min-width: 0; flex-direction: column; line-height: var(--leading-snug); }
 .srcText b { font-weight: var(--weight-medium); }
 .srcText span { color: var(--text-muted); font-size: var(--text-xs); }
 
 .answer { min-width: 0; font-size: var(--text-base); }
+/* The first words replace the skeleton without pulling the follow up field upwards. */
+.answer { min-height: calc(var(--space-3) * 7 + var(--space-2) * 2); }
 .p { margin: 0; }
 .ul { display: flex; flex-direction: column; gap: var(--space-2); margin: var(--space-3) 0 0; padding-inline-start: var(--space-5); }
 .ul li::marker { color: var(--text-muted); }
@@ -49,7 +54,6 @@
 
 .related ul { position: relative; isolation: isolate; margin: 0 calc(var(--space-2) * -1); padding: 0; list-style: none; }
 .relatedTitle { margin: 0 0 var(--space-1); font: var(--weight-medium) var(--text-sm) / var(--leading-snug) var(--font-body); }
-.related li + li .relatedBtn { border-top: var(--border-width) solid var(--border-subtle); }
 .glide { z-index: -1; border-radius: var(--radius-control); background: var(--highlight); }
 .relatedBtn { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); width: 100%; min-height: var(--control-height-lg); padding: var(--space-2); border: 0; background: none; color: var(--text-secondary); font: inherit; text-align: start; cursor: pointer; }
 .relatedBtn svg { flex: none; color: var(--text-muted); }

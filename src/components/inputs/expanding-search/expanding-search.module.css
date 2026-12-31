@@ -74,3 +74,7 @@
 
 /* While it is still a round button, keyboard focus is a ring: an underline edge does not read on a circle. */
 :root .shell:not([data-expanded]):has(> .trigger:focus-visible) { background: var(--surface); box-shadow: 0 0 0 var(--border-width-thick) var(--accent); }
+
+.shell[data-disabled] { opacity: var(--opacity-disabled); background: var(--surface-muted); }
+.shell[data-disabled] .trigger { cursor: not-allowed; }
+.shell[data-disabled]:has(> .trigger:active) { transform: none; }

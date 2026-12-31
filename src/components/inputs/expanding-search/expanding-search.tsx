@@ -6,7 +6,7 @@ import { Button } from "../../actions/button/button";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent, ReactNode, RefObject } from "react";
 import { flushSync } from "react-dom";
-import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent } from "motion/react";
+import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent, useIsPresent } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import type { MotionValue } from "motion/react";
 import { Search01Icon, Cancel01Icon } from "@hugeicons/core-free-icons";
@@ -50,6 +50,8 @@ export interface ExpandingSearchProps {
   emptyHint?: string;
   /** A single key, such as "/", that opens the field from anywhere outside another field. It opens without motion. */
   shortcut?: string;
+  /** The button cannot be opened and the shortcut key is ignored. */
+  disabled?: boolean;
   className?: string;
 }
 
@@ -93,6 +95,10 @@ function Panel({ width, reduced, children }: { width: MotionValue<number>; reduc
   const panelRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const height = useMotionValue(0);
+  // A closing panel keeps the width it had, so its rows are never squeezed while the field folds away.
+  const present = useIsPresent();
+  const panelWidth = useMotionValue(width.get());
+  useMotionValueEvent(width, "change", (next) => { if (present) panelWidth.set(next); });
   useLayoutEffect(() => {
     const panel = panelRef.current, body = bodyRef.current;
     if (!panel || !body || typeof ResizeObserver === "undefined") return;
@@ -105,7 +111,7 @@ function Panel({ width, reduced, children }: { width: MotionValue<number>; reduc
     return () => observer.disconnect();
   }, [height, reduced]);
   // Reduced motion skips the unfold: the panel is its content's height from the first frame and only fades.
-  return <motion.div ref={panelRef} className={styles.panel} style={{ width, height: reduced ? "auto" : height }}
+  return <motion.div ref={panelRef} className={styles.panel} style={{ width: panelWidth, height: reduced ? "auto" : height }}
     initial={{ opacity: 0 }}
     animate={{ opacity: 1, transition: { duration: reduced ? 0 : motionTokens.duration.fast, ease: enter } }}
     exit={{ opacity: 0, transition: { duration: reduced ? 0 : motionTokens.duration.instant, ease: standard } }}>
@@ -190,7 +196,7 @@ function Listbox({ id, label, groups, query, activeIndex, optionId, reduced, key
   </div>;
 }
 
-export function ExpandingSearch({ label, items, suggestions = [], suggestionsLabel = "Recent", placeholder, onSelect, onExpandedChange, expandedWidth = 360, maxResults = 6, anchor = "end", emptyHint = "Try a shorter word or check the spelling.", shortcut = "", className }: ExpandingSearchProps) {
+export function ExpandingSearch({ label, items, suggestions = [], suggestionsLabel = "Recent", placeholder, onSelect, onExpandedChange, expandedWidth = 360, maxResults = 6, anchor = "end", emptyHint = "Try a shorter word or check the spelling.", shortcut = "", disabled = false, className }: ExpandingSearchProps) {
   const id = useId();
   const reduced = useReducedMotion() ?? false;
   const rootRef = useRef<HTMLDivElement>(null);
@@ -240,7 +246,7 @@ export function ExpandingSearch({ label, items, suggestions = [], suggestionsLab
 
   // Focus moves inside the same click, so touch keyboards open; the field is inert until this flush makes it focusable.
   function expand(instant = false) {
-    if (open.current) return;
+    if (open.current || disabled) return;
     open.current = true;
     flushSync(() => { setExpanded(true); setFocused(true); });
     inputRef.current?.focus({ preventScroll: true });
@@ -305,8 +311,8 @@ export function ExpandingSearch({ label, items, suggestions = [], suggestionsLab
 
 
   return <div ref={rootRef} className={[styles.root, className].filter(Boolean).join(" ")} data-anchor={anchor}>
-    <motion.div ref={shellRef} className={styles.shell} data-expanded={expanded || undefined} style={{ width }}>
-      <Button variant="ghost" ref={buttonRef} type="button" className={styles.trigger} aria-label={label} aria-keyshortcuts={shortcut || undefined} hidden={expanded} onClick={() => expand()} />
+    <motion.div ref={shellRef} className={styles.shell} data-disabled={disabled || undefined} data-expanded={expanded || undefined} style={{ width }}>
+      <Button variant="ghost" ref={buttonRef} type="button" className={styles.trigger} aria-label={label} aria-keyshortcuts={shortcut || undefined} disabled={disabled} hidden={expanded} onClick={() => expand()} />
       <Icon icon={Search01Icon} className={styles.icon} size={iconSize.lg} />
       {/* Fade the placeholder as the field opens and closes. */}
       <motion.input ref={inputRef} className={styles.input} type="text" role="combobox" inert={!expanded} value={query} placeholder={placeholder ?? label}
@@ -341,7 +347,7 @@ export function ExpandingSearch({ label, items, suggestions = [], suggestionsLab
               initial={reduced ? { opacity: 0 } : { opacity: 0, filter: `blur(${motionTokens.blur.subtle}px)` }}
               animate={{ opacity: 1, filter: "blur(0px)" }}
               exit={{ opacity: 0, transition: { duration: motionTokens.duration.instant, ease: standard } }}
-              transition={{ duration: reduced ? 0 : motionTokens.duration.fast, ease: enter }}>
+              transition={{ duration: reduced ? 0 : motionTokens.duration.fast, delay: reduced ? 0 : motionTokens.delay.follow, ease: enter }}>
               {mode === "empty"
                 ? <div className={styles.empty}><p className={styles.emptyTitle}>No results for “{trimmed}”</p><p className={styles.emptyHint}>{emptyHint}</p></div>
                 : <Listbox id={listboxId} label={mode === "suggestions" ? suggestionsLabel : `Results for ${trimmed}`} groups={groups} query={mode === "results" ? trimmed : ""} activeIndex={activeIndex} optionId={optionId} reduced={reduced} keyboard={keyboard} onHover={setActive} onChoose={choose} />}

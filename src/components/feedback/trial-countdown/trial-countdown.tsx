@@ -3,7 +3,7 @@ import { AnimatePresence, LayoutGroup, motion } from 'motion/react'
 import { AlarmClock, Check, ChevronDown, FileClock, FolderKanban, KeyRound, Lock, Users, X, type LucideIcon } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { collapse, fade, press, swap, transitions } from '../../../design-system/motion/presets'
-import { iconSize, stagger } from '../../../design-system/tokens/tokens'
+import { duration, iconSize, stagger } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { cx } from '../../../utilities/cx'
@@ -100,6 +100,12 @@ function DayStrip({ left, total, upgraded }: { left: number; total: number; upgr
 }
 
 /** A trial status block: days left, what the workspace keeps by paying, and a one step upgrade. Banner, card and pill share one state model. */
+/** The old words leave before the new ones arrive, so two lines are never printed on top of each other. */
+const textSwap = () => {
+  const base = swap()
+  return { ...base, exit: { ...base.exit, transition: { duration: duration.instant } }, transition: { ...base.transition, delay: duration.instant } }
+}
+
 export function TrialCountdown({
   variant = 'banner',
   plan = 'Pro',
@@ -244,10 +250,10 @@ export function TrialCountdown({
   const copy = (
     <div className={styles.copy}>
       <AnimatePresence mode="popLayout" initial={false}>
-        <motion.span key={title} className={styles.title} {...(reduced ? fade : swap())}>{title}</motion.span>
+        <motion.span key={title} className={styles.title} {...(reduced ? fade : textSwap())}>{title}</motion.span>
       </AnimatePresence>
       <AnimatePresence mode="popLayout" initial={false}>
-        <motion.span key={sub} className={styles.subline} data-error={phase === 'error' || undefined} {...fade}>{sub}</motion.span>
+        <motion.span key={sub} className={styles.subline} data-error={phase === 'error' || undefined} {...(reduced ? fade : textSwap())}>{sub}</motion.span>
       </AnimatePresence>
     </div>
   )
@@ -357,9 +363,9 @@ export function TrialCountdown({
           {collapsed ? (
             <motion.div key="pill" className={styles.folded} {...fade}>{pill(false)}</motion.div>
           ) : variant === 'card' ? (
-            <motion.div key="card" className={styles.full} {...fade}>{card}</motion.div>
+            <motion.div key="card" className={styles.full} {...fade} exit={{ opacity: 0, transition: transitions.instant }}>{card}</motion.div>
           ) : (
-            <motion.div key="banner" className={styles.full} {...fade}>
+            <motion.div key="banner" className={styles.full} {...fade} exit={{ opacity: 0, transition: transitions.instant }}>
               <div className={styles.banner} data-tone={tone} role="region" aria-label={`${plan} trial`} onKeyDown={onEscape}>
                 <div className={styles.bannerGrid}>
                   <div className={styles.areaTile}>{tile}</div>

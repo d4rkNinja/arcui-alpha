@@ -155,3 +155,11 @@
 :root .title { max-width: none; font: var(--weight-medium) var(--v2-text-title)/var(--leading-tight) var(--font-body); letter-spacing: var(--tracking-tight); }
 :root .description { font-size: var(--v2-text-body); }
 :root .caption { font-size: var(--text-sm); }
+
+/* Paper has no scrolling, so a section still waiting to be scrolled into view prints as if it had been. */
+@media print {
+  .band:not([data-in-view]) .stat { opacity: 1; transform: none; }
+  .band:not([data-in-view]) .draw { clip-path: none; }
+  .band:not([data-in-view]) .bar { transform: scaleY(var(--h)); }
+  .band:not([data-in-view]) .endDot { opacity: 1; transform: none; }
+}

@@ -75,6 +75,16 @@ export function RegionMap({ defaultArea = 'us', defaultMetric = 'revenue', title
   const min = Math.min(0, ...ascending)
   const tabTile = cursor && area.tiles.some((t) => t.id === cursor) ? cursor : sorted[0].id
 
+  // Tiles narrower than the 24px minimum target stop being buttons; the ranked list below does the same job.
+  const [tiny, setTiny] = useState(false)
+  useEffect(() => {
+    const node = map.current
+    if (!node || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(([entry]) => setTiny(entry.contentRect.width / area.cols < 24))
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [area])
+
   useEffect(() => {
     if (selected && focusDetail.current) {
       focusDetail.current = false
@@ -178,7 +188,7 @@ export function RegionMap({ defaultArea = 'us', defaultMetric = 'revenue', title
             <div
               ref={map}
               className={s.map}
-              role="group"
+              role={tiny ? 'img' : 'group'}
               aria-label={`${area.name}, ${metric.shaded.toLowerCase()}`}
               style={{ '--cols': area.cols, '--rows': area.rows } as CSSProperties}
               onKeyDown={onMapKeys}
@@ -187,6 +197,11 @@ export function RegionMap({ defaultArea = 'us', defaultMetric = 'revenue', title
             >
               {area.tiles.map((t) => {
                 const bin = binOf(values[t.id])
+                if (tiny) return (
+                  <span key={t.id} className={s.tile} data-static="" data-bin={bin} data-dim={lit !== null && lit !== bin ? '' : undefined} style={{ gridColumn: t.x + 1, gridRow: t.y + 1, '--order': t.x + t.y } as CSSProperties} aria-hidden="true">
+                    <span className={s.code}>{t.id}</span>
+                  </span>
+                )
                 return (
                   // reuse-ok: one tile of the map, placed on its grid cell.
                   <button
@@ -221,7 +236,7 @@ export function RegionMap({ defaultArea = 'us', defaultMetric = 'revenue', title
                   className={s.detail}
                   role="region"
                   aria-label={`${open.name} detail`}
-                  initial={reduced ? { opacity: 0 } : { clipPath: clip, opacity: 0.6 }}
+                  initial={reduced ? { opacity: 0 } : { clipPath: clip, opacity: 1 }}
                   animate={{ clipPath: 'inset(0% 0% 0% 0% round var(--radius-panel))', opacity: 1 }}
                   exit={reduced ? { opacity: 0 } : { clipPath: clip, opacity: 0 }}
                   transition={reduced ? transitions.instant : transitions.layout}

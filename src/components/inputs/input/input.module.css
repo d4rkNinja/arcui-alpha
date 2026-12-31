@@ -12,15 +12,15 @@
   .input:hover:not(:disabled, :focus, [aria-invalid="true"]), .shell:hover:not(:focus-within, [data-invalid], [data-disabled]) { border-color: var(--field-border-hover); }
 }
 .input:focus:not(:disabled), .shell:focus-within { border-color: var(--accent-line); background-size: 100% var(--border-width-thick); }
-.input[aria-invalid="true"], .shell[data-invalid] { border-color: var(--danger); background: linear-gradient(var(--danger), var(--danger)) no-repeat center bottom / 100% var(--border-width-thick), var(--field-bg); animation: shake var(--duration-considered) var(--ease-standard); }
+.input[aria-invalid="true"], .shell[data-invalid] { border-color: var(--danger); background: linear-gradient(var(--danger), var(--danger)) no-repeat center bottom / 100% var(--border-width-thick), var(--field-bg); }
 .input:disabled, .shell[data-disabled] { cursor: not-allowed; opacity: var(--opacity-disabled); background: var(--surface-muted); box-shadow: none; }
 
-.shell { display: flex; align-items: center; gap: var(--space-2); padding-inline: var(--field-pad-x) var(--space-1); cursor: text; }
+.shell { position: relative; display: flex; align-items: center; gap: var(--space-2); padding-inline: var(--field-pad-x) var(--space-1); cursor: text; }
 .shell .input { flex: 1; min-width: 0; min-height: 0; height: calc(var(--field-height) - var(--border-width) * 2); padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; animation: none; opacity: 1; }
 .affix { display: inline-flex; flex: 0 0 auto; min-width: 0; max-width: 45%; white-space: normal; overflow-wrap: anywhere; transition: color var(--duration-fast) var(--ease-standard); align-items: center; color: var(--text-muted); font-size: var(--text-sm); }
 .affix:last-child { padding-inline-end: var(--space-2); }
 .shell:focus-within .affix { color: var(--text-secondary); }
-.clear { display: grid; flex: none; width: var(--control-height-xs); height: var(--control-height-xs); place-items: center; border: 0; border-radius: max(var(--radius-xs), calc(var(--radius-control) - var(--space-0-5))); padding: 0; background: transparent; color: var(--text-muted); cursor: pointer; transition: var(--transition-colors); animation: pop var(--duration-standard) var(--ease-bounce); }
+.clear { display: grid; flex: none; width: var(--control-height-xs); height: var(--control-height-xs); place-items: center; border: 0; border-radius: max(var(--radius-xs), calc(var(--radius-control) - var(--space-0-5))); padding: 0; background: transparent; color: var(--text-muted); cursor: pointer; transition: var(--transition-colors); }
 @media (hover: hover) and (pointer: fine) { .clear:hover { background: var(--highlight); color: var(--foreground); } }
 .clear:active { color: var(--foreground); background: var(--highlight-strong); }
 @media (pointer: coarse) {
@@ -32,17 +32,20 @@
 /* The count sits on the label line, so it never crowds the controls inside the field. */
 .count { display: inline-flex; flex: none; align-items: center; color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-body); font-variant-numeric: tabular-nums; opacity: 0; transition: opacity var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
 .field:focus-within .count, .count[data-near], .count[data-full] { opacity: 1; }
-.count[data-near] { color: var(--warning); }
-.count[data-full] { color: var(--danger); }
+.count[data-near] { color: var(--warning-text); }
+.count[data-full] { color: var(--danger-text); }
 
-.success { display: grid; flex: none; width: var(--icon-lg); height: var(--icon-lg); margin-inline-end: var(--space-2); place-items: center; border-radius: var(--radius-pill); background: color-mix(in oklab, var(--success) var(--v2-edge), var(--surface)); color: var(--success); animation: pop var(--duration-considered) var(--ease-bounce); }
+.status { display: grid; flex: none; width: var(--icon-lg); height: var(--icon-lg); margin-inline-end: var(--space-2); position: relative; place-items: center; }
+.success, .invalid { display: grid; grid-area: 1 / 1; width: 100%; height: 100%; place-items: center; border-radius: var(--radius-pill); }
+.success { background: color-mix(in oklab, var(--success) var(--v2-edge), var(--surface)); color: var(--success); }
+.invalid { background: color-mix(in oklab, var(--danger) var(--v2-tint), var(--surface)); color: var(--danger); }
+.loading { grid-area: 1 / 1; box-sizing: border-box; width: var(--icon-sm); height: var(--icon-sm); border: var(--border-width-medium) solid var(--control-track); border-top-color: var(--accent); border-radius: var(--radius-pill); animation: spin var(--loop-spin) linear infinite; }
 .success svg, .invalid svg { width: var(--icon-xs); height: var(--icon-xs); fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.invalid { display: grid; flex: none; width: var(--icon-lg); height: var(--icon-lg); margin-inline-end: var(--space-2); place-items: center; border-radius: var(--radius-pill); background: color-mix(in oklab, var(--danger) var(--v2-tint), var(--surface)); color: var(--danger); animation: pop var(--duration-standard) var(--ease-enter); }
 
 /* The row's space is padding inside the clipped slot, so the height animates from a true zero. */
 .messageSlot { display: block; overflow: hidden; }
 .description, .error { display: block; padding-top: var(--field-gap); font-size: var(--text-xs); line-height: var(--leading-body); }
-.description { color: var(--text-muted); } .error { color: var(--danger); }
+.description { color: var(--text-muted); } .error { color: var(--danger-text); }
 /* Words are measured against this box when they pop out to leave, so it must be the positioned parent. */
 .words { position: relative; display: block; }
 .word { display: inline-block; max-width: 100%; overflow-wrap: anywhere; white-space: pre-wrap; }
@@ -51,6 +54,8 @@
 .column > span { display: inline-block; }
 .srOnly { position: absolute; width: var(--space-px); height: var(--space-px); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-@keyframes shake { 20% { translate: calc(-1 * var(--distance-sm)) 0; } 40% { translate: var(--distance-sm) 0; } 60% { translate: calc(-1 * var(--distance-nudge)) 0; } 80% { translate: var(--distance-nudge) 0; } }
-@keyframes pop { from { opacity: 0; scale: var(--scale-enter); } }
-@media (prefers-reduced-motion: reduce) { .input, .shell, .affix, .clear, .count { transition: none; } .input[aria-invalid="true"], .shell[data-invalid], .clear, .success, .invalid { animation: none; } }
+/* Read-only: still focusable and selectable, but flat, dashed and without the accent edge so it does not look editable. */
+.field > .input:read-only:not(:disabled), .shell[data-readonly]:not([data-disabled]) { border-style: dashed; background: var(--surface-muted); box-shadow: none; }
+.field > .input:read-only:not(:disabled):focus, .shell[data-readonly]:not([data-disabled]):focus-within { border-color: var(--border-strong); background-size: 0% var(--border-width-thick); }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .input, .shell, .affix, .clear, .count { transition: none; } .loading { animation: none; } }

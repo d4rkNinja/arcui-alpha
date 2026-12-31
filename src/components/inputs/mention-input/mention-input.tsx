@@ -11,6 +11,7 @@ import type { Transition } from "motion/react";
 import { HashIcon as Hash } from "@hugeicons/core-free-icons";
 import { Icon } from "../../../utilities/arc/icons";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
+import { collapse } from "../../../design-system/motion/presets";
 import styles from "./mention-input.module.css";
 
 export type MentionKind = "person" | "channel";
@@ -76,6 +77,8 @@ export interface MentionInputProps {
   placement?: "auto" | "top" | "bottom";
   maxSuggestions?: number;
   disabled?: boolean;
+  /** Why the last send failed or the text is not accepted. Shown under the field, which is marked invalid. */
+  error?: string;
   name?: string;
   id?: string;
   "aria-label"?: string;
@@ -170,7 +173,7 @@ function Highlight({ text, query }: { text: string; query: string }) {
  */
 export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(function MentionInput({
   value: valueProp, defaultValue, onChange, people, channels, onMentionAdd, onSubmit, submitOnEnter = false,
-  placeholder, minRows = 1, maxRows = 8, placement = "auto", maxSuggestions = 6, disabled, name, id,
+  placeholder, minRows = 1, maxRows = 8, placement = "auto", maxSuggestions = 6, disabled, error, name, id,
   "aria-label": ariaLabel, "aria-describedby": describedBy, className, footer,
 }, ref) {
   const reduced = !!useReducedMotion();
@@ -453,7 +456,7 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
   const popIn = reduced ? { opacity: 0 } : { opacity: 0, scale: .96, y: anchor?.above ? 4 : -4, filter: `blur(${motionTokens.blur.soft}px)` };
   const countLabel = open ? (suggestions.length ? `${suggestions.length} ${trigger?.kind === "person" ? (suggestions.length === 1 ? "person" : "people") : (suggestions.length === 1 ? "channel" : "channels")}` : "No matches") : "";
 
-  return <div ref={rootRef} className={[styles.root, className].filter(Boolean).join(" ")} data-disabled={disabled || undefined}>
+  return <div ref={rootRef} className={[styles.root, className].filter(Boolean).join(" ")} data-disabled={disabled || undefined} data-invalid={error ? "" : undefined}>
     <div className={footer ? styles.composer : undefined} data-focused={focused || undefined}>
     <motion.div ref={fieldRef} className={styles.field} style={{ height }} data-focused={focused || undefined}>
       <div ref={backdropRef} className={styles.backdrop} aria-hidden="true">{mirror}{"\u200b"}</div>
@@ -468,7 +471,8 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
         rows={minRows}
         spellCheck
         aria-label={ariaLabel}
-        aria-describedby={describedBy}
+        aria-describedby={[describedBy, error ? `${uid}-error` : null].filter(Boolean).join(" ") || undefined}
+        aria-invalid={error ? true : undefined}
         aria-autocomplete="list"
         aria-haspopup="listbox"
         aria-controls={open ? listId : undefined}
@@ -482,6 +486,11 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
       />
     </motion.div>
     {footer && <div className={styles.footer}>{footer}</div>}
+    </div>
+    <div role="alert">
+      <AnimatePresence initial={false}>
+        {error && <motion.span key="error" className={styles.errorSlot} {...collapse} transition={reduced ? { duration: 0 } : collapse.transition}><span id={`${uid}-error`} className={styles.error}>{error}</span></motion.span>}
+      </AnimatePresence>
     </div>
     <span className={styles.srOnly} aria-live="polite">{countLabel}</span>
     <AnimatePresence>

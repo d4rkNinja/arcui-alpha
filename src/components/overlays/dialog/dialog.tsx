@@ -4,7 +4,7 @@
 import { iconSize } from "../../../design-system/tokens/tokens";
 import { Button } from "../../actions/button/button";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { AnimatePresence, animate, motion, useMotionValue } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
@@ -42,6 +42,17 @@ export interface DialogContentProps extends ComponentPropsWithoutRef<typeof Dial
 }
 
 const fade: Transition = { duration: 0 };
+const SHEET_QUERY = "(max-width: 640px)";
+/** Under 640px the dialog is a sheet anchored to the bottom edge (see dialog.module.css), so it travels in from below instead of scaling up. */
+function useSheetLayout() {
+  return useSyncExternalStore(
+    notify => { const query = window.matchMedia(SHEET_QUERY); query.addEventListener("change", notify); return () => query.removeEventListener("change", notify); },
+    () => window.matchMedia(SHEET_QUERY).matches,
+    () => false,
+  );
+}
+/** The sheet leaves along the path it arrived on, a little faster. */
+const sheetLeave: Transition = { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.standard] };
 const leave: Transition = { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] };
 
 function SwapText({ text }: { text: string }) {
@@ -89,6 +100,7 @@ function StepFrame({ step, children }: { step: string; children: ReactNode }) {
 export function DialogContent({ title, description, children, className, onPointerDownOutside, icon, tone = "accent", footer, size = "md", ...props }: DialogContentProps) {
   const open = useContext(OpenContext);
   const reduced = useReducedMotion();
+  const sheet = useSheetLayout();
   // When the open state last changed. Radix waits for the click before treating a press as outside, and a press on the trigger
   // while the dialog leaves reopens it first, so that press must not close it again.
   const change = useRef({ open, at: 0 });
@@ -107,7 +119,8 @@ export function DialogContent({ title, description, children, className, onPoint
       </div>
       <DialogPrimitive.Close asChild><Button iconOnly type="button" variant="ghost" size="sm" className={styles.close} aria-label="Close dialog"><Icon icon={Cancel01Icon} size={iconSize.md} /></Button></DialogPrimitive.Close>
     </div>
-    {children ? <div className={styles.body}><StepFrame step={`${title}\n${description ?? ""}`}>{children}</StepFrame></div> : null}
+    {/* Always mounted, so a step that drops or adds the body springs the sheet to its new height. */}
+    <div className={styles.body}><StepFrame step={`${title}\n${description ?? ""}`}>{children}</StepFrame></div>
     {footer ? <div className={styles.footer}>{footer}</div> : null}
   </>;
   // Under a bare Radix root the open state is unknown here, so CSS keyframes keyed off data-state animate the layers instead.
@@ -120,7 +133,7 @@ export function DialogContent({ title, description, children, className, onPoint
     {open && <DialogPrimitive.Portal key="dialog" forceMount>
       <DialogPrimitive.Overlay asChild forceMount><motion.div className={styles.overlay} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: reduced ? fade : leave }} transition={reduced ? fade : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }}/></DialogPrimitive.Overlay>
       <DialogPrimitive.Content {...props} onPointerDownOutside={pressOutside} asChild forceMount>
-        <motion.div className={classes} data-size={size} initial={reduced ? { opacity: 0 } : dialogMotion.initial} animate={dialogMotion.animate} exit={reduced ? { opacity: 0, transition: fade } : dialogMotion.exit} transition={reduced ? fade : { default: motionTokens.spring.smooth, opacity: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] } }}>{inner}</motion.div>
+        <motion.div className={classes} data-size={size} data-layout={sheet ? "sheet" : undefined} initial={reduced ? { opacity: 0 } : sheet ? { y: "100%" } : dialogMotion.initial} animate={sheet && !reduced ? { y: 0 } : dialogMotion.animate} exit={reduced ? { opacity: 0, transition: fade } : sheet ? { y: "100%", transition: sheetLeave } : dialogMotion.exit} transition={reduced ? fade : { default: motionTokens.spring.smooth, opacity: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] }, filter: { duration: motionTokens.duration.instant } }}>{inner}</motion.div>
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>}
   </AnimatePresence>;

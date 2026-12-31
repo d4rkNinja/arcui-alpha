@@ -41,18 +41,21 @@ export function Results() {
 One primary navigation per screen. Mark the current place with `aria-current`; the travelling indicator follows it. Pair with `page-header` for the title and the primary action.
 
 Built from: `button`.
+Used by: `sortable-data-table`.
 
 ## Tokens
 
-`--control-height-md`, `--foreground`, `--indicator-radius`, `--radius-control`, `--ring`, `--shadow-control`, `--surface-muted`, `--surface-selected`, `--text-muted`, `--text-secondary`
+`--card-edge`, `--card-pad`, `--card-shadow`, `--control-height-md`, `--foreground`, `--indicator-radius`, `--radius-control`, `--radius-panel`, `--ring`, `--row-height`, `--shadow-control`, `--surface`, `--surface-muted`, `--surface-selected`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--radius-control`, `--space-4`.
+Follows the density mode through `--card-pad`, `--control-height-md`, `--radius-control`, `--radius-panel`, `--row-height`, `--space-3`, `--space-4`.
 
 ## Motion
 
 - A travelling `ElasticIndicator` marks the selection.
+- Presets: `swap`.
+- Entrances and exits are animated and can be interrupted.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 

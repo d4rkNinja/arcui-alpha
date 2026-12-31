@@ -41,11 +41,11 @@ Built from: `badge`, `button`, `hold-to-confirm`, `quantity-stepper`, `textarea`
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-soft`, `--card-pad`, `--check-size`, `--field-border`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring-strong`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--accent-soft`, `--card-pad`, `--check-size`, `--field-border`, `--foreground`, `--radius-control`, `--radius-surface`, `--ring-strong`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--card-pad`, `--check-size`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-3`, `--space-4`.
+Follows the density mode through `--card-pad`, `--check-size`, `--radius-control`, `--radius-surface`, `--space-3`, `--space-4`.
 
 ## Motion
 

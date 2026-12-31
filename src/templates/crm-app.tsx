@@ -11,14 +11,23 @@ import { AccountHealth } from '../blocks/crm/account-health'
 import { CallInsights } from '../blocks/ai/call-insights'
 
 const contacts = [
-  { id: '1', name: 'Jonas Weber', company: 'Northwind', stage: 'Proposal' },
-  { id: '2', name: 'Priya Raman', company: 'Northwind', stage: 'Proposal' },
-  { id: '3', name: 'Sofia Lindqvist', company: 'Halcyon', stage: 'Lead' },
-  { id: '4', name: 'Daniel Okafor', company: 'Cobalt', stage: 'Lead' },
-  { id: '5', name: 'Tomás Herrera', company: 'Meridian', stage: 'Won' },
-  { id: '6', name: 'Alex Kim', company: 'Tessera', stage: 'Won' },
+  ['Jonas Weber', 'Northwind', 'Proposal', 'Maya Chen', 'Today'],
+  ['Priya Raman', 'Northwind', 'Proposal', 'Maya Chen', 'Yesterday'],
+  ['Sofia Lindqvist', 'Halcyon', 'Lead', 'Maya Chen', '2 days ago'],
+  ['Daniel Okafor', 'Cobalt', 'Lead', 'Leo Park', '3 days ago'],
+  ['Tomás Herrera', 'Meridian', 'Won', 'Leo Park', 'Last week'],
+  ['Alex Kim', 'Tessera', 'Won', 'Maya Chen', 'Last week'],
+  ['Lena Ortiz', 'Northwind', 'Proposal', 'Leo Park', 'Today'],
+  ['Noor Haddad', 'Halcyon', 'Lead', 'Leo Park', 'Last week'],
+  ['Sam Whitfield', 'Cobalt', 'Lead', 'Maya Chen', '2 weeks ago'],
+  ['Pavel Dumont', 'Meridian', 'Won', 'Leo Park', '3 weeks ago'],
+].map(([name, company, stage, owner, contacted]) => ({ id: name!, name: name!, company: company!, stage: stage!, owner: owner!, contacted: contacted! }))
+const contactColumns: Column<(typeof contacts)[number]>[] = [{ key: 'name', label: 'Contact' }, { key: 'company', label: 'Company' }, { key: 'stage', label: 'Stage' }, { key: 'owner', label: 'Owner' }, { key: 'contacted', label: 'Last contact' }]
+const contactStats = [
+  { label: 'Contacts', value: contacts.length },
+  { label: 'Companies', value: new Set(contacts.map((c) => c.company)).size },
+  { label: 'Still to win', value: contacts.filter((c) => c.stage !== 'Won').length },
 ]
-const contactColumns: Column<(typeof contacts)[number]>[] = [{ key: 'name', label: 'Contact' }, { key: 'company', label: 'Company' }, { key: 'stage', label: 'Stage' }]
 
 const deals: Card[] = [
   { id: '1', title: 'Halcyon, 40 engineer seats', column: 'Lead', tag: '$28,800', assignee: 'Maya Chen' },
@@ -39,7 +48,7 @@ const figures = (board: Card[]) => [
 export function CrmApp({ brand }: TemplateProps) {
   const [board, setBoard] = useState(deals)
   return <TemplateShell brand={{ name: 'Pipeline', accent: 'green', ...brand }} pages={[
-    { id: 'contacts', label: 'Contacts', description: 'Everyone your team is talking to.', icon: <Users size={iconSize.md} />, content: <RecordTable label="Directory" rows={contacts} columns={contactColumns} empty="No contact matches that search." /> },
+    { id: 'contacts', label: 'Contacts', description: 'Everyone your team is talking to.', icon: <Users size={iconSize.md} />, content: <><StatRow stats={contactStats} /><RecordTable label="Directory" rows={contacts} columns={contactColumns} empty="No contact matches that search." /></> },
     { id: 'deals', label: 'Deals', description: 'Open opportunities by stage, and the leads coming in.', icon: <Target size={iconSize.md} />, content: null, tabs: [
       { id: 'board', label: 'Board', content: <>
         <StatRow stats={figures(board)} />

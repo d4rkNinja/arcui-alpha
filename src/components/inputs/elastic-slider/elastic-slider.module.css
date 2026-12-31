@@ -54,3 +54,7 @@
 .label { transition: opacity var(--duration-fast) var(--ease-standard); }
 .root[data-covered] .label { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .label { transition: none; } }
+
+/* Muting and unmuting fades the rail instead of switching it in one frame. */
+.rail, .thumbs { transition: opacity var(--duration-standard) var(--ease-standard); }
+@media (prefers-reduced-motion: reduce) { .rail, .thumbs { transition: none; } }

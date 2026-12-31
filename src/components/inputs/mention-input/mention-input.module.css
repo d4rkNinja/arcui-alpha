@@ -149,4 +149,9 @@
 @media (hover: hover) and (pointer: fine) { .composer:hover:not([data-focused]) { border-color: var(--field-border-hover); } }
 .composer[data-focused] { border-color: var(--accent-line); background-size: 100% var(--border-width-thick); }
 .composer .field { border: 0; border-radius: 0; background: none; box-shadow: none; }
+/* A failed send marks the whole surface, with the message below it. */
+.root[data-invalid] .composer, .root[data-invalid] > div > .field { border-color: var(--danger); background: linear-gradient(var(--danger), var(--danger)) no-repeat center bottom / 100% var(--border-width-thick), var(--field-bg); }
+.root[data-invalid] .composer .field { background: none; }
+.errorSlot { display: block; overflow: hidden; }
+.error { display: block; padding-top: var(--space-2); color: var(--danger-text); font-size: var(--text-sm); line-height: var(--leading-body); }
 .footer { display: flex; align-items: center; gap: var(--space-1); padding: 0 var(--space-2) var(--space-2); }

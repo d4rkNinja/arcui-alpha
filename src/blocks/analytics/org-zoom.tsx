@@ -42,7 +42,8 @@ const STATUS_LABEL = Object.fromEntries(STATUS.map((x) => [x.key, x.label])) as 
 function tierOf(w: number, h: number) {
   if (w >= 250 && h >= 180) return 'tasks'
   if (w >= 140 && h >= 92) return 'summary'
-  if (w >= 72 && h >= 44) return 'name'
+  // Phone maps give tiles about 28 to 40 pixels of height, which still holds a name. A tile without one says nothing.
+  if (w >= 72 && h >= 24) return 'name'
   return 'mark'
 }
 
@@ -50,6 +51,7 @@ function Tile({ project, data, box, inset, view }: { project: ZoomProject; data:
   const tier = tierOf(box.w, box.h)
   const room = tier === 'tasks' ? Math.max(1, Math.floor((box.h - inset.y - 92) / 36)) : 0
   const width = Math.min(box.w, inset.x + view)
+  const slim = tier === 'name' && box.h < 36
   const shown = project.tasks.length > room ? project.tasks.slice(0, Math.max(1, room - 1)) : project.tasks
   return (
     <span key={tier} className={s.content} data-tier={tier} style={{ width: tier === 'tasks' ? width : undefined, paddingInlineStart: inset.x ? inset.x + EDGE : undefined, paddingTop: inset.y || undefined }}>
@@ -72,9 +74,9 @@ function Tile({ project, data, box, inset, view }: { project: ZoomProject; data:
           {shown.length < project.tasks.length && <span className={s.more}>{project.tasks.length - shown.length} more</span>}
         </span>
       ) : (
-        <span className={s.mosaic}>{project.tasks.map((t) => <i key={t.id} data-s={t.status} />)}</span>
+        !slim && <span className={s.mosaic}>{project.tasks.map((t) => <i key={t.id} data-s={t.status} />)}</span>
       )}
-      <span className={s.track}><span style={{ transform: `scaleX(${project.progress / 100})` }} /></span>
+      {!slim && <span className={s.track}><span style={{ transform: `scaleX(${project.progress / 100})` }} /></span>}
     </span>
   )
 }

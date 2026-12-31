@@ -63,11 +63,11 @@ export function MailLayout() {
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--border-strong`, `--card-edge`, `--card-shadow`, `--foreground`, `--surface`, `--text-secondary`
+`--accent`, `--accent-line`, `--border-strong`, `--card-edge`, `--card-shadow`, `--foreground`, `--radius-surface`, `--ring`, `--row-height`, `--shadow-resting`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--space-6`, `--space-8`.
+Follows the density mode through `--radius-surface`, `--row-height`, `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--space-8`.
 
 ## Motion
 

@@ -45,6 +45,7 @@ export function ProjectTitle({ project }: { project: { id: string; name: string 
 | `validate` | `(next: string) => string \| null \| undefined` |  | Returns a message when the draft cannot be saved. |
 | `placeholder` | `string` | `""` | Shown when the value is empty. |
 | `multiline` | `boolean` | `false` | Wraps onto several lines and grows in height. Enter still saves; Shift+Enter adds a line break. |
+| `readOnly` | `boolean` | `false` | Shows the value as plain text with no way into the field, for people who may see it but not change it. |
 | `variant` | `"title" \| "body"` | `"title"` | `title` for names and headings, `body` for descriptions. |
 | `as` | `"span" \| "p" \| "h1" \| "h2" \| "h3"` |  | The element that holds the text, so a title can stay a heading. |
 | `className` | `string` |  |  |
@@ -53,16 +54,16 @@ export function ProjectTitle({ project }: { project: { id: string; name: string 
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
-Built from: `button`.
+Built from: `button`, `switch`.
 Used by: `file-manager`.
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--danger`, `--field-bg`, `--field-shadow`, `--foreground`, `--radius-control`, `--success`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-line`, `--card-edge`, `--card-pad`, `--card-shadow`, `--danger`, `--field-bg`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-panel`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--radius-control`, `--space-16`, `--space-24`, `--space-3`, `--space-4`, `--space-8`.
+Follows the density mode through `--card-pad`, `--radius-control`, `--radius-panel`, `--space-16`, `--space-24`, `--space-3`, `--space-4`, `--space-8`.
 
 ## Motion
 

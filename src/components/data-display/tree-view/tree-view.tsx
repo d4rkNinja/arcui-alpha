@@ -1,9 +1,10 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
-import { iconSize } from "../../../design-system/tokens/tokens";
-import { useId, useRef, useState } from "react";
-import type { CSSProperties, KeyboardEvent, ReactNode } from "react";
+import { delay, distance, duration, easing, iconSize } from "../../../design-system/tokens/tokens";
+import { useEffect, useId, useRef, useState } from "react";
+import type { CSSProperties, KeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { ArrowRight01Icon, File02Icon, Folder01Icon, FolderOpenIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "../../../utilities/arc/icons";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
@@ -34,6 +35,8 @@ export interface TreeViewProps {
   defaultSelectedId?: string;
   /** Drops the border and padding, for a tree that already sits inside a surface. */
   bare?: boolean;
+  /** Turns on reordering among siblings: drag a row, or Alt with the arrow keys. Receives the whole tree in its new order. */
+  onReorder?: (nodes: TreeNode[]) => void;
 }
 
 type VisibleNode = {
@@ -43,6 +46,21 @@ type VisibleNode = {
   position: number;
   setSize: number;
 };
+
+/** The tree with one child of `parentId` moved from one position to another. */
+function moveNode(nodes: TreeNode[], parentId: string | undefined, from: number, to: number): TreeNode[] {
+  const move = (list: TreeNode[]) => {
+    const next = [...list];
+    next.splice(to, 0, ...next.splice(from, 1));
+    return next;
+  };
+  if (parentId === undefined) return move(nodes);
+  return nodes.map(node => !node.children ? node : { ...node, children: node.id === parentId ? move(node.children) : moveNode(node.children, parentId, from, to) });
+}
+
+/** One sibling with everything open under it: the unit that moves during a drag. */
+type Block = { rows: HTMLElement[]; top: number; height: number };
+type Drag = { id: string; parentId?: string; from: number; to: number; pointer: number; startY: number; offset: number; blocks: Block[]; active: boolean; timer: number };
 
 /** A row is 36px plus the 2px gap above it; both collapse together, so nothing snaps when a row leaves. */
 const still = { duration: 0 } as const;
@@ -91,7 +109,7 @@ function Selection({ layoutId, reduced }: { layoutId: string; reduced: boolean }
   return <motion.span aria-hidden="true" layoutId={layoutId} className={styles.selection} transition={reduced ? still : motionTokens.spring.morph} />;
 }
 
-export function TreeView({ nodes, defaultExpandedIds = [], expandedIds, onExpandedChange, onSelect, "aria-label": ariaLabel = "File tree", showCount = true, defaultSelectedId, bare = false }: TreeViewProps) {
+export function TreeView({ nodes, defaultExpandedIds = [], expandedIds, onExpandedChange, onSelect, "aria-label": ariaLabel = "File tree", showCount = true, defaultSelectedId, bare = false, onReorder }: TreeViewProps) {
   const reduced = useReducedMotion() ?? false;
   const selectionLayoutId = `tree-selection-${useId()}`;
   const [internalExpanded, setInternalExpanded] = useState(() => new Set(defaultExpandedIds));
@@ -101,6 +119,11 @@ export function TreeView({ nodes, defaultExpandedIds = [], expandedIds, onExpand
   const refs = useRef(new Map<string, HTMLButtonElement>());
   /** Letters typed in quick succession, for jumping to a row by name. */
   const typed = useRef({ text: "", at: 0 });
+  const treeRef = useRef<HTMLDivElement>(null);
+  const drag = useRef<Drag | null>(null);
+  /** Set by a finished drag, so the click that ends it does not also open a folder. */
+  const dropped = useRef(false);
+  const [announcement, setAnnouncement] = useState("");
   const expanded = expandedIds ? new Set(expandedIds) : internalExpanded;
   const visible = flatten(nodes, expanded);
   const focusableId = visible.some(({ node }) => node.id === focusedId) ? focusedId : (visible[0]?.node.id ?? null);
@@ -140,8 +163,111 @@ export function TreeView({ nodes, defaultExpandedIds = [], expandedIds, onExpand
     if (match) focus(match.node.id);
   }
 
+  function reorder(item: { node: TreeNode; parentId?: string }, from: number, to: number, size: number) {
+    setKeyboardSelection(true);
+    onReorder?.(moveNode(nodes, item.parentId, from, to));
+    setAnnouncement(`Moved ${item.node.label} to position ${to + 1} of ${size}`);
+  }
+
+  function startDrag(event: ReactPointerEvent<HTMLButtonElement>, item: VisibleNode) {
+    dropped.current = false;
+    if (!onReorder || item.setSize < 2 || event.button !== 0 || drag.current) return;
+    const touch = event.pointerType === "touch";
+    const state: Drag = { id: item.node.id, parentId: item.parentId, from: item.position - 1, to: item.position - 1, pointer: event.pointerId, startY: event.clientY, offset: 0, blocks: [], active: false, timer: 0 };
+    drag.current = state;
+    const siblings = visible.filter(other => other.parentId === item.parentId && other.depth === item.depth);
+    const lift = () => {
+      state.blocks = siblings.map(sibling => {
+        const at = visible.indexOf(sibling);
+        let end = at + 1;
+        while (end < visible.length && visible[end]!.depth > sibling.depth) end++;
+        const rows = visible.slice(at, end).map(entry => refs.current.get(entry.node.id)!.parentElement!);
+        return { rows, top: rows[0]!.offsetTop, height: rows.reduce((sum, row) => sum + row.offsetHeight, 0) };
+      });
+      state.active = true;
+      treeRef.current?.setAttribute("data-dragging", "");
+      const carried = state.blocks[state.from]!.rows;
+      carried.forEach((row, at) => row.setAttribute("data-lifted", [at === 0 && "first", at === carried.length - 1 && "last"].filter(Boolean).join(" ")));
+    };
+    // A finger scrolls the page unless it rests on a row first.
+    if (touch) state.timer = window.setTimeout(lift, delay.tooltip * 1000);
+
+    const move = (next: PointerEvent) => {
+      if (next.pointerId !== state.pointer) return;
+      const travel = next.clientY - state.startY;
+      if (!state.active) {
+        if (touch) { if (Math.abs(travel) > distance.md) finish(false); return; }
+        if (Math.abs(travel) <= distance.sm) return;
+        lift();
+      }
+      const own = state.blocks[state.from]!;
+      const first = state.blocks[0]!, last = state.blocks[state.blocks.length - 1]!;
+      state.offset = Math.max(first.top - own.top, Math.min(last.top + last.height - own.top - own.height, travel));
+      // A sibling gives way once the leading edge of the dragged block passes its middle.
+      state.to = state.blocks.reduce((to, block, at) => {
+        const middle = block.top + block.height / 2;
+        if (at > state.from && own.top + own.height + state.offset > middle) return Math.max(to, at);
+        if (at < state.from && own.top + state.offset < middle) return Math.min(to, at);
+        return to;
+      }, state.from);
+      state.blocks.forEach((block, at) => {
+        const shift = at === state.from ? state.offset : at > state.from && at <= state.to ? -own.height : at < state.from && at >= state.to ? own.height : 0;
+        block.rows.forEach(row => { row.style.translate = `0 ${shift}px`; });
+      });
+    };
+    const hold = (next: TouchEvent) => { if (state.active) next.preventDefault(); };
+    const up = (next: PointerEvent) => { if (next.pointerId === state.pointer) finish(next.type === "pointerup"); };
+    const escape = (next: globalThis.KeyboardEvent) => { if (next.key === "Escape" && state.active) { next.preventDefault(); finish(false); } };
+    const stop = () => {
+      window.clearTimeout(state.timer);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+      window.removeEventListener("touchmove", hold);
+      window.removeEventListener("keydown", escape, true);
+      drag.current = null;
+    };
+    const finish = (commit: boolean) => {
+      stop();
+      if (!state.active) return;
+      dropped.current = true;
+      const own = state.blocks[state.from]!;
+      const to = commit ? state.to : state.from;
+      // How far the block travels in the new order; the rest of the pointer offset settles after the commit.
+      const landed = to > state.from ? state.blocks.slice(state.from + 1, to + 1).reduce((sum, block) => sum + block.height, 0)
+        : -state.blocks.slice(to, state.from).reduce((sum, block) => sum + block.height, 0);
+      const rest = state.offset - landed;
+      treeRef.current?.removeAttribute("data-dragging");
+      if (to !== state.from) flushSync(() => reorder(item, state.from, to, item.setSize));
+      state.blocks.forEach(block => block.rows.forEach(row => { row.style.translate = ""; }));
+      own.rows.forEach(row => {
+        const done = () => row.removeAttribute("data-lifted");
+        if (reduced || !row.animate || !rest) { done(); return; }
+        row.animate([{ translate: `0 ${rest}px` }, { translate: "0 0" }], { duration: duration.standard * 1000, easing: `cubic-bezier(${easing.standard.join(",")})` }).finished.then(done, done);
+      });
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+    window.addEventListener("touchmove", hold, { passive: false });
+    window.addEventListener("keydown", escape, true);
+    cancel.current = stop;
+  }
+  /** Removes the window listeners if the tree unmounts mid drag. */
+  const cancel = useRef<(() => void) | null>(null);
+  useEffect(() => () => cancel.current?.(), []);
+
   function onKeyDown(event: KeyboardEvent<HTMLButtonElement>, item: VisibleNode, index: number) {
     const { node } = item;
+    if (onReorder && event.altKey && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
+      event.preventDefault();
+      const to = item.position - 1 + (event.key === "ArrowUp" ? -1 : 1);
+      if (to >= 0 && to < item.setSize) {
+        flushSync(() => reorder(item, item.position - 1, to, item.setSize));
+        refs.current.get(node.id)?.focus();
+      }
+      return;
+    }
     if (event.key.length === 1 && event.key !== " " && !event.ctrlKey && !event.metaKey && !event.altKey) { typeAhead(event.key, index, event.timeStamp); return; }
     if (event.key === "ArrowDown") { event.preventDefault(); focus(visible[Math.min(index + 1, visible.length - 1)]!.node.id); return; }
     if (event.key === "ArrowUp") { event.preventDefault(); focus(visible[Math.max(index - 1, 0)]!.node.id); return; }
@@ -166,7 +292,7 @@ export function TreeView({ nodes, defaultExpandedIds = [], expandedIds, onExpand
     }
   }
 
-  return <div className={styles.tree} data-bare={bare || undefined} role="tree" aria-label={ariaLabel} aria-multiselectable="false">
+  const tree = <div ref={treeRef} className={styles.tree} data-bare={bare || undefined} data-reorderable={onReorder ? "" : undefined} role="tree" aria-label={ariaLabel} aria-multiselectable="false">
     <GlideHighlight className={styles.glide} hover="[role=treeitem]" />
     <AnimatePresence initial={false} mode="sync">
       {visible.map((item, index) => {
@@ -192,10 +318,15 @@ export function TreeView({ nodes, defaultExpandedIds = [], expandedIds, onExpand
             aria-expanded={hasChildren ? isExpanded : undefined}
             aria-selected={isSelected}
             tabIndex={focusableId === item.node.id ? 0 : -1}
+            aria-keyshortcuts={onReorder && item.setSize > 1 ? "Alt+ArrowUp Alt+ArrowDown" : undefined}
+            onPointerDown={event => startDrag(event, item)}
             style={{ "--tree-depth": item.depth } as CSSProperties}
             onFocus={() => setFocusedId(item.node.id)}
             onKeyDown={event => onKeyDown(event, item, index)}
-            onClick={() => { setFocusedId(item.node.id); select(item.node); if (hasChildren) toggle(item.node); }}
+            onClick={event => {
+              if (dropped.current && event.detail) { dropped.current = false; return; }
+              setFocusedId(item.node.id); select(item.node); if (hasChildren) toggle(item.node);
+            }}
           >
             {isSelected && <Selection layoutId={selectionLayoutId} reduced={reduced || keyboardSelection} />}
             {Array.from({ length: item.depth - 1 }, (_, level) => <span key={level} aria-hidden="true" className={styles.branch} style={{ "--guide": level } as CSSProperties} />)}
@@ -217,6 +348,7 @@ export function TreeView({ nodes, defaultExpandedIds = [], expandedIds, onExpand
       })}
     </AnimatePresence>
   </div>;
+  return onReorder ? <>{tree}<span className={styles.srOnly} role="status">{announcement}</span></> : tree;
 }
 
 export default TreeView;

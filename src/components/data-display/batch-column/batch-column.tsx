@@ -288,7 +288,9 @@ export function BatchColumn({
     if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); save() }
   }
 
+  // Only a result is worth the slow focus pull. Queued and working notes arrive at once, so a restart never leaves the rows blank.
   const swap = reduced ? { initial: false as const } : { ...reveal, exit: { opacity: 0, transition: transitions.instant } }
+  const quick = reduced ? swap : { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0, transition: transitions.instant }, transition: transitions.instant }
 
   const renderValue = (c: EnrichCell): ReactNode => {
     if (c.status === 'done') {
@@ -383,7 +385,7 @@ export function BatchColumn({
                 </div>
                 <div className={styles.answer} aria-busy={c.status === 'running'}>
                   <AnimatePresence mode="wait" initial={false}>
-                    <motion.div key={c.status + (c.value ?? '')} className={styles.answerInner} {...swap}>{renderValue(c)}</motion.div>
+                    <motion.div key={c.status + (c.value ?? '')} className={styles.answerInner} {...(c.status === 'done' ? swap : quick)}>{renderValue(c)}</motion.div>
                   </AnimatePresence>
                 </div>
               </div>

@@ -93,3 +93,6 @@
 @media (prefers-reduced-motion: reduce) {
   .key, .check { transition: none; }
 }
+
+/* Number keys are a keyboard shortcut hint, so touch screens leave them out. */
+@media (hover: none) { .key, .options :has(> .key) { display: none; } }

@@ -10,10 +10,11 @@ import { items, searchText } from '../examples/catalog'
 import { Library } from './library'
 import { AiIntegration, Animation, Changelog, DesignSystem, GettingStarted, Installation, Listing, Overview, Themes } from './pages'
 import { Preview } from './preview'
+import { Landing } from '../landing/landing'
 import { useRoute } from './router'
 import s from './docs.module.css'
 
-const sections = [['', 'Overview'], ['getting-started', 'Getting started'], ['design-system', 'Design system'], ['themes', 'Themes'], ['animation', 'Animation system'], ['components', 'Components'], ['ai-library', 'AI components'], ['animated', 'Animated components'], ['charts', 'Charts'], ['blocks', 'Blocks'], ['templates', 'Templates'], ['installation', 'Installation guides'], ['ai', 'AI integration'], ['changelog', 'Changelog']]
+const sections = [['', 'Home'], ['overview', 'Overview'], ['getting-started', 'Getting started'], ['design-system', 'Design system'], ['themes', 'Themes'], ['animation', 'Animation system'], ['components', 'Components'], ['ai-library', 'AI components'], ['animated', 'Animated components'], ['charts', 'Charts'], ['blocks', 'Blocks'], ['templates', 'Templates'], ['installation', 'Installation guides'], ['ai', 'AI integration'], ['changelog', 'Changelog']]
 
 function Search() {
   const [query, setQuery] = useState('')
@@ -71,6 +72,7 @@ export function App() {
     }
   }, [page, name])
   if (page === 'preview') return <Preview name={name} view={query.get('view')} />
+  if (page === '') return <Landing />
   const themeToggle = <Button iconOnly variant="ghost" aria-label={theme.resolved === 'dark' ? 'Use light theme' : 'Use dark theme'} onClick={() => theme.set({ appearance: theme.resolved === 'dark' ? 'light' : 'dark' })}><span className={s.themeIcon} key={theme.resolved}>{theme.resolved === 'dark' ? <Sun size={iconSize.md} /> : <Moon size={iconSize.md} />}</span></Button>
   if (page === 'item') return <Library name={name} tools={<><Search />{themeToggle}</>} />
   return (

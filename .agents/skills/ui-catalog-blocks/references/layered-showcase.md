@@ -64,6 +64,7 @@ Follows the density mode through `--radius-control`, `--radius-panel`, `--radius
 ## Responsive
 
 - Adapts to its container width.
+- Grows targets to 44px on touch screens.
 
 ## Anti-patterns
 

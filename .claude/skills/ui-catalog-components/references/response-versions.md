@@ -35,12 +35,23 @@ One signature piece per page, with a plain alternative path to the same result.
 
 Built from: `button`, `copy-button`.
 
+## Tokens
+
+`--accent`, `--accent-soft`, `--border-strong`, `--control-height-sm`
+
 ## Density
 
-Sizes are fixed artwork or inherit from its container.
+Follows the density mode through `--control-height-sm`, `--space-3`, `--space-4`.
+
+## Motion
+
+- A travelling `ElasticIndicator` marks the selection.
+- Presets: `transitions`.
+- Has an explicit reduced motion branch.
 
 ## Accessibility
 
+- Handles `ArrowLeft`, `ArrowRight`.
 - Announces results to screen readers.
 
 ## Anti-patterns

@@ -1,5 +1,6 @@
 /* Inside the shared chart card: a headline for the size of the change, then lanes beside rows. */
 .graph { display: flex; flex-direction: column; gap: var(--space-6); min-width: 0; }
+.caption { display: inline-block; }
 .totals { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-3); color: var(--success); }
 .removed { color: var(--danger); }
 

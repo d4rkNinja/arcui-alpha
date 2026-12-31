@@ -110,6 +110,8 @@ export function WaterfallChart({ periods = sample, height = 280, title = 'Recurr
     const size = Math.max(2, Math.abs(value(b.from) - value(b.to)))
     return sideways ? { x: lo, y: mid(i) - thick / 2, width: size, height: thick } : { x: mid(i) - thick / 2, y: lo, width: thick, height: size }
   }
+  // A bar, its label and its connector share one timing, so a label never runs ahead of the bar it names.
+  const travel = (i: number) => (reduced ? { duration: 0 } : { ...transitions.chart, delay: i * stagger.item })
   const collapsed = (i: number) => (sideways ? { ...box(i), x: value(bars[i]!.from), width: 0 } : { ...box(i), y: value(bars[i]!.from), height: 0 })
 
   const pick = (i: number) => { const label = bars[i]!.label; setPicked(picked === label ? '' : label); onSelect?.(label) }
@@ -154,7 +156,7 @@ export function WaterfallChart({ periods = sample, height = 280, title = 'Recurr
               : <g key={t}><line className={t === 0 ? s.baseline : s.grid} x1={axisW} x2={width} y1={value(t)} y2={value(t)} /><text className={s.axis} x={axisW - 8} y={value(t)} dy="0.32em" textAnchor="end">{formatValue(t)}</text></g>)}
             <motion.rect className={s.band} rx="8" initial={false} animate={{ ...(sideways ? { x: 0, y: mid(at ?? 0) - row / 2, width, height: row } : { x: mid(at ?? 0) - slot / 2, y: 4, width: slot, height: height - 32 }), opacity: at === null ? 0 : 1 }} transition={reduced || keyboard ? { duration: 0 } : transitions.glide} />
             {bars.slice(0, -1).map((b, i) => (
-              <motion.line key={b.label} className={m.connector} initial={false} animate={sideways ? { x1: value(b.to), x2: value(b.to), y1: mid(i) + thick / 2, y2: mid(i + 1) - thick / 2 } : { x1: mid(i) + thick / 2, x2: mid(i + 1) - thick / 2, y1: value(b.to), y2: value(b.to) }} transition={transitions.chart} />
+              <motion.line key={b.label} className={m.connector} initial={false} animate={sideways ? { x1: value(b.to), x2: value(b.to), y1: mid(i) + thick / 2, y2: mid(i + 1) - thick / 2 } : { x1: mid(i) + thick / 2, x2: mid(i + 1) - thick / 2, y1: value(b.to), y2: value(b.to) }} transition={travel(i)} />
             ))}
             {bars.map((b, i) => {
               const r = box(i)
@@ -163,11 +165,11 @@ export function WaterfallChart({ periods = sample, height = 280, title = 'Recurr
                   <g className={m.bar} tabIndex={0} role="button" aria-label={`${isTotal(i) ? formatValue(b.to) : signed(b.delta)} ${b.label}`} aria-pressed={picked === b.label}
                     onPointerEnter={(e) => { if (e.pointerType === 'mouse') { setKeyboard(false); setHover(i) } }} onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) { setKeyboard(true); setHover(i) } }} onBlur={() => setHover(null)} onClick={() => pick(i)} onKeyDown={key(i)}>
                     <rect className={m.hit} rx="8" {...(sideways ? { x: 0, y: mid(i) - row / 2, width, height: row } : { x: mid(i) - slot / 2, y: 4, width: slot, height: height - 32 })} />
-                    <motion.rect rx="6" fill={color(i)} initial={collapsed(i)} animate={{ ...r, opacity: picked && picked !== b.label ? 0.4 : 1 }} transition={{ ...transitions.chart, delay: reduced ? 0 : i * stagger.item }} />
+                    <motion.rect rx="6" fill={color(i)} initial={collapsed(i)} animate={{ ...r, opacity: picked && picked !== b.label ? 0.4 : 1 }} transition={travel(i)} />
                   </g>
                   {/* Outside the button, so its accessible name is the whole of what it contains. */}
                   <g aria-hidden="true" pointerEvents="none">
-                    <motion.text className={m.value} textAnchor={sideways ? 'start' : 'middle'} dy={sideways ? '0.32em' : undefined} initial={false} animate={sideways ? { x: r.x + r.width + 8, y: mid(i) } : { x: mid(i), y: r.y - 8 }} transition={transitions.chart}>{text(i)}</motion.text>
+                    <motion.text className={m.value} textAnchor={sideways ? 'start' : 'middle'} dy={sideways ? '0.32em' : undefined} initial={sideways ? { x: collapsed(i).x + 8, y: mid(i) } : { x: mid(i), y: collapsed(i).y - 8 }} animate={sideways ? { x: r.x + r.width + 8, y: mid(i) } : { x: mid(i), y: r.y - 8 }} transition={travel(i)}>{text(i)}</motion.text>
                     <text className={m.label} x={sideways ? 0 : mid(i)} y={sideways ? mid(i) : height - 6} dy={sideways ? '0.32em' : undefined} textAnchor={sideways ? 'start' : 'middle'}>{!sideways && b.label.length * 7.5 > slot ? `${b.label.slice(0, Math.max(3, Math.floor(slot / 9)))}.` : b.label}</text>
                   </g>
                 </Fragment>

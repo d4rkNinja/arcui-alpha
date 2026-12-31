@@ -365,7 +365,9 @@ export function AiCommand({
     const act = row.kind === 'action' ? acts[row.action.id] : undefined
     const enter = i === index && <span className={s.enter} aria-hidden="true"><CornerDownLeft size={iconSize.sm} /></span>
     return (
-      <div key={row.key} id={optionId(i)} role="option" aria-selected={i === index} className={s.row} data-active={i === index} data-status={act?.status} onMouseMove={() => { if (i !== index) setActive(i) }} onMouseDown={(e) => e.preventDefault()} onClick={() => choose(row)}>
+      // Results change on every keystroke, so rows do not travel: a sliding row would cross headings that have already moved. Returning rows fade in.
+      <motion.div key={row.key} id={optionId(i)} role="option" aria-selected={i === index} className={s.row} data-active={i === index} data-status={act?.status} onMouseMove={() => { if (i !== index) setActive(i) }} onMouseDown={(e) => e.preventDefault()} onClick={() => choose(row)}
+        initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={transitions.instant}>
         {row.kind === 'item' && (
           <>
             <span className={s.rowIcon}>{row.item.icon}</span>
@@ -394,7 +396,7 @@ export function AiCommand({
             {!act && enter}
           </>
         )}
-      </div>
+      </motion.div>
     )
   }
 
@@ -430,7 +432,7 @@ export function AiCommand({
 
         <div className={s.results}>
           <AnimatePresence mode="popLayout" initial={false}>
-            <motion.div key={`${mode}-${ask.q ? 'a' : 'q'}`} className={s.pane} initial={{ opacity: 0, x: reduced ? 0 : mode === 'ask' ? 12 : -12 }} animate={{ opacity: 1, x: 0, transition: { duration: dur, ease: [...easing.enter] } }} exit={{ opacity: 0, transition: { duration: reduced ? 0 : duration.instant } }}>
+            <motion.div key={`${mode}-${ask.q ? 'a' : 'q'}`} className={s.pane} initial={{ opacity: 0, x: reduced ? 0 : mode === 'ask' ? 12 : -12 }} animate={{ opacity: 1, x: 0, transition: { duration: dur, delay: reduced ? 0 : duration.instant, ease: [...easing.enter] } }} exit={{ opacity: 0, transition: { duration: reduced ? 0 : duration.instant } }}>
               <GlideHighlight selector='[role="option"][data-active="true"]' className={s.glide} />
               {mode === 'ask' && ask.q && (
                 <div className={s.answer}>

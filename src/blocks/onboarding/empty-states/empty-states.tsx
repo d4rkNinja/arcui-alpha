@@ -229,7 +229,8 @@ export function EmptyStates() {
     ? { initial: { opacity: 0 }, exit: { opacity: 0, transition: { duration: 0 } } }
     : { initial: { opacity: 0, y: 8, filter: `blur(${motionTokens.blur.soft}px)` }, exit: { opacity: 0, y: -6, filter: `blur(${motionTokens.blur.soft}px)`, transition: { duration: motionTokens.duration.exit, ease: standard } } };
   const shownText = { opacity: 1, y: 0, filter: "blur(0px)" };
-  const textIn = { duration: reduced ? 0 : motionTokens.duration.fast, ease: enter };
+  // The new copy waits for the old to leave, so the two never read on top of each other.
+  const textIn = { duration: reduced ? 0 : motionTokens.duration.fast, ease: enter, delay: reduced ? 0 : motionTokens.duration.exit };
 
   return (
     <section className={styles.root} aria-label="Empty states">

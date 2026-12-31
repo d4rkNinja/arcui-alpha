@@ -102,9 +102,10 @@ export function TabsTrigger({ className, children, value, count, ...props }: Com
   </TabsPrimitive.Trigger>;
 }
 const panelMotion: Variants = {
-  enter: (direction: number) => ({ opacity: 0, x: direction * 4 }),
-  center: { opacity: 1, x: 0, transition: { opacity: { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }, x: motionTokens.spring.smooth } },
-  exit: (direction: number) => ({ opacity: 0, x: direction * -4, transition: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] } }),
+  enter: (direction: number) => ({ opacity: 0, x: direction * motionTokens.distance.lg }),
+  // The new panel waits for the old one to thin out, so the two sets of words never sit on top of each other.
+  center: { opacity: 1, x: 0, transition: { opacity: { duration: motionTokens.duration.standard, delay: motionTokens.duration.instant, ease: [...motionTokens.ease.enter] }, x: motionTokens.spring.smooth } },
+  exit: (direction: number) => ({ opacity: 0, x: direction * -motionTokens.distance.md, transition: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] } }),
 };
 /** Reduced motion: a short crossfade in place. Keys match panelMotion so server and client render identical styles. */
 const panelFade: Variants = {

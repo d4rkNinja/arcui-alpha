@@ -47,11 +47,11 @@ Built from: `animated-counter`, `button`, `combobox`, `copy-button`, `date-picke
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--card-pad`, `--chip-height`, `--chip-pad-x`, `--chip-radius`, `--control-height-sm`, `--field-bg`, `--field-border`, `--field-height`, `--foreground`, `--radius-control`, `--radius-surface`, `--ring`, `--shadow-resting`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-soft`, `--card-pad`, `--chip-height`, `--chip-pad-x`, `--chip-radius`, `--control-height-md`, `--control-height-sm`, `--field-bg`, `--field-border`, `--field-height`, `--foreground`, `--radius-control`, `--radius-surface`, `--ring`, `--shadow-resting`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--card-pad`, `--chip-height`, `--control-height-sm`, `--field-height`, `--radius-control`, `--radius-surface`, `--space-3`, `--space-4`, `--space-5`, `--space-8`.
+Follows the density mode through `--card-pad`, `--chip-height`, `--control-height-md`, `--control-height-sm`, `--field-height`, `--radius-control`, `--radius-surface`, `--space-3`, `--space-4`, `--space-5`, `--space-8`.
 
 ## Motion
 

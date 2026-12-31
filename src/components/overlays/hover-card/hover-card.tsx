@@ -4,7 +4,6 @@
 import { forwardRef, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { FocusEvent, HTMLAttributes, PointerEvent, ReactElement, ReactNode } from "react";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
-import { blur } from "../../../design-system/tokens/tokens";
 import { AnimatePresence, animate, motion, useMotionValue, usePresence } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
@@ -65,7 +64,6 @@ const Surface = forwardRef<HTMLDivElement, SurfaceProps>(function Surface({ inst
   const node = useRef<HTMLDivElement | null>(null);
   const progress = useMotionValue(0);
   const x = useMotionValue(0), y = useMotionValue(0), scale = useMotionValue(1), opacity = useMotionValue(0);
-  const filter = useMotionValue("none");
   // Decided when the card mounts: a card revived mid-exit keeps the path it came in on, even though the page is now warm.
   const [still] = useState(() => instant || reduced);
   const setRef = useCallback((element: HTMLDivElement | null) => {
@@ -82,8 +80,6 @@ const Surface = forwardRef<HTMLDivElement, SurfaceProps>(function Surface({ inst
       x.set(side === "left" ? travel : side === "right" ? -travel : 0);
       y.set(side === "top" ? travel : side === "bottom" ? -travel : 0);
       scale.set(still ? 1 : .96 + .04 * value);
-      // The card comes into focus as it grows. No filter once settled.
-      filter.set(still || value >= .99 ? "none" : `blur(${(1 - Math.max(0, value)) * blur.soft}px)`);
     };
     const unsubscribe = progress.on("change", apply);
     apply(progress.get());
@@ -92,13 +88,13 @@ const Surface = forwardRef<HTMLDivElement, SurfaceProps>(function Surface({ inst
       : animate(progress, 0, { duration: motionTokens.duration.instant, ease: standard });
     // The fade leads the grow on the way in and runs alongside it on the way out; it starts from the current opacity either way.
     const fade = isPresent
-      ? animate(opacity, 1, { duration: reduced ? 0 : motionTokens.duration.fast, ease: enter })
+      ? animate(opacity, 1, { duration: reduced ? 0 : motionTokens.duration.instant, ease: standard })
       : animate(opacity, 0, { duration: reduced ? 0 : motionTokens.duration.exit, ease: standard });
     if (!isPresent) fade.then(() => { if (!cancelled) safeToRemove?.(); });
     return () => { cancelled = true; unsubscribe(); controls.stop(); fade.stop(); };
-  }, [isPresent, still, reduced, progress, x, y, scale, opacity, filter, safeToRemove]);
+  }, [isPresent, still, reduced, progress, x, y, scale, opacity, safeToRemove]);
 
-  return <motion.div {...props} ref={setRef} className={[styles.card, className].filter(Boolean).join(" ")} style={{ ...style, x, y, scale, opacity, filter }}>
+  return <motion.div {...props} ref={setRef} className={[styles.card, className].filter(Boolean).join(" ")} style={{ ...style, x, y, scale, opacity }}>
     {children}
   </motion.div>;
 });

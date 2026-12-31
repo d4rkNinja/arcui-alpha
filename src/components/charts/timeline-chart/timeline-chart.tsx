@@ -1,5 +1,7 @@
 'use client'
+import { AnimatePresence, motion } from 'motion/react'
 import { useState, type CSSProperties, type KeyboardEvent } from 'react'
+import { collapse } from '../../../design-system/motion/presets'
 import SegmentedControl from '../../inputs/segmented-control/segmented-control'
 import { ChartState, chartStyles as s, DataTable, Legend, useHidden, useWidth } from '../core/chart'
 import { seriesColor } from '../core/scale'
@@ -53,7 +55,9 @@ export function TimelineChart({ tasks = sample, today = 8, title = 'Launch plan'
   const [zoom, setZoom] = useState('all')
   const [picked, setPicked] = useState('')
   const [hover, setHover] = useState('')
-  const [emphasis, setEmphasis] = useState<string | null>(null)
+  const [pointed, setEmphasis] = useState<string | null>(null)
+  // A group hidden while its key is still pointed at must not keep the others dimmed.
+  const emphasis = pointed && !hidden.includes(pointed) ? pointed : null
   const narrow = width < 480
   const last = Math.max(1, ...tasks.map((task) => task.end))
   const [from, to] = zoom === 'all' ? [0, last] : [Math.max(0, today - 4), today + 4]
@@ -104,29 +108,36 @@ export function TimelineChart({ tasks = sample, today = 8, title = 'Launch plan'
         {loading || !shown.length ? <ChartState state={loading ? 'loading' : 'empty'} shape="rows" height={288} message={tasks.length ? 'Choose a group to show' : emptyLabel} /> : (
           <div className={t.rows} data-narrow={narrow || undefined} data-picked={shown.some((x) => x.name === picked) || undefined} onPointerLeave={() => setHover('')}>
             <div className={t.overlay} aria-hidden="true">
-              {ticks.map((v) => <span key={v} className={t.guide} style={{ left: `${pct(v)}%` }} />)}
-              {today >= from && today <= to && <span className={t.today} style={{ left: `${pct(today)}%` }}><span>Today</span></span>}
+              {ticks.map((v) => <span key={v} className={t.guide} style={{ translate: `${pct(v)}% 0` }} />)}
+              {today >= from && today <= to && <span className={t.today} style={{ translate: `${pct(today)}% 0` }}><span>Today</span></span>}
             </div>
-            {shown.map((item, i) => (
-              <button type="button" key={`${zoom}-${item.name}`} className={`${t.row} ${s.appear}`} style={{ '--order': i, '--series': seriesColor(groups.indexOf(item.group)) } as CSSProperties}
-                data-dim={(emphasis && emphasis !== item.group) || undefined}
-                aria-label={`${item.name} ${Math.round((item.done ?? 0) * 100)}% done, week ${item.start} to ${item.end}`} aria-pressed={picked === item.name}
-                onPointerEnter={(e) => e.pointerType === 'mouse' && setHover(item.name)}
-                onClick={() => { setPicked((p) => (p === item.name ? '' : item.name)); onSelect?.(item.name) }}
-                onFocus={(e) => e.currentTarget.matches(':focus-visible') && setHover(item.name)} onBlur={() => setHover('')} onKeyDown={move}>
-                <span className={t.name}>{item.name} <span className={t.share}>{Math.round((item.done ?? 0) * 100)}%</span></span>
-                <span className={t.track}>
-                  {item.end > from && item.start < to && (
-                    <span className={t.bar} style={{ left: `${pct(item.start)}%`, width: `${pct(item.end) - pct(item.start)}%` }}>
-                      <span className={t.done} style={{ width: `${(item.done ?? 0) * 100}%` }} />
-                    </span>
-                  )}
-                </span>
-              </button>
-            ))}
+            <AnimatePresence initial={false}>
+              {shown.map((item, i) => {
+                const share = item.done ?? 0
+                // The bar and its finished part are clipped from the full track, so a zoom slides their ends without layout.
+                const span = { '--from': `${pct(item.start)}%`, '--to': `${100 - pct(item.end)}%`, '--done-to': `${100 - pct(item.start + (item.end - item.start) * share)}%` } as CSSProperties
+                return (
+                  <motion.div key={item.name} className={t.slot} {...collapse}>
+                    <button type="button" className={`${t.row} ${s.appear}`} style={{ '--order': i, '--series': seriesColor(groups.indexOf(item.group)) } as CSSProperties}
+                      data-dim={(emphasis && emphasis !== item.group) || undefined}
+                      aria-label={`${item.name} ${Math.round(share * 100)}% done, week ${item.start} to ${item.end}`} aria-pressed={picked === item.name}
+                      onPointerEnter={(e) => e.pointerType === 'mouse' && setHover(item.name)}
+                      onClick={() => { setPicked((p) => (p === item.name ? '' : item.name)); onSelect?.(item.name) }}
+                      onFocus={(e) => e.currentTarget.matches(':focus-visible') && setHover(item.name)} onBlur={() => setHover('')} onKeyDown={move}>
+                      <span className={t.name}>{item.name} <span className={t.share}>{Math.round(share * 100)}%</span></span>
+                      <span className={t.track}>
+                        <span className={t.bar} style={span} data-off={!(item.end > from && item.start < to) || undefined}>
+                          <span className={t.done} />
+                        </span>
+                      </span>
+                    </button>
+                  </motion.div>
+                )
+              })}
+            </AnimatePresence>
             <div className={t.scale} aria-hidden="true">
               <span className={t.name}>Week</span>
-              <span className={t.ticks}>{ticks.map((v) => <span key={v} className={t.tick} style={{ left: `${pct(v)}%` }}>{v}</span>)}</span>
+              <span className={t.ticks}>{ticks.map((v, i) => <span key={v} className={t.tick} data-end={i === 0 ? 'start' : pct(v) > 96 ? 'end' : undefined} style={{ translate: `${pct(v)}% 0` }}><span>{v}</span></span>)}</span>
             </div>
           </div>
         )}

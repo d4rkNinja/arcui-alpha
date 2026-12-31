@@ -38,11 +38,11 @@ export function NotificationsToggle() {
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
-Used by: `alert-rules`, `answer-rating`, `ask-palette`, `avatar-uploader`, `comparison-table`, `content-loader`, `cookie-consent`, `env-variables`, `feature-launch`, `funnel-chart`, `generation-canvas`, `inbox-triage` and 30 more.
+Used by: `action-swap`, `agent-workflow-builder`, `alert-rules`, `answer-rating`, `ask-palette`, `avatar-uploader`, `comparison-table`, `content-loader`, `context-compaction`, `cookie-consent`, `elastic-slider`, `env-variables` and 36 more.
 
 ## Tokens
 
-`--accent`, `--control-height-md`, `--danger`, `--field-shadow`, `--foreground`, `--shadow-accent`, `--switch-height`, `--switch-width`, `--text-muted`
+`--accent`, `--control-height-md`, `--danger`, `--danger-text`, `--field-shadow`, `--foreground`, `--shadow-accent`, `--switch-height`, `--switch-width`, `--text-muted`
 
 ## Density
 
@@ -50,6 +50,8 @@ Follows the density mode through `--control-height-md`, `--space-3`, `--switch-h
 
 ## Motion
 
+- Presets: `collapse`.
+- Entrances and exits are animated and can be interrupted.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 

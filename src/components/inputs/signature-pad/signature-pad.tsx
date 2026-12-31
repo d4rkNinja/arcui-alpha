@@ -6,6 +6,7 @@ import Button from "../../actions/button/button";
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { AnimatePresence, animate, motion } from "motion/react";
+import { collapse } from "../../../design-system/motion/presets";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import type { Transition } from "motion/react";
 import { Icon } from "../../../utilities/arc/icons";
@@ -516,9 +517,11 @@ export function SignaturePad({ signer, hint = "Sign here", defaultColor = "black
       </div>
     </div>
 
+    <AnimatePresence initial={false}>
+    {!empty && <motion.div key="exports" className={styles.exportsSlot} {...collapse} transition={reduced ? { duration: 0 } : collapse.transition}>
     <div className={styles.exports}>
       <span className={styles.exportLabel}>Save as</span>
-      {(["png", "svg"] as const).map(kind => <Button variant="secondary" size="sm" key={kind} type="button" className={styles.export} onClick={() => save(kind)} disabled={empty}
+      {(["png", "svg"] as const).map(kind => <Button variant="ghost" size="sm" key={kind} type="button" className={styles.export} onClick={() => save(kind)}
         aria-label={`Download ${kind.toUpperCase()}`}>
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.span key={saved === kind ? "done" : saved === "failed" ? "failed" : "idle"} className={styles.exportContent}
@@ -529,6 +532,8 @@ export function SignaturePad({ signer, hint = "Sign here", defaultColor = "black
         </AnimatePresence>
       </Button>)}
     </div>
+    </motion.div>}
+    </AnimatePresence>
     <p id={`${uid}-keys`} className={styles.srOnly}>Press Control or Command Z to undo, add Shift to redo, and Delete to clear.</p>
     <p className={styles.srOnly} role="status" aria-live="polite">{status}</p>
   </div>;

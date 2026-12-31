@@ -15,6 +15,7 @@
 
 .root {
   container-type: inline-size;
+  overflow-x: clip;
   width: 100%;
   color: var(--foreground);
 }

@@ -26,6 +26,16 @@
   .chip[aria-pressed="true"]:hover .surface { border-color: color-mix(in oklab, var(--accent) 60%, var(--border)); background: color-mix(in oklab, var(--accent) 16%, var(--surface)); }
 }
 
+/* Unavailable chips keep their place and their pressed state; only the response goes. */
+.chip:disabled { cursor: not-allowed; }
+.chip:disabled .body { opacity: var(--opacity-disabled); scale: none; }
+@media (hover: hover) and (pointer: fine) {
+  .chip:disabled:hover { color: var(--text-secondary); }
+  .chip:disabled:hover .surface { border-color: var(--border); }
+  .chip:disabled[aria-pressed="true"]:hover .surface { border-color: color-mix(in oklab, var(--accent) 42%, var(--border)); background: color-mix(in oklab, var(--accent) 11%, var(--surface)); }
+}
+.empty { margin: 0; color: var(--text-muted); font-size: var(--text-sm); line-height: var(--leading-body); }
+
 /* The overflow chip travels under the chips it reveals, so they seem to come out of it. */
 .chip:not(.more) { z-index: var(--z-raised); }
 .more { color: var(--text-muted); }

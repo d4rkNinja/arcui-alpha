@@ -60,8 +60,8 @@ const budgetPresets: PrecisionPreset[] = [
 ]
 const money = (v: number) => `$${Number((v / 1000).toFixed(1))}k`
 const SIGMA = 28
-const HALF_BUBBLE = 34
-const TICK = 22
+const HALF_BUBBLE = 28
+const TICK = 28
 
 function Tick({ x0, p1, p2, lens }: { x0: number; p1: MotionValue<number>; p2: MotionValue<number>; lens: MotionValue<number> }) {
   const x = useTransform([p1, p2, lens], ([a, b, l]: number[]) => {
@@ -71,7 +71,7 @@ function Tick({ x0, p1, p2, lens }: { x0: number; p1: MotionValue<number>; p2: M
     return out - 1
   })
   const scaleY = useTransform([p1, p2, lens], ([a, b, l]: number[]) => {
-    const reach = (8 + 4 * l) * (Math.exp(-((x0 - a) ** 2) / (2 * SIGMA * SIGMA)) + Math.exp(-((x0 - b) ** 2) / (2 * SIGMA * SIGMA)))
+    const reach = (9 + 4 * l) * (Math.exp(-((x0 - a) ** 2) / (2 * SIGMA * SIGMA)) + Math.exp(-((x0 - b) ** 2) / (2 * SIGMA * SIGMA)))
     return Math.min(TICK, 10 + reach) / TICK
   })
   const background = useTransform([p1, p2], ([a, b]: number[]) => (x0 >= Math.min(a, b) && x0 <= Math.max(a, b) ? 'var(--link-accent)' : 'var(--border)'))
@@ -300,7 +300,8 @@ export function PrecisionRange({
   })()
 
   const names: [string, string] = thumbLabels ?? [`${label}, minimum`, `${label}, maximum`]
-  const fuse = reduced ? transitions.instant : { duration: duration.standard, ease: easing.standard }
+  /* Short enough that the two single bubbles never ghost beside the fused one. */
+  const fuse = reduced ? transitions.instant : { duration: duration.instant, ease: easing.standard }
   const vars = { '--w': `${w}px` } as CSSProperties
 
   return (
@@ -334,6 +335,10 @@ export function PrecisionRange({
 
         <div ref={track} className={s.track} aria-hidden="true">
           <motion.span className={s.fill} style={{ x: fillLeft, width: fillWidth }} />
+        </div>
+
+        {/* Each named mark gets a short notch under the baseline, so the word below it has something to point at. */}
+        <div className={s.stops} aria-hidden="true">
           {presets.map((pr) => <span key={pr.label} className={s.stop} style={{ left: pxOf(pr.value) }} />)}
         </div>
 

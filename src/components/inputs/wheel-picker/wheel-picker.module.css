@@ -136,3 +136,12 @@
 @media (prefers-reduced-motion: reduce) {
   .pick { transition: none; }
 }
+
+/* Locked: the moment stays readable and nothing answers. */
+.card[data-disabled] .reels { opacity: var(--opacity-disabled); }
+.card[data-disabled] .reel { cursor: not-allowed; touch-action: auto; }
+.pick:disabled { cursor: not-allowed; opacity: var(--opacity-disabled); }
+
+/* The demo scene. */
+.demo { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--space-4); width: 100%; min-width: 0; }
+.demo > :first-child { width: 100%; }

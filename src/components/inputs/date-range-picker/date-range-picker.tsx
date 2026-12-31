@@ -1,7 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
-import { iconSize } from "../../../design-system/tokens/tokens";
+import { distance, iconSize } from "../../../design-system/tokens/tokens";
 import { Button } from "../../actions/button/button";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, CSSProperties, FocusEvent as ReactFocusEvent, ReactNode } from "react";
@@ -109,8 +109,14 @@ const TRIGGER_RADIUS = 10, PANEL_RADIUS = 16, WIDE_CELL = 36, WIDE_MIN = 712, ED
 
 const crossfade: Variants = {
   enter: { opacity: 0 },
-  center: { opacity: 1, transition: { duration: motionTokens.spring.snappy.visualDuration, ease: motionTokens.ease.standard } },
-  exit: { opacity: 0, transition: { duration: motionTokens.duration.exit } },
+  center: { opacity: 1, transition: { duration: motionTokens.duration.fast, delay: motionTokens.duration.instant, ease: motionTokens.ease.standard } },
+  exit: { opacity: 0, transition: { duration: motionTokens.duration.instant } },
+};
+/** Months travel the way time runs: later ones arrive from the right. Direction 0 (a keyboard move) swaps in place. */
+const travel: Variants = {
+  enter: (direction: number) => (direction ? { opacity: 0, x: distance.xl * direction } : { opacity: 1, x: 0 }),
+  center: (direction: number) => ({ opacity: 1, x: 0, transition: direction ? { x: motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast, delay: motionTokens.delay.follow, ease: enterEase } } : { duration: 0 } }),
+  exit: (direction: number) => ({ opacity: 0, x: -distance.xl * direction, transition: { duration: direction ? motionTokens.duration.instant : 0 } }),
 };
 const instantFade: Variants = { enter: { opacity: 1 }, center: { opacity: 1 }, exit: { opacity: 0, transition: { duration: 0 } } };
 
@@ -248,11 +254,11 @@ function Month({ month, range, tabbable, today, minDate, maxDate, weekStartsOn, 
   </div>;
 }
 
-/** The visible months crossfade together; a leaving set turns inert so focus and queries only find the current one. */
-function Months({ children, reduced }: { children: ReactNode; reduced: boolean }) {
+/** The visible months move together; a leaving set turns inert so focus and queries only find the current one. */
+function Months({ children, reduced, direction }: { children: ReactNode; reduced: boolean; direction: number }) {
   const present = useIsPresent();
   return <motion.div className={styles.months} data-current={present || undefined} inert={!present || undefined}
-    variants={reduced ? instantFade : crossfade} initial="enter" animate="center" exit="exit">{children}</motion.div>;
+    custom={direction} variants={reduced ? instantFade : travel} initial="enter" animate="center" exit="exit">{children}</motion.div>;
 }
 
 export function DateRangePicker({ value, defaultValue = null, onChange, label = "Date range", placeholder = "Select dates", presets = defaultDateRangePresets, minDate, maxDate, weekStartsOn = 0, locale = "en-US", months = "auto", boundary, className }: DateRangePickerProps) {
@@ -462,10 +468,12 @@ export function DateRangePicker({ value, defaultValue = null, onChange, label = 
   };
 
   /* ---------- Month navigation and picking ---------- */
-  const goTo = (next: Date) => {
+  const [direction, setDirection] = useState(0);
+  const goTo = (next: Date, byKeyboard = false) => {
     const delta = monthDiff(next, view);
     if (!delta) return;
-      setView(next);
+    setDirection(byKeyboard ? 0 : Math.sign(delta));
+    setView(next);
   };
 
   /** Keeps a range on screen: nothing moves when it already fits, otherwise its last month lands on the right. */
@@ -539,8 +547,8 @@ export function DateRangePicker({ value, defaultValue = null, onChange, label = 
     if (anchor) setHover(next);
     pendingFocus.current = "day";
     const first = view, last = addMonths(view, count - 1);
-    if (monthDiff(next, first) < 0) goTo(monthStart(next));
-    else if (monthDiff(next, last) > 0) goTo(addMonths(monthStart(next), -(count - 1)));
+    if (monthDiff(next, first) < 0) goTo(monthStart(next), true);
+    else if (monthDiff(next, last) > 0) goTo(addMonths(monthStart(next), -(count - 1)), true);
   };
 
   const onRailKey = (event: ReactKeyboardEvent<HTMLDivElement>) => {
@@ -585,7 +593,7 @@ export function DateRangePicker({ value, defaultValue = null, onChange, label = 
   const cellSize = compact && panelWidth ? Math.max(1, Math.min(44, Math.floor((panelWidth - 4) / 7))) : WIDE_CELL;
 
   const quiet = open ? (reduced ? { opacity: 0 } : { opacity: 0, filter: `blur(${blur.subtle}px)` }) : { opacity: 1, filter: "blur(0px)" };
-  const quietTransition = reduced ? { duration: 0 } : open ? { duration: motionTokens.duration.instant, ease: standardEase } : { duration: motionTokens.duration.standard, ease: enterEase, delay: 0 };
+  const quietTransition = reduced ? { duration: 0 } : open ? { duration: motionTokens.duration.instant, ease: standardEase } : { duration: motionTokens.duration.standard, ease: enterEase, delay: motionTokens.duration.instant };
 
   return <motion.div ref={rootRef} className={[styles.root, className].filter(Boolean).join(" ")} style={{ width: rootWidth }} data-open={open || undefined} onKeyDown={onRootKey} onBlur={onRootBlur}>
     <button ref={triggerRef} type="button" className={styles.trigger} aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? `${uid}-panel` : undefined}
@@ -615,8 +623,8 @@ export function DateRangePicker({ value, defaultValue = null, onChange, label = 
                 disabled={Boolean(maxDate && monthDiff(addMonths(view, count - 1), maxDate) >= 0)}><Icon icon={ArrowRight01Icon} size={iconSize.md} /></Button>
               {/* The viewport keeps a fixed six-week height and stacks the leaving and arriving months in one cell, so the panel never resizes during a change. */}
               <div className={styles.viewport}>
-                <AnimatePresence initial={false}>
-                  <Months key={`${keyOf(view)}-${count}`} reduced={reduced}>
+                <AnimatePresence initial={false} custom={direction}>
+                  <Months key={`${keyOf(view)}-${count}`} reduced={reduced} direction={direction}>
                     {visible.map(month => <Month key={keyOf(month)} month={month} range={shown} tabbable={tabbable} today={today} minDate={minDate} maxDate={maxDate}
                       weekStartsOn={weekStartsOn} reduced={reduced} formatters={formatters} idBase={uid}
                       onPick={pick} instant={keyed} onHover={hoverDay} onPress={date => { dragRange.current = { from: date, to: date }; }} onKey={onDayKey} onFocusDay={date => setFocusKey(keyOf(date))} />)}

@@ -45,7 +45,7 @@ Built from: `agent-approvals`, `button`, `dropdown-menu`, `model-picker`, `segme
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--accent-soft`, `--card-pad`, `--chip-radius`, `--control-height-sm`, `--danger`, `--field-bg`, `--field-border`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-panel`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-line`, `--accent-soft`, `--border-strong`, `--card-pad`, `--chip-radius`, `--control-height-sm`, `--danger`, `--field-bg`, `--field-border`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-panel`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 

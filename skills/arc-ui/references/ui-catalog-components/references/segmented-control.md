@@ -50,6 +50,7 @@ export function RangeToggle() {
 | `onOptionIntent` | `(value: string) => void` |  | Called when the pointer or focus reaches an option, before it is chosen. Use it to start loading what that option shows. |
 | `fullWidth` | `boolean` |  | Stretch to the container's width and share it equally between the segments, like an iOS segmented control on a phone. |
 | `className` | `string` |  |  |
+| `disabled` | `boolean` | `false` | Keep the current choice visible but stop it changing. |
 | `indicatorTransition` | `Transition` |  | Pass { duration: 0 } to move the indicator without travel. |
 | `size` | `"md" \| "lg"` | `"md"` | `lg` is a taller control with roomier segments, for a view switch that leads a page. Defaults to "md". |
 | `overflow` | `"compact" \| "scroll"` | `"compact"` | What happens when the segments are wider than the container. "compact" tightens padding, then type, and wraps onto a second row if that is not enough, so every option stays in view. "scroll" keeps one row and scrolls. Defaults to "compact". |
@@ -58,19 +59,21 @@ export function RangeToggle() {
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
-Used by: `account-clusters`, `account-health`, `action-toolbar`, `activity-feed`, `activity-surface`, `agent-pill`, `alert-rules`, `api-keys`, `area-chart`, `assistant-character`, `budget-variance`, `candlestick-chart` and 99 more.
+Used by: `account-clusters`, `account-health`, `action-toolbar`, `activity-feed`, `activity-surface`, `agent-dependency-graph`, `agent-memory-explorer`, `agent-pill`, `agent-workspace-activity`, `alert-rules`, `api-keys`, `area-chart` and 124 more.
 
 ## Tokens
 
-`--control-height-lg`, `--foreground`, `--indicator-radius`, `--radius-control`, `--surface-muted`, `--surface-selected`, `--tab-height`, `--tab-pad-x`, `--text-muted`, `--text-secondary`
+`--card-edge`, `--card-pad`, `--card-shadow`, `--control-height-lg`, `--foreground`, `--indicator-radius`, `--radius-control`, `--radius-panel`, `--surface`, `--surface-muted`, `--surface-selected`, `--tab-height`, `--tab-pad-x`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-lg`, `--radius-control`, `--space-3`, `--space-5`, `--space-6`, `--tab-height`.
+Follows the density mode through `--card-pad`, `--control-height-lg`, `--radius-control`, `--radius-panel`, `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--tab-height`.
 
 ## Motion
 
 - A travelling `ElasticIndicator` marks the selection.
+- Presets: `fade`, `page`.
+- Entrances and exits are animated and can be interrupted.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 

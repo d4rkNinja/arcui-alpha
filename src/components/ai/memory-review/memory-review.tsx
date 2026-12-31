@@ -2,7 +2,8 @@
 import { useState } from 'react'
 import { Button } from '../../actions/button/button'
 import { Switch } from '../../inputs/switch/switch'
-import { Panel, Row, kit, Swap } from '../../kit/kit'
+import { Panel, kit, Swap } from '../../kit/kit'
+import s from './memory-review.module.css'
 
 const sample = ['Use TypeScript for code examples', 'Start summaries with decisions', 'Use metric units']
 
@@ -24,14 +25,20 @@ export function MemoryReview({ memories = sample, onSelection }: MemoryReviewPro
   const count = entries.filter(text => !excluded.includes(text)).length
   return (
     <Panel title="Conversation memory" description={memories === sample ? 'Sample preferences for the next reply' : 'Include in the next reply'}>
-      {entries.map(text => <Switch key={text} label={text} labelPosition="start" checked={!excluded.includes(text)}
-        onCheckedChange={checked => update(checked ? excluded.filter(entry => entry !== text) : [...excluded, text])} />)}
-      {entries.length ? (
-        <Row between wrap>
+      {entries.length ? <>
+        <ul className={s.list}>
+          {entries.map(text => (
+            <li key={text} className={s.row} data-off={excluded.includes(text) || undefined}>
+              <Switch label={text} labelPosition="start" checked={!excluded.includes(text)}
+                onCheckedChange={checked => update(checked ? excluded.filter(entry => entry !== text) : [...excluded, text])} />
+            </li>
+          ))}
+        </ul>
+        <div className={s.foot}>
           <span role="status" className={kit.muted}><Swap id={count}>{count}</Swap> of {entries.length} included</span>
           <Button size="sm" variant="secondary" onClick={() => update(count ? entries : [])}>{count ? 'Exclude all' : 'Include all'}</Button>
-        </Row>
-      ) : <p className={kit.muted}>No preferences available.</p>}
+        </div>
+      </> : <p className={kit.muted}>No preferences available.</p>}
     </Panel>
   )
 }

@@ -1,14 +1,25 @@
 'use client'
 import { iconSize } from '../../../design-system/tokens/tokens'
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
-import { Pause, Play } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight, Minus, Pause, Play } from 'lucide-react'
 import { useInterval } from '../../../hooks/use-timers'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { clamp, cx } from '../../../utilities/cx'
 import SegmentedControl from '../../inputs/segmented-control/segmented-control'
+import { Pill } from '../../kit/kit'
 import { ChartState, chartStyles } from '../core/chart'
 import { ChartCard, ChartHeadline } from '../radial-chart/radial-chart-card'
 import styles from './streaming-chart.module.css'
+
+function LiveDelta({ change, goodDirection = 'up' }: { change: number; goodDirection?: 'up' | 'down' }) {
+  const Arrow = change === 0 ? Minus : change > 0 ? ArrowUpRight : ArrowDownRight
+  return (
+    <Pill tone={change === 0 ? 'neutral' : change > 0 === (goodDirection === 'up') ? 'success' : 'danger'}>
+      <Arrow size={iconSize.sm} aria-hidden="true" />
+      {`${change > 0 ? '+' : ''}${change}% vs average`}
+    </Pill>
+  )
+}
 
 export interface StreamPoint {
   /** Time of the reading in milliseconds, ascending. */
@@ -329,10 +340,13 @@ export function StreamingChart({
       <ChartHeadline
         loading={loading}
         empty={empty}
-        value={Math.round(shownValue)}
+        // Printed in place: the reading changes several times a second, and rolling digits would never come to rest.
+        figure={formatValue(shownValue)}
         unit={unit}
         goodDirection={goodDirection}
-        change={average ? { change: Math.round(delta * 100), text: `${delta > 0 ? '+' : ''}${Math.round(delta * 100)}% vs average` } : null}
+        // A live figure changes in place: the crossfading change chip would print the old and new text over each other on
+        // every reading.
+        badge={average ? <LiveDelta change={Math.round(delta * 100)} goodDirection={goodDirection} /> : undefined}
         caption={picked ? `At ${formatTime(picked.t)}${picked.anomaly ? `, ${picked.anomaly.toLowerCase()}` : ''}` : holding ? 'Held' : 'Right now'}
       />
       {loading || empty ? <ChartState state={loading ? 'loading' : 'empty'} shape="line" height={height + BOTTOM} message={emptyLabel} /> : (

@@ -6,8 +6,8 @@
   "pro": 211,
   "uncovered": [],
   "notCovered": [],
-  "extraItems": 55,
-  "distinctItems": 403,
+  "extraItems": 68,
+  "distinctItems": 416,
   "responsivePass": true,
   "accessibilityPass": true,
   "withDedicatedAssertions": 57,
@@ -114,7 +114,7 @@
       "reduced motion"
      ]
     },
-    "animation": "own motion (CSS)",
+    "animation": "own motion (Motion for React)",
     "responsive": {
      "widths": [
       320,
@@ -137,12 +137,14 @@
     ],
     "dependencies": {
      "npm": [
-      "@hugeicons/core-free-icons"
+      "@hugeicons/core-free-icons",
+      "motion"
      ],
      "registry": [
       "arc-icons",
       "button",
-      "foundation"
+      "foundation",
+      "motion"
      ]
     },
     "registry": "generated, resolution checked"
@@ -158,6 +160,8 @@
     "kind": "component",
     "category": "actions",
     "path": [
+     "src/components/actions/action-swap/action-swap-demo.module.css",
+     "src/components/actions/action-swap/action-swap-demo.tsx",
      "src/components/actions/action-swap/action-swap.module.css",
      "src/components/actions/action-swap/action-swap.tsx"
     ],
@@ -210,11 +214,16 @@
     ],
     "dependencies": {
      "npm": [
-      "@hugeicons/core-free-icons"
+      "@hugeicons/core-free-icons",
+      "lucide-react"
      ],
      "registry": [
       "arc-icons",
-      "button"
+      "arc-v2-avatars",
+      "avatar",
+      "button",
+      "foundation",
+      "switch"
      ]
     },
     "registry": "generated, resolution checked"
@@ -637,6 +646,8 @@
     "kind": "component",
     "category": "data-display",
     "path": [
+     "src/components/data-display/badge/badge-demo.module.css",
+     "src/components/data-display/badge/badge-demo.tsx",
      "src/components/data-display/badge/badge.module.css",
      "src/components/data-display/badge/badge.tsx"
     ],
@@ -645,6 +656,10 @@
     "status": "vendored and integrated",
     "variants": {
      "own": [
+      "failed",
+      "queued",
+      "building",
+      "ready",
       "neutral",
       "success",
       "info",
@@ -692,13 +707,17 @@
     "dependencies": {
      "npm": [
       "@hugeicons/core-free-icons",
+      "lucide-react",
       "motion"
      ],
      "registry": [
       "arc-icons",
+      "arc-v2-avatars",
+      "avatar",
       "button",
       "foundation",
-      "motion"
+      "motion",
+      "segmented-control"
      ]
     },
     "registry": "install verified in clean projects"
@@ -910,6 +929,8 @@
     "kind": "component",
     "category": "navigation",
     "path": [
+     "src/components/navigation/breadcrumb/breadcrumb-demo.module.css",
+     "src/components/navigation/breadcrumb/breadcrumb-demo.tsx",
      "src/components/navigation/breadcrumb/breadcrumb.module.css",
      "src/components/navigation/breadcrumb/breadcrumb.tsx"
     ],
@@ -955,6 +976,7 @@
      "npm": [
       "@hugeicons/core-free-icons",
       "@radix-ui/react-dropdown-menu",
+      "lucide-react",
       "motion"
      ],
      "registry": [
@@ -1039,6 +1061,8 @@
     "kind": "component",
     "category": "actions",
     "path": [
+     "src/components/actions/button/button-demo.module.css",
+     "src/components/actions/button/button-demo.tsx",
      "src/components/actions/button/button.module.css",
      "src/components/actions/button/button.tsx"
     ],
@@ -1093,10 +1117,13 @@
     ],
     "dependencies": {
      "npm": [
+      "lucide-react",
       "motion"
      ],
      "registry": [
-      "motion"
+      "foundation",
+      "motion",
+      "segmented-control"
      ]
     },
     "registry": "install verified in clean projects"
@@ -1452,6 +1479,8 @@
     "category": "data-display",
     "path": [
      "src/components/data-display/chat-thread/chat-thread-art.ts",
+     "src/components/data-display/chat-thread/chat-thread-demo.module.css",
+     "src/components/data-display/chat-thread/chat-thread-demo.tsx",
      "src/components/data-display/chat-thread/chat-thread.module.css",
      "src/components/data-display/chat-thread/chat-thread.tsx"
     ],
@@ -1495,10 +1524,13 @@
     "dependencies": {
      "npm": [
       "@hugeicons/core-free-icons",
+      "lucide-react",
       "motion"
      ],
      "registry": [
       "arc-icons",
+      "arc-v2-avatars",
+      "avatar",
       "button",
       "foundation",
       "motion"
@@ -1517,6 +1549,8 @@
     "kind": "component",
     "category": "inputs",
     "path": [
+     "src/components/inputs/checkbox/checkbox-demo.module.css",
+     "src/components/inputs/checkbox/checkbox-demo.tsx",
      "src/components/inputs/checkbox/checkbox.module.css",
      "src/components/inputs/checkbox/checkbox.tsx"
     ],
@@ -1564,7 +1598,10 @@
       "motion"
      ],
      "registry": [
-      "motion"
+      "animated-counter",
+      "button",
+      "motion",
+      "utils"
      ]
     },
     "registry": "install verified in clean projects"
@@ -1580,6 +1617,8 @@
     "kind": "component",
     "category": "inputs",
     "path": [
+     "src/components/inputs/chip-group/chip-group-demo.module.css",
+     "src/components/inputs/chip-group/chip-group-demo.tsx",
      "src/components/inputs/chip-group/chip-group.module.css",
      "src/components/inputs/chip-group/chip-group.tsx"
     ],
@@ -1625,7 +1664,10 @@
       "motion"
      ],
      "registry": [
-      "motion"
+      "animated-counter",
+      "button",
+      "motion",
+      "segmented-control"
      ]
     },
     "registry": "generated, resolution checked"
@@ -1773,6 +1815,8 @@
     "kind": "component",
     "category": "inputs",
     "path": [
+     "src/components/inputs/combobox/combobox-demo.module.css",
+     "src/components/inputs/combobox/combobox-demo.tsx",
      "src/components/inputs/combobox/combobox.module.css",
      "src/components/inputs/combobox/combobox.tsx"
     ],
@@ -1822,10 +1866,12 @@
      ],
      "registry": [
       "arc-icons",
+      "avatar",
       "button",
       "foundation",
       "motion",
-      "scroll-area"
+      "scroll-area",
+      "segmented-control"
      ]
     },
     "registry": "generated, resolution checked"
@@ -1955,6 +2001,7 @@
      "registry": [
       "arc-icons",
       "button",
+      "customer-logos",
       "foundation",
       "motion",
       "segmented-control",
@@ -2106,6 +2153,7 @@
       "avatar",
       "button",
       "copy-button",
+      "customer-logos",
       "foundation",
       "input",
       "motion",
@@ -2127,6 +2175,8 @@
     "kind": "component",
     "category": "overlays",
     "path": [
+     "src/components/overlays/context-menu/context-menu-demo.module.css",
+     "src/components/overlays/context-menu/context-menu-demo.tsx",
      "src/components/overlays/context-menu/context-menu.module.css",
      "src/components/overlays/context-menu/context-menu.tsx"
     ],
@@ -2170,10 +2220,14 @@
     "dependencies": {
      "npm": [
       "@hugeicons/core-free-icons",
+      "@radix-ui/react-dropdown-menu",
+      "lucide-react",
       "motion"
      ],
      "registry": [
       "arc-icons",
+      "button",
+      "dropdown-menu",
       "foundation",
       "motion"
      ]
@@ -2456,6 +2510,7 @@
       "arc-icons",
       "arc-v2-avatars",
       "button",
+      "customer-logos",
       "foundation",
       "motion",
       "segmented-control"
@@ -2821,6 +2876,8 @@
     "kind": "component",
     "category": "overlays",
     "path": [
+     "src/components/overlays/dropdown-menu/dropdown-menu-demo.module.css",
+     "src/components/overlays/dropdown-menu/dropdown-menu-demo.tsx",
      "src/components/overlays/dropdown-menu/dropdown-menu.module.css",
      "src/components/overlays/dropdown-menu/dropdown-menu.tsx"
     ],
@@ -2866,11 +2923,13 @@
      "npm": [
       "@hugeicons/core-free-icons",
       "@radix-ui/react-dropdown-menu",
+      "lucide-react",
       "motion"
      ],
      "registry": [
       "arc-icons",
       "button",
+      "foundation",
       "motion"
      ]
     },
@@ -2887,6 +2946,8 @@
     "kind": "component",
     "category": "inputs",
     "path": [
+     "src/components/inputs/elastic-slider/elastic-slider-demo.module.css",
+     "src/components/inputs/elastic-slider/elastic-slider-demo.tsx",
      "src/components/inputs/elastic-slider/elastic-slider.module.css",
      "src/components/inputs/elastic-slider/elastic-slider.tsx"
     ],
@@ -2929,10 +2990,13 @@
     ],
     "dependencies": {
      "npm": [
+      "lucide-react",
       "motion"
      ],
      "registry": [
-      "motion"
+      "foundation",
+      "motion",
+      "switch"
      ]
     },
     "registry": "generated, resolution checked"
@@ -3211,6 +3275,8 @@
     "kind": "component",
     "category": "inputs",
     "path": [
+     "src/components/inputs/expanding-search/expanding-search-demo.module.css",
+     "src/components/inputs/expanding-search/expanding-search-demo.tsx",
      "src/components/inputs/expanding-search/expanding-search.module.css",
      "src/components/inputs/expanding-search/expanding-search.tsx"
     ],
@@ -3258,6 +3324,7 @@
     "dependencies": {
      "npm": [
       "@hugeicons/core-free-icons",
+      "lucide-react",
       "motion"
      ],
      "registry": [
@@ -3332,6 +3399,7 @@
      "registry": [
       "arc-icons",
       "button",
+      "customer-logos",
       "foundation",
       "motion",
       "search-field",
@@ -3351,6 +3419,8 @@
     "kind": "component",
     "category": "inputs",
     "path": [
+     "src/components/inputs/file-dropzone/file-dropzone-demo.module.css",
+     "src/components/inputs/file-dropzone/file-dropzone-demo.tsx",
      "src/components/inputs/file-dropzone/file-dropzone.module.css",
      "src/components/inputs/file-dropzone/file-dropzone.tsx"
     ],
@@ -3400,7 +3470,9 @@
       "arc-icons",
       "button",
       "foundation",
-      "motion"
+      "motion",
+      "sample-art",
+      "segmented-control"
      ]
     },
     "registry": "generated, resolution checked"
@@ -3416,6 +3488,11 @@
     "kind": "component",
     "category": "data-display",
     "path": [
+     "src/components/data-display/filter-toolbar/filter-menu.tsx",
+     "src/components/data-display/filter-toolbar/filter-shared.ts",
+     "src/components/data-display/filter-toolbar/filter-sheet.tsx",
+     "src/components/data-display/filter-toolbar/filter-toolbar-demo.module.css",
+     "src/components/data-display/filter-toolbar/filter-toolbar-demo.tsx",
      "src/components/data-display/filter-toolbar/filter-toolbar.module.css",
      "src/components/data-display/filter-toolbar/filter-toolbar.tsx"
     ],
@@ -3463,10 +3540,16 @@
     "dependencies": {
      "npm": [
       "@hugeicons/core-free-icons",
+      "lucide-react",
       "motion"
      ],
      "registry": [
+      "animated-counter",
       "arc-icons",
+      "arc-v2-avatars",
+      "avatar",
+      "badge",
+      "bottom-sheet",
       "button",
       "calendar",
       "foundation",
@@ -3770,6 +3853,8 @@
     "kind": "component",
     "category": "overlays",
     "path": [
+     "src/components/overlays/hover-card/hover-card-demo.module.css",
+     "src/components/overlays/hover-card/hover-card-demo.tsx",
      "src/components/overlays/hover-card/hover-card.module.css",
      "src/components/overlays/hover-card/hover-card.tsx"
     ],
@@ -3817,7 +3902,6 @@
      ],
      "registry": [
       "arc-v2-avatars",
-      "foundation",
       "motion"
      ]
     },
@@ -3834,6 +3918,8 @@
     "kind": "component",
     "category": "actions",
     "path": [
+     "src/components/actions/icon-morph/icon-morph-demo.module.css",
+     "src/components/actions/icon-morph/icon-morph-demo.tsx",
      "src/components/actions/icon-morph/icon-morph.module.css",
      "src/components/actions/icon-morph/icon-morph.tsx"
     ],
@@ -3879,6 +3965,7 @@
       "motion"
      ],
      "registry": [
+      "foundation",
       "motion"
      ]
     },
@@ -4027,6 +4114,8 @@
     "kind": "component",
     "category": "inputs",
     "path": [
+     "src/components/inputs/inline-edit/inline-edit-demo.module.css",
+     "src/components/inputs/inline-edit/inline-edit-demo.tsx",
      "src/components/inputs/inline-edit/inline-edit.module.css",
      "src/components/inputs/inline-edit/inline-edit.tsx"
     ],
@@ -4082,7 +4171,9 @@
       "arc-icons",
       "button",
       "foundation",
-      "motion"
+      "motion",
+      "switch",
+      "utils"
      ]
     },
     "registry": "generated, resolution checked"
@@ -4098,6 +4189,8 @@
     "kind": "component",
     "category": "inputs",
     "path": [
+     "src/components/inputs/input/input-demo.module.css",
+     "src/components/inputs/input/input-demo.tsx",
      "src/components/inputs/input/input.module.css",
      "src/components/inputs/input/input.tsx"
     ],
@@ -4145,7 +4238,9 @@
      ],
      "registry": [
       "animated-counter",
-      "motion"
+      "button",
+      "motion",
+      "utils"
      ]
     },
     "registry": "install verified in clean projects"
@@ -4560,6 +4655,8 @@
     "kind": "component",
     "category": "inputs",
     "path": [
+     "src/components/inputs/mention-input/mention-input-demo.module.css",
+     "src/components/inputs/mention-input/mention-input-demo.tsx",
      "src/components/inputs/mention-input/mention-input.module.css",
      "src/components/inputs/mention-input/mention-input.tsx"
     ],
@@ -4603,13 +4700,18 @@
     "dependencies": {
      "npm": [
       "@hugeicons/core-free-icons",
+      "lucide-react",
       "motion"
      ],
      "registry": [
       "arc-icons",
       "arc-v2-avatars",
+      "avatar",
+      "button",
       "foundation",
-      "motion"
+      "motion",
+      "segmented-control",
+      "utils"
      ]
     },
     "registry": "generated, resolution checked"
@@ -4884,6 +4986,8 @@
     "kind": "block",
     "category": "settings",
     "path": [
+     "src/blocks/settings/notification-center/notification-center-demo.module.css",
+     "src/blocks/settings/notification-center/notification-center-demo.tsx",
      "src/blocks/settings/notification-center/notification-center.module.css",
      "src/blocks/settings/notification-center/notification-center.tsx"
     ],
@@ -4892,6 +4996,9 @@
     "status": "vendored and integrated",
     "variants": {
      "own": [
+      "unread",
+      "read",
+      "empty",
       "info",
       "success",
       "warning"
@@ -4958,6 +5065,8 @@
     "kind": "component",
     "category": "inputs",
     "path": [
+     "src/components/inputs/number-field/number-field-demo.module.css",
+     "src/components/inputs/number-field/number-field-demo.tsx",
      "src/components/inputs/number-field/number-field.module.css",
      "src/components/inputs/number-field/number-field.tsx"
     ],
@@ -5012,7 +5121,8 @@
       "animated-counter",
       "arc-icons",
       "button",
-      "motion"
+      "motion",
+      "utils"
      ]
     },
     "registry": "generated, resolution checked"
@@ -5093,6 +5203,8 @@
     "kind": "block",
     "category": "authentication",
     "path": [
+     "src/blocks/authentication/otp-input/otp-input-demo.module.css",
+     "src/blocks/authentication/otp-input/otp-input-demo.tsx",
      "src/blocks/authentication/otp-input/otp-input.module.css",
      "src/blocks/authentication/otp-input/otp-input.tsx"
     ],
@@ -5138,6 +5250,7 @@
       "motion"
      ],
      "registry": [
+      "button",
       "foundation",
       "motion"
      ]
@@ -5232,6 +5345,8 @@
     "kind": "component",
     "category": "navigation",
     "path": [
+     "src/components/navigation/pagination/pagination-demo.module.css",
+     "src/components/navigation/pagination/pagination-demo.tsx",
      "src/components/navigation/pagination/pagination.module.css",
      "src/components/navigation/pagination/pagination.tsx"
     ],
@@ -5274,11 +5389,13 @@
     ],
     "dependencies": {
      "npm": [
-      "@hugeicons/core-free-icons"
+      "@hugeicons/core-free-icons",
+      "motion"
      ],
      "registry": [
       "arc-icons",
       "button",
+      "foundation",
       "motion"
      ]
     },
@@ -5357,6 +5474,8 @@
     "kind": "component",
     "category": "inputs",
     "path": [
+     "src/components/inputs/password-strength/password-strength-demo.module.css",
+     "src/components/inputs/password-strength/password-strength-demo.tsx",
      "src/components/inputs/password-strength/password-strength.module.css",
      "src/components/inputs/password-strength/password-strength.tsx"
     ],
@@ -5404,7 +5523,8 @@
      "registry": [
       "animated-counter",
       "button",
-      "motion"
+      "motion",
+      "utils"
      ]
     },
     "registry": "install verified in clean projects"
@@ -5679,6 +5799,8 @@
     "kind": "component",
     "category": "feedback",
     "path": [
+     "src/components/feedback/progress/progress-demo.module.css",
+     "src/components/feedback/progress/progress-demo.tsx",
      "src/components/feedback/progress/progress.module.css",
      "src/components/feedback/progress/progress.tsx"
     ],
@@ -5727,12 +5849,15 @@
     "dependencies": {
      "npm": [
       "@hugeicons/core-free-icons",
+      "lucide-react",
       "motion"
      ],
      "registry": [
       "arc-icons",
+      "button",
       "foundation",
-      "motion"
+      "motion",
+      "segmented-control"
      ]
     },
     "registry": "install verified in clean projects"
@@ -5797,6 +5922,7 @@
       "motion"
      ],
      "registry": [
+      "foundation",
       "motion"
      ]
     },
@@ -5937,6 +6063,8 @@
     "kind": "component",
     "category": "inputs",
     "path": [
+     "src/components/inputs/rating/rating-demo.module.css",
+     "src/components/inputs/rating/rating-demo.tsx",
      "src/components/inputs/rating/rating.module.css",
      "src/components/inputs/rating/rating.tsx"
     ],
@@ -5989,7 +6117,11 @@
      ],
      "registry": [
       "arc-icons",
-      "motion"
+      "avatar",
+      "button",
+      "motion",
+      "textarea",
+      "utils"
      ]
     },
     "registry": "generated, resolution checked"
@@ -6137,6 +6269,8 @@
     "kind": "component",
     "category": "disclosure",
     "path": [
+     "src/components/disclosure/resizable-panels/resizable-panels-demo.module.css",
+     "src/components/disclosure/resizable-panels/resizable-panels-demo.tsx",
      "src/components/disclosure/resizable-panels/resizable-panels.module.css",
      "src/components/disclosure/resizable-panels/resizable-panels.tsx"
     ],
@@ -6184,6 +6318,7 @@
     "dependencies": {
      "npm": [
       "@hugeicons/core-free-icons",
+      "lucide-react",
       "motion"
      ],
      "registry": [
@@ -6205,6 +6340,8 @@
     "kind": "component",
     "category": "inputs",
     "path": [
+     "src/components/inputs/rich-text-editor/rich-text-editor-demo.module.css",
+     "src/components/inputs/rich-text-editor/rich-text-editor-demo.tsx",
      "src/components/inputs/rich-text-editor/rich-text-editor.module.css",
      "src/components/inputs/rich-text-editor/rich-text-editor.tsx"
     ],
@@ -6248,12 +6385,16 @@
     "dependencies": {
      "npm": [
       "@hugeicons/core-free-icons",
+      "lucide-react",
       "motion"
      ],
      "registry": [
       "arc-icons",
       "button",
-      "motion"
+      "copy-button",
+      "foundation",
+      "motion",
+      "segmented-control"
      ]
     },
     "registry": "generated, resolution checked"
@@ -6393,6 +6534,8 @@
     "kind": "component",
     "category": "disclosure",
     "path": [
+     "src/components/disclosure/scroll-area/scroll-area-demo.module.css",
+     "src/components/disclosure/scroll-area/scroll-area-demo.tsx",
      "src/components/disclosure/scroll-area/scroll-area.module.css",
      "src/components/disclosure/scroll-area/scroll-area.tsx"
     ],
@@ -6412,7 +6555,7 @@
       "reduced motion"
      ]
     },
-    "animation": "own motion (CSS)",
+    "animation": "own motion (Motion for React)",
     "responsive": {
      "widths": [
       320,
@@ -6434,8 +6577,19 @@
      "browser interaction smoke"
     ],
     "dependencies": {
-     "npm": [],
-     "registry": []
+     "npm": [
+      "lucide-react",
+      "motion"
+     ],
+     "registry": [
+      "arc-v2-avatars",
+      "avatar",
+      "button",
+      "foundation",
+      "motion",
+      "sample-art",
+      "segmented-control"
+     ]
     },
     "registry": "install verified in clean projects"
    }
@@ -6450,6 +6604,8 @@
     "kind": "component",
     "category": "inputs",
     "path": [
+     "src/components/inputs/scrub-input/scrub-input-demo.module.css",
+     "src/components/inputs/scrub-input/scrub-input-demo.tsx",
      "src/components/inputs/scrub-input/scrub-input.module.css",
      "src/components/inputs/scrub-input/scrub-input.tsx"
     ],
@@ -6496,11 +6652,14 @@
     ],
     "dependencies": {
      "npm": [
+      "lucide-react",
       "motion"
      ],
      "registry": [
       "button",
-      "motion"
+      "foundation",
+      "motion",
+      "sample-art"
      ]
     },
     "registry": "generated, resolution checked"
@@ -6516,6 +6675,8 @@
     "kind": "component",
     "category": "inputs",
     "path": [
+     "src/components/inputs/search-field/search-field-demo.module.css",
+     "src/components/inputs/search-field/search-field-demo.tsx",
      "src/components/inputs/search-field/search-field.module.css",
      "src/components/inputs/search-field/search-field.tsx"
     ],
@@ -6535,7 +6696,7 @@
       "reduced motion"
      ]
     },
-    "animation": "own motion (CSS)",
+    "animation": "own motion (Motion for React)",
     "responsive": {
      "widths": [
       320,
@@ -6558,13 +6719,16 @@
     ],
     "dependencies": {
      "npm": [
-      "@hugeicons/core-free-icons"
+      "@hugeicons/core-free-icons",
+      "motion"
      ],
      "registry": [
       "animated-counter",
       "arc-icons",
+      "avatar",
       "button",
-      "foundation"
+      "foundation",
+      "motion"
      ]
     },
     "registry": "install verified in clean projects"
@@ -6580,6 +6744,8 @@
     "kind": "component",
     "category": "inputs",
     "path": [
+     "src/components/inputs/segmented-control/segmented-control-demo.module.css",
+     "src/components/inputs/segmented-control/segmented-control-demo.tsx",
      "src/components/inputs/segmented-control/segmented-control.module.css",
      "src/components/inputs/segmented-control/segmented-control.tsx"
     ],
@@ -6714,6 +6880,8 @@
     "kind": "component",
     "category": "inputs",
     "path": [
+     "src/components/inputs/shortcut-recorder/shortcut-recorder-demo.module.css",
+     "src/components/inputs/shortcut-recorder/shortcut-recorder-demo.tsx",
      "src/components/inputs/shortcut-recorder/shortcut-recorder.module.css",
      "src/components/inputs/shortcut-recorder/shortcut-recorder.tsx"
     ],
@@ -6760,13 +6928,15 @@
     "dependencies": {
      "npm": [
       "@hugeicons/core-free-icons",
+      "lucide-react",
       "motion"
      ],
      "registry": [
       "arc-icons",
       "button",
       "foundation",
-      "motion"
+      "motion",
+      "segmented-control"
      ]
     },
     "registry": "generated, resolution checked"
@@ -6966,6 +7136,7 @@
      "registry": [
       "arc-icons",
       "button",
+      "customer-logos",
       "foundation",
       "input-group",
       "motion",
@@ -7240,6 +7411,9 @@
     "kind": "component",
     "category": "data-display",
     "path": [
+     "src/components/data-display/sortable-data-table/row-flow.ts",
+     "src/components/data-display/sortable-data-table/sortable-data-table-demo.module.css",
+     "src/components/data-display/sortable-data-table/sortable-data-table-demo.tsx",
      "src/components/data-display/sortable-data-table/sortable-data-table.module.css",
      "src/components/data-display/sortable-data-table/sortable-data-table.tsx"
     ],
@@ -7287,8 +7461,15 @@
      ],
      "registry": [
       "arc-icons",
+      "arc-v2-avatars",
+      "avatar",
+      "badge",
       "button",
-      "motion"
+      "copy-button",
+      "foundation",
+      "motion",
+      "pagination",
+      "segmented-control"
      ]
     },
     "registry": "generated, resolution checked"
@@ -7568,6 +7749,7 @@
       "motion"
      ],
      "registry": [
+      "foundation",
       "motion"
      ]
     },
@@ -7798,7 +7980,7 @@
       "reduced motion"
      ]
     },
-    "animation": "own motion (CSS)",
+    "animation": "own motion (Motion for React)",
     "responsive": {
      "widths": [
       320,
@@ -7821,9 +8003,12 @@
     ],
     "dependencies": {
      "npm": [
-      "@radix-ui/react-switch"
+      "@radix-ui/react-switch",
+      "motion"
      ],
-     "registry": []
+     "registry": [
+      "motion"
+     ]
     },
     "registry": "install verified in clean projects"
    }
@@ -7906,6 +8091,8 @@
     "kind": "component",
     "category": "inputs",
     "path": [
+     "src/components/inputs/tag-input/tag-input-demo.module.css",
+     "src/components/inputs/tag-input/tag-input-demo.tsx",
      "src/components/inputs/tag-input/tag-input.module.css",
      "src/components/inputs/tag-input/tag-input.tsx"
     ],
@@ -7953,8 +8140,10 @@
      ],
      "registry": [
       "arc-icons",
+      "button",
       "foundation",
-      "motion"
+      "motion",
+      "utils"
      ]
     },
     "registry": "generated, resolution checked"
@@ -7970,6 +8159,8 @@
     "kind": "component",
     "category": "typography",
     "path": [
+     "src/components/typography/text-morph/text-morph-demo.module.css",
+     "src/components/typography/text-morph/text-morph-demo.tsx",
      "src/components/typography/text-morph/text-morph.module.css",
      "src/components/typography/text-morph/text-morph.tsx"
     ],
@@ -8015,7 +8206,9 @@
       "motion"
      ],
      "registry": [
-      "motion"
+      "button",
+      "motion",
+      "utils"
      ]
     },
     "registry": "install verified in clean projects"
@@ -8152,6 +8345,8 @@
     "kind": "component",
     "category": "inputs",
     "path": [
+     "src/components/inputs/textarea/textarea-demo.module.css",
+     "src/components/inputs/textarea/textarea-demo.tsx",
      "src/components/inputs/textarea/textarea.module.css",
      "src/components/inputs/textarea/textarea.tsx"
     ],
@@ -8198,7 +8393,10 @@
      ],
      "registry": [
       "animated-counter",
-      "motion"
+      "button",
+      "motion",
+      "segmented-control",
+      "utils"
      ]
     },
     "registry": "generated, resolution checked"
@@ -8433,6 +8631,8 @@
     "kind": "component",
     "category": "inputs",
     "path": [
+     "src/components/inputs/time-picker/time-picker-demo.module.css",
+     "src/components/inputs/time-picker/time-picker-demo.tsx",
      "src/components/inputs/time-picker/time-picker.module.css",
      "src/components/inputs/time-picker/time-picker.tsx"
     ],
@@ -8480,7 +8680,8 @@
      ],
      "registry": [
       "arc-icons",
-      "motion"
+      "motion",
+      "segmented-control"
      ]
     },
     "registry": "generated, resolution checked"
@@ -8699,6 +8900,8 @@
     "kind": "component",
     "category": "inputs",
     "path": [
+     "src/components/inputs/toggle-group/toggle-group-demo.module.css",
+     "src/components/inputs/toggle-group/toggle-group-demo.tsx",
      "src/components/inputs/toggle-group/toggle-group.module.css",
      "src/components/inputs/toggle-group/toggle-group.tsx"
     ],
@@ -8744,8 +8947,11 @@
      "browser interaction smoke"
     ],
     "dependencies": {
-     "npm": [],
+     "npm": [
+      "lucide-react"
+     ],
      "registry": [
+      "foundation",
       "motion"
      ]
     },
@@ -8808,6 +9014,7 @@
       "motion"
      ],
      "registry": [
+      "foundation",
       "motion"
      ]
     },
@@ -8890,6 +9097,8 @@
     "kind": "component",
     "category": "data-display",
     "path": [
+     "src/components/data-display/tree-view/tree-view-demo.module.css",
+     "src/components/data-display/tree-view/tree-view-demo.tsx",
      "src/components/data-display/tree-view/tree-view.module.css",
      "src/components/data-display/tree-view/tree-view.tsx"
     ],
@@ -8933,10 +9142,12 @@
     "dependencies": {
      "npm": [
       "@hugeicons/core-free-icons",
+      "lucide-react",
       "motion"
      ],
      "registry": [
       "arc-icons",
+      "button",
       "foundation",
       "motion"
      ]
@@ -10154,6 +10365,7 @@
       "kit",
       "motion",
       "select",
+      "sortable-data-table",
       "utils"
      ]
     },
@@ -10574,7 +10786,6 @@
      "registry": [
       "chart-core",
       "foundation",
-      "kit",
       "motion",
       "radial-chart",
       "sparkline",
@@ -10985,6 +11196,7 @@
      "registry": [
       "chart-core",
       "foundation",
+      "kit",
       "motion",
       "radial-chart",
       "segmented-control",
@@ -12261,6 +12473,7 @@
       "button",
       "foundation",
       "motion",
+      "segmented-control",
       "utils"
      ]
     },
@@ -15116,6 +15329,7 @@
      ],
      "registry": [
       "chart-core",
+      "foundation",
       "kit",
       "motion",
       "radial-chart",
@@ -15137,6 +15351,8 @@
     "kind": "component",
     "category": "inputs",
     "path": [
+     "src/components/inputs/link-preview/link-preview-demo.module.css",
+     "src/components/inputs/link-preview/link-preview-demo.tsx",
      "src/components/inputs/link-preview/link-preview.module.css",
      "src/components/inputs/link-preview/link-preview.tsx"
     ],
@@ -15184,9 +15400,9 @@
      ],
      "registry": [
       "foundation",
-      "kit",
       "motion",
       "sample-art",
+      "segmented-control",
       "utils"
      ]
     },
@@ -15251,6 +15467,7 @@
       "motion"
      ],
      "registry": [
+      "foundation",
       "motion",
       "utils"
      ]
@@ -15605,6 +15822,7 @@
       "motion"
      ],
      "registry": [
+      "button",
       "foundation",
       "kit",
       "motion",
@@ -17161,6 +17379,7 @@
      ],
      "registry": [
       "button",
+      "customer-logos",
       "foundation",
       "motion",
       "utils"
@@ -17294,6 +17513,7 @@
       "motion"
      ],
      "registry": [
+      "ai-sim",
       "button",
       "copy-button",
       "foundation",
@@ -19202,6 +19422,7 @@
      ],
      "registry": [
       "agent-approvals",
+      "ai-sim",
       "badge",
       "button",
       "foundation",
@@ -20177,6 +20398,7 @@
       "motion"
      ],
      "registry": [
+      "ai-sim",
       "arc-v2-avatars",
       "button",
       "foundation",
@@ -20786,6 +21008,7 @@
     "kind": "block",
     "category": "marketing",
     "path": [
+     "src/blocks/marketing/request-board-height.tsx",
      "src/blocks/marketing/request-board.module.css",
      "src/blocks/marketing/request-board.tsx"
     ],
@@ -21092,6 +21315,7 @@
     "path": [
      "src/blocks/marketing/customer-logos-art.ts",
      "src/blocks/marketing/customer-logos-data.ts",
+     "src/blocks/marketing/customer-logos-reveal.ts",
      "src/blocks/marketing/customer-logos.module.css",
      "src/blocks/marketing/customer-logos.tsx"
     ],
@@ -21134,7 +21358,8 @@
     ],
     "dependencies": {
      "npm": [
-      "lucide-react"
+      "lucide-react",
+      "motion"
      ],
      "registry": [
       "arc-v2-avatars",
@@ -21282,6 +21507,7 @@
       "drawer",
       "foundation",
       "motion",
+      "segmented-control",
       "select",
       "utils"
      ]
@@ -22069,6 +22295,7 @@
     "category": "ai",
     "path": [
      "src/blocks/ai/model-picker-art.ts",
+     "src/blocks/ai/model-picker-try.tsx",
      "src/blocks/ai/model-picker.module.css",
      "src/blocks/ai/model-picker.tsx"
     ],
@@ -22122,7 +22349,8 @@
       "animated-counter",
       "button",
       "foundation",
-      "motion"
+      "motion",
+      "utils"
      ]
     },
     "registry": "generated, resolution checked"
@@ -22191,16 +22419,17 @@
       "motion"
      ],
      "registry": [
+      "ai-sim",
       "animated-counter",
       "button",
       "chip-group",
       "foundation",
-      "input",
       "model-picker",
       "motion",
       "segmented-control",
       "switch",
       "text-shimmer",
+      "textarea",
       "utils"
      ]
     },
@@ -22405,6 +22634,7 @@
      ],
      "registry": [
       "agent-approvals",
+      "ai-sim",
       "button",
       "dropdown-menu",
       "foundation",
@@ -22481,6 +22711,7 @@
       "motion"
      ],
      "registry": [
+      "ai-sim",
       "animated-counter",
       "badge",
       "button",
@@ -22770,6 +23001,7 @@
      ],
      "registry": [
       "agent-approvals",
+      "ai-sim",
       "button",
       "dropdown-menu",
       "foundation",
@@ -22931,6 +23163,7 @@
     "kind": "block",
     "category": "ai",
     "path": [
+     "src/blocks/ai/feature-launch-try.tsx",
      "src/blocks/ai/feature-launch.module.css",
      "src/blocks/ai/feature-launch.tsx"
     ],
@@ -22978,12 +23211,16 @@
      ],
      "registry": [
       "agent-approvals",
+      "ai-sim",
       "arc-v2-avatars",
       "button",
+      "checkbox",
       "foundation",
+      "input",
       "motion",
       "switch",
       "text-shimmer",
+      "textarea",
       "utils"
      ]
     },
@@ -23118,6 +23355,7 @@
       "motion"
      ],
      "registry": [
+      "ai-sim",
       "arc-v2-avatars",
       "avatar",
       "button",
@@ -24433,7 +24671,8 @@
    "dependencies": {
     "npm": [
      "@radix-ui/react-dialog",
-     "lucide-react"
+     "lucide-react",
+     "motion"
     ],
     "registry": [
      "action-system",
@@ -24511,10 +24750,507 @@
    "registry": "generated, resolution checked"
   },
   {
+   "localName": "agent-communication-network",
+   "kind": "component",
+   "category": "ai",
+   "path": [
+    "src/components/ai/agent-communication-network/agent-communication-network.module.css",
+    "src/components/ai/agent-communication-network/agent-communication-network.tsx"
+   ],
+   "origin": "original (MIT)",
+   "license": "MIT",
+   "status": "implemented (original)",
+   "variants": {
+    "own": [],
+    "showcase": false,
+    "global": [
+     "light",
+     "dark",
+     "system",
+     "8 accents",
+     "3 densities",
+     "4 brand shapes",
+     "reduced motion"
+    ]
+   },
+   "animation": "own motion (Motion for React)",
+   "responsive": {
+    "widths": [
+     320,
+     375,
+     768,
+     1024,
+     1440
+    ],
+    "passed": true
+   },
+   "accessibility": {
+    "axeLightAndDark": true,
+    "consoleClean": true
+   },
+   "documentation": "docs page with preview, props, usage, source and guidance",
+   "tests": [
+    "render (vitest)",
+    "browser sweep",
+    "browser interaction smoke"
+   ],
+   "dependencies": {
+    "npm": [
+     "lucide-react",
+     "motion"
+    ],
+    "registry": [
+     "ai-sim",
+     "button",
+     "chip-group",
+     "foundation",
+     "kit",
+     "motion",
+     "select"
+    ]
+   },
+   "registry": "generated, resolution checked"
+  },
+  {
+   "localName": "agent-dependency-graph",
+   "kind": "component",
+   "category": "ai",
+   "path": [
+    "src/components/ai/agent-dependency-graph/agent-dependency-graph.module.css",
+    "src/components/ai/agent-dependency-graph/agent-dependency-graph.tsx"
+   ],
+   "origin": "original (MIT)",
+   "license": "MIT",
+   "status": "implemented (original)",
+   "variants": {
+    "own": [],
+    "showcase": false,
+    "global": [
+     "light",
+     "dark",
+     "system",
+     "8 accents",
+     "3 densities",
+     "4 brand shapes",
+     "reduced motion"
+    ]
+   },
+   "animation": "own motion (Motion for React)",
+   "responsive": {
+    "widths": [
+     320,
+     375,
+     768,
+     1024,
+     1440
+    ],
+    "passed": true
+   },
+   "accessibility": {
+    "axeLightAndDark": true,
+    "consoleClean": true
+   },
+   "documentation": "docs page with preview, props, usage, source and guidance",
+   "tests": [
+    "render (vitest)",
+    "browser sweep",
+    "browser interaction smoke"
+   ],
+   "dependencies": {
+    "npm": [
+     "motion"
+    ],
+    "registry": [
+     "ai-sim",
+     "button",
+     "kit",
+     "motion",
+     "segmented-control"
+    ]
+   },
+   "registry": "generated, resolution checked"
+  },
+  {
+   "localName": "agent-execution-replay",
+   "kind": "component",
+   "category": "ai",
+   "path": [
+    "src/components/ai/agent-execution-replay/agent-execution-replay.module.css",
+    "src/components/ai/agent-execution-replay/agent-execution-replay.tsx"
+   ],
+   "origin": "original (MIT)",
+   "license": "MIT",
+   "status": "implemented (original)",
+   "variants": {
+    "own": [],
+    "showcase": false,
+    "global": [
+     "light",
+     "dark",
+     "system",
+     "8 accents",
+     "3 densities",
+     "4 brand shapes",
+     "reduced motion"
+    ]
+   },
+   "animation": "own motion (Motion for React)",
+   "responsive": {
+    "widths": [
+     320,
+     375,
+     768,
+     1024,
+     1440
+    ],
+    "passed": true
+   },
+   "accessibility": {
+    "axeLightAndDark": true,
+    "consoleClean": true
+   },
+   "documentation": "docs page with preview, props, usage, source and guidance",
+   "tests": [
+    "render (vitest)",
+    "browser sweep",
+    "browser interaction smoke"
+   ],
+   "dependencies": {
+    "npm": [
+     "motion"
+    ],
+    "registry": [
+     "ai-sim",
+     "button",
+     "kit",
+     "motion"
+    ]
+   },
+   "registry": "generated, resolution checked"
+  },
+  {
+   "localName": "agent-memory-explorer",
+   "kind": "component",
+   "category": "ai",
+   "path": [
+    "src/components/ai/agent-memory-explorer/agent-memory-explorer.module.css",
+    "src/components/ai/agent-memory-explorer/agent-memory-explorer.tsx"
+   ],
+   "origin": "original (MIT)",
+   "license": "MIT",
+   "status": "implemented (original)",
+   "variants": {
+    "own": [],
+    "showcase": false,
+    "global": [
+     "light",
+     "dark",
+     "system",
+     "8 accents",
+     "3 densities",
+     "4 brand shapes",
+     "reduced motion"
+    ]
+   },
+   "animation": "own motion (Motion for React)",
+   "responsive": {
+    "widths": [
+     320,
+     375,
+     768,
+     1024,
+     1440
+    ],
+    "passed": true
+   },
+   "accessibility": {
+    "axeLightAndDark": true,
+    "consoleClean": true
+   },
+   "documentation": "docs page with preview, props, usage, source and guidance",
+   "tests": [
+    "render (vitest)",
+    "browser sweep",
+    "browser interaction smoke"
+   ],
+   "dependencies": {
+    "npm": [
+     "lucide-react",
+     "motion"
+    ],
+    "registry": [
+     "ai-sim",
+     "button",
+     "foundation",
+     "input",
+     "kit",
+     "motion",
+     "segmented-control"
+    ]
+   },
+   "registry": "generated, resolution checked"
+  },
+  {
+   "localName": "agent-workflow-builder",
+   "kind": "component",
+   "category": "ai",
+   "path": [
+    "src/components/ai/agent-workflow-builder/agent-workflow-builder.module.css",
+    "src/components/ai/agent-workflow-builder/agent-workflow-builder.tsx"
+   ],
+   "origin": "original (MIT)",
+   "license": "MIT",
+   "status": "implemented (original)",
+   "variants": {
+    "own": [
+     "idle",
+     "running",
+     "waiting",
+     "done",
+     "failed"
+    ],
+    "showcase": false,
+    "global": [
+     "light",
+     "dark",
+     "system",
+     "8 accents",
+     "3 densities",
+     "4 brand shapes",
+     "reduced motion"
+    ]
+   },
+   "animation": "own motion (Motion for React)",
+   "responsive": {
+    "widths": [
+     320,
+     375,
+     768,
+     1024,
+     1440
+    ],
+    "passed": true
+   },
+   "accessibility": {
+    "axeLightAndDark": true,
+    "consoleClean": true
+   },
+   "documentation": "docs page with preview, props, usage, source and guidance",
+   "tests": [
+    "render (vitest)",
+    "browser sweep",
+    "browser interaction smoke"
+   ],
+   "dependencies": {
+    "npm": [
+     "lucide-react",
+     "motion"
+    ],
+    "registry": [
+     "ai-sim",
+     "button",
+     "chip-group",
+     "dropdown-menu",
+     "foundation",
+     "input",
+     "motion",
+     "switch",
+     "utils"
+    ]
+   },
+   "registry": "generated, resolution checked"
+  },
+  {
+   "localName": "agent-workspace-activity",
+   "kind": "component",
+   "category": "ai",
+   "path": [
+    "src/components/ai/agent-workspace-activity/agent-workspace-activity.module.css",
+    "src/components/ai/agent-workspace-activity/agent-workspace-activity.tsx"
+   ],
+   "origin": "original (MIT)",
+   "license": "MIT",
+   "status": "implemented (original)",
+   "variants": {
+    "own": [],
+    "showcase": false,
+    "global": [
+     "light",
+     "dark",
+     "system",
+     "8 accents",
+     "3 densities",
+     "4 brand shapes",
+     "reduced motion"
+    ]
+   },
+   "animation": "own motion (Motion for React)",
+   "responsive": {
+    "widths": [
+     320,
+     375,
+     768,
+     1024,
+     1440
+    ],
+    "passed": true
+   },
+   "accessibility": {
+    "axeLightAndDark": true,
+    "consoleClean": true
+   },
+   "documentation": "docs page with preview, props, usage, source and guidance",
+   "tests": [
+    "render (vitest)",
+    "browser sweep",
+    "browser interaction smoke"
+   ],
+   "dependencies": {
+    "npm": [
+     "lucide-react",
+     "motion"
+    ],
+    "registry": [
+     "ai-sim",
+     "button",
+     "foundation",
+     "kit",
+     "motion",
+     "segmented-control",
+     "utils"
+    ]
+   },
+   "registry": "generated, resolution checked"
+  },
+  {
+   "localName": "approval-workflow",
+   "kind": "component",
+   "category": "ai",
+   "path": [
+    "src/components/ai/approval-workflow/approval-workflow.module.css",
+    "src/components/ai/approval-workflow/approval-workflow.tsx"
+   ],
+   "origin": "original (MIT)",
+   "license": "MIT",
+   "status": "implemented (original)",
+   "variants": {
+    "own": [],
+    "showcase": false,
+    "global": [
+     "light",
+     "dark",
+     "system",
+     "8 accents",
+     "3 densities",
+     "4 brand shapes",
+     "reduced motion"
+    ]
+   },
+   "animation": "own motion (Motion for React)",
+   "responsive": {
+    "widths": [
+     320,
+     375,
+     768,
+     1024,
+     1440
+    ],
+    "passed": true
+   },
+   "accessibility": {
+    "axeLightAndDark": true,
+    "consoleClean": true
+   },
+   "documentation": "docs page with preview, props, usage, source and guidance",
+   "tests": [
+    "render (vitest)",
+    "browser sweep",
+    "browser interaction smoke"
+   ],
+   "dependencies": {
+    "npm": [
+     "lucide-react",
+     "motion"
+    ],
+    "registry": [
+     "ai-sim",
+     "button",
+     "foundation",
+     "input",
+     "motion",
+     "utils"
+    ]
+   },
+   "registry": "generated, resolution checked"
+  },
+  {
+   "localName": "context-compaction",
+   "kind": "component",
+   "category": "ai",
+   "path": [
+    "src/components/ai/context-compaction/context-compaction.module.css",
+    "src/components/ai/context-compaction/context-compaction.tsx"
+   ],
+   "origin": "original (MIT)",
+   "license": "MIT",
+   "status": "implemented (original)",
+   "variants": {
+    "own": [],
+    "showcase": false,
+    "global": [
+     "light",
+     "dark",
+     "system",
+     "8 accents",
+     "3 densities",
+     "4 brand shapes",
+     "reduced motion"
+    ]
+   },
+   "animation": "own motion (Motion for React)",
+   "responsive": {
+    "widths": [
+     320,
+     375,
+     768,
+     1024,
+     1440
+    ],
+    "passed": true
+   },
+   "accessibility": {
+    "axeLightAndDark": true,
+    "consoleClean": true
+   },
+   "documentation": "docs page with preview, props, usage, source and guidance",
+   "tests": [
+    "render (vitest)",
+    "browser sweep",
+    "browser interaction smoke"
+   ],
+   "dependencies": {
+    "npm": [
+     "lucide-react",
+     "motion"
+    ],
+    "registry": [
+     "ai-sim",
+     "button",
+     "foundation",
+     "kit",
+     "motion",
+     "switch",
+     "utils"
+    ]
+   },
+   "registry": "generated, resolution checked"
+  },
+  {
    "localName": "memory-review",
    "kind": "component",
    "category": "ai",
    "path": [
+    "src/components/ai/memory-review/memory-review.module.css",
     "src/components/ai/memory-review/memory-review.tsx"
    ],
    "origin": "original (MIT)",
@@ -24533,7 +25269,7 @@
      "reduced motion"
     ]
    },
-   "animation": "through button, switch",
+   "animation": "own motion (CSS)",
    "responsive": {
     "widths": [
      320,
@@ -24565,10 +25301,132 @@
    "registry": "generated, resolution checked"
   },
   {
+   "localName": "multi-agent-task-board",
+   "kind": "component",
+   "category": "ai",
+   "path": [
+    "src/components/ai/multi-agent-task-board/multi-agent-task-board.module.css",
+    "src/components/ai/multi-agent-task-board/multi-agent-task-board.tsx"
+   ],
+   "origin": "original (MIT)",
+   "license": "MIT",
+   "status": "implemented (original)",
+   "variants": {
+    "own": [],
+    "showcase": false,
+    "global": [
+     "light",
+     "dark",
+     "system",
+     "8 accents",
+     "3 densities",
+     "4 brand shapes",
+     "reduced motion"
+    ]
+   },
+   "animation": "own motion (Motion for React)",
+   "responsive": {
+    "widths": [
+     320,
+     375,
+     768,
+     1024,
+     1440
+    ],
+    "passed": true
+   },
+   "accessibility": {
+    "axeLightAndDark": true,
+    "consoleClean": true
+   },
+   "documentation": "docs page with preview, props, usage, source and guidance",
+   "tests": [
+    "render (vitest)",
+    "browser sweep",
+    "browser interaction smoke"
+   ],
+   "dependencies": {
+    "npm": [
+     "lucide-react",
+     "motion"
+    ],
+    "registry": [
+     "ai-sim",
+     "button",
+     "dropdown-menu",
+     "foundation",
+     "kit",
+     "motion",
+     "segmented-control",
+     "utils"
+    ]
+   },
+   "registry": "generated, resolution checked"
+  },
+  {
+   "localName": "parallel-execution-timeline",
+   "kind": "component",
+   "category": "ai",
+   "path": [
+    "src/components/ai/parallel-execution-timeline/parallel-execution-timeline.module.css",
+    "src/components/ai/parallel-execution-timeline/parallel-execution-timeline.tsx"
+   ],
+   "origin": "original (MIT)",
+   "license": "MIT",
+   "status": "implemented (original)",
+   "variants": {
+    "own": [],
+    "showcase": false,
+    "global": [
+     "light",
+     "dark",
+     "system",
+     "8 accents",
+     "3 densities",
+     "4 brand shapes",
+     "reduced motion"
+    ]
+   },
+   "animation": "own motion (Motion for React)",
+   "responsive": {
+    "widths": [
+     320,
+     375,
+     768,
+     1024,
+     1440
+    ],
+    "passed": true
+   },
+   "accessibility": {
+    "axeLightAndDark": true,
+    "consoleClean": true
+   },
+   "documentation": "docs page with preview, props, usage, source and guidance",
+   "tests": [
+    "render (vitest)",
+    "browser sweep",
+    "browser interaction smoke"
+   ],
+   "dependencies": {
+    "npm": [
+     "motion"
+    ],
+    "registry": [
+     "ai-sim",
+     "kit",
+     "motion",
+     "segmented-control"
+    ]
+   },
+   "registry": "generated, resolution checked"
+  },
+  {
    "localName": "prompt-variables",
    "kind": "component",
    "category": "ai",
    "path": [
+    "src/components/ai/prompt-variables/prompt-variables.module.css",
     "src/components/ai/prompt-variables/prompt-variables.tsx"
    ],
    "origin": "original (MIT)",
@@ -24587,7 +25445,69 @@
      "reduced motion"
     ]
    },
-   "animation": "through copy-button, input",
+   "animation": "own motion (Motion for React)",
+   "responsive": {
+    "widths": [
+     320,
+     375,
+     768,
+     1024,
+     1440
+    ],
+    "passed": true
+   },
+   "accessibility": {
+    "axeLightAndDark": true,
+    "consoleClean": true
+   },
+   "documentation": "docs page with preview, props, usage, source and guidance",
+   "tests": [
+    "render (vitest)",
+    "browser sweep",
+    "browser interaction smoke"
+   ],
+   "dependencies": {
+    "npm": [
+     "motion"
+    ],
+    "registry": [
+     "copy-button",
+     "input",
+     "kit",
+     "motion"
+    ]
+   },
+   "registry": "generated, resolution checked"
+  },
+  {
+   "localName": "recovery-retry-flow",
+   "kind": "component",
+   "category": "ai",
+   "path": [
+    "src/components/ai/recovery-retry-flow/recovery-retry-flow.module.css",
+    "src/components/ai/recovery-retry-flow/recovery-retry-flow.tsx"
+   ],
+   "origin": "original (MIT)",
+   "license": "MIT",
+   "status": "implemented (original)",
+   "variants": {
+    "own": [
+     "transient",
+     "rate-limited",
+     "persistent"
+    ],
+    "showcase": false,
+    "global": [
+     "light",
+     "dark",
+     "system",
+     "8 accents",
+     "3 densities",
+     "4 brand shapes",
+     "reduced motion"
+    ]
+   },
+   "animation": "own motion (CSS)",
    "responsive": {
     "widths": [
      320,
@@ -24613,10 +25533,11 @@
      "lucide-react"
     ],
     "registry": [
-     "copy-button",
+     "ai-sim",
+     "button",
      "foundation",
-     "input",
-     "kit"
+     "segmented-control",
+     "switch"
     ]
    },
    "registry": "generated, resolution checked"
@@ -24626,6 +25547,7 @@
    "kind": "component",
    "category": "ai",
    "path": [
+    "src/components/ai/response-versions/response-versions.module.css",
     "src/components/ai/response-versions/response-versions.tsx"
    ],
    "origin": "original (MIT)",
@@ -24644,7 +25566,7 @@
      "reduced motion"
     ]
    },
-   "animation": "through button, copy-button",
+   "animation": "own motion (Motion for React)",
    "responsive": {
     "widths": [
      320,
@@ -24667,13 +25589,138 @@
    ],
    "dependencies": {
     "npm": [
-     "lucide-react"
+     "lucide-react",
+     "motion"
     ],
     "registry": [
      "button",
      "copy-button",
      "foundation",
-     "kit"
+     "kit",
+     "motion"
+    ]
+   },
+   "registry": "generated, resolution checked"
+  },
+  {
+   "localName": "token-budget-forecast",
+   "kind": "component",
+   "category": "ai",
+   "path": [
+    "src/components/ai/token-budget-forecast/token-budget-forecast.module.css",
+    "src/components/ai/token-budget-forecast/token-budget-forecast.tsx"
+   ],
+   "origin": "original (MIT)",
+   "license": "MIT",
+   "status": "implemented (original)",
+   "variants": {
+    "own": [],
+    "showcase": false,
+    "global": [
+     "light",
+     "dark",
+     "system",
+     "8 accents",
+     "3 densities",
+     "4 brand shapes",
+     "reduced motion"
+    ]
+   },
+   "animation": "own motion (Motion for React)",
+   "responsive": {
+    "widths": [
+     320,
+     375,
+     768,
+     1024,
+     1440
+    ],
+    "passed": true
+   },
+   "accessibility": {
+    "axeLightAndDark": true,
+    "consoleClean": true
+   },
+   "documentation": "docs page with preview, props, usage, source and guidance",
+   "tests": [
+    "render (vitest)",
+    "browser sweep",
+    "browser interaction smoke"
+   ],
+   "dependencies": {
+    "npm": [
+     "lucide-react",
+     "motion"
+    ],
+    "registry": [
+     "ai-sim",
+     "button",
+     "foundation",
+     "kit",
+     "motion",
+     "slider",
+     "utils"
+    ]
+   },
+   "registry": "generated, resolution checked"
+  },
+  {
+   "localName": "tool-call-inspector",
+   "kind": "component",
+   "category": "ai",
+   "path": [
+    "src/components/ai/tool-call-inspector/tool-call-inspector.module.css",
+    "src/components/ai/tool-call-inspector/tool-call-inspector.tsx"
+   ],
+   "origin": "original (MIT)",
+   "license": "MIT",
+   "status": "implemented (original)",
+   "variants": {
+    "own": [],
+    "showcase": false,
+    "global": [
+     "light",
+     "dark",
+     "system",
+     "8 accents",
+     "3 densities",
+     "4 brand shapes",
+     "reduced motion"
+    ]
+   },
+   "animation": "own motion (Motion for React)",
+   "responsive": {
+    "widths": [
+     320,
+     375,
+     768,
+     1024,
+     1440
+    ],
+    "passed": true
+   },
+   "accessibility": {
+    "axeLightAndDark": true,
+    "consoleClean": true
+   },
+   "documentation": "docs page with preview, props, usage, source and guidance",
+   "tests": [
+    "render (vitest)",
+    "browser sweep",
+    "browser interaction smoke"
+   ],
+   "dependencies": {
+    "npm": [
+     "lucide-react",
+     "motion"
+    ],
+    "registry": [
+     "ai-sim",
+     "button",
+     "foundation",
+     "motion",
+     "segmented-control",
+     "utils"
     ]
    },
    "registry": "generated, resolution checked"
@@ -25304,7 +26351,7 @@
      "reduced motion"
     ]
    },
-   "animation": "own motion (CSS)",
+   "animation": "own motion (Motion for React)",
    "responsive": {
     "widths": [
      320,
@@ -25326,9 +26373,12 @@
     "browser interaction smoke"
    ],
    "dependencies": {
-    "npm": [],
+    "npm": [
+     "motion"
+    ],
     "registry": [
      "chart-core",
+     "motion",
      "radial-chart",
      "segmented-control"
     ]
@@ -25572,7 +26622,8 @@
    ],
    "dependencies": {
     "npm": [
-     "lucide-react"
+     "lucide-react",
+     "motion"
     ],
     "registry": [
      "button",
@@ -26060,6 +27111,7 @@
      "copy-button",
      "foundation",
      "motion",
+     "segmented-control",
      "utils"
     ]
    },
@@ -26506,6 +27558,8 @@
    "kind": "block",
    "category": "dashboards",
    "path": [
+    "src/blocks/dashboards/stat-row-demo.module.css",
+    "src/blocks/dashboards/stat-row-demo.tsx",
     "src/blocks/dashboards/stat-row.module.css",
     "src/blocks/dashboards/stat-row.tsx"
    ],
@@ -26553,6 +27607,7 @@
     "registry": [
      "kit",
      "motion",
+     "segmented-control",
      "skeleton",
      "sparkline"
     ]
@@ -27345,7 +28400,7 @@
      "reduced motion"
     ]
    },
-   "animation": "through contact-section, copy-button, depth-gallery, gallery-layouts, story-expander, template-shell, text-reveal",
+   "animation": "through contact-section, copy-button, depth-gallery, faq-section, gallery-layouts, story-expander, template-shell, text-reveal",
    "responsive": {
     "widths": [
      320,
@@ -27374,6 +28429,7 @@
      "contact-section",
      "copy-button",
      "depth-gallery",
+     "faq-section",
      "foundation",
      "gallery-layouts",
      "story-expander",

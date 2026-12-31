@@ -78,8 +78,10 @@ export function FormField({ label, children, hint, error, success, validating = 
 
   const over = maxLength !== undefined && length > maxLength;
   const invalid = (Boolean(error) && !validating) || over;
-  const tone: Tone = validating ? "pending" : error ? "error" : success ? "success" : hint ? "hint" : null;
-  const text = validating ? validatingText : error || success || hint;
+  // Over the soft limit the hint gives way to what to do about it; a caller's own error still wins.
+  const tooLong = over && !error && !validating;
+  const tone: Tone = validating ? "pending" : error || tooLong ? "error" : success ? "success" : hint ? "hint" : null;
+  const text = validating ? validatingText : error || (tooLong ? `Shorten this to ${maxLength} characters` : success || hint);
   const messageId = tone ? `${controlId}-message` : undefined;
   const countId = maxLength !== undefined ? `${controlId}-count` : undefined;
 
@@ -159,7 +161,7 @@ function MessageLine({ id, tone, text, reduced }: { id?: string; tone: Tone; tex
           initial={reduced ? { opacity: 0 } : { opacity: 0, y: offset, filter: `blur(${motionTokens.blur.subtle}px)` }}
           animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
           exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: 3, filter: `blur(${motionTokens.blur.subtle}px)`, transition: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] } }}
-          transition={reduced ? { duration: motionTokens.duration.instant } : { duration: motionTokens.duration.standard, ease }}>
+          transition={reduced ? { duration: motionTokens.duration.instant } : { duration: motionTokens.duration.standard, delay: motionTokens.duration.instant, ease }}>
           {tone === "pending" ? <span className={styles.spinner} aria-hidden="true" /> : tone === "error" ? <Icon icon={AlertCircleIcon} size={iconSize.sm} /> : tone === "success" ? <Icon icon={Tick02Icon} size={iconSize.sm} /> : null}
           <span>{text}</span>
         </motion.p> : null}

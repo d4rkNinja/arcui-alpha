@@ -10,7 +10,7 @@ import "../core/chart.module.css";
 import { ChartFrame } from '../core/chart'
 
 export interface WaffleCategory {
-  /** Stable identity. Cells keep following their category when the data changes, so a new dataset flows instead of repainting. */
+  /** Stable identity, used to keep the colour, focus and legend row of a category across datasets. */
   key: string;
   /** Name in the legend, the tooltip, and the data table. */
   label: string;
@@ -49,7 +49,7 @@ export interface WaffleChartProps {
   loading?: boolean
 }
 
-type Cell = { id: number; key: string | null; slot: number };
+type Cell = { key: string | null; slot: number };
 type Pointer = { key: string; slot: number } | null;
 
 const { spring } = motionTokens;
@@ -78,30 +78,6 @@ function allocate(data: WaffleCategory[], total: number, cells: number): number[
   return counts;
 }
 
-/**
- * Hands cells to categories while moving as few as possible: each category keeps the cells it already had,
- * surplus cells join the categories that grew, and every block takes its cells in their previous order so paths never cross.
- */
-function reassign(previous: Cell[], data: WaffleCategory[], counts: number[]): Cell[] {
-  const bySlot = [...previous].sort((a, b) => a.slot - b.slot);
-  const kept = new Map<string, Cell[]>();
-  const pool: Cell[] = [];
-  const want = new Map(data.map((item, index) => [item.key, counts[index]]));
-  for (const cell of bySlot) {
-    const list = cell.key !== null ? kept.get(cell.key) ?? [] : [];
-    if (cell.key !== null && list.length < (want.get(cell.key) ?? 0)) { list.push(cell); kept.set(cell.key, list); } else pool.push(cell);
-  }
-  const next: Cell[] = [];
-  let slot = 0;
-  data.forEach((item, index) => {
-    const own = kept.get(item.key) ?? [];
-    while (own.length < counts[index]! && pool.length) own.push(pool.shift()!);
-    own.sort((a, b) => a.slot - b.slot).forEach(cell => next.push({ id: cell.id, key: item.key, slot: slot++ }));
-  });
-  pool.forEach(cell => next.push({ id: cell.id, key: null, slot: slot++ }));
-  return next.sort((a, b) => a.id - b.id);
-}
-
 /** A share that rolls to its new value on a spring and holds its width with tabular figures. */
 function Rolling({ value, decimals, reduced }: { value: number; decimals: number; reduced: boolean }) {
   const shown = useMotionValue(value);
@@ -126,16 +102,13 @@ export function WaffleChart({ data, label, unit = "", formatValue, rows = 10, co
   const empty = !data.length || total <= 0;
   const accent = accentKey === undefined ? data[0]?.key ?? null : accentKey;
 
-  // Cells are persistent objects; each data change reassigns them so they travel instead of repainting.
+  // A cell is a place, not an object: it stays put and changes category, so a new dataset sweeps across the grid instead of squares crossing each other.
   const signature = `${count}|${data.map(item => `${item.key}:${item.value}`).join(",")}`;
   const counts = useMemo(() => allocate(data, total, count), [signature]); // eslint-disable-line react-hooks/exhaustive-deps
-  const [cells, setCells] = useState(() => reassign(Array.from({ length: count }, (_, id) => ({ id, key: null, slot: id })), data, counts));
-  const [seen, setSeen] = useState(signature);
-  if (seen !== signature) {
-    setSeen(signature);
-    const base = Array.from({ length: count }, (_, id) => cells[id] ?? { id, key: null, slot: id });
-    setCells(reassign(base, data, counts));
-  }
+  const cells = useMemo<Cell[]>(() => {
+    const keys = data.flatMap((item, index) => Array<string>(counts[index]!).fill(item.key));
+    return Array.from({ length: count }, (_, slot) => ({ key: keys[slot] ?? null, slot }));
+  }, [signature]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const [ownActive, setOwnActive] = useState<string | null>(defaultActiveKey);
   const pinned = activeKey !== undefined ? activeKey : ownActive;
@@ -256,9 +229,9 @@ export function WaffleChart({ data, label, unit = "", formatValue, rows = 10, co
           const { x, y } = place(cell.slot);
           const on = cell.key !== null && cell.key === active;
           const shown = inView || reduced;
-          return <motion.span key={cell.id} className={styles.cell} aria-hidden="true"
+          return <motion.span key={cell.slot} className={styles.cell} aria-hidden="true"
             data-on={on || undefined} data-cursor={pointer?.slot === cell.slot || undefined} data-empty={cell.key === null || undefined} data-shape={shapeOf(cell.key)}
-            style={{ width: size, height: size, "--cell": colorOf(cell.key) } as CSSProperties}
+            style={{ width: size, height: size, "--cell": colorOf(cell.key), "--order": Math.floor(cell.slot / rows) } as CSSProperties}
             initial={reduced ? false : { x, y, scale: .94, opacity: 0 }}
             animate={shown ? { x, y, scale: 1, opacity: cell.key === null ? 0 : 1 } : { x, y, scale: .94, opacity: 0 }}
             transition={reduced ? { duration: 0 } : {

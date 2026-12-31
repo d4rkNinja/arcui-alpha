@@ -13,10 +13,27 @@ import styles from "./text-morph.module.css";
  */
 export interface TextMorphProps { children: string; as?: "span" | "div" | "p" | "strong" | "h1" | "h2" | "h3"; className?: string; id?: string }
 
-/** Letters match by character and occurrence, so the second "i" in one string pairs with the second "i" in the next. */
-function toGlyphs(text: string) {
-  const seen = new Map<string, number>();
-  return Array.from(text).map(char => { const count = seen.get(char) ?? 0; seen.set(char, count + 1); return { char, key: `${char}-${count}` }; });
+type Glyph = { char: string; key: string };
+
+/**
+ * Keys for the letters of `next`. Only runs of two or more letters that both labels share, in order, keep their keys
+ * and glide. Lone matches would fly across the word through each other, so those letters are replaced in place.
+ */
+export function carryGlyphs(previous: Glyph[], next: string, round: number): Glyph[] {
+  const a = previous.map(glyph => glyph.char), b = Array.from(next);
+  // Longest common subsequence, then keep the runs that are adjacent on both sides.
+  const size = Array.from({ length: a.length + 1 }, () => new Array<number>(b.length + 1).fill(0));
+  for (let i = a.length - 1; i >= 0; i--)
+    for (let j = b.length - 1; j >= 0; j--) size[i]![j] = a[i] === b[j] ? size[i + 1]![j + 1]! + 1 : Math.max(size[i + 1]![j]!, size[i]![j + 1]!);
+  const pairs: [number, number][] = [];
+  for (let i = 0, j = 0; i < a.length && j < b.length;) {
+    if (a[i] === b[j]) pairs.push([i++, j++]);
+    else if (size[i + 1]![j]! >= size[i]![j + 1]!) i++;
+    else j++;
+  }
+  const joins = (x: [number, number] | undefined, y: [number, number] | undefined) => !!x && !!y && y[0] === x[0] + 1 && y[1] === x[1] + 1;
+  const kept = new Map(pairs.filter((pair, at) => joins(pairs[at - 1], pair) || joins(pair, pairs[at + 1])).map(([i, j]) => [j, previous[i]!.key]));
+  return b.map((char, j) => ({ char, key: kept.get(j) ?? `${round}-${j}` }));
 }
 const measure = (element: HTMLElement) => parseFloat(getComputedStyle(element).width);
 
@@ -30,15 +47,17 @@ export function TextMorph({ children, as = "span", className, id }: TextMorphPro
   const reduced = useReducedMotion();
   const track = useRef<HTMLSpanElement>(null);
   const width = useMotionValue<number | "auto">("auto");
-  const glyphs = useMemo(() => toGlyphs(children), [children]);
-  // The previous label tells which letters are new, so only those stagger, in reading order.
-  const [labels, setLabels] = useState({ current: children, previous: children });
-  if (labels.current !== children) setLabels({ current: children, previous: labels.current });
+  // Letter keys carry over from the label before, so only new letters stagger, in reading order.
+  const [held, setHeld] = useState(() => ({ text: children, glyphs: carryGlyphs([], children, 0), kept: new Set<string>(), round: 0 }));
+  if (held.text !== children) {
+    const round = held.round + 1;
+    setHeld({ text: children, glyphs: carryGlyphs(held.glyphs, children, round), kept: new Set(held.glyphs.map(glyph => glyph.key)), round });
+  }
+  const glyphs = held.glyphs;
   const orders = useMemo(() => {
-    const kept = new Set(toGlyphs(labels.previous).map(glyph => glyph.key));
-    const fresh = glyphs.map(glyph => !kept.has(glyph.key));
+    const fresh = held.glyphs.map(glyph => !held.kept.has(glyph.key));
     return fresh.map((isNew, index) => isNew ? fresh.slice(0, index).filter(Boolean).length : 0);
-  }, [glyphs, labels.previous]);
+  }, [held]);
 
   // Keep one numeric width through rapid updates. Intrinsic font changes are not label swaps, so they jump.
   useLayoutEffect(() => {
@@ -65,11 +84,12 @@ export function TextMorph({ children, as = "span", className, id }: TextMorphPro
       <AnimatePresence mode="popLayout" initial={false}>
         {glyphs.map(({ char, key }, index) => {
           const order = orders[index] ?? 0;
+          // New letters wait until the gliding ones have all but arrived, so they never print over one still travelling.
           return <motion.span key={key} layout={reduced ? false : "position"} className={styles.glyph}
             initial={reduced ? false : { opacity: 0, y: "0.08em", filter: `blur(${motionTokens.blur.glyph}px)` }}
             animate={{ opacity: 1, y: "0em", filter: "blur(0px)" }}
             exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: "-0.06em", filter: `blur(${motionTokens.blur.glyph}px)`, transition: { duration: motionTokens.duration.exit, ease: exitEase } }}
-            transition={reduced ? { duration: 0 } : { layout: glide, default: { duration: motionTokens.duration.standard, ease: enterEase, delay: motionTokens.stagger.word * .75 + Math.min(order, 8) * motionTokens.stagger.item * .4 } }}>
+            transition={reduced ? { duration: 0 } : { layout: glide, default: { duration: motionTokens.duration.standard, ease: enterEase, delay: motionTokens.duration.standard + Math.min(order, 8) * motionTokens.stagger.item * .4 } }}>
             {char === " " ? "\u00a0" : char}
           </motion.span>;
         })}

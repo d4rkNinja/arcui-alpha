@@ -7,6 +7,9 @@
 .scroller[data-scrolls] { max-height: var(--timeline-height); overflow-y: auto; overscroll-behavior: contain; scrollbar-color: var(--border-strong) transparent; scrollbar-width: thin; mask-image: linear-gradient(to bottom, var(--static-black) calc(100% - var(--timeline-feather)), transparent); transition: --timeline-feather var(--duration-standard) var(--ease-standard); }
 /* While more updates wait below, the last visible row fades into the edge instead of being cut. */
 .scroller[data-more] { --timeline-feather: calc(var(--unit) * 9); }
+/* Loading and empty hold the feed's height, so the surface around it does not jump between states. */
+.scroller[data-scrolls]:has(> .skeleton, > .empty) { min-height: var(--timeline-height); }
+.scroller[data-scrolls]:has(> .empty) { display: grid; align-content: center; }
 .group { position: relative; }
 .group[data-entering] { overflow: clip; }
 /* Day labels stay pinned while their updates scroll under them. Set --timeline-surface when the feed sits on another surface. */
@@ -36,7 +39,8 @@
 button.trigger { grid-template-columns: minmax(0, 1fr) auto calc(var(--unit) * 4); cursor: pointer; }
 @media (hover: hover) and (pointer: fine) { button.trigger:hover { background: var(--surface-muted); } }
 button.trigger:active { background: var(--surface-muted); }
-button.trigger:focus-visible { outline: var(--focus-outline-width) solid var(--accent); outline-offset: calc(-1 * var(--focus-outline-width)); }
+/* Inside the row: the scrolling feed would clip a ring drawn outside it. */
+button.trigger { --focus-outline-offset: calc(-1 * var(--focus-outline-width)); }
 .trigger[aria-expanded="true"] .chevron { color: var(--link-accent); }
 .text { display: grid; min-width: 0; gap: var(--space-0-5); }
 .title { color: var(--text-secondary); font-size: var(--text-base); line-height: var(--line-sm); }

@@ -212,7 +212,12 @@ export function UsageBilling({
     setDrafts((cur) => { const rest = { ...cur }; delete rest[a.id]; return rest })
     setAlertList(alerts.map((x) => (x.id === a.id ? { ...x, amount: n } : x)).sort((x, y) => x.amount - y.amount))
   }
-  const addAlert = () => setAlertList([...alerts, { id: `n${alerts.length + 1}-${Date.now()}`, amount: Math.round(budget * 0.9), email: true, slack: false }])
+  // A new alert starts at a level nothing else watches: 90% of budget, then each step of 5% below it.
+  const addAlert = () => {
+    const taken = new Set(alerts.map(amountOf))
+    const amount = [0.9, 0.95, 1, 0.85, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.25].map((share) => Math.round(budget * share)).find((n) => !taken.has(n)) ?? Math.round(budget * 1.1)
+    setAlertList([...alerts, { id: `n${alerts.length + 1}-${Date.now()}`, amount, email: true, slack: false }].sort((x, y) => x.amount - y.amount))
+  }
 
   const openSheet = () => {
     setUpgrading('idle')

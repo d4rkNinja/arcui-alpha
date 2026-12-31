@@ -3,7 +3,7 @@ import { AnimatePresence, LayoutGroup, motion, useMotionValue, useSpring, useTra
 import { AArrowUp, Bell, ChevronLeft, ChevronRight, Code2, Headphones, Presentation, Users, Volume2, type LucideIcon, PenLine } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { fade, pressIcon, transitions } from '../../../design-system/motion/presets'
-import { iconSize, spring } from '../../../design-system/tokens/tokens'
+import { duration, iconSize, spring } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { clamp, cx } from '../../../utilities/cx'
 import { v2Avatar } from '../../../utilities/arc/v2-avatars'
@@ -242,6 +242,9 @@ export function QuickSettings({
   const enabled = channels.filter((c) => chan[c.id]).length
   const activeMode = focusModes.find((f) => f.id === focus?.mode)
   const morph = reduced ? transitions.instant : transitions.morph
+  // The view being left clears first; the next one fades up as the surface opens, so controls never print over tiles.
+  const leave = { duration: reduced ? 0 : duration.instant }
+  const arrive = reduced ? transitions.instant : { ...transitions.enter, delay: duration.instant }
   const surface = (key: string) => <motion.span layoutId={reduced ? undefined : `${uid}-${key}`} className={css.surface} style={{ borderRadius: 'var(--radius-panel)' }} transition={morph} aria-hidden="true" />
 
   const tile = (kind: 'focus' | 'notifications' | 'presenting', title: string, state: string, on: boolean, Icon: LucideIcon, toggle: () => void, wide = false) => {
@@ -288,7 +291,7 @@ export function QuickSettings({
         <div className={css.board}>
           <AnimatePresence initial={false} mode="popLayout">
             {detail === null ? (
-              <motion.div key="tiles" className={css.tiles} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: transitions.exit }} transition={transitions.enter}>
+              <motion.div key="tiles" className={css.tiles} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: leave }} transition={arrive}>
                 {tile('focus', 'Focus', focus ? `${activeMode?.label ?? 'On'} until ${focus.until}` : 'Off', !!focus, Headphones, toggleFocus, true)}
                 {tile('notifications', 'Notifications', notifications ? `${enabled} of ${channels.length} channels` : 'Muted', notifications, Bell, () => setNotifications((v) => !v))}
                 {tile('presenting', 'Presenting', presenting ? 'Previews hidden' : 'Off', presenting, Presentation, () => setPresenting((v) => !v))}
@@ -298,7 +301,7 @@ export function QuickSettings({
                 </div>
               </motion.div>
             ) : (
-              <motion.div key={detail} className={css.detail} role="region" aria-label={detail === 'focus' ? 'Focus options' : 'Notification options'} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: transitions.exit }} transition={transitions.enter}>
+              <motion.div key={detail} className={css.detail} role="region" aria-label={detail === 'focus' ? 'Focus options' : 'Notification options'} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: leave }} transition={arrive}>
                 {surface(detail)}
                 {detail === 'focus' ? (
                   <>

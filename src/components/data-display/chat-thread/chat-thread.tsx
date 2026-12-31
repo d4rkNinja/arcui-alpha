@@ -630,7 +630,7 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
                           initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={reduced ? { duration: 0 } : { height: GROW, opacity: { duration: duration.fast } }}>
                           <ul className={styles.reactions} aria-label={t.reactions}>
                             <AnimatePresence initial={false} mode="popLayout">
-                              {message.reactions.map(reaction => <motion.li key={reaction.emoji} layout={!reduced}
+                              {message.reactions.map(reaction => <motion.li key={reaction.emoji} layout={!reduced} layoutDependency={message.reactions?.length}
                                 initial={reduced ? { opacity: 0 } : { opacity: 0, scale: .7 }} animate={{ opacity: 1, scale: 1 }} exit={reduced ? { opacity: 0 } : { opacity: 0, scale: .7 }} transition={POP}>
                                 <button type="button" className={styles.reaction} aria-pressed={!!reaction.mine} aria-label={t.reactionCount(reaction.emoji, reaction.count, !!reaction.mine)} onClick={() => react(message.id, reaction.emoji)}>
                                   <span aria-hidden="true">{reaction.emoji}</span><Count value={reaction.count} reduced={reduced} />
@@ -646,7 +646,7 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
                             : t[status]}
                         </span>}
                         {seenBy.length > 0 && <span className={styles.readers} role="img" aria-label={t.readBy(seenBy.map(entry => entry.name))}>
-                          {seenBy.map(entry => <motion.span key={entry.id} layoutId={reduced ? undefined : `${uid}-receipt-${entry.id}`} className={styles.reader} transition={SETTLE}>
+                          {seenBy.map(entry => <motion.span key={entry.id} layoutId={reduced ? undefined : `${uid}-receipt-${entry.id}`} layoutDependency={message.id} className={styles.reader} transition={SETTLE}>
                             <Avatar person={entry} size={16} />
                           </motion.span>)}
                         </span>}

@@ -1,0 +1,30 @@
+.scene {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  width: min(100%, calc(var(--unit) * 108));
+  min-width: 0;
+  margin-inline: auto;
+}
+
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: var(--card-pad);
+  border: var(--border-width) solid var(--card-edge);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+}
+
+.title { margin: 0; font-size: var(--text-base); font-weight: var(--weight-medium); line-height: var(--leading-snug); }
+.note { margin: 0; color: var(--text-muted); font-size: var(--text-sm); line-height: var(--leading-body); }
+/* Three rows of room in every view, so switching never resizes the card. Views slide inside it. */
+.stage { position: relative; min-height: calc(var(--text-sm) * var(--leading-body) * 6 + var(--space-3) * 2); font-size: var(--text-sm); line-height: var(--leading-body); }
+.list { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.list li, .empty { display: grid; min-width: 0; }
+.empty { align-content: center; justify-items: center; text-align: center; min-height: calc(var(--text-sm) * var(--leading-body) * 6 + var(--space-3) * 2); }

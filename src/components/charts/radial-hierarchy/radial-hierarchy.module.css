@@ -23,7 +23,7 @@ button.center:focus-visible { outline: var(--focus-outline-width) solid var(--ac
 .row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto calc(var(--unit) * 12); align-items: center; column-gap: var(--space-3); width: 100%; min-height: var(--control-height-lg); padding: var(--space-1) var(--space-2); border: 0; border-radius: var(--radius-control); background: transparent; color: var(--foreground); font: inherit; text-align: start; cursor: default; transition: background-color var(--duration-fast) var(--ease-standard), scale var(--duration-fast) var(--ease-standard); }
 .row[data-zoom] { cursor: pointer; }
 .row[data-zoom]:active { scale: var(--press-scale); }
-.row:focus-visible { outline: var(--focus-outline-width) solid var(--accent); outline-offset: calc(-1 * var(--focus-outline-width)); }
+.row:focus-visible { --focus-outline-offset: calc(-1 * var(--focus-outline-width)); outline: var(--focus-outline-width) solid var(--accent); }
 .row[data-on] { background: var(--highlight); }
 .rowName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rowValue { font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; white-space: nowrap; }

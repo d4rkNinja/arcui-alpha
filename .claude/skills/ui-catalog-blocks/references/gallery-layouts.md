@@ -45,7 +45,7 @@ Used by: `portfolio-site`.
 
 ## Density
 
-Follows the density mode through `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-12`, `--space-16`, `--space-3`, `--space-4`.
+Follows the density mode through `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-16`, `--space-3`, `--space-4`.
 
 ## Motion
 

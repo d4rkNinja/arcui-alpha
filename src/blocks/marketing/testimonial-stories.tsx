@@ -9,6 +9,7 @@ import { blur, distance, iconSize } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { cx } from '../../utilities/cx'
 import { sceneArt, type Scene } from './testimonial-stories-art'
+import { useReveal } from './customer-logos-reveal'
 import styles from './testimonial-stories.module.css'
 
 /** One story: a person, their role and a quote. Sample data, not real customers. */
@@ -54,6 +55,7 @@ const scenes: Scene[] = ['window', 'studio', 'evening']
 /** Portrait led stories: a large portrait and quote that change together, with a reading view that opens the longer story. */
 export function TestimonialStories({ items = stories, caption = 'Teams in their own words', onPerspectiveChange, className }: TestimonialStoriesProps) {
   const reduced = useReducedMotion()
+  const reveal = useReveal<HTMLElement>()
   const uid = useId()
   const [at, setAt] = useState(0)
   const [dir, setDir] = useState(1)
@@ -86,7 +88,7 @@ export function TestimonialStories({ items = stories, caption = 'Teams in their 
   const shift = reduced ? 0 : distance.lg * dir
 
   return (
-    <section className={cx(styles.root, className)} aria-labelledby={`${uid}-title`} data-house="">
+    <section className={cx(styles.root, className)} aria-labelledby={`${uid}-title`} data-house="" {...reveal}>
       <h2 id={`${uid}-title`} className={styles.caption}>{caption}</h2>
       <div className={styles.card} data-reading={reading || undefined}>
         <motion.div className={styles.stage} onPanEnd={swipe}>

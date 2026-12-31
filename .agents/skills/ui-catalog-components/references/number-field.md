@@ -52,6 +52,8 @@ export function SeatsField() {
 | `largeStep` | `number` |  | PageUp, PageDown, and Shift with an arrow move this far. Defaults to ten steps. |
 | `description` | `string` |  |  |
 | `disabled` | `boolean` |  |  |
+| `readOnly` | `boolean` |  | Show the value without letting it change: still focusable and selectable, with the steppers out of the way. |
+| `error` | `string` |  | Validation message under the field, such as a seat count below the people already using one. Replaces the description. |
 | `id` | `string` |  |  |
 | `prefix` | `NumberFieldAffix` |  | Text before the number, such as "$". |
 | `suffix` | `NumberFieldAffix` |  | Text after the number, such as " seats". |
@@ -70,11 +72,11 @@ Used by: `alert-rules`, `market-terminal`, `product-listing`.
 
 ## Tokens
 
-`--accent-line`, `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-shadow`, `--foreground`, `--radius-control`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent-line`, `--border-strong`, `--card-edge`, `--card-pad`, `--card-shadow`, `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--danger`, `--danger-text`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-panel`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
-Follows the density mode through `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--radius-control`, `--space-3`.
+Follows the density mode through `--card-pad`, `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--radius-control`, `--radius-panel`, `--space-3`, `--space-4`.
 
 ## Motion
 

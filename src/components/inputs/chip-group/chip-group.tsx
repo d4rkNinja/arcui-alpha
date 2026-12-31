@@ -14,6 +14,8 @@ export interface ChipOption {
   label: string;
   /** How many items the chip would show, set quietly after its label. */
   count?: number;
+  /** The chip cannot be toggled, and arrow keys step over it. */
+  disabled?: boolean;
 }
 
 /**
@@ -32,6 +34,10 @@ export interface ChipGroupProps {
   multiple?: boolean;
   /** Chips shown before the rest fold behind a “+N more” chip. Chips selected when it folds stay in view. */
   maxVisible?: number;
+  /** Every chip stays visible and keeps its pressed state, but none can be toggled. */
+  disabled?: boolean;
+  /** Shown in place of the chips when there are no options. */
+  emptyMessage?: string;
   className?: string;
 }
 
@@ -141,6 +147,7 @@ function Swap({ follow, style, ...props }: HTMLMotionProps<"span"> & { follow?: 
 interface ChipProps {
   option: ChipOption;
   selected: boolean;
+  disabled: boolean;
   tabbable: boolean;
   reduce: boolean;
   onToggle: (value: string) => void;
@@ -151,7 +158,7 @@ interface ChipProps {
 /** The width the check takes from the label: a 14px glyph and the space after it. */
 const SLOT = 18;
 
-function Chip({ option, selected, tabbable, reduce, onToggle, onFocusChip, ref }: ChipProps) {
+function Chip({ option, selected, disabled, tabbable, reduce, onToggle, onFocusChip, ref }: ChipProps) {
   const present = useIsPresent();
   const body = useRef<HTMLSpanElement>(null);
   const lag = useWidthLag(body, String(selected), reduce);
@@ -174,7 +181,7 @@ function Chip({ option, selected, tabbable, reduce, onToggle, onFocusChip, ref }
     return lag.on("change", update);
   }, [selected, lag, grown]);
   const enter: Transition = reduce ? { layout: { duration: 0 }, default: reducedFade } : { layout: motionTokens.spring.morph, default: motionTokens.spring.snappy, opacity: fade };
-  return <motion.button ref={ref} type="button" className={styles.chip} data-chip={option.value} aria-pressed={selected} aria-hidden={present ? undefined : true} tabIndex={present && tabbable ? 0 : -1}
+  return <motion.button ref={ref} type="button" className={styles.chip} data-chip={option.value} aria-pressed={selected} disabled={disabled} aria-hidden={present ? undefined : true} tabIndex={present && tabbable ? 0 : -1}
     onClick={() => onToggle(option.value)} onFocus={() => onFocusChip(option.value)}
     layout="position" initial={reduce ? { opacity: 0 } : { opacity: 0, scale: .9 }} animate={{ opacity: 1, scale: 1 }} exit={reduce ? { opacity: 0, transition: reducedFade } : { opacity: 0, scale: .9, transition: { duration: motionTokens.duration.instant, ease: standard } }} transition={enter}>
     <span ref={body} className={styles.body} data-selected={selected}>
@@ -208,7 +215,7 @@ function MoreChip({ hidden, expanded, tabbable, reduce, onToggle, onFocusChip, r
   </motion.button>;
 }
 
-export function ChipGroup({ options, value, onValueChange, label, multiple = true, maxVisible = Infinity, className }: ChipGroupProps) {
+export function ChipGroup({ options, value, onValueChange, label, multiple = true, maxVisible = Infinity, disabled = false, emptyMessage = "Nothing to filter by yet", className }: ChipGroupProps) {
   const id = useId();
   const reduce = !!useReducedMotion();
   const [expanded, setExpanded] = useState(false);
@@ -219,9 +226,10 @@ export function ChipGroup({ options, value, onValueChange, label, multiple = tru
   const visible = !foldable || expanded ? options : options.filter((option, index) => index < maxVisible || pinned.includes(option.value) || value.includes(option.value));
   const hidden = options.length - visible.length;
   const showMore = foldable && (expanded || hidden > 0);
-  const keys = [...visible.map(option => option.value), ...(showMore ? [MORE] : [])];
+  const off = (option: ChipOption) => disabled || Boolean(option.disabled);
+  const keys = [...visible.filter(option => !off(option)).map(option => option.value), ...(showMore ? [MORE] : [])];
   // One chip holds the tab stop: the last one focused, else the first selected, else the first.
-  const tabStop = active !== null && keys.includes(active) ? active : visible.find(option => value.includes(option.value))?.value ?? keys[0];
+  const tabStop = active !== null && keys.includes(active) ? active : visible.find(option => value.includes(option.value) && !off(option))?.value ?? keys[0];
 
   function toggle(next: string) {
     const on = value.includes(next);
@@ -235,7 +243,7 @@ export function ChipGroup({ options, value, onValueChange, label, multiple = tru
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>(":is(button[data-chip], button[data-more]):not([aria-hidden='true'])"));
+    const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>(":is(button[data-chip], button[data-more]):not([aria-hidden='true'], :disabled)"));
     const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
     if (index < 0) return;
     const last = buttons.length - 1;
@@ -245,12 +253,14 @@ export function ChipGroup({ options, value, onValueChange, label, multiple = tru
     buttons[moves[event.key]!]!.focus();
   }
 
+  if (!options.length) return <p className={[styles.empty, className].filter(Boolean).join(" ")}>{emptyMessage}</p>;
+
   return <LayoutGroup id={id}>
     <HeightFrame morphKey={`${expanded}|${value.join(",")}`} reduce={reduce}>
       <div className={[styles.group, className].filter(Boolean).join(" ")} role="group" aria-label={label} onKeyDown={onKeyDown}>
         <AnimatePresence mode="popLayout" initial={false}>
           {/* Chips revealed by the overflow grow in one after another, in reading order. */}
-          {visible.map((option) => <Chip key={option.value} option={option} selected={value.includes(option.value)} tabbable={tabStop === option.value} reduce={reduce} onToggle={toggle} onFocusChip={setActive} />)}
+          {visible.map((option) => <Chip key={option.value} option={option} selected={value.includes(option.value)} disabled={off(option)} tabbable={tabStop === option.value} reduce={reduce} onToggle={toggle} onFocusChip={setActive} />)}
           {showMore ? <MoreChip key={MORE} hidden={hidden} expanded={expanded} tabbable={tabStop === MORE} reduce={reduce} onToggle={toggleMore} onFocusChip={setActive} /> : null}
         </AnimatePresence>
       </div>

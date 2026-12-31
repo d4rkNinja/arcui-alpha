@@ -11,7 +11,8 @@
 .name { min-width: 0; min-height: var(--control-height-xs); padding: 0; border: 0; border-radius: var(--radius-xs); background: none; color: var(--foreground); font: inherit; font-weight: var(--weight-medium); text-align: start; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .name[aria-current] { color: var(--link-accent); }
 @media (hover: hover) and (pointer: fine) { .name:hover { text-decoration: underline; text-underline-offset: var(--space-0-5); } }
-@media (pointer: coarse) { .name { min-height: var(--touch-target); } }
+/* The hit area stays finger sized without pushing the job title away from the name. */
+@media (pointer: coarse) { .name { min-height: var(--touch-target); margin-block: calc((var(--control-height-xs) - var(--touch-target)) / 2); } }
 .star { flex: none; color: var(--warning); }
 .quiet { color: var(--text-muted); font-size: var(--text-sm); margin: 0; }
 .last { white-space: nowrap; }
@@ -64,6 +65,12 @@
 .toast { position: fixed; z-index: var(--z-toast); left: 50%; bottom: var(--space-4); translate: -50%; width: max-content; max-width: calc(100vw - var(--space-8)); }
 
 /* Above the table's card layout, columns keep their words whole and the table scrolls sideways. */
+/* In the card layout the column headings are sort buttons. One scrolling strip reads as that; a wrapped block of
+   headings reads as a broken table header. */
+@media (max-width: 620px) {
+  .page thead tr { flex-wrap: nowrap; justify-content: flex-start; gap: var(--space-2); overflow-x: auto; scrollbar-width: none; }
+  .page thead th { flex: none; }
+}
 @media (min-width: 621px) {
   .page table { min-width: calc(var(--unit) * 200); }
   .page th, .page td { white-space: nowrap; }

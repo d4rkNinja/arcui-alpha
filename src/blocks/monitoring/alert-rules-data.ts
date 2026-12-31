@@ -124,7 +124,7 @@ export function evaluate(samples: number[], direction: AlertDirection, threshold
 export const formatDuration = (minutes: number) => {
   const h = Math.floor(minutes / 60)
   const m = minutes % 60
-  return h ? (m ? `${h} h ${m} min` : `${h} h`) : `${m} min`
+  return h ? (m ? `${h}\u00a0h ${m}\u00a0min` : `${h}\u00a0h`) : `${m}\u00a0min`
 }
 
 export const formatValue = (value: number, unit: string) => `${value.toLocaleString('en-US', { maximumFractionDigits: 2 })}${unit === '%' ? '%' : ` ${unit}`}`

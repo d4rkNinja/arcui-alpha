@@ -13,12 +13,13 @@
 
 .domainSlot { position: relative; margin-top: var(--space-5); }
 .domainForm { width: 100%; }
+/* A plain row on the card. It takes a fill only once the domain is verified, without shifting its text. */
 .domainBox {
   display: flex; align-items: center; gap: var(--space-3);
-  width: 100%; min-width: 0;
-  padding: var(--space-3) var(--space-2) var(--space-3) var(--space-4);
+  min-width: 0;
+  margin-inline: calc(-1 * var(--space-3));
+  padding: var(--space-2) var(--space-1) var(--space-2) var(--space-3);
   border-radius: var(--radius-panel);
-  box-shadow: inset 0 0 0 var(--border-width) var(--ring);
   transition: background-color var(--duration-considered) var(--ease-standard);
 }
 .domainBox[data-verified] { background: color-mix(in oklab, var(--success) var(--v2-tint), var(--surface)); }
@@ -71,7 +72,7 @@
 }
 @container (max-width: 320px) {
   .globe, .hostMark { display: none; }
-  .domainBox { gap: var(--space-1); padding-inline-start: var(--space-3); }
+  .domainBox { gap: var(--space-1); }
   .domainName { font-size: var(--text-sm); }
 }
 @media (max-width: 400px) {

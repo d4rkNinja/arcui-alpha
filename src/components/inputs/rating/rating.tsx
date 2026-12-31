@@ -8,6 +8,7 @@ import { Icon as Glyph } from "../../../utilities/arc/icons";
 import { AnimatePresence, motion } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
+import { collapse } from "../../../design-system/motion/presets";
 import styles from "./rating.module.css";
 
 export interface RatingProps {
@@ -20,6 +21,8 @@ export interface RatingProps {
   readOnly?: boolean;
   disabled?: boolean;
   description?: string;
+  /** Validation message under the stars, such as a required rating that was skipped. Marks the group invalid. */
+  error?: string;
   size?: "sm" | "md" | "lg";
   className?: string;
   /** Pointer, touch, and arrow keys move in half stars. */
@@ -40,25 +43,27 @@ const defaultWords = ["Poor", "Fair", "Good", "Great", "Excellent"] as const;
 function FadeText({ text, reduced }: { text: string; reduced: boolean }) {
   return <span className={styles.roll}>
     <AnimatePresence mode="popLayout" initial={false}>
-      <motion.span key={text} className={styles.word} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : motionTokens.duration.instant }}>{text}</motion.span>
+      <motion.span key={text} className={styles.word} initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: reduced ? 0 : motionTokens.duration.instant, delay: reduced ? 0 : motionTokens.duration.instant } }} exit={{ opacity: 0, transition: { duration: reduced ? 0 : motionTokens.duration.instant } }}>{text}</motion.span>
     </AnimatePresence>
   </span>;
 }
 
 const clip = (fraction: number) => `inset(0 ${Math.min(100, Math.max(0, (1 - fraction) * 100))}% 0 0)`;
 
-function StarGlyph({ fill, kept, pressed, reduced, pop, order }: { fill: number; kept: number; pressed: boolean; reduced: boolean; /** A committed choice makes the filled stars hop in order. */ pop: boolean; order: number }) {
+function StarGlyph({ fill, kept, pressed, reduced, pop, order, staggered = false }: { /** Value changes from keys, props or leaving the stars fill left to right; hover preview stays immediate. */ staggered?: boolean; fill: number; kept: number; pressed: boolean; reduced: boolean; /** A committed choice makes the filled stars hop in order. */ pop: boolean; order: number }) {
   const transition = { duration: reduced ? 0 : motionTokens.duration.instant };
+  /* A committed choice fills the stars left to right, a short step apart. Hover preview stays immediate. */
+  const fillTransition = staggered && !reduced ? { ...transition, delay: Math.min(order, 5) * 0.035 } : transition;
   return <span className={styles.hop} data-pop={pop || undefined} style={{ "--i": order } as CSSProperties}><motion.span className={styles.lift} initial={false} animate={{ scale: pressed && !reduced ? .97 : 1 }} transition={transition} aria-hidden="true">
     <span className={styles.base}><Glyph icon={StarIcon} /></span>
     <motion.span className={styles.kept} initial={false} animate={{ clipPath: clip(kept) }} transition={transition}><Glyph icon={StarIcon} /></motion.span>
-    <motion.span className={styles.fill} initial={false} animate={{ clipPath: clip(fill) }} transition={transition}><Glyph icon={StarIcon} /></motion.span>
+    <motion.span className={styles.fill} initial={false} animate={{ clipPath: clip(fill) }} transition={fillTransition}><Glyph icon={StarIcon} /></motion.span>
   </motion.span></span>;
 }
 
 type Gesture = { start: number; last: number; scrub: boolean; touch: boolean };
 
-export function Rating({ label, value, defaultValue = 0, onChange, max = 5, readOnly = false, disabled = false, description, size = "md", className, allowHalf = false, allowClear = true, showValue = true, valueLabels, emptyLabel = "Not rated", name }: RatingProps) {
+export function Rating({ label, value, defaultValue = 0, onChange, max = 5, readOnly = false, disabled = false, description, error, size = "md", className, allowHalf = false, allowClear = true, showValue = true, valueLabels, emptyLabel = "Not rated", name }: RatingProps) {
   const generatedId = useId();
   const labelId = `${generatedId}-label`;
   const descriptionId = `${generatedId}-description`;
@@ -203,7 +208,8 @@ export function Rating({ label, value, defaultValue = 0, onChange, max = 5, read
         role={readOnly ? "img" : "radiogroup"}
         aria-labelledby={readOnly ? undefined : labelId}
         aria-label={readOnly ? `${label}: ${currentValue > 0 ? `${currentValue} out of ${max}` : emptyLabel}` : undefined}
-        aria-describedby={description && !readOnly ? descriptionId : undefined}
+        aria-describedby={[description ? descriptionId : null, error ? `${generatedId}-error` : null].filter(Boolean).join(" ") || undefined}
+        aria-invalid={error && !readOnly ? true : undefined}
         aria-disabled={disabled || undefined}
         data-rated={displayValue > 0 || undefined}
         onPointerDown={onPointerDown}
@@ -218,6 +224,7 @@ export function Rating({ label, value, defaultValue = 0, onChange, max = 5, read
             <StarGlyph
               key={`glyph-${pops}`}
               pop={pops > 0 && index < currentValue}
+              staggered={preview === null}
               order={index}
               fill={fill}
               kept={Math.max(0, Math.min(1, currentValue - index))}
@@ -235,6 +242,9 @@ export function Rating({ label, value, defaultValue = 0, onChange, max = 5, read
       </span>}
     </div>
     {description && <span id={descriptionId} className={styles.description}><FadeText text={description} reduced={reduced} /></span>}
+    <AnimatePresence initial={false}>
+      {error && !readOnly && <motion.span key="error" className={styles.errorSlot} {...collapse} transition={reduced ? { duration: 0 } : collapse.transition}><span id={`${generatedId}-error`} className={styles.error} role="alert">{error}</span></motion.span>}
+    </AnimatePresence>
     {!readOnly && <span className={styles.srOnly} aria-live="polite">{announcement}</span>}
     {name && <input type="hidden" name={name} value={currentValue} />}
   </div>;

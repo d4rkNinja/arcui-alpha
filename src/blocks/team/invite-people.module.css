@@ -26,8 +26,9 @@
 .batch:empty { display: none; }
 .entry { overflow: hidden; }
 .chip, .row { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
-.chip { margin-bottom: var(--space-1); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3); border-radius: var(--radius-panel); background: var(--surface-muted); }
-.chip[data-error] { background: color-mix(in oklab, var(--danger) var(--v2-tint), var(--surface)); }
+.chip { padding-block: var(--space-2); }
+.entry + .entry .chip { border-top: var(--border-width) solid var(--border-subtle); }
+.chip[data-error] { margin-bottom: var(--space-1); padding-inline: var(--space-2); border-radius: var(--radius-control); background: color-mix(in oklab, var(--danger) var(--v2-tint), var(--surface)); }
 .unknown { display: grid; flex: none; place-items: center; width: var(--avatar-size); height: var(--avatar-size); border-radius: var(--radius-pill); background: var(--surface); color: var(--danger); }
 .reason { color: var(--danger); }
 .role { flex: none; }

@@ -1,7 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
-import { iconSize } from "../../../design-system/tokens/tokens";
+import { duration, iconSize } from "../../../design-system/tokens/tokens";
 import { isValidElement, useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, type AnimationPlaybackControls, type HTMLMotionProps, type MotionProps, type TargetAndTransition, type Transition } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
@@ -28,7 +28,7 @@ export interface EmptyStateProps {
 
 const exitFast: Transition = { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] };
 const textIn: TargetAndTransition = { opacity: 0 };
-const textOut: TargetAndTransition = { opacity: 0, transition: exitFast };
+const textOut: TargetAndTransition = { opacity: 0, transition: { duration: duration.instant } };
 const iconIn: TargetAndTransition = { opacity: 0, scale: .9, filter: `blur(${motionTokens.blur.subtle}px)` };
 const shown: TargetAndTransition = { opacity: 1, y: "0em", scale: 1, filter: "blur(0px)" };
 const fadeOut: TargetAndTransition = { opacity: 0, transition: { duration: 0 } };
@@ -83,7 +83,7 @@ export function EmptyState({ title, description, action, icon, className, label,
   const reduce = useReducedMotion();
   const glyph = icon ?? <Icon icon={Folder01Icon} size={iconSize.lg} />;
   const enter: Transition = reduce ? { duration: 0 } : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] };
-  const swap: MotionProps = { initial: reduce ? { opacity: 0 } : textIn, animate: shown, exit: reduce ? fadeOut : textOut, transition: enter };
+  const swap: MotionProps = { initial: reduce ? { opacity: 0 } : textIn, animate: shown, exit: reduce ? fadeOut : textOut, transition: reduce ? enter : { ...enter, delay: duration.instant } };
   // The result of an action morphs in place: the icon crossfades and the copy rises in while the old copy leaves.
   return <section className={[styles.root, className].filter(Boolean).join(" ")} data-size={size} data-tone={tone} aria-label={label}>
     <div className={styles.art} aria-hidden="true">

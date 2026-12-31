@@ -70,7 +70,6 @@ Follows the density mode through `--check-size`, `--radius-panel`, `--space-3`, 
 
 ## Motion
 
-- A travelling `ElasticIndicator` marks the selection.
 - Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.

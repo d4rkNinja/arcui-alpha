@@ -54,9 +54,16 @@ export function AvatarGroup({ members, max = 4, size = "md", label = "Team membe
   useLayoutEffect(() => {
     const node = measure.current;
     if (!node) return;
-    const next: Record<string, number> = {};
-    node.querySelectorAll<HTMLElement>("[data-name]").forEach(item => { next[item.dataset.name!] = item.offsetWidth; });
-    setWidths(next);
+    const read = () => {
+      const next: Record<string, number> = {};
+      node.querySelectorAll<HTMLElement>("[data-name]").forEach(item => { next[item.dataset.name!] = item.offsetWidth; });
+      setWidths(next);
+    };
+    read();
+    // A web font that arrives after the first measure is wider than the fallback, so the names are measured again.
+    let live = true;
+    void document.fonts?.ready.then(() => { if (live) read(); });
+    return () => { live = false; };
   }, [names, size]);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 

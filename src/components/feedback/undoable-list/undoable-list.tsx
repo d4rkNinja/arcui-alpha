@@ -4,7 +4,7 @@ import { AlertCircle, Archive, Check, Inbox, RotateCcw, Trash2 } from 'lucide-re
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { GlideHighlight } from '../../../design-system/motion/indicator'
 import { collapse, fade, gesture, press, pressIcon, success, swap, transitions } from '../../../design-system/motion/presets'
-import { iconSize, stagger } from '../../../design-system/tokens/tokens'
+import { duration, iconSize, stagger } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval, useTimeout } from '../../../hooks/use-timers'
 import { v2Avatar } from '../../../utilities/arc/v2-avatars'
@@ -122,6 +122,12 @@ function Row({ item, removed, reduced, glow, delay, onRemove, onKeyDown }: {
 }
 
 /** A message list that archives or deletes at once and offers a way back. The gap closes, one bar counts down and merges repeat actions, and Undo or Ctrl+Z restores every row. */
+/** The old words leave before the new ones arrive, so two lines are never printed on top of each other. */
+const textSwap = () => {
+  const base = swap()
+  return { ...base, exit: { ...base.exit, transition: { duration: duration.instant } }, transition: { ...base.transition, delay: duration.instant } }
+}
+
 export function UndoableList({
   items: itemsProp, defaultItems = sample, onItemsChange, title = 'Inbox', noun = ['message', 'messages'], seconds = 6, onRemove, onUndo, onCommit, undoShortcut = true, className, style,
 }: UndoableListProps) {
@@ -321,7 +327,7 @@ export function UndoableList({
                 </span>
                 <span className={s.message}>
                   <AnimatePresence mode="popLayout" initial={false}>
-                    <motion.span key={message} className={s.messageText} {...(reduced ? fade : swap())}>{message}</motion.span>
+                    <motion.span key={message} className={s.messageText} {...(reduced ? fade : textSwap())}>{message}</motion.span>
                   </AnimatePresence>
                 </span>
                 {phase === 'pending' && (

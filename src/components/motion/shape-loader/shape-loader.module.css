@@ -3,6 +3,7 @@
 .art[data-state='loading'] { animation: breathe var(--duration-ambient) var(--ease-in-out) infinite; }
 .art[data-state='done'], .art[data-state='error'] { animation: settle var(--duration-considered) var(--ease-enter) both; }
 .art[data-still] { animation: none; }
+.root[data-paused] .art { animation-play-state: paused; }
 @keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
 @keyframes settle { 0% { transform: scale(1); } 50% { transform: scale(1.14); } 100% { transform: scale(1); } }
 .art svg { display: block; overflow: visible; }

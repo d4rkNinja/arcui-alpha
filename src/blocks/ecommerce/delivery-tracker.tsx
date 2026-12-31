@@ -5,7 +5,7 @@ import { useId, useState } from 'react'
 import { Button } from '../../components/actions/button/button'
 import { Avatar } from '../../components/data-display/avatar/avatar'
 import { TextMorph } from '../../components/typography/text-morph/text-morph'
-import { collapse, transitions } from '../../design-system/motion/presets'
+import { collapse, fade, transitions } from '../../design-system/motion/presets'
 import { iconSize } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval, useTimeout } from '../../hooks/use-timers'
@@ -83,6 +83,8 @@ function CourierContact({ open, onOpen, onClose }: { open: boolean; onOpen: () =
   return open ? (
     // reuse-ok: the trigger morphs into this panel; not a selection marker
     <motion.div layoutId={`${id}-contact`} layout transition={layout} className={styles.panel} style={{ borderRadius: 'var(--radius-panel)' }} role="group" aria-label="Message the courier">
+      {/* The box morphs from the trigger; its contents hold their shape and arrive as it opens. */}
+      <motion.div layout="position" className={styles.panelBody} {...fade} transition={reduced ? transitions.instant : fade.transition}>
       <div className={styles.panelHead}>
         <Avatar name="Priya Raman" size="md" />
         <div className={styles.grow}>
@@ -106,6 +108,7 @@ function CourierContact({ open, onOpen, onClose }: { open: boolean; onOpen: () =
           : <Button size="sm" variant="danger" onClick={() => { setCall('idle'); setSeconds(0) }}><PhoneOff size={iconSize.sm} aria-hidden="true" /> End call</Button>}
         <span className={styles.muted} role="status">{callText}</span>
       </div>
+      </motion.div>
     </motion.div>
   ) : (
     // reuse-ok: the trigger itself morphs into the message panel, and Button takes no layoutId
@@ -216,7 +219,7 @@ export function DeliveryTracker({ className, defaultStage = 2 }: {
 
       <div className={styles.demo}>
         <span className={styles.muted}>Sample order, updates are simulated.</span>
-        <Button size="sm" onClick={() => { if (done) { setAt(0); setContact(false) } else setAt(at + 1) }}>
+        <Button size="sm" variant="secondary" onClick={() => { if (done) { setAt(0); setContact(false) } else setAt(at + 1) }}>
           {done ? <><RotateCcw size={iconSize.sm} aria-hidden="true" /> Start again</> : 'Next update'}
         </Button>
       </div>

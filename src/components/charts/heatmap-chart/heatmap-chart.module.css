@@ -16,9 +16,12 @@
   .button > span { padding-inline: var(--space-1); border-radius: var(--radius-xs); background: var(--surface); }
 }
 .scale { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-1); margin-top: var(--space-2); color: var(--text-secondary); font-size: var(--text-sm); }
-.step { width: var(--control-height-sm); height: var(--control-height-xs); padding: 0; border: 0; border-radius: var(--radius-sm); background: color-mix(in oklab, var(--series-1) var(--level), var(--surface-muted)); cursor: pointer; transition: scale var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard); }
-.step[aria-pressed="true"] { box-shadow: 0 0 0 var(--border-width-thick) var(--foreground); }
-@media (hover: hover) and (pointer: fine) { .step:hover { scale: var(--scale-drag); } }
+/* The key stays a small square like the scale it is; the button around it keeps a comfortable target. */
+.step { display: grid; width: var(--control-height-sm); height: var(--control-height-xs); place-items: center; padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.step::before { content: ""; width: var(--space-4); height: var(--space-4); border-radius: var(--radius-xs); background: color-mix(in oklab, var(--series-1) var(--level), var(--surface-muted)); transition: scale var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard); }
+.step[aria-pressed="true"]::before { box-shadow: 0 0 0 var(--border-width-thick) var(--foreground); }
+@media (hover: hover) and (pointer: fine) { .step:hover::before { scale: var(--scale-drag); } }
 .scale > span { padding-inline: var(--space-1); }
 @container (max-width: 34rem) { .grid { gap: var(--space-0-5); } .button { border-radius: var(--radius-sm); } .step { height: var(--control-height-lg); } }
-@media (prefers-reduced-motion: reduce) { .button, .head, .step { transition: none; } }
+@media (pointer: coarse) { .step { height: var(--touch-target); } }
+@media (prefers-reduced-motion: reduce) { .button, .head, .step::before { transition: none; } }

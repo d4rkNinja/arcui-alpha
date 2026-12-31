@@ -45,11 +45,11 @@ Used by: `agent-session`, `assistant-panel`, `chat-workspace`, `document-extract
 
 ## Tokens
 
-`--accent-line`, `--card-edge`, `--card-shadow`, `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--danger`, `--field-bg`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--series-1`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--accent-line`, `--border-strong`, `--card-edge`, `--card-shadow`, `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--danger`, `--field-bg`, `--foreground`, `--radius-control`, `--radius-surface`, `--series-1`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
-Follows the density mode through `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-3`, `--space-4`, `--space-8`.
+Follows the density mode through `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--radius-control`, `--radius-surface`, `--space-3`, `--space-4`, `--space-5`, `--space-8`.
 
 ## Motion
 

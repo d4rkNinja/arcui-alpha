@@ -105,6 +105,8 @@
   .header { padding-inline: var(--space-1); }
   .track { margin-inline: var(--space-1); }
   .line, .add { column-gap: var(--space-1); padding-inline: 0; }
+  /* The spine loses the row padding with the rows, so it stays under the centre of each marker. */
+  .row::before { left: calc(var(--control-height-sm) / 2 - var(--border-width)); }
   .title, .grow::after, .field, .add > span:last-child { padding-inline: var(--space-1); }
   .details { padding-inline: calc(var(--space-1) * 2 + var(--control-height-sm)) var(--space-1); }
   .bar { padding-inline-start: var(--space-1); }

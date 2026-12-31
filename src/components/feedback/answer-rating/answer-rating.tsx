@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { AlertCircle, Check, Copy, RefreshCw, ThumbsDown, ThumbsUp, X } from 'lucide-react'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { fade, press, pressIcon, transitions } from '../../../design-system/motion/presets'
-import { iconSize } from '../../../design-system/tokens/tokens'
+import { duration, iconSize } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { Button } from '../../actions/button/button'
@@ -11,6 +11,14 @@ import { Switch } from '../../inputs/switch/switch'
 import { Collapse, Mark } from '../../kit/kit'
 import { COMPASS_POINTS, COMPASS_RING, COMPASS_TICKS } from './answer-rating-art'
 import styles from './answer-rating.module.css'
+
+/** One panel replaces another in the same spot: the old one is gone before the new one is legible. */
+const takeover = {
+  initial: { opacity: 0 },
+  animate: { opacity: 1 },
+  exit: { opacity: 0, transition: transitions.instant },
+  transition: { ...transitions.enter, delay: duration.instant },
+}
 
 export type FeedbackRating = 'up' | 'down' | null
 /** What is sent to onFeedback. "rating" fires on every mark press, "details" when reasons or a note are submitted. */
@@ -235,7 +243,7 @@ function useFeedback({
           >
             <AnimatePresence mode="popLayout" initial={false}>
               {panel === 'thanks' ? (
-                <motion.div key="thanks" className={styles.thanks} {...fade}>
+                <motion.div key="thanks" className={styles.thanks} {...takeover}>
                   <Mark />
                   <div>
                     <p className={styles.thanksTitle} role="status">Thanks for the feedback</p>
@@ -244,7 +252,7 @@ function useFeedback({
                 </motion.div>
               ) : (
                 showForm && (
-                  <motion.div key={`form-${value}`} className={styles.form} {...fade}>
+                  <motion.div key={`form-${value}`} className={styles.form} {...takeover}>
                     <div className={styles.formHead}>
                       <p className={styles.question} id={`${panelId}-q`}>{question}</p>
                       <button type="button" className={styles.close} aria-label="Close feedback" disabled={sending} onClick={close}>

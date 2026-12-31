@@ -28,11 +28,12 @@ export function owner(file, known) {
   if (file.startsWith('design-system/tokens/') || file.startsWith('design-system/typography/')) return 'foundation'
   if (file.startsWith('design-system/motion/') || file === 'hooks/use-reduced-motion.ts') return 'motion'
   if (file.startsWith('design-system/themes/')) return 'theme-provider'
-  if (file === 'utilities/cx.ts' || file === 'hooks/use-timers.ts') return 'utils'
+  if (file === 'utilities/cx.ts' || file === 'hooks/use-timers.ts' || file === 'hooks/use-active.ts') return 'utils'
   if (file.startsWith('utilities/arc/')) return `arc-${stem}`
   if (file === 'utilities/art.ts') return 'sample-art'
   if (file.startsWith('components/kit/')) return 'kit'
   if (file.startsWith('components/charts/core/')) return 'chart-core'
+  if (file.startsWith('components/ai/sim/')) return 'ai-sim'
   if (file.startsWith('components/')) return parts[2]
   if (file.startsWith('blocks/')) return parts.length > 3 ? parts[2] : stem
   if (file.startsWith('templates/')) return stem
@@ -76,7 +77,7 @@ export function buildItems() {
     }
     const meta = free.find((i) => i.name === name)
     const top = own[0].split('/')[0]
-    const shared = ['kit', 'chart-core', 'template-shell']
+    const shared = ['kit', 'chart-core', 'ai-sim', 'template-shell']
     const kind = shared.includes(name) ? 'foundation' : top === 'templates' ? 'template' : top === 'blocks' ? 'block' : own[0].startsWith('components/charts/') ? 'chart' : top === 'components' ? 'component' : 'foundation'
     const main = own.find((f) => f.endsWith(`/${name}.tsx`)) ?? own.find((f) => f.endsWith('.tsx')) ?? own[0]
     const doc = read(main).match(/\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*export (?:default )?(?:function|const)/)?.[1]?.replace(/\n\s*\*?/g, ' ').trim()

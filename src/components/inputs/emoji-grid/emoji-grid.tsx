@@ -3,7 +3,7 @@ import { iconSize, scale } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowUp, Car, Clock, Heart, Hand, Leaf, Lightbulb, Search, SearchX, Smile, SmilePlus, Trophy, Utensils, X, type LucideIcon } from 'lucide-react'
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent as ReactMouseEvent } from 'react'
-import { transitions } from '../../../design-system/motion/presets'
+import { enter, fade, transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { v2Avatar } from '../../../utilities/arc/v2-avatars'
@@ -64,6 +64,9 @@ export function EmojiGrid({
   const tone = toneProp ?? innerTone
   const [toneOpen, setToneOpen] = useState(false)
   const [recent, setRecent] = useState<string[]>([])
+  // What the section shows. It holds still while someone browses, so the grid never shifts under the pointer or inside a
+  // closing popover, and catches up after a search or on the next open.
+  const [listed, setListed] = useState<string[]>([])
   const [category, setCategory] = useState('lead')
   const [roving, setRoving] = useState('')
   const [preview, setPreview] = useState<Entry | null>(null)
@@ -78,7 +81,11 @@ export function EmojiGrid({
     if (!storageKey) return
     try {
       const saved = JSON.parse(window.localStorage.getItem(storageKey) ?? 'null') as { recent?: string[]; tone?: SkinTone } | null
-      if (saved?.recent) setRecent(saved.recent.filter((r) => byBase(r)).slice(0, recentLimit))
+      if (saved?.recent) {
+        const known = saved.recent.filter((r) => byBase(r)).slice(0, recentLimit)
+        setRecent(known)
+        setListed(known)
+      }
       if (saved?.tone !== undefined && toneProp === undefined) setInnerTone(saved.tone)
     } catch {
       // Blocked or corrupt storage: keep the in-memory state.
@@ -100,13 +107,14 @@ export function EmojiGrid({
 
   const q = query.trim().toLowerCase()
   const results = useMemo(() => (q ? everything.filter((e) => `${e.name} ${e.words}`.includes(q)) : []), [q])
-  const recentEntries = recent.map(byBase).filter((e): e is Entry => !!e)
+  const recentEntries = listed.map(byBase).filter((e): e is Entry => !!e)
   const lead = recentEntries.length ? { title: 'Recently used', entries: recentEntries } : { title: 'Popular', entries: defaultRecent.map(byBase).filter((e): e is Entry => !!e) }
 
   const pick = (entry: Entry, e: ReactMouseEvent | KeyboardEvent) => {
     const emoji = withTone(entry, tone)
     const nextRecent = [entry.base, ...recent.filter((r) => r !== entry.base)].slice(0, recentLimit)
     setRecent(nextRecent)
+    if (q) setListed(nextRecent)
     setRoving('')
     persist(nextRecent, tone)
     setQuery('')
@@ -210,7 +218,7 @@ export function EmojiGrid({
       <div className={s.searchRow}>
         <label className={s.search}>
           <Search size={iconSize.md} aria-hidden="true" />
-          <input ref={search} className={s.input} type="search" aria-label="Find an emoji" placeholder={searchPlaceholder} autoComplete="off" spellCheck={false} value={query} onChange={(e) => { setPreview(null); setQuery(e.target.value) }} onKeyDown={onSearchKey} />
+          <input ref={search} className={s.input} type="search" aria-label="Find an emoji" placeholder={searchPlaceholder} autoComplete="off" spellCheck={false} value={query} onChange={(e) => { setPreview(null); setListed(recent); setQuery(e.target.value) }} onKeyDown={onSearchKey} />
           {query && <button type="button" className={s.clear} aria-label="Clear search" onClick={() => { setQuery(''); search.current?.focus() }}><X size={iconSize.sm} aria-hidden="true" /></button>}
         </label>
         <button type="button" className={cx(s.toneButton, toneOpen && s.toneButtonOn)} aria-label={`Skin tone: ${toneNames[tone]}`} aria-expanded={toneOpen} aria-controls={toneOpen ? `${uid}-tones` : undefined} onClick={() => setToneOpen((v) => !v)}>
@@ -247,7 +255,11 @@ export function EmojiGrid({
       <div ref={scroller} className={s.scroller} onScroll={onScroll} onKeyDown={onGridKey}>
         {q ? (
           results.length ? section('search', `${results.length} ${results.length === 1 ? 'match' : 'matches'}`, results, 'Search results') : (
-            <div className={s.none}><SearchX size={iconSize.xl} aria-hidden="true" /><p>No emoji for &ldquo;{query}&rdquo;</p></div>
+            <motion.div className={s.none} {...fade}>
+              <SearchX size={iconSize.xl} aria-hidden="true" />
+              <p>No emoji for &ldquo;{query}&rdquo;</p>
+              <Button size="sm" variant="soft" onClick={() => { setQuery(''); search.current?.focus() }}>Show all emoji</Button>
+            </motion.div>
           )
         ) : (
           <>
@@ -309,12 +321,14 @@ export function EmojiGridDemo() {
     <div className={s.demo} data-house="">
       <section className={s.thread} aria-label="Release thread">
         <ul className={s.entries} aria-live="polite">
+          <AnimatePresence initial={false} mode="popLayout">
           {messages.slice(-4).map((row) => (
-            <li key={row.id} className={s.entry}>
+            <motion.li key={row.id} layout="position" {...enter} className={s.entry}>
               <img className={s.avatar} src={v2Avatar(row.who)} alt="" />
               <span className={s.msg}><span className={s.who}>{row.who}<span className={s.time}>{row.time}</span></span><span className={s.said}>{row.text}</span></span>
-            </li>
+            </motion.li>
           ))}
+          </AnimatePresence>
         </ul>
         <div className={s.composer}>
           <textarea id={entryId} ref={area} className={s.textarea} aria-label="Message" placeholder="Reply to the thread" rows={2} value={text} onChange={(e) => { setText(e.target.value); caret.current = e.target.selectionStart }} onSelect={(e) => { caret.current = e.currentTarget.selectionStart }} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send() } }} />

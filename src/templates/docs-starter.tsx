@@ -18,7 +18,7 @@ const now = Date.parse('2026-09-24T12:00:00Z')
 export function DocsStarter({ brand }: TemplateProps) {
   const name = brand?.name ?? 'Northline'
   return <TemplateShell layout="site" brand={{ name, ...brand }} pages={[
-    { id: 'docs', label: 'Docs', icon: <BookOpen size={iconSize.md} />, ownHeading: true, content: <DocsSidebar title={`${name} API`} /> },
+    { id: 'docs', label: 'Docs', icon: <BookOpen size={iconSize.md} />, ownHeading: true, flush: true, content: <DocsSidebar title={`${name} API`} className={styles.docs} /> },
     { id: 'changes', label: 'Changelog', icon: <History size={iconSize.md} />, ownHeading: true, content: <div className={styles.narrow}>
       <PageIntro title="Changelog" lead="What changed in each version of the API." />
       <Timeline events={releases} now={now} label="Releases" headingLevel={2} />

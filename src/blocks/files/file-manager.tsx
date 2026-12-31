@@ -141,21 +141,24 @@ export function FileManager({ initial = sample, limitMb = 500, onUpload }: { ini
       <div className={s.files} data-view={view}>
         <ul className={s.list} aria-label={`${folder} files`}>
           <GlideHighlight hover="li" className={s.glide} />
-          <AnimatePresence initial={false} mode="popLayout">
+          {/* Rows open and close their own height, so neighbours move with them and never overlap. */}
+          <AnimatePresence initial={false}>
             {shown.map((file) => {
               const Glyph = glyph(file.name)
               return (
-                <motion.li key={file.id} layout={reduced ? false : 'position'} className={s.file} {...fade} transition={reduced ? transitions.instant : transitions.layout}>
-                  <span className={s.tile} aria-hidden="true"><Glyph size={iconSize.lg} /></span>
-                  <span className={s.name}>
-                    <InlineEdit className={s.rename} variant="body" label={`Rename ${file.name}`} value={file.name} onSave={(name) => setFiles((list) => list.map((f) => (f.id === file.id ? { ...f, name } : f)))} />
-                    {file.progress < 100
-                      ? <Progress size="sm" aria-label={`Uploading ${file.name}`} value={file.progress} />
-                      : <span className={s.meta}>{file.mb} MB</span>}
-                  </span>
-                  <Button size="sm" iconOnly variant="ghost" className={s.remove} aria-label={`Delete ${file.name}`} onClick={() => remove(file)}>
-                    <Trash2 size={iconSize.sm} aria-hidden="true" />
-                  </Button>
+                <motion.li key={file.id} layout={reduced ? false : 'position'} className={s.row} {...(view === 'list' ? collapse : fade)} transition={reduced ? transitions.instant : view === 'list' ? transitions.collapse : transitions.layout}>
+                  <div className={s.file}>
+                    <span className={s.tile} aria-hidden="true"><Glyph size={iconSize.lg} /></span>
+                    <span className={s.name}>
+                      <InlineEdit className={s.rename} variant="body" label={`Rename ${file.name}`} value={file.name} onSave={(name) => setFiles((list) => list.map((f) => (f.id === file.id ? { ...f, name } : f)))} />
+                      {file.progress < 100
+                        ? <Progress size="sm" aria-label={`Uploading ${file.name}`} value={file.progress} />
+                        : <span className={s.meta}>{file.mb} MB</span>}
+                    </span>
+                    <Button size="sm" iconOnly variant="ghost" className={s.remove} aria-label={`Delete ${file.name}`} onClick={() => remove(file)}>
+                      <Trash2 size={iconSize.sm} aria-hidden="true" />
+                    </Button>
+                  </div>
                 </motion.li>
               )
             })}

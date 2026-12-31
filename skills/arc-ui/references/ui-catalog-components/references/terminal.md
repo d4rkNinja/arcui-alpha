@@ -47,7 +47,7 @@ One signature piece per page, with a plain alternative path to the same result.
 
 ## Tokens
 
-`--border-strong`, `--danger`, `--foreground`, `--radius-control`, `--radius-surface`, `--shadow-control-hover`, `--shadow-raised`, `--slider-thumb`, `--slider-track`, `--success`, `--surface`, `--surface-raised`, `--text-muted`, `--text-secondary`, `--warning`
+`--border-strong`, `--danger`, `--foreground`, `--radius-control`, `--radius-surface`, `--ring`, `--shadow-control-hover`, `--shadow-raised`, `--slider-thumb`, `--slider-track`, `--success`, `--surface`, `--surface-raised`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 

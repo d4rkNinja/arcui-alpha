@@ -4,10 +4,11 @@
 .demoFoot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; padding: 0 var(--space-1); color: var(--text-muted); font-size: var(--text-xs); }
 .spacer { flex: 1; min-width: 0; }
 
-.titleBand { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; padding: var(--space-4) var(--space-4) var(--space-1); }
+.titleBand { display: flex; align-items: center; gap: var(--space-2) var(--space-3); flex-wrap: wrap; padding: var(--space-4) var(--space-4) var(--space-1); }
+.heading { display: grid; flex: 1 1 calc(var(--unit) * 24); gap: var(--space-0-5); min-width: 0; }
 .title { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-medium); }
-.rowCount { color: var(--text-secondary); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.tools { display: inline-flex; align-items: center; gap: var(--space-1); }
+.rowCount { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tools { display: inline-flex; align-items: center; gap: var(--space-1); margin-inline-start: auto; }
 .toolbar { position: relative; min-height: calc(var(--unit) * 12); padding: var(--space-2) var(--space-4) var(--space-3); display: flex; align-items: center; border-bottom: var(--border-width) solid var(--border-subtle); }
 .toolbarRow { display: flex; align-items: center; gap: var(--space-2); width: 100%; min-width: 0; }
 .search { display: flex; align-items: center; gap: var(--space-2); flex: 1 1 auto; min-width: 0; height: var(--control-height-md); padding: 0 var(--field-pad-x); border: var(--border-width) solid var(--field-border); border-radius: var(--radius-control); background: var(--focus-edge) / 0% var(--border-width-thick), var(--field-bg); box-shadow: var(--field-shadow); color: var(--text-muted); transition: border-color var(--duration-fast) var(--ease-standard), background-size var(--duration-considered) var(--ease-enter); }
@@ -40,7 +41,7 @@
 .sizer { position: relative; }
 .head, .filters, .totals { display: flex; position: sticky; background: var(--surface); }
 .head { top: 0; z-index: calc(var(--z-raised) + 3); height: var(--head-h); }
-.filters { top: var(--head-h); z-index: calc(var(--z-raised) + 3); height: var(--filter-h); }
+.filters { top: var(--head-h); z-index: calc(var(--z-raised) + 3); height: var(--filter-h); overflow: hidden; }
 .totals { bottom: 0; z-index: calc(var(--z-raised) + 3); height: var(--total-h); border-top: var(--border-width) solid var(--border); }
 .hcell { position: relative; display: flex; align-items: center; flex: 0 0 auto; box-sizing: border-box; padding: 0; color: var(--text-secondary); border-right: var(--border-width) solid var(--border-subtle); border-bottom: var(--border-width) solid var(--border-subtle); background: var(--surface); }
 .head .hcell { border-right-color: transparent; border-bottom: var(--border-width) solid var(--border); }
@@ -68,11 +69,12 @@
 .filterInput:focus-visible { outline-offset: 0; }
 
 .body { position: relative; }
-.row { position: absolute; top: 0; left: 0; right: 0; display: flex; min-width: 100%; box-sizing: border-box; border-bottom: var(--border-width) solid var(--border-subtle); background: var(--surface); transition: transform var(--duration-spring) var(--ease-spring), background-color var(--duration-fast) var(--ease-standard); animation: rowIn var(--duration-fast) var(--ease-enter) both; }
+.row { position: absolute; top: 0; left: 0; right: 0; display: flex; min-width: 100%; box-sizing: border-box; border-bottom: var(--border-width) solid var(--border-subtle); background: var(--surface); transition: transform var(--duration-spring) var(--ease-spring), background-color var(--duration-fast) var(--ease-standard); }
+.row[data-settle] { animation: rowIn var(--duration-standard) var(--ease-enter) backwards; }
 .row[data-checked] { background: var(--accent-soft); }
 /* The row being pointed at is marked across every column, including the pinned ones. */
 @media (hover: hover) and (pointer: fine) { .row:hover { background: color-mix(in oklab, var(--foreground) 3%, var(--surface)); } .row[data-checked]:hover { background: var(--accent-soft-hover); } }
-@keyframes rowIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rowIn { from { opacity: var(--opacity-faint); translate: 0 var(--distance-md); } }
 .gutter { position: sticky; left: 0; z-index: calc(var(--z-raised) + 2); flex: 0 0 auto; display: grid; place-items: center; box-sizing: border-box; border-right: var(--border-width) solid var(--border); background: inherit; color: var(--text-secondary); font-size: var(--text-base); font-variant-numeric: tabular-nums; }
 .gutter > * { grid-area: 1 / 1; }
 .gutterBox { opacity: 0; }
@@ -109,14 +111,16 @@
 .editor[data-invalid] { border-color: var(--danger); animation: shake var(--duration-considered) var(--ease-standard); }
 @keyframes shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(calc(-1 * calc(var(--unit) * 1))); } 40% { transform: translateX(calc(var(--unit) * 1)); } 60% { transform: translateX(calc(-1 * calc(var(--unit) * 0.75))); } 80% { transform: translateX(calc(var(--unit) * 0.5)); } }
 
-.empty { position: absolute; inset: 0; margin: 0; display: grid; place-content: center; justify-items: center; gap: var(--space-2); color: var(--text-secondary); }
+.empty { position: sticky; inset-inline-start: 0; box-sizing: border-box; width: 100cqw; height: 100%; margin: 0; display: grid; place-content: center; justify-items: center; gap: var(--space-2); color: var(--text-secondary); }
 .link { border: 0; background: transparent; padding: 0; color: var(--link-accent, var(--accent-strong)); font: inherit; font-size: var(--text-base); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
 .skeleton { position: absolute; left: 0; right: 0; display: flex; align-items: center; padding: 0 var(--space-3); border-bottom: var(--border-width) solid var(--border-subtle); }
 .skeleton span { height: calc(var(--unit) * 3); width: 40%; border-radius: var(--radius-xs); background: var(--surface-muted); animation: pulse calc(var(--loop-pulse) * 8 / 7) var(--ease-in-out) infinite alternate; }
 @keyframes pulse { from { opacity: var(--opacity-disabled); } to { opacity: 1; } }
 
 .foot { position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1) var(--space-4); min-height: calc(var(--unit) * 9); padding: var(--space-1) var(--space-4); border-top: var(--border-width) solid var(--border); color: var(--text-secondary); }
-.message { display: block; color: var(--foreground); }
+.message { display: block; overflow: hidden; color: var(--foreground); text-overflow: ellipsis; white-space: nowrap; }
+/* In a narrow grid the announcement shares the footer line, so the card never changes height when it appears. */
+@container (max-width: 640px) { .foot > .spacer { display: none; } .msgWrap { flex: 1 1 0; min-width: 0; } .history { order: 1; margin-inline-start: auto; } }
 
 .menu { z-index: calc(var(--z-raised) + 8); min-width: calc(var(--unit) * 44); padding: var(--menu-pad); border: 0; border-radius: var(--radius-panel); background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); color: var(--foreground); box-shadow: var(--shadow-floating); transform-origin: var(--radix-dropdown-menu-content-transform-origin); animation: menuIn var(--duration-fast) var(--ease-enter); font-size: var(--text-base); }
 @keyframes menuIn { from { opacity: 0; transform: scale(var(--scale-enter)); filter: blur(var(--blur-enter)); } }
@@ -128,7 +132,7 @@
 .menuCheck { display: inline-grid; width: calc(var(--unit) * 3.5); flex: none; color: var(--accent-strong); }
 
 @media (prefers-reduced-motion: reduce) {
-  .row { transition: none; animation: none; }
+  .row, .row[data-settle] { transition: none; animation: none; }
   .cell[data-flash] { animation: none; background: color-mix(in oklab, var(--accent) 18%, var(--surface)); }
   .editor[data-invalid] { animation: none; }
   .skeleton span { animation: none; }

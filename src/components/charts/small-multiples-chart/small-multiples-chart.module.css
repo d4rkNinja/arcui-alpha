@@ -1,8 +1,9 @@
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6) var(--space-5); border-radius: var(--radius-control); outline-offset: var(--space-2); }
 .grid:focus-visible { outline: var(--focus-outline-width) solid var(--accent); }
-.panel { display: grid; min-width: 0; align-content: end; gap: var(--space-0-5); }
+/* Names line up across a row and plots share a baseline, even when one figure wraps. */
+.panel { display: grid; min-width: 0; grid-template-rows: auto 1fr auto; gap: var(--space-0-5); }
 .name { overflow: hidden; color: var(--text-secondary); text-overflow: ellipsis; white-space: nowrap; }
-.figure { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-0-5) var(--space-2); }
+.figure { display: flex; flex-wrap: wrap; align-content: start; align-items: baseline; gap: var(--space-0-5) var(--space-2); }
 .value { color: var(--foreground); font-family: var(--font-display); font-size: var(--text-xl); font-weight: var(--weight-medium); line-height: var(--leading-tight); font-variant-numeric: tabular-nums; }
 .change { display: inline-flex; align-self: center; align-items: center; gap: var(--space-0-5); color: var(--text-secondary); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .change[data-tone="up"] { color: var(--success); }

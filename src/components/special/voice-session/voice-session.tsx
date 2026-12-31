@@ -1,9 +1,9 @@
 'use client'
-import { AnimatePresence, motion, useMotionValue, type MotionValue } from 'motion/react'
+import { AnimatePresence, motion, useMotionValue, useSpring, type MotionValue } from 'motion/react'
 import { Mic, MicOff, PhoneOff } from 'lucide-react'
-import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
-import { iconSize, blur, spring, stagger } from '../../../design-system/tokens/tokens'
+import { duration, iconSize, blur, spring, stagger } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval, useStream } from '../../../hooks/use-timers'
 import { clamp, cx } from '../../../utilities/cx'
@@ -287,10 +287,32 @@ export function VoiceSession({ autoAdvance = true, orbSize = 208 }: VoiceSession
   useInterval(() => setPhase((p) => phases[(phases.indexOf(p) + 1) % phases.length]), autoAdvance && active && !(muted && phase === 'listening') ? 3600 : null)
   // A muted microphone only holds up the caller's turn. The assistant still thinks and answers.
   const status = muted && phase === 'listening' ? 'Muted' : phaseName[phase]
+  // The orb leans a few pixels toward the pointer on a spring, so the panel feels attended to. Touch and reduced motion skip it.
+  const reduced = useReducedMotion()
+  const px = useMotionValue(0)
+  const py = useMotionValue(0)
+  const lookX = useSpring(px, spring.gentle)
+  const lookY = useSpring(py, spring.gentle)
+  const look = (e: ReactPointerEvent<HTMLElement>) => {
+    if (reduced || e.pointerType !== 'mouse') return
+    const r = e.currentTarget.getBoundingClientRect()
+    px.set(clamp((e.clientX - (r.left + r.width / 2)) / r.width, -0.5, 0.5) * 16)
+    py.set(clamp((e.clientY - (r.top + r.height / 2)) / r.height, -0.5, 0.5) * 16)
+  }
+  const rest = () => { px.set(0); py.set(0) }
   return (
-    <section className={styles.card} data-house="" aria-label="Voice assistant">
-      <p className={styles.status} role="status" data-state={status.toLowerCase()}>{status}</p>
-      <VoiceOrb state={phase} muted={muted} inputLevel={mic.level} size={orbSize} className={styles.orb} />
+    <section className={styles.card} data-house="" aria-label="Voice assistant" onPointerMove={look} onPointerLeave={rest}>
+      <p className={styles.status} role="status" data-state={status.toLowerCase()}>
+        <span className={styles.dot} aria-hidden="true" />
+        <span className={styles.statusText}>
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.span key={status} className={styles.statusWord} initial={reduced ? { opacity: 0 } : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduced ? 0 : -6, transition: { duration: duration.exit } }} transition={transitions.enter}>{status}</motion.span>
+          </AnimatePresence>
+        </span>
+      </p>
+      <motion.div className={styles.orbShell} style={{ x: reduced ? 0 : lookX, y: reduced ? 0 : lookY }}>
+        <VoiceOrb state={phase} muted={muted} inputLevel={mic.level} size={orbSize} className={styles.orb} />
+      </motion.div>
       <VoiceTranscript className={styles.talk} text={shown} turn={phase} speaker={line.speaker} complete={!active || stream.done} />
       <VoiceControls
         active={active} muted={muted} elapsed={elapsed}

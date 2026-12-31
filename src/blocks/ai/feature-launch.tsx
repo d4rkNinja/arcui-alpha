@@ -3,7 +3,7 @@ import { iconSize } from '../../design-system/tokens/tokens'
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import type { LucideIcon } from 'lucide-react'
-import { AlertCircle, Check, Hash, Languages, Link2, ListChecks, Lock, MessagesSquare, Search, ShieldCheck, Sparkles, Undo2, Users, Wand2 } from 'lucide-react'
+import { AlertCircle, Check, Hash, Languages, Link2, ListChecks, Lock, MessagesSquare, Pause, Play, Search, ShieldCheck, Sparkles, Undo2, Users, Wand2 } from 'lucide-react'
 import { useInterval } from '../../hooks/use-timers'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { transitions } from '../../design-system/motion/presets'
@@ -13,6 +13,8 @@ import { TextShimmer } from '../../components/typography/text-shimmer/text-shimm
 import { cx } from '../../utilities/cx'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
 import { ProviderMark } from './agent-approvals-marks'
+import { FeatureTry, hasTrial } from './feature-launch-try'
+import { useKeepFocus } from '../../components/ai/sim/sim'
 import styles from './feature-launch.module.css'
 
 export interface LaunchBenefit {
@@ -221,6 +223,11 @@ export function AiFeatureLaunch({
   const reduced = useReducedMotion()
   const uid = useId()
   const root = useRef<HTMLElement>(null)
+  const hold = useKeepFocus<HTMLElement>()
+  const setRoot = useCallback((el: HTMLElement | null) => {
+    root.current = el
+    hold(el)
+  }, [hold])
   const [inner, setInner] = useState(defaultStep)
   const at = Math.min(step ?? inner, steps.length - 1)
   const [time, setTime] = useState(0)
@@ -232,12 +239,15 @@ export function AiFeatureLaunch({
   const [pending, setPending] = useState<boolean | null>(null)
   const [noteState, setNoteState] = useState<'idle' | 'saved' | 'error'>('idle')
   const [trying, setTrying] = useState(false)
+  // The looping preview can be held still, and swapped for a trial the visitor drives.
+  const [held, setHeld] = useState(false)
+  const [live, setLive] = useState(false)
   const [message, setMessage] = useState('')
   const saving = useRef<AbortController | null>(null)
   const trial = useRef<AbortController | null>(null)
   const on = enabled ?? saved
   const shown = pending ?? on
-  const running = visible && !reduced
+  const running = visible && !reduced && !held && !live
 
   useEffect(() => {
     const node = root.current
@@ -255,6 +265,7 @@ export function AiFeatureLaunch({
     (to: number, byUser: boolean) => {
       if (byUser) setTouched(true)
       setTime(0)
+      setMessage('')
       setDir(to > at || (at === steps.length - 1 && to === 0) ? 1 : -1)
       if (step === undefined) setInner(to)
       onStepChange?.(to)
@@ -312,6 +323,13 @@ export function AiFeatureLaunch({
   }
 
   const tryIt = async () => {
+    // Without a handler of its own, the card lets the visitor try the tool right here.
+    if (!onTry && hasTrial(steps[at].id)) {
+      setTouched(true)
+      setLive(!live)
+      setMessage(live ? 'Trial closed.' : `Try it: ${steps[at].title}. Sample only, no model is called.`)
+      return
+    }
     trial.current?.abort()
     const ctl = new AbortController()
     trial.current = ctl
@@ -354,7 +372,10 @@ export function AiFeatureLaunch({
   }
 
   return (
-    <section ref={root} data-house className={cx(styles.root, className)} aria-label={current.title} onPointerEnter={() => setHover(true)} onPointerLeave={() => setHover(false)} onKeyDownCapture={() => setTouched(true)}>
+    <section ref={setRoot} data-house className={cx(styles.root, className)} aria-label={current.title} onPointerEnter={() => setHover(true)} onPointerLeave={() => setHover(false)} onKeyDownCapture={() => setTouched(true)}>
+      {live && hasTrial(current.id) ? (
+        <div className={styles.trial} role="group" aria-label={`Try ${current.title}`}><FeatureTry id={current.id} /></div>
+      ) : (
       <motion.div className={styles.stage} aria-hidden="true" drag={reduced ? false : 'x'} dragConstraints={{ left: 0, right: 0 }} dragElastic={0.2} onDragEnd={(_, info) => swipe(info.offset.x)}>
         <AnimatePresence mode="popLayout" initial={false} custom={dir}>
           <motion.div key={current.id} className={styles.demo} initial={reduced ? false : { opacity: 0, x: 32 * dir }} animate={{ opacity: 1, x: 0 }} exit={reduced ? { opacity: 0 } : { opacity: 0, x: -32 * dir }} transition={reduced ? transitions.instant : transitions.enter}>
@@ -362,6 +383,7 @@ export function AiFeatureLaunch({
           </motion.div>
         </AnimatePresence>
       </motion.div>
+      )}
 
       <div className={styles.dots} role="group" aria-label="Tour" onKeyDown={indexKey}>
         {steps.map((s, i) => (
@@ -370,6 +392,11 @@ export function AiFeatureLaunch({
             <span><i style={{ transform: `scaleX(${i !== at ? 0 : progress || 1})` }} /></span>
           </button>
         ))}
+        {!reduced && !live && (
+          <Button type="button" variant="ghost" size="sm" iconOnly className={styles.hold} aria-label={held ? 'Play preview' : 'Pause preview'} onClick={() => setHeld(!held)}>
+            {held ? <Play size={iconSize.sm} aria-hidden="true" /> : <Pause size={iconSize.sm} aria-hidden="true" />}
+          </Button>
+        )}
       </div>
 
       <div className={styles.copy}>
@@ -403,7 +430,7 @@ export function AiFeatureLaunch({
         <span className={styles.credit}>{modelMark ?? <ProviderMark provider="anthropic" size="sm" />}Runs on {modelName}</span>
         <span className={styles.actions}>
           <Button type="button" variant="secondary" onClick={learn}>{learnMoreLabel}</Button>
-          <Button type="button" variant="primary" onClick={() => void tryIt()} loading={trying}>{tryLabel}</Button>
+          <Button type="button" variant={live ? 'secondary' : 'primary'} onClick={() => void tryIt()} loading={trying}>{live ? 'Back to preview' : tryLabel}</Button>
         </span>
         <p className={styles.status} role="status" aria-live="polite">{message}</p>
       </footer>

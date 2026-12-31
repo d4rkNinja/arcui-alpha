@@ -3,7 +3,7 @@ import { ChevronDown } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useId, useState } from 'react'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
-import { Collapse, InlineCounter } from '../../components/kit/kit'
+import { Collapse, InlineCounter, Swap } from '../../components/kit/kit'
 import { TextMorph } from '../../components/typography/text-morph/text-morph'
 import { GlideHighlight } from '../../design-system/motion/indicator'
 import { transitions } from '../../design-system/motion/presets'
@@ -84,7 +84,7 @@ export function BudgetVariance({ departments = sampleDepartments, title = 'Budge
       <header className={s.header}>
         <div>
           <h2 id={`${uid}-t`} className={s.title}>{title}</h2>
-          <p className={s.period}><TextMorph>{`${periodLabels[period]}. Sample figures.`}</TextMorph></p>
+          <p className={s.period}><Swap id={period}>{`${periodLabels[period]}. Sample figures.`}</Swap></p>
         </div>
         <SegmentedControl className={s.switch} label="Period" options={periodOptions} value={period} onValueChange={(v) => choose(v as BudgetPeriod)} />
       </header>

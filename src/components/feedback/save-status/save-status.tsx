@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { CircleAlert, CloudOff, RotateCw } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { draw, fade, press, swap, transitions } from '../../../design-system/motion/presets'
-import { iconSize } from '../../../design-system/tokens/tokens'
+import { duration, iconSize } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval, useTimeout } from '../../../hooks/use-timers'
 import { cx } from '../../../utilities/cx'
@@ -37,6 +37,12 @@ function ago(ms: number): string {
 }
 
 /** A compact pill for saving, saved, offline and failed states. The pill resizes as its message changes, and a failure brings its own Retry. */
+/** The old words leave before the new ones arrive, so two lines are never printed on top of each other. */
+const textSwap = () => {
+  const base = swap()
+  return { ...base, exit: { ...base.exit, transition: { duration: duration.instant } }, transition: { ...base.transition, delay: duration.instant } }
+}
+
 export function SaveStatus({ status = 'saved', savedAt, onRetry, settleAfter = 1800, className, style }: SaveStatusProps) {
   const reduced = useReducedMotion()
   const later = useTimeout()
@@ -101,7 +107,7 @@ export function SaveStatus({ status = 'saved', savedAt, onRetry, settleAfter = 1
             </AnimatePresence>
           </span>
           <AnimatePresence mode="popLayout" initial={false}>
-            <motion.span key={label} className={s.label} {...(reduced ? fade : swap())}>
+            <motion.span key={label} className={s.label} {...(reduced ? fade : textSwap())}>
               {label}
             </motion.span>
           </AnimatePresence>

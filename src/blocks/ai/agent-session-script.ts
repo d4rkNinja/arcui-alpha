@@ -24,7 +24,7 @@ export interface RunStep {
   note?: string
 }
 export interface RunResult { summary: string; files: Array<{ path: string; additions: number; deletions: number }>; tests: string; checks: string[] }
-export interface AgentRunState { status: 'working' | 'waiting' | 'done' | 'stopped'; elapsedMs: number; steps: RunStep[]; result?: RunResult }
+export interface AgentRunState { status: 'working' | 'paused' | 'waiting' | 'done' | 'stopped'; elapsedMs: number; steps: RunStep[]; result?: RunResult }
 export interface PullRequest { number: number; url: string }
 export interface ScriptStep {
   id: string
@@ -190,9 +190,10 @@ export function useSimulatedRun(script: RunScript, { running = true, autoPlay = 
   const [clock, setClock] = useState(autoPlay ? startAtMs : 0)
   const [decisions, setDecisions] = useState<Decision[]>([])
   const [started, setStarted] = useState(autoPlay)
+  const [paused, setPaused] = useState(false)
   const plan = useMemo(() => buildPlan(script, decisions), [script, decisions])
   const cap = plan.waitingAt ?? plan.total
-  const active = started && running && clock < cap
+  const active = started && running && !paused && clock < cap
   const capRef = useRef(cap)
   useEffect(() => { capRef.current = cap }, [cap])
 
@@ -214,10 +215,15 @@ export function useSimulatedRun(script: RunScript, { running = true, autoPlay = 
     return () => cancelAnimationFrame(raf)
   }, [active])
 
-  const state = useMemo(() => derive(plan, script, clock), [plan, script, clock])
+  const state = useMemo(() => {
+    const at = derive(plan, script, clock)
+    return paused && at.status === 'working' ? { ...at, status: 'paused' as const } : at
+  }, [plan, script, clock, paused])
   const start = useCallback(() => setStarted(true), [])
-  const restart = useCallback(() => { setDecisions([]); setClock(0); setStarted(true) }, [])
+  const restart = useCallback(() => { setDecisions([]); setClock(0); setPaused(false); setStarted(true) }, [])
+  const pause = useCallback(() => setPaused(true), [])
+  const resume = useCallback(() => setPaused(false), [])
   const approve = useCallback(() => setDecisions((d) => [...d, { approved: true }]), [])
   const reject = useCallback((note: string) => setDecisions((d) => [...d, { approved: false, note }]), [])
-  return { state, started, start, restart, approve, reject }
+  return { state, started, start, restart, pause, resume, approve, reject }
 }

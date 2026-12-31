@@ -24,7 +24,8 @@
 .milestones { position: relative; height: calc(var(--text-sm) * 2); margin: var(--space-2) 0 0; padding: 0; list-style: none; font-size: var(--text-sm); }
 .milestones li { position: absolute; top: 0; left: calc(var(--at) * 100%); color: var(--text-muted); white-space: nowrap; translate: -50% 0; transition: color var(--duration-standard) var(--ease-standard); }
 .milestones li[data-end] { translate: -100% 0; }
-.milestones li:first-child:not([data-end]) { translate: calc(var(--at) * -100%) 0; }
+/* Only a point at the very start hugs the edge; every other name stays centred under its tick. */
+.milestones li[data-start] { translate: 0 0; }
 .milestones li[data-reached] { color: var(--foreground); }
 .detail { margin-top: var(--space-2); color: var(--text-muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
 

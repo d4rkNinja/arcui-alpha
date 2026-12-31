@@ -48,7 +48,8 @@ function Ring({ value }: { value: number }) {
  */
 const morph = motionTokens.spring.morph;
 const contentTransition = (expanded: boolean): Transition => expanded
-  ? { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.standard] }
+  // A short wait lets the box cover most of the distance; the centred details then clear its edges, so no long blank panel.
+  ? { duration: motionTokens.duration.standard, delay: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] }
   : { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] };
 const still: Transition = { duration: 0 };
 
@@ -132,7 +133,7 @@ export function ExpandableCard({ title, description, media, meta, children, defa
       </button>
       {/* The panel stays mounted so a second click mid-animation reverses from where it is; inert keeps closed details out of reach. */}
       <motion.div id={panelId} className={styles.panel} inert={!expanded} initial={false} animate={{ height: expanded ? "auto" : 0 }} transition={reduceMotion ? still : morph}>
-        <motion.div className={styles.panelInner} style={innerWidth === undefined ? undefined : { width: innerWidth - 2 }} initial={false} animate={{ opacity: expanded ? 1 : 0 }} transition={reduceMotion ? still : contentTransition(expanded)}>{children}</motion.div>
+        <motion.div className={styles.panelInner} style={innerWidth === undefined ? undefined : { width: innerWidth - 2, marginInlineStart: `calc(50% - ${(innerWidth - 2) / 2}px)` }} initial={false} animate={{ opacity: expanded ? 1 : 0 }} transition={reduceMotion ? still : contentTransition(expanded)}>{children}</motion.div>
       </motion.div>
     </motion.article>
   </div>;

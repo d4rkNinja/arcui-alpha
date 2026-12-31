@@ -15,7 +15,7 @@ import Toast from '../../components/feedback/toast/toast'
 import { Input } from '../../components/inputs/input/input'
 import { Select } from '../../components/inputs/select/select'
 import { Textarea } from '../../components/inputs/textarea/textarea'
-import { Announce } from '../../components/kit/kit'
+import { Announce, Step } from '../../components/kit/kit'
 import { enter } from '../../design-system/motion/presets'
 import { iconSize } from '../../design-system/tokens/tokens'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
@@ -210,7 +210,7 @@ export function HelpCenter({
           setFresh(null); setEditing(false); tell(publish ? 'Article published' : 'Draft saved')
         }} />
     ) : (
-      <motion.article key={article.id} className={s.reading} data-stats={stats || undefined} {...enter}>
+      <article key={article.id} className={s.reading} data-stats={stats || undefined}>
         <div className={s.readerBar}>
           <Button variant="ghost" iconOnly aria-label="Back to articles" onClick={() => { setOpenId(null); setStats(false) }}>
             <ArrowLeft size={iconSize.md} aria-hidden="true" />
@@ -240,7 +240,7 @@ export function HelpCenter({
         </p>
         {article.summary && <p className={s.summary}>{article.summary}</p>}
         {article.body ? <ArticleBody body={article.body} /> : <p className={s.quiet}>This article has no body yet. Select Edit to write it.</p>}
-      </motion.article>
+      </article>
     )
   )
 
@@ -253,7 +253,8 @@ export function HelpCenter({
       ) : content
 
   const newButton = !article && load === 'ready' ? <Button onClick={() => create()}><Plus size={iconSize.sm} aria-hidden="true" />New article</Button> : undefined
-  const library = (only?: string) => guard(reader ?? <Library collections={collections} articles={articles} only={only} onOpen={open} onReorder={reorder} />)
+  // The list, the article and the editor take turns in one place, so each leaves before the next arrives.
+  const library = (only?: string) => guard(<Step id={article ? `${article.id}-${editing}` : only ?? 'library'}>{reader ?? <Library collections={collections} articles={articles} only={only} onOpen={open} onReorder={reorder} />}</Step>)
   const waiting = feedback.filter((f) => !f.resolved).length
 
   const items: NavItem[] = [

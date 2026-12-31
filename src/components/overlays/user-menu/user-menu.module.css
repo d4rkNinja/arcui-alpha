@@ -10,6 +10,8 @@
 .trigger[data-state="open"] .chevron { rotate: 180deg; color: var(--link-accent); }
 @media (min-width: 640px) { .trigger.trigger[data-name] { padding-right: var(--space-3); } }
 @media (max-width: 639px) { .triggerName, .chevron { display: none; } }
+/* Inside a drawer or dialog there is a whole row to spare, so the name stays. */
+@media (max-width: 639px) { :global([role="dialog"]) .triggerName { display: inline-block; } :global([role="dialog"]) .chevron { display: inline-block; } }
 
 .face { position: relative; display: inline-grid; width: var(--face-size); height: var(--face-size); flex: none; }
 .face[data-size="sm"] { --face-size: calc(var(--control-height-md) - var(--space-1)); --dot-size: calc(var(--unit) * 2.5); }

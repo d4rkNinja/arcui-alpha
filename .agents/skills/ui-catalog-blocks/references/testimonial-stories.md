@@ -35,7 +35,7 @@ import { TestimonialStories } from './components/ui-system/blocks/marketing/test
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`.
+Built from: `button`, `customer-logos`.
 Used by: `marketing-site`.
 
 ## Tokens

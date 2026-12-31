@@ -14,6 +14,12 @@
 .symbol { display: inline-block; overflow-x: clip; }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
+/* Paper gets the plain number, whatever the wheels were doing. */
+@media print {
+  .value { display: none; }
+  .counter > .srOnly { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+}
+
 /* Opt-in sizes for standalone numbers. A larger value keeps a readable label above it. */
 .counter.sm { font-size: var(--text-xl); }
 .counter.md { font-size: var(--text-3xl); }

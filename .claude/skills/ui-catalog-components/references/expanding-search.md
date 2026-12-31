@@ -49,6 +49,7 @@ export function HeaderSearch() {
 | `anchor` | `"start" \| "center" \| "end"` | `"end"` | Where the button sits: on the start or end edge, growing away from it, or in the middle, growing evenly to both sides. |
 | `emptyHint` | `string` | `"Try a shorter word or check the spelling."` | A short tip under the empty state. |
 | `shortcut` | `string` | `""` | A single key, such as "/", that opens the field from anywhere outside another field. It opens without motion. |
+| `disabled` | `boolean` | `false` | The button cannot be opened and the shortcut key is ignored. |
 | `className` | `string` |  |  |
 
 ## Composition
@@ -59,14 +60,15 @@ Built from: `button`.
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--accent-soft`, `--control-height-md`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-panel`, `--shadow-floating`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-line`, `--accent-soft`, `--card-edge`, `--card-pad`, `--card-shadow`, `--control-height-md`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-panel`, `--shadow-floating`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--radius-control`, `--radius-panel`, `--space-10`, `--space-16`, `--space-3`, `--space-4`.
+Follows the density mode through `--card-pad`, `--control-height-md`, `--radius-control`, `--radius-panel`, `--space-10`, `--space-16`, `--space-3`, `--space-4`.
 
 ## Motion
 
+- A travelling `ElasticIndicator` marks the selection.
 - Entrances and exits are animated and can be interrupted.
 - Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.

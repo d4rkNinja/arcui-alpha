@@ -3,13 +3,16 @@
 
 import { Button } from "../../actions/button/button";
 
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent, MouseEvent as ReactMouseEvent, ReactNode, RefObject } from "react";
 import { Icon } from "../../../utilities/arc/icons";
-import { ArrowUp02Icon } from "@hugeicons/core-free-icons";
+import { ArrowDown01Icon, ArrowUp02Icon } from "@hugeicons/core-free-icons";
 import { AnimatePresence, animate, motion, useMotionValue, type Transition, type Variants } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
+import { collapse } from "../../../design-system/motion/presets";
+import { useRowFlow } from "./row-flow";
+import { Pagination } from "../../navigation/pagination/pagination";
 import styles from "./sortable-data-table.module.css";
 
 export type SortDirection = "asc" | "desc";
@@ -52,6 +55,12 @@ export type SortableDataTableProps<T extends Record<string, unknown>> = {
   title?: ReactNode;
   /** A short note after the count under the title. */
   description?: ReactNode;
+  /** A row of filters or search under the heading. Filter `rows` yourself; the table moves what stays. */
+  toolbar?: ReactNode;
+  /** Content shown under a row when its disclosure button is opened. Adds the button column. */
+  renderDetail?: (row: T) => ReactNode;
+  /** Rows per page. Leave empty to show every row. */
+  pageSize?: number;
 };
 
 const collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
@@ -138,11 +147,15 @@ function SelectBox({ checked, mixed = false, label, nav, reduced, onToggle, inpu
   </label>;
 }
 
-export function SortableDataTable<T extends Record<string, unknown>>({ rows, columns, rowKey, caption = "Data table", emptyMessage = "No rows to show", defaultSort, onSortChange, selectable = false, selectedKeys, defaultSelectedKeys, onSelectionChange, itemName = { one: "row", other: "rows" }, bulkActions, maxHeight, loading = false, title, description }: SortableDataTableProps<T>) {
+export function SortableDataTable<T extends Record<string, unknown>>({ rows, columns, rowKey, caption = "Data table", emptyMessage = "No rows to show", defaultSort, onSortChange, selectable = false, selectedKeys, defaultSelectedKeys, onSelectionChange, itemName = { one: "row", other: "rows" }, bulkActions, maxHeight, loading = false, title, description, toolbar, renderDetail, pageSize }: SortableDataTableProps<T>) {
   const reduced = useReducedMotion() ?? false;
   const tableRef = useRef<HTMLTableElement>(null);
   const selectAllRef = useRef<HTMLInputElement>(null);
   const anchor = useRef<string | null>(null);
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const detailId = useId();
+  const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
+  const [requestedPage, setPage] = useState(1);
   const [sort, setSort] = useState<SortState | null>(defaultSort ?? null);
   const [announcement, setAnnouncement] = useState("");
   const [internalSelection, setInternalSelection] = useState<string[]>(defaultSelectedKeys ?? []);
@@ -163,9 +176,16 @@ export function SortableDataTable<T extends Record<string, unknown>>({ rows, col
   const numeric = useMemo(() => new Set(columns.filter(column => column.numeric ?? (rows.some(row => typeof row[column.key] === "number") && rows.every(row => typeof row[column.key] === "number" || isEmpty(row[column.key])))).map(column => column.key)), [columns, rows]);
   const getRowKey = (row: T) => String(typeof rowKey === "function" ? rowKey(row) : row[rowKey]);
   const keys = sortedRows.map(getRowKey);
-  const order = keys.join("\u0000");
   const selectedCount = keys.filter(key => selection.has(key)).length;
   const allSelected = keys.length > 0 && selectedCount === keys.length;
+  const paged = Boolean(pageSize && pageSize > 0);
+  const pageCount = paged ? Math.max(1, Math.ceil(keys.length / pageSize!)) : 1;
+  const page = Math.min(requestedPage, pageCount);
+  const first = paged ? (page - 1) * pageSize! : 0;
+  const shownRows = paged ? sortedRows.slice(first, first + pageSize!) : sortedRows;
+  const shownKeys = paged ? keys.slice(first, first + pageSize!) : keys;
+  const spanAll = columns.length + (selectable ? 1 : 0) + (renderDetail ? 1 : 0);
+  useRowFlow(tableRef, scrollerRef, loading ? [] : shownKeys, page, sort ? `${sort.key}:${sort.direction}` : "", loading, reduced);
 
   // Measure the natural column widths once, then hold them with a fixed layout so nothing reflows while rows move.
   const signature = [selectable ? "select" : "", ...columns.map(column => column.key)].join("\u0000");
@@ -197,6 +217,7 @@ export function SortableDataTable<T extends Record<string, unknown>>({ rows, col
   function sortBy(column: DataColumn<T>) {
     const next: SortState = { key: column.key, direction: sort?.key === column.key && sort.direction === "asc" ? "desc" : "asc" };
     setSort(next);
+    setPage(1);
     onSortChange?.(next);
     setAnnouncement(`Sorted by ${column.label}, ${next.direction === "asc" ? "ascending" : "descending"}`);
   }
@@ -261,29 +282,39 @@ export function SortableDataTable<T extends Record<string, unknown>>({ rows, col
       <Swap value={noun} direction={selectedCount ? 1 : -1} reduced={reduced} />
     </span>
   </>;
+  function toggleDetail(key: string) {
+    setOpen(previous => {
+      const next = new Set(previous);
+      if (!next.delete(key)) next.add(key);
+      return next;
+    });
+  }
+
   const actions = selectedCount ? <>
     {bulkActions?.(keys.filter(key => selection.has(key)))}
     <Button type="button" size="sm" variant="ghost" data-clear="" onClick={clearSelection}>Clear selection</Button>
   </> : null;
 
   return <div className={styles.wrapper} onKeyDown={onKeyDown} aria-busy={loading || undefined}>
-    {title ? <div className={styles.top}>
-      <div className={styles.heading}>
+    {title || toolbar ? <div className={styles.top}>
+      {title ? <div className={styles.heading}>
         <strong>{title}</strong>
         <span className={styles.summary}>{loading ? <span>Loading</span> : count}{description ? <span className={styles.note}>{description}</span> : null}</span>
-      </div>
+      </div> : null}
       <AnimatePresence initial={false}>
-        {actions ? <motion.div key="actions" className={styles.headActions} initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0, transition: reduced ? instant : leave }} transition={reduced ? instant : motionTokens.spring.smooth}>
+        {actions && title ? <motion.div key="actions" className={styles.headActions} initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0, transition: reduced ? instant : leave }} transition={reduced ? instant : motionTokens.spring.smooth}>
           <div className={styles.actions}>{actions}</div>
         </motion.div> : null}
       </AnimatePresence>
+      {toolbar ? <div className={styles.toolbar}>{toolbar}</div> : null}
     </div> : null}
-    <div className={styles.scroller} style={maxHeight === undefined ? undefined : { maxHeight }} data-capped={maxHeight === undefined ? undefined : ""}>
-      <table ref={tableRef} role="table" className={styles.table} data-fixed={widths ? "" : undefined} data-selectable={selectable || undefined}>
+    <div ref={scrollerRef} className={styles.scroller} style={maxHeight === undefined ? undefined : { maxHeight }} data-capped={maxHeight === undefined ? undefined : ""}>
+      <table ref={tableRef} role="table" className={styles.table} data-fixed={widths ? "" : undefined} data-selectable={selectable || undefined} data-expandable={renderDetail ? "" : undefined}>
         <caption>{caption}</caption>
         <colgroup>
           {selectable ? <col className={styles.selectCol} /> : null}
           {columns.map((column, index) => <col key={column.key} style={{ width: column.width !== undefined ? (typeof column.width === "number" ? `${column.width}px` : column.width) : widths && index > 0 ? `${widths[column.key]}%` : undefined }} />)}
+          {renderDetail ? <col className={styles.expandCol} /> : null}
         </colgroup>
         <thead role="rowgroup"><tr role="row">
           {selectable ? <th scope="col" role="columnheader" className={styles.selectCell}><SelectBox inputRef={selectAllRef} checked={allSelected} mixed={selectedCount > 0 && !allSelected} label="Select all rows" nav="head" reduced={reduced} onToggle={() => commit(allSelected ? new Set() : new Set(keys))} /></th> : null}
@@ -296,18 +327,34 @@ export function SortableDataTable<T extends Record<string, unknown>>({ rows, col
               </button> : column.label}
             </th>;
           })}
+          {renderDetail ? <th scope="col" role="columnheader" className={styles.expandCell}><span className={styles.srOnly}>Details</span></th> : null}
         </tr></thead>
-        <tbody role="rowgroup">{loading ? Array.from({ length: 5 }, (_, row) => <tr key={row} role="row" data-skeleton="" aria-hidden="true">
+        <tbody role="rowgroup">{loading ? Array.from({ length: paged ? pageSize! : 5 }, (_, row) => <tr key={`skeleton-${row}`} role="row" data-skeleton="" aria-hidden="true">
           {selectable ? <td role="cell" className={styles.selectCell}><span className={styles.skeleton} data-box="" /></td> : null}
           {columns.map((column, index) => <td key={column.key} role="cell" data-primary={index === 0 || undefined} data-numeric={numeric.has(column.key) || undefined}><span className={styles.skeleton} style={{ width: `${46 + ((row * 3 + index * 7) % 5) * 9}%` }} /></td>)}
-        </tr>) : sortedRows.length ? sortedRows.map((row, index) => {
-          const key = keys[index]!;
+          {renderDetail ? <td role="cell" className={styles.expandCell} /> : null}
+        </tr>) : shownRows.length ? <>{shownRows.map((row, index) => {
+          const key = shownKeys[index]!;
           const selected = selectable && selection.has(key);
-          return <motion.tr key={key} role="row" layout={reduced ? false : "position"} layoutDependency={order} transition={motionTokens.spring.smooth} data-selected={selected || undefined} onClick={event => onRowClick(event, key)} onMouseDown={event => { if (selectable && event.shiftKey) event.preventDefault(); }}>
-            {selectable ? <td role="cell" className={styles.selectCell}><SelectBox checked={selected} label={`Select ${String(row[columns[0]?.key as string] ?? key)}`} nav="row" reduced={reduced} onToggle={extend => toggleRow(key, extend)} /></td> : null}
-            {columns.map((column, columnIndex) => <td key={column.key} role="cell" data-label={column.label} data-primary={columnIndex === 0 || undefined} data-sorted={sort?.key === column.key || undefined} data-numeric={numeric.has(column.key) || undefined}>{column.render ? column.render(row[column.key], row) : String(row[column.key] ?? "–")}</td>)}
-          </motion.tr>;
-        }) : <tr role="row"><td role="cell" className={styles.empty} colSpan={columns.length + (selectable ? 1 : 0)}>{emptyMessage}</td></tr>}</tbody>
+          const expanded = Boolean(renderDetail) && open.has(key);
+          const name = String(row[columns[0]?.key as string] ?? key);
+          const id = `${detailId}-${key.replace(/\W+/g, "-")}`;
+          return <Fragment key={key}>
+            <tr role="row" data-key={key} data-row={key} data-selected={selected || undefined} data-open={expanded || undefined} onClick={event => onRowClick(event, key)} onMouseDown={event => { if (selectable && event.shiftKey) event.preventDefault(); }}>
+              {selectable ? <td role="cell" className={styles.selectCell}><SelectBox checked={selected} label={`Select ${name}`} nav="row" reduced={reduced} onToggle={extend => toggleRow(key, extend)} /></td> : null}
+              {columns.map((column, columnIndex) => <td key={column.key} role="cell" data-label={column.label} data-primary={columnIndex === 0 || undefined} data-sorted={sort?.key === column.key || undefined} data-numeric={numeric.has(column.key) || undefined}>{column.render ? column.render(row[column.key], row) : String(row[column.key] ?? "–")}</td>)}
+              {renderDetail ? <td role="cell" className={styles.expandCell}><Button type="button" variant="ghost" size="sm" iconOnly data-nav="detail" aria-expanded={expanded} aria-controls={expanded ? id : undefined} aria-label={`Details for ${name}`} onClick={() => toggleDetail(key)}><Icon icon={ArrowDown01Icon} className={styles.chevron} /></Button></td> : null}
+            </tr>
+            {renderDetail ? <AnimatePresence initial={false}>
+              {expanded ? <tr key="detail" role="row" className={styles.detailRow} data-row={key}><td role="cell" className={styles.detailCell} colSpan={spanAll}>
+                <motion.div id={id} className={styles.detailClip} {...collapse} {...(reduced ? { initial: false, transition: instant } : null)}><div className={styles.detail}>{renderDetail(row)}</div></motion.div>
+              </td></tr> : null}
+            </AnimatePresence> : null}
+          </Fragment>;
+        })}
+        {/* The last page keeps the height of a full one, so the page buttons stay under the pointer. */}
+        {pageCount > 1 ? Array.from({ length: pageSize! - shownRows.length }, (_, index) => <tr key={`filler-${index}`} role="presentation" className={styles.filler} aria-hidden="true"><td colSpan={spanAll} /></tr>) : null}
+        </> : <tr role="row"><td role="cell" className={styles.empty} colSpan={spanAll}>{emptyMessage}</td></tr>}</tbody>
       </table>
     </div>
     {selectable && !title ? <div className={styles.footer} data-active={selectedCount > 0 || undefined}>
@@ -315,6 +362,9 @@ export function SortableDataTable<T extends Record<string, unknown>>({ rows, col
       <AnimatePresence initial={false}>
         {actions ? <motion.div key="actions" className={styles.actions} initial={reduced ? false : { opacity: 0, y: motionTokens.distance.sm }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: reduced ? instant : leave }} transition={reduced ? instant : motionTokens.spring.snappy}>{actions}</motion.div> : null}
       </AnimatePresence>
+    </div> : null}
+    {pageCount > 1 && !loading ? <div className={styles.pager}>
+      <Pagination page={page} pageCount={pageCount} onPageChange={setPage} total={keys.length} pageSize={pageSize} label={`${caption} pages`} />
     </div> : null}
     <p className={styles.srOnly} role="status">{announcement}</p>
   </div>;

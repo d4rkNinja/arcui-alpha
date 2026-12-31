@@ -38,7 +38,7 @@ import { RecordTable } from './components/ui-system/components/data-display/reco
 
 A heading row with filters, then the table or list, then the selection bar. Numbers right aligned with tabular figures. Set `data-density="compact"` on the data region when people scan many rows.
 
-Built from: `button`, `checkbox`, `select`.
+Built from: `button`, `checkbox`, `select`, `sortable-data-table`.
 Used by: `admin-dashboard`, `commerce-platform`, `crm-app`.
 
 ## Tokens
@@ -51,7 +51,7 @@ Follows the density mode through `--control-height-md`, `--control-height-sm`, `
 
 ## Motion
 
-- Presets: `defocus`, `enter`, `fade`, `transitions`.
+- Presets: `collapse`, `defocus`, `enter`, `transitions`.
 - Entrances and exits are animated and can be interrupted.
 - Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.

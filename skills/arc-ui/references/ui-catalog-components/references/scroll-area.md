@@ -55,18 +55,21 @@ export function ActivityPanel({ events }: { events: { id: string; text: string }
 
 `Tabs` for peer views (`variant="line"` for page sections), `SegmentedControl` for a small mode switch, `Accordion` for optional detail.
 
+Built from: `avatar`, `button`, `segmented-control`.
 Used by: `combobox`, `drawer`, `filter-toolbar`, `morph-select`, `multi-select`, `phone-input`, `sidebar`.
 
 ## Tokens
 
-`--accent`, `--foreground`
+`--accent`, `--foreground`, `--radius-panel`, `--radius-surface`, `--ring`, `--row-height`, `--shadow-resting`, `--surface`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--space-3`.
+Follows the density mode through `--radius-panel`, `--radius-surface`, `--row-height`, `--space-3`, `--space-4`, `--space-5`.
 
 ## Motion
 
+- Presets: `transitions`.
+- Entrances and exits are animated and can be interrupted.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 

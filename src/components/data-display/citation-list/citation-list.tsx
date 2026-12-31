@@ -196,6 +196,8 @@ function SourceCards({
   const hidden = folded ? sources.slice(max) : []
   const slots = searching && total ? Math.max(0, total - sources.length) : 0
   const count = sources.length
+  // Cards glide only when the sources themselves change. Expanding must not slide them over the ones fading in.
+  const order = sources.map(idOf).join()
   const announcement = searching ? `Searching${query ? ` for ${query}` : ''}` : status === 'error' ? 'Search failed' : count ? `${count} ${count === 1 ? 'source' : 'sources'} found` : 'No sources found'
   const noteSource = preview !== null ? sources[preview.i] : undefined
 
@@ -285,7 +287,7 @@ function SourceCards({
                     onBlur: hide,
                   }
                   return (
-                    <motion.li key={idOf(s)} layout={reduced ? false : 'position'} className={styles.cell} initial={rise} animate={settle} exit={leave} transition={transitions.enter}>
+                    <motion.li key={idOf(s)} layout={reduced ? false : 'position'} layoutDependency={order} className={styles.cell} initial={rise} animate={settle} exit={leave} transition={transitions.enter}>
                       {onSourceClick ? (
                         <button type="button" className={styles.card} data-active={highlighted === n ? '' : undefined} {...handlers} onClick={() => onSourceClick(s, n)}>{inner}</button>
                       ) : (
@@ -295,7 +297,7 @@ function SourceCards({
                   )
                 })}
                 {folded && (
-                  <motion.li key="fold" layout={reduced ? false : 'position'} className={styles.cell} initial={rise} animate={settle} exit={leave} transition={transitions.enter}>
+                  <motion.li key="fold" layout={reduced ? false : 'position'} layoutDependency={order} className={styles.cell} initial={rise} animate={settle} exit={{ opacity: 0, transition: { duration: 0 } }} transition={transitions.enter}>
                     <button type="button" className={cx(styles.card, styles.fold)} aria-expanded={false} onClick={() => setExpanded(true)}>
                       <span className={styles.stack} aria-hidden="true">
                         {hidden.slice(0, 4).map((s) => <Favicon key={idOf(s)} source={s} />)}
@@ -316,7 +318,7 @@ function SourceCards({
             </ol>
             <AnimatePresence>
               {preview && noteSource && (
-                <motion.div key="preview" className={styles.anchor} style={{ width: preview.width }} initial={reduced ? { x: preview.x, y: preview.y, opacity: 0 } : { x: preview.x, y: preview.y + 6, opacity: 0 }} animate={{ x: preview.x, y: preview.y, opacity: 1 }} exit={{ opacity: 0, transition: transitions.exit }} transition={reduced ? transitions.instant : transitions.glide}>
+                <motion.div key="preview" className={styles.anchor} style={{ width: preview.width }} initial={reduced ? { x: preview.x, y: preview.y, opacity: 0 } : { x: preview.x, y: preview.y + 6, opacity: 0 }} animate={{ x: preview.x, y: preview.y, opacity: 1 }} exit={{ opacity: 0, transition: transitions.exit }} transition={reduced ? transitions.instant : { ...transitions.glide, opacity: transitions.instant }}>
                   <span id={noteId} role="tooltip" className={styles.preview}>
                     <span className={styles.previewHead}><Favicon source={noteSource} />{noteSource.site ?? hostOf(noteSource.url)}{noteSource.published && <span className={styles.date}>{noteSource.published}</span>}</span>
                     <span className={styles.previewTitle}>{noteSource.title}</span>

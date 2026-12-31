@@ -1,7 +1,10 @@
 'use client'
+import { AnimatePresence, motion } from 'motion/react'
 import { ArrowRight } from 'lucide-react'
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
 import { GlideHighlight } from '../../../design-system/motion/indicator'
+import { collapse } from '../../../design-system/motion/presets'
+import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { iconSize } from '../../../design-system/tokens/tokens'
 import { cx } from '../../../utilities/cx'
 import { Button } from '../../actions/button/button'
@@ -37,6 +40,7 @@ export function VirtualList({ count = 10000, rowHeight, height = 240, renderRow 
   const [measured, setMeasured] = useState(40)
   const [target, setTarget] = useState<number | null>(null)
   const [invalid, setInvalid] = useState(false)
+  const reduced = useReducedMotion()
   const scroller = useRef<HTMLDivElement>(null)
   const probe = useRef<HTMLSpanElement>(null)
   const titleId = useId()
@@ -97,7 +101,13 @@ export function VirtualList({ count = 10000, rowHeight, height = 240, renderRow 
           </form>
         ) : null}
       </header>
-      {invalid ? <p id={errorId} className={s.error} role="alert">Enter a row from 1 to {fmt(count)}.</p> : null}
+      <AnimatePresence initial={false}>
+        {invalid ? (
+          <motion.div key="error" className={s.clip} {...collapse} {...(reduced ? { initial: false, transition: { duration: 0 } } : null)}>
+            <p id={errorId} className={s.error} role="alert">Enter a row from 1 to {fmt(count)}.</p>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
       <span ref={probe} className={s.probe} aria-hidden="true" />
       <div className={s.frame}>
         {loading ? (
@@ -105,7 +115,7 @@ export function VirtualList({ count = 10000, rowHeight, height = 240, renderRow 
             {Array.from({ length: Math.ceil(height / row) }, (_, i) => <span key={i} style={{ height: row }} />)}
           </div>
         ) : (
-          <div ref={scroller} className={cx(kit.scroll, s.scroller)} tabIndex={0} role="list" aria-label={label} onScroll={(e) => setTop(e.currentTarget.scrollTop)} style={{ height }}>
+          <div ref={scroller} className={cx(kit.scroll, s.scroller)} tabIndex={0} role="list" aria-label={label} data-more-above={top > 1 || undefined} data-more-below={top < reach - 1 || undefined} onScroll={(e) => setTop(e.currentTarget.scrollTop)} style={{ height }}>
             <div role="presentation" className={s.track} style={{ height: count * row }}>
               <GlideHighlight className={s.glide} hover="[role=listitem]" />
               {Array.from({ length: end - start }, (_, i) => start + i).map((i) => (
@@ -129,7 +139,7 @@ export function VirtualList({ count = 10000, rowHeight, height = 240, renderRow 
             disabled={!reach}
             aria-label={`Position in ${label}`}
             aria-valuetext={`Rows ${fmt(first)} to ${fmt(last)} of ${fmt(count)}`}
-            onChange={(event) => scrollTo(count > 1 ? ((Number(event.target.value) - 1) / (count - 1)) * reach : 0)}
+            onChange={(event) => { setInvalid(false); scrollTo(count > 1 ? ((Number(event.target.value) - 1) / (count - 1)) * reach : 0) }}
           />
         </div>
       ) : null}

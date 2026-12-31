@@ -16,6 +16,7 @@ import { GlideHighlight } from '../../design-system/motion/indicator'
 import { Select } from '../../components/inputs/select/select'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 import { DropdownMenu } from '../../components/overlays/dropdown-menu/dropdown-menu'
+import { useKeepFocus } from '../../components/ai/sim/sim'
 import s from './knowledge-base.module.css'
 
 export type SourceKind = 'pdf' | 'notion' | 'drive' | 'web' | 'file'
@@ -253,6 +254,11 @@ export function KnowledgeBase({ title = 'Support knowledge base', sources: initi
   const reduced = useReducedMotion()
   const uid = useId()
   const root = useRef<HTMLElement>(null)
+  const hold = useKeepFocus<HTMLElement>()
+  const setRoot = useCallback((el: HTMLElement | null) => {
+    root.current = el
+    hold(el)
+  }, [hold])
   const [sources, setSources] = useState(initial)
   const [view, setView] = useState<View>(defaultView)
   const [own, setOwn] = useState<RetrievalSettings>({ chunkSize: 512, overlap: 64, topK: 4, hybrid: true, rerank: false, embeddingModel: 'plain-v2', ...defaultSettings })
@@ -275,6 +281,8 @@ export function KnowledgeBase({ title = 'Support knowledge base', sources: initi
   useEffect(() => () => timers.current.forEach((id) => window.clearTimeout(id)), [])
 
   const working = sources.some((x) => x.status !== 'indexed' && x.status !== 'failed')
+  // Pausing holds every source at the chunk it reached.
+  const [paused, setPaused] = useState(false)
   useInterval(() => {
     const finished: string[] = []
     const next = sources.map((src): KnowledgeSource => {
@@ -289,9 +297,9 @@ export function KnowledgeBase({ title = 'Support knowledge base', sources: initi
     })
     setSources(next)
     if (finished.length) setNote(`${finished.join(', ')} indexed`)
-  }, working && !reduced ? 220 : null)
+  }, working && !reduced && !paused ? 220 : null)
   // With reduced motion, finish ingestion in steps without waiting for the animation clock.
-  useInterval(() => setSources((list) => list.map((src): KnowledgeSource => (src.status === 'indexed' || src.status === 'failed' ? src : { ...src, status: 'indexed', progress: undefined }))), working && reduced ? 900 : null)
+  useInterval(() => setSources((list) => list.map((src): KnowledgeSource => (src.status === 'indexed' || src.status === 'failed' ? src : { ...src, status: 'indexed', progress: undefined }))), working && reduced && !paused ? 900 : null)
 
   const indexedIds = new Set(sources.filter((x) => x.status === 'indexed').map((x) => x.id))
   const corpus = chunks.filter((c) => indexedIds.has(c.sourceId))
@@ -369,6 +377,10 @@ export function KnowledgeBase({ title = 'Support knowledge base', sources: initi
     setSources((list) => list.map((x): KnowledgeSource => (x.id === src.id ? { ...x, status: x.failedStep ?? 'embed', error: undefined } : x)))
     setNote(`Retrying ${src.name}`)
   }
+  const togglePause = () => {
+    setPaused(!paused)
+    setNote(paused ? 'Indexing resumed' : 'Indexing paused. Each source keeps the chunks it has.')
+  }
   const remove = (src: KnowledgeSource) => { onRemoveSource?.(src.id); setSources((list) => list.filter((x) => x.id !== src.id)); setNote(`Removed ${src.name}`) }
 
   const failed = sources.filter((x) => x.status === 'failed').length
@@ -380,7 +392,7 @@ export function KnowledgeBase({ title = 'Support knowledge base', sources: initi
   const fade = { initial: reduced ? false : { opacity: 0, y: 4 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0 }, transition: transitions.enter } as const
 
   return (
-    <section ref={root} data-house className={cx(s.root, className)} aria-labelledby={`${uid}-title`}>
+    <section ref={setRoot} data-house className={cx(s.root, className)} aria-labelledby={`${uid}-title`}>
       <header className={s.head}>
         <div className={s.titles}>
           <h3 id={`${uid}-title`} className={s.title}>{title}</h3>
@@ -407,7 +419,8 @@ export function KnowledgeBase({ title = 'Support knowledge base', sources: initi
       <div className={s.bar}>
         <SegmentedControl label="Knowledge base views" value={view} onValueChange={(v) => setView(v as View)} options={views} />
         <span className={s.barState} data-failed={!indexing && failed > 0 || undefined}>
-          {indexing > 0 ? <Shimmer>{`${indexing} indexing`}</Shimmer> : failed > 0 ? <><AlertCircle size={iconSize.sm} aria-hidden="true" />{failed} failed</> : null}
+          {indexing > 0 ? (paused ? <span>{indexing} paused</span> : <Shimmer>{`${indexing} indexing`}</Shimmer>) : failed > 0 ? <><AlertCircle size={iconSize.sm} aria-hidden="true" />{failed} failed</> : null}
+          {indexing > 0 && <Button type="button" variant="ghost" size="sm" onClick={togglePause}>{paused ? 'Resume' : 'Pause'}</Button>}
         </span>
       </div>
 
@@ -488,7 +501,7 @@ export function KnowledgeBase({ title = 'Support knowledge base', sources: initi
                       const moved = was - i
                       const isOpen = openResult === c.id
                       return (
-                        <motion.li key={c.id} layout={reduced ? false : 'position'} className={s.result} transition={transitions.layout}>
+                        <motion.li key={c.id} layout={reduced ? false : 'position'} transition={transitions.layout}>
                           {/* reuse-ok: the whole passage (rank, text, score) is one disclosure hit area */}
                           <button type="button" data-glide-row="" className={s.resultButton} aria-expanded={isOpen} aria-controls={`${uid}-${c.id}`} aria-label={`${i + 1}. ${sourceName(c.sourceId)}${c.location ? `, ${c.location}` : ''}. ${applied ? 'Reranker score' : 'Similarity'} ${score.toFixed(2)}${applied && moved ? `. ${moved > 0 ? `Up ${moved}` : `Down ${-moved}`} after reranking, was ${was + 1}` : ''}`} onClick={() => setOpenResult(isOpen ? null : c.id)}>
                             <span className={s.rankNum}>{i + 1}</span>

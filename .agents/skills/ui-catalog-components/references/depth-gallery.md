@@ -43,11 +43,11 @@ Used by: `portfolio-site`.
 
 ## Tokens
 
-`--accent`, `--border-strong`, `--control-height-sm`, `--control-height-xs`, `--foreground`, `--radius-panel`, `--radius-surface`, `--shadow-resting`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--border-strong`, `--control-height-md`, `--control-height-sm`, `--control-height-xs`, `--foreground`, `--radius-panel`, `--radius-surface`, `--shadow-resting`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-sm`, `--control-height-xs`, `--radius-panel`, `--radius-surface`, `--space-10`, `--space-3`, `--space-5`, `--space-6`, `--space-8`.
+Follows the density mode through `--control-height-md`, `--control-height-sm`, `--control-height-xs`, `--radius-panel`, `--radius-surface`, `--space-10`, `--space-12`, `--space-3`, `--space-5`, `--space-6`.
 
 ## Motion
 

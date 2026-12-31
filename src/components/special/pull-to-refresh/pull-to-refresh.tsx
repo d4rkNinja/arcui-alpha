@@ -1,5 +1,5 @@
 'use client'
-import { blur, iconSize, spring } from '../../../design-system/tokens/tokens'
+import { blur, iconSize, spring, stagger } from '../../../design-system/tokens/tokens'
 import { animate, AnimatePresence, motion, useMotionValue, useTransform } from 'motion/react'
 import { AlertCircle, ArrowDown, Check, Loader2, Receipt, RefreshCw, RotateCcw } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
@@ -121,6 +121,8 @@ export function PullToRefresh<T = ActivityItem>({
   const hintY = useTransform(pull, (v) => Math.min(0, v / 2 - threshold / 2))
   const hintOpacity = useTransform(pull, [0, threshold * 0.2, threshold * 0.6], [0, 0, 1])
   const lineOpacity = useTransform(pull, [0, 4], [0, 1])
+  // The arrow turns with the pull, so the point of no return is felt before the label changes.
+  const arrowTurn = useTransform(pull, [0, threshold], [0, 180], { clamp: true })
   const list = (items ?? own) as readonly T[]
   const keyOf = (getKey ?? ((i: T) => (i as ActivityItem).id)) as (i: T) => string
   const render = (renderItem ?? ((i: T) => <ActivityRow item={i as ActivityItem} />)) as (i: T) => ReactNode
@@ -294,9 +296,9 @@ export function PullToRefresh<T = ActivityItem>({
           </motion.svg>
           <motion.span className={styles.hint} style={{ opacity: hintOpacity, y: hintY, height: threshold * 0.75 }}>
             <AnimatePresence mode="popLayout" initial={false}>
-              <motion.span key={phase} className={styles.hintText} {...fade}>
-                {phase === 'pull' && <><ArrowDown size={iconSize.md} />Pull to refresh</>}
-                {phase === 'armed' && <><ArrowDown size={iconSize.md} className={styles.flipped} />Release to refresh</>}
+              <motion.span key={phase === 'armed' ? 'pull' : phase} className={styles.hintText} {...fade}>
+                {phase === 'pull' && <><motion.span className={styles.arrow} style={{ rotate: reduced ? 0 : arrowTurn }}><ArrowDown size={iconSize.md} /></motion.span>Pull to refresh</>}
+                {phase === 'armed' && <><motion.span className={styles.arrow} style={{ rotate: reduced ? 180 : arrowTurn }}><ArrowDown size={iconSize.md} /></motion.span>Release to refresh</>}
                 {phase === 'busy' && <><Loader2 size={iconSize.md} className={styles.spinning} />Refreshing</>}
                 {phase === 'done' && <><svg className={styles.tick} viewBox="0 0 24 24" width={iconSize.md} height={iconSize.md}><motion.path d="M5 13l4 4L19 7" {...(reduced ? {} : draw)} /></svg>{status}</>}
                 {phase === 'error' && <><AlertCircle size={iconSize.md} />Refresh failed</>}
@@ -320,7 +322,7 @@ export function PullToRefresh<T = ActivityItem>({
               {list.map((item) => {
                 const key = keyOf(item)
                 return (
-                  <motion.li key={key} layout={reduced ? false : 'position'} className={styles.item} data-new={added.includes(key) || undefined} initial={reduced ? { opacity: 0 } : { opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={transitions.spring}>
+                  <motion.li key={key} layout={reduced ? false : 'position'} className={styles.item} data-new={added.includes(key) || undefined} initial={reduced ? { opacity: 0 } : { opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={reduced ? transitions.instant : { ...transitions.spring, delay: Math.max(0, added.indexOf(key)) * stagger.item }}>
                     {render(item)}
                   </motion.li>
                 )

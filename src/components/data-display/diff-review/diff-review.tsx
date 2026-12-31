@@ -1,5 +1,5 @@
 'use client'
-import { iconSize } from "../../../design-system/tokens/tokens";
+import { duration, iconSize } from "../../../design-system/tokens/tokens";
 import { AnimatePresence, motion } from 'motion/react'
 import { AlertCircle, Check, FileCode2, RotateCw, Sparkles, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
@@ -302,18 +302,19 @@ export function DiffReview({
         <span className={styles.state}>
           {streaming ? <span className={styles.spin} aria-hidden="true" /> : status === 'error' ? <AlertCircle size={iconSize.md} aria-hidden="true" className={styles.bad} /> : done || !reviewing ? <Check size={iconSize.md} aria-hidden="true" className={styles.ok} /> : null}
           <AnimatePresence mode="popLayout" initial={false}>
-            <motion.span key={summary} {...(reduced ? {} : fade)}>{summary}</motion.span>
+            {/* The old sentence leaves before the new one appears, so the two are never read on top of each other. */}
+            <motion.span key={summary} {...(reduced ? {} : { ...fade, exit: { opacity: 0, transition: transitions.instant }, transition: { ...transitions.enter, delay: duration.instant } })}>{summary}</motion.span>
           </AnimatePresence>
         </span>
         <span className={styles.actions}>
           {status === 'error' ? (
-            onRetry && <Button variant="secondary" onClick={onRetry}><RotateCw size={iconSize.sm} aria-hidden="true" />Retry</Button>
+            onRetry && <Button key="retry" variant="secondary" onClick={onRetry}><RotateCw size={iconSize.sm} aria-hidden="true" />Retry</Button>
           ) : !reviewing || done ? (
-            hunks.length > 0 && <Button variant="secondary" data-again="" onClick={regenerate}><RotateCw size={iconSize.sm} aria-hidden="true" />Suggest again</Button>
+            hunks.length > 0 && <Button key="again" variant="secondary" data-again="" onClick={regenerate}><RotateCw size={iconSize.sm} aria-hidden="true" />Suggest again</Button>
           ) : (
             <>
-              <Button variant="ghost" disabled={streaming} onClick={() => decide(pending.map((h) => h.id), false)}>Reject all</Button>
-              <Button disabled={streaming} aria-keyshortcuts="Control+Enter Meta+Enter" onClick={() => decide(pending.map((h) => h.id), true)}>Accept all<kbd className={styles.kbd} aria-hidden="true">Ctrl {'\u21b5'}</kbd></Button>
+              <Button key="reject" variant="ghost" disabled={streaming} onClick={() => decide(pending.map((h) => h.id), false)}>Reject all</Button>
+              <Button key="accept" disabled={streaming} aria-keyshortcuts="Control+Enter Meta+Enter" onClick={() => decide(pending.map((h) => h.id), true)}>Accept all<kbd className={styles.kbd} aria-hidden="true">Ctrl {'\u21b5'}</kbd></Button>
             </>
           )}
         </span>

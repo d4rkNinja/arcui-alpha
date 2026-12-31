@@ -21,8 +21,11 @@ PopoverTrigger.displayName = "PopoverTrigger";
 
 export const PopoverContent = forwardRef<
   HTMLDivElement,
-  ComponentPropsWithoutRef<typeof PopoverPrimitive.Content>
->(function PopoverContent({ className, align = "start", sideOffset = 6, collisionPadding = 10, ...props }, ref) {
+  ComponentPropsWithoutRef<typeof PopoverPrimitive.Content> & {
+    /** Draws a small pointer from the panel to its trigger, for panels that explain one specific control. */
+    arrow?: boolean;
+  }
+>(function PopoverContent({ className, align = "start", sideOffset = 6, collisionPadding = 10, arrow = false, children, ...props }, ref) {
   return <PopoverPrimitive.Portal>
     <PopoverPrimitive.Content
       {...props}
@@ -31,7 +34,10 @@ export const PopoverContent = forwardRef<
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
       className={[styles.content, className].filter(Boolean).join(" ")}
-    />
+    >
+      {children}
+      {arrow && <PopoverPrimitive.Arrow className={styles.arrow} width={14} height={7} />}
+    </PopoverPrimitive.Content>
   </PopoverPrimitive.Portal>;
 });
 

@@ -17,10 +17,15 @@ const workers = Number(get('--workers', '3'))
 const names = args.filter((a, i) => !a.startsWith('--') && !flags.includes(args[i - 1]))
 
 const views = [
+  { id: '1920-light', width: 1920, theme: 'light' },
+  { id: '1440-dark', width: 1440, theme: 'dark' },
   { id: '1280-light', width: 1280, theme: 'light', axe: true },
   { id: '1280-dark', width: 1280, theme: 'dark', axe: true },
   { id: '1280-compact', width: 1280, theme: 'light', density: 'compact' },
+  { id: '1280-comfortable', width: 1280, theme: 'light', density: 'comfortable' },
+  { id: '1024-light', width: 1024, theme: 'light' },
   { id: '768-light', width: 768, theme: 'light' },
+  { id: '430-light', width: 430, theme: 'light', touch: true },
   { id: '375-light', width: 375, theme: 'light', touch: true },
   { id: '320-dark', width: 320, theme: 'dark', touch: true },
 ]
@@ -95,10 +100,10 @@ async function shoot(name, view) {
 async function check(name) {
   const results = []
   for (const view of views) results.push(await shoot(name, view))
-  const cells = results.map((r) => `<figure><figcaption>${r.view}</figcaption>${r.image ? `<img src="data:image/png;base64,${r.image.toString('base64')}">` : 'failed'}</figure>`)
+  const cells = results.map((r, i) => `<figure style="width:${Math.min(views[i].width, 590)}px"><figcaption>${r.view}</figcaption>${r.image ? `<img src="data:image/png;base64,${r.image.toString('base64')}">` : 'failed'}</figure>`)
   const page = await browser.newPage({ viewport: { width: 1800, height: 600 } })
   await page.setContent(`<style>body{margin:0;padding:8px;background:#808080;font:13px sans-serif;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
-figure{margin:0}figcaption{color:#fff;font-weight:600}img{display:block;max-width:100%}figure:nth-child(-n+3){width:590px}figure:nth-child(4){width:560px}figure:nth-child(5){width:375px}figure:nth-child(6){width:320px}</style>${cells.join('')}`)
+figure{margin:0}figcaption{color:#fff;font-weight:600}img{display:block;max-width:100%}</style>${cells.join('')}`)
   await page.screenshot({ path: `${out}/${name}.png`, fullPage: true })
   await page.close()
   const report = results.map(({ image, ...r }) => r)

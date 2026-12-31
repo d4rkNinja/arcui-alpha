@@ -9,7 +9,7 @@ import { Icon as Glyph } from "../../../utilities/arc/icons";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { GlideHighlight } from "../../../design-system/motion/indicator";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
-import { defocus } from "../../../design-system/motion/presets";
+import { collapse, defocus } from "../../../design-system/motion/presets";
 import styles from "./time-picker.module.css";
 
 export interface TimePickerProps {
@@ -22,6 +22,8 @@ export interface TimePickerProps {
   minuteStep?: 1 | 5 | 10 | 15 | 30;
   format?: "12h" | "24h";
   disabled?: boolean;
+  /** Why the chosen time is not accepted, such as an end before its start. Marks the field invalid and replaces the description. */
+  error?: string;
   className?: string;
   /** A quiet note beside an option, such as a duration from a start time. */
   getOptionHint?: (value: string) => string | undefined;
@@ -33,14 +35,15 @@ const enter = motionTokens.ease.enter;
 const standard = motionTokens.ease.standard;
 const valueFade: Variants = {
   enter: { opacity: 0 },
-  center: { opacity: 1, transition: { duration: motionTokens.duration.fast, ease: enter } },
-  exit: { opacity: 0, transition: { duration: motionTokens.duration.exit, ease: standard } },
+  center: { opacity: 1, transition: { duration: motionTokens.duration.fast, delay: motionTokens.duration.instant, ease: enter } },
+  exit: { opacity: 0, transition: { duration: motionTokens.duration.instant, ease: standard } },
 };
 
-export function TimePicker({ label, value, defaultValue = "09:00", onChange, description, placeholder = "Select a time", minuteStep = 15, format = "12h", disabled = false, className, getOptionHint }: TimePickerProps) {
+export function TimePicker({ label, value, defaultValue = "09:00", onChange, description, placeholder = "Select a time", minuteStep = 15, format = "12h", disabled = false, error, className, getOptionHint }: TimePickerProps) {
   const id = useId();
   const labelId = `${id}-label`;
   const valueId = `${id}-value`;
+  const errorId = `${id}-error`;
   const rootRef = useRef<HTMLDivElement>(null);
   const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const pointerMove = useRef(false);
@@ -109,7 +112,7 @@ export function TimePicker({ label, value, defaultValue = "09:00", onChange, des
   return <div ref={rootRef} className={[styles.field, className].filter(Boolean).join(" ")}>
     <span id={labelId} className={styles.label}>{label}</span>
     <div className={styles.anchor}>
-      <button type="button" className={styles.trigger} disabled={disabled} aria-labelledby={`${labelId} ${valueId}`} role="combobox" aria-activedescendant={open ? `${id}-option-${activeIndex}` : undefined} aria-haspopup="listbox" aria-expanded={open} aria-controls={`${id}-listbox`} onClick={() => open ? setOpen(false) : openMenu()} onKeyDown={onKeyDown}>
+      <button type="button" className={styles.trigger} disabled={disabled} aria-labelledby={`${labelId} ${valueId}`} role="combobox" aria-activedescendant={open ? `${id}-option-${activeIndex}` : undefined} aria-haspopup="listbox" aria-expanded={open} aria-controls={`${id}-listbox`} aria-invalid={error ? true : undefined} aria-describedby={error ? errorId : undefined} onClick={() => open ? setOpen(false) : openMenu()} onKeyDown={onKeyDown}>
         <Glyph icon={Clock3} />
         <span id={valueId} className={styles.srOnly}>{selected ? display(selected) : placeholder}</span>
         <span className={styles.valueText} aria-hidden="true"><AnimatePresence initial={false}><motion.span key={selected || "placeholder"} className={selected ? styles.value : styles.placeholder} variants={reduce ? undefined : valueFade} initial="enter" animate="center" exit="exit">{selected ? display(selected) : placeholder}</motion.span></AnimatePresence></span>
@@ -123,6 +126,11 @@ export function TimePicker({ label, value, defaultValue = "09:00", onChange, des
         {options.map((option, index) => <button ref={node => { optionRefs.current[index] = node; }} id={`${id}-option-${index}`} type="button" role="option" tabIndex={-1} onMouseDown={event => event.preventDefault()} aria-selected={option === selected} data-active={activeIndex === index || undefined} data-hour={option.endsWith(":00") || undefined} className={styles.option} key={option} onPointerMove={event => { if (event.pointerType !== "touch" && activeIndex !== index) { pointerMove.current = true; setActiveIndex(index); } }} onClick={() => choose(option)}><span>{display(option)}</span>{getOptionHint?.(option) && <span className={styles.hint}>{getOptionHint(option)}</span>}{option === selected && <Glyph icon={Tick02Icon} />}</button>)}
       </motion.div>}</AnimatePresence>
     </div>
-    {description && <span className={styles.description}>{description}</span>}
+    {description && !error && <span className={styles.description}>{description}</span>}
+    <div role="alert">
+      <AnimatePresence initial={false}>
+        {error && <motion.span key="error" className={styles.errorSlot} {...collapse} transition={reduce ? { duration: 0 } : collapse.transition}><span id={errorId} className={styles.error}>{error}</span></motion.span>}
+      </AnimatePresence>
+    </div>
   </div>;
 }

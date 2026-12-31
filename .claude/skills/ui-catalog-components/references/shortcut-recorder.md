@@ -102,18 +102,19 @@ export function SearchShortcut() {
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
-Built from: `button`.
+Built from: `button`, `segmented-control`.
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--accent-strong`, `--accent-subtle`, `--border-strong`, `--control-height-sm`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-height`, `--field-shadow`, `--foreground`, `--radius-control`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--accent-line`, `--accent-strong`, `--accent-subtle`, `--border-strong`, `--card-edge`, `--card-pad`, `--card-shadow`, `--control-height-sm`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-height`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-panel`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
-Follows the density mode through `--control-height-sm`, `--field-height`, `--radius-control`, `--space-3`, `--space-4`, `--space-8`.
+Follows the density mode through `--card-pad`, `--control-height-sm`, `--field-height`, `--radius-control`, `--radius-panel`, `--space-3`, `--space-4`, `--space-8`.
 
 ## Motion
 
+- Presets: `collapse`.
 - Entrances and exits are animated and can be interrupted.
 - Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.

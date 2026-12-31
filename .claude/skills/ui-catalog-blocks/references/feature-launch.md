@@ -57,11 +57,11 @@ import { FeatureLaunch } from './components/ui-system/blocks/ai/feature-launch'
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `agent-approvals`, `button`, `switch`, `text-shimmer`.
+Built from: `agent-approvals`, `button`, `checkbox`, `input`, `switch`, `text-shimmer`, `textarea`.
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--accent-soft`, `--border-strong`, `--chip-radius`, `--control-height-lg`, `--control-height-md`, `--control-height-xs`, `--danger`, `--foreground`, `--radius-panel`, `--radius-surface`, `--shadow-raised`, `--success`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-line`, `--accent-soft`, `--border-strong`, `--chip-radius`, `--control-height-lg`, `--control-height-md`, `--control-height-xs`, `--danger`, `--foreground`, `--radius-panel`, `--radius-surface`, `--ring`, `--shadow-raised`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 

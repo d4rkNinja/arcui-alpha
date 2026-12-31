@@ -38,16 +38,16 @@ import { ModelCompare } from './components/ui-system/blocks/ai/model-compare'
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `animated-counter`, `button`, `chip-group`, `input`, `model-picker`, `segmented-control`, `switch`, `text-shimmer`.
+Built from: `animated-counter`, `button`, `chip-group`, `model-picker`, `segmented-control`, `switch`, `text-shimmer`, `textarea`.
 Used by: `ai-app`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--card-pad`, `--field-height`, `--foreground`, `--radius-control`, `--radius-panel`, `--ring`, `--row-height`, `--series-1`, `--series-2`, `--series-3`, `--series-4`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-soft`, `--card-pad`, `--control-height-md`, `--field-height`, `--foreground`, `--radius-control`, `--radius-panel`, `--row-height`, `--series-1`, `--series-2`, `--series-3`, `--series-4`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--card-pad`, `--field-height`, `--radius-control`, `--radius-panel`, `--row-height`, `--space-3`, `--space-4`, `--space-5`, `--space-6`.
+Follows the density mode through `--card-pad`, `--control-height-md`, `--field-height`, `--radius-control`, `--radius-panel`, `--row-height`, `--space-3`, `--space-4`, `--space-5`, `--space-6`.
 
 ## Motion
 

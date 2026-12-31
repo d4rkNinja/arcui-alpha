@@ -222,7 +222,7 @@ export function MetricExplorer({ title = 'Workspace health', updated = 'Sample d
         <div ref={inner} className={s.inner}>
           <AnimatePresence initial={false} mode="popLayout">
             {status === 'error' ? (
-              <motion.div key="error" className={s.panel} {...fade}>
+              <motion.div key="error" className={s.panel} {...fade} exit={{ opacity: 0, transition: transitions.instant }}>
                 <EmptyState
                   title="Metrics did not load"
                   description="The figures could not be fetched. Nothing has changed in your workspace."
@@ -239,7 +239,7 @@ export function MetricExplorer({ title = 'Workspace health', updated = 'Sample d
                 aria-label={`${metric.label} chart`}
                 initial={reduced ? { opacity: 0 } : { clipPath: clip, opacity: 0.4 }}
                 animate={{ clipPath: full, opacity: 1 }}
-                exit={{ opacity: 0, transition: reduced ? transitions.instant : transitions.exit }}
+                exit={{ opacity: 0, transition: transitions.instant }}
                 transition={reduced ? transitions.instant : transitions.layout}
               >
                 <div className={s.tools}>
@@ -278,7 +278,7 @@ export function MetricExplorer({ title = 'Workspace health', updated = 'Sample d
                 <p className={s.description}>{metric.description}</p>
               </motion.div>
             ) : (
-              <motion.ul key="cards" className={s.grid} aria-label="Measures" aria-busy={status === 'loading' || undefined} {...fade}>
+              <motion.ul key="cards" className={s.grid} aria-label="Measures" aria-busy={status === 'loading' || undefined} {...fade} exit={{ opacity: 0, transition: transitions.instant }}>
                 {metrics.map((m) => {
                   const month = m.series['30'].current
                   const last = month[month.length - 1]

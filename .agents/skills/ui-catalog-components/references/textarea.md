@@ -46,16 +46,16 @@ export function BioField() {
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
-Built from: `animated-counter`.
-Used by: `agent-session`, `batch-column`, `cancel-flow`, `code-review`, `contact-section`, `crm-contacts`, `env-variables`, `expandable-screen`, `help-center`, `invoice-studio`, `kanban-board`, `mail-sidebar` and 6 more.
+Built from: `animated-counter`, `button`, `segmented-control`.
+Used by: `agent-session`, `batch-column`, `cancel-flow`, `code-review`, `contact-section`, `crm-contacts`, `env-variables`, `expandable-screen`, `feature-launch`, `help-center`, `invoice-studio`, `kanban-board` and 9 more.
 
 ## Tokens
 
-`--accent-line`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-gap`, `--field-height`, `--field-pad-x`, `--field-shadow`, `--foreground`, `--radius-control`, `--surface-muted`, `--text-muted`
+`--accent-line`, `--border-strong`, `--card-edge`, `--card-pad`, `--card-shadow`, `--danger`, `--danger-text`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-gap`, `--field-height`, `--field-pad-x`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-panel`, `--surface`, `--surface-muted`, `--text-muted`, `--warning-text`
 
 ## Density
 
-Follows the density mode through `--field-height`, `--radius-control`, `--space-10`, `--space-3`, `--space-8`.
+Follows the density mode through `--card-pad`, `--field-height`, `--radius-control`, `--radius-panel`, `--space-10`, `--space-3`, `--space-4`, `--space-8`.
 
 ## Motion
 

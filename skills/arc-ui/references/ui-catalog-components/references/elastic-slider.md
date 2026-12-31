@@ -61,13 +61,15 @@ export function VolumeControl() {
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
+Built from: `switch`.
+
 ## Tokens
 
-`--accent-soft`, `--chip-radius`, `--control-height-md`, `--foreground`, `--shadow-raised`, `--slider-thumb`, `--slider-track`, `--text-muted`
+`--accent-soft`, `--card-edge`, `--card-pad`, `--card-shadow`, `--chip-radius`, `--control-height-md`, `--foreground`, `--radius-panel`, `--shadow-raised`, `--slider-thumb`, `--slider-track`, `--surface`, `--text-muted`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--slider-thumb`, `--slider-track`, `--space-12`, `--space-3`, `--space-4`.
+Follows the density mode through `--card-pad`, `--control-height-md`, `--radius-panel`, `--slider-thumb`, `--slider-track`, `--space-12`, `--space-3`, `--space-4`, `--space-5`.
 
 ## Motion
 

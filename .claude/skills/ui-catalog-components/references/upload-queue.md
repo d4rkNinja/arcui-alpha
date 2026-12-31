@@ -30,6 +30,7 @@ import { UploadQueue } from './components/ui-system/components/inputs/upload-que
 | `onUpload` | `(file: File, onProgress: (fraction: number) => void, signal: AbortSignal) => Promise<unknown>` |  | Sends one file. Report progress as a fraction from 0 to 1, stop when the signal aborts, and reject to fail. Without it uploads are simulated. Pausing aborts the signal and resuming starts the file again. |
 | `onChange` | `(items: UploadQueueItem[]) => void` |  | Called with every row whenever a row is added, removed or changes state. |
 | `accept` | `string` |  | Accepted file types, as in the accept attribute of a file input. |
+| `maxSize` | `number` |  | Files above this many bytes are turned away with a reason. |
 | `title` | `string` | `'Uploads'` | Heading of the queue. |
 | `className` | `string` |  | Class on the root element. |
 | `style` | `CSSProperties` |  | Inline styles on the root element. |
@@ -42,7 +43,7 @@ Built from: `animated-counter`, `button`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--border-strong`, `--card-pad`, `--danger`, `--foreground`, `--radius-panel`, `--radius-surface`, `--ring`, `--shadow-resting`, `--success`, `--surface`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-soft`, `--border-strong`, `--card-pad`, `--danger`, `--danger-text`, `--foreground`, `--radius-panel`, `--radius-surface`, `--ring`, `--shadow-resting`, `--success`, `--surface`, `--text-muted`, `--text-secondary`
 
 ## Density
 

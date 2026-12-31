@@ -68,6 +68,10 @@ Follows the density mode through `--card-pad`, `--field-height`, `--radius-contr
 - Handles `Enter`.
 - Announces results to screen readers.
 
+## Responsive
+
+- Adapts to its container width.
+
 ## Anti-patterns
 
 - Shipping the sample data.

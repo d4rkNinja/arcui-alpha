@@ -53,6 +53,7 @@ Sizes are fixed artwork or inherit from its container.
 ## Motion
 
 - Presets: `transitions`.
+- Entrances and exits are animated and can be interrupted.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 

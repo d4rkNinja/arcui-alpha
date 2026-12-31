@@ -135,7 +135,6 @@ function Workspace({ variant = 'research', brand, items, value, onNavigate, inDr
   return (
     <motion.aside aria-label={name} className={[s.frame, className].filter(Boolean).join(' ')} data-variant={variant}
       data-theme={theme === 'inherit' ? undefined : theme} data-accent="neutral" data-compact={compact}
-      layout={reduced ? false : 'size'} transition={transitions.layout}
       onKeyDown={event => {
         if (event.key === 'Escape') { setCreating(false); setProfile(false); setSearchOpen(false); setFilter('') }
         if (!compact && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
@@ -144,7 +143,8 @@ function Workspace({ variant = 'research', brand, items, value, onNavigate, inDr
           requestAnimationFrame(() => search.current?.focus())
         }
       }}>
-      {(rail || compact) && <div className={s.rail} data-theme="dark" data-accent="neutral">
+      {/* A variant with a permanent rail keeps it dark; a folded sidebar stays in its own theme. */}
+      {(rail || compact) && <div className={s.rail} data-theme={rail ? 'dark' : undefined} data-accent="neutral">
         {fold}
         {navigation(true)}
         {sample && <img className={s.photo} src={portraits[preset.photo]} alt={preset.person} />}

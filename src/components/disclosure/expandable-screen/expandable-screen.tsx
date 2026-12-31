@@ -98,21 +98,17 @@ export function ExpandableScreen({
     <p>{description}</p>
     <div className={s.stage}>
       <div className={s.anchor} inert={open}>
-        {!open && <motion.span className={s.shape} layoutId={reduced ? undefined : id} transition={transitions.morph} />}
         <Button ref={trigger} type="button" className={s.launch} aria-expanded={open} aria-controls={id}
           onClick={() => change(true)}>{action}<ArrowRight aria-hidden="true" /></Button>
       </div>
       <motion.div id={id} className={s.panel} inert={!open} initial={false}
         animate={{ height: open ? 'auto' : 0 }} transition={reduced ? { duration: 0 } : transitions.morph}>
-        <div className={s.inner}>
-          {open && <motion.span className={s.shape} layoutId={reduced ? undefined : id} transition={transitions.morph} />}
-          <div className={s.content}>
-            <div className={s.header}>
-              <h3>{children ? title : 'Reserve your spot'}</h3>
-              <Button type="button" variant="ghost" iconOnly ref={close} aria-label="Close panel" onClick={() => change(false)}><X aria-hidden="true" /></Button>
-            </div>
-            {children ?? <Waitlist />}
+        <div className={s.content}>
+          <div className={s.header}>
+            <h3>{children ? title : 'Reserve your spot'}</h3>
+            <Button type="button" variant="ghost" iconOnly ref={close} aria-label="Close panel" onClick={() => change(false)}><X aria-hidden="true" /></Button>
           </div>
+          {children ?? <Waitlist />}
         </div>
       </motion.div>
     </div>

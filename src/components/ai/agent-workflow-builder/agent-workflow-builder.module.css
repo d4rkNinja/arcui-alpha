@@ -1,0 +1,33 @@
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+/* The run button keeps one width, so Run, Pause and Rerun never push the row around. */
+.toolbar > button:first-child { min-width: calc(var(--unit) * 24); }
+@container (max-width: 340px) { .toolbar > button:first-child { flex-basis: 100%; } }
+.summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); min-height: var(--control-height-md); color: var(--text-secondary); }
+.summary p { margin: 0; }
+/* On a phone the actions sit under the message, so the room for them is held and the graph never jumps. */
+@container (max-width: 420px) { .summary { flex-direction: column; align-items: flex-start; justify-content: flex-start; min-height: calc(var(--control-height-md) + var(--leading-body) * 2em + var(--space-2)); } }
+.split { display: grid; gap: var(--space-5); grid-template-columns: minmax(0, 1fr); align-items: start; min-width: 0; }
+@container (min-width: 560px) { .split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.canvas { position: relative; display: grid; align-content: start; gap: var(--space-6); min-width: 0; padding: var(--space-4) var(--space-2); border-radius: var(--radius-panel); background: var(--atmosphere-dots), var(--surface-muted); }
+.edges { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.edge, .edgeDone { fill: none; }
+.edge { stroke: var(--border-strong); stroke-width: var(--border-width); }
+.edges g[data-hot] .edge { stroke: var(--foreground); }
+.edgeDone { stroke: var(--success); stroke-width: var(--border-width-medium); }
+.stage { display: flex; justify-content: center; gap: var(--space-2); min-width: 0; }
+.node { position: relative; display: flex; flex: 1 1 0; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-1); box-sizing: border-box; min-width: 0; max-width: calc(var(--unit) * 44); min-height: var(--control-height-xl); overflow: hidden; padding: var(--space-2); border: var(--border-width) solid var(--border); border-radius: var(--radius-control); background: var(--surface); box-shadow: var(--shadow-control); color: var(--foreground); font: var(--weight-medium) var(--text-sm) / var(--leading-snug) var(--font-body); cursor: pointer; transition: var(--transition-colors), box-shadow var(--duration-fast) var(--ease-standard), scale var(--duration-fast) var(--ease-standard); }
+.node[data-state="running"] { border-color: var(--accent); }
+.node[data-state="waiting"] { border-color: var(--warning); }
+.node[data-state="failed"] { border-color: var(--danger); }
+.node[aria-pressed="true"] { box-shadow: 0 0 0 var(--border-width-medium) var(--foreground); }
+.node:active { scale: var(--press-scale); }
+.node:focus-visible { outline: var(--focus-outline-width) solid var(--accent); outline-offset: var(--focus-outline-offset); }
+@media (hover: hover) and (pointer: fine) { .node:hover { border-color: var(--field-border-hover); } }
+.nodeText { max-width: 100%; text-align: center; text-wrap: balance; overflow-wrap: break-word; }
+.progress { position: absolute; inset-inline: 0; bottom: 0; height: var(--space-0-5); transform-origin: left; background: var(--accent); }
+.none { margin: 0; padding: var(--space-6) var(--space-2); color: var(--text-secondary); text-align: center; }
+.inspect { position: relative; min-width: 0; }
+.form { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-3); min-width: 0; }
+.meta { margin: 0; color: var(--text-muted); }
+.field { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1-5); min-width: 0; }
+@media (prefers-reduced-motion: reduce) { .node { transition: none; } .node:active { scale: none; } }

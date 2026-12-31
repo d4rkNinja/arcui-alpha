@@ -150,7 +150,7 @@ export function ConnectionBanner({ online, onRetry, retryEvery = 10, backDuratio
               </span>
               <span className={s.copy}>
                 <AnimatePresence mode="popLayout" initial={false}>
-                  <motion.span key={title} className={s.title} {...fade}>{title}</motion.span>
+                  <motion.span key={title} className={s.title} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: transitions.instant }} transition={{ ...transitions.enter, delay: duration.instant }}>{title}</motion.span>
                 </AnimatePresence>
                 <span className={s.detail}>
                   {good ? 'Your connection is restored.' : (

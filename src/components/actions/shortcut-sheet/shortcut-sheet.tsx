@@ -3,7 +3,10 @@ import { iconSize } from '../../../design-system/tokens/tokens'
 import * as Dialog from '@radix-ui/react-dialog'
 import { Keyboard, Search, X } from 'lucide-react'
 import { GlideHighlight } from '../../../design-system/motion/indicator'
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
+import { useReducedMotion } from '../../../hooks/use-reduced-motion'
+import { distance, duration, easing, spring, stagger } from '../../../design-system/tokens/tokens'
 import { useTimeout } from '../../../hooks/use-timers'
 import { cx } from '../../../utilities/cx'
 import { Button } from '../button/button'
@@ -29,6 +32,8 @@ export interface ShortcutSheetProps {
 /** A button, and the ? key, that open a searchable list of shortcuts. Pressing a listed shortcut while it is open lights up its keys. */
 export function ShortcutSheet({ actions = sampleActions, title = 'Keyboard shortcuts', triggerLabel = 'Shortcuts', hotkey = true, fallbackGroup = 'General', className }: ShortcutSheetProps) {
   const uid = useId()
+  const reduced = useReducedMotion() ?? false
+  const trigger = useRef<HTMLButtonElement>(null)
   const later = useTimeout()
   const content = useRef<HTMLDivElement>(null)
   const list = useRef<HTMLDivElement>(null)
@@ -62,6 +67,13 @@ export function ShortcutSheet({ actions = sampleActions, title = 'Keyboard short
     }
     return Array.from(map)
   }, [actions, query, fallbackGroup])
+  /** The sheet grows out of the button that opened it: its transform origin is the trigger's centre, measured before first paint. */
+  useLayoutEffect(() => {
+    const node = content.current, from = trigger.current?.getBoundingClientRect()
+    if (!open || !node || !from || instant) return
+    const box = node.getBoundingClientRect()
+    node.style.transformOrigin = `px ${from.top + from.height / 2 - box.top}px`
+  }, [open, instant])
   const total = groups.reduce((sum, [, items]) => sum + items.length, 0)
 
   const onKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
@@ -84,7 +96,7 @@ export function ShortcutSheet({ actions = sampleActions, title = 'Keyboard short
   return (
     <Dialog.Root open={open} onOpenChange={(next) => { setOpen(next); if (!next) { setQuery(''); setHit(null) } }}>
       <Dialog.Trigger asChild>
-        <Button type="button" variant="secondary" className={cx(s.trigger, className)} aria-keyshortcuts={hotkey ? '?' : undefined} onClick={(e) => setInstant(e.detail === 0)}>
+        <Button ref={trigger} type="button" variant="secondary" className={cx(s.trigger, className)} aria-keyshortcuts={hotkey ? '?' : undefined} onClick={(e) => setInstant(e.detail === 0)}>
           <Keyboard size={iconSize.md} aria-hidden="true" />
           <span>{triggerLabel}</span>
           {hotkey && <kbd className={s.hint}>?</kbd>}
@@ -116,19 +128,33 @@ export function ShortcutSheet({ actions = sampleActions, title = 'Keyboard short
           </div>
           <div ref={list} className={s.list} role="region" aria-label="Shortcut list" tabIndex={0}>
             <GlideHighlight hover="li" selector="li[data-hit]" className={s.highlight} />
-            {groups.map(([name, items], index) => (
-              <section key={name} className={s.group} aria-labelledby={`${uid}-g${index}`}>
-                <h3 id={`${uid}-g${index}`} className={s.groupName}>{name}</h3>
-                <ul className={s.rows}>
-                  {items.map((a) => (
-                    <li key={a.id} data-id={a.id} data-hit={hit?.id === a.id || undefined} className={s.row} title={a.description}>
-                      <span className={s.name}>{a.label}</span>
-                      {a.shortcut && <ShortcutKeys key={hit?.id === a.id ? hit.n : 0} shortcut={a.shortcut} className={s.keys} />}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ))}
+            <AnimatePresence initial>
+              {groups.map(([name, items], index) => {
+                const offset = groups.slice(0, index).reduce((n, [, g]) => n + g.length, 0)
+                return (
+                  <motion.section key={name} className={s.group} aria-labelledby={`${uid}-g${index}`} layout={reduced ? false : 'position'}
+                    initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: reduced ? 0 : duration.instant } }} transition={{ duration: reduced ? 0 : duration.fast, ease: [...easing.standard] as [number, number, number, number] }}>
+                    <h3 id={`${uid}-g${index}`} className={s.groupName}>{name}</h3>
+                    <ul className={s.rows}>
+                      <AnimatePresence initial mode="popLayout">
+                        {items.map((a, i) => (
+                          <motion.li key={a.id} data-id={a.id} data-hit={hit?.id === a.id || undefined} className={s.row} title={a.description}
+                            layout={reduced ? false : 'position'}
+                            initial={reduced ? false : { opacity: 0, y: distance.sm }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, transition: { duration: reduced ? 0 : duration.instant } }}
+                            // A short cascade on opening only; rows returning to a search arrive at once.
+                            transition={reduced ? { duration: 0 } : { ...spring.snappy, delay: query ? 0 : Math.min(offset + i, 6) * stagger.item }}>
+                            <span className={s.name}>{a.label}</span>
+                            {a.shortcut && <ShortcutKeys key={hit?.id === a.id ? hit.n : 0} shortcut={a.shortcut} className={s.keys} />}
+                          </motion.li>
+                        ))}
+                      </AnimatePresence>
+                    </ul>
+                  </motion.section>
+                )
+              })}
+            </AnimatePresence>
             {total === 0 && <p className={s.empty}>No shortcuts match &ldquo;{query}&rdquo;.</p>}
           </div>
           <p className={s.status} role="status" aria-live="polite">{hit ? hit.label : query ? (total === 1 ? '1 shortcut' : `${total} shortcuts`) : ''}</p>

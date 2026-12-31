@@ -335,7 +335,7 @@ export function AccessPanel({
           </div>
           <AnimatePresence>
             {open && (
-              <motion.ul id={listId} role="listbox" aria-label="Suggestions" className={s.suggestions} style={{ transformOrigin: 'top' }} {...(reduced ? { initial: false, exit: { opacity: 0 } } : popover('bottom'))}>
+              <motion.ul id={listId} role="listbox" aria-label="Suggestions" className={s.suggestions} style={{ transformOrigin: 'top' }} {...(reduced ? { initial: false, exit: { opacity: 0 } } : popover('bottom'))} transition={{ ...popover('bottom').transition, opacity: transitions.instant, filter: transitions.instant }}>
                 <GlideHighlight selector={'[role="option"][aria-selected="true"]'} className={s.highlight} />
                 {suggestions.map((p, i) => (
                   <li key={p.email} id={`${uid}-opt-${i}`} role="option" aria-selected={i === active} className={s.option} onMouseDown={(e) => e.preventDefault()} onMouseEnter={() => setActive(i)} onClick={() => addChip(p.email, p)}>
@@ -446,20 +446,23 @@ export function AccessPanel({
 /** A sample project header with the share panel under it. The Share button hides and shows the panel. */
 export function AccessPanelDemo() {
   const reduced = useReducedMotion()
-  const [open, setOpen] = useState(true)
+  const [open, setOpen] = useState(false)
+  const share = useRef<HTMLButtonElement>(null)
+  const close = () => { setOpen(false); share.current?.focus() }
   return (
-    <div data-house="" className={s.demo}>
+    // Escape closes the panel after anything inside it (a role menu, a typed name) has had its turn.
+    <div data-house="" className={s.demo} onKeyDown={(event) => { if (open && event.key === 'Escape' && !event.defaultPrevented) close() }}>
       <div className={s.doc}>
         <FileText size={iconSize.md} aria-hidden="true" className={s.docIcon} />
         <span className={s.docTitle}>Atlas roadmap</span>
         <span className={s.docFaces}><AvatarGroup members={sampleMembers.map((m) => ({ name: m.name ?? m.email }))} size="sm" /></span>
-        <Button size="sm" variant={open ? 'soft' : 'secondary'} aria-expanded={open} onClick={() => setOpen((v) => !v)}>Share</Button>
+        <Button ref={share} size="sm" variant={open ? 'soft' : 'secondary'} aria-expanded={open} onClick={() => setOpen((v) => !v)}>Share</Button>
       </div>
       <div className={s.slot}>
         <AnimatePresence initial={false}>
           {open && (
-            <motion.div key="panel" style={{ transformOrigin: 'top right' }} {...(reduced ? { initial: false, exit: { opacity: 0 } } : popover('bottom'))}>
-              <AccessPanel onDone={() => setOpen(false)} />
+            <motion.div key="panel" style={{ transformOrigin: 'top right' }} {...(reduced ? { initial: false, exit: { opacity: 0 } } : popover('bottom'))} transition={{ ...popover('bottom').transition, opacity: transitions.instant, filter: transitions.instant }}>
+              <AccessPanel onDone={close} />
             </motion.div>
           )}
         </AnimatePresence>

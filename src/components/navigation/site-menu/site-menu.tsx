@@ -577,7 +577,7 @@ export function SiteMenu({
               initial={reduced ? { opacity: 0, width: panelW, height: size.h, x: panelX } : { opacity: 0, y: 6 * away, scale: 0.98, width: panelW, height: size.h, x: panelX, filter: defocus(blur.soft) }}
               animate={{ opacity: 1, y: 0, scale: 1, width: panelW, height: size.h, x: panelX, ...(reduced ? {} : { filter: 'blur(0px)', transitionEnd: { filter: 'none' } }) }}
               exit={reduced ? { opacity: 0 } : { opacity: 0, y: 4 * away, scale: 0.98, filter: defocus(blur.exit), transition: transitions.instant }}
-              transition={{ ...spring, opacity: transitions.enter }}
+              transition={{ ...spring, opacity: transitions.instant, filter: transitions.instant }}
               onKeyDown={onPanelKey}
               onPointerEnter={() => window.clearTimeout(closeTimer.current)}
             >
@@ -591,13 +591,13 @@ export function SiteMenu({
                   style={{ width: size.w }}
                   variants={{
                     enter: (d: number) => ({ opacity: 0, x: reduced ? 0 : 24 * d }),
-                    center: { opacity: 1, x: 0 },
-                    exit: (d: number) => ({ opacity: 0, x: reduced ? 0 : -24 * d }),
+                    // The old links clear before the new ones arrive, so the two sets of words never cross.
+                    center: { opacity: 1, x: 0, transition: reduced ? transitions.instant : { ...transitions.enter, delay: transitions.instant.duration } },
+                    exit: (d: number) => ({ opacity: 0, x: reduced ? 0 : -24 * d, transition: transitions.instant }),
                   }}
                   initial="enter"
                   animate="center"
                   exit="exit"
-                  transition={reduced ? transitions.instant : transitions.enter}
                 >
                   <MenuBody item={menuItem} onPick={navigate} />
                 </motion.div>

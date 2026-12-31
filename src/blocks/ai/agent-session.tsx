@@ -1,8 +1,9 @@
 'use client'
 import { iconSize } from '../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
-import { Brain, Check, ChevronDown, ClipboardCheck, FileCode, FileText, GitPullRequest, ListChecks, Package, Pencil, RotateCw, Search, Terminal, type LucideIcon } from 'lucide-react'
-import { memo, useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { Brain, Check, ChevronDown, ClipboardCheck, FileCode, FileText, GitPullRequest, ListChecks, Package, Pencil, Play, RotateCw, Search, Square, Terminal, type LucideIcon } from 'lucide-react'
+import { memo, useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useKeepFocus } from '../../components/ai/sim/sim'
 import { collapse, fade, transitions } from '../../design-system/motion/presets'
 import { GlideHighlight } from '../../design-system/motion/indicator'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
@@ -51,21 +52,23 @@ const clock = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms 
 const seconds = (ms: number) => `${(ms / 1000).toFixed(1)}s`
 const STATUS = {
   working: { label: 'Working', tone: 'info' },
+  paused: { label: 'Paused', tone: 'neutral' },
   waiting: { label: 'Needs review', tone: 'warning' },
   done: { label: 'Finished', tone: 'success' },
   stopped: { label: 'Stopped', tone: 'danger' },
   idle: { label: 'Not started', tone: 'neutral' },
 } as const
 
-function stepLabel(step: RunStep): ReactNode {
+function stepLabel(step: RunStep, paused: boolean): ReactNode {
+  if (step.status === 'running' && paused) return <>Paused while {step.verb.toLowerCase()}{step.target && <> <span className={s.target}>{step.target}</span></>}</>
   if (step.status === 'running') return <><TextShimmer>{step.verb}</TextShimmer>{step.target && <> <span className={s.target}>{step.target}</span></>}</>
   if (step.status === 'waiting') return <>Review {step.doneTarget}</>
   if (step.status === 'rejected') return <>Sent back{step.note ? <span className={s.note}>: {step.note}</span> : null}</>
   return <>{step.doneVerb}{step.doneTarget ? ` ${step.doneTarget}` : ''}</>
 }
 
-interface RowProps { step: RunStep; open: boolean; onToggle: (id: string) => void }
-const StepRow = memo(function StepRow({ step, open, onToggle }: RowProps) {
+interface RowProps { step: RunStep; open: boolean; paused: boolean; onToggle: (id: string) => void }
+const StepRow = memo(function StepRow({ step, open, paused, onToggle }: RowProps) {
   const Icon = MARKS[step.mark]
   const panel = useId()
   const io = step.io ?? { input: `${step.verb} ${step.target ?? ''}`.trim(), output: '' }
@@ -75,7 +78,7 @@ const StepRow = memo(function StepRow({ step, open, onToggle }: RowProps) {
       <button type="button" className={s.row} data-glide-row="" data-step={step.id} data-status={step.status} aria-expanded={open} aria-controls={panel} onClick={() => onToggle(step.id)}>
         <span className={s.mark}><Icon size={iconSize.md} aria-hidden="true" /></span>
         <span className={s.label}>
-          <span key={step.status} className={s.swap}>{stepLabel(step)}</span>
+          <span key={`-${paused}`} className={s.swap}>{stepLabel(step, paused)}</span>
           {step.progress && step.status === 'running' && <span className={s.count}>{step.progress.value} of {step.progress.total}</span>}
         </span>
         {step.durationMs !== undefined && <span className={s.dur}>{seconds(step.durationMs)}</span>}
@@ -204,6 +207,12 @@ function ResultCard({ result, onOpen, reduced, simulated }: { result: RunResult;
 export function AgentSession({ task = 'Add rate limiting to the public API', model = { name: 'Atlas Large', mark: <ProviderMark provider="anthropic" size="sm" /> }, script = SAMPLE_SCRIPT, run, autoPlay = true, startAtMs = 4300, onApprove, onReject, onOpenPullRequest, onRestart, className }: AgentSessionProps) {
   const reduced = useReducedMotion()
   const root = useRef<HTMLElement>(null)
+  // Approve and Return with note leave once used, so keyboard focus moves to the run controls instead of the page.
+  const hold = useKeepFocus<HTMLElement>()
+  const setRoot = useCallback((el: HTMLElement | null) => {
+    root.current = el
+    hold(el)
+  }, [hold])
   const titleId = useId()
   const listId = useId()
   const [inView, setInView] = useState(true)
@@ -231,6 +240,7 @@ export function AgentSession({ task = 'Add rate limiting to the public API', mod
     if (!started || !last) return
     if (state.status === 'done') setAnnounce(`Run finished. ${state.result?.tests ?? ''}`)
     else if (state.status === 'stopped') setAnnounce('Run stopped')
+    else if (state.status === 'paused') setAnnounce('Run paused. Resume carries on from this step.')
     else if (last.status === 'waiting') setAnnounce(`Your decision is needed on ${last.doneTarget ?? 'the change'}`)
     else if (last.status === 'running') setAnnounce(`${last.verb} ${last.target ?? ''}`.trim())
   }, [last?.id, last?.status, state.status]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -244,6 +254,11 @@ export function AgentSession({ task = 'Add rate limiting to the public API', mod
   const toggle = (id: string) => setOpen((prev) => { const next = new Set(prev); if (next.has(id)) next.delete(id); else next.add(id); return next })
   const restart = () => { sim.restart(); onRestart?.(); setOpen(new Set()); setEarlier(false); setFolded(false) }
   const status = STATUS[started ? state.status : 'idle']
+  const live = !run && started
+  const paused = state.status === 'paused'
+  // The script knows how long it is; a live run does not, so it shows no bar.
+  const complete = steps.filter((x) => x.status === 'done').length
+  const share = finished ? 1 : Math.min(1, complete / script.steps.length)
 
   const shown = finished ? (folded ? steps : []) : earlier ? steps : steps.slice(Math.max(0, steps.length - VISIBLE))
   const showFold = finished ? steps.length > 0 : steps.length > VISIBLE
@@ -252,15 +267,31 @@ export function AgentSession({ task = 'Add rate limiting to the public API', mod
   const foldLabel = finished ? `All ${steps.length} steps in ${seconds(state.elapsedMs)}` : `${olderCount} earlier ${olderCount === 1 ? 'step' : 'steps'}`
 
   return (
-    <section ref={root} className={`${s.card} ${className ?? ''}`} data-house="" aria-labelledby={titleId}>
+    <section ref={setRoot} className={`${s.card} ${className ?? ''}`} data-house="" aria-labelledby={titleId}>
       <header className={s.head}>
         <h3 id={titleId} className={s.title}>{task}</h3>
-        <Button type="button" variant="ghost" size="sm" iconOnly className={s.restart} aria-label="Run again" onClick={restart}><RotateCw size={iconSize.md} aria-hidden="true" /></Button>
+        <span className={s.control}>
+          {paused && <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Run again" onClick={restart}><RotateCw size={iconSize.md} aria-hidden="true" /></Button>}
+          {live && (state.status === 'working' || paused) ? (
+            <Button type="button" variant={paused ? 'primary' : 'secondary'} size="sm" onClick={paused ? sim.resume : sim.pause}>
+              {paused ? <Play size={iconSize.sm} aria-hidden="true" /> : <Square size={iconSize.xs} fill="currentColor" aria-hidden="true" />}
+              {paused ? 'Resume' : 'Stop'}
+            </Button>
+          ) : (
+            <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Run again" onClick={restart}><RotateCw size={iconSize.md} aria-hidden="true" /></Button>
+          )}
+        </span>
         <div className={s.meta}>
           <span className={s.model}>{model.mark}<span>{model.name}</span></span>
           <Badge tone={status.tone} dot pulse={started && state.status === 'working'}>{status.label}</Badge>
           <span className={s.timer} aria-label="Elapsed time">{clock(state.elapsedMs)}</span>
         </div>
+        {live && (
+          // reuse-ok: a bare run bar under the header; Progress draws a label and value this header already shows
+          <span className={s.progress} role="progressbar" aria-label="Run progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(share * 100)} data-status={state.status}>
+            <i style={{ transform: `scaleX(${share})` }} />
+          </span>
+        )}
       </header>
 
       {!started ? (
@@ -283,7 +314,7 @@ export function AgentSession({ task = 'Add rate limiting to the public API', mod
             <AnimatePresence initial={false}>
               {shown.map((step) => (
                 <motion.li key={step.id} style={{ overflow: 'hidden' }} {...(reduced ? fade : collapse)}>
-                  <StepRow step={step} open={open.has(step.id)} onToggle={toggle} />
+                  <StepRow step={step} open={open.has(step.id)} paused={paused && step.status === 'running'} onToggle={toggle} />
                   {step.status === 'waiting' && step.change && (
                     <ChangeCard
                       change={step.change}

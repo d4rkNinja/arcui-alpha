@@ -18,8 +18,8 @@ a.crumb, button.crumb { cursor: pointer; }
 .mark { z-index: -1; border-radius: var(--radius-control); background: var(--accent-soft); }
 .glide { z-index: -1; border-radius: var(--radius-control); background: var(--highlight); }
 
-.menu { position: relative; isolation: isolate; z-index: var(--z-modal); min-width: calc(var(--unit) * 44); max-width: var(--radix-dropdown-menu-content-available-width); padding: var(--menu-pad); border-radius: var(--radius-panel); background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); box-shadow: var(--shadow-floating); transform-origin: var(--radix-dropdown-menu-content-transform-origin); transition: var(--transition-popover); }
-@starting-style { .menu[data-state="open"] { opacity: 0; transform: translateY(calc(-1 * var(--distance-sm))) scale(var(--scale-enter)); filter: blur(var(--blur-enter)); } }
+.menu { position: relative; isolation: isolate; z-index: var(--z-modal); min-width: calc(var(--unit) * 44); max-width: var(--radix-dropdown-menu-content-available-width); padding: var(--menu-pad); border-radius: var(--radius-panel); background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); box-shadow: var(--shadow-floating); transform-origin: var(--radix-dropdown-menu-content-transform-origin); transition: opacity var(--duration-instant) var(--ease-standard), transform var(--duration-overlay) var(--ease-enter); }
+@starting-style { .menu[data-state="open"] { opacity: 0; transform: translateY(calc(-1 * var(--distance-sm))) scale(var(--scale-enter)); } }
 .menu .glide { border-radius: var(--menu-item-radius); }
 .row { display: flex; width: 100%; min-height: var(--menu-item-height); align-items: center; gap: var(--space-2); padding: var(--space-1) var(--menu-item-pad-x); border: 0; border-radius: var(--menu-item-radius); background: none; color: var(--foreground); font: inherit; font-size: var(--text-sm); text-align: start; text-decoration: none; cursor: pointer; outline: none; }
 .row:focus-visible { outline: none; }

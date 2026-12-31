@@ -32,8 +32,10 @@
 .full { width: 100%; }
 .error { margin: var(--space-2) 0 0; color: var(--danger); font-size: var(--text-sm); text-align: center; }
 
-.channels { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--unit) * 22), 1fr)); gap: var(--space-2); }
-.channels .channel { width: 100%; padding-inline: var(--space-2); white-space: nowrap; }
+/* Buttons share the row and a lone one takes the whole of the next, never half of it. */
+.channels { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.channels .channel { flex: 1 1 calc(var(--unit) * 22); padding-inline: var(--space-1); white-space: nowrap; }
+.channels .channel span { white-space: nowrap; }
 
 .linkBlock { display: grid; border-radius: var(--radius-panel); background: var(--surface-muted); padding: var(--space-1); }
 .linkRow { display: flex; align-items: center; gap: var(--space-3); min-width: 0; padding: var(--space-1) var(--space-1) var(--space-1) var(--space-2); }

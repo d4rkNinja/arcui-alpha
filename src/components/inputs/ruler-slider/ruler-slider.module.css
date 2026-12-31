@@ -1,21 +1,22 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. */
 /* Set --ruler-height to resize. Tick spacing and label rhythm come from the `spacing` and `majorEvery` props. */
-.root { --ruler-height: calc(var(--unit) * 28); --tick: color-mix(in oklab, var(--foreground) 20%, transparent); --tick-major: color-mix(in oklab, var(--foreground) 48%, transparent); display: grid; width: 100%; min-width: 0; justify-items: center; gap: var(--space-1); color: var(--foreground); font-size: var(--text-sm); line-height: var(--leading-body); letter-spacing: var(--tracking-body); user-select: none; -webkit-user-select: none; }
+.root { --ruler-height: calc(var(--unit) * 24); --tick: color-mix(in oklab, var(--foreground) 20%, transparent); --tick-major: color-mix(in oklab, var(--foreground) 48%, transparent); display: grid; width: 100%; min-width: 0; justify-items: center; gap: var(--space-1); color: var(--foreground); font-size: var(--text-sm); line-height: var(--leading-body); letter-spacing: var(--tracking-body); user-select: none; -webkit-user-select: none; }
 .label { color: var(--text-secondary); }
 .readout { display: inline-flex; align-items: baseline; gap: .3em; margin-bottom: var(--space-3); color: var(--link-accent); font-size: var(--text-5xl); font-weight: var(--weight-medium); line-height: var(--leading-display); letter-spacing: var(--tracking-display); font-variant-numeric: tabular-nums; }
 .unit { color: var(--text-secondary); font-size: var(--text-xl); font-weight: var(--weight-regular); letter-spacing: var(--tracking-body); }
-/* The tape is the whole control: drag, flick, or tap it. Vertical pans still scroll the page on touch. */
-.viewport { position: relative; width: 100%; height: var(--ruler-height); overflow: hidden; border: var(--border-width) solid var(--field-border); border-radius: var(--radius-panel); background: var(--field-bg); box-shadow: var(--field-shadow); cursor: grab; touch-action: pan-y; -webkit-tap-highlight-color: transparent; transition: border-color var(--duration-fast) var(--ease-standard); }
-@media (hover: hover) and (pointer: fine) { .root:not([data-disabled]) .viewport:hover { border-color: var(--field-border-hover); } }
-.root:not([data-disabled]) .viewport:focus-visible, .root[data-dragging] .viewport { border-color: var(--accent-line); }
-.root[data-dragging] .viewport { cursor: grabbing; }
+/* The tape is the whole control: drag, flick, or tap it. It sits straight on the surface, with a soft wash under the needle
+   on hover and drag, so it reads as a ruler and never as an empty field. Vertical pans still scroll the page on touch. */
+.viewport { position: relative; width: 100%; height: var(--ruler-height); overflow: hidden; border-radius: var(--radius-panel); background: transparent; cursor: grab; touch-action: pan-y; -webkit-tap-highlight-color: transparent; transition: background-color var(--duration-fast) var(--ease-standard); }
+@media (hover: hover) and (pointer: fine) { .root:not([data-disabled]) .viewport:hover { background: var(--highlight); } }
+.root[data-dragging] .viewport { background: var(--highlight); cursor: grabbing; }
 /* Ticks fade toward the edges, so the eye stays on the needle and the tape reads as continuing past view. */
 .fade { position: absolute; inset: 0; mask-image: linear-gradient(to right, transparent, var(--static-black) 22%, var(--static-black) 78%, transparent); }
 /* The tape starts at the needle, offset half a tick so a one pixel tick centers exactly under it. */
 .tape { position: absolute; top: 0; bottom: 0; left: calc(50% - calc(var(--space-px) / 2)); will-change: transform; }
-.ticks { position: absolute; top: 0; right: 0; left: 0; height: calc(var(--unit) * 12); background-image: linear-gradient(to right, var(--tick-major) 0 var(--space-px), transparent var(--space-px)), linear-gradient(to right, var(--tick) 0 var(--space-px), transparent var(--space-px)), linear-gradient(to right, var(--tick) 0 var(--space-px), transparent var(--space-px)); background-repeat: repeat-x; background-size: var(--major) calc(var(--unit) * 11), var(--half) calc(var(--unit) * 8), var(--spacing) calc(var(--unit) * 5); }
-.tickLabel { position: absolute; top: calc(var(--unit) * 17); translate: -50% 0; color: var(--text-muted); font-size: var(--text-base); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
-.needle { position: absolute; top: 0; left: calc(50% - var(--space-px)); width: calc(var(--unit) * 0.5); height: calc(var(--unit) * 15); border-radius: 0 0 var(--radius-pill) var(--radius-pill); background: var(--accent); pointer-events: none; }
+.ticks { position: absolute; top: calc(var(--unit) * 1); right: 0; left: 0; height: calc(var(--unit) * 11); background-image: linear-gradient(to right, var(--tick-major) 0 var(--space-px), transparent var(--space-px)), linear-gradient(to right, var(--tick) 0 var(--space-px), transparent var(--space-px)), linear-gradient(to right, var(--tick) 0 var(--space-px), transparent var(--space-px)); background-repeat: repeat-x; background-size: var(--major) calc(var(--unit) * 11), var(--half) calc(var(--unit) * 8), var(--spacing) calc(var(--unit) * 5); }
+.tickLabel { position: absolute; top: calc(var(--unit) * 15); translate: -50% 0; color: var(--text-muted); font-size: var(--text-base); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
+.needle { position: absolute; top: calc(var(--unit) * 1); left: calc(50% - var(--space-px)); width: calc(var(--unit) * 0.5); height: calc(var(--unit) * 12); border-radius: var(--radius-pill); background: var(--accent); pointer-events: none; transition: scale var(--duration-spring) var(--ease-spring); transform-origin: top; }
+.root[data-dragging] .needle { scale: 1 1.08; }
 .needle::after { content: ""; position: absolute; bottom: 0; left: 50%; width: calc(var(--unit) * 2); height: calc(var(--unit) * 2); translate: -50% 50%; border-radius: var(--radius-pill); background: var(--accent); }
 .root[data-disabled] { opacity: var(--opacity-disabled); }
 .root[data-disabled] .viewport { cursor: not-allowed; }

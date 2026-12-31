@@ -75,6 +75,13 @@
 
 .label { font-weight: var(--weight-medium); }
 
+.option:disabled { cursor: not-allowed; opacity: var(--opacity-disabled); }
+.root[data-disabled] { cursor: not-allowed; }
+/* A long period name gives way inside its option rather than pushing the control past its container. */
+.option { flex: 0 1 auto; }
+.content { min-width: 0; }
+.label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
 /* The savings note: quiet until its option is chosen, then it takes the accent tint. */
 .badge {
   display: inline-flex;

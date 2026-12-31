@@ -185,6 +185,7 @@ export function MrrWaterfall({ defaultPeriod = 'q3', defaultUnit = 'usd', defaul
 
       <div>
         <WaterfallChart
+          className={s.chart}
           title="MRR bridge"
           detail={share ? 'Each step as a share of the opening value' : 'From opening to closing value'}
           periods={{ period: bridge }}

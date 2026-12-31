@@ -1,9 +1,9 @@
-.root { container-type: inline-size; display: flex; flex-direction: column; gap: var(--space-4); width: 100%; max-width: calc(var(--unit) * 180); margin-inline: auto; min-width: 0; color: var(--foreground); font: var(--weight-regular) var(--text-sm) / var(--leading-body) var(--font-body); font-variant-numeric: tabular-nums; }
-.head { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3); }
+.root { container-type: inline-size; display: flex; flex-direction: column; gap: var(--space-6); width: 100%; max-width: calc(var(--unit) * 180); margin-inline: auto; min-width: 0; padding: var(--card-pad); border-radius: var(--radius-surface); background: var(--surface); box-shadow: var(--shadow-resting); color: var(--foreground); font: var(--weight-regular) var(--text-sm) / var(--leading-body) var(--font-body); font-variant-numeric: tabular-nums; }
+.head { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3); }
 .titles { display: flex; flex-direction: column; gap: var(--space-0-5); min-width: 0; }
 .title { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-medium); }
 .sub { margin: 0; color: var(--text-secondary); }
-.kpis { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); margin: 0; padding: var(--card-pad); border-radius: var(--radius-surface); background: var(--surface); box-shadow: var(--shadow-resting); }
+.kpis { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); margin: 0; }
 .kpi { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-3); min-width: 0; }
 .kpi dt { color: var(--foreground); }
 .figure { grid-row: 1 / span 2; grid-column: 2; margin: 0; font-family: var(--font-display); font-size: var(--text-2xl); font-weight: var(--weight-medium); letter-spacing: var(--tracking-display); line-height: var(--leading-display); }
@@ -11,10 +11,11 @@
 .note[data-change="up"] { color: var(--success); }
 .note[data-change="down"] { color: var(--danger); }
 .lead .figure { font-size: var(--text-4xl); }
+/* The bridge sits on the block's own surface, so the chart card gives up its frame. */
+.root .chart { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 
 @container (min-width: 560px) {
-  .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: var(--space-6); }
-  .kpi { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); }
+  .kpis { grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)); }
+  .kpi { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: var(--space-1); }
   .kpi dt { color: var(--text-secondary); }
-  .lead { grid-column: 1 / -1; }
 }

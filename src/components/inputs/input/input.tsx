@@ -7,6 +7,7 @@ import type { InputHTMLAttributes, ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
+import { pop } from "../../../design-system/motion/presets";
 import styles from "./input.module.css";
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
@@ -23,6 +24,8 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   showCount?: boolean;
   /** Draw a tick in the field once the value has been accepted. */
   success?: boolean;
+  /** The value is being checked: a spinner holds the tick's place and the field reports itself busy. */
+  loading?: boolean;
 }
 
 const isNumber = (word: string) => /^\d[\d.,/:]*%?$/.test(word);
@@ -45,8 +48,8 @@ function MotionText({ text }: { text: string }) {
   const words = text.split(" ");
   return <><span className={styles.srOnly}>{text}</span><span className={styles.words} aria-hidden="true"><AnimatePresence initial={false} mode="popLayout">{words.map((word, index) => <motion.span key={`${index}:${isNumber(word) ? "#" : word}`} className={styles.word}
     initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-    exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, transition: { duration: motionTokens.duration.exit, ease: [...motionTokens.ease.standard] } }}
-    transition={reduced ? { duration: 0 } : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }}>{isNumber(word) ? <RollingNumber word={word} /> : word}{index < words.length - 1 ? " " : null}</motion.span>)}</AnimatePresence></span></>;
+    exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, transition: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] } }}
+    transition={reduced ? { duration: 0 } : { duration: motionTokens.duration.standard, delay: motionTokens.duration.instant, ease: [...motionTokens.ease.enter] }}>{isNumber(word) ? <RollingNumber word={word} /> : word}{index < words.length - 1 ? " " : null}</motion.span>)}</AnimatePresence></span></>;
 }
 
 /** Helper and error copy: the row opens its height on a spring, then the words settle in. */
@@ -88,7 +91,7 @@ function Count({ used, max }: { used: number; max: number }) {
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
-  { label, description, error, leading, trailing, clearable, showCount, success, id, className, onInput, ...props }, ref,
+  { label, description, error, leading, trailing, clearable, showCount, success, loading, id, className, onInput, ...props }, ref,
 ) {
   const generatedId = useId();
   const controlId = id ?? generatedId;
@@ -104,21 +107,27 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   const [typed, setTyped] = useState(() => String(props.defaultValue ?? ""));
   const value = props.value === undefined ? typed : String(props.value);
   const invalid = error ? true : props["aria-invalid"];
-  const adorned = Boolean(leading || trailing || clearable || showCount || success !== undefined);
-  const control = <input {...props} id={controlId} ref={setRefs} className={[styles.input, className].filter(Boolean).join(" ")} aria-invalid={invalid} aria-describedby={describedBy} onInput={event => { setTyped(event.currentTarget.value); onInput?.(event); }} />;
+  const adorned = Boolean(leading || trailing || clearable || showCount || success !== undefined || loading !== undefined);
+  const control = <input {...props} id={controlId} ref={setRefs} className={[styles.input, className].filter(Boolean).join(" ")} aria-invalid={invalid} aria-busy={loading || undefined} aria-describedby={describedBy} onInput={event => { setTyped(event.currentTarget.value); onInput?.(event); }} />;
+  const status = loading ? "loading" : invalid && invalid !== "false" ? "invalid" : success ? "success" : null;
+  const canClear = clearable && value && !props.disabled && !props.readOnly;
 
   return <div className={styles.field}>
     <div className={styles.head}>
       <label className={styles.label} htmlFor={controlId}>{label}</label>
       {showCount && props.maxLength ? <Count used={value.length} max={props.maxLength} /> : null}
     </div>
-    {adorned ? <div className={styles.shell} data-invalid={invalid === true || invalid === "true" ? "" : undefined} data-disabled={props.disabled ? "" : undefined} onPointerDown={event => { if (event.target === event.currentTarget) { event.preventDefault(); node.current?.focus(); } }}>
+    {adorned ? <div className={styles.shell} data-invalid={invalid === true || invalid === "true" ? "" : undefined} data-disabled={props.disabled ? "" : undefined} data-readonly={props.readOnly ? "" : undefined} onPointerDown={event => { if (event.target === event.currentTarget) { event.preventDefault(); node.current?.focus(); } }}>
       {leading && <span className={styles.affix}>{leading}</span>}
       {control}
-      {clearable && value && !props.disabled && !props.readOnly ? <button type="button" className={styles.clear} aria-label="Clear value" aria-controls={controlId} onClick={() => { const input = node.current; if (!input) return; typeInto(input, ""); setTyped(""); input.focus(); }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg></button> : null}
-      {invalid && invalid !== "false" ? <span key="invalid" className={styles.invalid} aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 7v6M12 17h.01" /></svg></span>
-        : success ? <span key="success" className={styles.success} aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" /></svg></span> : null}
+      {/* The clear button and the status mark leave the way they came; popping them out of flow keeps the value from sliding twice. */}
+      <AnimatePresence initial={false} mode="popLayout">{canClear ? <motion.button key="clear" {...pop} type="button" className={styles.clear} aria-label="Clear value" aria-controls={controlId} onClick={() => { const input = node.current; if (!input) return; typeInto(input, ""); setTyped(""); input.focus(); }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg></motion.button> : null}</AnimatePresence>
       {trailing && <span className={styles.affix}>{trailing}</span>}
+      {success !== undefined || loading !== undefined || status ? <span className={styles.status} aria-hidden="true">
+        <AnimatePresence initial={false} mode="popLayout">{status ? <motion.span key={status} {...pop} className={styles[status]}>
+          {status === "loading" ? null : <svg viewBox="0 0 24 24"><path d={status === "invalid" ? "M12 7v6M12 17h.01" : "M5 13l4 4L19 7"} /></svg>}
+        </motion.span> : null}</AnimatePresence>
+      </span> : null}
     </div> : control}
     <FieldMessage id={error ? errorId : hintId} text={error || description} className={error ? styles.error : styles.description} alert={!!error} />
   </div>;

@@ -1,8 +1,9 @@
 .root { container-type: inline-size; display: flex; flex-direction: column; width: 100%; max-width: calc(var(--unit) * 128); min-width: 0; margin-inline: auto; padding: var(--space-2) var(--space-2) var(--space-5); border: var(--border-width) solid var(--border); border-radius: var(--radius-surface); background: var(--surface); box-shadow: var(--shadow-raised); color: var(--foreground); font: var(--weight-regular) var(--text-sm) / var(--leading-body) var(--font-body); text-align: start; }
 
-.stage { position: relative; display: grid; height: calc(var(--unit) * 56); overflow: hidden; padding: var(--space-6) var(--space-6) 0; border-radius: calc(var(--radius-surface) - var(--space-2)); background: var(--surface-muted); touch-action: pan-y; cursor: grab; user-select: none; }
+.stage { position: relative; display: grid; height: calc(var(--unit) * 56); overflow: hidden; padding: var(--space-4) var(--space-4) 0; touch-action: pan-y; cursor: grab; user-select: none; }
 .demo { display: grid; min-width: 0; }
-.doc { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; border-radius: var(--radius-panel) var(--radius-panel) 0 0; background: var(--surface-raised); box-shadow: var(--shadow-raised); }
+/* The preview is one quiet sheet on the card, not a window inside a tray. */
+.doc { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; border-radius: var(--radius-panel); box-shadow: inset 0 0 0 var(--border-width) var(--ring); }
 .docHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-height: var(--control-height-lg); padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4); border-bottom: var(--border-width) solid var(--border-subtle); }
 .docName { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; overflow: hidden; font-weight: var(--weight-medium); white-space: nowrap; }
 .docName > span:not(.docMeta) { overflow: hidden; text-overflow: ellipsis; }
@@ -36,7 +37,16 @@
 .benefits li { display: flex; align-items: flex-start; gap: var(--space-3); }
 .benefits svg { flex: none; margin-top: var(--space-0-5); color: var(--link-accent); }
 
-.setting { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-1) var(--space-3); margin-inline: var(--space-4); padding-block: var(--space-4); border-top: var(--border-width) solid var(--border); }
+.setting { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-1) var(--space-3); margin-inline: var(--space-4); padding-block: var(--space-4); }
+.hold { margin-inline-start: var(--space-1); }
+.trial { min-height: calc(var(--unit) * 56); padding: var(--space-4) var(--space-4) 0; }
+.tryBody { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.tryRow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.tryForm { display: flex; flex-direction: column; gap: var(--space-2); }
+.tryList { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; margin: 0; padding: 0; border: 0; }
+.tryList legend { margin-block-end: var(--space-2); padding: 0; font-weight: var(--weight-medium); }
+.tryOut { min-height: calc(var(--leading-body) * 1em); margin: 0; overflow-wrap: anywhere; }
+.tryNote { margin: 0; color: var(--text-muted); font-size: var(--text-xs); }
 .settingLabel { font-weight: var(--weight-medium); }
 .note { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--space-1); margin: 0; color: var(--text-muted); }
 .note[data-state="saved"] { color: var(--success); }

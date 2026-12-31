@@ -15,7 +15,6 @@
 
 .list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
 .item { min-width: 0; overflow: hidden; border-radius: var(--radius-control); }
-.item + .item { border-top: var(--border-width) solid var(--border-subtle); border-radius: 0; }
 .fresh { animation: flash calc(var(--duration-deliberate) * 3) var(--ease-standard); }
 @keyframes flash { from { background: var(--accent-soft); } }
 .card { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4) 0; }
@@ -46,11 +45,15 @@
 .barDel { background: var(--danger); }
 .checks { display: inline-flex; align-items: center; gap: var(--space-1); }
 .fail { min-width: 0; color: var(--text-secondary); }
-.actions { display: flex; align-items: center; gap: var(--space-2); margin-inline-start: auto; }
+.actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--space-2); margin-inline-start: auto; }
+.actions button, .actions button span { white-space: nowrap; }
 .pr { display: inline-flex; align-items: center; gap: var(--space-1); white-space: nowrap; }
 
 .reveal { overflow: hidden; }
-.details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-6); margin-bottom: var(--space-4); padding: var(--space-4); border-radius: var(--radius-control); background: var(--surface-muted); }
+.details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-6); margin-bottom: var(--space-4); padding-inline-start: var(--space-3); border-inline-start: var(--border-width-thick) solid var(--border-strong); }
+.progress { display: block; height: var(--space-1); overflow: hidden; border-radius: var(--radius-pill); background: var(--surface-muted); }
+.progress i { display: block; height: 100%; background: var(--accent); transform-origin: left; transition: transform var(--duration-considered) var(--ease-enter); }
+.progress[data-status="cancelled"] i { background: var(--border-strong); }
 .col { min-width: 0; }
 .colTitle { margin: 0 0 var(--space-2); font-size: var(--text-xs); font-weight: var(--weight-medium); color: var(--text-secondary); }
 .steps, .files { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
@@ -73,6 +76,6 @@
   .checks { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .composer, .chevron { transition: none; }
+  .composer, .chevron, .progress i { transition: none; }
   .fresh, .spin { animation: none; }
 }

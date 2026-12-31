@@ -202,6 +202,8 @@ export function TimeWindow({
     e.stopPropagation()
     stopAll()
     e.currentTarget.setPointerCapture?.(e.pointerId)
+    // A grab is not keyboard focus: no ring until a key is pressed.
+    e.currentTarget.dataset.quiet = ""
     e.currentTarget.focus({ preventScroll: true })
     const rect = plot.current?.getBoundingClientRect()
     drag.current = { part, x0: e.clientX, s0: sv.get(), e0: ev.get(), width: rect?.width || 1, samples: [{ t: e.timeStamp, v: sv.get() }] }
@@ -268,6 +270,7 @@ export function TimeWindow({
   }
 
   const onKey = (part: Part) => (e: KeyboardEvent<HTMLElement>) => {
+    delete e.currentTarget.dataset.quiet
     if (disabled) return
     const [a, b] = target.current
     const size = e.shiftKey || e.key === 'PageUp' || e.key === 'PageDown' ? big : step
@@ -297,9 +300,11 @@ export function TimeWindow({
   }
 
   const setPreset = (n: number) => {
-    const b = target.current[1]
-    const a = clamp(b - (n - 1) * step, min, top)
-    glide(a, b)
+    // Grow backwards from the end. Near the start of the data there is not enough behind, so the rest is added after it,
+    // and "90 days" always means 90 days.
+    const span = (n - 1) * step
+    const a = clamp(target.current[1] - span, min, top)
+    glide(a, clamp(Math.max(target.current[1], a + span), min, top))
   }
 
   const [a, b] = shown

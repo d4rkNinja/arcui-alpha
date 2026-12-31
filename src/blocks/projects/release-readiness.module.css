@@ -39,7 +39,7 @@
 .rowDetail { color: var(--text-muted); overflow-wrap: anywhere; }
 
 .clip { overflow: hidden; }
-.note { margin: 0 var(--card-pad) var(--space-4); padding: var(--space-3); border-radius: var(--radius-control); background: color-mix(in oklab, var(--success) var(--v2-tint), var(--surface)); }
+.note { margin: 0; padding: 0 var(--card-pad) var(--space-4); color: var(--success); }
 .error { background: color-mix(in oklab, var(--danger) var(--v2-tint), var(--surface)); color: var(--danger); }
 
 .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-4) var(--card-pad) var(--card-pad); border-top: var(--border-width) solid var(--border-subtle); }

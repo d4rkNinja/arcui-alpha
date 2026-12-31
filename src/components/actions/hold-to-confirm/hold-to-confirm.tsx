@@ -44,7 +44,8 @@ const enter = [...motionTokens.ease.enter] as [number, number, number, number];
 const standard = [...motionTokens.ease.standard] as [number, number, number, number];
 const rest: TargetAndTransition = { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" };
 const textIn: TargetAndTransition = { opacity: 0 };
-const textOut: TargetAndTransition = { opacity: 0, transition: { duration: motionTokens.duration.fast, ease: standard } };
+/* The old label leaves before the new one appears, so the two are never legible on top of each other. */
+const textOut: TargetAndTransition = { opacity: 0, transition: { duration: motionTokens.duration.instant, ease: standard } };
 const iconIn: TargetAndTransition = { opacity: 0, scale: .85, filter: `blur(${motionTokens.blur.subtle}px)` };
 const iconOut: TargetAndTransition = { ...iconIn, transition: { duration: motionTokens.duration.fast, ease: standard } };
 const fadeIn: TargetAndTransition = { opacity: 0 };
@@ -74,7 +75,7 @@ function Face({ icon, text, done, width, reduced, measure }: FaceProps) {
     <motion.span className={styles.labelFrame} style={{ width }}>
       {measure && <span ref={measure} className={styles.measure}>{text}</span>}
       <AnimatePresence mode="popLayout" initial={false}>
-        <motion.span key={text} className={styles.label} initial={reduced ? fadeIn : textIn} animate={rest} exit={reduced ? fadeOut : textOut} transition={{ duration: reduced ? 0 : motionTokens.duration.standard, ease: enter }} data-text={measure ? undefined : text}>{measure ? text : null}</motion.span>
+        <motion.span key={text} className={styles.label} initial={reduced ? fadeIn : textIn} animate={rest} exit={reduced ? fadeOut : textOut} transition={{ duration: reduced ? 0 : motionTokens.duration.standard, delay: reduced ? 0 : motionTokens.duration.instant, ease: enter }} data-text={measure ? undefined : text}>{measure ? text : null}</motion.span>
       </AnimatePresence>
     </motion.span>
   </span>;

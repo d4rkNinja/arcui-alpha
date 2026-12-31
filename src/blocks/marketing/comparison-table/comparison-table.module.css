@@ -89,3 +89,15 @@ a.cta:active { transform: scale(.97); }
   /* A hint would stack one word to a line here; it stays available to assistive tech. */
   .hint { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
+
+/* One staggered entrance, the first time the section scrolls into view. */
+.inner[data-reveal] > * { transition: opacity var(--duration-considered) var(--ease-enter), translate var(--duration-considered) var(--ease-enter); }
+.inner[data-reveal] > :nth-child(2) { transition-delay: var(--delay-follow); }
+.inner[data-reveal] > :nth-child(3) { transition-delay: calc(var(--delay-follow) * 2); }
+.inner[data-reveal] > :nth-child(n+4) { transition-delay: calc(var(--delay-follow) * 3); }
+.inner[data-reveal="waiting"] > * { translate: 0 var(--distance-md); transition: none; }
+
+/* Paper has no scrolling, so a section still waiting to be scrolled into view prints as if it had been. */
+@media print {
+  .inner[data-reveal="waiting"] > * { translate: none; }
+}

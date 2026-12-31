@@ -29,6 +29,9 @@ interface SeatViewProps {
 
 const WHEEL = 'M-.6 -2.6 v3 h2.4 l1 2.2 M-1.4 -.4 a2.5 2.5 0 1 0 3 3'
 
+/** Spacing of seats along a row, in map units. */
+const SEAT_CELL = 13
+
 /** One seat. Memoized, so choosing a seat repaints that seat and not the hall. */
 const SeatView = memo(function SeatView({ seat, mark, dim, tab, color, label, onPick, onHot }: SeatViewProps) {
   const wheel = seat.access === 'wheelchair'
@@ -50,6 +53,8 @@ const SeatView = memo(function SeatView({ seat, mark, dim, tab, color, label, on
       onFocus={(e) => onHot(seat.id, e.currentTarget)}
       onBlur={() => onHot(null)}
     >
+      {/* The whole cell of the hall grid takes a finger; only touch screens use it. */}
+      <rect className={s.hit} x="-6.5" y="-8" width="13" height="16" />
       <rect className={s.halo} x="-6.5" y="-6.5" width="13" height="13" rx="4" />
       <g className={s.shape}>
         <rect
@@ -237,9 +242,11 @@ export function SeatMap({ event = seatEvent, venue = seatVenue, tiers = seatTier
       if (drag.current?.moved) return
       const seat = byId.get(id)
       const el = svg.current
-      // A finger cannot hit a seat on the whole hall, so the first tap moves closer.
-      if (seat && el && touch.current && sc.get() < 2 && (el.clientWidth / vw) * 9 * sc.get() < 20) {
-        centerOn(seat.x, seat.y, 3)
+      // A finger cannot hit a seat on the whole hall, so a tap moves closer until a seat and its space are 24px.
+      const cell = el ? (el.clientWidth / vw) * SEAT_CELL : 0
+      const close = Math.min(4, Math.max(3, 32 / cell))
+      if (seat && el && touch.current && cell * sc.get() < 24 && sc.get() < close - 0.01) {
+        centerOn(seat.x, seat.y, close)
         say('Zoomed in. Tap a seat to choose it.')
         return
       }

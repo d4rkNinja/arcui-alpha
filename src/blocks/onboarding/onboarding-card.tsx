@@ -101,7 +101,8 @@ export function OnboardingCard({ onDone, onSkip, steps = sampleSteps, doneTitle 
     if (reach < -distance.lg * 4) go(at + 1)
     else if (reach > distance.lg * 4) go(at - 1)
   }
-  const slide = page(dir)
+  // The leaving words go at once, so two headings are never read on top of each other.
+  const slide = { ...page(dir), exit: { ...page(dir).exit, transition: transitions.instant } }
 
   return (
     <section className={cx(styles.root, className)} data-house="" aria-labelledby={`${id}-title`}>

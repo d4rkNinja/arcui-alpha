@@ -1,9 +1,9 @@
 'use client'
-import { AnimatePresence, motion, type PanInfo } from 'motion/react'
+import { animate, AnimatePresence, motion, type PanInfo } from 'motion/react'
 import { ChevronDown, Pause, Play, SkipBack, SkipForward } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { fade, pressIcon, transitions } from '../../../design-system/motion/presets'
-import { iconSize } from '../../../design-system/tokens/tokens'
+import { duration, iconSize } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval } from '../../../hooks/use-timers'
 import { clamp, cx } from '../../../utilities/cx'
@@ -39,6 +39,19 @@ function waveform(id: string) {
     const swell = 0.55 + 0.45 * Math.sin((i / BARS) * Math.PI)
     return Math.round((0.22 + 0.78 * ((seed % 1000) / 1000)) * swell * 100)
   })
+}
+
+type Snapshot = { card: number; art: { width: number; height: number }; controls: Record<string, { x: number; y: number; size: number }> }
+
+/** Where the card, artwork and transport buttons are, measured from the card's top left corner. */
+function snapshot(card: HTMLElement, art: HTMLElement): Snapshot {
+  const origin = card.getBoundingClientRect()
+  const controls: Snapshot['controls'] = {}
+  card.querySelectorAll<HTMLElement>('[data-flip]').forEach((el) => {
+    const r = el.getBoundingClientRect()
+    controls[el.dataset.flip!] = { x: r.left + r.width / 2 - origin.left, y: r.top + r.height / 2 - origin.top, size: r.width || 1 }
+  })
+  return { card: card.offsetHeight, art: { width: art.offsetWidth, height: art.offsetHeight }, controls }
 }
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
@@ -113,6 +126,45 @@ export function MediaPlayer({
   const collapse = useRef<HTMLButtonElement>(null)
   const toggled = useRef(false)
 
+  // One spring drives the whole morph. Sizes and positions are measured against the card itself, so it can be
+  // re-centred by the page while it travels. The card's height is real layout: whatever sits below moves with its edge.
+  const shell = useRef<HTMLElement>(null)
+  const art = useRef<HTMLDivElement>(null)
+  const before = useRef<Snapshot | null>(null)
+  const running = useRef<{ stop: () => void }[]>([])
+  useLayoutEffect(() => {
+    const from = before.current
+    const card = shell.current
+    const cover = art.current
+    before.current = null
+    if (!from || !card || !cover || reduced) return
+    running.current.forEach((animation) => animation.stop())
+    card.style.height = cover.style.width = cover.style.height = ''
+    const controls = Array.from(card.querySelectorAll<HTMLElement>('[data-flip]'))
+    controls.forEach((el) => { el.style.transform = '' })
+    const to = snapshot(card, cover)
+    const travel = to.art.height - from.art.height
+    // Start from the old geometry before anything else reads the layout: AnimatePresence pins the outgoing words
+    // where it finds them.
+    card.style.height = `${from.card}px`
+    cover.style.width = `${from.art.width}px`
+    cover.style.height = `${from.art.height}px`
+
+    const grow = [
+      animate(card, { height: [from.card, to.card] }, transitions.morph),
+      animate(cover, { width: [from.art.width, to.art.width], height: [from.art.height, to.art.height] }, transitions.morph),
+    ]
+    void Promise.all(grow.map((animation) => animation.then(() => {}))).then(() => { card.style.height = cover.style.width = cover.style.height = '' })
+    // The full player's words and scrubber ride the bottom of the artwork.
+    const riders = Array.from(card.querySelectorAll<HTMLElement>('[data-ride]'), (el) => animate(el, { y: open ? [-travel, 0] : [0, travel] }, transitions.morph))
+    const flips = controls.flatMap((el) => {
+      const was = from.controls[el.dataset.flip!]
+      const now = to.controls[el.dataset.flip!]
+      return was && now ? [animate(el, { x: [was.x - now.x, 0], y: [was.y - now.y, 0], scale: [was.size / now.size, 1] }, transitions.morph)] : []
+    })
+    running.current = [...grow, ...riders, ...flips]
+  }, [open, reduced])
+
   useEffect(() => {
     if (!toggled.current) return
     toggled.current = false
@@ -140,7 +192,11 @@ export function MediaPlayer({
   const setPlay = (v: boolean) => { if (playing === undefined) setInnerPlaying(v); onPlayingChange?.(v) }
   const seek = (s: number) => { const v = clamp(s, 0, track.seconds); setTime(v); onSeek?.(v) }
   const previous = () => { if (time > 3) seek(0); else skip(-1) }
-  const resize = (next: boolean) => { toggled.current = true; setOpen(next) }
+  const resize = (next: boolean) => {
+    toggled.current = true
+    if (shell.current && art.current) before.current = snapshot(shell.current, art.current)
+    setOpen(next)
+  }
 
   const at = (e: PointerEvent<HTMLElement>) => {
     const r = e.currentTarget.getBoundingClientRect()
@@ -158,105 +214,125 @@ export function MediaPlayer({
 
   const progress = clamp(shown / track.seconds, 0, 1)
   const bubble = scrub ?? peek
-  const move = reduced ? transitions.instant : transitions.morph
   const variants = {
     in: (d: number) => ({ x: reduced ? 0 : `${d * 24}%`, opacity: 0 }),
     at: { x: 0, opacity: 1 },
-    out: (d: number) => ({ x: reduced ? 0 : `${d * -24}%`, opacity: 0 }),
+    // The outgoing track clears quickly, so two titles never share the line for long.
+    out: (d: number) => ({ x: reduced ? 0 : `${d * -24}%`, opacity: 0, transition: { duration: duration.exit, ease: 'easeIn' as const } }),
   }
 
   return (
-    <motion.section
-      layout={!reduced}
+    <section
       data-house
       data-open={open || undefined}
       className={cx(css.shell, className)}
       aria-label={label}
-      transition={move}
-      style={{ borderRadius: 'var(--radius-surface)' }}
+      ref={shell}
       onKeyDown={(e) => { if (e.key === 'Escape' && open) { e.stopPropagation(); resize(false) } }}
     >
-      <motion.div
-        layout={!reduced}
-        className={css.art}
-        transition={move}
-        style={{ borderRadius: 'var(--radius-panel)' }}
-        drag={open && !reduced ? 'y' : false}
-        dragConstraints={{ top: 0, bottom: 0 }}
-        dragElastic={{ top: 0, bottom: 0.45 }}
-        dragSnapToOrigin
-        onDragEnd={onPullEnd}
-      >
-        <AnimatePresence initial={false} custom={dir} mode="popLayout">
-          <motion.img key={track.id} className={css.image} src={track.artwork} alt={track.artworkAlt ?? ''} draggable={false} custom={dir} variants={variants} initial="in" animate="at" exit="out" transition={transitions.spring} />
-        </AnimatePresence>
-        {open && (
-          <motion.button ref={collapse} type="button" className={css.collapse} aria-label="Shrink to mini bar" aria-expanded onClick={() => resize(false)} {...fade} {...pressIcon}>
-            <ChevronDown size={iconSize.lg} aria-hidden="true" />
-          </motion.button>
-        )}
-      </motion.div>
+      <div className={css.artSlot}>
+        <motion.div
+          ref={art}
+          className={css.art}
+          drag={open && !reduced ? 'y' : false}
+          dragConstraints={{ top: 0, bottom: 0 }}
+          dragElastic={{ top: 0, bottom: 0.45 }}
+          dragSnapToOrigin
+          onDragEnd={onPullEnd}
+        >
+          <motion.div className={css.artInner} initial={false} animate={{ scale: open && !isPlaying && !reduced ? 0.93 : 1 }} transition={transitions.gesture}>
+          <AnimatePresence initial={false} custom={dir} mode="popLayout">
+            <motion.img key={track.id} className={css.image} src={track.artwork} alt={track.artworkAlt ?? ''} draggable={false} custom={dir} variants={variants} initial="in" animate="at" exit="out" transition={transitions.spring} />
+          </AnimatePresence>
+          </motion.div>
+          {open && (
+            <motion.button ref={collapse} type="button" className={css.collapse} aria-label="Shrink to mini bar" aria-expanded onClick={() => resize(false)} {...fade} {...pressIcon}>
+              <ChevronDown size={iconSize.lg} aria-hidden="true" />
+            </motion.button>
+          )}
+        </motion.div>
+      </div>
 
-      <motion.div layout={reduced ? false : 'position'} className={css.meta} transition={move}>
-        <AnimatePresence initial={false} mode="popLayout" custom={dir}>
-          <motion.div key={track.id} custom={dir} variants={variants} initial="in" animate="at" exit="out" transition={transitions.spring}>
-            <p className={css.title}>{track.title}</p>
-            <p className={css.artist}>{track.artist}</p>
+      {/* Each arrangement has its own words. The old ones fade where they were while the new ones fade in, and the
+          artwork passes over them rather than the other way round. */}
+      <div className={css.metaSlot}>
+        <AnimatePresence initial={false} mode="popLayout">
+          <motion.div key={open ? 'full' : 'mini'} className={css.meta} data-full={open || undefined} {...fade}>
+            <div data-ride={open || undefined}>
+              <AnimatePresence initial={false} mode="popLayout" custom={dir}>
+                <motion.div key={track.id} custom={dir} variants={variants} initial="in" animate="at" exit="out" transition={transitions.spring}>
+                  <p className={css.title}>{track.title}</p>
+                  <p className={css.artist}>{track.artist}</p>
+                </motion.div>
+              </AnimatePresence>
+            </div>
           </motion.div>
         </AnimatePresence>
-      </motion.div>
+      </div>
 
       {!open && (
         <motion.button ref={expand} type="button" className={css.expand} aria-label="Open full player" aria-expanded={false} onClick={() => resize(true)} onPanEnd={(_, info) => { if (info.offset.y < -24) resize(true) }} />
       )}
 
-      {open && (
-        <motion.div className={css.scrub} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={transitions.enter}>
-          <div
-            className={css.wave}
-            data-scrubbing={scrub !== null || undefined}
-            role="slider"
-            tabIndex={0}
-            aria-label="Playback position"
-            aria-valuemin={0}
-            aria-valuemax={Math.round(track.seconds)}
-            aria-valuenow={Math.round(shown)}
-            aria-valuetext={`${clock(shown)} of ${clock(track.seconds)}`}
-            onKeyDown={onTrackKey}
-            onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); setScrub(at(e)) }}
-            onPointerMove={(e) => { if (scrub !== null) setScrub(at(e)); else if (e.pointerType === 'mouse') setPeek(at(e)) }}
-            onPointerUp={(e) => { if (scrub !== null) { seek(at(e)); setScrub(null) } }}
-            onPointerLeave={() => setPeek(null)}
-            onPointerCancel={() => setScrub(null)}
-          >
-            {[false, true].map((played) => (
-              <span key={String(played)} className={played ? css.played : css.bars} aria-hidden="true" style={played ? { clipPath: `inset(0 ${(1 - progress) * 100}% 0 0)` } : undefined}>
-                {bars.map((h, n) => <span key={n} style={{ height: `${h}%` }} />)}
-              </span>
-            ))}
-            {bubble !== null && (
-              <span className={css.bubble} aria-hidden="true" style={{ left: `${clamp(bubble / track.seconds, 0.07, 0.93) * 100}%` }}>{clock(bubble)}</span>
-            )}
-          </div>
-          <div className={css.times} aria-hidden="true"><span>{clock(shown)}</span><span>-{clock(track.seconds - Math.floor(shown))}</span></div>
-        </motion.div>
-      )}
+      <div className={css.scrubSlot}>
+        <AnimatePresence initial={false} mode="popLayout">
+          {open && (
+            <motion.div key="scrub" className={css.scrub} {...fade}>
+              <div data-ride>
+                <div
+                  className={css.wave}
+                  data-scrubbing={scrub !== null || undefined}
+                  role="slider"
+                  tabIndex={0}
+                  aria-label="Playback position"
+                  aria-valuemin={0}
+                  aria-valuemax={Math.round(track.seconds)}
+                  aria-valuenow={Math.round(shown)}
+                  aria-valuetext={`${clock(shown)} of ${clock(track.seconds)}`}
+                  onKeyDown={onTrackKey}
+                  onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); setScrub(at(e)) }}
+                  onPointerMove={(e) => { if (scrub !== null) setScrub(at(e)); else if (e.pointerType === 'mouse') setPeek(at(e)) }}
+                  onPointerUp={(e) => { if (scrub !== null) { seek(at(e)); setScrub(null) } }}
+                  onPointerLeave={() => setPeek(null)}
+                  onPointerCancel={() => setScrub(null)}
+                >
+                  {[false, true].map((played) => (
+                    <span key={String(played)} className={played ? css.played : css.bars} aria-hidden="true" style={played ? { clipPath: `inset(0 ${(1 - progress) * 100}% 0 0)` } : undefined}>
+                      {bars.map((h, n) => <span key={n} style={{ height: `${h}%` }} />)}
+                    </span>
+                  ))}
+                  <motion.span className={css.head} aria-hidden="true" initial={false} animate={{ scale: scrub !== null ? 1.5 : peek !== null ? 1 : 0.6, opacity: scrub !== null || peek !== null || isPlaying ? 1 : 0.6 }} transition={reduced ? transitions.instant : transitions.press} style={{ left: `${progress * 100}%` }} />
+                  {bubble !== null && (
+                    <span className={css.bubble} aria-hidden="true" style={{ left: `${clamp(bubble / track.seconds, 0.07, 0.93) * 100}%` }}>{clock(bubble)}</span>
+                  )}
+                </div>
+                <div className={css.times} aria-hidden="true"><span>{clock(shown)}</span><span>-{clock(track.seconds - Math.floor(shown))}</span></div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
 
-      <motion.div layout={reduced ? false : 'position'} className={css.controls} transition={move}>
-        {open && <motion.button type="button" className={css.skip} aria-label="Previous track" onClick={previous} {...pressIcon}><SkipBack size={iconSize.lg} /></motion.button>}
-        <motion.button layout={!reduced} type="button" className={css.play} style={{ borderRadius: 'var(--radius-pill)' }} aria-label={isPlaying ? 'Pause' : 'Play'} onClick={() => setPlay(!isPlaying)} transition={move} whileTap={pressIcon.whileTap}>
-          <AnimatePresence initial={false} mode="popLayout">
-            <motion.span key={isPlaying ? 'pause' : 'play'} className={css.glyph} initial={reduced ? false : { opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.7 }} transition={transitions.press}>
-              {isPlaying ? <Pause size={iconSize.lg} fill="currentColor" /> : <Play size={iconSize.lg} fill="currentColor" />}
-            </motion.span>
-          </AnimatePresence>
-        </motion.button>
-        <motion.button layout={reduced ? false : 'position'} type="button" className={css.skip} aria-label="Next track" onClick={() => skip(1)} transition={move} whileTap={pressIcon.whileTap}><SkipForward size={iconSize.lg} /></motion.button>
-      </motion.div>
+      <div className={css.controls}>
+        {/* Waits for the play button to move aside before it appears. */}
+        {open && <motion.button type="button" className={css.skip} aria-label="Previous track" onClick={previous} initial={reduced || !toggled.current ? false : { opacity: 0 }} animate={{ opacity: 1, transition: { ...transitions.enter, delay: duration.fast } }} {...pressIcon}><SkipBack size={iconSize.lg} /></motion.button>}
+        <span className={css.flip} data-flip="play">
+          <motion.button type="button" className={css.play} aria-label={isPlaying ? 'Pause' : 'Play'} onClick={() => setPlay(!isPlaying)} {...pressIcon}>
+            <AnimatePresence initial={false} mode="popLayout">
+              <motion.span key={isPlaying ? 'pause' : 'play'} className={css.glyph} initial={reduced ? false : { opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.7 }} transition={transitions.press}>
+                {isPlaying ? <Pause size={iconSize.lg} fill="currentColor" /> : <Play size={iconSize.lg} fill="currentColor" />}
+              </motion.span>
+            </AnimatePresence>
+          </motion.button>
+        </span>
+        <span className={css.flip} data-flip="next">
+          <motion.button type="button" className={css.skip} aria-label="Next track" onClick={() => skip(1)} {...pressIcon}><SkipForward size={iconSize.lg} /></motion.button>
+        </span>
+      </div>
 
       {!open && <span className={css.miniProgress} aria-hidden="true"><span style={{ transform: `scaleX(${progress})` }} /></span>}
       <span className={css.sr} role="status">{`${track.title}, ${isPlaying ? 'playing' : 'paused'}`}</span>
-    </motion.section>
+    </section>
   )
 }
 

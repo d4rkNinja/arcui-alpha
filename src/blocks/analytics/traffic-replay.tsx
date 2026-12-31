@@ -61,7 +61,7 @@ const windowOf = (m: ReplayMoment) => (m.kind === 'incident' ? 20 : 60)
 const axisLabel = (v: number) => (v >= 1000 ? `${v / 1000}k` : String(v))
 
 function Tick({ x, label, head }: { x: number; label: string; head: MotionValue<number> }) {
-  const opacity = useTransform(head, (hx) => (Math.abs(hx - x) < 44 ? 0 : 1))
+  const opacity = useTransform(head, (hx) => (Math.abs(hx - x) < 48 ? 0 : 1))
   return <motion.text x={x} textAnchor="middle" className={s.tickText} style={{ opacity }}>{label}</motion.text>
 }
 
@@ -290,7 +290,7 @@ export function TrafficReplay({
                   <text x={PAD.l - 10} y={Y(v)} dy="0.32em" textAnchor="end" className={s.tickText}>{axisLabel(v)}</text>
                 </g>
               ))}
-              {xTicks.map((t) => <g key={t} transform={`translate(0 ${floor + 20})`}><Tick x={X(t)} label={formatTick(t)} head={headX} /></g>)}
+              {xTicks.map((t) => <g key={t} transform={`translate(0 ${floor + 20})`}><Tick x={X(t)} label={formatTick(t)} head={clockX} /></g>)}
               {hasBase && <path d={usualLine} className={s.usual} />}
               <path d={line} className={s.lineRest} />
               <g clipPath={`url(#${clipId})`}>

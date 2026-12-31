@@ -5,7 +5,7 @@ import { forwardRef, useId, useImperativeHandle, useRef, useState, useSyncExtern
 import type { CSSProperties, HTMLAttributes, KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
 import { motion } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
-import { ElasticIndicator } from "../../../design-system/motion/indicator";
+import { spring } from "../../../design-system/tokens/tokens";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
 import styles from "./radio-cards.module.css";
 
@@ -25,7 +25,7 @@ export interface RadioCardOption {
 
 /**
  * Selectable option cards for choices that need more than a label: plans, shipping speeds, regions. One selection ring
- * glides from card to card on a spring, so the eye follows the change. Behaves as a native radio group: one tab stop,
+ * travels from card to card on a spring, so the eye follows the change. Behaves as a native radio group: one tab stop,
  * arrow keys move and select, and a hidden input carries the value in forms.
  */
 export interface RadioCardsProps extends Omit<HTMLAttributes<HTMLDivElement>, "onChange" | "defaultValue"> {
@@ -95,7 +95,6 @@ export const RadioCards = forwardRef<HTMLDivElement, RadioCardsProps>(function R
     className={[styles.root, className].filter(Boolean).join(" ")} data-layout={layout} data-invalid={invalid || undefined}
     style={{ "--min-column": `${minColumnWidth}px`, ...style } as CSSProperties}
     onPointerDownCapture={() => setKeyboard(false)} onKeyDownCapture={() => setKeyboard(true)} {...rest}>
-    <ElasticIndicator instant={reduced || keyboard} className={styles.ring} />
     {options.map((option, index) => {
       const checked = index === selectedIndex, off = !usable(option);
       const labelId = `${uid}-${index}-label`, descriptionId = `${uid}-${index}-description`;
@@ -103,6 +102,8 @@ export const RadioCards = forwardRef<HTMLDivElement, RadioCardsProps>(function R
       return <div key={option.value} role="radio" data-card={index} className={styles.card} aria-checked={checked} aria-disabled={off || undefined}
         aria-labelledby={labelId} aria-describedby={description ? descriptionId : undefined} tabIndex={index === tabStop ? 0 : -1}
         data-checked={checked || undefined} onClick={() => { if (!off) select(option.value); }} onKeyDown={event => onKeyDown(event, index)}>
+        {/* One ring for the whole grid. It travels diagonally too, so the eye can follow a choice across rows. */}
+        {checked && <motion.span aria-hidden="true" className={styles.ring} layoutId={`${uid}-ring`} layoutDependency={selected} transition={reduced || keyboard ? { duration: 0 } : spring.glide} />}
         <span className={styles.indicator} aria-hidden="true">
           <motion.span className={styles.indicatorDot} initial={false} animate={{ scale: checked ? 1 : .55, opacity: checked ? 1 : 0 }} transition={reduced ? { duration: 0 } : motionTokens.spring.snappy} />
         </span>

@@ -58,6 +58,7 @@ Follows the density mode through `--control-height-md`, `--control-height-sm`, `
 ## Responsive
 
 - Adapts to its container width.
+- Grows targets to 44px on touch screens.
 
 ## Anti-patterns
 

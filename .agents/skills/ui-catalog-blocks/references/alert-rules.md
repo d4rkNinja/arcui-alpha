@@ -70,6 +70,7 @@ Follows the density mode through `--avatar-size`, `--control-height-xs`, `--radi
 
 - Adapts to its container width.
 - Has breakpoints for narrow screens.
+- Grows targets to 44px on touch screens.
 
 ## Anti-patterns
 

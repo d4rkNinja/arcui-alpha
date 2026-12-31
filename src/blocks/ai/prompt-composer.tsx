@@ -14,6 +14,7 @@ import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval } from '../../hooks/use-timers'
 import { cx } from '../../utilities/cx'
 import { ModelPicker, type Effort, type PickerMark, type PickerModel } from './model-picker'
+import { useKeepFocus } from '../../components/ai/sim/sim'
 import styles from './prompt-composer.module.css'
 
 export type ComposerEffort = 'Low' | 'Medium' | 'High'
@@ -229,14 +230,15 @@ export function PromptComposer({
     setStatus('Uploading files.')
   }
 
-  async function run(message: ComposerMessage) {
+  /** `keep` is what a stopped sample answer had written, so it can carry on instead of starting over. */
+  async function run(message: ComposerMessage, keep: string[] = []) {
     abort.current?.abort()
     const ctrl = new AbortController()
     abort.current = ctrl
     setSent(message)
-    setChunks([])
-    setProgress(0)
-    setPhase('thinking')
+    setChunks(keep)
+    if (!keep.length) setProgress(0)
+    setPhase(keep.length ? 'streaming' : 'thinking')
     setStatus('Message sent. The reply is simulated unless onSend streams one.')
     try {
       const result = onSend?.(message, { signal: ctrl.signal })
@@ -251,10 +253,10 @@ export function PromptComposer({
         }
       } else {
         await result
-        await wait(message.thinking || message.webSearch ? 1200 : 650, ctrl.signal)
+        if (!keep.length) await wait(message.thinking || message.webSearch ? 1200 : 650, ctrl.signal)
         setPhase('streaming')
         const words = reply.split(/(?<=\s)/)
-        for (let i = 0; i < words.length; i += 2) {
+        for (let i = keep.length * 2; i < words.length; i += 2) {
           setChunks((c) => [...c, words.slice(i, i + 2).join('')])
           setProgress(Math.min(1, (i + 2) / words.length))
           await wait(reduced ? 20 : 90, ctrl.signal)
@@ -308,6 +310,17 @@ export function PromptComposer({
     }
   }
 
+  // Editing puts the message back in the box; the old answer goes, because it answered the old words.
+  function reopen(message?: ComposerMessage) {
+    abort.current?.abort()
+    abort.current = null
+    setSent(null)
+    setChunks([])
+    setPhase('idle')
+    fill(message?.text ?? '')
+    setStatus(message ? 'Edit the message and send it again.' : 'New chat.')
+  }
+
   const drag = {
     onDragOver: (e: DragEvent) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); setDragging(true) } },
     onDragLeave: (e: DragEvent) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false) },
@@ -333,14 +346,19 @@ export function PromptComposer({
   const grow = { ...collapse, transition: reduced ? transitions.instant : collapse.transition }
   const sendLabel = busy ? 'Stop generating' : over ? 'Send, message is over the limit' : uploading ? 'Send after uploads finish' : 'Send message'
 
+  const hold = useKeepFocus<HTMLElement>()
   return (
-    <div className={cx(styles.root, thread && styles.thread, className)} data-house="">
+    <div ref={hold} className={cx(styles.root, thread && styles.thread, className)} data-house="">
       <div className={styles.stage}>
         {thread ? (
           <div className={styles.messages} role="log" aria-label="Conversation">
             <motion.div key={sent.text} className={styles.sent} initial={reduced ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={still ?? transitions.press}>
               <p className={styles.bubble}>{sent.text}</p>
               {sent.attachments.length > 0 && <span className={styles.files}><Paperclip size={iconSize.sm} aria-hidden="true" />{sent.attachments.map((a) => a.name).join(', ')}</span>}
+              <span className={styles.actions}>
+                <Button type="button" variant="ghost" size="sm" onClick={() => reopen(sent)}><PenLine size={iconSize.sm} aria-hidden="true" />Edit</Button>
+                <Button type="button" variant="ghost" size="sm" onClick={() => reopen()}>New chat</Button>
+              </span>
             </motion.div>
             <div className={styles.answer}>
               {phase === 'thinking' && <TextShimmer>{sent.webSearch ? 'Searching the web' : 'Thinking'}</TextShimmer>}
@@ -350,6 +368,7 @@ export function PromptComposer({
               {phase === 'error' && <p className={styles.error}>The answer failed.</p>}
               {(phase === 'done' || phase === 'stopped' || phase === 'error') && (
                 <div className={styles.actions}>
+                  {phase === 'stopped' && !onSend && chunks.length > 0 && <Button type="button" variant="soft" size="sm" onClick={() => void run(sent, chunks)}>Carry on</Button>}
                   {chunks.length > 0 && <CopyButton value={chunks.join('')} label="Copy answer" iconOnly variant="plain" />}
                   <Button type="button" variant="ghost" size="sm" onClick={() => void run(sent)}><RotateCcw size={iconSize.sm} aria-hidden="true" />Try again</Button>
                 </div>

@@ -1,6 +1,8 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. Restyled: one surface with hairline rows; one accent frame travels to the chosen row, attention glides separately. */
 .group { display: grid; min-width: 0; margin: 0; border: 0; padding: 0; }
 .group legend { margin-bottom: var(--field-gap); padding: 0; font-size: var(--text-sm); font-weight: var(--weight-medium); }
+.descriptionSlot { position: relative; display: block; }
+.group[data-invalid] .description { color: var(--danger-text); }
 .description { display: block; margin-bottom: var(--space-2); color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-body); }
 /* Disabled choices stay readable: the surface sinks and only the marks and the frame fade. */
 .group:disabled .options { background: var(--surface-muted); box-shadow: none; }

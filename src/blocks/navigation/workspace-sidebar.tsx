@@ -250,10 +250,14 @@ const notes: Record<string, string[]> = {
   audit: ['Buttons', 'Form fields', 'Overlays'],
 }
 
+const edited = ['Edited today', 'Edited yesterday', 'Edited last week']
+const people = ['Jordan Lee', 'Mina Rahal', 'Theo Watts']
+const states = ['In progress', 'In review', 'Not started']
+
 /** The sidebar beside a small content pane, so choosing, filtering and adding have somewhere to land. */
 export function WorkspaceSidebarDemo() {
   const [target, setTarget] = useState<WorkspaceTarget>({ workspace: 'studio', id: 'checkout', name: 'Checkout redesign' })
-  const rows = notes[target.id] ?? ['Scope and goals', 'Open tasks', 'Release notes']
+  const rows = notes[target.id] ?? ['Scope and goals', 'Open tasks', 'Release notes', 'Design review', 'Launch checklist']
   return (
     <div className={styles.demo}>
       <WorkspaceSidebar className={styles.demoSidebar} onNavigate={setTarget} />
@@ -261,7 +265,16 @@ export function WorkspaceSidebarDemo() {
         <motion.div key={target.id} {...enter}>
           <h2 id="workspace-demo-title">{target.name}</h2>
           <p>Sample content for {workspaces.find((w) => w.id === target.workspace)?.name}.</p>
-          <ul>{rows.map((r) => <li key={r}>{r}</li>)}</ul>
+          <div className={styles.demoProgress}><Progress label="Milestone" value={target.name.length * 3} showValue size="sm" /></div>
+          <ul>
+            {rows.map((r, i) => (
+              <li key={r}>
+                <Avatar name={people[i % people.length]!} size="sm" />
+                <span className={styles.demoRow}><span>{r}</span><span className={styles.demoMeta}>{people[i % people.length]}, {edited[i % edited.length]!.toLowerCase()}</span></span>
+                <span className={styles.demoMeta}>{states[i % states.length]}</span>
+              </li>
+            ))}
+          </ul>
         </motion.div>
       </section>
     </div>

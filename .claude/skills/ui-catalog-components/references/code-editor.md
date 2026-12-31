@@ -36,16 +36,17 @@ import { CodeEditor } from './components/ui-system/components/inputs/code-editor
 | `problem` | `{ line: number; message: string } \| null` | `null` | A problem on one line (counted from 1), shown on that line and below the code. |
 | `onSave` | `() => void` |  | Runs on Ctrl or Command with S. |
 | `actions` | `ReactNode` |  | Controls placed in the header beside the copy button. |
+| `readOnly` | `boolean` | `false` | The text can be read, selected and copied but not edited. |
 
 ## Composition
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
-Built from: `button`, `copy-button`.
+Built from: `button`, `copy-button`, `segmented-control`.
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--danger`, `--foreground`, `--radius-control`, `--radius-surface`, `--ring`, `--shadow-raised`, `--shadow-resting`, `--surface`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-line`, `--danger`, `--danger-text`, `--foreground`, `--radius-control`, `--radius-surface`, `--ring`, `--shadow-raised`, `--shadow-resting`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 

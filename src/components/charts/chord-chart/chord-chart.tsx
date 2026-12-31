@@ -360,7 +360,7 @@ export function ChordChart({
                   type="button"
                   className={[s.row, focusGroup === i ? s.rowOn : '', focusGroup !== null && focusGroup !== i ? s.rowDim : ''].filter(Boolean).join(' ')}
                   style={{ '--hue': colorOf(i) } as CSSProperties}
-                  aria-pressed={pinned === g.id}
+                  aria-pressed={!loading && !empty && pinned === g.id}
                   disabled={loading || empty}
                   onClick={() => togglePin(i)}
                   onPointerEnter={() => {

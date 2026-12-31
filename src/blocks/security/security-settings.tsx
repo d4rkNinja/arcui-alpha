@@ -285,7 +285,7 @@ export function SecuritySettings({ account = 'maya.chen@northline.example', setu
                       </p>
                       <p className={s.detail}>{session.detail}</p>
                     </div>
-                    {!session.current && <Button type="button" variant="ghost" size="sm" aria-label={`Revoke ${session.name}`} onClick={() => revoke(session.id)}>Revoke</Button>}
+                    {!session.current && <ConfirmMorph className={s.revoke} label={<>Revoke<span className={s.srOnly}> {session.name}</span></>} prompt="Sign out?" confirmLabel="Revoke" resultTimeout={0} onConfirm={() => revoke(session.id)} />}
                   </div>
                 </motion.li>
               )

@@ -37,15 +37,21 @@
 .diff del { color: var(--danger); text-decoration: line-through; }
 .hint { margin: 0; color: var(--text-muted); font-size: var(--text-xs); }
 
-.vars { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--unit) * 36)), 1fr)); gap: var(--space-3); }
+.vars { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--unit) * 56)), 1fr)); gap: var(--space-3); }
 .field { min-width: 0; }
 .field label::before { content: ''; display: inline-block; width: var(--space-2); height: var(--space-2); margin-inline-end: var(--space-2); border-radius: var(--radius-pill); background: var(--tone); }
 .run { align-self: flex-start; min-width: calc(var(--unit) * 32); margin-top: auto; }
 
 .outWrap { flex: none; overflow: hidden; }
-.out { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); border-radius: var(--radius-control); background: var(--accent-soft); }
-.out[data-state="error"] { background: color-mix(in oklab, var(--danger) var(--v2-tint), var(--surface)); }
-.outHead { display: flex; align-items: center; justify-content: space-between; min-height: var(--control-height-sm); }
+/* The reply hangs from one rule, coloured by how the run went; no box inside the card. */
+.out { display: flex; flex-direction: column; gap: var(--space-2); padding-inline-start: var(--space-3); border-inline-start: var(--border-width-thick) solid var(--accent); }
+.out[data-state="error"] { border-color: var(--danger); }
+.out[data-state="stopped"] { border-color: var(--border-strong); }
+.outHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); min-height: var(--control-height-sm); }
+.outActions { display: inline-flex; align-items: center; gap: var(--space-1); }
+.replyDiff { line-height: var(--leading-relaxed); overflow-wrap: anywhere; }
+.replyDiff ins { background: color-mix(in oklab, var(--success) 14%, transparent); color: var(--foreground); text-decoration: underline; text-decoration-color: var(--success); }
+.replyDiff del { margin-inline-end: var(--space-1); color: var(--danger); text-decoration: line-through; }
 .status { font-weight: var(--weight-medium); }
 .out[data-state="error"] .status { color: var(--danger); }
 .reply { min-height: calc(var(--leading-relaxed) * 3em); margin: 0; line-height: var(--leading-relaxed); overflow-wrap: anywhere; }

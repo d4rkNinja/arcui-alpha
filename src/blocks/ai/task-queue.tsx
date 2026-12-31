@@ -1,5 +1,5 @@
 'use client'
-import { Archive, Check, ChevronDown, FilePen, FilePlus2, GitBranch, GitMerge, GitPullRequest, Folder, LoaderCircle, RotateCw, ShieldCheck, Square, X } from 'lucide-react'
+import { Archive, Check, ChevronDown, FilePen, FilePlus2, GitBranch, GitMerge, GitPullRequest, Folder, LoaderCircle, RotateCw, Play, ShieldCheck, Square, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { collapse, transitions } from '../../design-system/motion/presets'
@@ -15,6 +15,7 @@ import { InlineCounter } from '../../components/kit/kit'
 import type { Provider } from './agent-approvals-marks'
 import { ModelMark, type PickerMark } from './model-picker'
 import { emptyDesk } from './task-queue-art'
+import { useKeepFocus } from '../../components/ai/sim/sim'
 import s from './task-queue.module.css'
 
 export type AgentTaskStatus = 'queued' | 'setting-up' | 'running' | 'ready' | 'merged' | 'failed' | 'cancelled'
@@ -117,7 +118,7 @@ const clock = (seconds: number) => {
   const r = seconds % 60
   return m ? (r ? `${m}m ${r}s` : `${m}m`) : `${r}s`
 }
-const statusLabel: Record<AgentTaskStatus, string> = { queued: 'Queued', 'setting-up': 'Setting up', running: 'Running', ready: 'Ready', merged: 'Merged', failed: 'Failed', cancelled: 'Cancelled' }
+const statusLabel: Record<AgentTaskStatus, string> = { queued: 'Queued', 'setting-up': 'Setting up', running: 'Running', ready: 'Ready', merged: 'Merged', failed: 'Failed', cancelled: 'Stopped' }
 
 function totals(t: AgentTask) {
   return {
@@ -198,7 +199,7 @@ export function TaskQueue({ tasks: initial = sampleTasks, repositories = sampleR
       if (t.status === 'queued') return { ...t, status: 'setting-up', elapsed }
       if (t.status === 'setting-up') return { ...t, status: 'running', elapsed, step: script[0], steps: [] }
       const steps = [...(t.steps ?? []), { text: script[done], seconds: 2 + done }]
-      return { ...t, elapsed, steps, step: script[Math.min(steps.length, script.length - 1)] }
+      return { ...t, elapsed, steps, step: script[steps.length] ?? 'Wrapping up' }
     }))
   }, tasks.some(isActive) ? 1000 : null)
 
@@ -240,7 +241,10 @@ export function TaskQueue({ tasks: initial = sampleTasks, repositories = sampleR
       setCreating((c) => c.filter((x) => x !== t.id))
     }
   }
-  const cancel = (t: AgentTask) => { onCancel?.(t); patch(t.id, { status: 'cancelled', step: undefined }); setNote(`Cancelled ${t.title}`) }
+  const cancel = (t: AgentTask) => { onCancel?.(t); patch(t.id, { status: 'cancelled', step: undefined }); setNote(`Stopped ${t.title}`) }
+  // The simulation keeps its finished steps, so a stopped run can carry on. A live runner decides that itself.
+  const canResume = (t: AgentTask) => !onCancel && !onRetry && t.status === 'cancelled' && !!t.steps?.length
+  const resume = (t: AgentTask) => { patch(t.id, { status: 'running', step: script[t.steps?.length ?? 0] ?? 'Wrapping up' }); setNote(`Resumed ${t.title}`) }
   const retry = (t: AgentTask) => { onRetry?.(t); patch(t.id, { status: 'queued', elapsed: 0, error: undefined, steps: undefined, step: undefined }); setNote(`Retrying ${t.title}`) }
   const archive = (t: AgentTask) => {
     const index = tasks.findIndex((x) => x.id === t.id)
@@ -257,6 +261,8 @@ export function TaskQueue({ tasks: initial = sampleTasks, repositories = sampleR
     setTasks((all) => [...all.slice(0, index), task, ...all.slice(index)])
     setUndo(null)
     setNote(`Restored ${task.title}`)
+    // The undo line leaves, so focus follows the task that came back.
+    requestAnimationFrame(() => [...(list.current?.querySelectorAll<HTMLElement>('button[aria-label]') ?? [])].find((b) => b.getAttribute('aria-label') === `Archive ${task.title}`)?.focus({ preventScroll: true }))
   }
   const moveRow = (e: KeyboardEvent<HTMLButtonElement>) => {
     const dir = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0
@@ -266,14 +272,15 @@ export function TaskQueue({ tasks: initial = sampleTasks, repositories = sampleR
     rows[Math.min(rows.length - 1, Math.max(0, rows.indexOf(e.currentTarget) + dir))]?.focus()
   }
 
+  const hold = useKeepFocus<HTMLElement>()
   return (
-    <section className={cx(s.root, className)} data-house aria-label="Agent tasks">
+    <section ref={hold} className={cx(s.root, className)} data-house aria-label="Agent tasks">
       <header>
         <h3 className={s.heading}>Agent tasks</h3>
         <p className={s.sub}>Sample repositories. Runs are simulated.</p>
       </header>
 
-      <form className={s.composer} onSubmit={(e) => { e.preventDefault(); void start() }}>
+      <form className={s.composer} onSubmit={(e) => { e.preventDefault(); e.currentTarget.querySelector('textarea')?.focus(); void start() }}>
         {/* reuse-ok: chromeless field inside the composer box; Textarea forces its own border and minimum height */}
         <textarea
           className={s.input}
@@ -337,11 +344,18 @@ export function TaskQueue({ tasks: initial = sampleTasks, repositories = sampleR
                         <Button type="button" variant="secondary" size="sm" loading={pending} onClick={() => void createPr(t)}><GitPullRequest size={iconSize.md} aria-hidden="true" />Create pull request</Button>
                       )}
                       {succeeded && t.pullRequest && <span className={s.pr}><GitPullRequest size={iconSize.md} aria-hidden="true" />PR #{t.pullRequest} {t.status === 'ready' ? 'open' : 'merged'}</span>}
-                      {(t.status === 'failed' || t.status === 'cancelled') && <Button type="button" variant="secondary" size="sm" onClick={() => retry(t)}><RotateCw size={iconSize.md} aria-hidden="true" />Retry</Button>}
-                      {isActive(t) && <Button type="button" variant="secondary" size="sm" onClick={() => cancel(t)}><Square size={iconSize.xs} fill="currentColor" aria-hidden="true" />Cancel</Button>}
+                      {canResume(t) && <Button type="button" variant="secondary" size="sm" onClick={() => resume(t)}><Play size={iconSize.sm} aria-hidden="true" />Resume</Button>}
+                      {(t.status === 'failed' || t.status === 'cancelled') && <Button type="button" variant={canResume(t) ? 'ghost' : 'secondary'} size="sm" onClick={() => retry(t)}><RotateCw size={iconSize.md} aria-hidden="true" />{canResume(t) ? 'Start over' : 'Retry'}</Button>}
+                      {isActive(t) && <Button type="button" variant="secondary" size="sm" onClick={() => cancel(t)}><Square size={iconSize.xs} fill="currentColor" aria-hidden="true" />Stop</Button>}
                       {!isActive(t) && <Button type="button" variant="ghost" size="sm" iconOnly aria-label={`Archive ${t.title}`} onClick={() => archive(t)}><Archive size={iconSize.md} aria-hidden="true" /></Button>}
                     </span>
                   </div>
+                  {(isActive(t) || canResume(t)) && (
+                    // reuse-ok: a bare bar inside a task row; Progress draws a label and value the row already states
+                    <span className={s.progress} data-status={t.status} role="progressbar" aria-label={`Progress of ${t.title}`} aria-valuemin={0} aria-valuemax={script.length} aria-valuenow={t.steps?.length ?? 0}>
+                      <i style={{ transform: `scaleX(${(t.steps?.length ?? 0) / script.length})` }} />
+                    </span>
+                  )}
                 </div>
                 <AnimatePresence initial={false}>
                   {isOpen && (

@@ -367,9 +367,11 @@ export function CardStack<T>({ items, getKey, getLabel, renderCard, onDecide, on
       <AnimatePresence initial={false}>
         {empty && <motion.div key="empty" className={styles.empty} initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8, filter: `blur(${motionTokens.blur.subtle}px)` }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, transition: { duration: motionTokens.duration.instant } }} transition={reduced ? reducedFade : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }}>
           {renderEmpty ? <EmptySlot render={renderEmpty} onReset={reset} /> : <>
-            <p className={styles.emptyTitle}>All cards reviewed</p>
-            <p className={styles.emptyDetail}>{kept} {outcomes?.right ?? labels.right.toLowerCase()}, {history.length - kept} {outcomes?.left ?? labels.left.toLowerCase()}</p>
-            <Button variant="secondary" size="sm" type="button" className={styles.control} onClick={reset}><Icon icon={RotateCcwIcon} size={iconSize.md} />Start over</Button>
+            <p className={styles.emptyTitle}>{items.length ? "All cards reviewed" : "Nothing to review"}</p>
+            {items.length > 0 && <>
+              <p className={styles.emptyDetail}>{kept} {outcomes?.right ?? labels.right.toLowerCase()}, {history.length - kept} {outcomes?.left ?? labels.left.toLowerCase()}</p>
+              <Button variant="secondary" size="sm" type="button" className={styles.control} onClick={reset}><Icon icon={RotateCcwIcon} size={iconSize.md} />Start over</Button>
+            </>}
           </>}
         </motion.div>}
       </AnimatePresence>

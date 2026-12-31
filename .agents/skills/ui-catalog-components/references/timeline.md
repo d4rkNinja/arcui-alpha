@@ -54,7 +54,7 @@ Used by: `docs-starter`, `security-dashboard`.
 
 ## Tokens
 
-`--accent`, `--border-strong`, `--control-height-sm`, `--danger`, `--foreground`, `--radius-control`, `--ring`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--border-strong`, `--control-height-sm`, `--danger`, `--foreground`, `--radius-control`, `--ring`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 

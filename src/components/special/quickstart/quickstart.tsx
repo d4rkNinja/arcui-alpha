@@ -167,7 +167,7 @@ function CodeBody({ code, file, keyValue, fresh, reduced, numbered }: { code: st
   )
 }
 
-function Tabs<T extends string>({ items, value, onChange, label, className, tabClass, thumbClass, iconOnlyNarrow }: { items: Array<{ id: T; label: string; icon?: ReactNode }>; value: T; onChange: (id: T) => void; label: string; className?: string; tabClass?: string; thumbClass?: string; iconOnlyNarrow?: boolean }) {
+function Tabs<T extends string>({ items, value, onChange, label, className, tabClass, thumbClass }: { items: Array<{ id: T; label: string; icon?: ReactNode }>; value: T; onChange: (id: T) => void; label: string; className?: string; tabClass?: string; thumbClass?: string }) {
   const uid = useId()
   const [keyboard, setKeyboard] = useState(false)
   const refs = useRef<Array<HTMLButtonElement | null>>([])
@@ -193,13 +193,12 @@ function Tabs<T extends string>({ items, value, onChange, label, className, tabC
             type="button"
             role="tab"
             aria-selected={selected}
-            aria-label={iconOnlyNarrow ? it.label : undefined}
             tabIndex={selected ? 0 : -1}
             className={cx(tabClass, selected && styles.tabOn)}
             onClick={() => { setKeyboard(false); onChange(it.id) }}
             onKeyDown={(e) => move(e, i)}
           >
-            {it.icon}<span className={iconOnlyNarrow ? styles.tabLabel : undefined}>{it.label}</span>
+            {it.icon}<span>{it.label}</span>
           </button>
         )
       })}
@@ -392,7 +391,7 @@ export function Quickstart({
               <div className={styles.block}>
               <div className={styles.subRow}>
                 {'packages' in fw.install ? (
-                  <Tabs items={managers.map((m) => ({ id: m.id, label: m.id, icon: <Mark id={m.id} /> }))} value={pm} onChange={pickManager} label="Install with" className={styles.pmTabs} tabClass={styles.pmTab} thumbClass={styles.pmThumb} iconOnlyNarrow />
+                  <Tabs items={managers.map((m) => ({ id: m.id, label: m.id, icon: <Mark id={m.id} /> }))} value={pm} onChange={pickManager} label="Install with" className={styles.pmTabs} tabClass={styles.pmTab} thumbClass={styles.pmThumb} />
                 ) : (
                   <span className={styles.file}>{fw.install.file}</span>
                 )}

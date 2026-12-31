@@ -51,7 +51,7 @@ Built from: `radial-chart`, `segmented-control`, `sparkline`.
 
 ## Density
 
-Follows the density mode through `--control-height-lg`, `--control-height-sm`, `--control-height-xs`, `--radius-control`.
+Follows the density mode through `--control-height-lg`, `--control-height-sm`, `--control-height-xs`, `--radius-control`, `--space-4`.
 
 ## Motion
 
@@ -66,6 +66,7 @@ Follows the density mode through `--control-height-lg`, `--control-height-sm`, `
 ## Responsive
 
 - Adapts to its container width.
+- Grows targets to 44px on touch screens.
 
 ## Anti-patterns
 

@@ -47,11 +47,11 @@ Built from: `billing-toggle`, `button`, `checkbox`, `input`, `promo-code`, `quan
 
 ## Tokens
 
-`--card-pad`, `--danger`, `--foreground`, `--radius-panel`, `--radius-surface`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-secondary`
+`--card-pad`, `--danger`, `--foreground`, `--radius-surface`, `--shadow-resting`, `--success`, `--surface`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--card-pad`, `--radius-panel`, `--radius-surface`, `--space-3`, `--space-4`, `--space-6`, `--space-8`.
+Follows the density mode through `--card-pad`, `--radius-surface`, `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--space-8`.
 
 ## Motion
 

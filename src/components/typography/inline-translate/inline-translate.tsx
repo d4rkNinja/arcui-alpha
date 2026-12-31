@@ -182,7 +182,7 @@ export function InlineTranslate({
       </header>
 
       <AutoHeight>
-        <motion.p key={revision} className={styles.text} lang={target ?? shown} aria-busy={Boolean(target)} initial={revision && !reduced ? { opacity: 0, filter: defocus() } : false} animate={{ opacity: 1, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }} transition={transitions.enter}>
+        <motion.p key={revision} className={styles.text} lang={target ?? shown} aria-busy={Boolean(target)} initial={revision && !reduced ? { opacity: 0.4, filter: defocus() } : false} animate={{ opacity: 1, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }} transition={transitions.enter}>
           {body}
         </motion.p>
       </AutoHeight>

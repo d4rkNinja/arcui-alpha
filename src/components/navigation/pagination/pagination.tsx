@@ -6,7 +6,10 @@ import { useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties, MouseEvent } from "react";
 import { ArrowLeft01Icon, ArrowLeftDoubleIcon, ArrowRight01Icon, ArrowRightDoubleIcon, MoreHorizontalIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "../../../utilities/arc/icons";
+import { AnimatePresence, motion } from "motion/react";
 import { ElasticIndicator } from "../../../design-system/motion/indicator";
+import { swap } from "../../../design-system/motion/presets";
+import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import styles from "./pagination.module.css";
 
 export interface PaginationProps {
@@ -45,6 +48,7 @@ export function Pagination({ page, pageCount, onPageChange, label = "Pagination"
   // Keyboard changes are frequent and deliberate, so the pill jumps instead of travelling.
   const [keyboard, setKeyboard] = useState(false);
   const [compact, setCompact] = useState(false);
+  const reduced = useReducedMotion();
   useLayoutEffect(() => {
     const parent = navRef.current?.parentElement;
     if (!parent) return;
@@ -59,7 +63,10 @@ export function Pagination({ page, pageCount, onPageChange, label = "Pagination"
   const go = (next: number) => (event: MouseEvent) => { setKeyboard(event.detail === 0); onPageChange(next); };
   const summary = total !== undefined && pageSize !== undefined && total > 0;
   return <nav ref={navRef} className={styles.nav} aria-label={label}>
-    {summary && <p className={styles.summary}><strong>{(currentPage - 1) * pageSize + 1} to {Math.min(total, currentPage * pageSize)}</strong> of {total}</p>}
+    {/* The range rolls the way the pages turned. */}
+    {summary && <p className={styles.summary}><span className={styles.range}><AnimatePresence initial={false} mode="popLayout">
+      <motion.strong key={currentPage} className={styles.figure} {...swap(turn.direction > 0 ? 1 : -1)} {...(keyboard || reduced ? { initial: false, exit: { opacity: 0, transition: { duration: 0 } } } : {})}>{(currentPage - 1) * pageSize + 1} to {Math.min(total, currentPage * pageSize)}</motion.strong>
+    </AnimatePresence></span> of {total}</p>}
     <div className={styles.track} style={{ "--direction": turn.direction } as CSSProperties}>
       <ElasticIndicator selector={'[aria-current="page"]'} instant={keyboard} className={styles.mark} />
       <Button variant="ghost" size="sm" type="button" iconOnly className={`${styles.step} ${styles.previous}`} onClick={go(currentPage - 1)} disabled={currentPage <= 1} aria-label="Previous page"><Icon icon={ArrowLeft01Icon} /></Button>

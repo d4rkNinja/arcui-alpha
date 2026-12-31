@@ -254,7 +254,7 @@ function MessageRow({ id, text, tone }: { id: string; text: string; tone: "hint"
     <AnimatePresence initial={false} mode="popLayout">
       <motion.span key={text} id={id} className={tone === "error" ? styles.error : styles.hint} role={tone === "error" ? "alert" : undefined}
         initial={reduced ? { opacity: 0 } : { opacity: 0, y: "0.35em", filter: `blur(${blur.subtle}px)` }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-        exit={{ opacity: 0, transition: { duration: motionTokens.duration.instant } }} transition={{ duration: reduced ? motionTokens.duration.exit : motionTokens.duration.standard, ease: enterEase }}>{text}</motion.span>
+        exit={{ opacity: 0, transition: { duration: motionTokens.duration.instant } }} transition={{ duration: reduced ? motionTokens.duration.exit : motionTokens.duration.standard, delay: reduced ? 0 : motionTokens.duration.instant, ease: enterEase }}>{text}</motion.span>
     </AnimatePresence>
   </motion.span>;
 }
@@ -611,7 +611,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
               <span className={styles.slot} data-hidden={open || undefined}>
                 <AnimatePresence initial={false}>
                   <motion.span key={current.iso} className={styles.layer} initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : motionTokens.duration.fast }}>
+                    exit={{ opacity: 0, transition: { duration: reduced ? 0 : motionTokens.duration.instant } }} transition={{ duration: reduced ? 0 : motionTokens.duration.fast, delay: reduced ? 0 : motionTokens.duration.instant }}>
                     {face(current)}
                   </motion.span>
                 </AnimatePresence>
@@ -675,7 +675,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
         <span className={styles.guide} aria-hidden="true"><span className={styles.guideTyped}>{formatted}</span>{guide}</span>
         <input ref={inputRef} id={inputId} className={styles.number} type="tel" inputMode="tel" autoComplete="tel" value={formatted} disabled={disabled} required={required}
           aria-invalid={invalid || undefined} aria-describedby={describedBy} aria-label={hideLabel ? label : undefined}
-          onChange={event => onNumberChange(event.currentTarget)} onKeyDown={onNumberKeyDown} onPaste={onPaste}
+          onChange={event => onNumberChange(event.currentTarget)} onKeyDown={onNumberKeyDown} onPaste={onPaste} onFocus={() => { if (open) close(null); }}
           onBlur={event => { setTouched(digits.length > 0); onBlur?.(event); }} />
         <AnimatePresence initial={false}>
           {showCheck && <motion.span key="ok" className={styles.valid} aria-hidden="true"

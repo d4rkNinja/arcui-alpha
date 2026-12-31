@@ -50,7 +50,8 @@
   background: transparent; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
   transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
 }
-.headerCell[data-align="end"] .sort { flex-direction: row-reverse; }
+/* The sort arrow may borrow the empty space before an end aligned label, so the label never truncates for it. */
+.headerCell[data-align="end"] .sort { flex-direction: row-reverse; margin-inline-start: calc(-1 * var(--space-6)); }
 .sort[data-sorted] { color: var(--foreground); }
 .sortIcon { display: grid; flex: none; place-items: center; }
 .expandAll {
@@ -77,7 +78,8 @@
 .row:focus-visible { background: var(--surface-muted); }
 .row[data-selected] { background: var(--accent-soft); box-shadow: inset var(--border-width-thick) 0 0 var(--accent); }
 .row[data-selected] .treeContent, .sort[data-sorted] { color: var(--link-accent); }
-.row:focus-visible { outline: var(--focus-outline-width) solid var(--accent); outline-offset: calc(-1 * var(--focus-outline-width)); }
+/* The shared focus ring sits outside the box, where the scroller would cut it off. */
+.row:focus-visible { --focus-outline-offset: calc(-1 * var(--focus-outline-width)); }
 .probe { position: absolute; visibility: hidden; width: 0; height: calc(var(--table-row-height) + var(--space-2)); pointer-events: none; }
 /* Top level rows are the totals people scan first. */
 .row[aria-level="1"] { font-weight: var(--weight-medium); }

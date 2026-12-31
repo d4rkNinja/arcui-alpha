@@ -1,0 +1,13 @@
+.scene { display: flex; flex-direction: column; align-items: center; gap: var(--space-5); width: 100%; max-width: calc(var(--unit) * 120); min-width: 0; margin-inline: auto; }
+.card { display: flex; flex-direction: column; align-items: center; gap: var(--space-5); box-sizing: border-box; width: 100%; min-width: 0; padding: var(--card-pad); border-radius: var(--radius-surface); background: var(--surface); box-shadow: var(--shadow-resting); }
+.fill { width: 100%; min-width: 0; }
+.note { margin: 0; color: var(--text-muted); font-size: var(--text-sm); text-align: center; }
+
+.action { display: inline-grid; justify-items: center; }
+.action > span { display: inline-flex; grid-area: 1 / 1; align-items: center; gap: var(--space-1-5); opacity: 0; transition: opacity var(--duration-instant) var(--ease-standard); }
+/* The new word waits out the old one's exit, so the two are never on screen together. */
+.action > span[data-current] { opacity: 1; transition: opacity var(--duration-fast) var(--ease-enter) var(--duration-instant); }
+@media (prefers-reduced-motion: reduce) {
+  .action > span, .action > span[data-current] { transition: none; }
+}
+[data-motion='reduced'] .action > span { transition: none; }

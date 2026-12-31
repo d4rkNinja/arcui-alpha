@@ -173,7 +173,8 @@ function Count({ value, format, reduced }: { value: number; format: (value: numb
 /** Keep every readout mounted so rapid hovering reverses the crossfade in place. */
 const readoutFade = (place: number, reduced: boolean): { animate: { opacity: number }; transition: Transition } => ({
   animate: { opacity: place === 0 ? 1 : 0 },
-  transition: reduced ? { duration: 0 } : place === 0 ? { duration: duration.standard, ease: [...ease.enter] } : { duration: duration.fast, ease: [...ease.standard] },
+  // The old readout is gone before the new one shows, so two figures are never printed over each other.
+  transition: reduced ? { duration: 0 } : place === 0 ? { duration: duration.standard, delay: duration.instant, ease: [...ease.enter] } : { duration: duration.instant, ease: [...ease.standard] },
 });
 
 const subscribeNothing = () => () => {};

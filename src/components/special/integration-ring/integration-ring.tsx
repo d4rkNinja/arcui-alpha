@@ -2,7 +2,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { Bug, CalendarDays, Check, CreditCard, Database, ExternalLink, GitBranch, HardDrive, Landmark, LifeBuoy, Link2, Mail, MessageSquare, Pause, PenTool, Play, ReceiptText, Webhook, Workflow, X } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
-import { iconSize, loop } from '../../../design-system/tokens/tokens'
+import { duration, iconSize, loop } from '../../../design-system/tokens/tokens'
 import { draw, fade, swap } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { Button } from '../../actions/button/button'
@@ -127,6 +127,12 @@ function Glyph({ icon, color }: { icon: OrbitLogo['icon']; color?: string }) {
 }
 
 type Phase = 'idle' | 'loading' | 'success' | 'error'
+
+/** The old caption leaves before the new one arrives, so two names are never printed on top of each other. */
+const textSwap = () => {
+  const base = swap(1)
+  return { ...base, exit: { ...base.exit, transition: { duration: duration.instant } }, transition: { ...base.transition, delay: duration.instant } }
+}
 
 /** Integrations orbiting your product on two tilted rings. Hover or focus one to rest the orbit and draw its connection; choose it to connect. */
 export function IntegrationRing({
@@ -367,7 +373,7 @@ export function IntegrationRing({
 
       <div className={s.caption}>
         <AnimatePresence mode="popLayout" initial={false}>
-          <motion.div key={shown?.key ?? 'rest'} className={s.captionBody} {...(reduced ? fade : swap(1))}>
+          <motion.div key={shown?.key ?? 'rest'} className={s.captionBody} {...(reduced ? fade : textSwap())}>
             {shown ? (
               <>
                 <h3 className={s.title}>{shown.name}</h3>

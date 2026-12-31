@@ -57,10 +57,12 @@ export interface CodeEditorProps {
   onSave?: () => void
   /** Controls placed in the header beside the copy button. */
   actions?: ReactNode
+  /** The text can be read, selected and copied but not edited. */
+  readOnly?: boolean
 }
 
 /** A small code editor: line numbers, highlighting, Tab and Shift Tab indent, a kept indent on Enter, changed line marks and a line problem. Escape then Tab leaves the field. */
-export function CodeEditor({ initial = 'const greet = (name) => {\n  // say hello\n  return `Hello, ${name}`\n}', value, onChange, label = 'Code', language = 'JavaScript', file = 'greet.js', saved, problem = null, onSave, actions }: CodeEditorProps) {
+export function CodeEditor({ initial = 'const greet = (name) => {\n  // say hello\n  return `Hello, ${name}`\n}', value, onChange, label = 'Code', language = 'JavaScript', file = 'greet.js', saved, problem = null, onSave, actions, readOnly = false }: CodeEditorProps) {
   const reduced = useReducedMotion()
   const hintId = useId()
   const problemId = useId()
@@ -92,6 +94,8 @@ export function CodeEditor({ initial = 'const greet = (name) => {\n  // say hell
       return onSave()
     }
     if (e.key === 'Escape') return setTrap(false)
+    // Nothing to indent in a read-only file, so Tab leaves it as usual.
+    if (readOnly) return
     const el = e.currentTarget
     const { selectionStart: start, selectionEnd: end } = el
     const lineStart = el.value.lastIndexOf('\n', start - 1) + 1
@@ -115,10 +119,10 @@ export function CodeEditor({ initial = 'const greet = (name) => {\n  // say hell
 
   const rows = code.split('\n')
   const changed = changedLines(rows, saved)
-  const state = saved === undefined ? `${rows.length} ${rows.length === 1 ? 'line' : 'lines'}` : code === saved ? 'Saved' : changed.size ? `${changed.size} ${changed.size === 1 ? 'line' : 'lines'} changed` : 'Lines removed'
+  const state = readOnly ? 'Read only' : saved === undefined ? `${rows.length} ${rows.length === 1 ? 'line' : 'lines'}` : code === saved ? 'Saved' : changed.size ? `${changed.size} ${changed.size === 1 ? 'line' : 'lines'} changed` : 'Lines removed'
 
   return (
-    <div className={s.root} data-invalid={problem ? '' : undefined}>
+    <div className={s.root} data-invalid={problem ? '' : undefined} data-readonly={readOnly || undefined}>
       <header className={s.head}>
         <div className={s.title}>
           <span className={s.file}>{file}</span>
@@ -127,7 +131,7 @@ export function CodeEditor({ initial = 'const greet = (name) => {\n  // say hell
             <span aria-hidden="true">·</span>
             <span className={s.stateSlot} role="status">
               <AnimatePresence mode="popLayout" initial={false}>
-                <motion.span key={state} className={cx(s.state, saved !== undefined && code !== saved && s.dirty)} {...swap(1)}>{state}</motion.span>
+                <motion.span key={state} className={cx(s.state, saved !== undefined && code !== saved && s.dirty)} {...swap(1)} exit={{ ...swap(1).exit, transition: transitions.instant }} transition={{ ...transitions.enter, delay: transitions.instant.duration }}>{state}</motion.span>
               </AnimatePresence>
             </span>
           </span>
@@ -143,7 +147,7 @@ export function CodeEditor({ initial = 'const greet = (name) => {\n  // say hell
           <motion.span aria-hidden="true" className={s.activeLine} initial={false} animate={{ y: `${at.line * 100}%` }} transition={reduced || !glide ? transitions.instant : transitions.press} />
           {problem && <span aria-hidden="true" className={s.problemLine} style={{ translate: `0 ${(problem.line - 1) * 100}%` }} />}
           <pre aria-hidden="true" className={s.code}>{highlight(code).map((p, i) => (typeof p === 'string' ? p : <span key={i} className={p.c}>{p.t}</span>))}{'\n'}</pre>
-          <textarea className={s.input} aria-label={label} aria-describedby={problem ? `${problemId} ${hintId}` : hintId} aria-invalid={problem ? true : undefined} spellCheck={false} autoCapitalize="off" autoCorrect="off" value={code} wrap="off" onChange={(e) => { set(e.target.value); byPointer.current = false; caret(e.target) }} onKeyDown={key} onPointerDown={() => { byPointer.current = true }} onFocus={() => setTrap(true)} onSelect={(e) => caret(e.currentTarget)} />
+          <textarea className={s.input} aria-label={label} aria-describedby={problem ? `${problemId} ${hintId}` : hintId} aria-invalid={problem ? true : undefined} spellCheck={false} autoCapitalize="off" autoCorrect="off" value={code} readOnly={readOnly} wrap="off" onChange={(e) => { set(e.target.value); byPointer.current = false; caret(e.target) }} onKeyDown={key} onPointerDown={() => { byPointer.current = true }} onFocus={() => setTrap(true)} onSelect={(e) => caret(e.currentTarget)} />
         </div>
       </div>
       <AnimatePresence initial={false}>
@@ -155,7 +159,7 @@ export function CodeEditor({ initial = 'const greet = (name) => {\n  // say hell
       </AnimatePresence>
       <div className={s.status}>
         <span>Ln {at.line + 1}, Col {at.column + 1}</span>
-        <span id={hintId} className={s.hint}>Esc then Tab to leave</span>
+        <span id={hintId} className={s.hint}>{readOnly ? 'Select to copy' : 'Esc then Tab to leave'}</span>
       </div>
     </div>
   )

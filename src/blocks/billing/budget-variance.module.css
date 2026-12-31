@@ -74,6 +74,3 @@
   .grid { grid-template-columns: calc(var(--unit) * 44) minmax(0, 1fr) calc(var(--unit) * 26) var(--icon-md); grid-template-areas: "name bar var chevron"; column-gap: var(--space-4); }
   .line { grid-template-columns: calc(var(--unit) * 40) minmax(0, 1fr) calc(var(--unit) * 26) var(--icon-md); }
 }
-@container (max-width: 480px) {
-  .switch { width: 100%; }
-}

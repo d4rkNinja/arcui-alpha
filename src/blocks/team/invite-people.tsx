@@ -1,7 +1,7 @@
 'use client'
 import { AnimatePresence, LayoutGroup, animate, motion } from 'motion/react'
 import { ClipboardList, RotateCcw, Send, X } from 'lucide-react'
-import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { Fragment, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { Button } from '../../components/actions/button/button'
 import { Avatar } from '../../components/data-display/avatar/avatar'
 import { Badge } from '../../components/data-display/badge/badge'
@@ -63,6 +63,9 @@ function batchFromText(raw: string, directory: Person[], team: Person[], pending
   }
   return { chips, nextId: id }
 }
+
+/** Lets an address or event name wrap between its parts instead of mid-word. */
+const breakable = (text: string) => text.split(/(?=[@._])|(?<=\/)/).map((part, i) => <Fragment key={i}>{i > 0 && <wbr />}{part}</Fragment>)
 
 /** Invite teammates by name, email or a pasted list, with a role for each, a seat meter and a pending list. Sending, resending, revoking and accepting are simulated. */
 export function InvitePeople({ team = sampleTeam, pending: initialPending = samplePending, directory = sampleDirectory, plans = invitePlans, title = 'Invite teammates', initialBatch = '', guidance = 'A pending invite holds a seat until it is accepted or revoked.' }: InvitePeopleProps) {
@@ -225,7 +228,7 @@ export function InvitePeople({ team = sampleTeam, pending: initialPending = samp
                     return (
                       <li key={p.email} id={`${uid}-opt-${i}`} role="option" aria-selected={i === activeIndex} aria-disabled={why ? true : undefined} className={s.option} data-active={i === activeIndex ? '' : undefined} onPointerEnter={() => !why && setActive(i)} onClick={() => !why && addPerson(p)}>
                         <Avatar name={p.name} size="sm" />
-                        <span className={s.text}><span className={s.name}>{p.name}</span><span className={s.meta}>{p.email}</span></span>
+                        <span className={s.text}><span className={s.name}>{p.name}</span><span className={s.meta}>{breakable(p.email)}</span></span>
                         {why && <span className={s.why}>{why}</span>}
                       </li>
                     )
@@ -247,7 +250,7 @@ export function InvitePeople({ team = sampleTeam, pending: initialPending = samp
                     {chip.person ? portrait(chip.person) : <span className={s.unknown} aria-hidden="true">?</span>}
                     <span className={s.text}>
                       <span className={s.name}>{chip.person?.name ?? chip.text}</span>
-                      {chip.person ? <span className={s.meta}>{chip.person.email}</span> : <span className={s.reason}>{chip.reason}</span>}
+                      {chip.person ? <span className={s.meta}>{breakable(chip.person.email)}</span> : <span className={s.reason}>{chip.reason}</span>}
                     </span>
                     {chip.person ? (
                       <span className={s.role}>
@@ -308,7 +311,7 @@ export function InvitePeople({ team = sampleTeam, pending: initialPending = samp
                 <motion.li key={p.person.email} className={s.entry} {...collapse}>
                   <div className={s.row}>
                     {portrait(p.person)}
-                    <span className={s.text}><span className={s.name}>{p.person.name}</span><span className={s.meta}>{p.role}, {p.person.email}</span></span>
+                    <span className={s.text}><span className={s.name}>{p.person.name}</span><span className={s.meta}>{p.role}, {breakable(p.person.email)}</span></span>
                     <span className={s.sent}><Badge tone={p.sent === 'Just now' ? 'success' : 'warning'}>{p.sent === 'Just now' ? 'Sent just now' : `Sent ${p.sent}`}</Badge></span>
                     <Button type="button" variant="ghost" size="sm" className={s.resend} disabled={p.sent === 'Just now'} aria-label={`Resend invite to ${p.person.name}`} onClick={() => { setPendingList((list) => list.map((x) => (x === p ? { ...x, sent: 'Just now' } : x))); setMessage(`Invite to ${p.person.name} sent again`) }}>Resend</Button>
                     <Button type="button" variant="ghost" size="sm" iconOnly className={s.remove} aria-label={`Revoke invite for ${p.person.name}`} onClick={() => { setPendingList((list) => list.filter((x) => x !== p)); setMessage(`Invite to ${p.person.name} revoked`) }}><X size={iconSize.md} aria-hidden="true" /></Button>

@@ -42,11 +42,11 @@ Built from: `animated-counter`, `button`, `checkbox`, `progress`, `switch`.
 
 ## Tokens
 
-`--card-edge`, `--card-pad`, `--card-shadow`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--success`, `--surface`, `--text-muted`, `--text-secondary`
+`--card-edge`, `--card-pad`, `--card-shadow`, `--danger`, `--foreground`, `--radius-panel`, `--radius-surface`, `--success`, `--surface`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--avatar-size`, `--card-pad`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-3`, `--space-4`.
+Follows the density mode through `--avatar-size`, `--card-pad`, `--radius-panel`, `--radius-surface`, `--space-3`, `--space-4`.
 
 ## Motion
 

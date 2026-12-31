@@ -1,13 +1,12 @@
 'use client'
 import { AnimatePresence, motion, useDragControls } from 'motion/react'
-import { ArrowUp, Bell, Bug, Check, ChevronUp, FileText, Globe, Landmark, Play, Ruler, Video, X } from 'lucide-react'
+import { ArrowUp, Bell, Bug, Check, ChevronUp, FileText, Globe, Landmark, Play, RotateCw, Ruler, Video, X } from 'lucide-react'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { swap, transitions } from '../../../design-system/motion/presets'
+import { collapse, swap, transitions } from '../../../design-system/motion/presets'
 import { duration, easing } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
-import { Swap } from '../../kit/kit'
 import { art } from '../../../utilities/art'
 import s from './link-preview.module.css'
 
@@ -92,10 +91,16 @@ function Favicon({ icon = 'web' }: { icon?: LinkIcon }) {
 
 function Chip({ link, onToggle }: { link: LinkState; onToggle: (id: string) => void }) {
   const text = link.preview?.title ?? (link.url.replace(/^https?:\/\//, ''))
+  const failed = link.status === 'none'
   return (
-    <button type="button" className={s.chip} data-loading={link.status === 'loading' || undefined} aria-expanded={link.status === 'ready' ? link.open : undefined} aria-label={`${text}, ${link.status === 'loading' ? 'loading preview' : link.status === 'ready' ? (link.open ? 'fold preview' : 'open preview') : 'link'}`} onClick={() => onToggle(link.id)}>
-      <Favicon icon={link.status === 'ready' ? link.preview?.icon : 'web'} />
-      <span className={s.chipText}><Swap id={text} className={s.chipSwap}>{text}</Swap></span>
+    <button type="button" className={s.chip} data-loading={link.status === 'loading' || undefined} data-failed={failed || undefined} aria-expanded={link.status === 'ready' ? link.open : undefined} aria-label={`${text}, ${link.status === 'loading' ? 'loading preview' : link.status === 'ready' ? (link.open ? 'fold preview' : 'open preview') : 'no preview, try again'}`} onClick={() => onToggle(link.id)}>
+      {failed ? <span className={s.fav} aria-hidden="true"><RotateCw /></span> : <Favicon icon={link.status === 'ready' ? link.preview?.icon : 'web'} />}
+      {/* The address leaves before the page title shows, so the two are never read on top of each other. */}
+      <span className={s.chipText}>
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.span key={text} className={s.chipSwap} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: transitions.instant }} transition={{ ...transitions.enter, delay: transitions.instant.duration }}>{text}</motion.span>
+        </AnimatePresence>
+      </span>
     </button>
   )
 }
@@ -300,6 +305,7 @@ export function LinkPreview({
   }
 
   const onInput = () => {
+    setError('')
     convertTyped()
     refresh()
   }
@@ -424,7 +430,9 @@ export function LinkPreview({
           aria-multiline="true"
           aria-label={label}
           aria-describedby={describeId}
-          contentEditable
+          // What is being sent cannot be edited, or the clear after sending would take new typing with it.
+          contentEditable={sending !== 'pending'}
+          aria-busy={sending === 'pending' || undefined}
           suppressContentEditableWarning
           spellCheck
           data-empty={empty || undefined}
@@ -443,7 +451,15 @@ export function LinkPreview({
             ))}
           </AnimatePresence>
         </ul>
-        {error && <p className={s.error} role="alert">{error}</p>}
+        <div role="alert">
+          <AnimatePresence initial={false}>
+            {error && (
+              <motion.div key="error" className={s.errorSlot} {...collapse} transition={instant ? transitions.instant : transitions.collapse}>
+                <p className={s.error}>{error}</p>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
         <div className={s.foot}>
           {samples.length > 0 && (
             <div className={s.samples} role="group" aria-labelledby={samplesId}>

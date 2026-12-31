@@ -48,13 +48,36 @@
 .moreChevron[data-open] { rotate: 180deg; }
 .more { position: relative; z-index: var(--z-raised); overflow: hidden; }
 
-.summary { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); width: 100%; max-width: calc(var(--unit) * 120); text-align: center; }
-.desc { display: grid; place-items: center; min-height: 3em; margin: 0; color: var(--text-secondary); text-wrap: balance; }
-.facts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3) var(--space-10); margin: 0; }
-.fact { display: flex; flex-direction: column; align-items: center; gap: var(--space-0-5); }
+/* With the summary on, the block is one surface: the pill is its title and everything else hangs from the same left edge. */
+.root[data-summary] { box-sizing: border-box; align-items: stretch; gap: var(--space-5); max-width: calc(var(--unit) * 130); margin-inline: auto; padding: var(--card-pad); border: var(--border-width) solid var(--card-edge); border-radius: var(--radius-surface); background: var(--surface); box-shadow: var(--card-shadow); text-align: start; }
+.root[data-summary] > .pill { align-self: flex-start; }
+.summary { display: flex; flex-direction: column; gap: var(--space-4); width: 100%; min-width: 0; }
+.desc { display: flex; min-height: 3em; margin: 0; color: var(--text-secondary); text-wrap: balance; }
+.facts { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-10); margin: 0; }
+.fact { display: flex; flex-direction: column; gap: var(--space-0-5); }
 .fact dt { color: var(--text-muted); font-size: var(--text-xs); }
 .fact dd { display: flex; margin: 0; font-family: var(--font-display); font-size: var(--text-xl); font-weight: var(--weight-medium); line-height: var(--leading-none); font-variant-numeric: tabular-nums; }
 .note { margin: 0; color: var(--text-muted); font-size: var(--text-xs); }
+
+.try { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.question { margin: 0; font-weight: var(--weight-medium); text-wrap: pretty; }
+.clip { overflow: hidden; }
+.reply { display: grid; margin: 0; overflow-wrap: anywhere; }
+.reply > span, .reply::after { grid-area: 1 / 1; min-width: 0; }
+/* The whole reply holds its place from the start, so the buttons under it stay put. */
+.reply::after { content: attr(data-reserve) / ""; visibility: hidden; }
+.waiting { color: var(--text-muted); }
+.caret { display: inline-block; width: var(--border-width-thick); height: 1em; margin-inline-start: var(--space-0-5); vertical-align: text-bottom; background: var(--accent); animation: caret var(--loop-breathe) var(--ease-standard) infinite alternate; }
+@keyframes caret { to { opacity: 0; } }
+.tryActions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.runs { position: relative; isolation: isolate; margin: 0 calc(var(--space-2) * -1); padding: 0; list-style: none; }
+.runs .highlight { z-index: -1; }
+.runRow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--space-3); width: 100%; min-height: var(--control-height-md); padding: var(--space-1) var(--space-2); border: 0; border-radius: var(--menu-item-radius); background: none; color: var(--text-secondary); font: inherit; font-variant-numeric: tabular-nums; text-align: start; cursor: pointer; }
+.runRow[aria-pressed="true"] { color: var(--foreground); }
+.runRow[aria-pressed="true"] .runName { font-weight: var(--weight-medium); }
+.runRow:focus-visible { outline: var(--border-width-thick) solid var(--accent); outline-offset: calc(var(--border-width-thick) * -1); }
+.runName { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.runFact { min-width: calc(var(--unit) * 12); text-align: end; }
 .sr { position: absolute; width: var(--space-px); height: var(--space-px); margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* In a phone toolbar the name keeps its room; the effort stays in the accessible name and the menu. */
@@ -63,10 +86,11 @@
 }
 @keyframes menu-exit { to { --menu-exit: 1; } }
 @media (pointer: coarse), (max-width: 640px) {
-  .item, .moreItem, .level { min-height: var(--touch-target); }
+  .item, .moreItem, .level, .runRow { min-height: var(--touch-target); }
   .pill { min-height: var(--touch-target); }
 }
 @media (prefers-reduced-motion: reduce) {
   .chevron, .moreChevron, .level, .tick path { transition: none; }
+  .caret { animation: none; }
   .menu, .menu[data-state="closed"] { transform: none; transition: none; animation: none; }
 }

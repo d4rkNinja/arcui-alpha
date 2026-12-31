@@ -37,6 +37,7 @@ export function MeetingTime() {
 | `minuteStep` | `1 \| 5 \| 10 \| 15 \| 30` | `15` |  |
 | `format` | `"12h" \| "24h"` | `"12h"` |  |
 | `disabled` | `boolean` | `false` |  |
+| `error` | `string` |  | Why the chosen time is not accepted, such as an end before its start. Marks the field invalid and replaces the description. |
 | `className` | `string` |  |  |
 | `getOptionHint` | `(value: string) => string \| undefined` |  | A quiet note beside an option, such as a duration from a start time. |
 
@@ -44,20 +45,21 @@ export function MeetingTime() {
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
+Built from: `segmented-control`.
 Used by: `week-calendar`.
 
 ## Tokens
 
-`--accent-line`, `--accent-soft`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-gap`, `--field-height`, `--field-pad-x`, `--field-shadow`, `--foreground`, `--menu-item-height`, `--menu-item-pad-x`, `--menu-item-radius`, `--menu-pad`, `--radius-control`, `--radius-panel`, `--shadow-floating`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent-line`, `--accent-soft`, `--card-edge`, `--card-pad`, `--card-shadow`, `--danger`, `--danger-text`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-gap`, `--field-height`, `--field-pad-x`, `--field-shadow`, `--foreground`, `--menu-item-height`, `--menu-item-pad-x`, `--menu-item-radius`, `--menu-pad`, `--radius-control`, `--radius-panel`, `--shadow-floating`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--field-height`, `--menu-item-height`, `--radius-control`, `--radius-panel`.
+Follows the density mode through `--card-pad`, `--field-height`, `--menu-item-height`, `--radius-control`, `--radius-panel`, `--space-3`, `--space-4`.
 
 ## Motion
 
 - A `GlideHighlight` follows the pointer and keyboard between rows.
-- Presets: `defocus`.
+- Presets: `collapse`, `defocus`.
 - Entrances and exits are animated and can be interrupted.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
@@ -68,6 +70,7 @@ Follows the density mode through `--field-height`, `--menu-item-height`, `--radi
 - The menu is role="listbox" with role="option" items carrying aria-selected.
 - The list opens centered on the selected time and scrolls only itself, never the page.
 - Handles `Home`, `End`, `Escape`, `Enter`, `Space`, `ArrowDown`, `ArrowUp`.
+- Announces results to screen readers.
 
 ## Responsive
 

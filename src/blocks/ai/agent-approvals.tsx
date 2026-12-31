@@ -10,6 +10,8 @@ import { Popover, PopoverContent, PopoverHeader, PopoverTrigger } from '../../co
 import { GlideHighlight } from '../../design-system/motion/indicator'
 import { transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
+import { useInterval } from '../../hooks/use-timers'
+import { StateGlyph } from '../../components/ai/sim/sim-parts'
 import { cx } from '../../utilities/cx'
 import { BrandMark, ProviderMark, type Brand, type Provider } from './agent-approvals-marks'
 import s from './agent-approvals.module.css'
@@ -153,6 +155,9 @@ const riskRank: Record<Risk, number> = { high: 0, medium: 1, low: 2 }
 const outcomeLabel: Record<Outcome, string> = { approved: 'Approved', denied: 'Denied', allowed: 'Allowed by rule' }
 
 interface Run { id: string; outcome: Outcome; status: ButtonStatus; message?: string }
+/** An approved call playing out. Only simulated, when no `onDecision` takes over. */
+interface Job { id: string; summary: string; progress: number; state: 'running' | 'done' | 'stopped' }
+const jobWord = { running: 'Running', done: 'Finished', stopped: 'Stopped' }
 
 /** Renders `code` spans in the mono face. */
 function Rich({ text }: { text: string }) {
@@ -250,10 +255,45 @@ export function AgentApprovals({ requests = sampleRequests, rules: initialRules 
   const [covered, setCovered] = useState<string[]>([])
   const [history, setHistory] = useState(false)
   const [note, setNote] = useState('')
+  const [jobs, setJobs] = useState<Job[]>([])
   const ruleSeq = useRef(initialRules.length + 1)
   const timers = useRef<number[]>([])
   const later = useCallback((fn: () => void, ms: number) => { timers.current.push(window.setTimeout(fn, ms)) }, [])
   useEffect(() => () => timers.current.forEach((id) => window.clearTimeout(id)), [])
+
+  const executing = jobs.some((j) => j.state === 'running')
+  useInterval(() => {
+    setJobs((list) => list.map((j) => (j.state !== 'running' ? j : { ...j, progress: Math.min(100, j.progress + 4), state: j.progress >= 96 ? 'done' : 'running' })))
+  }, executing ? 160 : null)
+  const spoken = useRef(new Set<string>())
+  useEffect(() => {
+    const finished = jobs.find((j) => j.state === 'done' && !spoken.current.has(j.id))
+    if (!finished) return
+    spoken.current.add(finished.id)
+    setNote(`Finished: ${finished.summary}.`)
+  }, [jobs])
+  const start = (r: ApprovalRequest) => {
+    if (!onDecision) setJobs((list) => [{ id: r.id, summary: r.summary, progress: 0, state: 'running' as const }, ...list].slice(0, 3))
+  }
+  const halt = (job: Job) => {
+    setJobs((list) => list.map((j) => (j.id === job.id ? { ...j, state: 'stopped' } : j)))
+    setNote(`Stopped: ${job.summary}.`)
+    root.current?.focus({ preventScroll: true })
+  }
+  const reset = () => {
+    timers.current.forEach((id) => window.clearTimeout(id))
+    spoken.current.clear()
+    setPending(requests)
+    setRules(initialRules)
+    setLog(initialResolved)
+    setEdits({})
+    setJobs([])
+    setRun(null)
+    setCovered([])
+    setOpenId(undefined)
+    setNote('Sample requests restored.')
+    root.current?.focus({ preventScroll: true })
+  }
 
   const ordered = [...pending].sort((a, b) => riskRank[a.risk] - riskRank[b.risk])
   const current = openId === null ? undefined : ordered.find((r) => r.id === openId) ?? ordered[0]
@@ -297,13 +337,13 @@ export function AgentApprovals({ requests = sampleRequests, rules: initialRules 
     setNote(`${outcomeLabel[outcome]}: ${r.summary}.`)
     const hit = rule ? pending.filter((x) => x.id !== r.id && covers(rule, x)) : []
     setCovered(hit.map((x) => x.id))
-    later(() => settle(r, outcome), 650)
+    later(() => { settle(r, outcome); if (outcome !== 'denied') start(r) }, 650)
     if (rule && hit.length) {
       later(() => {
         setPending((p) => p.filter((x) => !hit.some((h) => h.id === x.id)))
         setLog((l) => [...hit.map((h) => ({ id: `${h.id}-rule`, agentName: h.agent.name, summary: h.summary, outcome: 'allowed' as const, decidedBy: reviewer, when: 'Just now' })), ...l])
         setCovered([])
-        hit.forEach((h) => void onDecision?.(decisionFor(h, 'allowed', rule.id)))
+        hit.forEach((h) => { void onDecision?.(decisionFor(h, 'allowed', rule.id)); start(h) })
         setNote(`${hit.length} more covered by the new rule.`)
       }, 1600)
     }
@@ -431,7 +471,24 @@ export function AgentApprovals({ requests = sampleRequests, rules: initialRules 
           <ShieldCheck aria-hidden="true" />
           <p className={s.emptyTitle}>All caught up</p>
           <p className={s.meta}>New requests from your agents appear here.</p>
+          {!onDecision && <Button type="button" variant="soft" size="sm" className={s.reset} onClick={reset}>Restore sample requests</Button>}
         </div>
+      </Reveal>
+
+      <Reveal open={jobs.length > 0} id={`-jobs`}>
+        <ul className={s.jobs} aria-label="Approved calls">
+          {jobs.map((j) => (
+            <li key={j.id} className={s.job} data-state={j.state}>
+              <StateGlyph state={j.state === 'stopped' ? 'failed' : j.state} />
+              <span className={s.jobText}>
+                <span>{j.summary}</span>
+                <span className={s.meta}>{jobWord[j.state]}{j.state === 'done' ? '' : ` at ${j.progress}%`}</span>
+                <span className={s.track} aria-hidden="true"><i style={{ transform: `scaleX(${j.progress / 100})` }} /></span>
+              </span>
+              {j.state === 'running' && <Button type="button" variant="ghost" size="sm" aria-label={`Stop: ${j.summary}`} onClick={() => halt(j)}>Stop</Button>}
+            </li>
+          ))}
+        </ul>
       </Reveal>
 
       <div className={s.foot}>
@@ -440,7 +497,7 @@ export function AgentApprovals({ requests = sampleRequests, rules: initialRules 
           <ChevronDown className={s.chevron} data-open={history} aria-hidden="true" />
           Resolved <span className={s.count}><AnimatedCounter value={log.length} /></span>
         </button>
-        {!onDecision && <span className={s.meta}>Sample data. Nothing runs.</span>}
+        {!onDecision && <span className={s.meta}>Sample data. Runs are simulated.</span>}
       </div>
       <Reveal open={history} id={`${uid}-history`}>
         <ul className={s.log} aria-label="Resolved requests">

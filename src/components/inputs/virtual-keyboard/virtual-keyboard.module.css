@@ -160,3 +160,10 @@
   .cap[data-pressed] .face,
   .cap[data-pressed]:hover .face { transition: background-color var(--duration-instant) linear, color var(--duration-instant) linear; }
 }
+
+.count { transition: opacity var(--duration-standard) var(--ease-enter); }
+@starting-style { .count { opacity: 0; } }
+.root[data-disabled] .frame { opacity: var(--opacity-disabled); }
+.root[data-disabled] .cap { cursor: not-allowed; }
+.root[data-disabled] .caret { display: none; }
+@media (prefers-reduced-motion: reduce) { .count { transition: none; } }

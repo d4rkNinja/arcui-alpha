@@ -209,7 +209,7 @@ export function WalletOverview({ initialBalanceCents = 1_386_450, demoTopUpCents
 
       <div className={styles.balance}>
         <Sparkline
-          key={`${active}-${hidden}`}
+          key={active}
           label="Available balance"
           size="lg"
           data={series}

@@ -14,12 +14,13 @@
 .body { position: relative; isolation: isolate; height: calc(var(--unit) * 104); overflow-y: auto; overscroll-behavior: contain; padding: var(--space-2); }
 .glide { z-index: -1; border-radius: var(--radius-control); background: var(--highlight); }
 .reveal { overflow: hidden; }
-.answerCard { margin-bottom: var(--space-2); padding: var(--space-3) var(--space-4) var(--space-4); border-radius: var(--radius-control); background: var(--accent-soft); }
-.answerHead { display: flex; align-items: center; gap: var(--space-2); min-height: var(--control-height-sm); }
+.answerCard { margin-bottom: var(--space-2); padding: var(--space-2) var(--space-2) var(--space-2); }
+.answerHead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-height: var(--control-height-sm); }
 .modelMark { display: inline-flex; flex: none; }
 .answerTitle { font-weight: var(--weight-medium); white-space: nowrap; }
 .status { min-width: 0; color: var(--text-secondary); font-size: var(--text-xs); white-space: nowrap; }
-.spacer { flex: 1; }
+/* The reply controls wrap as one group, never one button at a time. */
+.answerActions { display: inline-flex; align-items: center; gap: var(--space-1); margin-inline-start: auto; }
 .answer { min-height: calc(var(--leading-relaxed) * 2em); margin: var(--space-2) 0 0; line-height: var(--leading-relaxed); overflow-wrap: anywhere; }
 .word[data-fresh] { animation: fresh var(--duration-fast) var(--ease-enter); }
 @keyframes fresh { from { opacity: 0; } }

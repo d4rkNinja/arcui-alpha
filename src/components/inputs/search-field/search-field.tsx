@@ -19,11 +19,13 @@ export interface SearchFieldProps extends Omit<InputHTMLAttributes<HTMLInputElem
   loading?: boolean;
   /** How many matches the current text has. Shown in the field and announced politely while there is a value. */
   resultCount?: number;
+  /** Keep the label for screen readers only, when a heading or placeholder already says what is being searched. Defaults to false. */
+  hideLabel?: boolean;
 }
 
 const typing = (target: EventTarget | null) => target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
 
-export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(function SearchField({ label, value, onValueChange, shortcut, loading = false, resultCount, id, className, onKeyDown, ...props }, ref) {
+export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(function SearchField({ label, value, onValueChange, shortcut, loading = false, resultCount, hideLabel = false, id, className, onKeyDown, ...props }, ref) {
   const generated = useId(); const controlId = id ?? generated; const inputRef = useRef<HTMLInputElement | null>(null);
   const setRefs = (node: HTMLInputElement | null) => { inputRef.current = node; if (typeof ref === "function") ref(node); else if (ref) ref.current = node; };
   useEffect(() => {
@@ -41,7 +43,7 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
   const count = value && resultCount !== undefined && !loading ? `${resultCount} ${resultCount === 1 ? "result" : "results"}` : "";
 
   return <div className={styles.field}>
-    <label htmlFor={controlId}>{label}</label>
+    <label htmlFor={controlId} className={hideLabel ? styles.srOnly : undefined}>{label}</label>
     <div className={styles.shell} data-filled={value ? "true" : undefined} data-disabled={props.disabled || undefined} data-loading={loading || undefined}>
       <span className={styles.glass} aria-hidden="true">{loading ? <span className={styles.spinner} /> : <Icon icon={Search01Icon} size={iconSize.md} />}</span>
       <input {...props} ref={setRefs} id={controlId} type="search" value={value} aria-busy={loading || undefined} onChange={event => onValueChange(event.target.value)} onKeyDown={event => { onKeyDown?.(event); if (event.key === "Escape" && value && !event.defaultPrevented && !props.readOnly) { event.preventDefault(); clear(); } }} className={[styles.input, className].filter(Boolean).join(" ")} />

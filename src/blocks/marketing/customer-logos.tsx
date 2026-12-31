@@ -1,6 +1,6 @@
 'use client'
 import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react'
-import { useCallback, useEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent, type PointerEvent } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent, type PointerEvent } from 'react'
 import { GlideHighlight } from '../../design-system/motion/indicator'
 import { iconSize, spring } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
@@ -9,6 +9,7 @@ import { Button } from '../../components/actions/button/button'
 import { Dialog, DialogContent } from '../../components/overlays/dialog/dialog'
 import { InlineCounter } from '../../components/kit/kit'
 import { sampleBrands, shapePaths, type LogoFieldBrand } from './customer-logos-data'
+import { useReveal } from './customer-logos-reveal'
 import s from './customer-logos.module.css'
 
 export type { LogoFieldBrand, LogoCaseStudy, LogoShape } from './customer-logos-data'
@@ -49,6 +50,7 @@ function Mark({ brand }: { brand: LogoFieldBrand }) {
 /** A customer logo wall. The logos part around the pointer and spring back, and each one opens its story in a dialog that steps through the rest. */
 export function CustomerLogos({ brands = sampleBrands, count = 2400, title = 'Where {count} teams plan their work', description = 'Choose a logo to read that team’s story.', note = 'Sample customers and figures.', onOpenCaseStudy, className }: CustomerLogosProps) {
   const reduced = useReducedMotion()
+  const reveal = useReveal<HTMLUListElement>()
   const titleId = useId()
   const [openId, setOpenId] = useState<string | null>(null)
   const [shownId, setShownId] = useState<string | null>(null)
@@ -168,12 +170,12 @@ export function CustomerLogos({ brands = sampleBrands, count = 2400, title = 'Wh
     <section className={`${s.root} ${className ?? ''}`} data-house="" aria-labelledby={titleId}>
       <header className={s.header}>
         <h2 id={titleId} className={s.title}>
-          {title.includes('{count}') ? <>{before}<InlineCounter value={count} animateOnView />{after}</> : title}
+          {title.includes('{count}') ? <>{before}<InlineCounter value={count} animateOnView={!reduced} />{after}</> : title}
         </h2>
         {description && <p className={s.description}>{description}</p>}
       </header>
 
-      <ul className={s.field} onPointerMove={move} onPointerLeave={leave} onPointerCancel={leave} onKeyDown={key}>
+      <ul className={s.field} ref={reveal.ref} data-reveal={reveal['data-reveal']} onPointerMove={move} onPointerLeave={leave} onPointerCancel={leave} onKeyDown={key}>
         <GlideHighlight hover="li[data-story]" className={s.highlight} />
         {brands.map((brand, i) => {
           const body = (
@@ -183,7 +185,7 @@ export function CustomerLogos({ brands = sampleBrands, count = 2400, title = 'Wh
             </span>
           )
           return (
-            <li key={brand.id} className={s.cell} data-story={brand.caseStudy ? '' : undefined} ref={(n) => { cells.current[i] = n }}>
+            <li key={brand.id} className={s.cell} style={{ '--i': Math.min(i, 12) } as CSSProperties} data-story={brand.caseStudy ? '' : undefined} ref={(n) => { cells.current[i] = n }}>
               {brand.caseStudy ? (
                 // reuse-ok: the whole logo tile is one hit area that opens its story.
                 <button type="button" className={s.hit} ref={(n) => { focusables.current[i] = n }} tabIndex={active === i ? 0 : -1} aria-haspopup="dialog" aria-label={`${brand.name}. Read story`} onFocus={focusIn(i)} onBlur={leave} onClick={() => open(brand)}>{body}</button>

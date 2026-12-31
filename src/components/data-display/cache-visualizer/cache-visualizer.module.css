@@ -12,7 +12,7 @@
 .statName { font-weight: var(--weight-medium); }
 .statSub { color: var(--text-secondary); }
 
-.prefix { display: grid; gap: var(--space-2); padding: var(--space-4); border-radius: var(--radius-panel); background: var(--surface-muted); }
+.prefix { display: grid; gap: var(--space-2); padding-block: var(--space-3); border-block: var(--border-width) solid var(--border-subtle); }
 .prefixHead { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-3); }
 .h { font-size: var(--text-sm); font-weight: var(--weight-medium); }
 .cacheState { color: var(--text-secondary); }
@@ -56,7 +56,6 @@
 @container (max-width: 26rem) {
   .savings { gap: var(--space-3); }
   .big { font-size: var(--text-2xl); }
-  .prefix { padding: var(--space-3); }
   .actions > * { flex: 1 1 100%; }
 }
 @media (max-width: 26rem) { .root { padding: var(--space-4); } }

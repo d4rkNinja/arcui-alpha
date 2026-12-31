@@ -12,8 +12,8 @@
 .figure[data-legend] .body:not(:has(.legend)) { grid-template-columns: minmax(0, 1fr); }
 .grid { position: relative; width: 100%; max-width: calc(var(--unit) * 80); margin-inline: auto; outline: none; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; cursor: default; }
 
-/* Each cell is one unit. Its colour changes mid-flight with the same stagger as its travel. */
-.cell { --inner: 0 0 0 0 transparent; --outer: 0 0 0 0 transparent; position: absolute; top: 0; left: 0; border-radius: 22%; background: var(--cell); box-shadow: var(--inner), var(--outer); will-change: transform; transition: background-color var(--duration-standard) var(--ease-standard), border-radius var(--duration-standard) var(--ease-standard), box-shadow var(--duration-standard) var(--ease-standard), opacity var(--duration-fast) var(--ease-standard); }
+/* Each cell is one unit. A new dataset recolours them column by column, in the order the grid fills. */
+.cell { --inner: 0 0 0 0 transparent; --outer: 0 0 0 0 transparent; position: absolute; top: 0; left: 0; border-radius: 22%; background: var(--cell); box-shadow: var(--inner), var(--outer); transition: background-color var(--duration-standard) var(--ease-standard) calc(var(--delay-follow) * var(--order, 0)), border-radius var(--duration-standard) var(--ease-standard) calc(var(--delay-follow) * var(--order, 0)), box-shadow var(--duration-standard) var(--ease-standard), opacity var(--duration-fast) var(--ease-standard); }
 .grid[data-active] .cell:not([data-on]) { opacity: var(--opacity-soft) !important; transition: background-color var(--duration-standard) var(--ease-standard), border-radius var(--duration-standard) var(--ease-standard), opacity var(--duration-standard) var(--ease-standard); }
 .cell[data-cursor] { --outer: 0 0 0 calc(var(--unit) * 0.5) var(--surface), 0 0 0 calc(var(--unit) * 0.875) color-mix(in oklab, var(--foreground) 55%, transparent); }
 
