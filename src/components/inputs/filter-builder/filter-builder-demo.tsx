@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { collapse, transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { cx } from '../../../utilities/cx'
+import { Button } from '../../actions/button/button'
 import { AnimatedCounter } from '../../data-display/animated-counter/animated-counter'
 import { FilterBuilder, type FilterField, type FilterRow } from './filter-builder'
 import s from './filter-builder.module.css'
@@ -93,10 +94,13 @@ const shortDate = (iso: string) => {
 export function FilterBuilderDemo() {
   const reduced = useReducedMotion()
   const [rows, setRows] = useState<FilterRow[]>(startRows)
+  // The builder owns its rows, so starting over mounts a fresh one.
+  const [round, setRound] = useState(0)
   const matches = useMemo(() => accounts.filter((account) => matching(rows, account)), [rows])
   return (
     <div className={s.demo}>
       <FilterBuilder
+        key={round}
         title="Filter accounts"
         fields={fields}
         defaultRows={startRows}
@@ -129,7 +133,16 @@ export function FilterBuilderDemo() {
               ))}
             </AnimatePresence>
           </ul>
-          {!matches.length && <p className={s.noResults}>No account matches. Loosen a filter or clear them all.</p>}
+          <AnimatePresence initial={false}>
+            {!matches.length && (
+              <motion.div key="none" className={s.rowWrap} initial={reduced ? false : collapse.initial} animate={collapse.animate} exit={reduced ? { opacity: 0 } : collapse.exit} transition={reduced ? transitions.instant : transitions.collapse}>
+                <div className={s.noResults}>
+                  <p>No account matches. Loosen a filter or start over.</p>
+                  <Button size="sm" variant="secondary" type="button" onClick={() => { setRows(startRows); setRound((value) => value + 1) }}>Reset sample filters</Button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </section>
       </FilterBuilder>
       <p className={s.note}>Sample accounts, filtered in the browser.</p>

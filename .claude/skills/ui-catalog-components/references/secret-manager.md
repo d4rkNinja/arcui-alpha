@@ -71,6 +71,7 @@ Follows the density mode through `--card-pad`, `--chip-height`, `--radius-contro
 ## Responsive
 
 - Adapts to its container width.
+- Grows targets to 44px on touch screens.
 
 ## Anti-patterns
 

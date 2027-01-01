@@ -1,9 +1,9 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
 import { Send } from 'lucide-react'
-import { useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { iconSize } from '../../../design-system/tokens/tokens'
-import { enter, transitions } from '../../../design-system/motion/presets'
+import { enter, pop, transitions } from '../../../design-system/motion/presets'
 import { ElasticIndicator } from '../../../design-system/motion/indicator'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { Button } from '../../actions/button/button'
@@ -129,11 +129,23 @@ export function AgentCommunicationNetwork({ agents = sampleAgents, links = sampl
   const name = (id: string) => byId.get(id)?.name ?? id
   const up = new Set(linksAt(links, changes, t).map(([a, b]) => linkId(a, b)))
   const flying = routed.filter(({ m, path }) => deliveryAt(m, path, t) === 'transit')
-  const visible = routed.filter(({ m }) => t >= m.at && (!focus || m.from === focus || m.to === focus)).reverse()
+  // The log reads top to bottom in send order, with what has not been sent yet waiting below.
+  const visible = routed.filter(({ m }) => !focus || m.from === focus || m.to === focus)
+  const newest = visible.filter(({ m }) => m.at <= t).pop()?.m.id
   const chosen = routed.find((r) => r.m.id === picked)
   const trace = new Set((chosen?.path ?? []).slice(1).map((id, i) => linkId(chosen!.path![i], id)))
   const delivered = routed.filter(({ m, path }) => deliveryAt(m, path, t) === 'delivered').length
   const failed = routed.filter(({ m, path }) => deliveryAt(m, path, t) === 'failed').length
+
+  // Keep the newest sent message in view inside the log, never scrolling the page.
+  const log = useRef<HTMLOListElement>(null)
+  const followed = picked && visible.some((r) => r.m.id === picked) ? picked : newest
+  useEffect(() => {
+    const box = log.current
+    const row = box?.querySelector<HTMLElement>(`[data-id="${followed}"]`)
+    if (box && row) box.scrollTo?.({ top: Math.max(0, row.offsetTop - box.clientHeight + row.offsetHeight * 2), behavior: reduced ? 'auto' : 'smooth' })
+  }, [followed, status, reduced])
+  const toggleLink = (id: string) => setLinks(up.has(id) ? [...up].filter((x) => x !== id) : [...up, id])
 
   const setLinks = (next: string[]) => {
     const at = Math.round(t)
@@ -165,6 +177,12 @@ export function AgentCommunicationNetwork({ agents = sampleAgents, links = sampl
     setFocus(null)
     count.current = 0
   }
+  /** Which hop of a route a message is on, and how far along it. Reduced motion parks it half way. */
+  const hopOf = (path: string[], elapsed: number) => {
+    const along = elapsed / hop
+    const i = clamp(Math.floor(along), 0, path.length - 2)
+    return { p: byId.get(path[i])!, q: byId.get(path[i + 1])!, f: reduced ? 0.5 : clamp(along - i, 0, 1) }
+  }
   const options = agents.map((a) => ({ value: a.id, label: a.name }))
 
   return (
@@ -193,28 +211,42 @@ export function AgentCommunicationNetwork({ agents = sampleAgents, links = sampl
                     const q = byId.get(b)
                     if (!p || !q) return null
                     const id = linkId(a, b)
-                    return <line key={id} x1={p.x} y1={p.y} x2={q.x} y2={q.y} className={s.link} data-down={!up.has(id) || undefined} data-trace={trace.has(id) || undefined} vectorEffect="non-scaling-stroke" />
+                    return (
+                      <g key={id} className={s.edge} data-down={!up.has(id) || undefined} data-trace={trace.has(id) || undefined}>
+                        <line x1={p.x} y1={p.y} x2={q.x} y2={q.y} className={s.link} vectorEffect="non-scaling-stroke" />
+                        {/* A wide invisible stroke, so a line can be cut where it is drawn. The chips below do the same from the keyboard. */}
+                        <line x1={p.x} y1={p.y} x2={q.x} y2={q.y} className={s.hit} vectorEffect="non-scaling-stroke" onClick={() => toggleLink(id)}>
+                          <title>{`${up.has(id) ? 'Cut' : 'Restore'} ${name(a)} to ${name(b)}`}</title>
+                        </line>
+                      </g>
+                    )
+                  })}
+                  {flying.map(({ m, path }) => {
+                    const { p, q, f } = hopOf(path!, t - m.at)
+                    // The hops already made, then the part of this one covered so far.
+                    const done = path!.slice(0, path!.indexOf(p.id) + 1).map((id) => byId.get(id)!)
+                    return <polyline key={m.id} className={s.trail} points={[...done.map((n) => `${n.x},${n.y}`), `${p.x + (q.x - p.x) * f},${p.y + (q.y - p.y) * f}`].join(' ')} vectorEffect="non-scaling-stroke" />
                   })}
                 </svg>
                 {flying.map(({ m, path }) => {
-                  const along = (t - m.at) / hop
-                  const i = clamp(Math.floor(along), 0, path!.length - 2)
-                  const p = byId.get(path![i])!
-                  const q = byId.get(path![i + 1])!
-                  const f = reduced ? 0.5 : clamp(along - i, 0, 1)
+                  const { p, q, f } = hopOf(path!, t - m.at)
                   return <span key={m.id} className={s.packet} aria-hidden="true" data-picked={m.id === picked || undefined} style={{ transform: `translate(${p.x + (q.x - p.x) * f}%, ${p.y + (q.y - p.y) * f}%)` }} />
                 })}
                 {agents.map((a) => {
-                  const receiving = routed.some(({ m, path }) => path && m.to === a.id && t >= m.at + (path.length - 1) * hop && t < m.at + (path.length - 1) * hop + 700)
+                  const arrivals = routed.filter(({ m, path }) => path && m.to === a.id && t >= m.at + (path.length - 1) * hop)
+                  const receiving = arrivals.some(({ m, path }) => t < m.at + (path!.length - 1) * hop + 700)
                   return (
-                    <button key={a.id} type="button" className={s.node} style={{ '--x': `${a.x}%`, '--y': `${a.y}%` } as CSSProperties} data-receiving={receiving || undefined} aria-pressed={focus === a.id} onClick={() => setFocus((f) => (f === a.id ? null : a.id))}>
-                      {a.name}
+                    <button key={a.id} type="button" className={s.node} style={{ '--x': `${a.x}%`, '--y': `${a.y}%` } as CSSProperties} data-receiving={receiving || undefined} aria-pressed={focus === a.id} aria-label={arrivals.length ? `${a.name} ${arrivals.length} received` : a.name} onClick={() => setFocus((f) => (f === a.id ? null : a.id))}>
+                      {a.name}{' '}
+                      <AnimatePresence initial={false}>
+                        {arrivals.length > 0 && <motion.span key={arrivals.length} className={s.badge} aria-hidden="true" {...(reduced ? {} : pop)}>{arrivals.length}</motion.span>}
+                      </AnimatePresence>
                     </button>
                   )
                 })}
               </div>
               <div className={s.field}>
-                <span className={sim.faint} aria-hidden="true">Links that are up</span>
+                <span className={sim.faint} aria-hidden="true">Links that are up. Press a line or a name to cut it.</span>
                 <ChipGroup label="Links that are up" multiple value={[...up]} onValueChange={setLinks} options={links.map(([a, b]) => ({ value: linkId(a, b), label: `${name(a)} · ${name(b)}` }))} />
               </div>
             </div>
@@ -225,20 +257,21 @@ export function AgentCommunicationNetwork({ agents = sampleAgents, links = sampl
                 <Button variant="primary" onClick={send} disabled={from === to}><Send size={iconSize.md} aria-hidden="true" />Send</Button>
               </div>
               <h4 className={sim.subtitle}>{focus ? `Messages with ${name(focus)}` : 'Messages'}</h4>
-              <ol className={s.log}>
+              <ol className={s.log} ref={log}>
                 <ElasticIndicator selector="li[data-selected]" className={s.marker} />
                 <AnimatePresence initial={false} mode="popLayout">
                   {visible.map(({ m, path }) => {
                     const state = deliveryAt(m, path, t)
                     const via = path && path.length > 2 ? `, via ${path.slice(1, -1).map(name).join(' and ')}` : ''
+                    const word = state === 'scheduled' ? `Sends at ${clock(m.at)}` : `${state === 'failed' ? 'No route' : state === 'transit' ? 'In transit' : 'Delivered'}, sent ${clock(m.at)}`
                     return (
-                      <motion.li key={m.id} data-selected={m.id === picked ? '' : undefined} layout={reduced ? false : 'position'}
+                      <motion.li key={m.id} data-id={m.id} data-state={state} data-selected={m.id === picked ? '' : undefined} layout={reduced ? false : 'position'}
                         {...(reduced ? {} : { initial: enter.initial, animate: enter.animate, exit: { opacity: 0, transition: transitions.exit }, transition: transitions.layout })}>
                         <button type="button" className={s.message} aria-pressed={m.id === picked} onClick={() => setPicked((p) => (p === m.id ? null : m.id))}>
                           <StateGlyph state={glyph[state]} />
                           <span className={s.text}>
                             <span>{m.text}</span>
-                            <span className={s.meta}>{name(m.from)} to {name(m.to)}{via}. {state === 'failed' ? 'No route' : state === 'transit' ? 'In transit' : 'Delivered'}, sent {clock(m.at)}</span>
+                            <span className={s.meta}>{name(m.from)} to {name(m.to)}{via}. {word}</span>
                           </span>
                         </button>
                       </motion.li>
@@ -246,7 +279,7 @@ export function AgentCommunicationNetwork({ agents = sampleAgents, links = sampl
                   })}
                 </AnimatePresence>
               </ol>
-              {!visible.length && <p className={s.none}>No messages yet at this point in the run.</p>}
+              {!visible.length && <p className={s.none}>This agent has no messages.</p>}
             </div>
           </div>
         </div>

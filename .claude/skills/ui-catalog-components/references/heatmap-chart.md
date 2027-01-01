@@ -47,11 +47,11 @@ Built from: `radial-chart`, `segmented-control`, `sparkline`.
 
 ## Tokens
 
-`--accent`, `--control-height-lg`, `--control-height-sm`, `--control-height-xs`, `--foreground`, `--radius-control`, `--series-1`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--control-height-lg`, `--control-height-sm`, `--control-height-xs`, `--foreground`, `--series-1`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-lg`, `--control-height-sm`, `--control-height-xs`, `--radius-control`, `--space-4`.
+Follows the density mode through `--control-height-lg`, `--control-height-sm`, `--control-height-xs`, `--space-4`.
 
 ## Motion
 

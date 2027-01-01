@@ -1,6 +1,6 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
-import { LocateFixed, X } from 'lucide-react'
+import { LocateFixed, Move, X } from 'lucide-react'
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { iconSize, duration, easing, spring } from '../../../design-system/tokens/tokens'
 import { fade, pop } from '../../../design-system/motion/presets'
@@ -465,6 +465,14 @@ export function PanBoard({ photos = moodboardPhotos, cellSize, onFocusChange, la
           {opened && !opened.closing && (
             <motion.p key="caption" className={s.caption} aria-hidden="true" {...fade}>
               {opened.photo.alt}
+            </motion.p>
+          )}
+        </AnimatePresence>
+        <AnimatePresence>
+          {!moved && !opened && (
+            <motion.p key="hint" className={s.hint} aria-hidden="true" {...(reduced ? fade : pop)}>
+              <Move size={iconSize.sm} aria-hidden="true" />
+              Drag to explore
             </motion.p>
           )}
         </AnimatePresence>

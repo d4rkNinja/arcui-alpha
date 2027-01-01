@@ -173,6 +173,10 @@ function Frame({
   const menuButton = useRef<HTMLButtonElement>(null)
   const dark = theme ? theme.resolved === 'dark' : localDark
   const rail = railProp ?? railState
+  // The sidebar fades its new contents in after a collapse or expand, never on first render.
+  const [firstRail] = useState(rail)
+  const [railMoved, setRailMoved] = useState(false)
+  if (!railMoved && rail !== firstRail) setRailMoved(true)
   const all = items.flatMap((i) => [i, ...(i.children ?? [])])
   const wanted = all.find((i) => i.id === (page ?? pageState)) ?? all[0]
   // A parent is only a heading for its pages, so choosing it opens the first of them.
@@ -246,7 +250,12 @@ function Frame({
           if (!kids) return go(item.id)
           if (open) return setUnfolded((u) => u.filter((id) => id !== item.id))
           setUnfolded((u) => (u.includes(item.id) ? u : [...u, item.id]))
-          if (slim || parent?.id !== item.id) go(kids[0].id)
+          if (parent?.id !== item.id) go(kids[0].id)
+          if (!slim) return
+          // The icon rail has nowhere to list the pages under a row, so it unfolds and hands focus to the one on screen.
+          setRail(false)
+          const nav = e.currentTarget.closest('nav')
+          requestAnimationFrame(() => nav?.querySelector<HTMLElement>('[role="group"] [aria-current="page"]')?.focus({ preventScroll: true }))
         }}
         {...highlight}
       >
@@ -395,6 +404,7 @@ function Frame({
       className={className ? `${shell.shell} ${className}` : shell.shell}
       data-theme={!theme && localDark ? 'dark' : undefined}
       data-rail={rail || undefined}
+      data-swap={railMoved ? (rail ? 'rail' : 'full') : undefined}
       data-height={height}
       data-sidebar-layout={renderSidebar ? sidebarLayout : undefined}
       onKeyDown={(e) => { if (e.key === 'Escape' && open && !narrow && !e.defaultPrevented) onPanelClose?.() }}

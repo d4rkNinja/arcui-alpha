@@ -19,9 +19,9 @@
 .time { color: var(--text-muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 .lanes { position: relative; isolation: isolate; display: flex; flex-direction: column; min-width: 0; margin: calc(-1 * var(--space-4)) 0 0; padding: 0; list-style: none; }
-.glide { z-index: -1; border-radius: var(--radius-control); background: var(--highlight); }
+.glide { z-index: -1; border-radius: var(--radius-panel); background: var(--highlight); }
 .lane { min-width: 0; }
-.row { display: grid; grid-template-columns: var(--space-6) minmax(0, 1fr) auto; align-items: center; gap: var(--space-1) var(--space-2); width: 100%; min-width: 0; margin: 0; padding: var(--space-3) var(--space-2); border: 0; border-radius: var(--radius-control); background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.row { display: grid; grid-template-columns: var(--space-6) minmax(0, 1fr) auto; align-items: center; gap: var(--space-1) var(--space-2); width: 100%; min-width: 0; margin: 0; padding: var(--space-3) var(--space-2); border: 0; border-radius: var(--radius-panel); background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
 .row:focus-visible { outline: var(--border-width-thick) solid var(--accent); outline-offset: calc(-1 * var(--border-width-thick)); }
 .mark { display: inline-flex; }
 .main { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); min-width: 0; }

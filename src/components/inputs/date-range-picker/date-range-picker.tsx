@@ -420,8 +420,11 @@ export function DateRangePicker({ value, defaultValue = null, onChange, label = 
     setDraft(committed);
     setAnchor(null);
     setHover(null);
-    setView(viewFor(committed, layout.single, today));
-      setFocusKey(keyOf(committed?.start ?? today));
+    const first = viewFor(committed, layout.single, today);
+    setView(first);
+    // Focus goes to a day that is on screen: the start of the range when its month is shown, otherwise the end.
+    const start = committed?.start ?? today;
+    setFocusKey(keyOf(monthDiff(start, first) >= 0 ? start : committed?.end ?? today));
     pendingFocus.current = "day";
     setOpen(true);
   };

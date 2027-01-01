@@ -44,7 +44,7 @@
 .axisLabel { position: absolute; top: calc(var(--unit) * 2.25); color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-none); white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 /* Overview: the whole history, with everything outside the window stepped back. */
-.strip { --strip-radius: var(--radius-control); position: relative; grid-area: 3 / 1; min-width: 0; margin-top: var(--space-2); border-radius: var(--strip-radius); background: color-mix(in oklab, var(--foreground) 2.5%, transparent); cursor: crosshair; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.strip { --strip-radius: var(--radius-sm); position: relative; grid-area: 3 / 1; min-width: 0; margin-top: var(--space-2); border-radius: var(--strip-radius); background: color-mix(in oklab, var(--foreground) 2.5%, transparent); cursor: crosshair; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 /* The overview drawing is clipped to the strip's corners; the handles stay outside the clip so they can overhang the ends. */
 .strip > .svg { clip-path: inset(0 round var(--strip-radius)); }
 .overviewLine { fill: none; stroke: color-mix(in oklab, var(--foreground) 42%, var(--surface)); stroke-width: var(--border-width); stroke-linejoin: round; }

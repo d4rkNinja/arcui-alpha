@@ -30,6 +30,10 @@ Built from: `contact-section`, `cta-section`, `customer-logos`, `faq-section`, `
 
 Sizes are fixed artwork or inherit from its container.
 
+## Accessibility
+
+- Announces results to screen readers.
+
 ## Anti-patterns
 
 - Forking the shell per project.

@@ -47,6 +47,35 @@ export function TextMorph({ children, as = "span", className, id }: TextMorphPro
   const reduced = useReducedMotion();
   const track = useRef<HTMLSpanElement>(null);
   const width = useMotionValue<number | "auto">("auto");
+  // A label wider than its container cannot morph on one line, so it is shown as ordinary wrapping text instead.
+  const [wraps, setWraps] = useState(false);
+  useLayoutEffect(() => {
+    const node = track.current;
+    const frame = node?.parentElement;
+    const tag = frame?.closest<HTMLElement>("[data-text-morph]");
+    const room = tag?.parentElement;
+    if (!node || !frame || !tag || !room || typeof ResizeObserver === "undefined") return;
+    // Asks the layout how much room the label gets at full width, then puts everything back before the paint. The frame on screen is
+    // mid-spring (or a zero-width ruler while wrapped) and a shrink-wrapped parent is only as wide as that, so neither can answer.
+    const check = () => {
+      const standIn = tag.querySelector<HTMLElement>(`:scope > .${styles.wrapped}`);
+      const before = { className: frame.className, width: frame.style.width };
+      const full = node.offsetWidth;
+      frame.className = styles.frame!;
+      frame.style.width = `${full}px`;
+      if (standIn) standIn.style.display = "none";
+      const available = Math.min(tag.clientWidth || Infinity, room.clientWidth);
+      frame.className = before.className;
+      frame.style.width = before.width;
+      if (standIn) standIn.style.display = "";
+      setWraps(available > 0 && full > available + 1);
+    };
+    check();
+    const observer = new ResizeObserver(check);
+    observer.observe(room);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [children]);
   // Letter keys carry over from the label before, so only new letters stagger, in reading order.
   const [held, setHeld] = useState(() => ({ text: children, glyphs: carryGlyphs([], children, 0), kept: new Set<string>(), round: 0 }));
   if (held.text !== children) {
@@ -78,9 +107,10 @@ export function TextMorph({ children, as = "span", className, id }: TextMorphPro
     return () => observer.disconnect();
   }, [children, reduced, width]);
 
-  return <Tag id={id} className={className}>
+  return <Tag id={id} className={className} data-text-morph="">
     <span className={styles.srOnly}>{children}</span>
-    <motion.span style={{ width }} className={styles.frame} aria-hidden="true"><span ref={track} className={styles.track}>
+    {wraps ? <motion.span key={children} className={styles.wrapped} aria-hidden="true" initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: reduced ? 0 : motionTokens.duration.standard, ease: enterEase }}>{children}</motion.span> : null}
+    <motion.span style={{ width: wraps ? 0 : width }} className={wraps ? styles.ruler : styles.frame} aria-hidden="true"><span ref={track} className={styles.track}>
       <AnimatePresence mode="popLayout" initial={false}>
         {glyphs.map(({ char, key }, index) => {
           const order = orders[index] ?? 0;

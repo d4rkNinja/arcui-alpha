@@ -55,7 +55,7 @@ export function NoResults({ onClear }: { onClear: () => void }) {
 
 Each data region has `skeleton` while loading, `empty-state` when there is nothing, `alert` with a retry when it fails. `toast` confirms results that leave no other trace.
 
-Used by: `account-clusters`, `activity-feed`, `crm-contacts`, `file-manager`, `gantt-timeline`, `help-center`, `inbox-triage`, `invoice-studio`, `kanban-board`, `mail-sidebar`, `metric-explorer`, `metrics-dashboard` and 10 more.
+Used by: `activity-feed`, `crm-contacts`, `file-manager`, `gantt-timeline`, `help-center`, `inbox-triage`, `invoice-studio`, `kanban-board`, `mail-sidebar`, `metric-explorer`, `metrics-dashboard`, `month-calendar` and 10 more.
 
 ## Tokens
 

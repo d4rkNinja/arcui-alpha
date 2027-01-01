@@ -20,6 +20,10 @@ import { SupportConversation } from './components/ui-system/blocks/screens/suppo
 <SupportConversation />
 ```
 
+## Variants
+
+- `status`: `'ready' | 'loading' | 'error'`
+
 ## Props
 
 ### SupportConversation
@@ -35,12 +39,14 @@ import { SupportConversation } from './components/ui-system/blocks/screens/suppo
 | `onResolve` | `(conversation: string, resolved: boolean) => void` |  | Called when a conversation is closed or reopened. |
 | `onConversationsChange` | `(list: SupportConversationRecord[]) => void` |  | Called whenever conversations change. |
 | `className` | `string` |  | Class on the screen, for setting --app-shell-height. |
+| `status` | `'ready' \| 'loading' \| 'error'` | `'ready'` | `loading` shows a placeholder and `error` offers a retry while the conversation is fetched. |
+| `onRetry` | `() => void` |  | Called when the person asks to load again after an error. |
 
 ## Composition
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `accordion`, `app-shell`, `avatar`, `badge`, `button`, `copy-button`, `dialog`, `dropdown-menu`, `empty-state`, `segmented-control`, `switch`, `tabs`, `textarea`, `toast`.
+Built from: `accordion`, `alert`, `app-shell`, `avatar`, `badge`, `button`, `copy-button`, `dialog`, `dropdown-menu`, `empty-state`, `segmented-control`, `skeleton`, `switch`, `tabs`, `textarea`, `toast`.
 Used by: `inbox-triage`.
 
 ## Tokens

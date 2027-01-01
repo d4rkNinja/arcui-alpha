@@ -1,4 +1,6 @@
 'use client'
+import { Skeleton } from '../../components/feedback/skeleton/skeleton'
+import { Alert } from '../../components/feedback/alert/alert'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowLeft, Check, ChevronDown, ChevronUp, CircleDashed, Clock, Inbox, Keyboard, Mail, MessageCircle, MessagesSquare, PanelRight, RotateCcw, SearchX, Tag, UserRound, Users } from 'lucide-react'
 import { useEffect, useRef, useState, type KeyboardEvent as RowKeyboardEvent } from 'react'
@@ -44,6 +46,10 @@ export type InboxTriageProps = {
   onConversationsChange?: (list: SupportConversationRecord[]) => void
   /** Class on the screen, for setting --app-shell-height. */
   className?: string
+  /** `loading` shows a placeholder and `error` offers a retry while the inbox is fetched. */
+  status?: 'ready' | 'loading' | 'error'
+  /** Called when the person asks to load again after an error. */
+  onRetry?: () => void
 }
 
 type Filter = 'all' | 'unread' | 'due'
@@ -65,8 +71,10 @@ const DOCK = 960
  */
 export function InboxTriage({
   conversations = sampleQueue, defaultConversation, agent = sampleAgent, team = sampleTeam, workspace = 'Northline support',
-  onSend, onConversationsChange, className,
+  onSend, onConversationsChange, className, status = 'ready', onRetry,
 }: InboxTriageProps) {
+  const [retried, setRetried] = useState(false)
+  const gate = retried ? 'ready' : status
   const desk = useSupportDesk(conversations, agent, { onSend, onChange: onConversationsChange })
   const [page, setPage] = useState('inbox')
   const [openId, setOpenId] = useState(defaultConversation ?? conversations[0]?.id)
@@ -322,13 +330,21 @@ export function InboxTriage({
     { id: 'team', label: 'Team load', icon: <Users size={iconSize.md} />, group: 'Team', content: teamPage, description: 'Open conversations by owner.' },
   ]
 
+  const placeholder = gate === 'loading' ? <Skeleton label="Loading inbox" variant="rows" lines={8} />
+    : (
+      <Alert tone="danger" title="The inbox did not load" action={<Button variant="secondary" size="sm" onClick={() => { setRetried(true); onRetry?.() }}>Try again</Button>}>
+        Check your connection and load it again.
+      </Alert>
+    )
+  const loaded = (items: NavItem[]) => (gate === 'ready' ? items : items.map((item) => ({ ...item, content: placeholder, actions: undefined, tabs: undefined, flush: false })))
+
   return (
     <div ref={root} className={className ? `${styles.screen} ${className}` : styles.screen}>
       <AppShell
         brand={workspace}
         height="full"
         className={styles.shell}
-        items={items}
+        items={loaded(items)}
         page={page}
         onPageChange={go}
         actions={helpButton}

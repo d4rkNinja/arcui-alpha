@@ -128,6 +128,22 @@ const snap = (levels: Effort[], wanted: Effort) => {
   return [...levels].sort((a, b) => Math.abs(allEfforts.indexOf(a) - at) - Math.abs(allEfforts.indexOf(b) - at))[0]
 }
 
+/** "400K" or "1M" as a number, so context windows can be compared. Zero when it is written some other way. */
+const windowSize = (text: string) => {
+  const m = /^\s*([\d.]+)\s*([KM])/i.exec(text)
+  return m ? Number(m[1]) * (m[2].toUpperCase() === 'M' ? 1_000_000 : 1_000) : 0
+}
+
+/** Where the chosen model sits against the largest value in the catalog. It slides when the model changes. */
+function Meter({ share }: { share: number }) {
+  const reduce = useReducedMotion()
+  return (
+    <dd className={s.meter} aria-hidden="true">
+      <motion.span initial={false} animate={{ scaleX: share }} transition={reduce ? transitions.instant : transitions.layout} />
+    </dd>
+  )
+}
+
 /** Left and right move along the effort track; up and down stay with the menu. */
 function sideways(event: KeyboardEvent<HTMLDivElement>) {
   if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
@@ -210,6 +226,12 @@ export function ModelPicker({
   const loose = others.filter((m) => !providers.some((p) => p.id === m.provider))
   const groups = loose.length ? [...grouped, { p: { id: 'other', name: 'Other', mark: 'spark' as PickerMark }, items: loose }] : grouped
   const markOf = (m: PickerModel) => m.mark ?? providers.find((p) => p.id === m.provider)?.mark ?? 'burst'
+  const largest = useMemo(() => ({
+    context: Math.max(...models.map((m) => windowSize(m.context))),
+    input: Math.max(...models.map((m) => m.price.input)),
+    output: Math.max(...models.map((m) => m.price.output)),
+  }), [models])
+  const share = (value: number, max: number) => (max > 0 ? value / max : 0)
   const grow = { ...collapse, transition: reduce ? transitions.instant : collapse.transition }
 
   const setOpen = (o: boolean) => {
@@ -320,13 +342,13 @@ export function ModelPicker({
         <section className={s.summary} aria-label="Selected model">
           <p className={s.desc}><Fade id={model.id}>{model.description}</Fade></p>
           <dl className={s.facts}>
-            <div className={s.fact}><dt>Context</dt><dd><Fade id={model.context}>{model.context}</Fade></dd></div>
-            <div className={s.fact}><dt>Input</dt><dd><AnimatedCounter value={model.price.input} prefix="$" decimals={2} size="sm" /></dd></div>
-            <div className={s.fact}><dt>Output</dt><dd><AnimatedCounter value={model.price.output} prefix="$" decimals={2} size="sm" /></dd></div>
-            {model.speed && <div className={s.fact}><dt>Speed</dt><dd><Fade id={model.speed}>{model.speed}</Fade></dd></div>}
-            {model.region && <div className={s.fact}><dt>Region</dt><dd><Fade id={model.region}>{model.region}</Fade></dd></div>}
+            <div className={s.fact}><dt>Context</dt><Meter share={share(windowSize(model.context), largest.context)} /><dd><Fade id={model.context}>{model.context}</Fade></dd></div>
+            <div className={s.fact}><dt>Input</dt><Meter share={share(model.price.input, largest.input)} /><dd><AnimatedCounter value={model.price.input} prefix="$" decimals={2} size="sm" /></dd></div>
+            <div className={s.fact}><dt>Output</dt><Meter share={share(model.price.output, largest.output)} /><dd><AnimatedCounter value={model.price.output} prefix="$" decimals={2} size="sm" /></dd></div>
+            {model.speed && <div className={s.fact}><dt>Speed</dt><dd className={s.wide}><Fade id={model.speed}>{model.speed}</Fade></dd></div>}
+            {model.region && <div className={s.fact}><dt>Region</dt><dd className={s.wide}><Fade id={model.region}>{model.region}</Fade></dd></div>}
           </dl>
-          <p className={s.note}>{models === sampleModels ? 'Sample models and prices, per million tokens.' : 'Prices per million tokens.'}</p>
+          <p className={s.note}>{models === sampleModels ? 'Sample models. Prices per million tokens, bars compare the catalog.' : 'Prices per million tokens. Bars compare the catalog.'}</p>
         </section>
       )}
       {showSummary && showSample && <ModelTry model={model} effort={current} effortText={(e) => effortLabel[e]} />}

@@ -420,8 +420,13 @@ export function QueryChart({
   const viewLabel: Record<QueryChartView, string> = { line: 'Lines', bar: 'Columns', table: 'Grid' }
   const onSeg = (e: ReactKeyboardEvent) => {
     const i = order.indexOf(view)
-    if (e.key === 'ArrowRight') { e.preventDefault(); setView(order[(i + 1) % 3]) }
-    if (e.key === 'ArrowLeft') { e.preventDefault(); setView(order[(i + 2) % 3]) }
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: 2, ArrowUp: 2 }[e.key]
+    if (!step) return
+    e.preventDefault()
+    const next = (i + step) % 3
+    setView(order[next])
+    // Focus follows the choice, as in any radio group; otherwise it stays on a button that left the tab order.
+    e.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')[next]?.focus()
   }
 
   const fmt = result?.formatValue ?? ((n: number) => nf.format(n))

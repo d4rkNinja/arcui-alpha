@@ -20,6 +20,10 @@ import { ProjectBoard } from './components/ui-system/blocks/screens/project-boar
 <ProjectBoard />
 ```
 
+## Variants
+
+- `status`: `'ready' | 'loading' | 'error'`
+
 ## Props
 
 ### ProjectBoard
@@ -35,20 +39,22 @@ import { ProjectBoard } from './components/ui-system/blocks/screens/project-boar
 | `defaultTab` | `'overview' \| 'tasks' \| 'activity'` | `'overview'` | The project view shown first. |
 | `onTaskChange` | `(task: BoardTask) => void` |  | Called after any task edit. |
 | `onTaskMove` | `(task: BoardTask) => void` |  | Called when a task changes stage. |
+| `status` | `'ready' \| 'loading' \| 'error'` | `'ready'` | `loading` shows a placeholder and `error` offers a retry while the project is fetched. |
+| `onRetry` | `() => void` |  | Called when the person asks to load again after an error. |
 
 ## Composition
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `animated-counter`, `app-shell`, `avatar`, `avatar-group`, `badge`, `button`, `checkbox`, `copy-button`, `date-picker`, `dialog`, `empty-state`, `input`, `progress`, `segmented-control`, `select`, `textarea`, `toast`.
+Built from: `alert`, `animated-counter`, `app-shell`, `avatar`, `avatar-group`, `badge`, `button`, `checkbox`, `copy-button`, `date-picker`, `dialog`, `empty-state`, `input`, `progress`, `segmented-control`, `select`, `skeleton`, `textarea`, `toast`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--card-pad`, `--control-height-md`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--shadow-control`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--surface-selected`, `--table-row-height`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--accent-soft`, `--card-pad`, `--control-height-md`, `--control-height-sm`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--shadow-control`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--surface-selected`, `--table-row-height`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
-Follows the density mode through `--card-pad`, `--control-height-md`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--space-8`, `--table-row-height`.
+Follows the density mode through `--card-pad`, `--control-height-md`, `--control-height-sm`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--space-8`, `--table-row-height`.
 
 ## Motion
 

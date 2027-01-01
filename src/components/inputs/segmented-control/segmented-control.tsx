@@ -4,6 +4,8 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import type { Transition } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
+import { ArrowLeft01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
+import { Icon } from "../../../utilities/arc/icons";
 import { ElasticIndicator } from "../../../design-system/motion/indicator";
 import styles from "./segmented-control.module.css";
 
@@ -33,6 +35,7 @@ export default function SegmentedControl({ options, value, onValueChange, label,
   const reduced = useReducedMotion();
   const [keyboard, setKeyboard] = useState(false);
   const track = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState({ start: false, end: false });
 
   const labels = options.map(option => option.label).join("|");
 
@@ -57,8 +60,10 @@ export default function SegmentedControl({ options, value, onValueChange, label,
     };
     const edges = () => {
       const rest = node.scrollWidth - node.clientWidth - node.scrollLeft;
-      node.toggleAttribute("data-fade-start", node.scrollLeft > 1);
-      node.toggleAttribute("data-fade-end", rest > 1);
+      const next = { start: node.scrollLeft > 1, end: rest > 1 };
+      node.toggleAttribute("data-fade-start", next.start);
+      node.toggleAttribute("data-fade-end", next.end);
+      setMore(previous => previous.start === next.start && previous.end === next.end ? previous : next);
     };
     const refit = () => { fit(); edges(); };
     refit();
@@ -76,11 +81,15 @@ export default function SegmentedControl({ options, value, onValueChange, label,
     const node = track.current;
     const button = node?.querySelector<HTMLElement>('[aria-pressed="true"]');
     if (!node || !button || node.scrollWidth <= node.clientWidth) { first.current = false; return; }
-    const room = 20, start = button.offsetLeft - room, end = button.offsetLeft + button.offsetWidth + room - node.clientWidth;
+    // Room for the fade and the chevron that sits on it.
+    const room = 44, start = button.offsetLeft - room, end = button.offsetLeft + button.offsetWidth + room - node.clientWidth;
     const left = node.scrollLeft > start ? start : node.scrollLeft < end ? end : node.scrollLeft;
     if (left !== node.scrollLeft) node.scrollTo({ left: Math.max(0, left), behavior: first.current || reduced || keyboard ? "auto" : "smooth" });
     first.current = false;
   }, [value, reduced, keyboard]);
+
+  // A pointer path to the options out of view. Keyboard users get there with the arrow keys, so these stay out of the tab order.
+  const scrollMore = (direction: 1 | -1) => track.current?.scrollBy({ left: direction * track.current.clientWidth * 0.6, behavior: reduced ? "auto" : "smooth" });
 
   // Arrow keys, Home and End move the selection like a tab list; only the selected option is a tab stop.
   const selectedIndex = Math.max(0, options.findIndex(option => option.value === value));
@@ -106,5 +115,8 @@ export default function SegmentedControl({ options, value, onValueChange, label,
         <span className={styles.label}>{option.icon && <span className={styles.icon} aria-hidden="true">{option.icon}</span>}{option.label}{option.accessory}</span>
       </button>)}
     </div>
+    {(more.start || more.end) && ([-1, 1] as const).map(direction => <button key={direction} type="button" className={styles.more} data-side={direction < 0 ? "start" : "end"} data-visible={(direction < 0 ? more.start : more.end) || undefined} tabIndex={-1} aria-hidden="true" onClick={() => scrollMore(direction)}>
+      <Icon icon={direction < 0 ? ArrowLeft01Icon : ArrowRight01Icon} size={16} />
+    </button>)}
   </div>;
 }

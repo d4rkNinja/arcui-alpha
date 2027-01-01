@@ -13,6 +13,7 @@ import { TextShimmer } from '../../components/typography/text-shimmer/text-shimm
 import { GlideHighlight } from '../../design-system/motion/indicator'
 import { InsightChart } from './ai-insight-card-chart'
 import styles from './ai-insight-card.module.css'
+import { BlockState, type BlockStatus } from '../dashboards/stat-row-state'
 
 export interface InsightMetric {
   label: string
@@ -74,6 +75,10 @@ export interface AiInsightCardProps {
   model?: { label: string; icon?: ReactNode } | null
   /** Class on the card root. */
   className?: string
+  /** Which data state to show over the block's data. */
+  status?: BlockStatus
+  /** Called by the retry button of the failed state. */
+  onRetry?: () => void
 }
 
 const plain = (n: number) => n.toLocaleString('en-US')
@@ -147,7 +152,7 @@ const chunks = [4, 6, 3, 5, 7]
 type Phase = 'closed' | 'thinking' | 'streaming' | 'done' | 'error'
 
 /** A figure that explains itself: this period against the last, a written reason that streams in, ranked drivers and numbered markers on the days they show. Sample data. */
-export function AiInsightCard({
+export function AiInsightCard({ status = 'ready', onRetry,
   metric = sampleMetric,
   insight = sampleInsight,
   followUps = sampleFollowUps,
@@ -255,12 +260,13 @@ export function AiInsightCard({
         <p className={styles.title}>
           <span>{metric.label}</span> <span className={styles.period}>{metric.period}</span>
         </p>
-        <Button type="button" variant={open ? 'secondary' : 'primary'} size="sm" aria-expanded={open} aria-controls={panelId} onClick={onMain}>
+        <Button type="button" variant={open ? 'secondary' : 'primary'} size="sm" aria-expanded={open} aria-controls={panelId} onClick={onMain} disabled={status !== 'ready' || metric.series.length === 0}>
           {busy ? <Square size={iconSize.xs} fill="currentColor" aria-hidden="true" /> : open ? <ChevronUp size={iconSize.sm} aria-hidden="true" /> : <Sparkles size={iconSize.sm} aria-hidden="true" />}
           {label}
         </Button>
       </header>
 
+      <BlockState status={status} onRetry={onRetry} blank={metric.series.length === 0} subject="this metric" emptyTitle="No data for this period" emptyDescription="An explanation is available once there are figures to compare.">
       <div className={styles.figure}>
         <span className={styles.value}>{format(metric.value)}</span>
         <span className={styles.chip} data-tone={tone}>
@@ -356,6 +362,7 @@ export function AiInsightCard({
           )}
         </footer>
       )}
+      </BlockState>
       <p className={styles.sr} role="status" aria-live="polite">{announce}</p>
     </section>
   )

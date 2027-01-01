@@ -63,6 +63,15 @@ export function Progress({ value = 0, max = 100, label, showValue = false, detai
     return () => controls.stop();
   }, [percentage, progress, reduce]);
   const enter: Transition = reduce ? { duration: 0 } : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] };
+  // Each name gets the width up to halfway to its neighbours, so it wraps under its own tick and two names never meet.
+  const points = (milestones ?? []).map(milestone => Math.min(Math.max(milestone.at / safeMax, 0), 1));
+  const ordered = [...points].sort((a, b) => a - b);
+  const roomFor = (at: number) => {
+    const index = ordered.indexOf(at);
+    const left = at - (index > 0 ? (ordered[index - 1]! + at) / 2 : 0);
+    const right = (index < ordered.length - 1 ? (ordered[index + 1]! + at) / 2 : 1) - at;
+    return at >= 1 ? left : at <= 0 ? right : Math.min(left, right) * 2;
+  };
   const classes = [styles.progress, className].filter(Boolean).join(" ");
   return <div {...props} className={classes} data-size={size} data-complete={complete ? "" : undefined} data-indeterminate={indeterminate ? "" : undefined} role="progressbar" aria-label={label ?? "Progress"} aria-valuemin={0} aria-valuemax={safeMax} aria-valuenow={indeterminate ? undefined : safeValue} aria-valuetext={indeterminate ? undefined : `${percentage}%`}>
     {(label || showValue) ? <div className={styles.meta}>
@@ -78,7 +87,7 @@ export function Progress({ value = 0, max = 100, label, showValue = false, detai
       {milestones?.map(milestone => <span key={milestone.label} className={styles.tick} aria-hidden="true" data-reached={!indeterminate && safeValue >= milestone.at ? "" : undefined} style={{ "--at": Math.min(Math.max(milestone.at / safeMax, 0), 1) } as CSSProperties} />)}
     </div>
     {milestones?.length ? <ol className={styles.milestones}>
-      {milestones.map(milestone => <li key={milestone.label} data-reached={!indeterminate && safeValue >= milestone.at ? "" : undefined} data-end={milestone.at >= safeMax ? "" : undefined} data-start={milestone.at <= 0 ? "" : undefined} style={{ "--at": Math.min(Math.max(milestone.at / safeMax, 0), 1) } as CSSProperties}>{milestone.label}</li>)}
+      {milestones.map((milestone, index) => <li key={milestone.label} data-reached={!indeterminate && safeValue >= milestone.at ? "" : undefined} data-end={milestone.at >= safeMax ? "" : undefined} data-start={milestone.at <= 0 ? "" : undefined} style={{ "--at": points[index]!, "--room": roomFor(points[index]!) } as CSSProperties}>{milestone.label}</li>)}
     </ol> : null}
     {detail ? <div className={styles.detail}>{detail}</div> : null}
   </div>;

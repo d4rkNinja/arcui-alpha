@@ -255,9 +255,9 @@ export function JobMonitor(props: JobMonitorProps) {
       >
         <ChartHeadline
           loading={props.loading}
-          text={shownTrain === undefined ? '-' : undefined}
+          // Printed in place: the loss changes about every second, and rolling digits would rarely be at rest to read.
+          figure={shownTrain === undefined ? '-' : shownTrain.toFixed(2)}
           value={shownTrain}
-          decimals={2}
           unit="training loss"
           change={change}
           goodDirection="down"

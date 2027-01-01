@@ -46,7 +46,7 @@ Built from: `segmented-control`.
 
 ## Tokens
 
-`--accent`, `--control-height-md`, `--danger`, `--foreground`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--border-strong`, `--control-height-md`, `--danger`, `--foreground`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
@@ -54,15 +54,19 @@ Follows the density mode through `--control-height-md`, `--space-4`.
 
 ## Motion
 
-- Presets: `collapse`, `transitions`.
+- Presets: `collapse`, `swap`, `transitions`.
 - Entrances and exits are animated and can be interrupted.
-- Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
+
+## Accessibility
+
+- Handles `Escape`, `ArrowRight`, `ArrowDown`, `ArrowLeft`, `ArrowUp`, `Home`, `End`.
 
 ## Responsive
 
 - Adapts to its container width.
+- Grows targets to 44px on touch screens.
 
 ## Anti-patterns
 

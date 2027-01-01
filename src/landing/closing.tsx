@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { Button } from '../components/actions/button/button'
 import { CopyButton } from '../components/actions/copy-button/copy-button'
 import SegmentedControl from '../components/inputs/segmented-control/segmented-control'
-import { AnimatedCounter } from '../components/data-display/animated-counter/animated-counter'
 import { findItem, items } from '../examples/catalog'
 import { installCommand, REGISTRY_URL } from '../documentation/item-page'
 import { LazyMount, Reveal, WordReveal } from './reveal'
@@ -28,16 +27,16 @@ export function AiSection() {
       <header className={s.head}>
         <h2 id="ai-title" className={s.h2} tabIndex={-1}><WordReveal text="Components for agents that do real work" /></h2>
         <Reveal as="p" className={s.sub} index={1}>
-          <AnimatedCounter animateOnView value={ai.length} label="AI items" /> items cover prompts, streamed answers, tool calls, approvals, memory and recovery. They run on sample data here and take your own through props.
+          {ai.length} AI items cover prompts, streamed answers, tool calls, approvals, memory and recovery. They run on sample data here and take your own through props.
         </Reveal>
       </header>
       <div className={s.aiGrid}>
         {picks.map(([name, title, text], i) => (
           <Reveal key={name} index={i} className={s.aiCard}>
-            <h3 className={s.h4}>{title}</h3>
-            <p className={s.sub}>{text}</p>
+            <h3 className={s.h3}>{title}</h3>
+            <p className={s.aiText}>{text}</p>
             <div className={s.stage}><LazyMount height="var(--landing-stage-min)"><Demo name={name} /></LazyMount></div>
-            <a className={s.link} href={`#/item/${name}`}>Open in the docs</a>
+            <a className={s.link} href={`#/item/${name}`}>Open {title.toLowerCase()} in the docs</a>
           </Reveal>
         ))}
       </div>
@@ -62,13 +61,21 @@ export function Install() {
         <Reveal as="li" index={0}>
           <h3 className={s.h4}>Set up the project</h3>
           <p>Writes the registry entry to <code>components.json</code>, installs the tokens and motion engine, and adds the agent skills.</p>
-          <Command value={init} label="Copy setup command" />
+          <div className={s.stepEnd}>
+            <Command value={init} label="Copy setup command" />
+            <p className={s.sample}>Run it once in the root of your project.</p>
+          </div>
         </Reveal>
         <Reveal as="li" index={1}>
           <h3 className={s.h4}>Add an item</h3>
-          <SegmentedControl label="Example item" value={name} onValueChange={setName} overflow="scroll" options={examples.map((n) => ({ value: n, label: n }))} />
-          <Command value={add} label="Copy add command" />
-          <p className={s.sample}>The registry lives at <code>{REGISTRY_URL}</code>. Pick any name from the docs.</p>
+          <p>Pick an example. The command copies that item and whatever it depends on.</p>
+          <div className={s.stepChoice}>
+            <SegmentedControl label="Example item" value={name} onValueChange={setName} overflow="scroll" options={examples.map((n) => ({ value: n, label: n }))} />
+          </div>
+          <div className={s.stepEnd}>
+            <Command value={add} label="Copy add command" />
+            <p className={s.sample}>The registry lives at <code>{REGISTRY_URL}</code>. Pick any name from the docs.</p>
+          </div>
         </Reveal>
       </ol>
     </section>
@@ -86,6 +93,8 @@ function Command({ value, label }: { value: string; label: string }) {
 }
 
 export function Facts() {
+  // Nothing is shown until figures have been measured. An empty or pending card is not a fact.
+  if (!facts.rows.length) return null
   return (
     <section id="facts" className={s.section} aria-labelledby="facts-title">
       <header className={s.head}>

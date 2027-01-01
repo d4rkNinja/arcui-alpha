@@ -40,6 +40,7 @@ import { RecoveryRetryFlow } from './components/ui-system/components/ai/recovery
 | `autoplay` | `boolean` | `false` | Start playing on mount. Ignored under reduced motion. |
 | `status` | `LoadStatus` | `'ready'` | Shows a loading or error view in place of the flow. |
 | `onRetry` | `() => void` |  | Called when the error view's retry button is pressed. |
+| `onCancel` | `(at: number) => void` |  | Called with the moment, in milliseconds, at which a call in progress was cancelled. |
 
 ## Composition
 
@@ -49,11 +50,11 @@ Built from: `button`, `segmented-control`, `switch`.
 
 ## Tokens
 
-`--control-height-sm`, `--danger`, `--radius-control`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--control-height-sm`, `--danger`, `--radius-panel`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-sm`, `--radius-control`, `--space-3`, `--space-4`.
+Follows the density mode through `--control-height-sm`, `--radius-panel`, `--space-3`, `--space-4`.
 
 ## Motion
 

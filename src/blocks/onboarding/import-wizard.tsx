@@ -318,6 +318,8 @@ export function ImportWizard({
   const [attempt, setAttempt] = useState(0)
   const [note, setNote] = useState('')
   const title = useRef<HTMLHeadingElement>(null)
+  const actions = useRef<HTMLDivElement>(null)
+  const hadFile = useRef(false)
   const review = useRef<HTMLDivElement>(null)
   const moved = useRef(false)
 
@@ -476,6 +478,16 @@ export function ImportWizard({
   useEffect(() => {
     if (moved.current) title.current?.focus({ preventScroll: true })
   }, [step, finished])
+
+  // Choosing or removing a file takes the pressed button away, so focus moves to the action that replaces it.
+  const hasFile = !!file
+  useEffect(() => {
+    if (hasFile === hadFile.current) return
+    hadFile.current = hasFile
+    if (step !== 0 || document.activeElement !== document.body) return
+    const buttons = actions.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')
+    buttons?.[buttons.length - 1]?.focus({ preventScroll: true })
+  }, [hasFile, step])
 
   const [one, many] = noun
   const nounFor = (n: number) => (n === 1 ? one : many)
@@ -704,7 +716,7 @@ export function ImportWizard({
         </AnimatePresence>
       </Height>
 
-      <div className={s.actions}>
+      <div ref={actions} className={s.actions}>
         {step === 0 && !file && (
           <Button variant="secondary" onClick={loadSample}>
             <FileSpreadsheet size={iconSize.md} aria-hidden /> Use sample file

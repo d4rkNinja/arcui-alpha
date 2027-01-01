@@ -20,6 +20,10 @@ import { CohortRetention } from './components/ui-system/blocks/analytics/cohort-
 <CohortRetention />
 ```
 
+## Variants
+
+- `status`: `BlockStatus`
+
 ## Props
 
 ### CohortRetention
@@ -31,12 +35,14 @@ import { CohortRetention } from './components/ui-system/blocks/analytics/cohort-
 | `cohorts` | `RetentionCohort[]` | `COHORTS` | Cohorts, oldest first. |
 | `defaultSegment` | `SegmentKey` | `'All'` | Group shown first. |
 | `defaultView` | `'heatmap' \| 'curves'` | `'heatmap'` | Heatmap or curves on first render. |
+| `status` | `BlockStatus` | `'ready'` | Which data state to show over the block's data. |
+| `onRetry` | `() => void` |  | Called by the retry button of the failed state. |
 
 ## Composition
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `segmented-control`.
+Built from: `segmented-control`, `stat-row`.
 Used by: `analytics-platform`.
 
 ## Tokens

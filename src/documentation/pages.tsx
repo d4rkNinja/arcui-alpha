@@ -14,6 +14,7 @@ import { SearchField } from '../components/inputs/search-field/search-field'
 import { ChipGroup } from '../components/inputs/chip-group/chip-group'
 import { CodeBlock } from '../components/data-display/code-block/code-block'
 import { MetricCard } from '../components/data-display/metric-card/metric-card'
+import { EmptyState } from '../components/feedback/empty-state/empty-state'
 import { StatusDot } from '../components/data-display/status-dot/status-dot'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/disclosure/tabs/tabs'
 import { findItem, items, searchText, type Item, type Kind } from '../examples/catalog'
@@ -21,13 +22,14 @@ import changelog from '../../CHANGELOG.md?raw'
 import { installCommand, REGISTRY_URL } from './item-page'
 import s from './docs.module.css'
 
-const Page = ({ title, lead, children }: { title: string; lead: string; children?: React.ReactNode }) => (
-  <motion.div className={s.page} {...enter}>
+/** `narrow` keeps guides and notes at a reading width instead of stretching across the whole column. */
+const Page = ({ title, lead, narrow, children }: { title: string; lead: string; narrow?: boolean; children?: React.ReactNode }) => (
+  <motion.div className={narrow ? `${s.page} ${s.guide}` : s.page} {...enter}>
     <header className={s.pageHead}><h1 className={s.h1}>{title}</h1><p className={s.lead}>{lead}</p></header>
     {children}
   </motion.div>
 )
-const Code = ({ children, language = 'bash' }: { children: string; language?: string }) => <CodeBlock code={children} language={language} />
+const Code = ({ children, language = 'bash', filename = 'Terminal' }: { children: string; language?: string; filename?: string }) => <CodeBlock code={children} language={language} filename={filename} />
 const count = (kind: Kind) => items.filter((i) => i.kind === kind).length
 
 /** The panel on the overview: a small workspace composed from the library itself, live and interactive. */
@@ -49,15 +51,15 @@ function HeroPanel() {
   return (
     <Tabs value={tab} onValueChange={setTab}>
       <div className={s.heroPanel}>
-        <div className={s.heroPanelHead}>
+        <div className={s.heroPanelRow}>
           <TabsList aria-label="Panel metric">
             <TabsTrigger value="revenue">Revenue</TabsTrigger>
             <TabsTrigger value="usage">Usage</TabsTrigger>
             <TabsTrigger value="activity">Activity</TabsTrigger>
           </TabsList>
-          <span style={{ marginInlineStart: 'auto', display: 'inline-flex' }}><StatusDot status="online" label="Sample" size="sm" /></span>
+          <span className={s.pushEnd}><StatusDot status="online" label="Sample" size="sm" /></span>
         </div>
-        <div className={s.heroPanelBody}>
+        <div>
           {Object.entries(series).map(([key, data]) => (
             <TabsContent key={key} value={key}>
               <MetricCard
@@ -73,13 +75,23 @@ function HeroPanel() {
             </TabsContent>
           ))}
         </div>
-        <div className={s.heroPanelFoot}>
+        <div className={s.heroPanelRow}>
           <Button size="sm" status={status} successLabel="Simulated" onClick={publish}>Simulate publish</Button>
-          <span style={{ marginInlineStart: 'auto', display: 'inline-flex' }}><Switch label="Alerts" checked={alerts} onCheckedChange={setAlerts} /></span>
+          <span className={s.pushEnd}><Switch label="Alerts" checked={alerts} onCheckedChange={setAlerts} /></span>
         </div>
       </div>
     </Tabs>
   )
+}
+
+/**
+ * A template brands its whole document when it mounts, so its thumbnail runs in a preview frame of its own. Rendered in
+ * place it would change, and save, the accent and brand the visitor picked for this site.
+ */
+function TemplateFrame({ name, title }: { name: string; title: string }) {
+  const theme = useTheme()
+  const query = new URLSearchParams({ embed: '1', theme: theme.resolved, density: theme.density, ...(theme.reducedMotion ? { motion: 'reduced' } : {}) })
+  return <iframe className={s.cropFrame} src={`#/preview/${name}?${query}`} title={`${title} thumbnail`} tabIndex={-1} />
 }
 
 /** One item rendered live inside a listing card, inert and cropped. Mounts when it nears the viewport. */
@@ -101,12 +113,12 @@ function Thumb({ item }: { item: Item }) {
   const Demo = item.Demo
   return (
     <div className={s.crop} ref={ref}>
-      <div className={s.cropInner} data-kind={item.kind} inert>
-        {near && (
-          <Suspense fallback={null}>
+      <div className={s.cropInner} data-kind={item.kind} inert aria-hidden="true">
+        {near && (item.kind === 'template' ? <TemplateFrame name={item.name} title={item.title} /> : (
+          <Suspense fallback={<p className={s.cropLoading}>Loading preview</p>}>
             <Demo />
           </Suspense>
-        )}
+        ))}
       </div>
     </div>
   )
@@ -138,7 +150,7 @@ export function Overview() {
         </div>
         <motion.div {...arrive(2)}><HeroPanel /></motion.div>
       </div>
-      <section>
+      <section className={s.sectionHead}>
         <h2 className={s.h2}>Everything renders live</h2>
         <p className={s.lead}>Open a preview to try the interactions, inspect the code and install the component.</p>
       </section>
@@ -151,13 +163,13 @@ export function Overview() {
 export function Gallery() {
   const featured = ['button', 'line-chart', 'dialog', 'kanban', 'command-palette', 'sortable-data-table', 'morph-select', 'animated-counter'].map((n) => findItem(n)).filter((i): i is Item => !!i)
   return (
-    <ul className={s.previewGrid}>
+    <ul className={`${s.previewGrid} ${s.featured}`}>
       {featured.map((i) => (
         <li key={i.name}>
-          <a className={s.previewCard} href={`#/item/${i.name}`}>
+          <div className={s.previewCard}>
             <Thumb item={i} />
-            <span className={s.previewMeta}><strong>{i.title}</strong><span>{categoryLabel(i.category)}</span></span>
-          </a>
+            <a className={s.previewMeta} href={`#/item/${i.name}`}><strong>{i.title}</strong><span>{categoryLabel(i.category)}</span></a>
+          </div>
         </li>
       ))}
     </ul>
@@ -166,12 +178,12 @@ export function Gallery() {
 
 export function GettingStarted() {
   return (
-    <Page title="Getting started" lead="Works with Vite, Next.js and any React 19 TypeScript app.">
+    <Page narrow title="Getting started" lead="Works with Vite, Next.js and any React 19 TypeScript app.">
       <h2 className={s.h2}>1. Initialise</h2>
       <Code>{'npx github:d4rkNinja/arcui-alpha init'}</Code>
       <p>This writes the registry entry to components.json, installs the tokens and motion engine once, adds the agent skills and prints the root setup. After editing the installed tokens.ts, run <code>ui-system tokens</code>.</p>
       <h2 className={s.h2}>2. Wrap your app</h2>
-      <Code>{"import { ThemeProvider } from '@/components/ui-system/design-system/themes/theme-provider'\n\n<ThemeProvider initial={{ appearance: 'system', accent: 'pine', density: 'default' }}>\n  <App />\n</ThemeProvider>"}</Code>
+      <Code language="tsx" filename="main.tsx">{"import { ThemeProvider } from '@/components/ui-system/design-system/themes/theme-provider'\n\n<ThemeProvider initial={{ appearance: 'system', accent: 'pine', density: 'default' }}>\n  <App />\n</ThemeProvider>"}</Code>
       <h2 className={s.h2}>3. Add what you need</h2>
       <Code>{`${installCommand('dialog')}\n${installCommand('line-chart')}\n${installCommand('saas-app')}`}</Code>
     </Page>
@@ -216,6 +228,12 @@ export function DesignSystem() {
     </Page>
   )
 }
+const capital = (value: string) => value.charAt(0).toUpperCase() + value.slice(1)
+/** A visible name above a control. The control keeps the same accessible name, so the text is hidden from readers. */
+const ThemeField = ({ label, children }: { label: string; children: React.ReactNode }) => (
+  <div className={s.themeField}><span className={s.fieldLabel} aria-hidden="true">{label}</span>{children}</div>
+)
+
 export function Themes() {
   const theme = useTheme()
   const [custom, setCustom] = useState<Record<string, string>>({})
@@ -228,38 +246,44 @@ export function Themes() {
   return (
     <Page title="Themes" lead="Appearance, accent, density, brand shape and motion apply to everything on this site at once.">
       <section className={s.themeControls} aria-label="Theme controls">
-        <div className={s.toolbar}>
-          <SegmentedControl label="Appearance" value={theme.appearance} onValueChange={(v) => theme.set({ appearance: v as typeof theme.appearance })} options={['system', 'light', 'dark'].map((v) => ({ value: v, label: v }))} />
-          <SegmentedControl label="Density" value={theme.density} onValueChange={(v) => theme.set({ density: v as typeof theme.density })} options={Object.keys(tokens.density).map((v) => ({ value: v, label: v }))} />
-          <SegmentedControl label="Brand shape" value={theme.brand} onValueChange={(v) => theme.set({ brand: v })} options={Object.keys(tokens.brands).map((v) => ({ value: v, label: v }))} />
+        <div className={s.themeFields}>
+          <ThemeField label="Appearance">
+            <SegmentedControl label="Appearance" value={theme.appearance} onValueChange={(v) => theme.set({ appearance: v as typeof theme.appearance })} options={['system', 'light', 'dark'].map((v) => ({ value: v, label: capital(v) }))} />
+          </ThemeField>
+          <ThemeField label="Density">
+            <SegmentedControl label="Density" value={theme.density} onValueChange={(v) => theme.set({ density: v as typeof theme.density })} options={Object.keys(tokens.density).map((v) => ({ value: v, label: capital(v) }))} />
+          </ThemeField>
+          <ThemeField label="Brand shape">
+            <SegmentedControl label="Brand shape" value={theme.brand} onValueChange={(v) => theme.set({ brand: v })} options={Object.keys(tokens.brands).map((v) => ({ value: v, label: capital(v) }))} />
+          </ThemeField>
         </div>
-        <ChipGroup label="Accent" multiple={false} value={[theme.accent]} onValueChange={(v) => v[0] && theme.set({ accent: v[0] as typeof theme.accent })} options={Object.keys(tokens.accent).map((a) => ({ value: a, label: a }))} />
+        <ThemeField label="Accent">
+          <ChipGroup label="Accent" multiple={false} value={[theme.accent]} onValueChange={(v) => v[0] && theme.set({ accent: v[0] as typeof theme.accent })} options={Object.keys(tokens.accent).map((a) => ({ value: a, label: capital(a) }))} />
+        </ThemeField>
         <Switch label="Reduced motion" checked={theme.reducedMotion} onCheckedChange={(v) => theme.set({ reducedMotion: v })} />
       </section>
-      <section aria-label="Live preview of the current theme">
+      <section className={s.sectionHead} aria-label="Live preview of the current theme">
         <h2 className={s.h2}>Every choice, everywhere at once</h2>
+        <p className={s.muted}>Sample data.</p>
         <div className={s.proofGrid}>
+          <MetricCard label="Monthly revenue" value={48200} prefix="$" context="Last 8 weeks" change="+12% vs last month" trend={[31, 34, 33, 38, 41, 39, 44, 48]} goal={60000} />
           <div className={s.proofCard}>
-            <MetricCard label="Monthly revenue" value={48200} prefix="$" context="Sample data, last 8 weeks" change="+12% vs last month" trend={[31, 34, 33, 38, 41, 39, 44, 48]} goal={60000} />
-          </div>
-          <div className={s.proofCard}>
-            <div className={s.proofStack}>
-              <strong className={s.proofTitle}>Publish report</strong>
-              <Input label="Report name" defaultValue="Weekly revenue" />
-              <div className={s.proofRow}>
-                <Button size="sm">Publish</Button>
-                <Button size="sm" variant="soft">Save draft</Button>
-                <span style={{ marginInlineStart: 'auto' }}><Switch label="Alerts" defaultChecked /></span>
-              </div>
+            <strong className={s.proofTitle}>Publish report</strong>
+            <Input label="Report name" defaultValue="Weekly revenue" />
+            <Switch label="Email the team" defaultChecked />
+            <div className={s.proofActions}>
+              <Button size="sm">Publish</Button>
+              <Button size="sm" variant="soft">Save draft</Button>
+              <Button size="sm" variant="ghost">Cancel</Button>
             </div>
           </div>
           <div className={s.proofCard}>
-            <div className={s.proofStack}>
-              <strong className={s.proofTitle}>Team status</strong>
-              {([['online', 'Emma Collins', 'In the studio'], ['busy', 'Ava Mitchell', 'In a review'], ['away', 'Noah Park', 'Back Monday']] as const).map(([status, name, note]) => (
-                <span key={name} className={s.proofRow}><StatusDot status={status} size="sm" /><span>{name}</span><span className={s.muted} style={{ marginInlineStart: 'auto' }}>{note}</span></span>
+            <strong className={s.proofTitle}>Team status</strong>
+            <ul className={s.proofList}>
+              {([['online', 'Emma Collins', 'In the studio'], ['busy', 'Ava Mitchell', 'In a review'], ['away', 'Noah Park', 'Back Monday'], ['offline', 'Owen Blake', 'On leave']] as const).map(([status, name, note]) => (
+                <li key={name} className={s.proofRow}><StatusDot status={status} size="sm" /><span>{name}</span><span className={`${s.muted} ${s.pushEnd}`}>{note}</span></li>
               ))}
-            </div>
+            </ul>
           </div>
         </div>
       </section>
@@ -267,7 +291,7 @@ export function Themes() {
       <div className={s.cols}>
         {['radius-control', 'radius-panel', 'space-4', 'text-sm', 'duration-standard', 'link-accent'].map((t) => <Input key={t} label={`--${t}`} placeholder="CSS value" value={custom[t] ?? ''} onChange={(e) => set(t, e.target.value)} />)}
       </div>
-      <Code language="css">{css}</Code>
+      <Code language="css" filename="overrides.css">{css}</Code>
       <div><Button variant="secondary" onClick={() => Object.keys(custom).forEach((k) => set(k, ''))}>Reset tokens</Button></div>
     </Page>
   )
@@ -313,9 +337,9 @@ export function Animation() {
   return (
     <Page title="Animation system" lead="Try the motion presets used across the library. Replay a single example or run them together.">
       <div><Button onClick={() => { setRun(run + 1); setWide(!wide); setStep(step ? 0 : 1) }}>Replay all</Button></div>
-      <div className={`${s.cols} ${s.motionGrid}`}>
+      <div className={s.motionGrid}>
         {demos.map(([name, label, demo]) => (
-          <section key={name}>
+          <section key={name} className={s.demoCard}>
             <header className={s.demoHead}>
               <h2 className={s.h2}>{name}</h2>
               {replayable.includes(name) && !reduced && (
@@ -326,7 +350,7 @@ export function Animation() {
               )}
             </header>
             <p className={s.muted}>{label}</p>
-            <div key={replayable.includes(name) ? `${run}-${replays[name] ?? 0}` : name}>{demo}</div>
+            <div className={s.demoStage}><div key={replayable.includes(name) ? `${run}-${replays[name] ?? 0}` : name}>{demo}</div></div>
           </section>
         ))}
       </div>
@@ -357,18 +381,18 @@ export function Listing({ title, lead, kinds, animated, ai }: { title: string; l
           <p className={s.muted} role="status">{shown.length ? `${shown.length} of ${pool.length}` : 'No matches'}</p>
         </div>
       </div>
-      {!shown.length && <div><Button variant="secondary" onClick={() => { setQuery(''); setCategory('all'); setOrigin('all') }}>Clear filters</Button></div>}
+      {!shown.length && <EmptyState title="No items match" description="Try a shorter search, or another category or source." action={<Button variant="secondary" onClick={() => { setQuery(''); setCategory('all'); setOrigin('all') }}>Clear filters</Button>} />}
       <ul className={s.previewGrid}>
         {shown.map((i) => (
           <li key={i.name}>
-            <a className={s.previewCard} href={`#/item/${i.name}`}>
+            <div className={s.previewCard}>
               <Thumb item={i} />
-              <span className={s.previewMeta}>
+              <a className={s.previewMeta} href={`#/item/${i.name}`}>
                 <span className={s.previewTitle}><strong>{i.title}</strong><span>{categoryLabel(i.category)}</span></span>
                 {i.description && <span className={s.previewDescription}>{i.description}</span>}
                 {i.aka.length > 0 && <span className={s.previewAlias}>Arc: {i.aka[0]}</span>}
-              </span>
-            </a>
+              </a>
+            </div>
           </li>
         ))}
       </ul>
@@ -378,9 +402,9 @@ export function Listing({ title, lead, kinds, animated, ai }: { title: string; l
 
 export function Installation() {
   return (
-    <Page title="Installation guides" lead="The registry is shadcn compatible. Items pull in their own utilities, tokens, motion presets and packages.">
+    <Page narrow title="Installation guides" lead="The registry is shadcn compatible. Items pull in their own utilities, tokens, motion presets and packages.">
       <h2 className={s.h2}>Register the namespace</h2>
-      <Code>{`{ "registries": { "@ui-system": "${REGISTRY_URL}/{name}.json" } }`}</Code>
+      <Code language="json" filename="components.json">{`{ "registries": { "@ui-system": "${REGISTRY_URL}/{name}.json" } }`}</Code>
       <h2 className={s.h2}>Vite</h2>
       <Code>{`npm create vite@latest my-app -- --template react-ts\ncd my-app\nnpx github:d4rkNinja/arcui-alpha init\n${installCommand('button')}`}</Code>
       <h2 className={s.h2}>Next.js</h2>
@@ -395,18 +419,18 @@ export function Installation() {
 
 export function AiIntegration() {
   return (
-    <Page title="AI integration" lead="Project skills teach coding agents to find, install and compose these items instead of writing new UI.">
+    <Page narrow title="AI integration" lead="Project skills teach coding agents to find, install and compose these items instead of writing new UI.">
       <h2 className={s.h2}>Install with skills.sh</h2>
       <Code>{'npx skills add d4rkNinja/arcui-alpha --skill arc-ui'}</Code>
       <p>Select your agent or add <code>-g</code> for all projects. Restart your agent and use <code>$arc-ui</code> in Codex or <code>/arc-ui</code> in Claude Code. The skill includes the guides, catalogues and checks. Update it with <code>npx skills update arc-ui</code>.</p>
-      <Code>{'$arc-ui Build a searchable multi-select filter toolbar with a calendar.'}</Code>
+      <Code language="text" filename="Agent prompt">{'$arc-ui Build a searchable multi-select filter toolbar with a calendar.'}</Code>
       <h2 className={s.h2}>Separate project skills</h2>
       <p>The ui-system skill inspects the project, searches registry/index.json, installs items, applies tokens and motion, composes the feature, then runs the checks. Supporting skills cover discovery, design system rules, animation, charts, responsive layout, accessibility and templates. The <code>ui-catalog-components</code> and <code>ui-catalog-blocks</code> skills say when to use each item, and hold one reference file per item with its props, tokens, density, motion and anti-patterns. They are plain Markdown and Node, so any agent or editor can use them; they live in <code>.agents/skills</code> and <code>.claude/skills</code>.</p>
       <h2 className={s.h2}>Update separate project skills</h2>
       <p>Install missing files and see which existing files differ. Review those files before using <code>--overwrite</code> to replace them. Your components and dependencies stay unchanged.</p>
       <Code>{'npx github:d4rkNinja/arcui-alpha skills'}</Code>
       <p>Use <code>ui-navigation</code> to choose between a standalone <a href="#/item/sidebar">Sidebar</a> and a complete <a href="#/item/sidebar-shell">Sidebar Shell</a>, connect routes and check mobile navigation.</p>
-      <Code>{'$ui-navigation Connect my workspace routes to a compact rail with mobile tabs.'}</Code>
+      <Code language="text" filename="Agent prompt">{'$ui-navigation Connect my workspace routes to a compact rail with mobile tabs.'}</Code>
       <h2 className={s.h2}>Verification skills</h2>
       <Code>{'node .agents/skills/ui-verify-tokens/scripts/check-tokens.mjs src\nnode .agents/skills/ui-verify-reuse/scripts/check-reuse.mjs src\nnode .agents/skills/ui-verify-motion/scripts/check-motion.mjs src\nnode .agents/skills/ui-visual-review/scripts/visual.mjs --base http://localhost:5173\nnode .agents/skills/ui-responsive/scripts/responsive.mjs --base http://localhost:5173\nnode .agents/skills/ui-accessibility/scripts/accessibility.mjs --base http://localhost:5173'}</Code>
       <p>The browser checks need Playwright in the project.</p>
@@ -451,4 +475,4 @@ function Markdown({ md }: { md: string }) {
   return <article className={s.prose}>{nodes}</article>
 }
 
-export const Changelog = () => <Page title="Changelog" lead="Release notes."><Markdown md={changelog} /></Page>
+export const Changelog = () => <Page narrow title="Changelog" lead="Release notes."><Markdown md={changelog} /></Page>

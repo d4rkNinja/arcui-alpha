@@ -10,6 +10,7 @@ import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { cx, seeded } from '../../utilities/cx'
 import { Button } from '../../components/actions/button/button'
 import s from './kpi-drilldown.module.css'
+import { BlockState, type BlockStatus } from '../dashboards/stat-row-state'
 
 export type KpiFormat = 'currency' | 'count' | 'percent'
 export type KpiRange = '7' | '30' | '90'
@@ -56,6 +57,10 @@ export interface KpiDrilldownProps {
   title?: string
   /** Class on the root. */
   className?: string
+  /** Which data state to show over the block's data. */
+  status?: BlockStatus
+  /** Called by the retry button of the failed state. */
+  onRetry?: () => void
 }
 
 const DAYS = 180
@@ -359,8 +364,8 @@ function clips(stage: HTMLElement | null, card: HTMLElement | undefined): { from
 const REST = { from: 'inset(0px 0px 0px 0px round 0px)', full: 'inset(0px 0px 0px 0px round 0px)' }
 
 /** Metric cards that grow into a full detail chart with a period comparison and a breakdown table, then fold back into the same card. Sample data. */
-export function KpiDrilldown({
-  kpis: items = kpis,
+export function KpiDrilldown({ status = 'ready', onRetry,
+  kpis: input = kpis,
   dimensions = breakdownDimensions,
   end = '2026-09-17',
   defaultRange = '30',
@@ -369,6 +374,8 @@ export function KpiDrilldown({
   title = 'Business overview',
   className,
 }: KpiDrilldownProps) {
+  const blank = input.length === 0
+  const items = blank ? kpis : input
   const uid = useId()
   const reduced = useReducedMotion()
   const [range, setRange] = useState<string>(defaultRange)
@@ -440,6 +447,7 @@ export function KpiDrilldown({
         </div>
       </header>
 
+      <BlockState status={status} onRetry={onRetry} blank={blank} subject="business figures" emptyTitle="No measures yet" emptyDescription="Cards appear once a measure has at least one day of data.">
       <motion.div ref={stage} className={s.stage} initial={false} animate={{ height }} transition={reduced ? transitions.instant : transitions.layout}>
         <ul ref={grid} className={s.list} data-away={view ? true : undefined} inert={view ? true : undefined}>
           {views.map((v) => (
@@ -489,6 +497,7 @@ export function KpiDrilldown({
           )}
         </AnimatePresence>
       </motion.div>
+      </BlockState>
     </section>
   )
 }

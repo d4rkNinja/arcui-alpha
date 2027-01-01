@@ -10,7 +10,7 @@ import { Button } from '../../actions/button/button'
 import { Switch } from '../../inputs/switch/switch'
 import { InlineCounter } from '../../kit/kit'
 import { between, group, rng, useKeepFocus, type LoadStatus } from '../sim/sim'
-import { SampleNote, StateView, Swap, sim } from '../sim/sim-parts'
+import { Legend, SampleNote, StateView, Swap, sim } from '../sim/sim-parts'
 import s from './context-compaction.module.css'
 
 type Kind = 'system' | 'user' | 'assistant' | 'tool' | 'summary'
@@ -25,6 +25,7 @@ const labels: Record<Exclude<Kind, 'system' | 'summary'>, string[]> = {
   tool: ['Search results, 8 hits', 'File read, client.ts', 'Test output, 5 cases', 'Schema response', 'Lint report'],
 }
 const kindName: Record<Kind, string> = { system: 'System', user: 'You', assistant: 'Assistant', tool: 'Tool', summary: 'Summary' }
+const kindColor: Record<Kind, string> = { system: 'var(--border-strong)', user: 'var(--series-1)', assistant: 'var(--series-2)', tool: 'var(--series-3)', summary: 'var(--foreground)' }
 
 /** The nth block of the conversation, a pure function of the seed. */
 function makeBlock(seed: number, n: number): ContextBlock {
@@ -131,6 +132,10 @@ export function ContextCompaction({ seed = 3, capacity = 8000, threshold = 0.85,
   const latest = state.compactions[0]
   const panel = useKeepFocus<HTMLDivElement>()
   const saved = state.compactions.reduce((n, c) => n + c.before - c.after, 0)
+  // What the next compaction would give back, worked out by running it on the current state.
+  const projected = candidates.size ? compact(state) : state
+  const freeing = used - total(projected.blocks)
+  const byKind = (Object.keys(kindName) as Kind[]).map((k) => ({ name: kindName[k], color: kindColor[k], value: total(state.blocks.filter((b) => b.kind === k)) })).filter((x) => x.value)
   const tone = ratio >= 0.95 ? 'danger' : ratio >= threshold ? 'warning' : undefined
 
   // A full window stops the stream, so the button never offers to stop something that is not running.
@@ -193,21 +198,27 @@ export function ContextCompaction({ seed = 3, capacity = 8000, threshold = 0.85,
                   ))}
                 </AnimatePresence>
               </div></div>
+              {/* The tokens a compaction just gave back, held for a moment and then drawn in. */}
+              {!reduced && latest && (
+                <span key={latest.id} className={s.freed} aria-hidden="true" style={{ left: `${ratio * 100}%`, width: `${((latest.before - latest.after) / capacity) * 100}%` }}>
+                  &minus;{group(latest.before - latest.after)}
+                </span>
+              )}
               <span className={s.mark} style={{ left: `${threshold * 100}%` }} aria-hidden="true" />
             </div>
-            <p className={s.caption}>Striped blocks merge next. The line marks {Math.round(threshold * 100)}%, where automatic compaction runs.</p>
+            <Legend label="Tokens by kind" items={byKind.map((x) => ({ ...x, value: group(x.value) }))} />
+            <p className={s.caption}>{freeing > 0 ? `Compacting now would merge the ${candidates.size} striped blocks and free ${group(freeing)} tokens.` : 'Nothing left to merge.'} The line at {Math.round(threshold * 100)}% is where automatic compaction runs.</p>
           </div>
 
           <div className={s.controls} role="group" aria-label="Window controls">
             <Button variant="primary" onClick={() => dispatch({ type: 'compact' })} disabled={!candidates.size}><Shrink size={iconSize.md} aria-hidden="true" />Compact now</Button>
             <Button variant="secondary" data-focus-home onClick={add}><Plus size={iconSize.md} aria-hidden="true" />Add message</Button>
-            <Button variant="secondary" onClick={() => setFeeding((v) => !v)} aria-pressed={feeding}>
+            <Button variant="ghost" iconOnly aria-pressed={feeding} aria-label={feeding ? 'Stop stream' : 'Stream messages'} title={feeding ? 'Stop stream' : 'Stream messages'} onClick={() => setFeeding((v) => !v)}>
               <Swap id={feeding ? 'pause' : 'play'}>{feeding ? <Pause size={iconSize.md} aria-hidden="true" /> : <Play size={iconSize.md} aria-hidden="true" />}</Swap>
-              {feeding ? 'Stop stream' : 'Stream messages'}
             </Button>
             <Button variant="ghost" iconOnly aria-label="Reset window" onClick={reset}><RotateCcw size={iconSize.md} aria-hidden="true" /></Button>
-            <span className={s.auto}><Switch label="Compact automatically" checked={auto} onCheckedChange={toggleAuto} /></span>
           </div>
+          <Switch label="Compact automatically" checked={auto} onCheckedChange={toggleAuto} />
 
           <div>
             <AnimatePresence initial={false}>

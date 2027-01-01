@@ -186,6 +186,8 @@ export function BrushChart({ data, label, unit = "", formatValue = value => grou
   }, [points]);
   const events = useMemo(() => annotations.map(item => ({ ...item, t: time(item.date) })).sort((a, b) => a.t - b.t), [annotations]);
   const empty = points.length < 2;
+  // A window needs two ends, so one reading is not "no data" and says so.
+  const emptyText = points.length === 1 ? "One reading so far. A range needs two." : emptyLabel;
   const first = points[0]?.t ?? 0, lastT = points[points.length - 1]?.t ?? 1;
   const whole: [number, number] = [first, lastT];
   const fit = ([start, end]: [number, number]): [number, number] => {
@@ -397,9 +399,9 @@ export function BrushChart({ data, label, unit = "", formatValue = value => grou
     edge = Math.max(edge, px + 12);
   });
   const announce = reading ? `${formatDate(new Date(reading.t))}, ${format(reading.value)}${eventAt ? `. ${eventAt.label}` : ""}` : "";
-  const summary = empty ? `${label}. ${emptyLabel}.` : `${label}, ${shortDate.format(first)} to ${shortDate.format(lastT)}. Showing ${windowText}.`;
+  const summary = empty ? `${label}. ${emptyText}` : `${label}, ${shortDate.format(first)} to ${shortDate.format(lastT)}. Showing ${windowText}.`;
 
-  return <ChartFrame loading={loading} empty={empty} message={emptyLabel} shape="line"><figure ref={figure} className={[styles.figure, className].filter(Boolean).join(" ")} aria-label={label}>
+  return <ChartFrame loading={loading} empty={empty} message={emptyText} shape="line"><figure ref={figure} className={[styles.figure, className].filter(Boolean).join(" ")} aria-label={label}>
     <div className={styles.chart} data-active={tipOn || undefined}>
       <div ref={plot} className={styles.plot} style={{ height: plotH }} role="group" tabIndex={empty ? -1 : 0} aria-roledescription="chart" aria-label={`${label}, ${windowText}. Use left and right arrows to read values.`}
         onPointerMove={onPlotMove} onPointerDown={event => { if (event.pointerType !== "mouse") { event.currentTarget.setPointerCapture?.(event.pointerId); setActive(nearest(event.clientX)); } }}

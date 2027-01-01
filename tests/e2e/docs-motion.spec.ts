@@ -3,7 +3,8 @@ import { expect, test } from '@playwright/test'
 test('inert overview previews keep the page at the top', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 870 })
   await page.goto('/#/overview')
-  await page.locator('a[href="#/item/command-palette"] [inert] button').first().waitFor({ state: 'attached' })
+  // The preview sits beside the card link, so links are never nested inside links.
+  await page.locator('li:has(a[href="#/item/command-palette"]) [inert] button').first().waitFor({ state: 'attached' })
   expect(await page.evaluate(() => window.scrollY)).toBe(0)
 })
 

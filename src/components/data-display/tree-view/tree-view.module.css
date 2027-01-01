@@ -40,3 +40,6 @@
 @media (hover: hover) and (pointer: fine) { .item:hover { color: var(--foreground); } .item[aria-selected="true"]:hover { color: var(--link-accent); } }
 @media (pointer: coarse) { .tree { --tree-row: var(--touch-target); } }
 @media (prefers-reduced-motion: reduce) { .item, .icon, .tree[data-dragging] .row { transition: none; } }
+
+/* A phone has no room for wide steps: deep folders indent less so their names stay readable. */
+@media (max-width: 400px) { .tree { --tree-step: var(--space-3); } .item { gap: var(--space-1-5); } }

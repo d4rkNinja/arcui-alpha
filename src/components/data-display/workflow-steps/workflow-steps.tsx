@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { AlertCircle, Check, ChevronDown, GitBranch, Play, Plus, Search, Square, X } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
+import { morphFade } from '../../../design-system/motion/motion-tokens'
 import { collapse, fade, transitions } from '../../../design-system/motion/presets'
 import { ElasticIndicator, GlideHighlight } from '../../../design-system/motion/indicator'
 import { cx } from '../../../utilities/cx'
@@ -433,7 +434,7 @@ export function WorkflowSteps({
               </span>
               <span className={styles.status}>
                 <AnimatePresence mode="popLayout" initial={false}>
-                  <motion.span key={st} className={styles.statusInner} {...(reduced ? {} : fade)}>
+                  <motion.span key={st} className={styles.statusInner} {...morphFade(reduced)}>
                     {st === 'running' && <span className={styles.spin} aria-hidden="true" />}
                     {st === 'done' && <Check size={iconSize.sm} aria-hidden="true" className={styles.okIcon} />}
                     {st === 'failed' && <AlertCircle size={iconSize.sm} aria-hidden="true" className={styles.badIcon} />}
@@ -560,7 +561,7 @@ export function WorkflowSteps({
       <footer className={styles.foot}>
         <p className={styles.footNote}>
           <AnimatePresence mode="popLayout" initial={false}>
-            <motion.span key={runState.text} className={styles.runInner} {...(reduced ? {} : fade)}>{runState.icon}{runState.text}</motion.span>
+            <motion.span key={runState.text} className={styles.runInner} {...morphFade(reduced)}>{runState.icon}{runState.text}</motion.span>
           </AnimatePresence>
         </p>
         {editable && !loading && steps.length > 0 && catalog.length > 0 && (

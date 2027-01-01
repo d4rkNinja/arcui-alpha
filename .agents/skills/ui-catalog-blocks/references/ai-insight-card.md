@@ -20,6 +20,10 @@ import { AiInsightCard } from './components/ui-system/blocks/analytics/ai-insigh
 <AiInsightCard />
 ```
 
+## Variants
+
+- `status`: `BlockStatus`
+
 ## Props
 
 ### AiInsightCard
@@ -35,12 +39,14 @@ import { AiInsightCard } from './components/ui-system/blocks/analytics/ai-insigh
 | `source` | `{ label: string; icon?: ReactNode } \| null` | `{ label: 'Sample billing data` | Data source in the footer. Pass null to hide it. |
 | `model` | `{ label: string; icon?: ReactNode } \| null` |  | Model in the footer. Pass null to hide it. |
 | `className` | `string` |  | Class on the card root. |
+| `status` | `BlockStatus` | `'ready'` | Which data state to show over the block's data. |
+| `onRetry` | `() => void` |  | Called by the retry button of the failed state. |
 
 ## Composition
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`, `text-shimmer`.
+Built from: `button`, `stat-row`, `text-shimmer`.
 
 ## Tokens
 

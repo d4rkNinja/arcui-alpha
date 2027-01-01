@@ -20,6 +20,10 @@ import { AccountClusters } from './components/ui-system/blocks/analytics/account
 <AccountClusters />
 ```
 
+## Variants
+
+- `status`: `BlockStatus`
+
 ## Props
 
 ### AccountClusters
@@ -29,12 +33,14 @@ import { AccountClusters } from './components/ui-system/blocks/analytics/account
 | `count` | `number` | `1860` | Number of sample accounts on the map. |
 | `defaultGroup` | `GroupKey` | `'all'` | Grouping shown first: all (one cluster), plan, region, health or industry. |
 | `className` | `string` |  | Class on the root. |
+| `status` | `BlockStatus` | `'ready'` | Which data state to show over the block's data. |
+| `onRetry` | `() => void` |  | Called by the retry button of the failed state. |
 
 ## Composition
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`, `empty-state`, `segmented-control`.
+Built from: `button`, `segmented-control`, `stat-row`.
 
 ## Tokens
 

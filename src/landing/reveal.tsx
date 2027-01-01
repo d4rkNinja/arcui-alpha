@@ -25,7 +25,7 @@ export function LazyMount({ children, height, className }: { children: ReactNode
   const [ref, near] = useNear<HTMLDivElement>('480px')
   return (
     <div ref={ref} className={className} style={{ minHeight: height }}>
-      {near && <Suspense fallback={null}>{children}</Suspense>}
+      {near && <Suspense fallback={<p className={`${s.sample} ${s.lazyWait}`}>Loading demo</p>}><div className={s.lazyIn}>{children}</div></Suspense>}
     </div>
   )
 }

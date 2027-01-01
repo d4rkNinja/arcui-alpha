@@ -31,7 +31,7 @@ export function layoutSankey(flows: Flow[], width: number, height: number) {
   const columns = Math.max(...depth.values()) + 1
   const total = (n: string) => Math.max(flows.filter((f) => f.to === n).reduce((a, f) => a + f.value, 0), flows.filter((f) => f.from === n).reduce((a, f) => a + f.value, 0))
   const perColumn = Array.from({ length: columns }, (_, c) => names.filter((n) => depth.get(n) === c))
-  const gap = 12
+  const gap = Math.min(12, (height * 0.3) / Math.max(1, Math.max(...perColumn.map((col) => col.length)) - 1))
   const scale = Math.min(...perColumn.map((col) => (height - gap * (col.length - 1)) / col.reduce((a, n) => a + total(n), 0)))
   const nodes = perColumn.flatMap((col, c) => {
     let y = 0
@@ -130,16 +130,19 @@ function arrange(nodes: SankeyNode[], links: SankeyLink[], W: number, H: number,
   const cols = Math.max(0, ...col) + 1
   const members = Array.from({ length: cols }, (_, c) => nodes.map((_, i) => i).filter((i) => col[i] === c && value[i] > 0))
   const cross = vertical ? W : H
-  const k = Math.min(...members.filter((m) => m.length).map((m) => (cross - GAP * (m.length - 1)) / m.reduce((sum, i) => sum + value[i], 0)))
+  // A crowded column narrows its gaps, so the gaps never take the whole plot and leave the flows no width.
+  const gapOf = (count: number) => Math.min(GAP, (cross * 0.3) / Math.max(1, count - 1))
+  const k = Math.min(...members.filter((m) => m.length).map((m) => (cross - gapOf(m.length) * (m.length - 1)) / m.reduce((sum, i) => sum + value[i], 0)))
   const room = vertical ? 44 : 0
   const spacing = cols > 1 ? ((vertical ? H : W - gutter) - NODE - room) / (cols - 1) : 0
   const placed: ANode[] = nodes.map((n, i) => ({ ...n, c: col[i], main: col[i] * spacing, pos: 0, len: value[i] * (Number.isFinite(k) ? k : 0), value: value[i], root: -1 }))
   for (const m of members) {
-    const used = m.reduce((sum, i) => sum + placed[i].len, 0) + GAP * Math.max(0, m.length - 1)
+    const gap = gapOf(m.length)
+    const used = m.reduce((sum, i) => sum + placed[i].len, 0) + gap * Math.max(0, m.length - 1)
     let at = vertical ? (cross - used) / 2 : cross - used
     for (const i of m) {
       placed[i].pos = at
-      at += placed[i].len + GAP
+      at += placed[i].len + gap
     }
   }
   const roots = placed.filter((n) => n.c === 0 && n.value > 0)
@@ -588,17 +591,22 @@ export function SankeyChart({
                   // Upright, each name gets the room up to the midpoint with its neighbours and wraps inside it.
                   let anchor = 0
                   let lines: string[] = []
+                  // A column too crowded to name every node leaves the names to the pointer, the keyboard and the table.
+                  let quiet = !vertical && len < 14
                   if (vertical) {
                     const column = arr.nodes.filter((o) => o.c === n.c && o.value > 0).sort((a, b) => a.pos - b.pos)
                     const room = Math.max(4, Math.floor(W / column.length / 7.6))
-                    const widths = column.map((o) => Math.max(formatValue(o.value).length, ...wrapLabel(o.label, room).map((l) => l.length)) * 7.6)
+                    const widths = column.map((o) => Math.max(formatValue(o.value).length, ...wrapLabel(o.label, room).map((l) => l.length)) * 7.6 + 4)
                     lines = wrapLabel(n.label, room)
                     anchor = spread(column.map((o) => o.pos + o.len / 2), widths, W)[column.findIndex((o) => o.id === n.id)] ?? mid
+                    quiet = widths.reduce((sum, w) => sum + w, 0) > W
+                    if (quiet) anchor = clamp(mid, widths[column.findIndex((o) => o.id === n.id)]! / 2, W - widths[column.findIndex((o) => o.id === n.id)]! / 2)
                   }
+                  if (quiet && hot && lit.has(i)) quiet = false
                   return (
                     <g key={n.id} className={s.node} data-dim={(hot && !lit.has(i)) || undefined} onPointerEnter={(e) => e.pointerType === 'mouse' && setHover({ kind: 'node', i })} onClick={() => pin({ kind: 'node', i })}>
                       <rect className={s.nodeBar} x={bx} y={by} width={bw} height={bh} rx={3} style={{ fill: nodeFill(n) }} />
-                      {vertical ? (
+                      {quiet ? null : vertical ? (
                         <>
                           <text className={s.name} textAnchor="middle">{lines.map((line, at) => <tspan key={at} x={anchor} y={n.main + NODE + 16 + at * 15}>{line}</tspan>)}</text>
                           <text className={s.value} x={anchor} y={n.main + NODE + 18 + lines.length * 15} textAnchor="middle">{formatValue(n.value)}</text>

@@ -39,7 +39,7 @@ Built from: `agent-approvals`, `animated-counter`, `button`, `segmented-control`
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--accent-soft`, `--border-strong`, `--card-edge`, `--card-shadow`, `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--danger`, `--field-bg`, `--field-border`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--shadow-raised`, `--success`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--accent-line`, `--accent-soft`, `--card-edge`, `--card-shadow`, `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--danger`, `--field-bg`, `--field-border`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--shadow-raised`, `--success`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 

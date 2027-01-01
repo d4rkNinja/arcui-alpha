@@ -101,3 +101,7 @@ a.cta:active { transform: scale(.97); }
 @media print {
   .inner[data-reveal="waiting"] > * { translate: none; }
 }
+
+/* The row under the pointer is traced across every column, so a value is never read against the wrong feature. */
+.table { position: relative; isolation: isolate; }
+.rowGlide { z-index: -1; border-radius: var(--radius-md); background: var(--highlight); }

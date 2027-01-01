@@ -47,15 +47,15 @@ Built from: `animated-counter`, `button`, `combobox`, `copy-button`, `date-picke
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--card-pad`, `--chip-height`, `--chip-pad-x`, `--chip-radius`, `--control-height-md`, `--control-height-sm`, `--field-bg`, `--field-border`, `--field-height`, `--foreground`, `--radius-control`, `--radius-surface`, `--ring`, `--shadow-resting`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-line`, `--accent-soft`, `--border-strong`, `--card-pad`, `--chip-height`, `--chip-pad-x`, `--chip-radius`, `--control-height-sm`, `--field-bg`, `--field-border`, `--field-height`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--ring-strong`, `--shadow-control`, `--shadow-control-hover`, `--shadow-resting`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--card-pad`, `--chip-height`, `--control-height-md`, `--control-height-sm`, `--field-height`, `--radius-control`, `--radius-surface`, `--space-3`, `--space-4`, `--space-5`, `--space-8`.
+Follows the density mode through `--card-pad`, `--chip-height`, `--control-height-sm`, `--field-height`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-3`, `--space-4`, `--space-5`, `--space-8`.
 
 ## Motion
 
-- Presets: `collapse`, `swap`, `transitions`.
+- Presets: `collapse`, `fade`, `swap`, `transitions`.
 - Entrances and exits are animated and can be interrupted.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.

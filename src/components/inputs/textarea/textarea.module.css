@@ -2,8 +2,10 @@
 /* No row gap: grid tracks clamp a negative margin at zero, so a closed message row would still pay the gap. Each row carries its own space instead. */
 .field { display: grid; min-width: 0; }
 .field label { margin-bottom: var(--field-gap); font-size: var(--text-sm); font-weight: var(--weight-medium); }
-.control { width: 100%; min-height: calc(var(--field-height) * 3); resize: vertical; border: var(--border-width) solid var(--field-border); border-radius: var(--radius-control); padding: var(--space-3) var(--field-pad-x); background: var(--focus-edge) / 0% var(--border-width-thick), var(--field-bg); box-shadow: var(--field-shadow); color: var(--foreground); font: var(--weight-regular) var(--text-field) / var(--leading-body) var(--font-body); outline: none; transition: var(--transition-field); }
+.control { width: 100%; min-height: calc(var(--field-height) * 3); resize: vertical; border: var(--border-width) solid var(--field-border); border-radius: var(--radius-panel); padding: var(--space-3) var(--field-pad-x); background: var(--focus-edge) / 0% var(--border-width-thick), var(--field-bg); box-shadow: var(--field-shadow); color: var(--foreground); font: var(--weight-regular) var(--text-field) / var(--leading-body) var(--font-body); outline: none; transition: var(--transition-field); }
 .control::placeholder { color: var(--text-muted); }
+/* The native resize grip sits in the end corner. A round brand would cut it off, so that one corner stays tight while it can be dragged. */
+@media (pointer: fine) { .control:not([data-auto], :disabled) { border-end-end-radius: min(var(--radius-panel), var(--radius-sm)); } }
 @media (hover: hover) and (pointer: fine) { .control:hover:not(:disabled, :focus, [aria-invalid="true"]) { border-color: var(--field-border-hover); } }
 .control:focus:not(:disabled) { border-color: var(--accent-line); background-size: 100% var(--border-width-thick); }
 .control[aria-invalid="true"] { border-color: var(--danger); background: linear-gradient(var(--danger), var(--danger)) no-repeat center bottom / 100% var(--border-width-thick), var(--field-bg); }

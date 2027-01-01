@@ -58,3 +58,4 @@
 @media (prefers-reduced-motion: reduce) {
   .line, .area { transition: none; }
 }
+.data { display: flex; flex-direction: column; gap: var(--space-6); }

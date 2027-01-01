@@ -69,6 +69,7 @@ Follows the density mode through `--button-height`, `--card-pad`, `--radius-cont
 
 - Adapts to its container width.
 - Has breakpoints for narrow screens.
+- Grows targets to 44px on touch screens.
 
 ## Anti-patterns
 

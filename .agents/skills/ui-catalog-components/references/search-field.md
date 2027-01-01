@@ -42,17 +42,19 @@ export function MemberFilter() {
 | `loading` | `boolean` | `false` | The search is running: the glass becomes a spinner. |
 | `resultCount` | `number` |  | How many matches the current text has. Shown in the field and announced politely while there is a value. |
 | `hideLabel` | `boolean` | `false` | Keep the label for screen readers only, when a heading or placeholder already says what is being searched. Defaults to false. |
+| `description` | `string` |  | A quiet line under the field, such as what the search covers. An error replaces it. |
+| `error` | `string` |  | Why the search failed. Marks the field invalid and says so under it. |
 
 ## Composition
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
-Built from: `animated-counter`, `avatar`, `button`.
+Built from: `animated-counter`, `avatar`, `button`, `segmented-control`.
 Used by: `crm-contacts`, `faq-section`, `file-manager`, `filter-builder`, `filter-toolbar`, `gantt-timeline`, `help-center`, `inbox-triage`, `integration-connect`, `invoice-studio`, `kanban-board`, `knowledge-base` and 10 more.
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--accent-soft`, `--card-edge`, `--card-pad`, `--card-shadow`, `--chip-height`, `--control-height-lg`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-gap`, `--field-height`, `--field-pad-x`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-panel`, `--ring`, `--surface`, `--surface-muted`, `--text-muted`
+`--accent`, `--accent-line`, `--accent-soft`, `--border-strong`, `--card-edge`, `--card-pad`, `--card-shadow`, `--chip-height`, `--control-height-lg`, `--danger`, `--danger-text`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-gap`, `--field-height`, `--field-pad-x`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-panel`, `--ring`, `--surface`, `--surface-muted`, `--text-muted`
 
 ## Density
 
@@ -60,7 +62,7 @@ Follows the density mode through `--card-pad`, `--chip-height`, `--control-heigh
 
 ## Motion
 
-- Presets: `enter`, `fade`, `transitions`.
+- Presets: `collapse`, `enter`, `fade`, `transitions`.
 - Entrances and exits are animated and can be interrupted.
 - Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.

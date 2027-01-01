@@ -6,7 +6,7 @@
 
 .head { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); }
 .titleBox { min-width: 0; }
-.name { margin: 0; font: var(--weight-medium) var(--text-2xl) / var(--leading-tight) var(--font-display); letter-spacing: var(--tracking-tight); }
+.name { margin: 0; font: var(--weight-medium) var(--text-2xl) / var(--leading-tight) var(--font-display); font-variant-numeric: lining-nums; letter-spacing: var(--tracking-tight); }
 .sub { margin: var(--space-1) 0 0; }
 .provider { font-weight: var(--weight-medium); }
 .idRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
@@ -22,7 +22,9 @@
 
 .hero { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; padding-block: var(--space-4); border-block: var(--border-width) solid var(--border-subtle); }
 .bill { margin: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-1) var(--space-2); }
-.billValue { font: var(--weight-medium) var(--text-4xl) / var(--leading-tight) var(--font-display); font-variant-numeric: tabular-nums; }
+.billValue { font: var(--weight-medium) var(--text-4xl) / var(--leading-tight) var(--font-display); font-variant-numeric: lining-nums tabular-nums; }
+/* The shared inline counter resets the figure style on its own span, so lining figures are restated on it. */
+.billValue > span > span:last-child { font-variant-numeric: lining-nums tabular-nums; }
 .volume { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .volumeHead { display: flex; justify-content: space-between; gap: var(--space-3); }
 .volumeHead label { font-weight: var(--weight-medium); }
@@ -34,7 +36,8 @@
 .slider::-moz-range-thumb { width: var(--slider-thumb); height: var(--slider-thumb); border: var(--border-width-medium) solid var(--accent); border-radius: var(--radius-pill); background: var(--surface); box-shadow: var(--shadow-control); }
 .slider:focus-visible { outline: var(--border-width-thick) solid var(--accent); outline-offset: calc(var(--unit) * 0.5); }
 .priceList { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); margin: 0; }
-.priceList > div, .fact { display: grid; align-content: start; gap: var(--space-0-5); }
+/* Values share a baseline even when one label wraps on a narrow screen. */
+.priceList > div, .fact { display: grid; align-content: space-between; gap: var(--space-0-5); }
 .priceList dt, .fact dt { color: var(--text-secondary); }
 .priceList dd { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
 
@@ -45,7 +48,7 @@
 .layer[data-hidden] { height: 0; overflow: hidden; opacity: 0; pointer-events: none; visibility: hidden; transition: opacity var(--duration-exit) var(--ease-exit), visibility calc(var(--duration-instant) * 0) linear var(--duration-exit); }
 
 .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); margin: 0; }
-.fact dd { position: relative; margin: 0; min-height: 1.3em; font: var(--weight-medium) var(--text-xl) / 1.3 var(--font-display); font-variant-numeric: tabular-nums; }
+.fact dd { position: relative; margin: 0; min-height: 1.3em; font: var(--weight-medium) var(--text-xl) / 1.3 var(--font-display); font-variant-numeric: lining-nums tabular-nums; }
 .factValue { display: block; }
 .bench { display: flex; flex-direction: column; overflow-x: clip; }
 .row { display: grid; grid-template-columns: calc(var(--unit) * 26) minmax(0, 1fr) 4ch; align-items: center; column-gap: var(--space-4); min-height: var(--control-height-lg); }

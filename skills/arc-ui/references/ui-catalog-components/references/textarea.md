@@ -51,11 +51,11 @@ Used by: `agent-session`, `batch-column`, `cancel-flow`, `code-review`, `contact
 
 ## Tokens
 
-`--accent-line`, `--border-strong`, `--card-edge`, `--card-pad`, `--card-shadow`, `--danger`, `--danger-text`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-gap`, `--field-height`, `--field-pad-x`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-panel`, `--surface`, `--surface-muted`, `--text-muted`, `--warning-text`
+`--accent-line`, `--border-strong`, `--card-edge`, `--card-pad`, `--card-shadow`, `--danger`, `--danger-text`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-gap`, `--field-height`, `--field-pad-x`, `--field-shadow`, `--foreground`, `--radius-panel`, `--surface`, `--surface-muted`, `--text-muted`, `--warning-text`
 
 ## Density
 
-Follows the density mode through `--card-pad`, `--field-height`, `--radius-control`, `--radius-panel`, `--space-10`, `--space-3`, `--space-4`, `--space-8`.
+Follows the density mode through `--card-pad`, `--field-height`, `--radius-panel`, `--space-10`, `--space-3`, `--space-4`, `--space-8`.
 
 ## Motion
 

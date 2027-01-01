@@ -20,17 +20,28 @@
 
 .content { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--space-6); pointer-events: none; }
 .content > * { pointer-events: auto; }
-.cover { display: grid; justify-items: center; gap: var(--space-1); text-align: center; }
-.fan { display: flex; justify-content: center; margin-bottom: var(--space-5); }
+.cover { isolation: isolate; display: grid; justify-items: center; gap: var(--space-1); text-align: center; }
+.fan { display: flex; justify-content: center; margin-bottom: var(--space-6); }
+/* --at runs from -2 to 2: it sets each print's lean and drop, so one rule draws the whole hand. */
 .fan > span {
-  width: calc(var(--unit) * 18);
-  height: calc(var(--unit) * 23);
+  --spread: 1;
+  --off: max(var(--at), var(--at) * -1);
+  flex: none;
+  width: calc(var(--unit) * 24);
+  height: calc(var(--unit) * 30);
+  margin-inline: calc(var(--unit) * -4);
   border-radius: var(--radius-panel);
   box-shadow: var(--shadow-raised), 0 0 0 var(--border-width-heavy) var(--surface);
+  transform: translate(calc(var(--at) * (var(--spread) - 1) * var(--space-8) + var(--px, 0) * var(--space-2)), calc(var(--off) * var(--off) * var(--space-1) + var(--py, 0) * var(--space-1))) rotate(calc(var(--at) * 6deg * var(--spread) + var(--px, 0) * 2deg));
+  transition: translate var(--duration-considered) var(--ease-enter), opacity var(--duration-considered) var(--ease-enter), transform var(--duration-standard) var(--ease-standard);
 }
-.fan > span:nth-child(1) { transform: translate(calc(var(--space-4) + var(--px, 0) * var(--space-2)), calc(var(--space-2) + var(--py, 0) * var(--space-1))) rotate(calc(-9deg + var(--px, 0) * -2deg)); }
-.fan > span:nth-child(2) { z-index: var(--z-raised); transform: translate(calc(var(--px, 0) * var(--space-1)), calc(var(--py, 0) * var(--space-1) * -1)); }
-.fan > span:nth-child(3) { transform: translate(calc(var(--space-4) * -1 + var(--px, 0) * var(--space-2)), calc(var(--space-2) + var(--py, 0) * var(--space-1))) rotate(calc(9deg + var(--px, 0) * 2deg)); }
+/* The hand is dealt from the middle once, on first paint. */
+@starting-style { .fan > span { opacity: 0; translate: 0 var(--distance-lg); } }
+.fan > span:nth-child(2), .fan > span:nth-child(4) { z-index: var(--z-raised); transition-delay: var(--delay-follow), var(--delay-follow), 0s; }
+.fan > span:nth-child(1), .fan > span:nth-child(5) { transition-delay: var(--delay-intent), var(--delay-intent), 0s; }
+.fan > span:nth-child(3) { z-index: calc(var(--z-raised) + 1); }
+@media (hover: hover) and (pointer: fine) { .field:hover .fan > span { --spread: 1.35; } }
+.field:focus-visible .fan > span { --spread: 1.35; }
 
 .title { margin: 0; font-family: var(--font-display); font-size: var(--text-2xl); font-weight: var(--weight-medium); letter-spacing: var(--tracking-tight); }
 .sub { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); }
@@ -55,6 +66,7 @@
 
 @media (max-width: 30rem) {
   .root { height: calc(var(--unit) * 100); }
+  .fan > span { width: calc(var(--unit) * 18); height: calc(var(--unit) * 23); }
 }
 @media (prefers-reduced-motion: reduce) {
   .fan > span { transition: none; }

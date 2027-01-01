@@ -37,11 +37,11 @@ Built from: `button`, `copy-button`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--border-strong`, `--control-height-sm`
+`--accent`, `--border-strong`, `--control-height-sm`
 
 ## Density
 
-Follows the density mode through `--control-height-sm`, `--space-3`, `--space-4`.
+Follows the density mode through `--control-height-sm`, `--space-3`, `--space-4`, `--space-6`.
 
 ## Motion
 
@@ -53,6 +53,10 @@ Follows the density mode through `--control-height-sm`, `--space-3`, `--space-4`
 
 - Handles `ArrowLeft`, `ArrowRight`.
 - Announces results to screen readers.
+
+## Responsive
+
+- Grows targets to 44px on touch screens.
 
 ## Anti-patterns
 

@@ -62,6 +62,10 @@ export function WorkspaceSidebar({ className, onNavigate, defaultCollapsed = fal
 }) {
   const reduced = useReducedMotion()
   const [collapsed, setCollapsed] = useState(defaultCollapsed)
+  // New contents fade in once the person has collapsed or expanded it, never on first render.
+  const [firstCollapsed] = useState(collapsed)
+  const [moved, setMoved] = useState(false)
+  if (!moved && collapsed !== firstCollapsed) setMoved(true)
   const [workspace, setWorkspace] = useState(workspaces[0].id)
   const [favs, setFavs] = useState(startFavorites)
   const [projects, setProjects] = useState(startProjects)
@@ -140,6 +144,7 @@ export function WorkspaceSidebar({ className, onNavigate, defaultCollapsed = fal
       className={cx(styles.root, className)}
       data-house=""
       data-collapsed={collapsed || undefined}
+      data-swap={moved ? (collapsed ? 'rail' : 'full') : undefined}
       aria-label="Workspace"
       initial={false}
       animate={{ width: collapsed ? 64 : 280 }}

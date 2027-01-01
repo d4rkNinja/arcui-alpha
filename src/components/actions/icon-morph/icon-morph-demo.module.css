@@ -4,6 +4,11 @@
 .highlight { z-index: -1; border-radius: calc(var(--radius-surface) - var(--space-2)); background: var(--highlight); }
 .cell { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); min-width: 0; padding: var(--space-4) var(--space-1); border: 0; border-radius: calc(var(--radius-surface) - var(--space-2)); background: transparent; color: var(--foreground); font: var(--weight-regular) var(--text-xs) / var(--leading-snug) var(--font-body); text-align: center; cursor: pointer; }
 .cell span { color: var(--text-muted); }
+/* The icon, not the cell, takes the press, so the morph starts from a pushed key. */
+.cell svg { transition: scale var(--duration-fast) var(--ease-standard); }
+.cell:active svg { scale: var(--scale-press-firm); }
+@media (pointer: coarse) { .cell { min-height: var(--touch-target); } }
+@media (prefers-reduced-motion: reduce) { .cell svg { transition: none; } .cell:active svg { scale: 1; } }
 .cell[aria-pressed="true"] span { color: var(--foreground); }
 .note { margin: 0; color: var(--text-muted); font-size: var(--text-xs); text-align: center; }
 @media (max-width: 360px) { .board { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

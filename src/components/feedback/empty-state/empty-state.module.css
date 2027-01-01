@@ -7,7 +7,7 @@
 .icon svg { width: var(--icon-xl); height: var(--icon-xl); }
 .body { display: flex; width: 100%; min-width: 0; flex-direction: column; align-items: center; }
 .frame { width: 100%; max-width: 100%; }
-.copy { display: flow-root; }
+.copy { display: flow-root; max-width: 100%; overflow-wrap: anywhere; }
 .root h3 { position: relative; margin: 0; color: var(--foreground); font-size: var(--text-lg); font-weight: var(--weight-medium); line-height: var(--leading-snug); }
 .root p { position: relative; max-width: calc(var(--unit) * 72); margin: var(--space-1) auto 0; color: var(--text-muted); font-size: var(--text-base); line-height: var(--leading-body); }
 /* Centered copy wraps into even lines, so a new description never leaves a single word hanging. */

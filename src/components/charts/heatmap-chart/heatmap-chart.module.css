@@ -2,9 +2,11 @@
 .contents { display: contents; }
 .head { align-self: center; overflow: hidden; color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-snug); text-align: center; white-space: nowrap; transition: color var(--duration-fast) var(--ease-standard); }
 .row { composes: head; padding-inline-end: var(--space-2); text-align: start; }
+/* Only every nth column is named when cells are narrow, so a name may spill evenly over its unnamed neighbours. */
+.head[role="columnheader"]:not(.row) { display: flex; justify-content: center; overflow: visible; }
 .head[data-on] { color: var(--foreground); font-weight: var(--weight-medium); }
 .cell { display: grid; min-width: 0; }
-.button { --fill: color-mix(in oklab, var(--series-1) calc(var(--level) * var(--level-factor, 1)), var(--surface-muted)); width: 100%; min-width: 0; height: var(--control-height-lg); padding: 0; border: 0; border-radius: var(--radius-control); color: var(--foreground); font: inherit; font-size: var(--text-sm); font-variant-numeric: tabular-nums; background: var(--fill); cursor: pointer; transition: scale var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard), background-color var(--duration-considered) var(--ease-standard); --focus-outline-offset: var(--border-width); }
+.button { --fill: color-mix(in oklab, var(--series-1) calc(var(--level) * var(--level-factor, 1)), var(--surface-muted)); width: 100%; min-width: 0; height: var(--control-height-lg); padding: 0; border: 0; border-radius: var(--radius-sm); color: var(--foreground); font: inherit; font-size: var(--text-sm); font-variant-numeric: tabular-nums; background: var(--fill); cursor: pointer; transition: scale var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard), background-color var(--duration-considered) var(--ease-standard); --focus-outline-offset: var(--border-width); }
 .button[data-on] { box-shadow: 0 0 0 var(--border-width-thick) var(--foreground); scale: var(--scale-drag); }
 .button[aria-pressed="true"] { box-shadow: 0 0 0 var(--border-width-thick) var(--accent), 0 0 0 var(--border-width-heavy) var(--surface) inset; }
 /* Fade the fill alone so values stay legible while a band is filtered. */

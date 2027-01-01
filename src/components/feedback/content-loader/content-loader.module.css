@@ -94,3 +94,8 @@
     animation: none;
   }
 }
+
+/* The failure eases in where the card was, so it reads as the answer to the load. */
+.failed > * { transition: opacity var(--duration-considered) var(--ease-enter), translate var(--duration-considered) var(--ease-enter); }
+@starting-style { .failed > * { opacity: 0; translate: 0 var(--distance-sm); } }
+@media (prefers-reduced-motion: reduce) { .failed > * { transition: none; } }

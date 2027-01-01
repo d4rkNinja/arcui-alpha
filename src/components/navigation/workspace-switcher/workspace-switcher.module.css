@@ -14,6 +14,12 @@
 .triggerClip { position: relative; display: block; min-width: 0; flex: 1; overflow: hidden; }
 .triggerMain { display: flex; width: 100%; min-width: 0; align-items: center; gap: var(--space-3); }
 .status { display: inline-flex; flex: none; color: var(--text-muted); }
+/* A sidebar column has less room than a page, so the tile and the gaps give way before the workspace name does. */
+@container workspaces (max-width: 16rem) {
+  .trigger { gap: var(--space-1); padding-inline: var(--space-2); }
+  .triggerMain { gap: var(--space-2); }
+  .triggerMain .tile { width: var(--control-height-sm); height: var(--control-height-sm); }
+}
 .shimmer { background: linear-gradient(90deg, var(--text-muted) 30%, var(--foreground) 50%, var(--text-muted) 70%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer var(--duration-ambient) linear infinite; }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 .spin { animation: spin calc(var(--duration-ambient) * 0.5) linear infinite; }

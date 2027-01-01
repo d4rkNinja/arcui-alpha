@@ -60,18 +60,18 @@ function DrawnCheck({ reduced }: { reduced: boolean }) {
   </svg>;
 }
 
-type FaceProps = { icon: ReactNode; text: string; done: boolean; width: MotionValue<number | "auto">; reduced: boolean; measure?: (node: HTMLSpanElement | null) => void };
+type FaceProps = { icon: ReactNode; text: string; done: boolean; width: MotionValue<number | "auto">; tilt: MotionValue<number>; reduced: boolean; measure?: (node: HTMLSpanElement | null) => void };
 
 /** Icon and label. The button renders it twice: once on the surface and once inside the fill, so the text changes colour exactly at the fill edge. */
-function Face({ icon, text, done, width, reduced, measure }: FaceProps) {
+function Face({ icon, text, done, width, tilt, reduced, measure }: FaceProps) {
   return <span className={styles.face}>
-    <span className={styles.iconSlot}>
+    <motion.span className={styles.iconSlot} style={{ rotate: tilt }}>
       <AnimatePresence initial={false}>
         <motion.span key={done ? "done" : "idle"} className={styles.iconPhase} initial={reduced ? fadeIn : iconIn} animate={rest} exit={reduced ? fadeOut : iconOut} transition={reduced ? { duration: 0 } : iconEnter}>
           {done ? <DrawnCheck reduced={reduced} /> : icon}
         </motion.span>
       </AnimatePresence>
-    </span>
+    </motion.span>
     <motion.span className={styles.labelFrame} style={{ width }}>
       {measure && <span ref={measure} className={styles.measure}>{text}</span>}
       <AnimatePresence mode="popLayout" initial={false}>
@@ -117,6 +117,8 @@ export function HoldToConfirm({ label, holdingLabel, confirmedLabel = "Done", on
   const scale = useMotionValue(1);
   const clipPath = useTransform(progress, value => `inset(0 ${((1 - Math.min(1, Math.max(0, value))) * 100).toFixed(3)}% 0 0)`);
   const [width, measure] = useLabelWidth(reduced);
+  /* The icon leans as the fill advances, like a lid being lifted, and settles upright once it is done. */
+  const tilt = useTransform(progress, value => (reduced || value >= 1 ? 0 : -24 * Math.max(0, value)));
   const source = useRef<"pointer" | "key" | null>(null);
   const pointerType = useRef("mouse");
   const fill = useRef<AnimationPlaybackControls | null>(null);
@@ -209,9 +211,9 @@ export function HoldToConfirm({ label, holdingLabel, confirmedLabel = "Done", on
         disabled={disabled} aria-disabled={done || undefined} aria-label={done ? confirmedLabel : label} aria-describedby={done ? undefined : hintId}
         onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release}
         onKeyDown={onKeyDown} onKeyUp={onKeyUp} onBlur={release} onContextMenu={event => event.preventDefault()}>
-        <Face icon={icon} text={text} done={done} width={width} reduced={reduced} measure={measure} />
+        <Face icon={icon} text={text} done={done} width={width} tilt={tilt} reduced={reduced} measure={measure} />
         <motion.span className={styles.fill} style={{ clipPath }} aria-hidden="true">
-          <Face icon={icon} text={text} done={done} width={width} reduced={reduced} />
+          <Face icon={icon} text={text} done={done} width={width} tilt={tilt} reduced={reduced} />
         </motion.span>
       </Button>
     </motion.span>

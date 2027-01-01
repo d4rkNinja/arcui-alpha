@@ -1,13 +1,21 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. Restyled: a sunken track with a lit, elastic pill. */
 /* The frame can shrink below its content inside flex and grid parents; the track then scrolls inside it. */
-.root { display: inline-flex; min-width: 0; max-width: 100%; flex-shrink: 1; border-radius: var(--radius-control); background: var(--surface-muted); box-shadow: var(--track-shadow); }
+.root { position: relative; display: inline-flex; min-width: 0; max-width: 100%; flex-shrink: 1; border-radius: var(--radius-control); background: var(--surface-muted); box-shadow: var(--track-shadow); }
 /* The track owns the stacking context so the travelling pill passes under every label. */
-.track { --fade-start: 0px; --fade-end: 0px; position: relative; isolation: isolate; display: flex; min-width: 0; gap: var(--space-0-5); overflow-x: auto; overscroll-behavior-x: contain; padding: var(--space-0-5); border-radius: inherit; scrollbar-width: none; -webkit-mask-image: linear-gradient(to right, transparent, var(--static-black) var(--fade-start), var(--static-black) calc(100% - var(--fade-end)), transparent); mask-image: linear-gradient(to right, transparent, var(--static-black) var(--fade-start), var(--static-black) calc(100% - var(--fade-end)), transparent); }
+.track { --fade-start: 0px; --fade-end: 0px; --clear-start: 0px; --clear-end: 0px; position: relative; isolation: isolate; display: flex; min-width: 0; gap: var(--space-0-5); overflow-x: auto; overscroll-behavior-x: contain; padding: var(--space-0-5); border-radius: inherit; scrollbar-width: none; -webkit-mask-image: linear-gradient(to right, transparent var(--clear-start), var(--static-black) var(--fade-start), var(--static-black) calc(100% - var(--fade-end)), transparent calc(100% - var(--clear-end))); mask-image: linear-gradient(to right, transparent var(--clear-start), var(--static-black) var(--fade-start), var(--static-black) calc(100% - var(--fade-end)), transparent calc(100% - var(--clear-end))); }
 .track::-webkit-scrollbar { display: none; }
-.track[data-fade-start] { --fade-start: var(--space-6); }
-.track[data-fade-end] { --fade-end: var(--space-6); }
-/* Items never change weight; only the pill travels and the label colour follows it. */
-.button { position: relative; flex: 0 0 auto; min-height: calc(var(--tab-height) - var(--space-0-5)); border: 0; border-radius: var(--indicator-radius); padding: 0 var(--tab-pad-x); background: transparent; color: var(--text-secondary); font: var(--weight-medium) var(--text-sm) / var(--leading-body) var(--font-body); white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color var(--duration-fast) var(--ease-standard), scale var(--duration-fast) var(--ease-standard); --focus-outline-offset: calc(-1 * var(--border-width-thick)); }
+/* Content is fully clear under the chevron, then fades in. */
+.track[data-fade-start] { --fade-start: var(--space-12); --clear-start: var(--space-6); }
+.track[data-fade-end] { --fade-end: var(--space-12); --clear-end: var(--space-6); }
+/* The cue that there is more: a chevron on the faded edge. It appears only on the side that has options out of view. */
+.more { position: absolute; top: 0; bottom: 0; z-index: var(--z-raised); display: grid; place-items: center; width: var(--space-8); border: 0; padding: 0; background: transparent; color: var(--foreground); cursor: pointer; opacity: 0; visibility: hidden; transition: opacity var(--duration-fast) var(--ease-standard), translate var(--duration-fast) var(--ease-standard), visibility var(--duration-fast); -webkit-tap-highlight-color: transparent; }
+.more[data-side="start"] { left: 0; border-radius: var(--radius-control) 0 0 var(--radius-control); translate: var(--space-1) 0; }
+.more[data-side="end"] { right: 0; border-radius: 0 var(--radius-control) var(--radius-control) 0; translate: calc(-1 * var(--space-1)) 0; }
+.more[data-visible] { opacity: 1; visibility: visible; translate: 0 0; }
+.more:active { scale: var(--press-scale); }
+/* The md track (segment plus its padding) is exactly as tall as a button, input or select beside it.
+   Items never change weight; only the pill travels and the label colour follows it. */
+.button { position: relative; flex: 0 0 auto; min-height: calc(var(--control-height-md) - var(--space-0-5) * 2); border: 0; border-radius: var(--indicator-radius); padding: 0 var(--tab-pad-x); background: transparent; color: var(--text-secondary); font: var(--weight-medium) var(--text-sm) / var(--leading-body) var(--font-body); white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color var(--duration-fast) var(--ease-standard), scale var(--duration-fast) var(--ease-standard); --focus-outline-offset: calc(-1 * var(--border-width-thick)); }
 @media (hover: hover) and (pointer: fine) { .button:hover { color: var(--foreground); } }
 .button:active { color: var(--foreground); scale: var(--press-scale); }
 .button[aria-pressed="true"] { color: var(--foreground); }
@@ -21,16 +29,18 @@
 .root[data-full-width] { display: flex; width: 100%; }
 .root[data-full-width] .track { flex: 1; }
 .root[data-full-width] .button { flex: 1 1 0; min-width: max-content; }
+@media (max-width: 380px) { .button, .root[data-size="lg"] .button { padding: 0 var(--space-3); } }
+/* The tightening rules come after the phone padding, so they still win on the narrowest screens. */
 /* A narrow container, not a narrow screen: the control sets data-tight itself, so blocks need no overrides. */
 .root[data-tight] .button { padding-inline: var(--space-2); }
 .root[data-tight="2"] .button { padding-inline: var(--space-1); font-size: var(--text-xs); }
 /* "compact" may wrap, which also lets a parent shrink to the widest single option instead of the whole row. */
 .root:not([data-overflow="scroll"]) .track { flex-wrap: wrap; }
 .root[data-wrapped] .button { flex: 1 1 auto; }
-@media (max-width: 380px) { .button, .root[data-size="lg"] .button { padding: 0 var(--space-3); } }
-@media (prefers-reduced-motion: reduce) { .button { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .button, .more { transition: none; } .more { translate: 0 0 !important; } }
 @media (pointer: coarse) {
   /* Keep the touch floor even when fullWidth distributes the track among short labels. */
   .button { min-height: var(--touch-target); min-width: var(--touch-target); }
   .root[data-full-width] .button { flex: 1 0 var(--touch-target); min-width: max-content; }
+  .more { width: var(--touch-target); }
 }

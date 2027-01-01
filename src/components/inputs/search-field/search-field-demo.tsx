@@ -4,6 +4,7 @@ import { enter, fade, transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { Button } from '../../actions/button/button'
 import { Avatar } from '../../data-display/avatar/avatar'
+import SegmentedControl from '../segmented-control/segmented-control'
 import { SearchField } from './search-field'
 import s from './search-field-demo.module.css'
 
@@ -44,6 +45,7 @@ function Follow({ children }: { children: ReactNode }) {
 export function SearchFieldDemo() {
   const [value, setValue] = useState('')
   const [query, setQuery] = useState('')
+  const [mode, setMode] = useState('live')
   const reduced = useReducedMotion()
   useEffect(() => {
     const timer = setTimeout(() => setQuery(value.trim()), 350)
@@ -53,7 +55,10 @@ export function SearchFieldDemo() {
   return (
     <div className={s.scene} data-house="">
       <div className={s.panel}>
-        <SearchField label="Find a project" placeholder="Filter by name" value={value} onValueChange={setValue} shortcut="/" loading={value.trim() !== query} resultCount={matches.length} />
+        <SearchField label="Find a project" placeholder="Filter by name" value={value} onValueChange={setValue} shortcut="/" loading={mode === 'live' && value.trim() !== query} resultCount={matches.length}
+          description={mode === 'live' ? 'Matches project names.' : undefined}
+          error={mode === 'error' ? 'Search is unavailable (simulated). The list shows the last results.' : undefined}
+          readOnly={mode === 'locked'} disabled={mode === 'disabled'} />
         <Follow>
           <ul className={s.rows}>
             <AnimatePresence initial={false} mode="popLayout">
@@ -75,6 +80,7 @@ export function SearchFieldDemo() {
           )}
         </Follow>
       </div>
+      <SegmentedControl label="Field state" value={mode} onValueChange={setMode} options={[{ value: 'live', label: 'Live' }, { value: 'error', label: 'Error' }, { value: 'locked', label: 'Read only' }, { value: 'disabled', label: 'Disabled' }]} />
       <p className={s.note}>Sample projects. The search delay is simulated.</p>
     </div>
   )

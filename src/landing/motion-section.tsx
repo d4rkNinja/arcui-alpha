@@ -4,6 +4,7 @@ import { Button } from '../components/actions/button/button'
 import { Slider } from '../components/inputs/slider/slider'
 import SegmentedControl from '../components/inputs/segmented-control/segmented-control'
 import { spring } from '../design-system/tokens/tokens'
+import { transitions } from '../design-system/motion/presets'
 import { useReducedMotion } from '../hooks/use-reduced-motion'
 import { Reveal, WordReveal } from './reveal'
 import s from './landing.module.css'
@@ -87,9 +88,8 @@ export function MotionSection() {
         <h2 id="motion-title" className={s.h2} tabIndex={-1}><WordReveal text="Motion that explains, tuned in the open" /></h2>
         <Reveal as="p" className={s.sub} index={1}>The springs below are the ones the library uses. Pick one, then change stiffness, damping and mass to see how the curve and the movement respond.</Reveal>
       </header>
-      <div className={s.motionGrid}>
-        <Reveal className={s.tuner} index={1}>
-          <SegmentedControl label="Spring preset" options={options} value={name} onValueChange={(v) => { if (v in presets) { setName(v); setSpec(presets[v as keyof typeof presets]) } }} overflow="scroll" />
+      <Reveal className={s.tuner} index={1}>
+        <div className={s.tunerColumn}>
           <div className={s.tunerStage}>
             <div ref={track} className={s.track}>
               <motion.span className={s.ball} style={{ x }} aria-hidden />
@@ -98,27 +98,31 @@ export function MotionSection() {
           </div>
           <svg className={s.curve} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Step response. Overshoot ${sim.overshoot.toFixed(0)} percent. ${sim.settle ? `Settles in ${(sim.settle * 1000).toFixed(0)} milliseconds.` : 'Does not settle within 1.6 seconds.'}`} preserveAspectRatio="none">
             <line x1="0" x2={W} y1={levelY(sim.points)} y2={levelY(sim.points)} className={s.curveTarget} vectorEffect="non-scaling-stroke" />
-            <path d={toPath(sim.points)} className={s.curveLine} fill="none" vectorEffect="non-scaling-stroke" />
+            {/* Every simulation has the same number of samples, so the curve can morph from one spring to the next. */}
+            <motion.path initial={false} animate={{ d: toPath(sim.points) }} transition={reduced ? { duration: 0 } : transitions.layout} className={s.curveLine} fill="none" vectorEffect="non-scaling-stroke" />
           </svg>
           <dl className={s.readout}>
             <div><dt>Overshoot</dt><dd>{sim.overshoot.toFixed(0)}%</dd></div>
             <div><dt>Settles in</dt><dd>{sim.settle ? `${(sim.settle * 1000).toFixed(0)} ms` : 'over 1.6 s'}</dd></div>
           </dl>
+        </div>
+        <div className={s.tunerColumn}>
+          <SegmentedControl label="Spring preset" options={options} value={name} onValueChange={(v) => { if (v in presets) { setName(v); setSpec(presets[v as keyof typeof presets]) } }} overflow="scroll" />
           <div className={s.sliders}>
             <Slider label="Stiffness" min={50} max={2000} step={10} value={spec.stiffness} onValueChange={(v) => set({ stiffness: v })} />
             <Slider label="Damping" min={4} max={120} step={1} value={Math.round(spec.damping)} onValueChange={(v) => set({ damping: v })} />
             <Slider label="Mass" min={0.3} max={3} step={0.1} value={spec.mass} onValueChange={(v) => set({ mass: Math.round(v * 10) / 10 })} format={(v) => v.toFixed(1)} />
           </div>
-        </Reveal>
-        <ol className={s.principles}>
-          {principles.map(([title, text], i) => (
-            <Reveal as="li" key={title} index={i}>
-              <h3 className={s.h4}>{title}</h3>
-              <p>{text}</p>
-            </Reveal>
-          ))}
-        </ol>
-      </div>
+        </div>
+      </Reveal>
+      <ol className={s.principles}>
+        {principles.map(([title, text], i) => (
+          <Reveal as="li" key={title} index={i}>
+            <h3 className={s.h4}>{title}</h3>
+            <p>{text}</p>
+          </Reveal>
+        ))}
+      </ol>
     </section>
   )
 }

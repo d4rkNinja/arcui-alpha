@@ -70,3 +70,6 @@
 
 @media (pointer: coarse) { .row { min-height: var(--touch-target); } }
 @media (prefers-reduced-motion: reduce) { .track > span { transition: none; } }
+/* The sort menu matches the search and filter controls beside it. */
+.tools button[aria-haspopup="menu"] { min-height: var(--control-height-md); }
+@media (pointer: coarse) { .tools button[aria-haspopup="menu"] { min-height: var(--touch-target); } }

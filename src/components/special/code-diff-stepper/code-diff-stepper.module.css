@@ -163,7 +163,7 @@
 
 @media (pointer: coarse), (max-width: 640px) {
   .icon { width: var(--touch-target); height: var(--touch-target); }
-  .dot { height: var(--touch-target); }
+  .dot { width: var(--touch-target); height: var(--touch-target); }
   .note { min-height: calc(var(--unit) * 18); }
 }
 

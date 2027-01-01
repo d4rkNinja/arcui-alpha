@@ -19,3 +19,4 @@
   .kpi { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: var(--space-1); }
   .kpi dt { color: var(--text-secondary); }
 }
+.data { display: flex; flex-direction: column; gap: var(--space-6); }

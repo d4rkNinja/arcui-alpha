@@ -253,7 +253,9 @@ export function TraceWaterfall({
   const reduced = useReducedMotion()
   const rows = useMemo(() => buildRows(spans), [spans])
   const map = useMemo(() => buildMap(rows, spans), [rows, spans])
-  const total = Math.max(1, ...spans.map((s) => s.start + s.ms))
+  const length = Math.max(0, ...spans.map((s) => s.start + s.ms))
+  // The axis needs a span of at least 1 to divide by; the figures report the real length.
+  const total = Math.max(1, length)
   const slowSpan = useMemo(() => {
     const own = (s: TraceSpan) => s.ms - spans.filter((k) => k.parent === s.id).reduce((sum, k) => sum + k.ms, 0)
     return spans.find((s) => s.slow) ?? [...spans].sort((a, b) => own(b) - own(a))[0]
@@ -310,11 +312,11 @@ export function TraceWaterfall({
   const focused = !!read || !!hoverService
 
   const headPercent = useTransform(head, (h) => `${(Math.min(h, total) / scale) * 100}%`)
-  const count = useTransform(head, (h) => String(Math.round(Math.min(h, total))))
+  const count = useTransform(head, (h) => String(Math.round(Math.min(h, length))))
   const heading = title ?? rows[0]?.span.name ?? 'Trace'
   const description =
     label ??
-    `Trace of ${heading} across ${map.nodes.length} ${words.services}, ${total} ms in total.` +
+    `Trace of ${heading} across ${map.nodes.length} ${words.services}, ${length} ms in total.` +
       (slowSpan ? ` The slowest span is ${slowSpan.name}, ${slowSpan.ms} ms.` : '') +
       (failedSpan ? ` ${failedSpan.name} failed${typeof failedSpan.error === 'string' ? ` with ${failedSpan.error}` : ''}.` : '')
   const captionText = read
@@ -333,7 +335,7 @@ export function TraceWaterfall({
     <div ref={figure} className={styles.root} style={{ ...(accent ? ({ '--trace-accent': accent } as CSSProperties) : null), ...style }}>
       <ChartCard
         title={heading}
-        detail={`One request, ${spans.length} ${words.spans} across ${map.nodes.length} ${words.services}`}
+        detail={`One request, ${spans.length} ${spans.length === 1 && !labels?.spans ? 'span' : words.spans} across ${map.nodes.length} ${map.nodes.length === 1 && !labels?.services ? 'service' : words.services}`}
         className={cx(className)}
         actions={!reduced && speed > 0 && !loading && rows.length > 0 && <Button size="sm" variant="secondary" onClick={replay}><RotateCcw size={iconSize.sm} aria-hidden="true" />Replay</Button>}
       >

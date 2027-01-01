@@ -85,7 +85,7 @@
 .shell[data-open] .play { width: calc(var(--unit) * 14); height: calc(var(--unit) * 14); }
 .glyph { display: grid; place-items: center; }
 
-.miniProgress { position: absolute; right: var(--radius-surface); bottom: 0; left: var(--radius-surface); height: var(--border-width-thick); background: var(--surface-muted); }
+.miniProgress { position: absolute; right: var(--radius-surface); bottom: var(--space-1); left: var(--radius-surface); overflow: hidden; height: var(--border-width-thick); border-radius: var(--radius-pill); background: var(--surface-muted); }
 .miniProgress > span { display: block; height: 100%; background: var(--accent); transform-origin: left; }
 
 .collapse:focus-visible, .expand:focus-visible, .wave:focus-visible, .skip:focus-visible, .play:focus-visible { outline: var(--border-width-thick) solid var(--accent); outline-offset: var(--space-0-5); }

@@ -5,7 +5,7 @@
 .tally { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 
 /* Layers stack downwards, so the graph fits any width without scrolling sideways. */
-.graph { position: relative; display: grid; gap: var(--space-5); min-width: 0; }
+.graph { position: relative; display: grid; gap: var(--space-4); min-width: 0; }
 .edges { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .edgeGroup { transition: opacity var(--duration-standard) var(--ease-standard); }
 .edgeGroup[data-dim] { opacity: var(--opacity-muted); }
@@ -16,12 +16,13 @@
 .graph[data-playing] .flow { animation-play-state: running; }
 @keyframes flow { to { stroke-dashoffset: -10; } }
 .layer { display: flex; justify-content: center; align-items: stretch; gap: var(--space-2); min-width: 0; }
-.node { position: relative; display: flex; flex: 1 1 0; align-items: center; justify-content: center; gap: var(--space-1-5); box-sizing: border-box; min-width: 0; max-width: calc(var(--unit) * 44); min-height: var(--control-height-lg); overflow: hidden; padding: var(--space-1-5) var(--space-2); border: var(--border-width) solid var(--border); border-radius: var(--radius-control); background: var(--surface); color: var(--foreground); font: var(--weight-medium) var(--text-sm) / var(--leading-snug) var(--font-body); cursor: pointer; transition: var(--transition-colors), opacity var(--duration-standard) var(--ease-standard), scale var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard); }
+.node { position: relative; display: flex; flex: 1 1 0; align-items: center; justify-content: center; gap: var(--space-1-5); box-sizing: border-box; min-width: 0; max-width: calc(var(--unit) * 44); min-height: var(--control-height-md); overflow: hidden; padding: var(--space-1) var(--space-2); border: var(--border-width) solid var(--border); border-radius: min(var(--radius-control), var(--space-4)); background: var(--surface); color: var(--foreground); font: var(--weight-medium) var(--text-sm) / var(--leading-snug) var(--font-body); cursor: pointer; transition: var(--transition-colors), opacity var(--duration-standard) var(--ease-standard), scale var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard); }
 .node[data-state="pending"] { border-style: dashed; border-color: var(--border-strong); color: var(--text-secondary); }
 .node[data-state="running"] { border-color: var(--accent-line); background: var(--accent-soft); }
 .node[data-state="failed"] { border-color: var(--danger); }
 .node[data-dim] { opacity: var(--opacity-muted); }
-.node[data-shown] { box-shadow: 0 0 0 var(--border-width-medium) var(--foreground); }
+.node[data-shown] { border-color: var(--accent); box-shadow: 0 0 0 var(--border-width-medium) var(--accent); }
+.layer:has(> :nth-child(3)) .node { font-size: var(--text-xs); }
 .node:active { scale: var(--press-scale); }
 .node:focus-visible { outline: var(--focus-outline-width) solid var(--accent); outline-offset: var(--focus-outline-offset); }
 @media (hover: hover) and (pointer: fine) { .node:hover { border-color: var(--field-border-hover); } }

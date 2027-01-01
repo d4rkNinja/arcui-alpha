@@ -4,7 +4,7 @@
 .field { display: grid; width: 100%; min-width: 0; }
 .field label { margin-bottom: var(--field-gap); font-size: var(--text-sm); font-weight: var(--weight-medium); }
 /* The shell animates its height to .content, which carries the wrapping rows. The ring contracts onto the border on focus. */
-.control { box-sizing: content-box; overflow: hidden; border: var(--border-width) solid var(--field-border); border-radius: var(--radius-control); background: var(--focus-edge) / 0% var(--border-width-thick), var(--field-bg); box-shadow: var(--field-shadow); transition: var(--transition-field); }
+.control { box-sizing: content-box; overflow: hidden; border: var(--border-width) solid var(--field-border); /* Tags wrap onto rows, so this is a panel, not a pill. */ border-radius: var(--radius-panel); background: var(--focus-edge) / 0% var(--border-width-thick), var(--field-bg); box-shadow: var(--field-shadow); transition: var(--transition-field); }
 @media (hover: hover) and (pointer: fine) { .control:hover:not(:focus-within) { border-color: var(--field-border-hover); } }
 .control:focus-within { border-color: var(--accent-line); background-size: 100% var(--border-width-thick); }
 .control:has([aria-invalid="true"]) { border-color: var(--danger); background: linear-gradient(var(--danger), var(--danger)) no-repeat center bottom / 100% var(--border-width-thick), var(--field-bg); }

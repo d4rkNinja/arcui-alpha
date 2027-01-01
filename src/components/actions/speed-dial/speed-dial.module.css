@@ -6,9 +6,14 @@
 .ruler { position: absolute; width: calc(var(--dial-action) + var(--dial-gap)); height: 0; visibility: hidden; pointer-events: none; }
 .defs { position: absolute; width: 0; height: 0; }
 
-/* The filtered layer is as large as the furthest action, so the filter never clips a drop. */
-.goo { --reach: calc((var(--dial-action) + var(--dial-gap)) * var(--dial-count) + var(--dial-size)); position: absolute; inset: calc(-1 * var(--reach)); pointer-events: none; }
-.drop { position: absolute; top: 50%; left: 50%; width: var(--dial-action); height: var(--dial-action); margin: calc(var(--dial-action) / -2) 0 0 calc(var(--dial-action) / -2); border-radius: var(--radius-pill); background: var(--accent); }
+/* The filtered layer reaches as far as the furthest action, so the filter never clips a drop, and only in the direction
+   the actions travel. Reaching every way would widen a narrow page and let it scroll sideways while the dial is open. */
+.goo { --reach: calc((var(--dial-action) + var(--dial-gap)) * var(--dial-count) + var(--space-4)); --reach-up: var(--space-4); --reach-right: var(--space-4); --reach-down: var(--space-4); --reach-left: var(--space-4); position: absolute; top: calc(-1 * var(--reach-up)); right: calc(-1 * var(--reach-right)); bottom: calc(-1 * var(--reach-down)); left: calc(-1 * var(--reach-left)); pointer-events: none; }
+.root[data-direction='up'] .goo { --reach-up: var(--reach); }
+.root[data-direction='right'] .goo { --reach-right: var(--reach); }
+.root[data-direction='down'] .goo { --reach-down: var(--reach); }
+.root[data-direction='left'] .goo { --reach-left: var(--reach); }
+.drop { position: absolute; top: calc(var(--reach-up) + var(--dial-size) / 2); left: calc(var(--reach-left) + var(--dial-size) / 2); width: var(--dial-action); height: var(--dial-action); margin: calc(var(--dial-action) / -2) 0 0 calc(var(--dial-action) / -2); border-radius: var(--radius-pill); background: var(--accent); }
 
 .menu { position: absolute; inset: 0; z-index: auto; pointer-events: none; }
 .item { position: absolute; top: calc((var(--dial-size) - var(--dial-action)) / 2); left: calc((var(--dial-size) - var(--dial-action)) / 2); display: grid; place-items: center; width: var(--dial-action); height: var(--dial-action); padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--accent); color: var(--accent-foreground); box-shadow: var(--shadow-accent); font: inherit; cursor: pointer; pointer-events: auto; }
@@ -37,12 +42,12 @@
 .heading { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-medium); line-height: var(--leading-snug); letter-spacing: var(--tracking-snug); }
 .status { margin: var(--space-0-5) 0 0; color: var(--text-secondary); font-size: var(--text-sm); }
 
-.card { position: relative; display: flex; flex-direction: column; gap: var(--space-3); box-sizing: border-box; width: min(calc(var(--unit) * 112), 100%); min-height: calc(var(--unit) * 108); margin-inline: auto; padding: var(--space-5) var(--space-4) var(--space-4); background: var(--surface); color: var(--foreground); border: var(--frame-border); border-radius: var(--radius-surface); box-shadow: var(--shadow-resting); }
+.card { position: relative; display: flex; flex-direction: column; gap: var(--space-3); box-sizing: border-box; width: min(calc(var(--unit) * 112), 100%); min-height: calc(var(--unit) * 92); margin-inline: auto; padding: var(--space-5) var(--space-4) var(--space-4); background: var(--surface); color: var(--foreground); border: var(--frame-border); border-radius: var(--radius-surface); box-shadow: var(--shadow-resting); }
 .cardHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding-inline: var(--space-1); }
 .cardHead > button { flex: none; white-space: nowrap; }
 .rows { flex: 1; margin: 0; padding: 0; list-style: none; transition: opacity var(--duration-standard) var(--ease-standard); }
 /* While the actions are out, the thread steps back so their names read. */
-.dim { opacity: var(--opacity-faint); }
+.dim { opacity: var(--opacity-soft); }
 .row { display: flex; align-items: center; gap: var(--space-3); min-height: calc(var(--table-row-height) + var(--space-2)); padding-inline: var(--space-1); font-size: var(--text-sm); }
 .row + .row { border-top: var(--border-width) solid var(--border-subtle); }
 .rowTime { flex: none; color: var(--text-muted); font-variant-numeric: tabular-nums; }

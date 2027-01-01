@@ -81,7 +81,7 @@ const mentionGroups = [
   { group: 'Files', options: [{ value: '@payments/client.ts', note: 'TypeScript' }, { value: '@release-4.12.md', note: 'Release notes' }] },
   { group: 'Docs', options: [{ value: '@refund-policy', note: 'Support' }, { value: '@api-keys', note: 'Developer guide' }] },
 ]
-const reply = 'This reply is simulated, so nothing left your browser. Pass onSend and return an async iterable of text to stream a real answer here. Stop cancels the signal you receive.'
+const reply = 'This reply is simulated, so nothing left your browser. A connected model would write its answer here, a few words at a time. Stop keeps whatever has arrived.'
 const markFor: Record<ComposerModel['mark'], PickerMark> = { claude: 'burst', openai: 'knot', gemini: 'wave' }
 const efforts: ComposerEffort[] = ['Low', 'Medium', 'High']
 const suggestionIcon = { summary: FileText, draft: PenLine, bug: Bug } as const

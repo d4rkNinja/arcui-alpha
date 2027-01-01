@@ -120,7 +120,8 @@ export function FolderStack({ items = SAMPLE, label = 'Moodboard', open: openPro
 
   const pose = (i: number) => {
     const d = i - (shown.length - 1) / 2
-    if (!fanned) return { x: 0, y: 3 * s, rotate: d * 2, scale: 0.8, opacity: 1 }
+    // Closed, the pictures stand up out of the folder a little, so it reads as full.
+    if (!fanned) return { x: d * 22 * s, y: (-34 + Math.abs(d) * 6) * s, rotate: d * 5, scale: 0.86, opacity: 1 }
     const nudge = hot === null || hot === i ? 0 : (i < hot ? -1 : 1) * 12 * s
     const lift = hot === i ? -14 * s : 0
     return { x: d * gapX + nudge, y: -(ch + 8 * s) + Math.abs(d) ** 2 * 5 * s + lift, rotate: d * 8, scale: 1, opacity: 1 }

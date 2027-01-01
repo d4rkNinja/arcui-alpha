@@ -3,7 +3,7 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { AnimatePresence, animate, motion, useMotionValue } from "motion/react";
-import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Minus, TriangleAlert } from "lucide-react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { draw, fade, transitions } from "../../../design-system/motion/presets";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
@@ -44,6 +44,8 @@ const WIDTH = 100;
 const HEIGHT = 32;
 /** The line stays this far from the top and bottom, so the stroke and the cursor dot are never cut. */
 const INSET = 3;
+/** The line is always drawn with this many segments, so a 7 point week can morph into a 30 point month. */
+const SAMPLES = 120;
 
 /** Crossfade labels while the measured change badge follows its new width. */
 function Swap({ text, morph = false, block = false }: { text: string; morph?: boolean; block?: boolean }) {
@@ -79,7 +81,15 @@ function Sparkline({ label, points, names, format, active, onScrub }: { label: s
   const low = Math.min(...points), span = Math.max(...points) - low;
   const x = (i: number) => (i / last) * WIDTH;
   const y = (value: number) => (span ? HEIGHT - INSET - ((value - low) / span) * (HEIGHT - INSET * 2) : HEIGHT / 2);
-  const line = points.map((value, i) => `${i ? "L" : "M"}${x(i).toFixed(2)} ${y(value).toFixed(2)}`).join(" ");
+  const line = Array.from({ length: SAMPLES + 1 }, (_, step) => {
+    const at = (step / SAMPLES) * last;
+    const from = Math.min(Math.floor(at), last - 1);
+    const value = points[from]! + (points[from + 1]! - points[from]!) * (at - from);
+    return `${step ? "L" : "M"}${((step / SAMPLES) * WIDTH).toFixed(2)} ${y(value).toFixed(2)}`;
+  }).join(" ");
+  const area = `${line} L${WIDTH} ${HEIGHT} L0 ${HEIGHT} Z`;
+  // A new range reshapes the line it replaces. The first mount draws it in.
+  const reshape = reduced ? { duration: 0 } : transitions.chart;
   const name = (i: number) => names?.[i] ?? `Point ${i + 1} of ${points.length}`;
 
   const point = (event: PointerEvent<HTMLDivElement>) => {
@@ -118,8 +128,8 @@ function Sparkline({ label, points, names, format, active, onScrub }: { label: s
     onKeyDown={key}
   >
     <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="none" aria-hidden="true">
-      <motion.path className={styles.area} d={`${line} L${WIDTH} ${HEIGHT} L0 ${HEIGHT} Z`} {...(reduced ? {} : fade)} />
-      <motion.path className={styles.line} d={line} vectorEffect="non-scaling-stroke" {...(reduced ? {} : draw)} />
+      <motion.path className={styles.area} initial={reduced ? false : { d: area, opacity: fade.initial.opacity }} animate={{ d: area, opacity: fade.animate.opacity }} transition={{ ...fade.transition, d: reshape }} />
+      <motion.path className={styles.line} vectorEffect="non-scaling-stroke" initial={reduced ? false : { d: line, pathLength: draw.initial.pathLength }} animate={{ d: line, pathLength: draw.animate.pathLength }} transition={{ ...draw.transition, d: reshape }} />
     </svg>
     {/* A full-width track translated by a percentage moves the cursor with transform alone. */}
     <motion.span className={styles.cursorTrack} aria-hidden="true" initial={false} animate={{ x: `${x(index)}%` }} transition={travel}>
@@ -157,7 +167,7 @@ export function MetricCard({ label, value, suffix, context, change, prefix, deci
       {/* The unseen placeholders keep the card at the height of its data, so a failed refresh does not resize it. */}
       <div className={styles.skeleton} data-reserve="" aria-hidden="true"><span /><span />{points && <span data-spark="" />}{goal !== undefined && <span data-goal="" />}</div>
       <div className={styles.errorBody}>
-        <p role="alert">{error}</p>
+        <p role="alert"><TriangleAlert size={iconSize.md} aria-hidden="true" />{error}</p>
         {onRetry && <Button size="sm" variant="secondary" onClick={onRetry}>Retry</Button>}
       </div>
     </motion.div> : <>

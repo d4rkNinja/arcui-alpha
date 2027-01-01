@@ -41,6 +41,7 @@ export function SaveBar() {
 | `size` | `"xs" \| "sm" \| "md" \| "lg"` | `"md"` |  |
 | `iconOnly` | `boolean` | `false` | Square icon control. Supply an accessible name with aria-label or aria-labelledby. |
 | `loading` | `boolean` |  |  |
+| `loadingLabel` | `ReactNode` |  | Label shown beside the spinner while loading, such as "Uploading". The button springs to fit it. Without it the spinner takes the label's place and the width holds. |
 | `status` | `"idle" \| "loading" \| "success" \| "error"` |  | The outcome of the action the button ran. The label morphs in place and the button springs to its new width. |
 | `successLabel` | `ReactNode` | `"Done"` | Label shown while status is "success". |
 | `errorLabel` | `ReactNode` | `"Try again"` | Label shown while status is "error". |
@@ -51,11 +52,11 @@ export function SaveBar() {
 One primary `Button` per surface. Put the second action beside it as `soft` or `secondary` and dismissals as `ghost`. Report the outcome on the button itself with `status`, and reserve a toast for results that happen elsewhere.
 
 Built from: `segmented-control`.
-Used by: `access-panel`, `account-clusters`, `account-health`, `action-button`, `action-menu`, `action-swap`, `action-system`, `action-toolbar`, `activity-feed`, `activity-popups`, `activity-surface`, `add-to-cart` and 274 more.
+Used by: `access-panel`, `account-clusters`, `account-health`, `action-button`, `action-menu`, `action-swap`, `action-system`, `action-toolbar`, `activity-feed`, `activity-popups`, `activity-surface`, `add-to-cart` and 277 more.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-hover`, `--accent-soft`, `--accent-soft-hover`, `--accent-soft-ring`, `--accent-strong`, `--button-gap`, `--button-height`, `--button-pad-x`, `--button-size`, `--control-height-lg`, `--control-height-sm`, `--control-height-xs`, `--danger`, `--foreground`, `--radius-control`, `--ring`, `--ring-strong`, `--shadow-accent`, `--shadow-accent-hover`, `--shadow-control`, `--shadow-control-hover`, `--shadow-pressed`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--accent-hover`, `--accent-soft`, `--accent-soft-hover`, `--accent-soft-ring`, `--accent-strong`, `--button-gap`, `--button-height`, `--button-pad-x`, `--button-size`, `--control-height-lg`, `--control-height-sm`, `--control-height-xs`, `--danger`, `--foreground`, `--radius-control`, `--ring`, `--ring-strong`, `--shadow-accent`, `--shadow-accent-hover`, `--shadow-control`, `--shadow-control-hover`, `--shadow-pressed`, `--success`, `--success-text`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 

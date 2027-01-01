@@ -22,6 +22,8 @@ export interface SplitButtonProps {
   size?: ButtonSize;
   /** Outcome of the primary action. The main half morphs its label; the chevron stays put. */
   status?: ButtonStatus;
+  /** Label shown beside the spinner while status is "loading", such as "Publishing". */
+  loadingLabel?: ReactNode;
   /** Label shown while status is "success". */
   successLabel?: ReactNode;
   /** Label shown while status is "error". */
@@ -29,10 +31,10 @@ export interface SplitButtonProps {
 }
 
 /** One default action with its alternatives one press away, joined into a single control. */
-export function SplitButton({ label, actions, onClick, disabled, icon, variant = "primary", size = "md", status, successLabel, errorLabel }: SplitButtonProps) {
+export function SplitButton({ label, actions, onClick, disabled, icon, variant = "primary", size = "md", status, loadingLabel, successLabel, errorLabel }: SplitButtonProps) {
   return <DropdownPrimitive.Root>
     <div className={[styles.group, styles[variant]].join(" ")} role="group" aria-label={label}>
-      <Button type="button" variant={variant} size={size} className={styles.primaryHalf} onClick={onClick} disabled={disabled} status={status} successLabel={successLabel} errorLabel={errorLabel}>
+      <Button type="button" variant={variant} size={size} className={styles.primaryHalf} onClick={onClick} disabled={disabled} status={status} loadingLabel={loadingLabel} successLabel={successLabel} errorLabel={errorLabel}>
         {icon}{label}
       </Button>
       <DropdownPrimitive.Trigger asChild disabled={disabled}>

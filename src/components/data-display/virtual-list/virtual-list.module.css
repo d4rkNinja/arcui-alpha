@@ -48,3 +48,5 @@
 .scroller[data-more-below] { mask-image: linear-gradient(to top, transparent, black var(--edge)); }
 .scroller[data-more-above][data-more-below] { mask-image: linear-gradient(to bottom, transparent, black var(--edge), black calc(100% - var(--edge)), transparent); }
 @media (prefers-reduced-motion: reduce) { .scroller { scroll-behavior: auto; } }
+
+.text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }

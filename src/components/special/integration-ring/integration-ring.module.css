@@ -106,6 +106,11 @@
   .root { padding: var(--space-3); }
 }
 
+/* Chips on the far side of an orbit are drawn smaller; their hit area is not. */
+@media (pointer: coarse) {
+  .chip::after { content: ''; position: absolute; inset: calc(var(--space-1) * -1); border-radius: inherit; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .chip { transition: none; }
 }

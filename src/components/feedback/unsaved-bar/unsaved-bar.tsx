@@ -53,6 +53,13 @@ export function UnsavedBar({
   const later = useTimeout()
   const alive = useRef(true)
   const busy = useRef(false)
+  // Each save is a round. Edits made after the form came clean start a new one, so a late timer cannot hide them.
+  const round = useRef(0)
+  const cameClean = useRef(false)
+  const remaining = useRef(changes)
+  useEffect(() => {
+    remaining.current = changes
+  }, [changes])
 
   useEffect(() => {
     alive.current = true
@@ -60,14 +67,24 @@ export function UnsavedBar({
       alive.current = false
     }
   }, [])
-  // A new round of edits brings the bar back.
+  // A new round of edits brings the bar back, even while "Changes saved" is still up.
   useEffect(() => {
-    if (!dirty && phase === 'idle') setLeft(false)
+    if (!dirty) {
+      cameClean.current = true
+      if (phase === 'idle') setLeft(false)
+    } else if (cameClean.current && phase === 'saved') {
+      cameClean.current = false
+      round.current += 1
+      setPhase('idle')
+      setLeft(false)
+    }
   }, [dirty, phase])
 
   const save = useCallback(async () => {
     if (busy.current) return
     busy.current = true
+    cameClean.current = false
+    const mine = (round.current += 1)
     setPhase('saving')
     setReason('')
     try {
@@ -76,8 +93,10 @@ export function UnsavedBar({
       if (!alive.current) return
       setPhase('saved')
       later(() => {
+        if (round.current !== mine) return
         setPhase('idle')
-        setLeft(true)
+        // Changes typed while the save was in flight are still unsaved, so the bar stays for them.
+        setLeft(!(onSave && remaining.current > 0))
       }, savedDuration)
     } catch (error) {
       if (!alive.current) return
@@ -113,6 +132,8 @@ export function UnsavedBar({
     return () => window.removeEventListener('keydown', onKey)
   }, [shortcut, visible])
 
+  // The two faces share one spot while the bar resizes, so the leaving one goes at once rather than printing over the next.
+  const leaveNow = { opacity: 0, transition: transitions.instant }
   const saved = phase === 'saved'
   const failed = phase === 'error'
 
@@ -131,12 +152,12 @@ export function UnsavedBar({
               <motion.div layout={!reduced} transition={transitions.morph} className={cx(s.bar, failed && s.barError, saved && s.barSaved)} role="group" aria-label="Unsaved changes">
                 <AnimatePresence mode="popLayout" initial={false}>
                   {saved ? (
-                    <motion.p key="saved" layout={reduced ? false : 'position'} className={s.done} role="status" {...fade}>
+                    <motion.p key="saved" layout={reduced ? false : 'position'} className={s.done} role="status" {...fade} exit={leaveNow}>
                       <Mark size="var(--icon-md)" />
                       Changes saved
                     </motion.p>
                   ) : (
-                    <motion.div key="form" layout={reduced ? false : 'position'} className={s.body} {...fade}>
+                    <motion.div key="form" layout={reduced ? false : 'position'} className={s.body} {...fade} exit={leaveNow}>
                       <p className={s.message} role={failed ? 'alert' : 'status'}>
                         {failed
                           ? <AlertCircle className={s.alertIcon} size={iconSize.md} aria-hidden="true" />

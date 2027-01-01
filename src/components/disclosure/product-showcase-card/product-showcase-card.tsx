@@ -1,6 +1,10 @@
 'use client'
 
 import { useState } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
+import { morphFade } from '../../../design-system/motion/motion-tokens'
+import { useReducedMotion } from '../../../hooks/use-reduced-motion'
+import { InlineCounter } from '../../kit/kit'
 import { ExpandableCard } from '../expandable-card/expandable-card'
 import s from '../expandable-card/details.module.css'
 import { Battery, Bluetooth, Fingerprint, Mic, Star } from 'lucide-react'
@@ -23,6 +27,7 @@ const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'U
 /** Reveal headphone features and adjust the cart without opening a separate product page. */
 export function ProductShowcaseCard({ name = 'Sony headphones', image = storeArt.headphones, price = 129.99, onQuantityChange }: ProductShowcaseCardProps = {}) {
   const [quantity, setQuantity] = useState(0)
+  const reduced = useReducedMotion()
   return (
     <ExpandableCard className={s.card} width={388} expandedWidth={504} title={name} description={dollars.format(price)}
       media={<img className={s.art} src={image} alt="" />}
@@ -36,7 +41,13 @@ export function ProductShowcaseCard({ name = 'Sony headphones', image = storeArt
           <li className={s.line}><Mic aria-hidden="true" />Voice assistant</li>
         </ul>
         <div className={s.actions}>
-          <span role="status">{quantity ? 'Subtotal ' + dollars.format(price * quantity) : 'Free shipping'}</span>
+          <span role="status" className={s.total}>
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.span key={quantity ? 'subtotal' : 'shipping'} {...morphFade(reduced)}>
+                {quantity ? <>Subtotal <InlineCounter value={price * quantity} prefix="$" decimals={2} /></> : 'Free shipping'}
+              </motion.span>
+            </AnimatePresence>
+          </span>
           <QuantityStepper label={name} value={quantity} addLabel="Add to cart" onValueChange={next => { setQuantity(next); onQuantityChange?.(next) }} />
         </div>
         <p className={s.note}>Sample product and cart. Returns within 30 days.</p>

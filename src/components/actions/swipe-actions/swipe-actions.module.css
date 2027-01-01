@@ -24,7 +24,7 @@
 .row[data-dragging] .more { background: transparent; color: var(--text-muted); }
 
 /* Each action spans the full row from the edge it hides behind and slides in by transform. Outer actions stack above inner ones. */
-.layer { position: absolute; top: 0; bottom: 0; width: 100%; padding: 0; border: 0; background: color-mix(in oklab, var(--foreground) 20%, var(--surface)); color: var(--foreground); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.layer { position: absolute; top: 0; bottom: 0; width: 100%; padding: 0; border: 0; background: var(--surface-inverse); color: var(--foreground-inverse); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .layer[data-side="trailing"] { left: 100%; }
 .layer[data-side="leading"] { right: 100%; }
 .layer[data-tone="accent"] { background: var(--accent); color: var(--accent-foreground); }

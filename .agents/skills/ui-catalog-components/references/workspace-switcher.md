@@ -61,11 +61,11 @@ Used by: `app-shell`, `workspace-sidebar`.
 
 ## Tokens
 
-`--accent-line`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-height`, `--field-shadow`, `--foreground`, `--menu-item-radius`, `--menu-pad`, `--radius-control`, `--radius-panel`, `--ring`, `--ring-strong`, `--row-height`, `--shadow-control`, `--shadow-control-hover`, `--shadow-floating`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent-line`, `--control-height-sm`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-height`, `--field-shadow`, `--foreground`, `--menu-item-radius`, `--menu-pad`, `--radius-control`, `--radius-panel`, `--ring`, `--ring-strong`, `--row-height`, `--shadow-control`, `--shadow-control-hover`, `--shadow-floating`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--field-height`, `--radius-control`, `--radius-panel`, `--row-height`, `--space-3`, `--space-4`, `--space-5`.
+Follows the density mode through `--control-height-sm`, `--field-height`, `--radius-control`, `--radius-panel`, `--row-height`, `--space-3`, `--space-4`, `--space-5`.
 
 ## Motion
 
@@ -77,7 +77,7 @@ Follows the density mode through `--field-height`, `--radius-control`, `--radius
 
 ## Accessibility
 
-- Handles `ArrowDown`, `ArrowUp`, `Home`, `End`, `Enter`, `Escape`.
+- Handles `ArrowDown`, `ArrowUp`, `Home`, `End`, `Enter`.
 - Announces results to screen readers.
 
 ## Responsive

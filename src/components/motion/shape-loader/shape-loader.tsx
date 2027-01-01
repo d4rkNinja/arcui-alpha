@@ -2,9 +2,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useActive } from '../../../hooks/use-active'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
-import { useTimeout } from '../../../hooks/use-timers'
 import SegmentedControl from '../../inputs/segmented-control/segmented-control'
-import { Button } from '../../actions/button/button'
 import { motionTokens } from '../../../design-system/motion/motion-tokens'
 import styles from './shape-loader.module.css'
 
@@ -160,31 +158,24 @@ const shapes: { value: ShapeLoaderVariant; label: string }[] = [
   { value: 'square', label: 'Square' },
 ]
 
-/** One large loader on the open canvas, the same loader inline beside its status text, and a switch for shape and outcome. */
+const captions: Record<LoaderState, string> = { loading: 'Publishing release notes', done: 'Release notes published', error: 'Publishing failed' }
+
+/** One large loader on a quiet card with its status under it, and switches for the wait shape and the outcome. */
 export function ShapeLoaderDemo() {
   const [variant, setVariant] = useState<ShapeLoaderVariant>('dots')
   const [state, setState] = useState<LoaderState>('loading')
-  const later = useTimeout()
-  const settle = (next: LoaderState) => {
-    setState(next)
-    later(() => setState('loading'), 2600)
-  }
-  const caption = state === 'loading' ? 'Publishing release notes' : state === 'done' ? 'Release notes published' : 'Publish failed'
   return (
     <section className={styles.demo} aria-label="Shape loader">
-      <div className={styles.stage}>
-        <ShapeLoader variant={variant} state={state} size={96} decorative />
-      </div>
-      <p className={styles.caption}>
-        <ShapeLoader variant={variant} state={state} size={20} label="Publishing release notes" successLabel="Release notes published" errorLabel="Publish failed" />
-        <span aria-hidden="true">{caption}</span>
-      </p>
-      <div className={styles.controls}>
-        <SegmentedControl label="Wait shape" value={variant} onValueChange={(v) => { setVariant(v as ShapeLoaderVariant); setState('loading') }} options={shapes} />
-        <div className={styles.actions}>
-          <Button size="sm" onClick={() => settle('done')}>Succeed</Button>
-          <Button size="sm" variant="secondary" onClick={() => settle('error')}>Fail</Button>
+      <div className={styles.card}>
+        <div className={styles.stage}>
+          <ShapeLoader variant={variant} state={state} size={72} decorative />
         </div>
+        <p className={styles.caption} role="status">{captions[state]}</p>
+        <p className={styles.note}>Sample request. Nothing is published.</p>
+      </div>
+      <div className={styles.controls}>
+        <SegmentedControl label="Wait shape" value={variant} onValueChange={(v) => setVariant(v as ShapeLoaderVariant)} options={shapes} />
+        <SegmentedControl label="Result" value={state} onValueChange={(v) => setState(v as LoaderState)} options={[{ value: 'loading', label: 'Waiting' }, { value: 'done', label: 'Done' }, { value: 'error', label: 'Failed' }]} />
       </div>
     </section>
   )

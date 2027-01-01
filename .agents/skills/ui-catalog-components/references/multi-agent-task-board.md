@@ -47,16 +47,17 @@ Built from: `button`, `dropdown-menu`, `segmented-control`.
 
 ## Tokens
 
-`--accent`, `--control-height-md`, `--foreground`, `--radius-control`, `--radius-panel`, `--shadow-control`, `--surface`, `--surface-muted`, `--text-muted`
+`--accent`, `--control-height-md`, `--control-height-xl`, `--foreground`, `--radius-panel`, `--surface`, `--surface-muted`, `--text-muted`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--radius-control`, `--radius-panel`, `--space-3`, `--space-4`.
+Follows the density mode through `--control-height-md`, `--control-height-xl`, `--radius-panel`, `--space-3`.
 
 ## Motion
 
 - Presets: `collapse`, `fade`, `transitions`.
 - Entrances and exits are animated and can be interrupted.
+- Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 

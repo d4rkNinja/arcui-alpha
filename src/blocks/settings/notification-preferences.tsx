@@ -69,6 +69,7 @@ export function NotificationPreferences({ title = 'Notifications', description =
   const [strip, setStrip] = useState<{ id: number; text: string } | null>(null)
   const [announce, setAnnounce] = useState('')
   const [panel, setPanel] = useState(false)
+  const overridesButton = useRef<HTMLButtonElement>(null)
   const [view, setView] = useState<ChannelId>('email')
   const [project, setProject] = useState(projects[0]?.id ?? '')
   const history = useRef<NotificationPreferencesState[]>([])
@@ -235,7 +236,7 @@ export function NotificationPreferences({ title = 'Notifications', description =
             </AnimatePresence>
           </span>
           {status === 'error' && <Button type="button" variant="ghost" size="sm" onClick={save}>Retry</Button>}
-          <Button type="button" variant="secondary" aria-haspopup="dialog" aria-expanded={panel} onClick={() => setPanel(true)}>
+          <Button ref={overridesButton} type="button" variant="secondary" aria-haspopup="dialog" aria-expanded={panel} onClick={() => setPanel(true)}>
             <span className={s.face}>Project overrides<span className={s.counter}>{overrideCount}</span></span>
           </Button>
         </div>
@@ -353,6 +354,8 @@ export function NotificationPreferences({ title = 'Notifications', description =
       <Drawer open={panel} onOpenChange={setPanel}>
         <DrawerContent
           title="Project overrides"
+          // The drawer is opened from state, not a trigger, so focus is returned by hand.
+          onCloseAutoFocus={(event) => { event.preventDefault(); overridesButton.current?.focus({ preventScroll: true }) }}
           description="Cells that differ from your defaults for one project."
           footer={<>
             <Button type="button" variant="ghost" disabled={!projectDifferences.length} onClick={() => resetProject(project)}>Reset project</Button>

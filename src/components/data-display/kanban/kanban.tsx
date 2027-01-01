@@ -1,7 +1,7 @@
 'use client'
 import { iconSize, scale, zIndex } from '../../../design-system/tokens/tokens'
-import { AnimatePresence, LayoutGroup, motion, type PanInfo } from 'motion/react'
-import { ChevronLeft, ChevronRight, Plus, TriangleAlert } from 'lucide-react'
+import { AnimatePresence, DragControls, LayoutGroup, motion, type PanInfo } from 'motion/react'
+import { ChevronLeft, ChevronRight, GripVertical, Plus, TriangleAlert } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { collapse, transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
@@ -25,7 +25,8 @@ const toneOf = (tag: string) => tagTones[[...tag].reduce((a, c) => a + c.charCod
 type Target = { column: string; /** Card the dragged one lands before. Null means the end of the lane. */ before: string | null }
 
 /**
- * Board with drag between and within lanes, arrow buttons for keyboard and touch, a quick add in every lane and optional work-in-progress limits.
+ * Board with drag between and within lanes, arrow buttons, Alt with the arrow keys, a drag handle on touch,
+ * a quick add in every lane and optional work-in-progress limits.
  */
 export function Kanban({ columns = defaultColumns, cards: initial = sample, onMove, addable = true, onAdd, limits }: {
   columns?: string[]
@@ -45,6 +46,9 @@ export function Kanban({ columns = defaultColumns, cards: initial = sample, onMo
   const [adding, setAdding] = useState<string | null>(null)
   const [draft, setDraft] = useState('')
   const [canDrag, setCanDrag] = useState(true)
+  // One set of drag controls per card, so a touch handle starts its own card and no other.
+  const [handles] = useState(() => new Map<string, DragControls>())
+  const handleFor = (id: string) => handles.get(id) ?? handles.set(id, new DragControls()).get(id)!
   const lanes = useRef<Record<string, HTMLElement | null>>({})
   const board = useRef<HTMLDivElement>(null)
   const added = useRef(0)
@@ -59,7 +63,7 @@ export function Kanban({ columns = defaultColumns, cards: initial = sample, onMo
     return () => window.removeEventListener('keydown', onKey)
   }, [held])
 
-  // On touch a finger on a card has to scroll the page, so the arrows move cards there instead.
+  // On touch a finger on a card has to scroll the page, so only the handle drags there.
   useEffect(() => {
     setCanDrag(!window.matchMedia?.('(pointer: coarse)').matches)
   }, [])
@@ -71,7 +75,16 @@ export function Kanban({ columns = defaultColumns, cards: initial = sample, onMo
     refocus.current = null
     // Look in the destination lane: the leaving copy of the card is still in the old one.
     const find = (direction: -1 | 1) => lanes.current[wanted.column]?.querySelector<HTMLButtonElement>(`[data-move="${direction}"][data-card="${CSS.escape(wanted.id)}"]:not(:disabled)`)
-    ;(find(wanted.direction) ?? find(wanted.direction === 1 ? -1 : 1))?.focus({ preventScroll: true })
+    // A card that returns to a lane it has only just left is still hidden for a frame or two, so try until focus lands.
+    let frame = 0
+    let tries = 0
+    const attempt = () => {
+      const control = find(wanted.direction) ?? find(wanted.direction === 1 ? -1 : 1)
+      control?.focus({ preventScroll: true })
+      if (document.activeElement !== control && tries++ < 12) frame = requestAnimationFrame(attempt)
+    }
+    attempt()
+    return () => cancelAnimationFrame(frame)
   }, [cards])
 
   const move = (id: string, column: string, before: string | null = null) => {
@@ -94,7 +107,16 @@ export function Kanban({ columns = defaultColumns, cards: initial = sample, onMo
     move(id, columns[from + direction]!)
   }
   const reorder = (event: KeyboardEvent, card: Card) => {
-    if (!event.altKey || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) return
+    if (!event.altKey) return
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      const direction = event.key === 'ArrowLeft' ? -1 : 1
+      const from = columns.indexOf(card.column)
+      // Also stops the browser's back and forward shortcut while a card has focus.
+      event.preventDefault()
+      if (columns[from + direction] !== undefined) step(card.id, from, direction)
+      return
+    }
+    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
     event.preventDefault()
     const lane = cards.filter((x) => x.column === card.column)
     const to = lane.findIndex((x) => x.id === card.id) + (event.key === 'ArrowUp' ? -1 : 1)
@@ -176,16 +198,18 @@ export function Kanban({ columns = defaultColumns, cards: initial = sample, onMo
                     incoming && target?.before === card.id && slot('slot', column),
                     // A moved card travels between lanes as one object, so only a card just typed in fades up. No blur: it smears the shadow.
                     <motion.li key={card.id} data-id={card.id} layout={!reduced} layoutId={reduced ? undefined : `card-${card.id}`} layoutCrossfade={false} initial={!reduced && card.id.startsWith('new-') ? { opacity: 0, scale: scale.enter } : false} animate={{ opacity: 1, scale: 1 }} transition={transitions.layout}
-                      drag={canDrag} dragSnapToOrigin whileDrag={{ ...(reduced ? {} : { scale: scale.drag }), zIndex: Number(zIndex.dropdown) }}
+                      drag dragListener={canDrag} dragControls={handleFor(card.id)} dragSnapToOrigin whileDrag={{ ...(reduced ? {} : { scale: scale.drag }), zIndex: Number(zIndex.dropdown) }}
                       onDragStart={() => { cancelled.current = false; setHeld(card.id) }} onDrag={(_: unknown, i: PanInfo) => { if (!cancelled.current) setTarget(targetAt(card.id, i)) }} onDragEnd={(_: unknown, i: PanInfo) => drop(card, i)}
                       onKeyDown={(e: KeyboardEvent) => reorder(e, card)}
+                      aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown Alt+ArrowLeft Alt+ArrowRight"
                       className={s.card} data-held={held === card.id || undefined}>
                       <span className={s.name}>{card.title}</span>
                       <div className={s.foot}>
                         {card.tag && <span className={s.tag}><i style={{ background: toneOf(card.tag) }} aria-hidden="true" />{card.tag}</span>}
                         <span className={s.moves}>
-                          <Button size="xs" iconOnly variant="ghost" data-move="-1" data-card={card.id} aria-label={`Move ${card.title} left`} aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" disabled={ci === 0} onClick={() => step(card.id, ci, -1)}><ChevronLeft size={iconSize.sm} /></Button>
-                          <Button size="xs" iconOnly variant="ghost" data-move="1" data-card={card.id} aria-label={`Move ${card.title} right`} aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" disabled={ci === columns.length - 1} onClick={() => step(card.id, ci, 1)}><ChevronRight size={iconSize.sm} /></Button>
+                          {!canDrag && <Button size="xs" iconOnly variant="ghost" className={s.grip} aria-label={`Reorder ${card.title}`} aria-description="Drag, or press Alt with an arrow key" onPointerDown={(e) => { e.preventDefault(); handleFor(card.id).start(e) }}><GripVertical size={iconSize.sm} aria-hidden="true" /></Button>}
+                          <Button size="xs" iconOnly variant="ghost" data-move="-1" data-card={card.id} aria-label={`Move ${card.title} left`} aria-keyshortcuts="Alt+ArrowLeft" disabled={ci === 0} onClick={() => step(card.id, ci, -1)}><ChevronLeft size={iconSize.sm} /></Button>
+                          <Button size="xs" iconOnly variant="ghost" data-move="1" data-card={card.id} aria-label={`Move ${card.title} right`} aria-keyshortcuts="Alt+ArrowRight" disabled={ci === columns.length - 1} onClick={() => step(card.id, ci, 1)}><ChevronRight size={iconSize.sm} /></Button>
                         </span>
                         {card.assignee && <img className={s.face} src={v2Avatar(card.assignee)} alt={`Assigned to ${card.assignee}`} title={card.assignee} draggable={false} />}
                       </div>

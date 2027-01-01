@@ -128,8 +128,9 @@ function RollingNumber({ value, locale, reduced }: { value: number; locale: stri
   useEffect(() => {
     const node = inner.current;
     if (!node || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() => {
-      const next = node.getBoundingClientRect().width;
+    const observer = new ResizeObserver(([entry]) => {
+      // Layout pixels, not getBoundingClientRect: inside a scaled preview the painted width is smaller and clipped the first digit.
+      const next = entry?.borderBoxSize?.[0]?.inlineSize ?? node.offsetWidth;
       if (reduced || width.get() === "auto" || performance.now() > armedUntil.current) width.jump(next);
       else animate(width, next, motionTokens.spring.morph);
     });

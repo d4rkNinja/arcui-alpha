@@ -534,8 +534,8 @@ export function WebhookTester({ defaultEndpoint = 'https://api.acme.example/webh
                     </span>
                   </button>
                   {!ok(d.response.status) && (
-                    <Button type="button" variant="secondary" size="sm" disabled={busy || Boolean(retrying && retrying !== d.id)} loading={retrying === d.id} aria-label={`Retry ${d.event} from ${d.time}`} onClick={() => { interacted.current = true; void run({ event: d.event, body: d.request.body, url: d.request.url }, { retry: d }) }}>
-                      <RotateCw size={iconSize.sm} aria-hidden="true" /> Retry
+                    <Button type="button" className={s.retry} variant="secondary" size="sm" disabled={busy || Boolean(retrying && retrying !== d.id)} loading={retrying === d.id} aria-label={`Retry ${d.event} from ${d.time}`} onClick={() => { interacted.current = true; void run({ event: d.event, body: d.request.body, url: d.request.url }, { retry: d }) }}>
+                      <RotateCw size={iconSize.sm} aria-hidden="true" /> <span className={s.retryLabel}>Retry</span>
                     </Button>
                   )}
                 </motion.li>

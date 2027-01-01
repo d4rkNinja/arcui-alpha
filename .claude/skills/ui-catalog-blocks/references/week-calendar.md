@@ -20,6 +20,10 @@ import { WeekCalendar } from './components/ui-system/blocks/screens/week-calenda
 <WeekCalendar />
 ```
 
+## Variants
+
+- `status`: `'ready' | 'loading' | 'error'`
+
 ## Props
 
 ### WeekCalendar
@@ -36,21 +40,23 @@ import { WeekCalendar } from './components/ui-system/blocks/screens/week-calenda
 | `user` | `{ name: string; email: string }` | `{ name: 'Alex Moreno'` | The signed in person. |
 | `bookingLinks` | `BookingLink[]` | `sampleLinks` | Links people can book time through. |
 | `bookings` | `Booking[]` | `sampleBookings` | Meetings already booked through those links. |
+| `status` | `'ready' \| 'loading' \| 'error'` | `'ready'` | `loading` shows a placeholder and `error` offers a retry while the calendar is fetched. |
+| `onRetry` | `() => void` |  | Called when the person asks to load again after an error. |
 
 ## Composition
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `app-shell`, `avatar`, `avatar-group`, `badge`, `button`, `calendar`, `checkbox`, `copy-button`, `date-picker`, `dialog`, `drawer`, `empty-state`, `input`, `segmented-control`, `select`, `switch`, `time-picker`, `toast`, `user-menu`.
+Built from: `alert`, `app-shell`, `avatar`, `avatar-group`, `badge`, `button`, `calendar`, `checkbox`, `copy-button`, `date-picker`, `dialog`, `drawer`, `empty-state`, `input`, `segmented-control`, `select`, `skeleton`, `switch`, `time-picker`, `toast`, `user-menu`.
 Used by: `gantt-timeline`, `month-calendar`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--card-gap`, `--card-pad`, `--control-height-sm`, `--control-height-xs`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--ring`, `--ring-strong`, `--row-height`, `--shadow-floating`, `--shadow-raised`, `--shadow-resting`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--card-gap`, `--card-pad`, `--control-height-md`, `--control-height-sm`, `--control-height-xs`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--ring`, `--ring-strong`, `--row-height`, `--shadow-floating`, `--shadow-raised`, `--shadow-resting`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--card-pad`, `--control-height-sm`, `--control-height-xs`, `--radius-control`, `--radius-panel`, `--row-height`, `--space-3`, `--space-4`, `--space-5`.
+Follows the density mode through `--card-pad`, `--control-height-md`, `--control-height-sm`, `--control-height-xs`, `--radius-control`, `--radius-panel`, `--row-height`, `--space-3`, `--space-4`, `--space-5`.
 
 ## Motion
 

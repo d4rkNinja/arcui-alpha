@@ -14,6 +14,8 @@
 
 /* Headline figures lead the chart on one surface. */
 .hero { min-width: 0; border: var(--border-width) solid var(--card-edge); border-radius: var(--radius-surface); background: var(--surface); box-shadow: var(--card-shadow); }
+/* The scrolling strip and its arrows follow the card's top corners instead of squaring them off. */
+.hero > :first-child { overflow: clip; border-radius: calc(var(--radius-surface) - var(--border-width)) calc(var(--radius-surface) - var(--border-width)) 0 0; }
 .hero .kpis { display: flex; width: 100%; min-width: max-content; padding: var(--space-2) var(--space-2) 0; }
 .hero .kpis .kpi { flex: 1 0 calc(var(--unit) * 32); justify-content: flex-start; height: auto; min-height: 0; padding: var(--space-3) var(--space-3) var(--space-4); text-align: start; }
 .hero .kpi > span { width: 100%; justify-content: flex-start; }

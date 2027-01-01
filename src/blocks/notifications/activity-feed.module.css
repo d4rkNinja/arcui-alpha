@@ -11,7 +11,7 @@
 /* A fixed height, so filtering never resizes the card under the pointer. */
 .scroll { block-size: calc(var(--unit) * 128); overflow-y: auto; overscroll-behavior: contain; }
 .scroll:focus-visible { outline-offset: calc(-1 * var(--border-width-heavy)); }
-.list { position: relative; isolation: isolate; padding: 0 var(--space-3) var(--space-16); }
+.list { position: relative; isolation: isolate; padding: 0 var(--space-3) var(--space-3); }
 .glide { z-index: -1; background: var(--highlight); border-radius: var(--radius-panel); }
 .dayHead { position: sticky; top: 0; z-index: var(--z-raised); display: flex; gap: var(--space-2); margin: 0; padding: var(--space-3) var(--space-3) var(--space-2); background: var(--surface); font-size: var(--text-sm); font-weight: var(--weight-medium); }
 .dayDate { color: var(--text-muted); font-weight: var(--weight-regular); }
@@ -37,17 +37,18 @@ button.row { cursor: pointer; }
 
 .detail { overflow: hidden; }
 .detailInner { padding: 0 var(--space-3) var(--space-3) calc(var(--space-6) + var(--avatar-size)); }
-.quote { margin: 0; padding: var(--space-3); background: var(--surface-muted); border-radius: var(--radius-control); color: var(--text-secondary); }
-.diff { margin: 0; padding: var(--space-3); border-radius: var(--radius-control); background: var(--surface-muted); font: var(--weight-regular) var(--text-xs) / var(--leading-body) var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.quote { margin: 0; padding: var(--space-3); background: var(--surface-muted); border-radius: var(--radius-panel); color: var(--text-secondary); }
+.diff { margin: 0; padding: var(--space-3); border-radius: var(--radius-panel); background: var(--surface-muted); font: var(--weight-regular) var(--text-xs) / var(--leading-body) var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 .diff [data-sign='+'] { color: var(--success-text); }
 .diff [data-sign='-'] { color: var(--danger-text); }
-.deploy { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2) var(--space-4); margin: 0; padding: var(--space-3); border-radius: var(--radius-control); background: var(--surface-muted); }
+.deploy { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2) var(--space-4); margin: 0; padding: var(--space-3); border-radius: var(--radius-panel); background: var(--surface-muted); }
 .deploy dt { color: var(--text-muted); font-size: var(--text-xs); }
 .deploy dd { margin: 0; overflow-wrap: anywhere; }
 .photos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); }
-.photos img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-control); }
+.photos img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-md); }
 
-.newWrap { position: absolute; inset-inline: 0; bottom: var(--space-3); display: flex; justify-content: center; pointer-events: none; z-index: calc(var(--z-raised) + 1); }
+/* New entries land at the top, so the button that brings them in waits there, clear of the rows. */
+.newWrap { position: absolute; inset-inline: 0; top: var(--space-1); display: flex; justify-content: flex-end; padding-inline-end: var(--space-4); pointer-events: none; z-index: calc(var(--z-raised) + 1); }
 .newBtn { pointer-events: auto; border-radius: var(--radius-pill); box-shadow: var(--shadow-floating); }
 .faces { display: inline-flex; }
 .faces img { width: var(--space-5); height: var(--space-5); border-radius: 50%; box-shadow: 0 0 0 var(--border-width-thick) var(--accent); }

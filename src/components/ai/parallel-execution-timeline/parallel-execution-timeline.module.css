@@ -1,29 +1,37 @@
 .pool { display: flex; align-items: center; gap: var(--space-2); }
 /* One label column shared by the axis, the lanes and the activity chart, so time lines up in all three. */
-.chart { --label: calc(var(--unit) * 20); display: grid; gap: var(--space-2); min-width: 0; cursor: ew-resize; touch-action: pan-y; user-select: none; }
+.chart { --label: calc(var(--unit) * 18); --lane: var(--control-height-md); display: grid; gap: var(--space-2); min-width: 0; cursor: ew-resize; touch-action: pan-y; user-select: none; }
 .axis { position: relative; height: var(--space-4); margin-inline-start: var(--label); color: var(--text-muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
 .axis span { position: absolute; transform: translateX(-50%); }
 .axis span:first-child { transform: none; }
 .lanes { position: relative; display: flex; flex-direction: column; min-width: 0; }
 .lane { display: flex; align-items: flex-start; overflow: hidden; }
-.laneName { flex: none; width: var(--label); color: var(--text-secondary); line-height: var(--control-height-md); white-space: nowrap; }
-.track { flex: 1; height: var(--control-height-md); margin-bottom: var(--space-1); border-radius: var(--radius-sm); background: var(--surface-muted); }
+.laneName { flex: none; width: var(--label); color: var(--text-secondary); font-size: var(--text-xs); line-height: var(--lane); white-space: nowrap; }
+.track { flex: 1; height: var(--lane); margin-bottom: var(--space-1); border-radius: var(--radius-sm); background: var(--surface-muted); }
 .plot { position: absolute; inset-block: 0; inset-inline: var(--label) 0; overflow: clip; overflow-clip-margin: var(--border-width-medium); }
-.bar { --agent: var(--accent); position: absolute; box-sizing: border-box; height: var(--control-height-md); display: flex; align-items: center; overflow: hidden; padding: 0 var(--space-1-5); border-radius: var(--radius-sm); background: color-mix(in oklab, var(--agent) 22%, var(--surface)); box-shadow: inset 0 0 0 var(--border-width) color-mix(in oklab, var(--agent) 45%, transparent); font-size: var(--text-xs); transition: opacity var(--duration-standard) var(--ease-standard), background-color var(--duration-standard) var(--ease-standard); }
+.bar { --agent: var(--accent); container-type: inline-size; position: absolute; box-sizing: border-box; height: var(--lane); overflow: hidden; padding: 0; border: var(--border-width) solid var(--surface); border-radius: var(--radius-sm); background: color-mix(in oklab, var(--agent) 16%, var(--surface)); color: var(--foreground); font: var(--weight-regular) var(--text-xs) var(--font-body); text-align: start; cursor: pointer; transition: opacity var(--duration-standard) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard); }
 .bar[data-state="pending"] { opacity: var(--opacity-muted); }
-.bar[data-state="running"] { background: color-mix(in oklab, var(--agent) 38%, var(--surface)); box-shadow: inset 0 0 0 var(--border-width-medium) var(--agent); }
-.bar[data-state="failed"] { --agent: var(--danger); }
-.bar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar[data-state="running"] { box-shadow: inset 0 0 0 var(--border-width-medium) var(--agent); }
+.bar[data-failed] { --agent: var(--danger); }
+.bar[aria-pressed="true"] { box-shadow: inset 0 0 0 var(--border-width-medium) var(--foreground); }
+.bar:focus-visible { outline: var(--focus-outline-width) solid var(--accent); outline-offset: calc(var(--focus-outline-width) * -1); z-index: var(--z-raised); }
+@media (hover: hover) and (pointer: fine) { .bar:hover { box-shadow: inset 0 0 0 var(--border-width) var(--agent); } .bar[aria-pressed="true"]:hover { box-shadow: inset 0 0 0 var(--border-width-medium) var(--foreground); } }
+.fill { position: absolute; inset: 0; transform-origin: left; background: color-mix(in oklab, var(--agent) 30%, transparent); }
+/* A name appears only when its bar has room for it, so nothing is ever cut to a letter. */
+.barText { position: relative; display: none; overflow: hidden; padding-inline: var(--space-1-5); line-height: calc(var(--lane) - var(--space-0-5)); text-overflow: ellipsis; white-space: nowrap; }
+@container (min-width: 76px) { .barText { display: block; } }
+.finish { position: absolute; inset-block: 0; border-inline-start: var(--border-width) dashed var(--border-strong); pointer-events: none; }
 .playhead { position: absolute; inset: 0; pointer-events: none; }
 .playhead::before { content: ''; position: absolute; inset-block: 0; left: calc(var(--border-width-medium) / -2); width: var(--border-width-medium); border-radius: var(--radius-pill); background: var(--foreground); }
 .activity { display: flex; align-items: flex-end; min-width: 0; }
-.activity svg { display: block; flex: 1; width: 0; height: calc(var(--unit) * 10); }
+.activity .laneName { line-height: var(--leading-body); }
+.curve { flex: 1; min-width: 0; overflow: clip; }
+.curve svg { display: block; width: 100%; height: calc(var(--unit) * 8); transform-origin: left; }
 .area { fill: color-mix(in oklab, var(--accent) 28%, transparent); }
-.now { min-height: calc(var(--leading-body) * 2em); margin: 0; }
-@container (max-width: 480px) { .chart { --label: calc(var(--unit) * 17); } .bar span { display: none; } }
-/* Narrow bars have no room for names, so the schedule is written out below. Wider screens keep it for screen readers. */
-.schedule { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; color: var(--text-secondary); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
-.schedule li[data-state="running"] { color: var(--foreground); font-weight: var(--weight-medium); }
-.schedule li[data-state="pending"] { color: var(--text-muted); }
-@container (min-width: 481px) { .schedule { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+.detail { position: relative; min-width: 0; min-height: calc(var(--leading-body) * 4em); }
+.detailIn { display: grid; gap: var(--space-2); min-width: 0; }
+.detailHead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; }
+.name { font-weight: var(--weight-medium); }
+.facts { margin: 0; color: var(--text-secondary); font-variant-numeric: tabular-nums; text-wrap: pretty; }
+@media (pointer: coarse) { .chart { --lane: var(--touch-target); } }
 @media (prefers-reduced-motion: reduce) { .bar { transition: none; } }

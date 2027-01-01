@@ -28,7 +28,8 @@
 .answer { min-width: 0; min-height: calc(var(--leading-body) * 1em); }
 .answerInner { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); min-width: 0; }
 .answerInner > svg, .spinner { flex: none; }
-.value { min-width: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+/* The text always shares its line with its mark: it wraps inside itself before it drops below the icon. */
+.value { min-width: 0; max-width: calc(100% - var(--icon-sm) - var(--space-2)); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .source { display: inline-flex; align-items: center; gap: var(--space-0-5); min-height: var(--control-height-xs); padding: 0 var(--space-2); border-radius: var(--chip-radius); background: var(--surface-muted); color: var(--text-secondary); font-size: var(--text-xs); text-decoration: none; white-space: nowrap; transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
 @media (hover: hover) and (pointer: fine) { .source:hover { background: var(--accent-soft); color: var(--foreground); } }
 .source:focus-visible { outline: var(--border-width-thick) solid var(--accent); outline-offset: var(--border-width-thick); }
@@ -55,7 +56,8 @@
   .row { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-2); padding-inline: var(--space-1); }
   .logo { display: none; }
 }
-@media (pointer: coarse) { .source { min-height: var(--touch-target); } }
+/* On touch the chip keeps its size and only the area that answers the finger grows. */
+@media (pointer: coarse) { .source { position: relative; min-height: var(--control-height-sm); } .source::after { content: ""; position: absolute; inset: calc((var(--control-height-sm) - var(--touch-target)) / 2) 0; } }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
   .spinner { animation: none; }

@@ -4,6 +4,7 @@
 import { delay, distance, duration, easing, iconSize } from "../../../design-system/tokens/tokens";
 import { useEffect, useId, useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode } from "react";
+import type { Variants } from "motion/react";
 import { flushSync } from "react-dom";
 import { ArrowRight01Icon, File02Icon, Folder01Icon, FolderOpenIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "../../../utilities/arc/icons";
@@ -67,6 +68,8 @@ const still = { duration: 0 } as const;
 const fadeIn = { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] } as const;
 const fadeOut = { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] } as const;
 const blur = (px: number) => `blur(${px}px)`;
+/** A toggle that adds or removes more rows than this happens at once: animating hundreds of heights drops frames. */
+const BULK = 60;
 
 function flatten(nodes: TreeNode[], expanded: ReadonlySet<string>, depth = 1, parentId?: string): VisibleNode[] {
   return nodes.flatMap((node, index) => [
@@ -126,6 +129,15 @@ export function TreeView({ nodes, defaultExpandedIds = [], expandedIds, onExpand
   const [announcement, setAnnouncement] = useState("");
   const expanded = expandedIds ? new Set(expandedIds) : internalExpanded;
   const visible = flatten(nodes, expanded);
+  const [shown, setShown] = useState({ count: visible.length, bulk: false });
+  if (shown.count !== visible.length) setShown({ count: visible.length, bulk: Math.abs(visible.length - shown.count) > BULK });
+  const bulk = shown.bulk;
+  const rowMotion: Variants = {
+    enter: { height: 0, opacity: 0, x: -6, overflow: "hidden" },
+    shown: { height: "auto", opacity: 1, x: 0, pointerEvents: "auto", transitionEnd: { overflow: "visible" }, transition: reduced || bulk ? still : { height: motionTokens.spring.smooth, opacity: fadeIn, x: motionTokens.spring.smooth } },
+    // Leaving rows read custom from the presence group, so they learn about a bulk change made after they rendered.
+    leave: (instant: boolean) => reduced || instant ? { opacity: 0, transition: still } : { height: 0, opacity: 0, x: -4, overflow: "hidden", pointerEvents: "none", transition: { height: motionTokens.spring.smooth, opacity: fadeOut, x: fadeOut } },
+  };
   const focusableId = visible.some(({ node }) => node.id === focusedId) ? focusedId : (visible[0]?.node.id ?? null);
 
   function setExpanded(next: Set<string>) {
@@ -294,7 +306,7 @@ export function TreeView({ nodes, defaultExpandedIds = [], expandedIds, onExpand
 
   const tree = <div ref={treeRef} className={styles.tree} data-bare={bare || undefined} data-reorderable={onReorder ? "" : undefined} role="tree" aria-label={ariaLabel} aria-multiselectable="false">
     <GlideHighlight className={styles.glide} hover="[role=treeitem]" />
-    <AnimatePresence initial={false} mode="sync">
+    <AnimatePresence initial={false} mode="sync" custom={bulk}>
       {visible.map((item, index) => {
         const hasChildren = Boolean(item.node.children?.length);
         const isExpanded = hasChildren && expanded.has(item.node.id);
@@ -302,9 +314,11 @@ export function TreeView({ nodes, defaultExpandedIds = [], expandedIds, onExpand
         return <motion.div
           key={item.node.id}
           className={styles.row}
-          initial={reduced ? false : { height: 0, opacity: 0, x: -6, overflow: "hidden" }}
-          animate={{ height: "auto", opacity: 1, x: 0, pointerEvents: "auto", transitionEnd: { overflow: "visible" }, transition: reduced ? still : { height: motionTokens.spring.smooth, opacity: fadeIn, x: motionTokens.spring.smooth } }}
-          exit={reduced ? { opacity: 0, transition: still } : { height: 0, opacity: 0, x: -4, overflow: "hidden", pointerEvents: "none", transition: { height: motionTokens.spring.smooth, opacity: fadeOut, x: fadeOut } }}
+          custom={bulk}
+          variants={rowMotion}
+          initial={reduced || bulk ? false : "enter"}
+          animate="shown"
+          exit="leave"
         >
           <button
             ref={element => { if (element) refs.current.set(item.node.id, element); else refs.current.delete(item.node.id); }}

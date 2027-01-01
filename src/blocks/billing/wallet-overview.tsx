@@ -16,13 +16,15 @@ import {
   Server,
 } from 'lucide-react'
 import { cx, money } from '../../utilities/cx'
-import { Button } from '../../components/actions/button/button'
+import { Button, type ButtonStatus } from '../../components/actions/button/button'
 import { Sparkline } from '../../components/charts/sparkline/sparkline'
+import { Input } from '../../components/inputs/input/input'
 import { MoneyInput } from '../../components/inputs/money-input/money-input'
 import { SearchField } from '../../components/inputs/search-field/search-field'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 import { AnimatedList, Collapse, Swap } from '../../components/kit/kit'
 import { iconSize } from '../../design-system/tokens/tokens'
+import { useTimeout } from '../../hooks/use-timers'
 import styles from './wallet-overview.module.css'
 
 type WalletId = 'main' | 'reserve'
@@ -131,6 +133,10 @@ export function WalletOverview({ initialBalanceCents = 1_386_450, demoTopUpCents
   const [noticesOpen, setNoticesOpen] = useState(false)
   const [seen, setSeen] = useState(false)
   const [notice, setNotice] = useState('')
+  const [sending, setSending] = useState<ButtonStatus>('idle')
+  const [recipient, setRecipient] = useState('')
+  const later = useTimeout()
+  const busy = sending !== 'idle'
   const nextId = useRef(100)
   const actionRefs = useRef<Partial<Record<PanelId, HTMLButtonElement | null>>>({})
 
@@ -147,7 +153,7 @@ export function WalletOverview({ initialBalanceCents = 1_386_450, demoTopUpCents
 
   const current = panels.find((p) => p.id === panel)
   const tooMuch = panel !== null && panel !== 'deposit' && amount !== null && amount > balance
-  const invalid = amount === null || amount <= 0 || tooMuch
+  const invalid = amount === null || amount <= 0 || tooMuch || (panel === 'send' && !recipient.trim())
 
   const record = (list: { wallet: WalletId; entry: Omit<WalletEntry, 'id'> }[]) => {
     const rows = list.map(({ wallet, entry }) => ({ wallet, entry: { ...entry, id: (nextId.current += 1) } }))
@@ -156,24 +162,36 @@ export function WalletOverview({ initialBalanceCents = 1_386_450, demoTopUpCents
   }
 
   const closePanel = (focus: PanelId | null) => {
+    // Scheduling on the submit timer first cancels a request that is still in flight.
+    later(() => {}, 0)
+    setSending('idle')
     setPanel(null)
     setAmount(null)
+    setRecipient('')
     if (focus) window.requestAnimationFrame(() => actionRefs.current[focus]?.focus())
   }
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    if (!current || invalid || amount === null) return
+    if (!current || invalid || busy || amount === null) return
     const cents = amount
+    setSending('loading')
+    later(() => {
+      setSending('success')
+      apply(current, cents)
+      later(() => closePanel(current.id), 700)
+    }, 700)
+  }
+
+  const apply = (current: (typeof panels)[number], cents: number) => {
     if (current.id === 'deposit') record([{ wallet: active, entry: { title: current.title, meta: 'Just now, Bank transfer', amount: cents, kind: 'deposit' } }])
     else if (current.id === 'swap') {
       record([
         { wallet: active, entry: { title: current.title, meta: `Just now, To ${name(other)}`, amount: -cents, kind: 'swap' } },
         { wallet: other, entry: { title: current.title, meta: `Just now, From ${name(active)}`, amount: cents, kind: 'swap' } },
       ])
-    } else record([{ wallet: active, entry: { title: current.title, meta: `Just now, ${name(active)}`, amount: -cents, kind: current.id } }])
+    } else record([{ wallet: active, entry: { title: current.title, meta: current.id === 'send' ? `Just now, To ${recipient.trim()}` : `Just now, ${name(active)}`, amount: -cents, kind: current.id } }])
     setNotice(`${current.done} ${usd(cents)}. Simulated.`)
-    closePanel(current.id)
   }
 
   const topUp = () => {
@@ -186,7 +204,7 @@ export function WalletOverview({ initialBalanceCents = 1_386_450, demoTopUpCents
   return (
     <section className={styles.card} aria-label="Wallet">
       <header className={styles.head}>
-        <SegmentedControl label="Account" options={wallets.map((w) => ({ value: w.id, label: w.name }))} value={active} onValueChange={(v) => { setActive(v as WalletId); setNotice(''); closePanel(null) }} />
+        <SegmentedControl label="Account" options={wallets.map((w) => ({ value: w.id, label: w.name }))} value={active} onValueChange={(v) => { if (busy) return; setActive(v as WalletId); setNotice(''); closePanel(null) }} />
         <div className={styles.tools}>
           <Button iconOnly variant="ghost" aria-label={hidden ? 'Show balance' : 'Hide balance'} aria-pressed={hidden} onClick={() => setHidden((h) => !h)}>
             {hidden ? <EyeOff size={iconSize.md} aria-hidden="true" /> : <Eye size={iconSize.md} aria-hidden="true" />}
@@ -237,7 +255,8 @@ export function WalletOverview({ initialBalanceCents = 1_386_450, demoTopUpCents
             variant={panel === p.id ? 'soft' : 'secondary'}
             className={styles.action}
             aria-pressed={panel === p.id}
-            onClick={() => { setNotice(''); setAmount(null); setPanel(panel === p.id ? null : p.id) }}
+            aria-disabled={busy || undefined}
+            onClick={() => { if (busy) return; setNotice(''); setAmount(null); setRecipient(''); setPanel(panel === p.id ? null : p.id) }}
           >
             <span className={styles.stack}>
               <span className={styles.actionIcon} aria-hidden="true">{p.icon}</span>
@@ -250,11 +269,12 @@ export function WalletOverview({ initialBalanceCents = 1_386_450, demoTopUpCents
       <Collapse open={!!current}>
         {current && (
           <form key={current.id} className={styles.panel} onSubmit={submit} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); closePanel(current.id) } }}>
+            {current.id === 'send' && <Input label="Recipient" placeholder="Name or account email" autoComplete="off" maxLength={60} readOnly={busy} value={recipient} onChange={(event) => setRecipient(event.target.value)} />}
             <MoneyInput label={current.field} currency="USD" currencies={['USD']} quickAdd={[]} value={amount} onValueChange={setAmount} />
-            {tooMuch && <p role="alert" className={styles.error}>That is more than the {usd(balance)} in this account.</p>}
+            <div role="alert"><Collapse open={tooMuch}><p className={styles.error}>That is more than the {usd(balance)} in this account.</p></Collapse></div>
             <div className={styles.panelActions}>
               <Button type="button" variant="ghost" onClick={() => closePanel(current.id)}>Cancel</Button>
-              <Button type="submit" disabled={invalid}>{current.action}</Button>
+              <Button type="submit" disabled={invalid && !busy} status={sending} successLabel={current.done}>{current.action}</Button>
             </div>
           </form>
         )}

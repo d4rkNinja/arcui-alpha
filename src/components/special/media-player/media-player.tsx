@@ -257,7 +257,8 @@ export function MediaPlayer({
           artwork passes over them rather than the other way round. */}
       <div className={css.metaSlot}>
         <AnimatePresence initial={false} mode="popLayout">
-          <motion.div key={open ? 'full' : 'mini'} className={css.meta} data-full={open || undefined} {...fade}>
+          {/* Shrinking, the art is still large over the mini words, so they wait for it to get out of the way. */}
+          <motion.div key={open ? 'full' : 'mini'} className={css.meta} data-full={open || undefined} initial={fade.initial} animate={{ opacity: 1, transition: { ...transitions.enter, delay: open || reduced ? 0 : duration.considered } }} exit={{ opacity: 0, transition: transitions.instant }}>
             <div data-ride={open || undefined}>
               <AnimatePresence initial={false} mode="popLayout" custom={dir}>
                 <motion.div key={track.id} custom={dir} variants={variants} initial="in" animate="at" exit="out" transition={transitions.spring}>

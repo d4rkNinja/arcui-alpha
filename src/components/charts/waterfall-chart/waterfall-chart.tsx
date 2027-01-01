@@ -91,15 +91,18 @@ export function WaterfallChart({ periods = sample, height = 280, title = 'Recurr
   const text = (i: number) => (isTotal(i) ? formatValue(bars[i]!.to) : signed(bars[i]!.delta))
   const color = (i: number) => (isTotal(i) ? 'var(--series-1)' : bars[i]!.delta >= 0 ? 'var(--success)' : 'var(--danger)')
 
-  const sideways = width < 460
-  const ticks = niceTicks(0, Math.max(1, ...bars.map((b) => Math.max(b.from, b.to))))
+  // Upright needs about 44px a bar; a long bridge turns on its side, where every step keeps its own row.
+  const sideways = width < Math.max(460, bars.length * 44)
+  // A running total can fall below zero, so the axis reaches as far down as the bars do.
+  const ticks = niceTicks(Math.min(0, ...bars.map((b) => Math.min(b.from, b.to))), Math.max(1, ...bars.map((b) => Math.max(b.from, b.to))))
+  const bottom = ticks[0]!
   const top = ticks[ticks.length - 1]!
   const row = 44
   const labelW = 92
   const axisW = 52
   const h = sideways ? bars.length * row + 24 : height
   // Upright: values rise from the baseline. Sideways: they grow rightwards from the label column.
-  const value = sideways ? linear(0, top, labelW, width - 64) : linear(0, top, height - 28, 28)
+  const value = sideways ? linear(bottom, top, labelW, width - 64) : linear(bottom, top, height - 28, 28)
   const slot = sideways ? row : (width - axisW) / Math.max(1, bars.length)
   const thick = Math.min(sideways ? 24 : 64, slot * 0.6)
   const mid = (i: number) => (sideways ? row * i + row / 2 : axisW + slot * i + slot / 2)
@@ -152,7 +155,7 @@ export function WaterfallChart({ periods = sample, height = 280, title = 'Recurr
         {loading || !bars.length ? <ChartState state={loading ? 'loading' : 'empty'} height={height} shape="bars" message={emptyLabel} /> : (
           <svg className={s.svg} viewBox={`0 0 ${width} ${h}`} role="group" aria-label={title} onPointerLeave={(e) => e.pointerType === 'mouse' && setHover(null)}>
             {ticks.map((t) => sideways
-              ? <g key={t}><line className={t === 0 ? s.baseline : s.grid} x1={value(t)} x2={value(t)} y1="0" y2={bars.length * row} />{(t === 0 || t === top) && <text className={s.axis} x={value(t)} y={h - 6} textAnchor="middle">{formatValue(t)}</text>}</g>
+              ? <g key={t}><line className={t === 0 ? s.baseline : s.grid} x1={value(t)} x2={value(t)} y1="0" y2={bars.length * row} />{(t === 0 || t === top || t === bottom) && <text className={s.axis} x={value(t)} y={h - 6} textAnchor="middle">{formatValue(t)}</text>}</g>
               : <g key={t}><line className={t === 0 ? s.baseline : s.grid} x1={axisW} x2={width} y1={value(t)} y2={value(t)} /><text className={s.axis} x={axisW - 8} y={value(t)} dy="0.32em" textAnchor="end">{formatValue(t)}</text></g>)}
             <motion.rect className={s.band} rx="8" initial={false} animate={{ ...(sideways ? { x: 0, y: mid(at ?? 0) - row / 2, width, height: row } : { x: mid(at ?? 0) - slot / 2, y: 4, width: slot, height: height - 32 }), opacity: at === null ? 0 : 1 }} transition={reduced || keyboard ? { duration: 0 } : transitions.glide} />
             {bars.slice(0, -1).map((b, i) => (

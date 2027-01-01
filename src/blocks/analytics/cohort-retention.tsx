@@ -8,6 +8,7 @@ import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 import { InlineCounter } from '../../components/kit/kit'
 import s from './cohort-retention.module.css'
+import { BlockState, type BlockStatus } from '../dashboards/stat-row-state'
 
 export interface RetentionCohort {
   /** Cohort label, for example "Oct 2025". */
@@ -57,6 +58,10 @@ export interface CohortRetentionProps {
   defaultSegment?: SegmentKey
   /** Heatmap or curves on first render. */
   defaultView?: 'heatmap' | 'curves'
+  /** Which data state to show over the block's data. */
+  status?: BlockStatus
+  /** Called by the retry button of the failed state. */
+  onRetry?: () => void
 }
 
 const weighted = (rows: Array<{ size: number; v: number }>) => {
@@ -65,7 +70,7 @@ const weighted = (rows: Array<{ size: number; v: number }>) => {
 }
 
 /** Retention by signup month: a cohort triangle that morphs into retention curves, with headline figures and a segment filter. Sample data. */
-export function CohortRetention({ title = 'Cohort retention', description = 'Workspaces still active each month after signup, through October 2026. Sample data.', cohorts = COHORTS, defaultSegment = 'All', defaultView = 'heatmap' }: CohortRetentionProps) {
+export function CohortRetention({ status = 'ready', onRetry, title = 'Cohort retention', description = 'Workspaces still active each month after signup, through October 2026. Sample data.', cohorts = COHORTS, defaultSegment = 'All', defaultView = 'heatmap' }: CohortRetentionProps) {
   const reduced = useReducedMotion()
   const uid = useId()
   const [segment, setSegment] = useState<SegmentKey>(defaultSegment)
@@ -75,6 +80,7 @@ export function CohortRetention({ title = 'Cohort retention', description = 'Wor
   const host = useRef<HTMLDivElement>(null)
   const seg = SEGMENTS[segment] ?? SEGMENTS.All
   const heat = view === 'heatmap'
+  const blank = cohorts.length === 0
 
   useEffect(() => {
     const node = host.current
@@ -84,7 +90,7 @@ export function CohortRetention({ title = 'Cohort retention', description = 'Wor
     const watch = new ResizeObserver(measure)
     watch.observe(node)
     return () => watch.disconnect()
-  }, [])
+  }, [blank])
 
   const rows = useMemo(
     () => cohorts.map((c) => ({ label: c.label, size: Math.round(c.size * seg.share), rates: c.rates.slice(0, MONTHS).map((v, i) => clampRate(v + seg.shift * (1 - i * 0.04))) })),
@@ -162,6 +168,7 @@ export function CohortRetention({ title = 'Cohort retention', description = 'Wor
         <SegmentedControl label="Segment" value={segment} onValueChange={(v) => setSegment(v as SegmentKey)} options={Object.keys(SEGMENTS).map((k) => ({ value: k, label: k }))} />
       </header>
 
+      <BlockState status={status} blank={blank} onRetry={onRetry} subject="retention" className={s.data} emptyTitle="No cohorts yet" emptyDescription="The triangle fills in after the first month of signups.">
       <dl className={s.kpis}>
         {([['Month 1 retention', kpi(1)], ['Month 6 retention', kpi(6)]] as const).map(([label, k]) => (
           <div key={label}>
@@ -265,6 +272,7 @@ export function CohortRetention({ title = 'Cohort retention', description = 'Wor
       </table>
       </div>
       <span className={s.sr} role="status">{reading}</span>
+      </BlockState>
     </section>
   )
 }

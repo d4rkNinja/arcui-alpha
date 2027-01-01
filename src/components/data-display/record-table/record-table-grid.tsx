@@ -3,7 +3,7 @@ import { Select } from '../../inputs/select/select'
 import * as Menu from '@radix-ui/react-dropdown-menu'
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from 'motion/react'
 import { ArrowDown, ArrowUp, Check, Copy, CornerUpLeft, CornerUpRight, Download, Eye, FileDown, ListFilter, Search, StretchHorizontal, Trash2, X } from 'lucide-react'
-import { memo, useEffect, useId, useMemo, useRef, useState, type ClipboardEvent, type CSSProperties, type KeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
+import { memo, useEffect, useId, useMemo, useRef, useState, type ClipboardEvent, type CSSProperties, type KeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode, useSyncExternalStore } from 'react'
 import { defocus, transitions } from '../../../design-system/motion/presets'
 import { blur as blurToken, distance, duration, easing, iconSize, spring } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
@@ -65,6 +65,13 @@ const FILTER = 40
 const TOTAL = 40
 const BUFFER = 6
 const rowHeights: Record<GridDensity, number> = { compact: 32, standard: 40, comfortable: 48 }
+/** The smallest row on a coarse pointer, matching --touch-target. */
+const TOUCH = 44
+function watchPointer(notify: () => void) {
+  const media = window.matchMedia?.('(pointer: coarse)')
+  media?.addEventListener('change', notify)
+  return () => media?.removeEventListener('change', notify)
+}
 const isNumeric = (t?: GridColumnType) => t === 'number' || t === 'currency' || t === 'percent'
 
 const owners = ['Ava Mitchell', 'Daniel Kim', 'Emma Collins', 'Marcus Johnson', 'Priya Raman', 'Leo Martins', 'Hana Sato', 'Sam Okafor']
@@ -388,7 +395,9 @@ export function DataGrid({ label = 'Accounts', columns = sampleColumns, defaultR
   const total = GUTTER + widths.reduce((a, b) => a + b, 0)
   const pinnedWidth = GUTTER + widths.slice(0, pinned).reduce((a, b) => a + b, 0)
   const [order, setOrder] = useState<number[]>(() => buildOrder(rows, cols, sort, filters, search))
-  const h = rowHeights[density]
+  // A finger needs a full target on every row, whichever row height is chosen.
+  const coarse = useSyncExternalStore(watchPointer, () => window.matchMedia?.('(pointer: coarse)').matches ?? false, () => false)
+  const h = coarse ? Math.max(rowHeights[density], TOUCH) : rowHeights[density]
   const headH = HEAD + (showFilters ? FILTER : 0) + TOTAL
   const view = (next: Partial<{ rows: GridRow[]; sort: GridSort[]; filters: Record<string, string>; search: string; cols: GridColumn[] }>) => {
     setOrder(buildOrder(next.rows ?? rows, next.cols ?? cols, next.sort ?? sort, next.filters ?? filters, next.search ?? search))

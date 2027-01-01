@@ -27,7 +27,7 @@
 .value { display: flex; align-items: baseline; gap: var(--space-2); font-variant-numeric: tabular-nums; }
 .big { font: var(--weight-regular) var(--text-3xl) / var(--leading-tight) var(--font-display); }
 
-.gauge { position: relative; display: flex; align-items: center; height: var(--control-height-lg); margin-inline: var(--space-3); cursor: pointer; touch-action: pan-y; overflow: clip; overflow-clip-margin: var(--space-4); }
+.gauge { position: relative; display: flex; align-items: center; height: var(--control-height-lg); margin-inline: var(--space-6); cursor: pointer; touch-action: pan-y; overflow: clip; overflow-clip-margin: var(--space-4); }
 .track { position: relative; width: 100%; height: var(--space-3); overflow: hidden; border-radius: var(--radius-pill); background: var(--surface-muted); box-shadow: inset 0 0 0 var(--border-width) var(--ring); }
 .fill { position: absolute; inset: 0; transform-origin: left center; }
 .forecast { background: color-mix(in oklab, var(--accent) 35%, var(--surface)); }
@@ -51,9 +51,11 @@
 }
 .thumb[data-dragging] { scale: 1.15; cursor: grabbing; }
 .thumb:focus-visible { outline: var(--border-width-thick) solid var(--ring-strong); outline-offset: var(--border-width-thick); }
-.marks { position: relative; height: var(--control-height-md); margin-inline: var(--space-3); font-variant-numeric: tabular-nums; }
-.marks > * { position: absolute; top: 0; width: max-content; translate: -50% 0; white-space: nowrap; }
-.marks > [aria-pressed="true"] { color: var(--link-accent); background: var(--accent-soft); }
+.marks { position: relative; height: var(--control-height-md); margin-inline: var(--space-6); font-variant-numeric: tabular-nums; }
+/* The span carries the position: Button clears `translate` on itself under reduced motion. */
+.marks > span { position: absolute; top: 0; width: max-content; translate: -50% 0; white-space: nowrap; }
+.marks button { min-width: 0; padding-inline: var(--space-2); }
+.marks [aria-pressed="true"] { color: var(--link-accent); background: var(--accent-soft); }
 .legend { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-6); font-size: var(--text-sm); }
 .legend div { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .legend dt { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text-secondary); }

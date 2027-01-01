@@ -13,6 +13,7 @@ import { Select } from '../../components/inputs/select/select'
 import { InlineCounter, Swap } from '../../components/kit/kit'
 import { regionAreas, regionMetrics, type RegionArea, type RegionMetricId, type RegionTile } from './region-map-data'
 import s from './region-map.module.css'
+import { BlockState, type BlockStatus } from '../dashboards/stat-row-state'
 
 export interface RegionMapProps {
   /** Id of the map shown first: "us", "ca" or "eu" with the sample data. */
@@ -31,6 +32,10 @@ export interface RegionMapProps {
   areas?: RegionArea[]
   /** Class on the root element. */
   className?: string
+  /** Which data state to show over the block's data. */
+  status?: BlockStatus
+  /** Called by the retry button of the failed state. */
+  onRetry?: () => void
 }
 
 const STEPS = 5
@@ -38,7 +43,9 @@ const VISIBLE = 6
 const revenueText = regionMetrics[0].format
 
 /** A tile grid map shaded on a stepped scale. The key lights matching regions, the ranked list follows the pointer and a region opens into the places behind its number. */
-export function RegionMap({ defaultArea = 'us', defaultMetric = 'revenue', title = 'Revenue by region', description = 'Sample data, trailing 12 months to Sep 2026.', onRegionOpen, onMetricChange, areas = regionAreas, className }: RegionMapProps) {
+export function RegionMap({ status = 'ready', onRetry, defaultArea = 'us', defaultMetric = 'revenue', title = 'Revenue by region', description = 'Sample data, trailing 12 months to Sep 2026.', onRegionOpen, onMetricChange, areas: input = regionAreas, className }: RegionMapProps) {
+  const blank = input.length === 0
+  const areas = blank ? regionAreas : input
   const reduced = useReducedMotion()
   const headId = useId()
   const [areaId, setAreaId] = useState(defaultArea)
@@ -169,6 +176,7 @@ export function RegionMap({ defaultArea = 'us', defaultMetric = 'revenue', title
         </div>
       </header>
 
+      <BlockState status={status} onRetry={onRetry} blank={blank} subject="regional revenue" emptyTitle="No regions yet" emptyDescription="The map fills in once revenue has a billing region.">
       <div className={s.body}>
         <div className={s.main}>
           <div className={s.reading}>
@@ -297,7 +305,7 @@ export function RegionMap({ defaultArea = 'us', defaultMetric = 'revenue', title
           <div className={s.listWrap}>
             <GlideHighlight hover="li" className={s.glide} />
             <ol className={s.list}>
-              <AnimatePresence initial={false}>
+              <AnimatePresence initial={false} mode="popLayout">
                 {listed.map((t) => (
                   <motion.li key={`${area.id}-${t.id}`} layout={reduced ? false : 'position'} {...fade} transition={reduced ? transitions.instant : transitions.layout} data-lit={hover === t.id || selected === t.id ? '' : undefined}>
                     {/* reuse-ok: the whole ranked row is one hit area. */}
@@ -319,6 +327,7 @@ export function RegionMap({ defaultArea = 'us', defaultMetric = 'revenue', title
           )}
         </div>
       </div>
+      </BlockState>
       <p className={s.sr} role="status" aria-live="polite">{note}</p>
     </section>
   )

@@ -56,3 +56,4 @@
 
 /* These parts clip their overflow, so the focus ring is drawn inside the control. The global rule reads this variable. */
 .rowWrap { --focus-outline-offset: calc(var(--focus-outline-width) * -1); }
+@media (pointer: coarse) { .actions > * { min-width: var(--touch-target); min-height: var(--touch-target); } }

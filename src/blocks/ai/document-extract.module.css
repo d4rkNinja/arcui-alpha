@@ -9,7 +9,7 @@
 .body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); height: calc(var(--unit) * 140); min-height: 0; }
 .page { min-width: 0; min-height: 0; overflow-y: auto; padding: var(--space-4) var(--space-3) var(--space-6) var(--space-6); }
 .page:focus-visible, .values:focus-visible, .json:focus-visible { outline: var(--border-width-thick) solid var(--accent-line); outline-offset: calc(var(--border-width-thick) * -1); }
-.paper { position: relative; display: flex; flex-direction: column; gap: var(--space-5); padding: var(--space-6); border-radius: var(--radius-control); background: var(--surface-raised); box-shadow: var(--shadow-raised); font-size: var(--text-xs); transition: box-shadow var(--duration-standard) var(--ease-standard); }
+.paper { position: relative; display: flex; flex-direction: column; gap: var(--space-5); padding: var(--space-6); border-radius: var(--radius-panel); background: var(--surface-raised); box-shadow: var(--shadow-raised); font-size: var(--text-xs); transition: box-shadow var(--duration-standard) var(--ease-standard); }
 .masthead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
 .vendor { font-size: var(--text-base); font-weight: var(--weight-medium); }
 .docTitle { font: var(--weight-medium) var(--text-xl) / var(--leading-snug) var(--font-display); }
@@ -34,7 +34,7 @@
 .values { flex: 1; min-height: 0; overflow-y: auto; padding: var(--space-1) var(--space-4) var(--space-4); }
 .group + .group { margin-top: var(--space-4); }
 .groupTitle { margin: 0 0 var(--space-2); font: var(--weight-medium) var(--text-sm) / var(--leading-snug) var(--font-body); }
-.field { display: grid; grid-template-columns: calc(var(--unit) * 24) minmax(0, 1fr) calc(var(--unit) * 12); align-items: center; column-gap: var(--space-2); margin-inline: calc(var(--space-2) * -1); padding: var(--space-0-5) var(--space-2); border-radius: var(--radius-control); transition: background-color var(--duration-fast) var(--ease-standard); }
+.field { display: grid; grid-template-columns: calc(var(--unit) * 24) minmax(0, 1fr) calc(var(--unit) * 12); align-items: center; column-gap: var(--space-2); margin-inline: calc(var(--space-2) * -1); padding: var(--space-0-5) var(--space-2); border-radius: var(--radius-panel); transition: background-color var(--duration-fast) var(--ease-standard); }
 .field[data-lit] { background: var(--highlight); }
 .label { color: var(--text-secondary); }
 .input, .placeholder { box-sizing: border-box; width: 100%; min-width: 0; height: var(--control-height-md); border-radius: var(--radius-control); }
@@ -42,11 +42,9 @@
 .input:focus { outline: none; border-color: var(--accent-line); box-shadow: 0 0 0 var(--border-width) var(--accent-line); }
 .input[data-low] { border-color: var(--warning); }
 .input[aria-invalid] { border-color: var(--danger); }
-/* An unread field is a writing line, not a grey box. The line under the pointer of the run fills as it is read. */
-.placeholder { position: relative; }
-.placeholder::after, .placeholder > i { content: ""; position: absolute; inset-inline: 0; inset-block-end: var(--space-2); height: var(--border-width); }
-.placeholder::after { background: var(--border-strong); }
-.placeholder > i { z-index: var(--z-raised); height: var(--border-width-thick); background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform var(--duration-considered) var(--ease-enter); }
+/* An unread field is a quiet well that names its type. While the run reads it, a wash fills it from the start edge. */
+.placeholder { position: relative; isolation: isolate; display: flex; align-items: center; overflow: hidden; padding-inline: var(--space-3); background: var(--surface-muted); color: var(--text-muted); font-size: var(--text-xs); }
+.placeholder > i { position: absolute; z-index: -1; inset: 0; background: var(--accent-soft); box-shadow: inset 0 calc(-1 * var(--border-width-thick)) 0 var(--accent); transform: scaleX(0); transform-origin: left; transition: transform var(--duration-considered) var(--ease-enter); }
 .placeholder[data-busy] > i { transform: scaleX(1); }
 .mark { display: flex; justify-content: flex-end; color: var(--text-muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
 .mark [data-low] { color: var(--warning); font-weight: var(--weight-medium); }
@@ -59,7 +57,7 @@
 .note[data-tone="edited"] span { min-width: 0; overflow-wrap: anywhere; }
 .note[data-tone="danger"], .note[data-tone="danger"] svg { color: var(--danger); }
 
-.tableWrap { overflow-x: auto; margin-inline: calc(var(--space-2) * -1); padding-inline: var(--space-1); border-radius: var(--radius-control); transition: box-shadow var(--duration-fast) var(--ease-standard); }
+.tableWrap { overflow-x: auto; margin-inline: calc(var(--space-2) * -1); padding-inline: var(--space-1); border-radius: var(--radius-panel); transition: box-shadow var(--duration-fast) var(--ease-standard); }
 .tableWrap[data-lit] { box-shadow: 0 0 0 var(--border-width-thick) var(--accent-line); }
 .table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .table th { padding: var(--space-2) var(--space-2) 0; color: var(--text-muted); font-size: var(--text-xs); font-weight: var(--weight-regular); text-align: start; }

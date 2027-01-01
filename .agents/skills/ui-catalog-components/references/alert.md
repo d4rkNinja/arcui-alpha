@@ -47,11 +47,11 @@ export function BillingNotice() {
 Each data region has `skeleton` while loading, `empty-state` when there is nothing, `alert` with a retry when it fails. `toast` confirms results that leave no other trace.
 
 Built from: `button`.
-Used by: `docs-site`, `help-center`, `market-terminal`.
+Used by: `docs-site`, `gantt-timeline`, `help-center`, `inbox-triage`, `invoice-studio`, `market-terminal`, `month-calendar`, `project-board`, `support-conversation`, `team-directory`, `week-calendar`.
 
 ## Tokens
 
-`--accent`, `--control-height-sm`, `--danger`, `--radius-panel`, `--ring`, `--shadow-resting`, `--success`, `--surface`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--control-height-sm`, `--danger`, `--radius-panel`, `--shadow-resting`, `--success`, `--surface`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 

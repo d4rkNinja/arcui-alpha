@@ -33,7 +33,7 @@ import { DragConfirm } from './components/ui-system/components/actions/drag-conf
 | `pendingLabel` | `string` | `'Sending payment'` | Text beside the spinner while the promise from onConfirm is pending. It is also announced. |
 | `errorLabel` | `string` | `'Payment failed, slide again'` | Replaces the instruction in the danger colour after the promise rejects, until the next slide. |
 | `onConfirm` | `() => void \| Promise<unknown>` |  | Called once when a slide completes. Return a promise to get pending, success and error states. |
-| `threshold` | `number` | `0.9` | Share of the track the key must pass for a release to confirm. A mark in the track shows it. |
+| `threshold` | `number` | `0.9` | Share of the track the key must pass for a release to confirm. A slot at the end of the track shows where it goes. |
 | `resetAfter` | `number` |  | Milliseconds after success before the control goes back to idle. Leave out to stay confirmed. |
 | `hint` | `boolean` | `true` | Nudges the key once after it appears, to show that it slides. Off with reduced motion. |
 | `disabled` | `boolean` | `false` | Dims the control and ignores pointer and keyboard input. |
@@ -48,11 +48,11 @@ Built from: `avatar`, `segmented-control`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-line`, `--accent-soft`, `--accent-strong`, `--control-height-lg`, `--danger`, `--field-shadow`, `--foreground`, `--radius-surface`, `--ring`, `--ring-strong`, `--shadow-raised`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--accent-line`, `--accent-soft`, `--accent-strong`, `--border-strong`, `--control-height-lg`, `--danger`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-surface`, `--ring`, `--shadow-raised`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-lg`, `--radius-surface`, `--space-3`, `--space-4`, `--space-5`.
+Follows the density mode through `--control-height-lg`, `--radius-control`, `--radius-surface`, `--space-3`, `--space-4`, `--space-5`.
 
 ## Motion
 

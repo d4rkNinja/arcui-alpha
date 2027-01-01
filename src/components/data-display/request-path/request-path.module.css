@@ -169,3 +169,6 @@
   .step:hover .bar { scale: none; }
 }
 [data-motion='reduced'] .link, [data-motion='reduced'] .tile, [data-motion='reduced'] .play, [data-motion='reduced'] .bar, [data-motion='reduced'] .ttl circle { transition: none; }
+
+/* Six steps beside the play button cannot each be a finger wide on a phone, so they take their own row. */
+@media (pointer: coarse) and (max-width: 26rem) { .transport { flex-wrap: wrap; justify-content: center; } .steps { flex-basis: 100%; gap: 0; } .step { height: var(--touch-target); padding-inline: var(--space-px); } }

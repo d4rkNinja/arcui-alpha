@@ -268,9 +268,13 @@ const phases: VoiceOrbState[] = ['listening', 'thinking', 'speaking']
 const lines: Record<VoiceOrbState, { text: string; speaker: 'user' | 'assistant' }> = {
   idle: { text: 'Ask about your calendar or your tasks.', speaker: 'user' },
   listening: { text: 'What is on my calendar after lunch?', speaker: 'user' },
-  thinking: { text: '', speaker: 'assistant' },
+  // While the assistant thinks, the question stays on screen, so there is no blank beat.
+  thinking: { text: 'What is on my calendar after lunch?', speaker: 'user' },
   speaking: { text: 'A design review at 2:00, then a one to one with Priya at 4:30.', speaker: 'assistant' },
 }
+/** How long a spoken turn and the pause to think last in the script, in ms. */
+const turnMs = 3600
+const thinkingMs = 1400
 const phaseName: Record<VoiceOrbState, string> = { idle: 'Ready', listening: 'Listening', thinking: 'Thinking', speaking: 'Speaking' }
 
 /** A voice assistant panel: the orb, a live transcript and one control beneath. Microphone level only, with permission. */
@@ -284,7 +288,7 @@ export function VoiceSession({ autoAdvance = true, orbSize = 208 }: VoiceSession
   const stream = useStream(line.text, active && !!line.text, 2, 55)
   const shown = active ? stream.text : line.text
   useInterval(() => setElapsed((n) => n + 1), active ? 1000 : null)
-  useInterval(() => setPhase((p) => phases[(phases.indexOf(p) + 1) % phases.length]), autoAdvance && active && !(muted && phase === 'listening') ? 3600 : null)
+  useInterval(() => setPhase((p) => phases[(phases.indexOf(p) + 1) % phases.length]), autoAdvance && active && !(muted && phase === 'listening') ? (phase === 'thinking' ? thinkingMs : turnMs) : null)
   // A muted microphone only holds up the caller's turn. The assistant still thinks and answers.
   const status = muted && phase === 'listening' ? 'Muted' : phaseName[phase]
   // The orb leans a few pixels toward the pointer on a spring, so the panel feels attended to. Touch and reduced motion skip it.
@@ -313,7 +317,7 @@ export function VoiceSession({ autoAdvance = true, orbSize = 208 }: VoiceSession
       <motion.div className={styles.orbShell} style={{ x: reduced ? 0 : lookX, y: reduced ? 0 : lookY }}>
         <VoiceOrb state={phase} muted={muted} inputLevel={mic.level} size={orbSize} className={styles.orb} />
       </motion.div>
-      <VoiceTranscript className={styles.talk} text={shown} turn={phase} speaker={line.speaker} complete={!active || stream.done} />
+      <VoiceTranscript className={styles.talk} text={shown} turn={phase === 'thinking' ? 'listening' : phase} speaker={line.speaker} complete={!active || stream.done} />
       <VoiceControls
         active={active} muted={muted} elapsed={elapsed}
         onStart={() => { setPhase('listening'); setElapsed(0) }}

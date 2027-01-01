@@ -59,6 +59,8 @@ export function VirtualList({ count = 10000, rowHeight, height = 240, renderRow 
     return () => observer.disconnect()
   }, [])
 
+  // Plain text is cut with an ellipsis, since a virtual row cannot grow taller to hold it.
+  const line = (content: ReactNode) => typeof content === 'string' || typeof content === 'number' ? <span className={s.text} title={String(content)}>{content}</span> : content
   const reach = Math.max(0, count * row - height)
   const start = Math.max(0, Math.floor(top / row) - OVERSCAN)
   const end = Math.min(count, Math.ceil((top + height) / row) + OVERSCAN)
@@ -119,7 +121,7 @@ export function VirtualList({ count = 10000, rowHeight, height = 240, renderRow 
             <div role="presentation" className={s.track} style={{ height: count * row }}>
               <GlideHighlight className={s.glide} hover="[role=listitem]" />
               {Array.from({ length: end - start }, (_, i) => start + i).map((i) => (
-                <div key={i} role="listitem" aria-setsize={count} aria-posinset={i + 1} data-target={target === i || undefined} className={s.row} style={{ top: i * row, height: row }}>{renderRow(i)}</div>
+                <div key={i} role="listitem" aria-setsize={count} aria-posinset={i + 1} data-target={target === i || undefined} className={s.row} style={{ top: i * row, height: row }}>{line(renderRow(i))}</div>
               ))}
             </div>
           </div>

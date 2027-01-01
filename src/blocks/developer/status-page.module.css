@@ -102,3 +102,6 @@
 @media (pointer: coarse) {
   .history::before { content: ''; position: absolute; inset: calc(var(--space-1) * -1) 0; }
 }
+
+/* Room for the last line to clear a rounded corner on phones. */
+.section:last-child { padding-bottom: max(var(--card-pad), var(--space-6)); }

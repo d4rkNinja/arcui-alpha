@@ -54,11 +54,11 @@ A chart card: title, the headline number, the chart, then a legend people can to
 
 ## Tokens
 
-`--accent`, `--accent-soft-hover`, `--border-strong`, `--foreground`, `--radius-control`, `--series-1`, `--series-2`, `--shadow-resting`, `--surface`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-soft-hover`, `--border-strong`, `--foreground`, `--series-1`, `--series-2`, `--shadow-resting`, `--surface`, `--surface-raised`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--radius-control`, `--space-3`, `--space-4`, `--space-8`.
+Follows the density mode through `--space-3`, `--space-4`, `--space-8`.
 
 ## Motion
 

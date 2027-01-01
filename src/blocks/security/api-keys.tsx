@@ -159,6 +159,8 @@ export function ApiKeys({ keys: initialKeys = sampleKeys, scopes = sampleScopes,
     setOpen(null)
     setStatus(`${key.name} revoked.`)
     onRevoke?.(key.id)
+    // The row and its hold button are gone, so focus goes to the next thing to do.
+    window.requestAnimationFrame(() => createRef.current?.focus({ preventScroll: true }))
   }
 
   const unfold = reduced ? { ...collapse, transition: transitions.instant } : collapse
@@ -195,7 +197,7 @@ export function ApiKeys({ keys: initialKeys = sampleKeys, scopes = sampleScopes,
                 {panel === 'form' ? (
                   <form className={s.form} onSubmit={create} noValidate>
                     <div className={s.formRow}>
-                      <Input label="Key name" placeholder="Billing sync" value={name} autoFocus autoComplete="off" error={error || undefined} onChange={(event) => { setName(event.target.value); setError('') }} />
+                      <Input label="Key name" placeholder="Billing sync" maxLength={60} readOnly={busy} value={name} autoFocus autoComplete="off" error={error || undefined} onChange={(event) => { setName(event.target.value); setError('') }} />
                       <div className={s.field}>
                         <span className={s.legend} aria-hidden="true">Environment</span>
                         <SegmentedControl label="Environment" value={env} onValueChange={(v) => setEnv(v as ApiKeyEnvironment)} options={[{ value: 'test', label: 'Test' }, { value: 'live', label: 'Live' }]} />

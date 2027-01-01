@@ -55,7 +55,8 @@
 .bar[data-ink] { background: var(--ink); }
 
 .map { display: flex; }
-.map .draw { width: auto; aspect-ratio: 80 / 30; }
+/* The dots fill the whole slot, so the map stays readable in a narrow column. */
+.map .draw { width: 100%; height: 100%; }
 .land { fill: var(--soft); transition: fill var(--duration-standard) var(--ease-standard); }
 .lit { fill: var(--ink); transition: fill var(--duration-standard) var(--ease-standard); }
 
@@ -119,7 +120,7 @@
   .label { grid-area: label; }
   .caption { grid-area: caption; }
   .visual { grid-area: visual; align-self: end; height: calc(var(--unit) * 10); margin: 0 0 var(--space-3); padding: 0; }
-  .map { justify-content: flex-end; }
+  .map .draw { margin-inline-start: auto; }
   .band[data-layout="divided"] .stat,
   .band[data-layout="divided"] .stat:nth-child(n) { padding: var(--space-8) 0; }
   .band[data-layout="divided"] .stat::before { display: none; }

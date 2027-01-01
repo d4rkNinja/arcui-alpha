@@ -5,11 +5,13 @@ import { iconSize } from "../../../design-system/tokens/tokens";
 import { RollingTextDigits } from "../../data-display/animated-counter/animated-counter";
 import { Children, cloneElement, createContext, isValidElement, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { HTMLAttributes, ReactElement, ReactNode } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { animate, AnimatePresence, motion } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
-import { Tick02Icon, ArrowDown01Icon, AlertCircleIcon } from "@hugeicons/core-free-icons";
+import { ArrowDown01Icon, AlertCircleIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "../../../utilities/arc/icons";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
+import { shake } from "../../../design-system/motion/presets";
+import { pathDraw } from "../../../design-system/motion/primitives";
 import styles from "./form-field.module.css";
 
 /** Props FormField hands to its control: spread them on any input, textarea, select or custom control. */
@@ -78,6 +80,12 @@ export function FormField({ label, children, hint, error, success, validating = 
 
   const over = maxLength !== undefined && length > maxLength;
   const invalid = (Boolean(error) && !validating) || over;
+  // One shake at the moment the value is refused: never on mount, and not again while it stays wrong.
+  const wasInvalid = useRef(invalid);
+  useEffect(() => {
+    if (invalid && !wasInvalid.current && !reduced && controlRef.current) animate(controlRef.current, { x: shake.animate.x }, shake.transition);
+    wasInvalid.current = invalid;
+  }, [invalid, reduced]);
   // Over the soft limit the hint gives way to what to do about it; a caller's own error still wins.
   const tooLong = over && !error && !validating;
   const tone: Tone = validating ? "pending" : error || tooLong ? "error" : success ? "success" : hint ? "hint" : null;
@@ -162,7 +170,7 @@ function MessageLine({ id, tone, text, reduced }: { id?: string; tone: Tone; tex
           animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
           exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: 3, filter: `blur(${motionTokens.blur.subtle}px)`, transition: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] } }}
           transition={reduced ? { duration: motionTokens.duration.instant } : { duration: motionTokens.duration.standard, delay: motionTokens.duration.instant, ease }}>
-          {tone === "pending" ? <span className={styles.spinner} aria-hidden="true" /> : tone === "error" ? <Icon icon={AlertCircleIcon} size={iconSize.sm} /> : tone === "success" ? <Icon icon={Tick02Icon} size={iconSize.sm} /> : null}
+          {tone === "pending" ? <span className={styles.spinner} aria-hidden="true" /> : tone === "error" ? <Icon icon={AlertCircleIcon} size={iconSize.sm} /> : tone === "success" ? <svg width={iconSize.sm} height={iconSize.sm} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><motion.path d="M5 13l4 4L19 7" {...pathDraw({ reduced, wait: motionTokens.duration.instant })} /></svg> : null}
           <span>{text}</span>
         </motion.p> : null}
       </AnimatePresence>

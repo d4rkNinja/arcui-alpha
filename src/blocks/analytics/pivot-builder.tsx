@@ -15,6 +15,7 @@ import { Button } from '../../components/actions/button/button'
 import { EmptyState } from '../../components/feedback/empty-state/empty-state'
 import { Skeleton } from '../../components/feedback/skeleton/skeleton'
 import s from './pivot-builder.module.css'
+import { BlockState, type BlockStatus } from '../dashboards/stat-row-state'
 
 export type { Agg, PivotChip, PivotExclusions, PivotField, PivotLayout, PivotRecord, PivotWell } from './pivot-builder-data'
 
@@ -39,6 +40,10 @@ export type PivotBuilderProps = {
   loading?: boolean
   /** Class on the root element. */
   className?: string
+  /** Which data state to show over the block's data. */
+  status?: BlockStatus
+  /** Called by the retry button of the failed state. */
+  onRetry?: () => void
 }
 
 const icons: Record<string, ReactNode> = {
@@ -96,7 +101,7 @@ function Draggable({ id, disabled, className, onStart, onMove, onEnd, children }
 }
 
 /** A drag and drop pivot builder. Drag fields into Rows, Columns, Values and Filters, or use their menus. The table previews a drag or a highlighted menu choice before you commit, and exports to CSV. Sample data is generated locally. */
-export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defaultLayout = starterLayout, defaultExclusions = {}, title = 'Sales pivot', description = 'Sample orders, 2025', fileName = 'sales-pivot.csv', onLayoutChange, loading = false, className }: PivotBuilderProps) {
+export function PivotBuilder({ status = 'ready', onRetry, records = pivotOrders, fields = pivotFields, defaultLayout = starterLayout, defaultExclusions = {}, title = 'Sales pivot', description = 'Sample orders, 2025', fileName = 'sales-pivot.csv', onLayoutChange, loading = false, className }: PivotBuilderProps) {
   const reduced = useReducedMotion()
   const titleId = useId()
   const [layout, setLayout] = useState<PivotLayout>(defaultLayout)
@@ -342,10 +347,11 @@ export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defa
             <motion.span className={s.swapIcon} animate={{ rotate: swaps * 180 }} transition={reduced ? transitions.instant : transitions.spring}><ArrowLeftRight size={iconSize.sm} aria-hidden="true" /></motion.span>Swap
           </Button>
           <Button type="button" variant="ghost" size="sm" onClick={clear}>Clear</Button>
-          <Button type="button" size="sm" onClick={exportCsv} disabled={empty || loading} status={exported ? 'success' : 'idle'} successLabel="Exported"><Download size={iconSize.sm} aria-hidden="true" />Export CSV</Button>
+          <Button type="button" size="sm" onClick={exportCsv} disabled={empty || loading || status !== 'ready' || records.length === 0} status={exported ? 'success' : 'idle'} successLabel="Exported"><Download size={iconSize.sm} aria-hidden="true" />Export CSV</Button>
         </div>
       </header>
 
+      <BlockState status={loading ? 'loading' : status} onRetry={onRetry} blank={records.length === 0} subject="orders" emptyTitle="No orders to pivot" emptyDescription="Fields can be arranged once records arrive.">
       <div className={s.body}>
       <aside className={s.rail} aria-label="Field list">
         <div className={s.fieldGroup}><span className={s.groupName}>Fields</span><div className={s.fieldList}>{dimensions.map(fieldChip)}</div></div>
@@ -430,6 +436,7 @@ export function PivotBuilder({ records = pivotOrders, fields = pivotFields, defa
       </div>
       </div>
       </div>
+      </BlockState>
       <p className={s.srOnly} role="status" aria-live="polite">{note}</p>
     </motion.section>
   )

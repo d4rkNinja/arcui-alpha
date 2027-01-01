@@ -47,7 +47,7 @@ export function ProjectActions() {
 `dialog` for a decision (with `icon`, `tone` and `footer`), `drawer` for side work, `popover` for small controls, `dropdown-menu` for actions, `tooltip` for a short name. Overlays return focus to their trigger.
 
 Built from: `button`.
-Used by: `agent-approvals`, `agent-workflow-builder`, `alert-rules`, `context-menu`, `crm-contacts`, `docs-sidebar`, `docs-site`, `inbox-triage`, `knowledge-base`, `metrics-dashboard`, `multi-agent-task-board`, `product-listing` and 2 more.
+Used by: `agent-approvals`, `agent-workflow-builder`, `alert-rules`, `context-menu`, `crm-contacts`, `docs-sidebar`, `docs-site`, `filter-toolbar`, `inbox-triage`, `knowledge-base`, `metrics-dashboard`, `multi-agent-task-board` and 3 more.
 
 ## Tokens
 

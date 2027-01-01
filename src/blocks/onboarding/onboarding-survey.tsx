@@ -117,6 +117,7 @@ export function OnboardingSurvey({ questions: questionsProp, defaultAnswers, set
   const started = useRef(false)
   const aborter = useRef<AbortController | null>(null)
   const optionsRef = useRef<HTMLDivElement>(null)
+  const phaseHeading = useRef<HTMLHeadingElement>(null)
 
   const [phase, setPhase] = useState<Phase>(play && sample ? 'setup' : 'asking')
   const [q, setQ] = useState(0)
@@ -130,6 +131,7 @@ export function OnboardingSurvey({ questions: questionsProp, defaultAnswers, set
   const [pressedKey, setPressedKey] = useState<number | null>(null)
   const [pressedEnter, setPressedEnter] = useState(false)
   const [note, setNote] = useState('')
+  const [finishError, setFinishError] = useState(false)
 
   const question = questions[q]
   const last = questions.length - 1
@@ -265,6 +267,7 @@ export function OnboardingSurvey({ questions: questionsProp, defaultAnswers, set
     setFinish('idle')
     setSetupDone(0)
     setSetupError(false)
+    setFinishError(false)
     setPhase('asking')
     setNote('Started over')
   }, [defaultAnswers, tickT])
@@ -277,13 +280,14 @@ export function OnboardingSurvey({ questions: questionsProp, defaultAnswers, set
   const complete = async () => {
     interacted.current = true
     setFinish('pending')
+    setFinishError(false)
     if (onComplete) {
       try {
         await onComplete(answers)
         setFinish('done')
       } catch {
         setFinish('idle')
-        setNote('Could not finish. Try again.')
+        setFinishError(true)
       }
     } else {
       finT(() => {
@@ -348,7 +352,12 @@ export function OnboardingSurvey({ questions: questionsProp, defaultAnswers, set
 
   // Keyboard users keep their place: once the next question is in, focus moves to its selected or first option.
   const landed = (definition: unknown) => {
-    if (phase !== 'asking' || !interacted.current || (definition as { opacity?: number }).opacity !== 1) return
+    if (!interacted.current || (definition as { opacity?: number }).opacity !== 1) return
+    // The setup and ready views have no option to land on, so their heading takes focus.
+    if (phase !== 'asking') {
+      phaseHeading.current?.focus({ preventScroll: true })
+      return
+    }
     const at = Math.max(0, question.options.findIndex((o) => o.value === answers[question.id]))
     optionsRef.current?.querySelectorAll<HTMLElement>('[role="radio"]')[at]?.focus({ preventScroll: true })
   }
@@ -406,7 +415,7 @@ export function OnboardingSurvey({ questions: questionsProp, defaultAnswers, set
             {phase === 'setup' && (
               <>
                 <div className={s.intro}>
-                  <h3 className={s.title}>Setting up your workspace</h3>
+                  <h3 ref={phaseHeading} tabIndex={-1} className={s.title}>Setting up your workspace</h3>
                   <p className={s.desc}>This takes a few seconds.</p>
                 </div>
                 <ul className={s.list} aria-label="Preparation progress">
@@ -436,7 +445,7 @@ export function OnboardingSurvey({ questions: questionsProp, defaultAnswers, set
             {phase === 'done' && (
               <>
                 <div className={s.intro}>
-                  <h3 className={s.title}>{doneTitle}</h3>
+                  <h3 ref={phaseHeading} tabIndex={-1} className={s.title}>{doneTitle}</h3>
                   <p className={s.desc}>{doneDescription}</p>
                 </div>
                 <ul className={s.summary} aria-label="Your answers">
@@ -464,6 +473,8 @@ export function OnboardingSurvey({ questions: questionsProp, defaultAnswers, set
           </motion.div>
         </AnimatePresence>
       </div>
+
+      <div role="alert">{finishError && phase === 'done' && <p className={s.error}>Your workspace did not open. Your answers are kept, so try again.</p>}</div>
 
       <div className={s.actions}>
         {canGoBack && <Button variant="ghost" onClick={back}>Back</Button>}

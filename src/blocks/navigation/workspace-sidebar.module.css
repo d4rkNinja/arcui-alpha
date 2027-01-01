@@ -70,3 +70,10 @@
 }
 @media (pointer: coarse) { .row { min-height: var(--touch-target); } }
 @media (prefers-reduced-motion: reduce) { .row { transition: none; } }
+
+/* Two identical fades under two names, so each collapse and each expand starts it again. The surface stays put; only its contents swap. */
+.root[data-swap="rail"] > * { animation: swap-rail var(--duration-standard) var(--ease-standard); }
+.root[data-swap="full"] > * { animation: swap-full var(--duration-standard) var(--ease-standard); }
+@keyframes swap-rail { from { opacity: 0; } }
+@keyframes swap-full { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .root[data-swap] > * { animation: none; } }

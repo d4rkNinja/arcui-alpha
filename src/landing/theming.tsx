@@ -54,12 +54,10 @@ export function Theming() {
         </Reveal>
         <Reveal className={s.themePreview} index={2}>
           <Tabs value={tab} onValueChange={setTab}>
-            <div className={s.previewHead}>
-              <TabsList aria-label="Metric">
-                <TabsTrigger value="revenue">Revenue</TabsTrigger>
-                <TabsTrigger value="usage">Usage</TabsTrigger>
-              </TabsList>
-            </div>
+            <TabsList aria-label="Metric">
+              <TabsTrigger value="revenue">Revenue</TabsTrigger>
+              <TabsTrigger value="usage">Usage</TabsTrigger>
+            </TabsList>
             <TabsContent value="revenue">
               <MetricCard label="Monthly revenue" value={48200} prefix="$" context="Last 8 weeks" change="+12% vs last month" trend={[31, 34, 33, 38, 41, 39, 44, 48]} trendLabels={weeks} goal={60000} />
             </TabsContent>

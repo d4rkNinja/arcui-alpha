@@ -3,8 +3,10 @@ export interface ArcShape {
   d: string
   /** Start, two controls and end. */
   points: [number, number][]
-  /** True when the work went back to an earlier agent. */
+  /** True when the receiver sits earlier in the row, so the arc runs under it. */
   back: boolean
+  /** True when the work was returned to whoever had passed it on. Coloured and labelled as sent back. */
+  rework: boolean
   /** Stroke width in pixels, from the tokens carried. */
   weight: number
 }
@@ -21,7 +23,7 @@ const NARROW = 440
 /** Half the size of an agent mark, where arcs attach. */
 const EDGE = 22
 
-export function arcGeometry(width: number, ids: string[], handoffs: { from: string; to: string; tokens: number }[]): ArcLayout {
+export function arcGeometry(width: number, ids: string[], handoffs: { from: string; to: string; tokens: number; sentBack?: boolean }[]): ArcLayout {
   const vertical = width < NARROW
   const count = ids.length
   const most = Math.max(1, ...handoffs.map((h) => h.tokens))
@@ -49,6 +51,7 @@ export function arcGeometry(width: number, ids: string[], handoffs: { from: stri
     const a = nodes[Math.max(0, ids.indexOf(h.from))]
     const b = nodes[Math.max(0, ids.indexOf(h.to))]
     const back = backs[i]
+    const rework = h.sentBack ?? (back && handoffs.slice(0, i).some((earlier) => earlier.from === h.to && earlier.to === h.from))
     const weight = 2 + (h.tokens / most) * 5
     let points: [number, number][]
     if (vertical) {
@@ -65,7 +68,7 @@ export function arcGeometry(width: number, ids: string[], handoffs: { from: stri
       points = [[a.x + lean, y], [a.x + lean, out], [b.x - lean, out], [b.x - lean, y]]
     }
     const [p0, p1, p2, p3] = points
-    return { d: `M${p0[0]} ${p0[1]} C${p1[0]} ${p1[1]} ${p2[0]} ${p2[1]} ${p3[0]} ${p3[1]}`, points, back, weight }
+    return { d: `M${p0[0]} ${p0[1]} C${p1[0]} ${p1[1]} ${p2[0]} ${p2[1]} ${p3[0]} ${p3[1]}`, points, back, rework, weight }
   })
 
   return { vertical, height, nodes, arcs }

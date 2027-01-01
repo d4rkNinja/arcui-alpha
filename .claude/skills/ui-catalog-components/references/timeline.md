@@ -49,7 +49,7 @@ export function Activity({ now }: { now: number }) {
 
 A heading row with filters, then the table or list, then the selection bar. Numbers right aligned with tabular figures. Set `data-density="compact"` on the data region when people scan many rows.
 
-Built from: `animated-counter`.
+Built from: `animated-counter`, `avatar`.
 Used by: `docs-starter`, `security-dashboard`.
 
 ## Tokens

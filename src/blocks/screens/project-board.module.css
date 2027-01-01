@@ -132,3 +132,6 @@
 @media (prefers-reduced-motion: reduce) {
   .bar span, .load span, .face, .caret { transition: none; }
 }
+/* The health picker matches the copy button beside it. */
+.headSide.headSide button[role="combobox"] { min-height: var(--control-height-sm); }
+@media (pointer: coarse) { .headSide.headSide button[role="combobox"] { min-height: var(--touch-target); } }

@@ -24,10 +24,19 @@
   .soft:hover:not(:disabled, [aria-disabled="true"]) { background: var(--accent-soft-hover); }
   .ghost:hover:not(:disabled, [aria-disabled="true"]) { color: var(--foreground); background: var(--highlight); }
   .danger:hover:not(:disabled, [aria-disabled="true"]) { border-color: color-mix(in oklab, var(--danger) 55%, var(--ring)); background: color-mix(in oklab, var(--danger) var(--v2-tint), var(--surface)); }
-  /* A trailing arrow marked data-nudge leans toward where the button goes. */
+  /* Icons can answer the hover with a move that says what the button does: an arrow leans on, an upload rises,
+     a download drops, a gear or a refresh turns. Mark the icon with the matching attribute. */
   .button:hover:not(:disabled, [aria-disabled="true"]) [data-nudge] { translate: var(--distance-nudge) 0; }
+  .button:hover:not(:disabled, [aria-disabled="true"]) [data-lift] { translate: 0 calc(-1 * var(--distance-nudge)); }
+  .button:hover:not(:disabled, [aria-disabled="true"]) [data-drop] { translate: 0 var(--distance-nudge); }
+  .button:hover:not(:disabled, [aria-disabled="true"]) [data-turn] { rotate: 45deg; } /* token-ok: a quarter of a gear tooth turn */
 }
-.button [data-nudge] { transition: translate var(--duration-standard) var(--ease-enter); }
+.button :is([data-nudge], [data-lift], [data-drop], [data-turn]) { transition: translate var(--duration-standard) var(--ease-enter), rotate var(--duration-standard) var(--ease-enter); }
+/* The press carries the same move further, so the icon is part of the key going down. */
+.button:active:not(:disabled, [aria-disabled="true"]) [data-nudge] { translate: var(--distance-sm) 0; }
+.button:active:not(:disabled, [aria-disabled="true"]) [data-lift] { translate: 0 calc(-1 * var(--distance-sm)); }
+.button:active:not(:disabled, [aria-disabled="true"]) [data-drop] { translate: 0 var(--distance-sm); }
+.button:active:not(:disabled, [aria-disabled="true"]) [data-turn] { rotate: 90deg; } /* token-ok: the press completes the turn */
 
 /* Pressed: the key sinks into a well. Colour answers too, so anchors that never scale still respond. */
 .primary:active:not(:disabled, [aria-disabled="true"]) { background: var(--accent-strong); box-shadow: var(--shadow-pressed); }
@@ -37,20 +46,21 @@
 .button:is([data-state="open"], [aria-pressed="true"]):is(.secondary, .ghost) { color: var(--foreground); background: var(--surface-muted); box-shadow: var(--shadow-pressed); }
 
 .button:disabled, .button[aria-disabled="true"]:not([aria-busy="true"]) { cursor: not-allowed; opacity: var(--opacity-disabled); box-shadow: none; }
-/* A disabled outlined button keeps its shape, so it reads as a button that is off rather than as plain text. */
-.secondary:disabled, .danger:disabled { opacity: 1; color: var(--text-muted); background: var(--surface-muted); border-color: var(--ring); }
+/* A disabled outlined or tinted button keeps its shape, so it reads as a button that is off rather than as plain text. */
+.secondary:disabled, .danger:disabled, .soft:disabled { opacity: 1; color: var(--text-muted); background: var(--surface-muted); border-color: var(--ring); }
 .ghost:disabled { opacity: 1; color: var(--text-muted); }
 .button[aria-busy="true"] { cursor: progress; }
 
 /* The slot's width follows the incoming label on a spring. The label stays centred and may overflow evenly while the slot catches up;
    the outgoing label pops out of flow against the slot itself, so it keeps its place instead of following the new content box. */
-.labelSlot { position: relative; display: inline-flex; min-width: 0; align-items: center; justify-content: center; transition: opacity var(--duration-fast) var(--ease-standard) var(--duration-instant); }
+.labelSlot { position: relative; display: inline-flex; min-width: 0; align-items: center; justify-content: center; transition: opacity var(--duration-fast) var(--ease-standard); }
 /* A measured inline width can go stale when fonts load. Only the swap spring needs it. */
 .labelSlot:not([data-morphing]) { width: auto !important; }
 .labelSlot:not([data-morphing]) .labelContent { max-width: 100%; }
 .labelSlot[data-morphing] { clip-path: inset(-50% calc(var(--space-3) * -1)); }
 .labelContent { display: inline-flex; flex: none; align-items: center; }
 .labelPhase { display: inline-flex; align-items: center; justify-content: center; gap: var(--button-gap); min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.labelPhase[aria-hidden="true"] { position: absolute; top: 50%; left: 50%; width: max-content; translate: -50% -50%; white-space: nowrap; pointer-events: none; }
 .labelPhase svg { flex: none; }
 
 .shortcut { display: inline-flex; min-width: var(--icon-md); align-items: center; justify-content: center; margin-inline-end: calc(-1 * var(--space-1)); padding: 0 var(--space-1); border-radius: var(--radius-xs); background: color-mix(in oklab, currentColor 14%, transparent); font: var(--weight-medium) var(--text-2xs) / var(--line-xs) var(--font-body); letter-spacing: 0; }
@@ -58,11 +68,16 @@
 /* Status: the tick draws itself once, and an error shakes its head. */
 .statusMark { width: var(--icon-md); height: var(--icon-md); fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
 .statusMark path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw var(--duration-considered) var(--ease-enter) var(--delay-follow) forwards; }
+/* A quiet button has no fill to carry the result, so its words take the outcome colour. */
+/* A failed primary key turns to the danger fill, so the result never rests on the small cross alone. */
+.button.primary[data-status="error"] { color: var(--surface); background: var(--danger); box-shadow: var(--shadow-control); }
+.button[data-status="success"]:is(.secondary, .ghost) { color: var(--success-text); border-color: color-mix(in oklab, var(--success) var(--v2-edge), var(--ring)); }
 .button[data-status="error"] { animation: shake var(--duration-considered) var(--ease-standard); }
 .button[data-status="error"]:is(.secondary, .ghost, .soft) { color: var(--danger); }
 
 .loader { position: absolute; left: 50%; top: 50%; display: grid; width: var(--icon-md); height: var(--icon-md); margin: calc(var(--icon-md) / -2); }
 .spinner { border: var(--border-width-medium) solid color-mix(in oklab, currentColor 26%, transparent); border-top-color: currentColor; border-radius: var(--radius-pill); animation: spin var(--loop-spin) linear infinite; } /* motion: continuous spinner loop */
+.labelPhase .spinner { width: var(--icon-md); height: var(--icon-md); flex: none; }
 .loadingLabel { opacity: 0; transition-duration: var(--duration-instant); transition-delay: var(--delay-none); }
 
 .iconOnly { flex: none; width: var(--button-size); height: var(--button-size); padding: 0; }
@@ -75,4 +90,4 @@
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 @keyframes shake { 20% { translate: calc(-1 * var(--distance-sm)) 0; } 40% { translate: var(--distance-sm) 0; } 60% { translate: calc(-1 * var(--distance-nudge)) 0; } 80% { translate: var(--distance-nudge) 0; } }
-@media (prefers-reduced-motion: reduce) { .button, .button [data-nudge] { transition: none; } .button[data-status="error"] { animation: none; } .statusMark path { animation: none; stroke-dashoffset: 0; } .labelSlot { transition: none; } .spinner { animation-duration: var(--loop-breathe); } }
+@media (prefers-reduced-motion: reduce) { .button, .button :is([data-nudge], [data-lift], [data-drop], [data-turn]) { transition: none; translate: none !important; rotate: none !important; } .button[data-status="error"] { animation: none; } .statusMark path { animation: none; stroke-dashoffset: 0; } .labelSlot { transition: none; } .spinner { animation-duration: var(--loop-breathe); } }

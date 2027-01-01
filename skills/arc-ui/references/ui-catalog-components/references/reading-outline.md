@@ -55,11 +55,11 @@ Used by: `docs-site`.
 
 ## Tokens
 
-`--border-strong`, `--foreground`, `--menu-item-radius`, `--nav-item-height`, `--radius-control`, `--radius-surface`, `--ring`, `--shadow-resting`, `--success`, `--surface`, `--text-muted`, `--text-secondary`
+`--border-strong`, `--control-height-lg`, `--foreground`, `--menu-item-radius`, `--nav-item-height`, `--radius-control`, `--radius-surface`, `--ring`, `--shadow-resting`, `--success`, `--surface`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--nav-item-height`, `--radius-control`, `--radius-surface`, `--space-10`, `--space-3`, `--space-4`, `--space-6`.
+Follows the density mode through `--control-height-lg`, `--nav-item-height`, `--radius-control`, `--radius-surface`, `--space-10`, `--space-3`, `--space-4`, `--space-6`.
 
 ## Motion
 
@@ -68,6 +68,10 @@ Follows the density mode through `--nav-item-height`, `--radius-control`, `--rad
 - Entrances and exits are animated and can be interrupted.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
+
+## Accessibility
+
+- Handles `Escape`.
 
 ## Responsive
 

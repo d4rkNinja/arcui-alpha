@@ -94,6 +94,11 @@ export interface ApprovalWorkflowProps {
   onDecision?: (entry: AuditEntry) => void
 }
 
+const leaveVariants = {
+  closed: { height: 0, opacity: 0 },
+  open: { height: 'auto', opacity: 1 },
+  gone: (direction: number) => ({ height: 0, opacity: 0, x: distance.xl * 2 * direction }),
+}
 const word = { approved: 'Approved', denied: 'Denied', expired: 'Expired', edited: 'Approved with edit' }
 const mmss = (n: number) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`
 
@@ -125,6 +130,9 @@ export function ApprovalWorkflow({ requests = sampleRequests, timeoutSeconds = 4
     refocus.current = false
     ;(state.open ? rows.current.get(state.open) : rest.current)?.focus({ preventScroll: true })
   }, [state.audit.length, state.open])
+  // Which way the decided card leaves: approve goes right, deny goes left, an expiry just closes.
+  const latest = state.audit[0]?.decision
+  const leaving = latest === 'approved' || latest === 'edited' ? 1 : latest === 'denied' ? -1 : 0
   const decide = (id: string, decision: 'approved' | 'denied', edited?: string) => {
     refocus.current = true
     dispatch({ type: 'decide', id, decision, edited })
@@ -158,13 +166,14 @@ export function ApprovalWorkflow({ requests = sampleRequests, timeoutSeconds = 4
         <div className={sim.stack}>
           <div>
             <ul className={s.queue} aria-label="Waiting for a decision">
-              <AnimatePresence initial={false}>
+              <AnimatePresence initial={false} custom={leaving}>
                 {state.pending.map((r) => {
                   const open = state.open === r.id
                   const editing = state.edit === r.id
                   return (
                     <motion.li key={r.id} className={s.item} data-open={open || undefined} onKeyDown={(e) => key(e, r)}
-                      {...(reduced ? {} : { initial: { height: 0, opacity: 0 }, animate: { height: 'auto', opacity: 1 }, exit: { height: 0, opacity: 0, x: distance.xl }, transition: transitions.collapse })}>
+                      custom={leaving}
+                      {...(reduced ? {} : { variants: leaveVariants, initial: 'closed', animate: 'open', exit: 'gone', transition: transitions.collapse })}>
                       <button type="button" className={s.summary} ref={(el) => { if (el) rows.current.set(r.id, el); else rows.current.delete(r.id) }}
                         aria-expanded={open} aria-controls={`aw-body-${r.id}`} onClick={() => dispatch({ type: 'open', id: r.id })}>
                         <span className={s.timer} data-low={r.left <= 8 || undefined} aria-hidden="true">

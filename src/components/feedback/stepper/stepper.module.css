@@ -38,7 +38,7 @@
 .horizontal .fill:dir(rtl) { transform-origin: right center; }
 .vertical .fill { transform-origin: center top; }
 
-.text { display: grid; min-width: 0; }
+.text { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
 /* Centers the first line of the label on the marker. */
 .vertical .text { padding-top: var(--space-1); }
 .label { display: block; color: var(--text-muted); font-size: var(--text-base); font-weight: var(--weight-medium); line-height: var(--line-sm); overflow-wrap: break-word; transition: color var(--duration-standard) var(--ease-standard); }
@@ -70,7 +70,7 @@
   .horizontal .caption { display: grid; }
 }
 
-@media (pointer: coarse) { .head[data-clickable] { position: relative; } .head[data-clickable]::before { position: absolute; inset: calc(-1 * var(--space-2)); content: ""; } }
+@media (pointer: coarse) { .head[data-clickable] { position: relative; } .head[data-clickable]::before { position: absolute; inset: min(calc(-1 * var(--space-2)), calc((100% - var(--touch-target)) / 2)); content: ""; } }
 @media (prefers-reduced-motion: reduce) {
   .disc, .label { transition: none; }
   .head[data-clickable]:active .disc { scale: 1; }

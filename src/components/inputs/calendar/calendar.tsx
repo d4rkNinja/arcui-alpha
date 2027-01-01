@@ -1,8 +1,8 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
-import { distance, iconSize } from "../../../design-system/tokens/tokens";
-import { useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { distance, iconSize, scale } from "../../../design-system/tokens/tokens";
+import { forwardRef, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { CSSProperties, KeyboardEvent, ReactNode } from "react";
 import { ArrowDown01Icon, ArrowLeft01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "../../../utilities/arc/icons";
@@ -118,6 +118,15 @@ function MonthPane({ reduced, direction, children }: { reduced: boolean; directi
     initial="enter" animate="center" exit="exit" data-present={present || undefined}
     aria-hidden={present ? undefined : true} inert={!present}>{children}</motion.div>;
 }
+
+/** The month grid leaves the way it came. While leaving it takes no presses, focus or announcements. */
+const MonthGrid = forwardRef<HTMLDivElement, { reduced: boolean; label: string; onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => void; children: ReactNode }>(function MonthGrid({ reduced, label, onKeyDown, children }, ref) {
+  const present = useIsPresent();
+  return <motion.div ref={ref} className={styles.months} role="group" aria-label={label} aria-hidden={present ? undefined : true} inert={!present} onKeyDown={onKeyDown}
+    initial={reduced ? false : { opacity: 0, scale: scale.enter }} animate={{ opacity: 1, scale: 1 }}
+    exit={{ opacity: 0, scale: reduced ? 1 : scale.exit, transition: { duration: reduced ? 0 : duration.instant, ease: ease.standard } }}
+    transition={reduced ? { duration: 0 } : { duration: duration.standard, ease: ease.enter }}>{children}</motion.div>;
+});
 
 export function Calendar({
   value,
@@ -257,6 +266,17 @@ export function Calendar({
     if (picking) monthsRef.current?.querySelector<HTMLButtonElement>("[tabindex='0']")?.focus({ preventScroll: true });
   }, [picking]);
 
+  /* Turning the year slides the month names in from the side the year came from; the selection mark stays put. */
+  const lastYear = useRef(pickerYear);
+  useLayoutEffect(() => {
+    const from = lastYear.current;
+    lastYear.current = pickerYear;
+    const names = monthsRef.current?.querySelectorAll<HTMLElement>("button > span");
+    if (!names?.length || from === null || pickerYear === null || from === pickerYear || reducedMotion) return;
+    const controls = animate(names, { x: [distance.lg * Math.sign(pickerYear - from), 0], opacity: [0, 1] }, { duration: duration.standard, ease: ease.enter });
+    return () => controls.stop();
+  }, [pickerYear, reducedMotion]);
+
   const monthAllowed = (target: Date) => !(minDate && target.getTime() < monthStart(minDate).getTime()) && !(maxDate && target.getTime() > monthStart(maxDate).getTime());
   const closePicker = () => { setPickerYear(null); titleButtonRef.current?.focus({ preventScroll: true }); };
   const chooseMonth = (target: Date) => { changeMonth(target); closePicker(); };
@@ -389,7 +409,8 @@ export function Calendar({
         </motion.div>
       </div>
       </div>
-      {picking && <div ref={monthsRef} className={styles.months} role="group" aria-label={`Months of ${pickerYear}`} onKeyDown={onMonthKeyDown}>
+      <AnimatePresence initial={false}>
+      {picking && <MonthGrid key="months" ref={monthsRef} reduced={reducedMotion} label={`Months of ${pickerYear}`} onKeyDown={onMonthKeyDown}>
         <GlideHighlight selector="button:focus-visible" hover="button:not(:disabled)" className={styles.monthGlide} />
         <ElasticIndicator selector='button[aria-pressed="true"]' instant className={styles.monthMark} />
         {Array.from({ length: 12 }, (_, index) => {
@@ -397,7 +418,8 @@ export function Calendar({
           const shownNow = sameMonth(target, month);
           return <button key={index} type="button" aria-pressed={shownNow} aria-current={sameMonth(target, today) ? "date" : undefined} aria-label={formatter.format(target)} tabIndex={shownNow || (month?.getFullYear() !== pickerYear && index === 0) ? 0 : -1} disabled={!monthAllowed(target)} onClick={() => chooseMonth(target)}><span>{shortMonth.format(target)}</span></button>;
         })}
-      </div>}
+      </MonthGrid>}
+      </AnimatePresence>
       </div>
     </section>;
 }

@@ -210,7 +210,9 @@ export function SeatManager({ workspace = 'Northwind', plan = samplePlan, purcha
       onSeatsChange?.(q.target, q)
     } catch (e) {
       if (signal.aborted) return
-      setError(e instanceof Error && e.message ? e.message : 'The seat count stayed the same and nothing was charged.')
+      const message = e instanceof Error && e.message ? e.message : 'The seat count stayed the same and nothing was charged.'
+      setError(message)
+      setNote(message)
       setPhase('error')
     }
   }, [purchased, plan, period, today, updateSeats, simulated, onSeatsChange])
@@ -294,7 +296,7 @@ export function SeatManager({ workspace = 'Northwind', plan = samplePlan, purcha
   const statusText =
     phase === 'confirm' ? (delta > 0 ? `${money(quote.dueToday, currency, 2)} will be charged${pm ? ` to ${pm.brand} ending ${pm.last4}` : ''}.` : `Seats go down to ${target} on ${renew}.`)
     : phase === 'saving' ? 'Saving the new seat count'
-    : phase === 'done' ? `Now on ${purchased} seats. Receipt sent to ${receiptEmail}.`
+    : phase === 'done' ? `Now on ${purchased} seats. ${simulated ? 'Simulated, no receipt was sent.' : `Receipt sent to ${receiptEmail}.`}`
     : phase === 'error' ? error
     : pm ? `${pm.brand} ending ${pm.last4} is on file.` : ''
 

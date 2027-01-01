@@ -40,7 +40,7 @@ import { Sidebar } from './components/ui-system/components/navigation/sidebar/si
 | `onCollapsedChange` | `(collapsed: boolean) => void` |  | Requests an expanded panel or a compact rail. |
 | `children` | `ReactNode` |  | Custom content beneath the destinations. |
 | `footer` | `ReactNode` |  | Custom footer in place of the sample profile. |
-| `appearance` | `'light' \| 'dark' \| 'inherit'` |  | Override the preset palette or follow the parent theme. |
+| `appearance` | `'light' \| 'dark' \| 'inherit'` |  | Force a palette. By default the panel follows the parent theme, except the voice layout, which is dark. |
 | `className` | `string` |  | Additional class on the sidebar. |
 
 ## Composition
@@ -64,6 +64,7 @@ Follows the density mode through `--control-height-md`, `--control-height-sm`, `
 - A `GlideHighlight` follows the pointer and keyboard between rows.
 - Presets: `enter`, `page`, `transitions`.
 - Entrances and exits are animated and can be interrupted.
+- Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
 

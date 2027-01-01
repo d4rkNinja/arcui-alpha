@@ -46,11 +46,11 @@ Built from: `agent-approvals`, `badge`, `button`, `tabs`, `text-shimmer`, `texta
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--card-edge`, `--card-shadow`, `--control-height-md`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--accent-line`, `--card-edge`, `--card-shadow`, `--control-height-md`, `--danger`, `--foreground`, `--radius-panel`, `--radius-surface`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-10`, `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--space-8`.
+Follows the density mode through `--control-height-md`, `--radius-panel`, `--radius-surface`, `--space-10`, `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--space-8`.
 
 ## Motion
 

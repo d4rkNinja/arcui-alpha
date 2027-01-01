@@ -20,6 +20,10 @@ import { ActivitySurface } from './components/ui-system/blocks/analytics/activit
 <ActivitySurface />
 ```
 
+## Variants
+
+- `status`: `BlockStatus`
+
 ## Props
 
 ### ActivitySurface
@@ -30,12 +34,14 @@ import { ActivitySurface } from './components/ui-system/blocks/analytics/activit
 | `subtitle` | `string` | `'Sample week, Nov 2 to 8, 2026, workspace time'` | Week and time zone line under the heading. |
 | `defaultMetric` | `TerrainMetric` | `'sessions'` | Measure opened first. |
 | `defaultView` | `'perspective' \| 'top'` | `'perspective'` | Camera used first: `perspective` shows columns, `top` shows a flat heatmap. |
+| `status` | `BlockStatus` | `'ready'` | Which data state to show over the block's data. |
+| `onRetry` | `() => void` |  | Called by the retry button of the failed state. |
 
 ## Composition
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `animated-counter`, `button`, `segmented-control`.
+Built from: `animated-counter`, `button`, `segmented-control`, `stat-row`.
 
 ## Tokens
 

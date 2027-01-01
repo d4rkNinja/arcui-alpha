@@ -122,3 +122,5 @@
   .wash { animation: none; }
   .field, .remove, .add, .badge, .title { transition: none; }
 }
+
+@media (pointer: coarse) { .grip, .remove { width: var(--touch-target); height: var(--touch-target); } }

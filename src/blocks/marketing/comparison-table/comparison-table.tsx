@@ -14,6 +14,7 @@ import { Icon } from "../../../utilities/arc/icons";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
 import { comparisonColumns, comparisonSections } from "./comparison-table-data";
 import type { ComparisonColumn, ComparisonSection, ComparisonValue } from "./comparison-table-data";
+import { GlideHighlight } from "../../../design-system/motion/indicator";
 import { useReveal } from "../customer-logos-reveal";
 import styles from "./comparison-table.module.css";
 
@@ -158,6 +159,7 @@ export function ComparisonTable({
       {/* accessibility-fix: give the scrollable region a distinct landmark label from the labelled section. */}
       <div ref={scrollerRef} onScroll={updateMore} data-more={more || undefined} className={styles.scroller} style={maxHeight !== undefined ? { maxHeight, overflowY: "auto" } : undefined} tabIndex={maxHeight !== undefined ? 0 : undefined} aria-label={maxHeight !== undefined ? `${title} table` : undefined} role={maxHeight !== undefined ? "region" : undefined}>
         <div role="table" aria-labelledby={`${uid}-title`} className={styles.table} style={gridStyle}>
+          <GlideHighlight hover={`.${styles.row}`} className={styles.rowGlide} />
           <div role="rowgroup" className={styles.head}>{header}</div>
           {sections.map(section => {
             const rows = differencesOnly ? section.rows.filter(row => differs(row.values)) : section.rows;

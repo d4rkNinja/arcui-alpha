@@ -61,7 +61,7 @@ export function ChipGroupDemo() {
         <p className={styles.note}>{hidden > 0 ? `${hidden} more ${hidden === 1 ? 'ticket' : 'tickets'}` : '\u00a0'}</p>
         <div className={styles.bar}>
           <SegmentedControl label="Match" value={match} onValueChange={setMatch} options={[{ value: 'any', label: 'Any label' }, { value: 'every', label: 'Every label' }]} />
-          <Button variant="ghost" disabled={!value.length} onClick={() => setValue([])}>Clear</Button>
+          <Button variant="ghost" className={styles.clear} disabled={!value.length} onClick={() => setValue([])}>Clear</Button>
         </div>
       </div>
       <p className={styles.note}>Sample tickets.</p>

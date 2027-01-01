@@ -179,7 +179,7 @@ function Row({ row, glow, toggle, reassign, save, remove, say }: RowProps) {
                 <div className={s.editor}>
                   <Input label={row.sensitive ? `New value for ${row.key}` : `Value for ${row.key}`} value={draft} autoFocus autoComplete="off" spellCheck={false} error={error || undefined} placeholder={row.sensitive ? 'The saved value stays hidden' : ''} onChange={(e) => { setDraft(e.target.value); setError('') }} onKeyDown={editKey} />
                   <div className={s.editorActions}>
-                    <Button type="button" variant="ghost" size="sm" className={s.removeButton} onClick={() => remove(row)}><span className={s.face}><Trash2 size={iconSize.sm} aria-hidden="true" />Remove</span></Button>
+                    <Button type="button" variant="ghost" size="sm" className={s.removeButton} onClick={() => { remove(row) }}><span className={s.face}><Trash2 size={iconSize.sm} aria-hidden="true" />Remove</span></Button>
                     <span className={s.actionPair}>
                       <Button type="button" variant="ghost" size="sm" onClick={close}>Cancel</Button>
                       <Button type="button" variant="secondary" size="sm" onClick={commit}>Save</Button>
@@ -224,6 +224,9 @@ export function EnvVariables({ variables = VARIABLES, project = 'northline-store
   const clearGlow = useTimeout()
   const finish = useTimeout()
   const addButton = useRef<HTMLButtonElement>(null)
+  const rootRef = useRef<HTMLElement>(null)
+  const [removed, setRemoved] = useState<{ row: EnvVariable; index: number } | null>(null)
+  const forgetRemoved = useTimeout()
   const importButton = useRef<HTMLButtonElement>(null)
   const alive = useRef(true)
   useEffect(() => { alive.current = true; return () => { alive.current = false } }, [])
@@ -254,7 +257,24 @@ export function EnvVariables({ variables = VARIABLES, project = 'northline-store
   const reassign: RowProps['reassign'] = (row, env) =>
     apply(rows.map((r) => (r.id === row.id ? { ...r, environments: [...r.environments, env], ...stamp } : r.key === row.key ? { ...r, environments: r.environments.filter((e) => e !== env) } : r)), [env], [row.key], `${row.key} in ${env} now uses this value`)
   const save: RowProps['save'] = (row, value) => apply(rows.map((r) => (r.id === row.id ? { ...r, value, ...stamp } : r)), row.environments, [row.key], `${row.key} saved`)
-  const remove: RowProps['remove'] = (row) => apply(rows.filter((r) => r.id !== row.id), row.environments, [], `${row.key} removed`)
+  const remove: RowProps['remove'] = (row) => {
+    setRemoved({ row, index: rows.indexOf(row) })
+    forgetRemoved(() => {
+      // Move focus out before the Undo bar leaves.
+      if (rootRef.current?.querySelector('[data-undo]')?.contains(document.activeElement)) searchField()?.focus({ preventScroll: true })
+      setRemoved(null)
+    }, 8000)
+    apply(rows.filter((r) => r.id !== row.id), row.environments, [], `${row.key} removed`)
+  }
+  const undoRemove = () => {
+    if (!removed) return
+    const next = [...rows]
+    next.splice(Math.min(removed.index, next.length), 0, removed.row)
+    setRemoved(null)
+    apply(next, removed.row.environments, [removed.row.key], `${removed.row.key} restored`)
+    searchField()?.focus({ preventScroll: true })
+  }
+  const searchField = () => rootRef.current?.querySelector<HTMLInputElement>('input[type="search"]')
 
   const closePanel = () => {
     const opener = panel === 'add' ? addButton : importButton
@@ -268,7 +288,11 @@ export function EnvVariables({ variables = VARIABLES, project = 'northline-store
   const valueError = !addValue ? 'Enter a value.' : ''
   const submitAdd = () => {
     setTried(true)
-    if (keyError || envError || valueError) return
+    if (keyError || envError || valueError) {
+      // The errors render first, then focus moves to the first field that has one.
+      window.requestAnimationFrame(() => rootRef.current?.querySelector<HTMLElement>('form [aria-invalid="true"]')?.focus())
+      return
+    }
     apply([...rows, { id: newId(), key: addKey, value: addValue, environments: addEnvs, sensitive: addSensitive, ...stamp }], addEnvs, [addKey], `${addKey} added`)
     setAddKey(''); setAddValue(''); setAddSensitive(false)
     closePanel()
@@ -305,7 +329,12 @@ export function EnvVariables({ variables = VARIABLES, project = 'northline-store
       if (!alive.current) return
       setDeploy('success')
       setNote(`Redeployed ${listNames(envs)}`)
-      finish(() => { setPending([]); setDeploy('idle') }, 1800)
+      finish(() => {
+        // The banner is about to leave, so focus moves out of it first.
+        if (rootRef.current?.querySelector(`.${s.banner}`)?.contains(document.activeElement)) searchField()?.focus({ preventScroll: true })
+        setPending([])
+        setDeploy('idle')
+      }, 1800)
     } catch {
       if (!alive.current) return
       setDeploy('error')
@@ -338,7 +367,7 @@ export function EnvVariables({ variables = VARIABLES, project = 'northline-store
   const options = envNames.map((e) => ({ value: e, label: e }))
 
   return (
-    <section data-house="" className={cx(s.root, className)} aria-labelledby={`${uid}-title`}>
+    <section ref={rootRef} data-house="" className={cx(s.root, className)} aria-labelledby={`${uid}-title`}>
       <header className={s.header}>
         <div className={s.headText}>
           <h2 id={`${uid}-title`} className={s.title}>{title}</h2>
@@ -420,6 +449,18 @@ export function EnvVariables({ variables = VARIABLES, project = 'northline-store
                 {deploy === 'success' ? `Redeployed ${listNames(pending)}.` : deploy === 'error' ? 'Redeploy failed. Your changes are still waiting.' : `Redeploy ${listNames(pending)} to apply your changes.`}
               </p>
               <Button type="button" variant="secondary" size="sm" status={deploy} successLabel="Redeployed" errorLabel="Try again" onClick={() => { if (deploy !== 'loading' && deploy !== 'success') void redeploy() }}>Redeploy</Button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence initial={false}>
+        {removed && (
+          <motion.div key="removed" className={s.clip} {...unfold}>
+            <div className={s.banner} data-undo="">
+              <Trash2 size={iconSize.lg} aria-hidden="true" />
+              <p>Removed {removed.row.key}.</p>
+              <Button type="button" variant="secondary" size="sm" autoFocus onClick={undoRemove}>Undo</Button>
             </div>
           </motion.div>
         )}

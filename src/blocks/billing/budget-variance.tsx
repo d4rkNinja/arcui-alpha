@@ -89,7 +89,7 @@ export function BudgetVariance({ departments = sampleDepartments, title = 'Budge
         <SegmentedControl className={s.switch} label="Period" options={periodOptions} value={period} onValueChange={(v) => choose(v as BudgetPeriod)} />
       </header>
 
-      <div className={s.summary}>
+      {rows.length > 0 && <div className={s.summary}>
         <div className={s.total}>
           <span className={s.label}>{total.name}</span>
           <span className={s.headline}><InlineCounter value={total.actual / (total.actual >= 1_000_000 ? 1_000_000 : 1000)} decimals={total.actual >= 1_000_000 ? 2 : 1} prefix={currency} suffix={total.actual >= 1_000_000 ? 'M' : 'k'} /></span>
@@ -97,7 +97,9 @@ export function BudgetVariance({ departments = sampleDepartments, title = 'Budge
         </div>
         <Variance actual={total.actual} budget={total.budget} currency={currency} />
         <span className={s.summaryBar}><Bullet {...total} domain={domain} index={0} /></span>
-      </div>
+      </div>}
+
+      {rows.length === 0 && <p className={s.empty}>No cost centres yet. Add a department to compare spend with its budget.</p>}
 
       <ul className={s.list}>
         <GlideHighlight hover="li > button" className={s.highlight} />

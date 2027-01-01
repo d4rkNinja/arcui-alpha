@@ -7,6 +7,7 @@ import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 import { cx, seeded } from '../../utilities/cx'
 import s from './horizon-overview.module.css'
+import { BlockState, type BlockStatus } from '../dashboards/stat-row-state'
 
 export interface HorizonRow {
   id: string
@@ -116,15 +117,21 @@ export interface HorizonOverviewProps {
   onDayChange?: (index: number | null) => void
   /** Class on the root element. */
   className?: string
+  /** Which data state to show over the block's data. */
+  status?: BlockStatus
+  /** Called by the retry button of the failed state. */
+  onRetry?: () => void
 }
 
 /** Many daily series folded into compact rows against a baseline, with one crosshair across all of them, row sorting and a choice of band count. Sample data. */
-export function HorizonOverview({
-  series = sampleRows, days = sampleDays, ticks = sampleTicks, title = 'Feature usage against baseline',
+export function HorizonOverview({ status = 'ready', onRetry,
+  series: input = sampleRows, days = sampleDays, ticks = sampleTicks, title = 'Feature usage against baseline',
   description = 'Daily active users per feature compared with the spring average, 1 June to 27 September. Sample data.', baselineLabel = 'spring average',
   defaultSort = 'latest', defaultBands = 3, extent, formatValue = signed, onSortChange, onBandsChange, onDayChange, className,
 }: HorizonOverviewProps) {
   const reduced = useReducedMotion()
+  const blank = !input.length || !days.length
+  const series = input.length ? input : sampleRows
   const hint = useId()
   const headId = useId()
   const [sort, setSort] = useState<HorizonSort>(defaultSort)
@@ -178,6 +185,7 @@ export function HorizonOverview({
         {description && <p className={s.desc}>{description}</p>}
       </header>
 
+      <BlockState status={status} blank={blank} onRetry={onRetry} subject="feature usage" className={s.data} emptyTitle="No usage yet" emptyDescription="Rows appear once a feature has daily active users.">
       <div className={s.controls}>
         <div className={s.control}>
           <span className={s.controlLabel} aria-hidden="true">Sort</span>
@@ -253,6 +261,7 @@ export function HorizonOverview({
           </tbody>
         </table>
       </div>
+      </BlockState>
       <p className={s.sr} role="status" aria-live="polite">{note}</p>
     </section>
   )

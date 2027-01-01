@@ -45,11 +45,11 @@ Built from: `agent-approvals`, `button`, `dropdown-menu`, `model-picker`, `segme
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--accent-soft`, `--border-strong`, `--card-pad`, `--chip-radius`, `--control-height-sm`, `--danger`, `--field-bg`, `--field-border`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-panel`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-line`, `--accent-soft`, `--border-strong`, `--card-pad`, `--chip-radius`, `--control-height-sm`, `--danger`, `--field-bg`, `--field-border`, `--field-shadow`, `--foreground`, `--radius-panel`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--card-pad`, `--control-height-sm`, `--radius-control`, `--radius-panel`, `--space-10`, `--space-3`, `--space-4`, `--space-6`.
+Follows the density mode through `--card-pad`, `--control-height-sm`, `--radius-panel`, `--space-10`, `--space-3`, `--space-4`, `--space-6`.
 
 ## Motion
 
@@ -66,6 +66,7 @@ Follows the density mode through `--card-pad`, `--control-height-sm`, `--radius-
 ## Responsive
 
 - Adapts to its container width.
+- Grows targets to 44px on touch screens.
 
 ## Anti-patterns
 

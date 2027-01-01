@@ -161,6 +161,18 @@ export function SharePanel({ title = 'Q3 roadmap', link, url, people: peopleProp
     else if (listWasOpen.current) accessBtn.current?.focus({ preventScroll: true })
     listWasOpen.current = listOpen
   }, [listOpen, uid])
+  // In the phone sheet, Escape belongs to the open access list first. The sheet listens on the document, so this has to hear it earlier.
+  useEffect(() => {
+    if (!listOpen || !asSheet) return
+    const first = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      event.preventDefault()
+      event.stopPropagation()
+      setListOpen(false)
+    }
+    window.addEventListener('keydown', first, true)
+    return () => window.removeEventListener('keydown', first, true)
+  }, [listOpen, asSheet])
   useEffect(() => {
     if (!morphing) return
     const away = (e: PointerEvent) => { if (root.current && !root.current.contains(e.target as Node)) { refocus.current = false; setOpen(false); setSent(null); setListOpen(false) } }
@@ -193,7 +205,8 @@ export function SharePanel({ title = 'Q3 roadmap', link, url, people: peopleProp
   }
   const send = async () => {
     if (busy) return
-    if (!chosen.length) { setShakes((n) => n + 1); setNote('Choose at least one person first'); return }
+    // The row of people shakes and the reason is written under the button, so it is not left to motion or a screen reader alone.
+    if (!chosen.length) { setShakes((n) => n + 1); setError('Choose at least one person first.'); return }
     setBusy(true); setError('')
     try {
       await onSend?.({ people: chosen, access: accessValue })

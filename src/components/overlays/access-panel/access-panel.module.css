@@ -91,7 +91,7 @@
   .segment:hover { color: var(--foreground); }
   .chipRemove:hover { background: var(--highlight-strong); }
 }
-@media (pointer: coarse) { .segment, .roleTrigger, .menuItem { min-height: var(--touch-target); } }
+@media (pointer: coarse) { .segment, .roleTrigger, .menuItem, .option, .input { min-height: var(--touch-target); } }
 @media (max-width: 420px) {
   .docFaces { display: none; }
   .panel { padding: var(--space-4); }

@@ -12,7 +12,7 @@ import { Skeleton } from '../../components/feedback/skeleton/skeleton'
 import Toast from '../../components/feedback/toast/toast'
 import { SearchField } from '../../components/inputs/search-field/search-field'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
-import { Announce } from '../../components/kit/kit'
+import { Announce, useReturnFocus } from '../../components/kit/kit'
 import { collapse } from '../../design-system/motion/presets'
 import { iconSize } from '../../design-system/tokens/tokens'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
@@ -65,6 +65,9 @@ export function KanbanBoard({
   const [filters, setFilters] = useState<FilterChip[]>([])
   const [openId, setOpenId] = useState<string | null>(null)
   const [composing, setComposing] = useState<{ status: BoardStatus; lane?: string } | null>(null)
+  const back = useReturnFocus()
+  const compose = (next: { status: BoardStatus; lane?: string } | null) => { if (next) back.remember(); else back.restore(); setComposing(next) }
+  const openIssue = (id: string) => { back.remember(); setOpenId(id) }
   // Issues added or edited since the filters last changed stay on screen.
   const [kept, setKept] = useState<string[]>([])
   const [toast, setToast] = useState<{ id: number; title: string; undo?: BoardIssue[] } | null>(null)
@@ -146,7 +149,7 @@ export function KanbanBoard({
   const goTo = (next: string) => { setPage(next); setComposing(null); refilter() }
 
   const newIssue = (
-    <Button size="sm" variant="primary" onClick={() => setComposing({ status: 'todo', lane: lanes?.[0] })}>
+    <Button size="sm" variant="primary" onClick={() => compose({ status: 'todo', lane: lanes?.[0] })}>
       <Plus size={iconSize.sm} aria-hidden="true" />New issue
     </Button>
   )
@@ -192,7 +195,7 @@ export function KanbanBoard({
       ) : (
         <BoardColumns
           issues={shown} all={scope} lanes={lanes} today={today} openId={openId}
-          onOpen={setOpenId} onMove={move} onAdd={add} composing={composing} onCompose={setComposing}
+          onOpen={openIssue} onMove={move} onAdd={add} composing={composing} onCompose={compose}
         />
       )}
     </div>
@@ -251,7 +254,7 @@ export function KanbanBoard({
             </div>
           ),
         } : null}
-        onPanelClose={() => setOpenId(null)}
+        onPanelClose={() => { setOpenId(null); back.restore() }}
       />
       {toast && (
         <div className={s.toast}>

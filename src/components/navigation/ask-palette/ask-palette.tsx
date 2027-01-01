@@ -514,11 +514,13 @@ export function AiCommand({
 /** The preview: the palette with sample workspace data and a switch that makes the simulated reply and steps fail. */
 export function AskPaletteDemo(props: AiCommandProps) {
   const [fail, setFail] = useState(false)
+  // Choosing a page or action has to show something: the sample says what was chosen.
+  const [chosen, setChosen] = useState('')
   return (
     <div className={s.demo} data-house="">
-      <AiCommand elevated autoPlay={false} {...props} failures={fail} />
+      <AiCommand elevated autoPlay={false} {...props} failures={fail} onSelect={(item) => { setChosen(item.label); props.onSelect?.(item) }} />
       <div className={s.demoFoot}>
-        <p className={s.demoNote}>Sample data. Answers and actions are simulated.</p>
+        <p className={s.demoNote} role="status">{chosen ? `Chose ${chosen}. Simulated, nothing changed.` : 'Sample data. Answers and actions are simulated.'}</p>
         <label className={s.appSwitch}><Switch checked={fail} onCheckedChange={setFail} aria-label="Simulate failure" />Simulate failure</label>
       </div>
     </div>

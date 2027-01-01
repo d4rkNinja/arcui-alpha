@@ -2,7 +2,7 @@
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react'
 import { Crown, UserX, X } from 'lucide-react'
 import { useId, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react'
-import { Button } from '../../components/actions/button/button'
+import { Button, type ButtonStatus } from '../../components/actions/button/button'
 import { AnimatedCounter } from '../../components/data-display/animated-counter/animated-counter'
 import { Avatar } from '../../components/data-display/avatar/avatar'
 import { InputGroup, InputGroupInput } from '../../components/inputs/input-group/input-group'
@@ -41,7 +41,7 @@ export function TeamMembers({ seats = 12 }: {
 }) {
   const reduced = useReducedMotion()
   const uid = useId()
-  const later = useTimeout()
+  const sendTimer = useTimeout()
   const [members, setMembers] = useState<Member[]>(people)
   const [pending, setPending] = useState<Invite[]>(pendingSeed)
   const [chips, setChips] = useState<string[]>([])
@@ -52,6 +52,9 @@ export function TeamMembers({ seats = 12 }: {
   const [error, setError] = useState('')
   const [status, setStatus] = useState('')
   const [resent, setResent] = useState<string | null>(null)
+  const [sending, setSending] = useState<ButtonStatus>('idle')
+  const later = useTimeout()
+  const inviteField = useRef<HTMLDivElement>(null)
   const list = useRef<HTMLUListElement>(null)
 
   const used = members.length + pending.length
@@ -80,12 +83,17 @@ export function TeamMembers({ seats = 12 }: {
   const submit = () => {
     const extra = text.trim() ? take(text) : []
     const all = [...chips, ...extra]
-    if (!all.length) return
-    setPending((current) => [...all.map((email) => ({ email, role, sent: 'today' })), ...current])
-    setChips([])
-    setText('')
+    if (!all.length || sending === 'loading') return
+    setSending('loading')
     setError('')
-    setStatus(`${all.length === 1 ? 'Invite' : `${all.length} invites`} sent (simulated).`)
+    sendTimer(() => {
+      setPending((current) => [...all.map((email) => ({ email, role, sent: 'today' })), ...current])
+      setChips([])
+      setText('')
+      setSending('success')
+      setStatus(`${all.length === 1 ? 'Invite' : `${all.length} invites`} sent (simulated).`)
+      sendTimer(() => setSending('idle'), 1400)
+    }, 700)
   }
   const key = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
@@ -140,21 +148,21 @@ export function TeamMembers({ seats = 12 }: {
         <div className={s.invite}>
           <p className={s.label} id={`${uid}-i`}>Invite people</p>
           <div className={s.inviteRow}>
-            <InputGroup className={s.field}>
+            <InputGroup ref={inviteField} className={s.field}>
               <AnimatePresence initial={false}>
                 {chips.map((c) => (
                   <motion.span key={c} className={s.chip} {...pop}>
                     {/* reuse-ok: an element flying between two places through a shared layout, not a selection marker */}
-                    <motion.span className={s.chipText} layoutId={reduced ? undefined : c} transition={spring}>{c}</motion.span>
+                    <motion.span className={s.chipText} layoutId={reduced ? undefined : c} layoutDependency={chips.length} transition={spring}>{c}</motion.span>
                     <Button type="button" variant="ghost" size="xs" iconOnly aria-label={`Remove ${c}`} onClick={() => setChips((current) => current.filter((x) => x !== c))}><X size={iconSize.xs} aria-hidden="true" /></Button>
                   </motion.span>
                 ))}
               </AnimatePresence>
-              <InputGroupInput className={s.bare} aria-labelledby={`${uid}-i`} aria-invalid={!!error || undefined} aria-describedby={`${uid}-h`} placeholder={chips.length ? '' : 'name@example.com'} value={text} onChange={(e) => { setText(e.target.value); setError('') }} onKeyDown={key} onPaste={paste} onBlur={() => { if (emailPattern.test(text.trim())) commit() }} autoComplete="off" />
+              <InputGroupInput className={s.bare} aria-labelledby={`${uid}-i`} aria-invalid={!!error || undefined} aria-describedby={`${uid}-h`} placeholder={chips.length ? '' : 'name@example.com'} value={text} readOnly={sending === 'loading'} onChange={(e) => { setText(e.target.value); setError(''); if (sending === 'success') setSending('idle') }} onKeyDown={key} onPaste={paste} onBlur={() => { if (emailPattern.test(text.trim())) commit() }} autoComplete="off" />
             </InputGroup>
             <div className={s.send}>
               <Select value={role} onValueChange={(r) => setRole(r as Role)} label="Role for new invites" variant="inline" options={roleOptions} />
-              <Button disabled={!chips.length && !emailPattern.test(text.trim())} onClick={submit}><TextMorph>{chips.length > 1 ? `Send ${chips.length} invites` : 'Send invite'}</TextMorph></Button>
+              <Button status={sending} successLabel="Sent" disabled={sending === 'idle' && !chips.length && !emailPattern.test(text.trim())} onClick={submit}><TextMorph>{chips.length > 1 ? `Send ${chips.length} invites` : 'Send invite'}</TextMorph></Button>
             </div>
           </div>
           <p className={error ? s.error : s.hint} id={`${uid}-h`} aria-live="polite">{error || (full ? 'No seats left on this plan.' : 'Separate addresses with commas. Invites expire in 7 days.')}</p>
@@ -173,12 +181,12 @@ export function TeamMembers({ seats = 12 }: {
                           <Avatar name={p.email} size="md" />
                           <span className={s.who}>
                             {/* reuse-ok: an element flying between two places through a shared layout, not a selection marker */}
-                            <motion.span className={s.name} layoutId={reduced ? undefined : p.email} transition={spring}>{p.email}</motion.span>
+                            <motion.span className={s.name} layoutId={reduced ? undefined : p.email} layoutDependency={pending.length} transition={spring}>{p.email}</motion.span>
                             <span className={s.meta}>{p.role}, invited {p.sent}</span>
                           </span>
                           <span className={s.pendingActions}>
                             <Button size="sm" variant="ghost" aria-label={`Resend invite to ${p.email}`} onClick={() => resend(p.email)}><TextMorph>{resent === p.email ? 'Sent' : 'Resend'}</TextMorph></Button>
-                            <Button size="sm" variant="ghost" aria-label={`Revoke invite for ${p.email}`} onClick={() => { setPending((current) => current.filter((x) => x.email !== p.email)); setStatus(`Invite to ${p.email} revoked.`) }}>Revoke</Button>
+                            <Button size="sm" variant="ghost" aria-label={`Revoke invite for ${p.email}`} onClick={() => { setPending((current) => current.filter((x) => x.email !== p.email)); setStatus(`Invite to ${p.email} revoked.`); inviteField.current?.querySelector('input')?.focus({ preventScroll: true }) }}>Revoke</Button>
                           </span>
                         </div>
                       </motion.li>

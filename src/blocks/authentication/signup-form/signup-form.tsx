@@ -129,6 +129,8 @@ export function SignupForm({ onSubmit, serverError, onProvider }: SignupFormProp
   const [busy, setBusy] = useState<null | "form" | Provider>(null);
   const [method, setMethod] = useState<"Email" | Provider>("Email");
   const [submitError, setSubmitError] = useState("");
+  /** The server error the person has already started correcting. */
+  const [dismissed, setDismissed] = useState<string | null>(null);
   const [status, setStatus] = useState("");
   const { track, height } = useStepHeight(step, reduce);
   const errors = getErrors(name, email, password);
@@ -136,11 +138,16 @@ export function SignupForm({ onSubmit, serverError, onProvider }: SignupFormProp
   const visibleError = (field: Field) => (touched[field] || submitted ? errors[field] : "");
   const passwordError = visibleError("password");
   const custom: StepCustom = { direction, reduce };
-  const shownError = submitError || serverError || "";
+  const shownError = submitError || (dismissed === serverError ? "" : serverError) || "";
   const feedback = passwordError ? { key: "error", text: passwordError } : password ? { key: `s${score}`, text: `${strengthLabel[Math.max(score, 1)]} password` } : { key: "hint", text: "Use 8 or more characters." };
 
   useEffect(() => { const pending = timers.current; return () => pending.forEach(window.clearTimeout); }, []);
   useEffect(() => { if (step === "done") doneRef.current?.focus(); }, [step]);
+
+  function clearError() {
+    setSubmitError("");
+    setDismissed(serverError ?? null);
+  }
 
   function markTouched(field: Field) {
     setTouched(current => ({ ...current, [field]: true }));
@@ -159,6 +166,7 @@ export function SignupForm({ onSubmit, serverError, onProvider }: SignupFormProp
     if (busy) return;
     setSubmitted(true);
     setSubmitError("");
+    setDismissed(null);
     const nextErrors = getErrors(name, email, password);
     const firstInvalid = (Object.keys(nextErrors) as Field[]).find(field => nextErrors[field]);
     if (firstInvalid) {
@@ -220,10 +228,10 @@ export function SignupForm({ onSubmit, serverError, onProvider }: SignupFormProp
                 </div>
                 <div className={styles.divider}>or</div>
                 <form onSubmit={event => void submit(event)} noValidate className={styles.form}>
-                  <Input ref={nameRef} label="Full name" name="name" autoComplete="name" placeholder="Priya Nair" value={name} onChange={event => setName(event.target.value)} onBlur={() => { if (name) markTouched("name"); }} error={visibleError("name")} readOnly={!!busy} />
-                  <Input ref={emailRef} label="Work email" name="email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} placeholder="name@example.com" value={email} onChange={event => setEmail(event.target.value)} onBlur={() => { if (email) markTouched("email"); }} error={visibleError("email")} readOnly={!!busy} />
+                  <Input ref={nameRef} label="Full name" name="name" autoComplete="name" placeholder="Priya Nair" value={name} onChange={event => { setName(event.target.value); clearError(); }} onBlur={() => { if (name) markTouched("name"); }} error={visibleError("name")} readOnly={!!busy} />
+                  <Input ref={emailRef} label="Work email" name="email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} placeholder="name@example.com" value={email} onChange={event => { setEmail(event.target.value); clearError(); }} onBlur={() => { if (email) markTouched("email"); }} error={visibleError("email")} readOnly={!!busy} />
                   <div className={styles.passwordGroup}>
-                    <PasswordField ref={passwordRef} label="Password" name="password" autoComplete="new-password" value={password} onChange={event => setPassword(event.target.value)} onBlur={() => { if (password) markTouched("password"); }} aria-invalid={passwordError ? true : undefined} aria-describedby={feedbackId} readOnly={!!busy} />
+                    <PasswordField ref={passwordRef} label="Password" name="password" autoComplete="new-password" value={password} onChange={event => { setPassword(event.target.value); clearError(); }} onBlur={() => { if (password) markTouched("password"); }} aria-invalid={passwordError ? true : undefined} aria-describedby={feedbackId} readOnly={!!busy} />
                     <div className={styles.feedback}>
                       <span id={feedbackId} className={styles.feedbackText} data-error={passwordError ? true : undefined} role={passwordError ? "alert" : undefined}>
                         <AnimatePresence mode="popLayout" initial={false}><motion.span key={feedback.key} {...swap(reduce)}>{feedback.text}</motion.span></AnimatePresence>

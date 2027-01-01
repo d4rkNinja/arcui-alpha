@@ -269,3 +269,4 @@
   .labels,
   .preset { height: var(--touch-target); }
 }
+@media (pointer: coarse) { .preset { min-width: var(--touch-target); } }

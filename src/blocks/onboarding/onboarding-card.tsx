@@ -1,7 +1,7 @@
 'use client'
 import { AnimatePresence, motion, type PanInfo } from 'motion/react'
 import { ArrowLeft, ArrowRight, RotateCcw } from 'lucide-react'
-import { useId, useState, type KeyboardEvent } from 'react'
+import { useRef, useCallback, useId, useState, type KeyboardEvent } from 'react'
 import { Button } from '../../components/actions/button/button'
 import { ElasticIndicator } from '../../design-system/motion/indicator'
 import { draw, gesture, page, transitions } from '../../design-system/motion/presets'
@@ -73,6 +73,13 @@ export function OnboardingCard({ onDone, onSkip, steps = sampleSteps, doneTitle 
   const [at, setAt] = useState(0)
   const [dir, setDir] = useState<1 | -1>(1)
   const [finished, setFinished] = useState(false)
+  // The footer swaps whole at the end and on restart, so focus is handed to the button that replaces the pressed one.
+  const handFocus = useRef(false)
+  const takeFocus = useCallback((node: HTMLButtonElement | null) => {
+    if (!node || !handFocus.current) return
+    handFocus.current = false
+    node.focus({ preventScroll: true })
+  }, [])
   if (!steps.length) return null
   const last = at === steps.length - 1
   const step = steps[at]
@@ -83,6 +90,7 @@ export function OnboardingCard({ onDone, onSkip, steps = sampleSteps, doneTitle 
     setAt(next)
   }
   const finish = (skipped: boolean) => {
+    handFocus.current = true
     setDir(1)
     setFinished(true)
     if (skipped && onSkip) onSkip()
@@ -141,7 +149,7 @@ export function OnboardingCard({ onDone, onSkip, steps = sampleSteps, doneTitle 
           <>
             <span className={styles.spacer} />
             <span>
-              <Button variant="secondary" onClick={() => { setDir(-1); setAt(0); setFinished(false) }}>
+              <Button ref={takeFocus} variant="secondary" onClick={() => { handFocus.current = true; setDir(-1); setAt(0); setFinished(false) }}>
                 <RotateCcw size={iconSize.sm} aria-hidden="true" /> Start again
               </Button>
             </span>
@@ -169,7 +177,7 @@ export function OnboardingCard({ onDone, onSkip, steps = sampleSteps, doneTitle 
               )}
             </AnimatePresence>
             <span>
-              <Button onClick={() => (last ? finish(false) : go(at + 1))}>
+              <Button ref={takeFocus} onClick={() => (last ? finish(false) : go(at + 1))}>
                 {last ? 'Get started' : <>Next <ArrowRight size={iconSize.sm} aria-hidden="true" /></>}
               </Button>
             </span>

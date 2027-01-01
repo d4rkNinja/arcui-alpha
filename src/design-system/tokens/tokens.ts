@@ -432,7 +432,9 @@ export const frame = { 'frame-radius': 'var(--radius-panel)', 'frame-border': 'v
 export const brands: Record<string, Record<string, string>> = {
   default: {},
   sharp: { 'radius-control': '.25rem', 'radius-panel': '.375rem', 'radius-surface': '.5rem' },
-  soft: { 'radius-control': '9999px', 'radius-panel': '1.5rem', 'radius-surface': '2rem', 'chip-radius': '9999px' },
+  /* Bounded radii: half of the tallest control is 22px, so single-line controls still read as pills while multi-line
+     boxes that share the control radius keep corners instead of turning into ovals and clipping their content. */
+  soft: { 'radius-control': '1.375rem', 'radius-panel': '1.5rem', 'radius-surface': '2rem', 'chip-radius': '.875rem' },
   editorial: { 'font-display': 'Georgia, "Times New Roman", serif', 'radius-control': '.375rem', 'radius-panel': '.5rem', 'radius-surface': '.75rem', 'tracking-display': '-.012em' },
 }
 

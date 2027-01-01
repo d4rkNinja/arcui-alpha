@@ -13,7 +13,7 @@
 .stage[data-view="stack"]:active, .stage[data-view="carousel"]:active, .stage[data-view="helix"]:active { cursor: grabbing; }
 .ring { position: relative; width: 100%; transform-style: preserve-3d; }
 
-.card { position: absolute; top: 0; left: 0; box-sizing: border-box; display: block; margin: 0; padding: 0; overflow: hidden; border: 0; border-radius: var(--radius-panel); background: var(--surface); box-shadow: inset 0 0 0 var(--border-width) var(--ring); color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.card { position: absolute; top: 0; left: 0; box-sizing: border-box; display: block; margin: 0; padding: 0; overflow: hidden; border: 0; border-radius: min(var(--radius-panel), var(--space-4)); background: var(--surface); box-shadow: inset 0 0 0 var(--border-width) var(--ring); color: inherit; font: inherit; text-align: start; cursor: pointer; }
 .card:focus-visible { outline: var(--border-width-thick) solid var(--ring-strong); outline-offset: var(--border-width-thick); }
 .card[data-view="stack"], .card[data-view="carousel"], .card[data-view="helix"] { box-shadow: var(--shadow-raised); }
 .card[data-selected]:not([data-view="stack"], [data-view="carousel"]) { box-shadow: 0 0 0 var(--border-width-thick) var(--accent); }

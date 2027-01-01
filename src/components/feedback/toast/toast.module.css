@@ -5,7 +5,8 @@
 .toast[data-tone="danger"] { --tile: var(--danger); }
 .icon { display: grid; flex: none; place-items: center; color: var(--tile); }
 .icon svg { width: var(--icon-lg); height: var(--icon-lg); animation: glyph-draw var(--duration-deliberate) var(--ease-enter) var(--delay-follow) backwards; }
-.frame { display: block; min-width: 0; flex: 1; }
+.body { display: flex; min-width: 0; flex: 1; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.frame { display: block; min-width: 0; flex: 1 1 calc(var(--unit) * 40); }
 .copy { position: relative; display: grid; min-width: 0; overflow-wrap: anywhere; }
 .title { position: relative; display: block; min-width: 0; font-size: var(--text-base); font-weight: var(--weight-medium); line-height: var(--leading-snug); }
 .line { display: block; text-wrap: pretty; }
@@ -13,7 +14,7 @@
 .action { flex: none; }
 .close.close { flex: none; color: var(--text-muted); }
 /* The time left, draining along the bottom edge. It stops with the timer. */
-.drain { position: absolute; right: var(--space-3); bottom: 0; left: var(--space-3); height: var(--border-width-thick); border-radius: var(--radius-pill); background: color-mix(in oklab, var(--tile) 70%, transparent); transform-origin: left; animation: drain var(--toast-duration) linear forwards; }
+.drain { position: absolute; right: max(var(--space-3), var(--radius-panel)); bottom: 0; left: max(var(--space-3), var(--radius-panel)); height: var(--border-width-thick); border-radius: var(--radius-pill); background: color-mix(in oklab, var(--tile) 70%, transparent); transform-origin: left; animation: drain var(--toast-duration) linear forwards; }
 .toast[data-paused] .drain { animation-play-state: paused; }
 
 @keyframes glyph-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }

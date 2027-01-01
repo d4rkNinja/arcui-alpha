@@ -30,8 +30,8 @@ import { CancelFlow } from './components/ui-system/blocks/billing/cancel-flow'
 | `summary` | `string` | `'Northwind workspace, 8 seats, $96 a month'` | Workspace, seat count and price line under the plan name. |
 | `price` | `number` | `96` | Current monthly price in dollars. |
 | `renews` | `string` | `'Renews Nov 14'` | Renewal label shown as a chip. |
-| `onCancel` | `(reason: string) => void` |  | Called with the chosen reason id after the hold to cancel completes. |
-| `onAccept` | `(reason: string, offer: string) => void` |  | Called with the reason id and reason label when an offer is accepted. |
+| `onCancel` | `(reason: string) => void \| Promise<void>` |  | Called with the chosen reason id after the hold to cancel completes. Resolve to finish, reject to show an error. |
+| `onAccept` | `(reason: string, offer: string) => void \| Promise<void>` |  | Called with the reason id and reason label when an offer is accepted. Resolve to finish, reject to show an error. |
 
 ## Composition
 
@@ -41,7 +41,7 @@ Built from: `badge`, `button`, `hold-to-confirm`, `quantity-stepper`, `textarea`
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-soft`, `--card-pad`, `--check-size`, `--field-border`, `--foreground`, `--radius-control`, `--radius-surface`, `--ring-strong`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--accent-soft`, `--card-pad`, `--check-size`, `--danger`, `--field-border`, `--foreground`, `--radius-control`, `--radius-surface`, `--ring-strong`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 

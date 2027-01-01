@@ -39,7 +39,9 @@
 
 @container (max-width: 460px) {
   .board { aspect-ratio: 4 / 5; }
-  .rail { position: static; translate: none; width: auto; justify-content: center; flex-wrap: wrap; box-shadow: none; border-radius: var(--radius-panel); background: transparent; }
+  .rail { position: static; translate: none; width: auto; justify-content: center; flex-wrap: wrap; gap: var(--space-2); padding: 0; box-shadow: none; background: transparent; }
+  /* Each group is its own track, so a second row reads as a second set of tools. */
+  .group { padding: var(--space-0-5); border-radius: var(--radius-pill); background: var(--surface-muted); box-shadow: var(--track-shadow); }
   .tool, .swatch { width: var(--touch-target); height: var(--touch-target); }
   .keep { min-height: var(--touch-target); }
   .sep { display: none; }

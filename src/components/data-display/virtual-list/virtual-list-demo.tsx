@@ -23,7 +23,7 @@ export function VirtualListDemo() {
           const state = states[(i * 7 + 3) % states.length]
           return (
             <>
-              <span className={s.id}>Record {i + 1}</span>
+              <span className={s.id}><span className={s.word}>Record </span>{i + 1}</span>
               <span className={s.customer}>{customers[(i * 3 + 1) % customers.length]}</span>
               <span className={s.amount}>${(((i * 7919) % 4800) + 120).toLocaleString('en-US')}.00</span>
               <span className={s.state}><Pill tone={state.tone}>{state.label}</Pill></span>

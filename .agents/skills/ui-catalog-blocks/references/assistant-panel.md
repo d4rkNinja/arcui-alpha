@@ -30,7 +30,7 @@ import { AssistantPanel } from './components/ui-system/blocks/ai/assistant-panel
 | `respond` | `(request: PanelRequest) => PanelReply \| Promise<PanelReply>` |  | Answers a prompt. Abort work when the signal fires. Throw to show the error state with Retry. |
 | `onApply` | `(change: AppliedChange, page: PanelPage) => void` |  | Called after Apply with the change and the page after it. |
 | `onUndo` | `(change: AppliedChange, page: PanelPage) => void` |  | Called after Undo with the reverted change and the restored page. |
-| `defaultOpen` | `boolean` | `true` | Whether the floating assistant starts open. |
+| `defaultOpen` | `boolean` |  | Whether the assistant starts open. When unset it starts open beside the page, and closed where it would cover it. |
 | `suggestions` | `string[]` | `sampleSuggestions` | Suggested prompts in the empty thread. Unused ones return after each finished answer. |
 | `assistant` | `{ name?: string; model?: string; mark?: ReactNode }` |  | Name and model shown in the assistant header, and the mark beside them. |
 | `className` | `string` |  | Extra class on the root. |
@@ -43,11 +43,11 @@ Built from: `agent-approvals`, `button`, `text-shimmer`.
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--accent-soft`, `--border-strong`, `--card-edge`, `--card-shadow`, `--control-height-md`, `--control-height-sm`, `--danger`, `--field-bg`, `--field-border`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--shadow-floating`, `--shadow-modal`, `--success`, `--surface`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-line`, `--accent-soft`, `--border-strong`, `--card-edge`, `--card-shadow`, `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--danger`, `--field-bg`, `--field-border`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--shadow-floating`, `--shadow-modal`, `--success`, `--surface`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--control-height-sm`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-16`, `--space-3`, `--space-4`, `--space-6`, `--space-8`.
+Follows the density mode through `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-16`, `--space-3`, `--space-4`, `--space-6`, `--space-8`.
 
 ## Motion
 
@@ -65,6 +65,7 @@ Follows the density mode through `--control-height-md`, `--control-height-sm`, `
 ## Responsive
 
 - Has breakpoints for narrow screens.
+- Grows targets to 44px on touch screens.
 
 ## Anti-patterns
 

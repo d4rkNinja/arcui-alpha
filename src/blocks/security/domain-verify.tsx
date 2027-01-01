@@ -187,6 +187,7 @@ export function DomainVerify({ defaultDomain = 'app.northline.example', title = 
   const [issuing, setIssuing] = useState(false)
   const [touchedInput, setTouchedInput] = useState(false)
   const [note, setNote] = useState('')
+  const [fetchError, setFetchError] = useState(false)
 
   const cleanDraft = normalize(draft)
   const valid = isDomain(cleanDraft)
@@ -300,6 +301,7 @@ export function DomainVerify({ defaultDomain = 'app.northline.example', title = 
     if (!valid || phase !== 'enter') return
     const dom = cleanDraft
     const signal = fresh()
+    setFetchError(false)
     setDomain(dom)
     setPhase('adding')
     setNote(`Adding ${dom}`)
@@ -311,12 +313,14 @@ export function DomainVerify({ defaultDomain = 'app.northline.example', title = 
       setRegions(null)
       setCert(null)
       setPhase('records')
+      // The field is gone, so focus moves to the next action once it is on screen.
+      later(() => cardRef.current?.querySelector<HTMLButtonElement>(`.${s.action}`)?.focus({ preventScroll: true }), 60)
       setNote(`${recs.length} DNS records to create. ${simulated ? 'Simulated, no DNS was queried.' : ''}`)
       if (play) later(() => void checkRef.current(dom, recs, 1, 1), 700)
     } catch {
       if (signal.aborted) return
       setPhase('enter')
-      setNote('Could not fetch the DNS records. Try again.')
+      setFetchError(true)
     }
   }
 
@@ -335,6 +339,7 @@ export function DomainVerify({ defaultDomain = 'app.northline.example', title = 
     setIssuing(false)
     setPhase('enter')
     setNote('Domain removed')
+    window.requestAnimationFrame(() => document.getElementById(inputId)?.focus({ preventScroll: true }))
   }
 
   const verifyNow = () => {
@@ -379,14 +384,14 @@ export function DomainVerify({ defaultDomain = 'app.northline.example', title = 
                 id={inputId}
                 label="Domain"
                 leading={<Globe size={iconSize.md} aria-hidden="true" />}
-                error={showInvalid ? 'Enter a domain like app.yourcompany.com.' : undefined}
+                error={showInvalid ? 'Enter a domain like app.yourcompany.com.' : fetchError ? 'Could not fetch the DNS records. Try again.' : undefined}
                 placeholder="app.yourcompany.com"
                 autoComplete="off"
                 autoCapitalize="none"
                 spellCheck={false}
                 readOnly={phase === 'adding'}
                 value={draft}
-                onChange={(e) => setDraft(e.target.value)}
+                onChange={(e) => { setDraft(e.target.value); setFetchError(false) }}
                 onBlur={() => setTouchedInput(true)}
               />
             </motion.form>

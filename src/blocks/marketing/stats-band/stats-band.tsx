@@ -155,9 +155,9 @@ function nearestLand(lon: number, lat: number) {
 function WorldMap({ points }: { points: [number, number][] }) {
   const lit = useMemo(() => new Set(points.map(([lon, lat]) => nearestLand(lon, lat))), [points]);
   return <div className={styles.map}>
-    <svg className={styles.draw} viewBox={`0 0 ${WORLD.columns} ${WORLD.rows}`}>
-      {worldLand.map((land, index) => land && !lit.has(index) && <circle key={index} className={styles.land} cx={index % WORLD.columns + .5} cy={Math.floor(index / WORLD.columns) + .5} r={.3} />)}
-      {[...lit].map(index => <circle key={index} className={styles.lit} cx={index % WORLD.columns + .5} cy={Math.floor(index / WORLD.columns) + .5} r={.5} />)}
+    <svg className={styles.draw} viewBox={`0 0 ${WORLD.columns} ${WORLD.rows}`} preserveAspectRatio="xMinYMax meet">
+      {worldLand.map((land, index) => land && !lit.has(index) && <circle key={index} className={styles.land} cx={index % WORLD.columns + .5} cy={Math.floor(index / WORLD.columns) + .5} r={.36} />)}
+      {[...lit].map(index => <circle key={index} className={styles.lit} cx={index % WORLD.columns + .5} cy={Math.floor(index / WORLD.columns) + .5} r={.85} />)}
     </svg>
   </div>;
 }
@@ -227,7 +227,7 @@ export function StatsBandBlock() {
   return <div className={styles.preview}>
     <SegmentedControl label="Stats layout" options={layoutOptions} value={layout} onValueChange={next => setLayout(next as StatsBandLayout)} />
     <div className={styles.frame}>
-      <StatsBand layout={layout} title="Events platform" description="All regions, Oct 2025 to Sep 2026" />
+      <StatsBand key={layout} layout={layout} title="Events platform" description="All regions, Oct 2025 to Sep 2026" />
     </div>
   </div>;
 }

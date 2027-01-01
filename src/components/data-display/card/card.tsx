@@ -9,6 +9,7 @@ import { AnimatePresence, LayoutGroup, cancelFrame, frame, motion } from "motion
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import type { HTMLMotionProps, MotionProps, Transition, Variants } from "motion/react";
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
+import { Maximize2 } from "lucide-react";
 import { Icon } from "../../../utilities/arc/icons";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
 import { Button } from "../../actions/button/button";
@@ -165,7 +166,7 @@ export function Card({ title, description, media, badge, action, avatar, meta, s
   /** Pieces that only exist in the quick look hold their place on the surface at full size, so they never stretch with it. */
   const pinned = (corner: "left" | "right"): MotionProps => morph ? { layout: "position", layoutAnchor: { x: corner === "left" ? 0 : 1, y: 0 }, layoutDependency: returning ? "return" : "panel" } : {};
 
-  const photo = (side: Side) => media ? <motion.div className={styles.media} {...shared("media", side)}><div ref={side === "panel" ? photoRef : undefined} className={styles.zoom}>{media}</div>{badge ? <span className={styles.badge}>{badge}</span> : null}</motion.div> : null;
+  const photo = (side: Side) => media ? <motion.div className={styles.media} {...shared("media", side)}><div ref={side === "panel" ? photoRef : undefined} className={styles.zoom}>{media}</div>{badge ? <span className={styles.badge}>{badge}</span> : null}{details && side === "card" ? <span className={styles.expandHint} aria-hidden="true"><Maximize2 size={iconSize.sm} /></span> : null}</motion.div> : null;
 
   const footer = (side: Side) => avatar || meta || status || action ? <div className={styles.footer}>
     {avatar || meta || status ? <motion.div className={styles.byline} {...shared("byline", side, "position")}>

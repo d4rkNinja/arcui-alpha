@@ -278,7 +278,9 @@ export function SiteMenu({
     openRef.current = open
   })
 
-  const folded = width > 0 && width < collapseBelow
+  /* The width the open row needs. `collapseBelow` is a floor: larger type, roomier density or longer labels fold earlier. */
+  const [needed, setNeeded] = useState(0)
+  const folded = width > 0 && (width < collapseBelow || width < needed)
 
   useEffect(() => {
     const el = root.current
@@ -288,6 +290,24 @@ export function SiteMenu({
     setWidth(el.offsetWidth)
     return () => ro.disconnect()
   }, [])
+  useEffect(() => {
+    const row = bar.current
+    const sections = row?.querySelector('ul')
+    // A folded row has no sections to measure, so the last reading stands until there is room for them again.
+    if (!row || !sections || !root.current) return
+    const measure = () => {
+      if (!sections.offsetWidth || !root.current) return
+      const style = getComputedStyle(row)
+      const parts = [row.firstElementChild, sections, row.lastElementChild] as HTMLElement[]
+      const natural = parts.reduce((sum, part) => sum + (part?.offsetWidth ?? 0), 0)
+      const spacing = (parts.length - 1) * (parseFloat(style.columnGap) || 0) + (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0)
+      setNeeded(Math.ceil(natural + spacing + root.current.offsetWidth - row.offsetWidth))
+    }
+    const ro = new ResizeObserver(measure)
+    for (const part of [sections, row.firstElementChild, row.lastElementChild]) if (part) ro.observe(part)
+    measure()
+    return () => ro.disconnect()
+  }, [folded, list])
   useEffect(
     () => () => {
       window.clearTimeout(openTimer.current)

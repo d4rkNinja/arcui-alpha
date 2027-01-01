@@ -4,6 +4,7 @@ import { InlineCounter } from '../../components/kit/kit'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 import { WaterfallChart, type BridgeItem } from '../../components/charts/waterfall-chart/waterfall-chart'
 import s from './mrr-waterfall.module.css'
+import { BlockState, type BlockStatus } from '../dashboards/stat-row-state'
 
 export type MrrPeriod = 'jul' | 'aug' | 'sep' | 'q3'
 /** Show the bridge in dollars or as a share of the opening value. */
@@ -49,6 +50,10 @@ export interface MrrWaterfallProps {
   months?: MrrMonth[]
   /** Hold the chart shape while figures are fetched. */
   loading?: boolean
+  /** Which data state to show over the block's data. */
+  status?: BlockStatus
+  /** Called by the retry button of the failed state. */
+  onRetry?: () => void
 }
 
 const account = (name: string, note: string, value: number): MrrAccount => ({ name, note, value })
@@ -132,7 +137,9 @@ function behind(span: MrrMonth[], move: Move, total: number): BridgeItem[] {
 const dollars = (v: number) => (v ? `$${(v / 1000).toLocaleString('en-US', { maximumFractionDigits: 1 })}k` : '$0')
 
 /** An MRR bridge from the opening to the closing value of a month or quarter. Floating bars morph between periods, and pressing one lists the accounts behind it. */
-export function MrrWaterfall({ defaultPeriod = 'q3', defaultUnit = 'usd', defaultMove = 'new', onSelect, opening = 61300, months = SAMPLE, loading = false }: MrrWaterfallProps) {
+export function MrrWaterfall({ status = 'ready', onRetry, defaultPeriod = 'q3', defaultUnit = 'usd', defaultMove = 'new', onSelect, opening = 61300, months: input = SAMPLE, loading = false }: MrrWaterfallProps) {
+  const blank = input.length === 0
+  const months = blank ? SAMPLE : input
   const [period, setPeriod] = useState<MrrPeriod>(defaultPeriod)
   const d = read(months, opening, period)
 
@@ -155,11 +162,12 @@ export function MrrWaterfall({ defaultPeriod = 'q3', defaultUnit = 'usd', defaul
       <header className={s.head}>
         <div className={s.titles}>
           <h3 className={s.title}>Revenue movement</h3>
-          <p className={s.sub}>Monthly recurring revenue, {range}. Sample data.</p>
+          <p className={s.sub}>Monthly recurring revenue{blank ? '' : `, ${range}`}. Sample data.</p>
         </div>
         <SegmentedControl label="Period" value={period} onValueChange={(v) => setPeriod(v as MrrPeriod)} options={PERIODS.filter((p) => p.value === 'q3' || months.some((m) => m.key === p.value))} />
       </header>
 
+      <BlockState status={loading ? 'loading' : status} onRetry={onRetry} blank={blank} subject="revenue movement" className={s.data} emptyTitle="No months closed yet" emptyDescription="The bridge appears after the first full month of revenue.">
       <dl className={s.kpis}>
         <div className={`${s.kpi} ${s.lead}`}>
           <dt>Closing MRR</dt>
@@ -199,6 +207,7 @@ export function MrrWaterfall({ defaultPeriod = 'q3', defaultUnit = 'usd', defaul
           }}
         />
       </div>
+      </BlockState>
     </section>
   )
 }

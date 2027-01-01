@@ -55,8 +55,11 @@ export function Accordion({ items, defaultOpen = 0, size = "md", multiple = fals
       <AccordionPrimitive.Header className={styles.header}>
         <AccordionPrimitive.Trigger className={styles.trigger}>
           {item.icon && <span className={styles.lead} aria-hidden="true">{item.icon}</span>}
-          <span className={styles.title}>{item.title}</span>
-          {item.meta && <span className={styles.meta}>{item.meta}</span>}
+          {/* The note sits beside the question, and drops under it when the question needs the width. */}
+          <span className={styles.question}>
+            <span className={styles.title}>{item.title}</span>
+            {item.meta && <span className={styles.meta}>{item.meta}</span>}
+          </span>
           {/* A plus whose upright folds flat into a minus. CSS carries it, so a second press turns it back mid-way. */}
           <span className={styles.icon} data-accordion-icon="" aria-hidden="true"><i /><i /></span>
         </AccordionPrimitive.Trigger>

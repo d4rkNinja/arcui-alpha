@@ -10,6 +10,7 @@ import { cx } from '../../utilities/cx'
 import { formatClock, formatCount, formatHour, replayMoments, replayPoints, type ReplayKind, type ReplayMoment, type ReplayPoint } from './traffic-replay-data'
 import { GlideHighlight } from '../../design-system/motion/indicator'
 import s from './traffic-replay.module.css'
+import { BlockState, type BlockStatus } from '../dashboards/stat-row-state'
 
 export type { ReplayKind, ReplayMoment, ReplayPoint }
 
@@ -46,6 +47,10 @@ export interface TrafficReplayProps {
   onMomentReached?: (moment: ReplayMoment) => void
   /** Class on the root element. */
   className?: string
+  /** Which data state to show over the block's data. */
+  status?: BlockStatus
+  /** Called by the retry button of the failed state. */
+  onRetry?: () => void
 }
 
 const icons: Record<ReplayKind, LucideIcon> = { launch: Rocket, press: Newspaper, email: Mail, incident: TriangleAlert, milestone: Trophy }
@@ -66,13 +71,20 @@ function Tick({ x, label, head }: { x: number; label: string; head: MotionValue<
 }
 
 /** Replay a day of traffic as a line that draws behind a playhead, with play, scrubber and speed under it and the key moments listed beside it. */
-export function TrafficReplay({
-  data = replayPoints, moments = replayMoments, title = 'Launch day traffic',
+/** Rebuilds when records arrive or go away, so nothing seeded from the placeholder data survives. */
+export function TrafficReplay(props: TrafficReplayProps) {
+  return <ReplayView key={props.data?.length === 0 ? 'blank' : 'data'} {...props} />
+}
+
+function ReplayView({ status = 'ready', onRetry,
+  data: input = replayPoints, moments = replayMoments, title = 'Launch day traffic',
   description = 'People on the site every five minutes, Tuesday 15 September 2026. Sample data.',
   seriesLabel = 'Launch day', baselineLabel = 'Typical Tuesday', valueLabel = 'On site',
   formatTime = formatClock, formatTick = formatHour, formatValue = formatCount,
   duration: fullRun = 14, defaultSpeed = 1, defaultPosition = 'end', autoPlay = false, onMomentReached, className,
 }: TrafficReplayProps) {
+  const blank = input.length === 0
+  const data = blank ? replayPoints : input
   const reduced = useReducedMotion()
   const heading = useId()
   const clipId = `${useId().replace(/:/g, '')}-played`
@@ -266,6 +278,7 @@ export function TrafficReplay({
         {description && <p className={s.desc}>{description}</p>}
       </header>
 
+      <BlockState status={status} onRetry={onRetry} blank={blank} subject="traffic" emptyTitle="No visits recorded" emptyDescription="The replay starts once the first reading arrives.">
       <div className={s.body}>
         <div ref={view} className={s.main}>
           <dl className={s.readout} aria-label="At the playhead">
@@ -381,6 +394,7 @@ export function TrafficReplay({
           </ol>
         </section>
       </div>
+      </BlockState>
       <p className={s.sr} role="status" aria-live="polite">{note}</p>
     </section>
   )

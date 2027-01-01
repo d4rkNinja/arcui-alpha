@@ -174,7 +174,8 @@
   bottom: calc(var(--space-1) * -1);
   min-width: var(--frame-min);
   border-block: var(--border-width) solid var(--link-accent);
-  border-radius: var(--radius-control);
+  /* The brush is narrow and tall: capped, so a round brand does not turn it into a capsule. */
+  border-radius: min(var(--radius-control), var(--radius-md));
   will-change: left, width;
 }
 
@@ -221,7 +222,7 @@
 
 .edgeStart {
   left: 0;
-  border-radius: var(--radius-control) 0 0 var(--radius-control);
+  border-radius: min(var(--radius-control), var(--radius-md)) 0 0 min(var(--radius-control), var(--radius-md));
 }
 
 .edgeStart::before {
@@ -230,7 +231,7 @@
 
 .edgeStop {
   right: 0;
-  border-radius: 0 var(--radius-control) var(--radius-control) 0;
+  border-radius: 0 min(var(--radius-control), var(--radius-md)) min(var(--radius-control), var(--radius-md)) 0;
 }
 
 .edgeStop::before {
@@ -333,5 +334,5 @@
 
 /* A finger needs more than the drawn handle: the hit area grows outwards, so the two edges never overlap. */
 @media (pointer: coarse) {
-  .edge::before { width: var(--space-5); }
+  .edge::before { width: calc(var(--touch-target) - var(--space-2)); }
 }

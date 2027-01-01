@@ -1,7 +1,7 @@
 'use client'
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import { ArrowUp, Check, CircleAlert, FileText, RotateCcw, Sparkles, Square, TextQuote, Undo2, X } from 'lucide-react'
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { iconSize, duration } from '../../design-system/tokens/tokens'
 import { transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
@@ -105,7 +105,7 @@ export interface AssistantPanelProps {
   onApply?: (change: AppliedChange, page: PanelPage) => void
   /** Called after Undo with the reverted change and the restored page. */
   onUndo?: (change: AppliedChange, page: PanelPage) => void
-  /** Whether the floating assistant starts open. */
+  /** Whether the assistant starts open. When unset it starts open beside the page, and closed where it would cover it. */
   defaultOpen?: boolean
   /** Suggested prompts in the empty thread. Unused ones return after each finished answer. */
   suggestions?: string[]
@@ -121,7 +121,7 @@ export function AssistantPanel({
   respond,
   onApply,
   onUndo,
-  defaultOpen = true,
+  defaultOpen,
   suggestions = sampleSuggestions,
   assistant,
   className,
@@ -138,7 +138,8 @@ export function AssistantPanel({
     setSrc(pageProp)
     setPage(pageProp)
   }
-  const [open, setOpen] = useState(defaultOpen)
+  const [open, setOpen] = useState(defaultOpen ?? true)
+  const [measured, setMeasured] = useState(false)
   const [messages, setMessages] = useState<Message[]>([])
   const [draft, setDraft] = useState('')
   const [context, setContext] = useState<PanelSelection | null>(null)
@@ -308,6 +309,14 @@ export function AssistantPanel({
     thread.current?.scrollTo({ top: thread.current.scrollHeight, behavior: reduced ? 'auto' : 'smooth' })
   }, [messages, reduced, open])
   useEffect(() => () => abort.current?.abort(), [])
+  // Measured before the first paint: on a narrow frame the sheet covers the page, so nobody gets it unasked.
+  useLayoutEffect(() => {
+    const width = root.current?.offsetWidth ?? 0
+    if (!width || width >= 640) return
+    setNarrow(true)
+    setMeasured(true)
+    if (defaultOpen === undefined) setOpen(false)
+  }, [defaultOpen])
   useEffect(() => {
     const el = root.current
     if (!el || typeof ResizeObserver === 'undefined') return
@@ -419,7 +428,8 @@ export function AssistantPanel({
           </AnimatePresence>
         </div>
 
-        <AnimatePresence initial={false}>
+        {/* The key drops the unpainted sheet outright, so it never animates away on load. */}
+        <AnimatePresence initial={false} key={measured ? 'narrow' : 'first'}>
           {open && (
             <motion.aside key={narrow ? 'sheet' : 'dock'} id={panelId} data-house="" className={s.panel} data-narrow={narrow || undefined} aria-label={`${name} panel`} onKeyDown={onKey}
               initial={narrow ? { opacity: 0, y: 24 } : { width: 0 }} animate={narrow ? { opacity: 1, y: 0 } : { width: 'auto' }} exit={narrow ? { opacity: 0, y: 24 } : { width: 0 }} transition={enter}>

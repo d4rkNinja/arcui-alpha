@@ -20,6 +20,10 @@ import { InvoiceStudio } from './components/ui-system/blocks/screens/invoice-stu
 <InvoiceStudio />
 ```
 
+## Variants
+
+- `status`: `'ready' | 'loading' | 'error'`
+
 ## Props
 
 ### InvoiceStudio
@@ -35,12 +39,14 @@ import { InvoiceStudio } from './components/ui-system/blocks/screens/invoice-stu
 | `onSave` | `(invoice: Invoice) => void` |  | Called a moment after an invoice stops changing. |
 | `onSend` | `(invoice: Invoice, message: { to: string; message: string }) => void` |  | Called when an invoice is sent. |
 | `onRecordPayment` | `(invoice: Invoice, amount: number) => void` |  | Called when money is recorded against an invoice. |
+| `status` | `'ready' \| 'loading' \| 'error'` |  | `loading` shows a placeholder and `error` offers a retry while the invoices is fetched. |
+| `onRetry` | `() => void` |  | Called when the person asks to load again after an error. |
 
 ## Composition
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `animated-counter`, `app-shell`, `badge`, `button`, `copy-button`, `date-picker`, `dialog`, `empty-state`, `input`, `money-input`, `save-status`, `search-field`, `segmented-control`, `select`, `sortable-data-table`, `switch`, `textarea`, `toast`, `tooltip`.
+Built from: `alert`, `animated-counter`, `app-shell`, `badge`, `button`, `copy-button`, `date-picker`, `dialog`, `empty-state`, `input`, `money-input`, `save-status`, `search-field`, `segmented-control`, `select`, `skeleton`, `sortable-data-table`, `switch`, `textarea`, `toast`, `tooltip`.
 
 ## Tokens
 

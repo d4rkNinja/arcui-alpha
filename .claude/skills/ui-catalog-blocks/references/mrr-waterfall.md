@@ -20,6 +20,10 @@ import { MrrWaterfall } from './components/ui-system/blocks/analytics/mrr-waterf
 <MrrWaterfall />
 ```
 
+## Variants
+
+- `status`: `BlockStatus`
+
 ## Props
 
 ### MrrWaterfall
@@ -31,14 +35,16 @@ import { MrrWaterfall } from './components/ui-system/blocks/analytics/mrr-waterf
 | `defaultMove` | `Move \| 'start' \| 'end'` | `'new'` | Column whose accounts are listed first. |
 | `onSelect` | `(move: Move \| 'start' \| 'end') => void` |  | Called when a column is selected. |
 | `opening` | `number` | `61300` | Monthly recurring revenue at the start of the first month. |
-| `months` | `MrrMonth[]` | `SAMPLE` | Months in order. The quarter view is their sum. The default is labelled sample data. |
+| `months` | `MrrMonth[]` |  | Months in order. The quarter view is their sum. The default is labelled sample data. |
 | `loading` | `boolean` | `false` | Hold the chart shape while figures are fetched. |
+| `status` | `BlockStatus` | `'ready'` | Which data state to show over the block's data. |
+| `onRetry` | `() => void` |  | Called by the retry button of the failed state. |
 
 ## Composition
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `segmented-control`, `waterfall-chart`.
+Built from: `segmented-control`, `stat-row`, `waterfall-chart`.
 
 ## Tokens
 

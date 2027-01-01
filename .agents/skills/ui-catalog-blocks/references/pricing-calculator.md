@@ -32,6 +32,7 @@ import { PricingCalculator } from './components/ui-system/blocks/billing/pricing
 | `yearlyDiscount` | `number` | `0.2` | Share taken off monthly prices when billed yearly, from 0 to 1. |
 | `initialBilling` | `'monthly' \| 'yearly'` | `'yearly'` | Starting billing period. |
 | `initialPlan` | `string` | `'team'` | Id of the plan selected at the start. |
+| `onStart` | `(planId: string, seats: number, billing: 'monthly' \| 'yearly') => void \| Promise<void>` |  | Called when a trial is started. Resolve to show success, reject to show an error. Without it the start is simulated. |
 
 ## Composition
 
@@ -42,7 +43,7 @@ Used by: `marketing-site`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--card-pad`, `--foreground`, `--radius-panel`, `--radius-surface`, `--shadow-resting`, `--success`, `--surface`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-soft`, `--card-pad`, `--danger`, `--foreground`, `--radius-panel`, `--radius-surface`, `--shadow-resting`, `--success`, `--surface`, `--text-muted`, `--text-secondary`
 
 ## Density
 
@@ -54,6 +55,10 @@ Follows the density mode through `--card-pad`, `--radius-panel`, `--radius-surfa
 - Presets: `transitions`.
 - Position and size changes are animated with shared layout.
 - Has an explicit reduced motion branch.
+
+## Accessibility
+
+- Announces results to screen readers.
 
 ## Responsive
 

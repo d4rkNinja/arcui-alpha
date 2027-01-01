@@ -7,7 +7,7 @@ import { AnimatedCounter } from '../../components/data-display/animated-counter/
 import { Badge } from '../../components/data-display/badge/badge'
 import { BillingToggle } from '../../components/inputs/billing-toggle/billing-toggle'
 import { Slider } from '../../components/inputs/slider/slider'
-import { Announce, InlineCounter } from '../../components/kit/kit'
+import { Collapse, InlineCounter, Mark } from '../../components/kit/kit'
 import { ElasticIndicator } from '../../design-system/motion/indicator'
 import { transitions } from '../../design-system/motion/presets'
 import { iconSize } from '../../design-system/tokens/tokens'
@@ -42,6 +42,8 @@ export interface PricingCalculatorProps {
   initialBilling?: 'monthly' | 'yearly'
   /** Id of the plan selected at the start. */
   initialPlan?: string
+  /** Called when a trial is started. Resolve to show success, reject to show an error. Without it the start is simulated. */
+  onStart?: (planId: string, seats: number, billing: 'monthly' | 'yearly') => void | Promise<void>
 }
 
 const samplePlans: PricingPlan[] = [
@@ -51,7 +53,7 @@ const samplePlans: PricingPlan[] = [
 ]
 
 /** A seat slider and billing toggle drive the plan cards: prices roll, the recommended badge moves to the best fit and the total follows. Starting a trial is simulated. */
-export function PricingCalculator({ plans = samplePlans, initialSeats = 14, seatRange = [1, 60], yearlyDiscount = 0.2, initialBilling = 'yearly', initialPlan = 'team' }: PricingCalculatorProps) {
+export function PricingCalculator({ plans = samplePlans, initialSeats = 14, seatRange = [1, 60], yearlyDiscount = 0.2, initialBilling = 'yearly', initialPlan = 'team', onStart }: PricingCalculatorProps) {
   const reduced = useReducedMotion()
   const uid = useId()
   const later = useTimeout()
@@ -69,11 +71,16 @@ export function PricingCalculator({ plans = samplePlans, initialSeats = 14, seat
   const status = trial?.id === active.id ? trial.status : 'idle'
   const percent = Math.round(yearlyDiscount * 100)
 
-  const start = () => {
-    if (status !== 'idle') return
+  const start = async () => {
+    if (status === 'loading' || status === 'success') return
     const id = active.id
     setTrial({ id, status: 'loading' })
-    later(() => setTrial({ id, status: 'success' }), 1100)
+    try {
+      await Promise.all([onStart?.(id, seats, billing), new Promise<void>((resolve) => later(resolve, 900))])
+      setTrial({ id, status: 'success' })
+    } catch {
+      setTrial({ id, status: 'error' })
+    }
   }
 
   return (
@@ -131,9 +138,16 @@ export function PricingCalculator({ plans = samplePlans, initialSeats = 14, seat
           </p>
           {yearly && saved > 0 && <p className={s.saved}>You save {money(saved)} a year</p>}
         </div>
-        <Button className={s.cta} size="lg" status={status} successLabel="Trial started" onClick={start}>Start {active.name} trial</Button>
+        <Button className={s.cta} size="lg" status={status} successLabel="Trial started" errorLabel="Try again" onClick={() => void start()}>Start {active.name} trial</Button>
       </footer>
-      <Announce>{status === 'success' ? `${active.name} trial started. Simulated.` : ''}</Announce>
+      <div role="status">
+        <Collapse open={status === 'success' || status === 'error'}>
+          <p className={s.outcome} data-error={status === 'error' || undefined}>
+            <Mark ok={status !== 'error'} size="var(--icon-md)" />
+            <span>{status === 'error' ? 'The trial did not start. Try again.' : onStart ? `${active.name} trial started for ${seats} ${seats === 1 ? 'seat' : 'seats'}.` : `${active.name} trial for ${seats} ${seats === 1 ? 'seat' : 'seats'} simulated. No account was created.`}</span>
+          </p>
+        </Collapse>
+      </div>
     </section>
   )
 }

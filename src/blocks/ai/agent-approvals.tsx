@@ -1,5 +1,5 @@
 'use client'
-import { AlertCircle, Check, ChevronDown, RotateCcw, Shield, ShieldAlert, ShieldCheck, X } from 'lucide-react'
+import { AlertCircle, Check, ChevronDown, Pencil, RotateCcw, Shield, ShieldAlert, ShieldCheck, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Fragment, useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { Button, type ButtonStatus } from '../../components/actions/button/button'
@@ -210,7 +210,7 @@ function ArgRow({ arg, value, edited, onChange, onRestore }: { arg: ApprovalArgu
           )
         ) : editable ? (
           // reuse-ok: the value text is the edit trigger and must wrap; Button is single line and centred
-          <button ref={button} type="button" className={cx(s.valueButton, arg.mono && s.mono)} aria-label={`${arg.label}: ${value}${edited ? ' (edited)' : ''}. Edit`} onClick={() => { setDraft(value); setEditing(true) }}>{value}</button>
+          <button ref={button} type="button" className={cx(s.valueButton, arg.mono && s.mono)} aria-label={`${arg.label}: ${value}${edited ? ' (edited)' : ''}. Edit`} onClick={() => { setDraft(value); setEditing(true) }}><span>{value}</span><Pencil className={s.pencil} aria-hidden="true" /></button>
         ) : (
           <span className={cx(s.valueStatic, arg.mono && s.mono)}>{value}</span>
         )}
@@ -278,6 +278,12 @@ export function AgentApprovals({ requests = sampleRequests, rules: initialRules 
   const halt = (job: Job) => {
     setJobs((list) => list.map((j) => (j.id === job.id ? { ...j, state: 'stopped' } : j)))
     setNote(`Stopped: ${job.summary}.`)
+    root.current?.focus({ preventScroll: true })
+  }
+  const rerun = (job: Job) => {
+    spoken.current.delete(job.id)
+    setJobs((list) => list.map((j) => (j.id === job.id ? { ...j, progress: 0, state: 'running' } : j)))
+    setNote(`Running again: ${job.summary}.`)
     root.current?.focus({ preventScroll: true })
   }
   const reset = () => {
@@ -415,7 +421,6 @@ export function AgentApprovals({ requests = sampleRequests, rules: initialRules 
                   {/* reuse-ok: the whole row is one disclosure target with marks, summary and risk */}
                   <button type="button" data-glide-row="" className={s.row} aria-expanded={open} aria-controls={panel} onClick={() => setOpenId(open ? null : r.id)}>
                     <span className={s.marks}>
-                      <ProviderMark provider={r.agent.provider ?? 'other'} size="sm" />
                       <BrandMark brand={r.tool.brand ?? 'mcp'} size="sm" />
                     </span>
                     <span className={s.summary}>{r.summary}</span>
@@ -425,9 +430,11 @@ export function AgentApprovals({ requests = sampleRequests, rules: initialRules 
                   </button>
                   <Reveal open={open} id={panel}>
                     <div className={s.panel} role="group" aria-label={r.summary}>
-                      <p className={s.meta}>{r.agent.name} · {r.agent.model} · {asked(r.askedMinutesAgo)}</p>
-                      <p className={s.call}><Rich text={r.title} /></p>
+                      <p className={cx(s.meta, s.by)}><ProviderMark provider={r.agent.provider ?? 'other'} size="sm" />{r.agent.name} · {r.agent.model} · {asked(r.askedMinutesAgo)}</p>
                       <p className={s.reason}>{r.reason}</p>
+                      {/* What will run and what it will run with, as one object, so approving is approving exactly this. */}
+                      <div className={s.command}>
+                      <p className={s.call}><Rich text={r.title} /></p>
                       <dl className={s.args}>
                         {argsOf(r).map((a) => (
                           <ArgRow
@@ -440,11 +447,12 @@ export function AgentApprovals({ requests = sampleRequests, rules: initialRules 
                           />
                         ))}
                       </dl>
+                      </div>
                       {run?.id === r.id && run.status === 'error' && (
                         <p className={s.failure} role="alert"><AlertCircle aria-hidden="true" />{run.message} Nothing ran.</p>
                       )}
                       <div className={s.actions}>
-                        <Button type="button" variant="ghost" className={s.deny} disabled={busy && run?.outcome !== 'denied'} status={statusOf(r, true)} successLabel="Denied" errorLabel="Retry deny" onClick={() => void decide(r, 'denied')}>Deny</Button>
+                        <Button type="button" variant="secondary" className={s.deny} disabled={busy && run?.outcome !== 'denied'} status={statusOf(r, true)} successLabel="Denied" errorLabel="Retry deny" onClick={() => void decide(r, 'denied')}>Deny</Button>
                         <span className={s.spacer} />
                         <span className={s.always}>
                           <DropdownMenu
@@ -486,6 +494,7 @@ export function AgentApprovals({ requests = sampleRequests, rules: initialRules 
                 <span className={s.track} aria-hidden="true"><i style={{ transform: `scaleX(${j.progress / 100})` }} /></span>
               </span>
               {j.state === 'running' && <Button type="button" variant="ghost" size="sm" aria-label={`Stop: ${j.summary}`} onClick={() => halt(j)}>Stop</Button>}
+              {j.state === 'stopped' && <Button type="button" variant="ghost" size="sm" aria-label={`Run again: ${j.summary}`} onClick={() => rerun(j)}>Run again</Button>}
             </li>
           ))}
         </ul>

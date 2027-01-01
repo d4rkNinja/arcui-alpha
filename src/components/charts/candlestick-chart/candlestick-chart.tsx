@@ -109,7 +109,7 @@ export function CandlestickChart({ data = sample, height = 300, title = 'Northbe
           prefix={currency}
           decimals={2}
           change={head ? percentChange(head.close, reference) : null}
-          caption={inspected ? `${inspected.label}, open to close` : `Close on ${head?.label}, change over ${shown.length} days`}
+          caption={inspected ? `${inspected.label}, open to close` : `Close on ${head?.label}, change over ${shown.length} ${shown.length === 1 ? 'day' : 'days'}`}
         />
         <dl className={m.prices} data-idle={loading || empty || undefined}>
           {([['Open', head && money(head.open)], ['High', head && money(head.high)], ['Low', head && money(head.low)], ['Volume', head && compact(head.volume)]] as const).map(([name, value]) => (

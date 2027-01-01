@@ -45,7 +45,7 @@ Built from: `button`, `segmented-control`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--control-height-lg`, `--foreground`, `--radius-control`, `--success-text`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning-text`
+`--accent`, `--accent-soft`, `--control-height-lg`, `--danger`, `--foreground`, `--radius-control`, `--success`, `--success-text`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning-text`
 
 ## Density
 

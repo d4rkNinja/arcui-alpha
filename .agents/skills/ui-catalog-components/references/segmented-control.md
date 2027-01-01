@@ -59,15 +59,15 @@ export function RangeToggle() {
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
-Used by: `account-clusters`, `account-health`, `action-toolbar`, `activity-feed`, `activity-surface`, `agent-dependency-graph`, `agent-memory-explorer`, `agent-pill`, `agent-workspace-activity`, `alert-rules`, `api-keys`, `area-chart` and 124 more.
+Used by: `account-clusters`, `account-health`, `action-toolbar`, `activity-feed`, `activity-surface`, `agent-dependency-graph`, `agent-memory-explorer`, `agent-pill`, `agent-workspace-activity`, `alert-rules`, `api-keys`, `area-chart` and 127 more.
 
 ## Tokens
 
-`--card-edge`, `--card-pad`, `--card-shadow`, `--control-height-lg`, `--foreground`, `--indicator-radius`, `--radius-control`, `--radius-panel`, `--surface`, `--surface-muted`, `--surface-selected`, `--tab-height`, `--tab-pad-x`, `--text-muted`, `--text-secondary`
+`--card-edge`, `--card-pad`, `--card-shadow`, `--control-height-lg`, `--control-height-md`, `--foreground`, `--indicator-radius`, `--radius-control`, `--radius-panel`, `--surface`, `--surface-muted`, `--surface-selected`, `--tab-height`, `--tab-pad-x`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--card-pad`, `--control-height-lg`, `--radius-control`, `--radius-panel`, `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--tab-height`.
+Follows the density mode through `--card-pad`, `--control-height-lg`, `--control-height-md`, `--radius-control`, `--radius-panel`, `--space-12`, `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--space-8`, `--tab-height`.
 
 ## Motion
 

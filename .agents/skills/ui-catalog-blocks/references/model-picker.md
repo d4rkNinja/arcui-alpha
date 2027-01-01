@@ -68,7 +68,7 @@ Used by: `model-compare`, `orchestration`, `prompt-composer`, `prompt-lab`, `sch
 
 ## Density
 
-Follows the density mode through `--card-pad`, `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-10`, `--space-3`, `--space-4`, `--space-5`.
+Follows the density mode through `--card-pad`, `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-3`, `--space-4`, `--space-5`.
 
 ## Motion
 

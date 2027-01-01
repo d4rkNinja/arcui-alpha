@@ -1,4 +1,6 @@
 'use client'
+import { Skeleton } from '../../components/feedback/skeleton/skeleton'
+import { Alert } from '../../components/feedback/alert/alert'
 import { AnimatePresence, motion } from 'motion/react'
 import { AtSign, BellOff, Check, ChevronDown, ChevronUp, CircleDashed, Clock, Flag, Inbox, MessageCircle, Paperclip, PanelRight, RotateCcw } from 'lucide-react'
 import { useEffect, useState, type DragEvent } from 'react'
@@ -42,6 +44,10 @@ export type SupportConversationProps = {
   onConversationsChange?: (list: SupportConversationRecord[]) => void
   /** Class on the screen, for setting --app-shell-height. */
   className?: string
+  /** `loading` shows a placeholder and `error` offers a retry while the conversation is fetched. */
+  status?: 'ready' | 'loading' | 'error'
+  /** Called when the person asks to load again after an error. */
+  onRetry?: () => void
 }
 
 const snoozes = ['in 1 hour', 'tomorrow 09:00', 'Monday 09:00']
@@ -56,8 +62,10 @@ const ROOMY = 660
  */
 export function SupportConversation({
   conversations = sampleConversations, defaultConversation, agent = sampleAgent, team = sampleTeam, workspace = 'Northline support',
-  onSend, onResolve, onConversationsChange, className,
+  onSend, onResolve, onConversationsChange, className, status = 'ready', onRetry,
 }: SupportConversationProps) {
+  const [retried, setRetried] = useState(false)
+  const load = retried ? 'ready' : status
   const desk = useSupportDesk(conversations, agent, { onSend, onChange: onConversationsChange })
   const [page, setPage] = useState(`c:${defaultConversation ?? conversations[0]?.id}`)
   const [drafts, setDrafts] = useState<Record<string, SupportDraft>>({})
@@ -210,7 +218,7 @@ export function SupportConversation({
         <Button iconOnly variant="ghost" size="sm" aria-label="Next conversation" aria-keyshortcuts="J" disabled={at === queue.length - 1} onClick={() => step(1)}><ChevronDown size={iconSize.md} aria-hidden="true" /></Button>
       </span>}
       {roomy && triage(c)}
-      <Button size="sm" shortcut={roomy ? 'E' : undefined} onClick={() => resolve(c)}>{c.status === 'closed' ? 'Reopen' : <><Check size={iconSize.sm} aria-hidden="true" /> Close</>}</Button>
+      <Button size="sm" className={styles.resolve} shortcut={roomy ? 'E' : undefined} onClick={() => resolve(c)}>{c.status === 'closed' ? 'Reopen' : <><Check size={iconSize.sm} aria-hidden="true" /> Close</>}</Button>
       <Button iconOnly variant="ghost" size="sm" aria-label="Customer details" aria-pressed={wide ? docked : sheet} onClick={() => (wide ? setDocked(!docked) : setSheet(!sheet))}><PanelRight size={iconSize.md} aria-hidden="true" /></Button>
     </>
   )
@@ -232,13 +240,21 @@ export function SupportConversation({
     })),
   ]
 
+  const placeholder = load === 'loading' ? <Skeleton label="Loading conversation" variant="rows" lines={8} />
+    : (
+      <Alert tone="danger" title="This conversation did not load" action={<Button variant="secondary" size="sm" onClick={() => { setRetried(true); onRetry?.() }}>Try again</Button>}>
+        Check your connection and load it again.
+      </Alert>
+    )
+  const loaded = (items: NavItem[]) => (load === 'ready' ? items : items.map((item) => ({ ...item, content: placeholder, actions: undefined, tabs: undefined, flush: false })))
+
   return (
     <div className={className ? `${styles.screen} ${className}` : styles.screen}>
       <AppShell
         brand={workspace}
         height="full"
         className={styles.shell}
-        items={items}
+        items={loaded(items)}
         page={page}
         onPageChange={go}
         search={<ShellSearch items={desk.list.map((c) => ({ id: `c:${c.id}`, label: c.customer.name, description: c.subject, group: 'Conversations' }))} onSelect={(command) => go(command.id)} />}

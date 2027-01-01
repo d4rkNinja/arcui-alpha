@@ -2,9 +2,9 @@
 export { FilterBuilderDemo } from './filter-builder-demo'
 import { iconSize } from '../../../design-system/tokens/tokens'
 import { AnimatePresence, motion } from 'motion/react'
-import { Plus, X } from 'lucide-react'
+import { ArrowUpDown, Plus, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { collapse, swap, transitions } from '../../../design-system/motion/presets'
+import { collapse, fade, swap, transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { cx } from '../../../utilities/cx'
 import { Button } from '../../actions/button/button'
@@ -151,11 +151,15 @@ export function FilterBuilder({ fields = sampleFields, defaultRows = sampleRows,
   const first = useRef(true)
   const onChangeRef = useRef(onChange)
   const addRef = useRef<HTMLButtonElement>(null)
+  const listRef = useRef<HTMLUListElement>(null)
+  /** The row to hand focus to once it has rendered. */
+  const wantFocus = useRef<string | null>(null)
   useEffect(() => {
     onChangeRef.current = onChange
   })
 
   const query = filterQuery(rows, fields)
+  const waiting = rows.filter((row) => !filterQuery([row], fields)).length
   useEffect(() => {
     if (first.current) {
       first.current = false
@@ -163,12 +167,21 @@ export function FilterBuilder({ fields = sampleFields, defaultRows = sampleRows,
     }
     onChangeRef.current?.(rows, query)
   }, [rows, query])
+  // A new row takes focus on its first control, so a keyboard user carries straight on.
+  useEffect(() => {
+    const id = wantFocus.current
+    if (!id) return
+    wantFocus.current = null
+    listRef.current?.querySelector<HTMLElement>(`[data-row="${CSS.escape(id)}"] button[aria-label^="Field"]`)?.focus({ preventScroll: true })
+  }, [rows])
 
   const patch = (id: string, change: Partial<FilterRow>) => setRows((list) => list.map((row) => (row.id === id ? { ...row, ...change } : row)))
   const add = () => {
     const field = fields[0]
     if (!field) return
-    setRows((list) => [...list, { id: `${uid}-row-${serial.current++}`, field: field.id, operator: operators[field.type][0]!.key, value: defaultValue(field), join: 'and' }])
+    const id = `${uid}-row-${serial.current++}`
+    wantFocus.current = id
+    setRows((list) => [...list, { id, field: field.id, operator: operators[field.type][0]!.key, value: defaultValue(field), join: 'and' }])
   }
   const remove = (id: string) => {
     setRows((list) => list.filter((entry) => entry.id !== id))
@@ -180,20 +193,23 @@ export function FilterBuilder({ fields = sampleFields, defaultRows = sampleRows,
     if (!field) return
     patch(row.id, { field: id, values: undefined, operator: operators[field.type][0]!.key, value: defaultValue(field) })
   }
+  const grow = {
+    initial: reduced ? (false as const) : collapse.initial,
+    animate: collapse.animate,
+    exit: reduced ? { opacity: 0, transition: transitions.instant } : collapse.exit,
+    transition: reduced ? transitions.instant : transitions.collapse,
+  }
+  const replace = reduced ? { initial: false as const, animate: { opacity: 1 }, exit: { opacity: 0, transition: { duration: 0 } } } : swap(1)
 
   return (
     <section className={cx(s.root, className)} style={style} aria-labelledby={`${uid}-title`}>
       <header className={s.head}>
         <h3 className={s.title} id={`${uid}-title`}>{title}</h3>
         {summary !== undefined && <span className={s.summary} role="status">{summary}</span>}
-        <div className={s.query}>
-          <p className={s.sentence}>{query || 'Showing everything'}</p>
-          <CopyButton value={query} label="Copy query" iconOnly variant="plain" disabled={!query} className={s.copy} />
-        </div>
       </header>
 
       <div className={s.body}>
-        <ul className={s.list} aria-label="Filter rows">
+        <ul ref={listRef} className={s.list} aria-label="Filter rows">
           <AnimatePresence initial={false}>
             {rows.map((row, index) => {
               const field = fields.find((entry) => entry.id === row.field) ?? fields[0]
@@ -203,23 +219,21 @@ export function FilterBuilder({ fields = sampleFields, defaultRows = sampleRows,
               const options = (field.options ?? []).map(value => ({ value, label: value }))
               const choices = row.values ?? (row.value ? [row.value] : [])
               const update = (value: string) => patch(row.id, { value })
+              const many = field.type === 'select' && multiple(row.operator)
               return (
-                <motion.li
-                  key={row.id}
-                  className={s.rowWrap}
-                  initial={reduced ? false : collapse.initial}
-                  animate={collapse.animate}
-                  exit={reduced ? { opacity: 0 } : collapse.exit}
-                  transition={reduced ? transitions.instant : transitions.collapse}
-                >
+                <motion.li key={row.id} className={s.rowWrap} data-row={row.id} {...grow}>
                   <div className={s.row}>
                     {index === 0 ? (
                       <span className={s.where}>Where</span>
                     ) : (
+                      // reuse-ok: a two-state toggle whose label rolls between the two words
                       <button type="button" className={s.join} aria-label={`Join for filter ${n}: ${row.join}. Switch to ${row.join === 'and' ? 'or' : 'and'}`} onClick={() => patch(row.id, { join: row.join === 'and' ? 'or' : 'and' })}>
-                        <AnimatePresence mode="popLayout" initial={false}>
-                          <motion.span key={row.join} {...swap(row.join === 'or' ? 1 : -1)}>{row.join}</motion.span>
-                        </AnimatePresence>
+                        <span className={s.joinWord}>
+                          <AnimatePresence mode="popLayout" initial={false}>
+                            <motion.span key={row.join} {...(reduced ? {} : swap(row.join === 'or' ? 1 : -1))}>{row.join}</motion.span>
+                          </AnimatePresence>
+                        </span>
+                        <ArrowUpDown className={s.joinIcon} size={iconSize.xs} aria-hidden="true" />
                       </button>
                     )}
                     <div className={s.token}>
@@ -232,22 +246,27 @@ export function FilterBuilder({ fields = sampleFields, defaultRows = sampleRows,
                           onValueChange={operator => patch(row.id, { operator, values: multiple(operator) ? choices : undefined, value: choices[0] ?? '' })}
                           options={operators[field.type].map(entry => ({ value: entry.key, label: entry.label }))} />
                       </div>
-                      <div key={field.id} className={cx(s.segment, s.value)}>
-                        {field.type === 'select' ? multiple(row.operator) ? (
-                          <MultiSelect label={label} options={options} value={choices} placeholder="Choose values"
-                            onValueChange={values => patch(row.id, { values, value: values[0] ?? '' })} />
-                        ) : (
-                          <Combobox label={label} placeholder="Search options" options={options} value={row.value} onValueChange={update} />
-                        ) : field.type === 'date' ? (
-                          <DatePicker label={label} value={row.value ? new Date(row.value + 'T00:00:00') : undefined} onChange={date => update(localDate(date))} />
-                        ) : field.type === 'text' ? (
-                          <SearchField label={label} placeholder={'Search ' + field.label.toLowerCase()} value={row.value} onValueChange={update} />
-                        ) : (
-                          <input className={s.input} aria-label={label} type="number" value={row.value} placeholder="Add a value" onChange={event => update(event.target.value)} />
-                        )}
+                      <div className={cx(s.segment, s.value)}>
+                        {/* The control changes kind with the field and condition, so the old one hands over to the new. */}
+                        <AnimatePresence mode="popLayout" initial={false}>
+                          <motion.div key={`${field.id}-${many}`} className={s.control} {...replace}>
+                            {field.type === 'select' ? many ? (
+                              <MultiSelect label={label} options={options} value={choices} placeholder="Choose values"
+                                onValueChange={values => patch(row.id, { values, value: values[0] ?? '' })} />
+                            ) : (
+                              <Combobox label={label} placeholder="Search options" options={options} value={row.value} onValueChange={update} />
+                            ) : field.type === 'date' ? (
+                              <DatePicker label={label} value={row.value ? new Date(row.value + 'T00:00:00') : undefined} onChange={date => update(localDate(date))} />
+                            ) : field.type === 'text' ? (
+                              <SearchField label={label} placeholder={'Search ' + field.label.toLowerCase()} value={row.value} onValueChange={update} />
+                            ) : (
+                              <input className={s.input} aria-label={label} type="number" inputMode="numeric" value={row.value} placeholder="Add a number" onChange={event => update(event.target.value)} />
+                            )}
+                          </motion.div>
+                        </AnimatePresence>
                       </div>
                       <Button type="button" iconOnly size="sm" variant="ghost" className={s.remove} aria-label={`Remove filter ${n}`} onClick={() => remove(row.id)}>
-                        <X size={iconSize.md} aria-hidden="true" />
+                        <X size={iconSize.sm} aria-hidden="true" />
                       </Button>
                     </div>
                   </div>
@@ -258,14 +277,35 @@ export function FilterBuilder({ fields = sampleFields, defaultRows = sampleRows,
         </ul>
         <AnimatePresence initial={false}>
           {!rows.length && (
-            <motion.p key="empty" className={s.empty} initial={reduced ? false : collapse.initial} animate={collapse.animate} exit={reduced ? { opacity: 0 } : collapse.exit} transition={reduced ? transitions.instant : transitions.collapse}>
-              No filters yet. Every record is shown.
-            </motion.p>
+            <motion.div key="empty" className={s.emptySlot} {...grow}>
+              <p className={s.empty}>No filters yet. Every record is shown.</p>
+            </motion.div>
           )}
         </AnimatePresence>
         <div className={s.actions}>
-          <Button ref={addRef} type="button" size="sm" variant="soft" onClick={add} disabled={!fields.length}><Plus size={iconSize.md} aria-hidden="true" />Add filter</Button>
-          {rows.length > 1 && <Button type="button" size="sm" variant="ghost" onClick={() => { setRows([]); addRef.current?.focus() }}>Clear all</Button>}
+          <Button ref={addRef} type="button" size="sm" variant="secondary" onClick={add} disabled={!fields.length}><Plus size={iconSize.sm} aria-hidden="true" />Add filter</Button>
+          <AnimatePresence initial={false}>
+            {rows.length > 1 && (
+              <motion.span key="clear" className={s.clear} {...fade}>
+                <Button type="button" size="sm" variant="ghost" onClick={() => { setRows([]); addRef.current?.focus() }}>Clear all</Button>
+              </motion.span>
+            )}
+          </AnimatePresence>
+        </div>
+        <div className={s.query}>
+          <div className={s.sentence}>
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.p key={query} data-empty={query ? undefined : ''} {...replace}>{query || 'Showing everything'}</motion.p>
+            </AnimatePresence>
+            <AnimatePresence initial={false}>
+              {waiting > 0 && (
+                <motion.div key="waiting" className={s.waitingSlot} {...grow}>
+                  <p className={s.waiting}>{waiting === 1 ? '1 filter needs a value' : `${waiting} filters need a value`}</p>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+          <CopyButton value={query} label="Copy query" iconOnly variant="plain" disabled={!query} className={s.copy} />
         </div>
       </div>
       {children}

@@ -2,6 +2,7 @@
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
 import { RollingTextDigits } from "../animated-counter/animated-counter";
+import { Avatar } from "../avatar/avatar";
 import { createContext, useContext, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { CSSProperties, KeyboardEvent, ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -140,7 +141,9 @@ function TimelineRow({ row, last, expanded, onToggle, timeLabel, timeFull }: { r
   const [entering, setEntering] = useState(fresh);
   const pop: Transition = reduced ? { duration: 0 } : { ...motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast, ease: enter } };
   const draw: Transition = reduced ? { duration: 0 } : motionTokens.spring.smooth;
-  const tone = row.avatar ? undefined : row.tone ?? "neutral";
+  // A person without a portrait still reads as a person: their initials stand in for it.
+  const initials = !row.avatar && !row.icon && !row.tone && Boolean(row.actor);
+  const tone = row.avatar || initials ? undefined : row.tone ?? "neutral";
   const Trigger = row.detail ? "button" : "div";
 
   return <motion.li className={styles.item} data-entering={entering || undefined}
@@ -149,7 +152,7 @@ function TimelineRow({ row, last, expanded, onToggle, timeLabel, timeFull }: { r
     onViewportEnter={() => setShown(true)} viewport={{ once: true, amount: .2 }}>
     <motion.span className={styles.marker} data-tone={tone} aria-hidden="true" initial={{ scale: .7, opacity: 0 }} animate={shown ? { scale: 1, opacity: 1 } : undefined} transition={pop}>
       {/* eslint-disable-next-line @next/next/no-img-element -- registry components stay framework agnostic */}
-      {row.avatar ? <img src={row.avatar} alt="" width={28} height={28} decoding="async" /> : row.icon}
+      {row.avatar ? <img src={row.avatar} alt="" width={28} height={28} decoding="async" /> : initials ? <Avatar name={row.actor!} size="sm" /> : row.icon}
     </motion.span>
     {!last && <motion.span className={styles.segment} aria-hidden="true" initial={{ scaleY: 0 }} animate={shown ? { scaleY: 1 } : undefined} transition={draw} />}
     <motion.div className={styles.content} initial={fresh ? (reduced ? { opacity: 0 } : { opacity: 0, y: -10, filter: `blur(${motionTokens.blur.subtle}px)` }) : false} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}

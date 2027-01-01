@@ -151,3 +151,12 @@
   .card, .dayHead { transition-property: background-color, box-shadow; }
   .event:active .card, .event[data-lifted] .card { scale: 1; }
 }
+/* Today sits between two arrows that grow to a finger on touch screens, so it grows with them. */
+@media (pointer: coarse) { .todayButton { min-height: var(--touch-target); } }
+/* Every control in the toolbar shares the height of the view switch. */
+.toolbar button:not([role="radio"], [role="tab"]) { min-height: var(--control-height-md); }
+.toolbar button[aria-label]:not([role]) { min-width: var(--control-height-md); }
+@media (pointer: coarse) {
+  .toolbar button:not([role="radio"], [role="tab"]) { min-height: var(--touch-target); }
+  .toolbar button[aria-label]:not([role]) { min-width: var(--touch-target); }
+}

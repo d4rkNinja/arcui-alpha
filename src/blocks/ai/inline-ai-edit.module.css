@@ -1,4 +1,4 @@
-.root { container-type: inline-size; display: flex; flex-direction: column; width: 100%; max-width: calc(var(--unit) * 184); min-width: 0; margin-inline: auto; height: var(--inline-edit-height, calc(var(--unit) * 144)); overflow: hidden; border: var(--border-width) solid var(--card-edge); border-radius: var(--radius-surface); background: var(--surface); box-shadow: var(--card-shadow); color: var(--foreground); font: var(--weight-regular) var(--text-sm) / var(--leading-body) var(--font-body); text-align: start; }
+.root { container-type: inline-size; display: flex; flex-direction: column; width: 100%; max-width: calc(var(--unit) * 184); min-width: 0; margin-inline: auto; height: var(--inline-edit-height, calc(var(--unit) * 128)); overflow: hidden; border: var(--border-width) solid var(--card-edge); border-radius: var(--radius-surface); background: var(--surface); box-shadow: var(--card-shadow); color: var(--foreground); font: var(--weight-regular) var(--text-sm) / var(--leading-body) var(--font-body); text-align: start; }
 .head { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4) var(--space-4) 0 var(--space-5); }
 .avatar { width: var(--space-8); height: var(--space-8); border-radius: var(--radius-pill); object-fit: cover; flex: none; }
 .who { display: flex; flex-direction: column; flex: 1; min-width: 0; line-height: var(--leading-tight); }
@@ -12,6 +12,9 @@
 .title { margin: 0 0 var(--space-1); font: var(--weight-medium) var(--text-xl) / var(--leading-tight) var(--font-display); outline: none; overflow-wrap: anywhere; }
 .titleText { display: block; outline: none; }
 .para { margin: 0; line-height: var(--leading-relaxed); outline: none; overflow-wrap: anywhere; min-height: 1.55em; border-radius: var(--radius-control); }
+/* The focused block is marked in the margin, so keyboard users can see where they are without boxing the text. */
+.para, .titleText { position: relative; }
+.para:focus::before, .titleText:focus::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: calc(var(--space-3) * -1); width: var(--border-width-thick); background: var(--accent); }
 .para[data-ghost]::after { content: attr(data-ghost); color: var(--text-muted); pointer-events: none; user-select: none; }
 .sel { background: color-mix(in oklab, var(--accent) 22%, transparent); color: inherit; border-radius: calc(var(--radius-control) / 3); }
 .pending { color: var(--text-muted); }

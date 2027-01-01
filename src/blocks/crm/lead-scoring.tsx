@@ -4,8 +4,8 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, type Keyboard
 import { BookOpen, Briefcase, CalendarCheck, Check, ChevronDown, Eye, GitBranch, KeyRound, Layers, Mail, RotateCw, Users, type LucideIcon } from 'lucide-react'
 import { Button } from '../../components/actions/button/button'
 import { GlideHighlight } from '../../design-system/motion/indicator'
-import { fade, transitions } from '../../design-system/motion/presets'
-import { iconSize, stagger } from '../../design-system/tokens/tokens'
+import { cascade, transitions } from '../../design-system/motion/presets'
+import { distance, iconSize, stagger } from '../../design-system/tokens/tokens'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 import { ToggleGroup, ToggleGroupItem } from '../../components/inputs/toggle-group/toggle-group'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
@@ -220,7 +220,10 @@ export function LeadScoring({ leads: leadsProp, title = 'Inbound leads', descrip
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoPlay])
 
+  /* Rows deal in only after the person asks for a new order, never on first render. */
+  const [dealt, setDealt] = useState(false)
   const changeSort = (next: LeadSort) => {
+    setDealt(true)
     touched.current = true
     setInnerSort(next)
     onSortChange?.(next)
@@ -230,6 +233,7 @@ export function LeadScoring({ leads: leadsProp, title = 'Inbound leads', descrip
     setOpenId((cur) => (cur === id ? null : id))
   }
   const rescore = () => {
+    setDealt(true)
     touched.current = true
     setNote('Rescoring leads')
     if (onRescore) {
@@ -329,6 +333,7 @@ export function LeadScoring({ leads: leadsProp, title = 'Inbound leads', descrip
     )
   }
 
+
   return (
     <section ref={cardRef} data-house="" className={cx(s.card, className)} aria-label={title}>
       <header className={s.header}>
@@ -346,18 +351,17 @@ export function LeadScoring({ leads: leadsProp, title = 'Inbound leads', descrip
         </div>
       </header>
 
-      {/* A new order crossfades: rows that slid past each other would cross their text on the way. */}
-      <AnimatePresence mode="wait" initial={false}>
-      <motion.ul key={ordered.map((l) => l.id).join()} className={s.list} onKeyDown={onListKey} {...fade}>
+      {/* A new order deals the rows in again from the top. Nothing slides past anything, and the list is never blank. */}
+      <ul key={ordered.map((l) => l.id).join()} className={s.list} onKeyDown={onListKey}>
         <GlideHighlight hover="[data-glide-row]" className={s.glide} />
-        {ordered.map((lead) => {
+        {ordered.map((lead, index) => {
           const score = leadScore(lead)
           const open = openId === lead.id
           const syncedTo = crms.find((c) => statusOf(lead, c) === 'done') ?? lead.pushedTo?.[0]
           const scoring = Boolean(lead.scoring) || rescoring
           const detailId = `${baseId}-${lead.id}`
           return (
-            <li key={lead.id} className={s.item} data-open={open || undefined}>
+            <motion.li key={lead.id} className={s.item} data-open={open || undefined} initial={dealt && !reduced ? { opacity: 0, y: distance.sm } : false} animate={{ opacity: 1, y: 0 }} transition={reduced ? transitions.instant : cascade(index)}>
               {/* reuse-ok: the whole ranked row is one hit area. */}
               <button type="button" data-glide-row="" className={s.row} data-lead-trigger="" aria-expanded={open} aria-controls={open ? detailId : undefined} onClick={() => toggle(lead.id)}>
                 <CompanyMark lead={lead} />
@@ -382,11 +386,10 @@ export function LeadScoring({ leads: leadsProp, title = 'Inbound leads', descrip
                   </motion.div>
                 )}
               </AnimatePresence>
-            </li>
+            </motion.li>
           )
         })}
-      </motion.ul>
-      </AnimatePresence>
+      </ul>
       <span className={s.srOnly} role="status" aria-live="polite">{note}</span>
     </section>
   )

@@ -51,7 +51,7 @@ export function TrafficSources() {
 | `totalLabel` | `string` | `"Total"` | Center label at rest, above the total. |
 | `size` | `number` | `240` | Diameter in pixels. The chart scales down to fit narrower containers. |
 | `thickness` | `number` | `28` | Ring thickness in pixels. |
-| `groupBelow` | `number` | `.04` | Segments below this share of the total join "Other". |
+| `groupBelow` | `number` | `.04` | Segments below this share of the total join "Other". When none reaches it, the largest are still drawn on their own. |
 | `maxSegments` | `number` | `6` | The most segments drawn, counting "Other". The smallest parts beyond it are grouped. |
 | `otherLabel` | `string` | `"Other"` |  |
 | `activeKey` | `string \| null` |  | Controlled selected segment key. Hover and focus preview other segments without changing it. |

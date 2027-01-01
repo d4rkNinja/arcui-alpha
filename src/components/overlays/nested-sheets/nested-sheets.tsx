@@ -149,7 +149,8 @@ export function SheetStack({ children, stack: stackProp, defaultStack = [], onSt
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={reduced ? STILL : transitions.enter}
-              onClick={pop}
+              // The second click of a double click on a trigger lands here, on a scrim that did not exist for the first.
+              onClick={(event) => { if (event.detail < 2) pop() }}
             />
           )}
         </AnimatePresence>

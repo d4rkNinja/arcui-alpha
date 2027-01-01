@@ -95,4 +95,4 @@
   .stepTools:has(.generate) { grid-column: 2; flex-wrap: wrap; }
   .generate { flex: 1; }
 }
-@media (pointer: coarse) { .generate { min-height: var(--touch-target); } }
+@media (pointer: coarse) { .generate, .pmTab { min-height: var(--touch-target); } }

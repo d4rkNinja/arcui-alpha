@@ -1,11 +1,16 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. One layer: a sunken row whose single pressed fill travels elastically. */
-.group { --tg-h: var(--control-height-md); --tg-gap: var(--space-0-5); --tg-pad: calc(var(--unit) * 0.75); --tg-radius: max(var(--radius-2xs), calc(var(--radius-control) - var(--tg-pad) - var(--border-width))); --tg-fill: var(--surface-selected); position: relative; isolation: isolate; display: inline-flex; max-width: 100%; align-items: center; gap: var(--tg-gap); padding: var(--tg-pad); border: var(--border-width) solid transparent; border-radius: var(--radius-control); background: var(--surface-muted); box-shadow: var(--track-shadow); }
-.sm { --tg-h: var(--control-height-sm); }
-.md { --tg-h: var(--control-height-md); }
-.lg { --tg-h: var(--control-height-lg); --tg-pad: var(--space-1); --tg-radius: var(--radius-control); }
+.group { --tg-inset: calc(2 * (var(--tg-pad) + var(--border-width))); --tg-h: calc(var(--control-height-md) - var(--tg-inset)); --tg-gap: var(--space-0-5); --tg-pad: calc(var(--unit) * 0.75); --tg-radius: max(var(--radius-2xs), calc(var(--radius-control) - var(--tg-pad) - var(--border-width))); --tg-fill: var(--surface-selected); position: relative; isolation: isolate; display: inline-flex; max-width: 100%; align-items: center; gap: var(--tg-gap); padding: var(--tg-pad); border: var(--border-width) solid transparent; border-radius: var(--radius-control); background: var(--surface-muted); box-shadow: var(--track-shadow); }
+.sm { --tg-h: calc(var(--control-height-sm) - var(--tg-inset)); }
+.md { --tg-h: calc(var(--control-height-md) - var(--tg-inset)); }
+.lg { --tg-h: calc(var(--control-height-lg) - var(--tg-inset)); --tg-pad: var(--space-1); --tg-radius: var(--radius-control); }
 .group.lg { border-radius: var(--radius-panel); }
 .lg .item { min-width: calc(var(--tg-h) + var(--space-1)); }
 .group[aria-disabled="true"] { opacity: var(--opacity-disabled); }
+/* On a touch screen the items keep a full target, even if the row then stands taller than its neighbours. */
+@media (pointer: coarse) {
+  .group, .md { --tg-h: var(--control-height-md); }
+  .lg { --tg-h: var(--control-height-lg); }
+}
 
 .item { position: relative; display: inline-flex; min-width: var(--tg-h); height: var(--tg-h); flex: 0 0 auto; align-items: center; justify-content: center; border: 0; border-radius: var(--tg-radius); padding: 0 var(--space-3); background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--leading-none); white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
 .sm .item { padding: 0 var(--space-2); font-size: var(--text-xs); }

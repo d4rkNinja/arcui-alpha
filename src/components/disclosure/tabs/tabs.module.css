@@ -31,7 +31,7 @@
 [data-variant="line"] .selection { border-radius: 0; background: linear-gradient(var(--accent), var(--accent)) no-repeat bottom / 100% var(--border-width-thick); box-shadow: none; }
 [data-variant="line"] .scrollButton { background: var(--background); }
 
-.content { margin-top: var(--space-3); color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-body); }
+.content { min-width: 0; overflow-wrap: anywhere; margin-top: var(--space-3); color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-body); }
 /* The outgoing panel is lifted out of flow by the presence animation; drop its margin so it stays in place and ignore stray clicks. */
 .content[data-motion-pop-id] { margin-top: 0; }
 .content[data-state="inactive"] { pointer-events: none; }
@@ -42,6 +42,7 @@
   .triggerLabel { gap: var(--space-1); }
 }
 @media (pointer: coarse) {
+  [data-variant="line"] .trigger { min-height: var(--touch-target); }
   .trigger { min-height: var(--touch-target); min-width: var(--touch-target); }
   .listShell .scrollButton { width: var(--touch-target); }
 }

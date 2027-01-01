@@ -1,11 +1,11 @@
 'use client'
-import { AnimatePresence, animate, motion, useMotionValue, useTransform, type MotionValue } from 'motion/react'
+import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent, useTransform, type MotionValue } from 'motion/react'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Check, CircleAlert, PenLine, RotateCcw, Sparkle, Square, Undo2 } from 'lucide-react'
 import { transitions } from '../../../design-system/motion/presets'
 import { iconSize, duration, easing } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
-import { useInterval } from '../../../hooks/use-timers'
+import { useInterval, useTimeout } from '../../../hooks/use-timers'
 import { v2Avatar } from '../../../utilities/arc/v2-avatars'
 import { cx } from '../../../utilities/cx'
 import { Button } from '../../actions/button/button'
@@ -83,6 +83,10 @@ const sleep = (ms: number, signal: AbortSignal) =>
 /** Space between a pointer and its name tag, and between two stacked tags. */
 const tagGap = 12
 const tagStack = 32
+/** How long a still pointer keeps its name tag, in ms. */
+const tagRest = 1800
+/** A pointer above this line, in px from the top, is in the header. */
+const parkLine = 48
 const edge = 8
 
 /**
@@ -95,6 +99,19 @@ function Cursor({ x, y, on, tone, below, children }: { x: MotionValue<number>; y
   const fade = { duration: reduced ? 0 : duration.standard, ease: easing.standard }
   const vars = { '--c': tone === 'agent' ? 'var(--agent)' : 'var(--collab)' } as CSSProperties
   const none = useMotionValue(-1000)
+  // A name is worth reading while its pointer moves. At rest it steps back, so it never sits on the line below.
+  const [resting, setResting] = useState(false)
+  const rest = useTimeout()
+  const stir = useCallback(() => {
+    setResting(false)
+    rest(() => setResting(true), tagRest)
+  }, [rest])
+  useEffect(() => { if (on) rest(() => setResting(true), tagRest) }, [on, rest])
+  useMotionValueEvent(x, 'change', stir)
+  useMotionValueEvent(y, 'change', stir)
+  // While a pointer is still up by its avatar, the avatar already names it and a tag would cover the status line.
+  const [parked, setParked] = useState(tone === 'agent')
+  useMotionValueEvent(y, 'change', (v) => setParked(v < parkLine))
   const tagX = useTransform(x, (v) => {
     const room = (tag.current?.parentElement?.clientWidth ?? Infinity) - (tag.current?.offsetWidth ?? 0) - edge
     return Math.max(edge, Math.min(v + tagGap, room))
@@ -105,7 +122,7 @@ function Cursor({ x, y, on, tone, below, children }: { x: MotionValue<number>; y
       <motion.div aria-hidden="true" className={s.cursor} style={{ x, y, ...vars }} initial={false} animate={{ opacity: on ? 1 : 0 }} transition={fade}>
         <PressPointer className={s.arrow} />
       </motion.div>
-      <motion.span ref={tag} aria-hidden="true" className={s.tag} style={{ x: tagX, y: tagY, ...vars }} initial={false} animate={{ opacity: on ? 1 : 0 }} transition={fade}>{children}</motion.span>
+      <motion.span ref={tag} aria-hidden="true" className={s.tag} data-rest={(on && resting) || undefined} style={{ x: tagX, y: tagY, ...vars }} initial={false} animate={{ opacity: on && !resting && !parked ? 1 : 0 }} transition={fade}>{children}</motion.span>
     </>
   )
 }

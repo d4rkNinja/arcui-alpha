@@ -3,6 +3,6 @@
 .dot { width: var(--space-3); height: var(--space-3); flex: none; border-radius: var(--radius-pill); background: var(--border-strong); transition: background-color var(--duration-standard) var(--ease-standard); }
 .dot[data-step='1'] { background: var(--warning); }
 .dot[data-step='2'] { background: var(--success); }
-.headline { display: block; max-width: 100%; margin: 0; font-family: var(--font-display); font-size: clamp(var(--text-4xl), 7vw, var(--text-5xl)); font-weight: var(--weight-medium); letter-spacing: var(--tracking-display); line-height: var(--leading-display); }
+.headline { display: block; max-width: 100%; margin: 0; font-family: var(--font-display); font-size: clamp(var(--text-2xl), 8vw, var(--text-5xl)); font-weight: var(--weight-medium); letter-spacing: var(--tracking-display); line-height: var(--leading-display); }
 .note { margin: 0; color: var(--text-muted); font-size: var(--text-sm); }
 @media (prefers-reduced-motion: reduce) { .dot { transition: none; } }

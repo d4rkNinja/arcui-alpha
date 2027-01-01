@@ -39,15 +39,16 @@ Built from: `avatar`, `button`, `expandable-card`, `input`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--card-edge`, `--card-shadow`, `--control-height-md`, `--control-height-sm`, `--foreground`, `--radius-control`, `--radius-panel`, `--ring`, `--row-height`, `--shadow-raised`, `--success`, `--surface`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-soft`, `--card-edge`, `--card-shadow`, `--control-height-md`, `--control-height-sm`, `--field-height`, `--foreground`, `--radius-control`, `--radius-panel`, `--ring`, `--row-height`, `--shadow-raised`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--control-height-sm`, `--radius-control`, `--radius-panel`, `--row-height`, `--space-16`, `--space-24`, `--space-3`, `--space-4`, `--space-6`.
+Follows the density mode through `--control-height-md`, `--control-height-sm`, `--field-height`, `--radius-control`, `--radius-panel`, `--row-height`, `--space-16`, `--space-24`, `--space-3`, `--space-4`, `--space-6`.
 
 ## Motion
 
 - Width and natural height follow the same spring. The page grows with the details.
+- Presets: `collapse`, `pop`.
 - Entrances and exits are animated and can be interrupted.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.

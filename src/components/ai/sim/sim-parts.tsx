@@ -132,5 +132,14 @@ export function Meter({ value, label, tone, style }: { value: number; label: str
   )
 }
 
+/** A key for series colours: one dot and name per entry, with an optional figure. */
+export function Legend({ label, items }: { label: string; items: { name: string; color: string; value?: ReactNode }[] }) {
+  return (
+    <ul className={s.legend} aria-label={label}>
+      {items.map((x) => <li key={x.name} style={{ '--agent': x.color } as CSSProperties}><i aria-hidden="true" />{x.name}{x.value !== undefined && <span>{x.value}</span>}</li>)}
+    </ul>
+  )
+}
+
 /** The small footer that says the data is made up. */
 export const SampleNote = ({ children = 'Simulated data. Nothing is sent to a model or a service.' }: { children?: ReactNode }) => <p className={s.note}>{children}</p>

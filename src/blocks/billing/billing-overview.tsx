@@ -71,6 +71,8 @@ export function BillingOverview() {
   const [paying, setPaying] = useState<{ id: string; status: ButtonStatus } | null>(null)
   const [downloaded, setDownloaded] = useState<string | null>(null)
   const [message, setMessage] = useState('')
+  const [saving, setSaving] = useState<ButtonStatus>('idle')
+  const cardTimer = useTimeout()
   const changeRef = useRef<HTMLButtonElement>(null)
   const updateRef = useRef<HTMLButtonElement>(null)
 
@@ -98,19 +100,28 @@ export function BillingOverview() {
     }, 900)
   }
 
-  const closeCard = () => { setEditing(false); setErrors({}); setDraft({ number: '', expiry: '' }); updateRef.current?.focus({ preventScroll: true }) }
+  // Scheduling on the card timer first cancels a save that is still in flight.
+  const closeCard = () => { cardTimer(() => {}, 0); setSaving('idle'); setEditing(false); setErrors({}); setDraft({ number: '', expiry: '' }); updateRef.current?.focus({ preventScroll: true }) }
   const saveCard = (event: FormEvent) => {
     event.preventDefault()
+    if (saving !== 'idle') return
     const digits = draft.number.replace(/\D/g, '')
+    const wellFormed = /^(0[1-9]|1[0-2])\/\d{2}$/.test(draft.expiry)
+    // The sample account is in October 2026, so the comparison stays the same on every render and every day.
+    const expired = wellFormed && Number(draft.expiry.slice(3) + draft.expiry.slice(0, 2)) < 2610
     const found = {
       number: digits.length < 12 ? 'Enter the full card number.' : undefined,
-      expiry: /^(0[1-9]|1[0-2])\/\d{2}$/.test(draft.expiry) ? undefined : 'Use MM/YY.',
+      expiry: !wellFormed ? 'Use MM/YY.' : expired ? 'This card has expired.' : undefined,
     }
     setErrors(found)
     if (found.number || found.expiry) return
-    setCard({ last4: digits.slice(-4), expiry: draft.expiry })
-    setMessage(`Card ending ${digits.slice(-4)} is on file. Simulated, nothing was stored.`)
-    closeCard()
+    setSaving('loading')
+    cardTimer(() => {
+      setSaving('success')
+      setCard({ last4: digits.slice(-4), expiry: draft.expiry })
+      setMessage(`Card ending ${digits.slice(-4)} is on file. Simulated, nothing was stored.`)
+      cardTimer(closeCard, 900)
+    }, 800)
   }
   const escape = (close: () => void) => (event: KeyboardEvent) => {
     if (event.key === 'Escape') { event.stopPropagation(); close() }
@@ -222,9 +233,9 @@ export function BillingOverview() {
         </div>
         <Collapse open={editing}>
           <form className={s.cardForm} onSubmit={saveCard} noValidate>
-            <Input label="Card number" inputMode="numeric" autoComplete="off" maxLength={23} value={draft.number} error={errors.number} onChange={(e) => setDraft((d) => ({ ...d, number: e.target.value.replace(/[^\d ]/g, '') }))} autoFocus />
-            <Input label="Expiry" inputMode="numeric" autoComplete="off" placeholder="MM/YY" maxLength={5} value={draft.expiry} error={errors.expiry} onChange={(e) => setDraft((d) => ({ ...d, expiry: e.target.value.replace(/[^\d/]/g, '') }))} />
-            <Button className={s.save} type="submit" variant="soft">Save card</Button>
+            <Input label="Card number" readOnly={saving !== 'idle'} inputMode="numeric" autoComplete="off" maxLength={23} value={draft.number} error={errors.number} onChange={(e) => setDraft((d) => ({ ...d, number: e.target.value.replace(/[^\d ]/g, '') }))} autoFocus />
+            <Input label="Expiry" readOnly={saving !== 'idle'} inputMode="numeric" autoComplete="off" placeholder="MM/YY" maxLength={5} value={draft.expiry} error={errors.expiry} onChange={(e) => setDraft((d) => ({ ...d, expiry: e.target.value.replace(/[^\d/]/g, '') }))} />
+            <Button className={s.save} type="submit" variant="soft" status={saving} loadingLabel="Saving" successLabel="Saved">Save card</Button>
           </form>
         </Collapse>
       </div>

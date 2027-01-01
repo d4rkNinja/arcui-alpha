@@ -1,7 +1,7 @@
 'use client'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, LayoutGroup, motion } from 'motion/react'
 import { Lock, LockOpen, Pause, Play, RotateCcw, StepForward } from 'lucide-react'
-import { useReducer, useState, type CSSProperties } from 'react'
+import { useId, useReducer, useState, type CSSProperties } from 'react'
 import { iconSize } from '../../../design-system/tokens/tokens'
 import { enter, pressIcon, swap, transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
@@ -76,6 +76,7 @@ export interface AgentWorkspaceActivityProps {
 /** A live view of which agent is in which file. Filter by agent, open a file's history, or lock a file so no agent can edit it. */
 export function AgentWorkspaceActivity({ seed = 5, agents = sampleAgents, files = sampleFiles, initialEvents = 9, autoplay = false, status = 'ready', onRetry, onLockChange }: AgentWorkspaceActivityProps = {}) {
   const reduced = useReducedMotion()
+  const uid = useId()
   const [st, send] = useReducer(workspaceReducer, undefined, () => initWorkspace(seed, agents, files, initialEvents))
   const [live, setLive] = useState(autoplay && !reduced)
   const [rate, setRate] = useState('1')
@@ -120,17 +121,23 @@ export function AgentWorkspaceActivity({ seed = 5, agents = sampleAgents, files 
             <SegmentedControl className={s.speed} label="Speed" value={rate} onValueChange={setRate} options={['1', '2', '4'].map((n) => ({ value: n, label: `${n}x` }))} />
           </div>
 
+          {/* Each agent is also the filter for its own events. */}
           <ul className={s.agents} aria-label="Agents now">
             {agents.map((a) => {
               const e = latest.get(a)
               return (
                 <li key={a} style={{ '--agent': agentColor[a] ?? 'var(--accent)' } as CSSProperties}>
-                  <span className={s.who}><i aria-hidden="true" />{a}</span>
-                  <span className={s.doing}>
-                    <AnimatePresence mode="popLayout" initial={false}>
-                      <motion.span key={e ? `${e.kind}:${e.file}` : 'idle'} {...(reduced ? {} : swap(1))}>{e ? `${doing[e.kind]} ${e.file.split('/').pop()}` : 'Waiting'}</motion.span>
-                    </AnimatePresence>
-                  </span>
+                  <button type="button" className={s.who} aria-pressed={agent === a} onClick={() => setAgent((v) => (v === a ? 'All' : a))}>
+                    <span className={s.avatar} aria-hidden="true">{a.slice(0, 2)}</span>
+                    <span className={s.identity}>
+                      <span className={s.name}>{a}</span>
+                      <span className={s.doing}>
+                        <AnimatePresence mode="popLayout" initial={false}>
+                          <motion.span key={e ? `${e.kind}:${e.file}` : 'idle'} {...(reduced ? {} : swap(1))}>{e ? `${doing[e.kind]} ${e.file.split('/').pop()}` : 'Waiting'}</motion.span>
+                        </AnimatePresence>
+                      </span>
+                    </span>
+                  </button>
                 </li>
               )
             })}
@@ -139,35 +146,38 @@ export function AgentWorkspaceActivity({ seed = 5, agents = sampleAgents, files 
           <div className={s.split}>
             <div className={s.column}>
               <h4 className={sim.subtitle}>Files</h4>
-              <ul className={s.files}>
-                {files.map((f) => {
-                  const locked = st.locked.includes(f)
-                  const here = agents.filter((a) => latest.get(a)?.file === f)
-                  return (
-                    <li key={f} data-selected={file === f || undefined}>
-                      <button type="button" className={s.file} aria-pressed={file === f} onClick={() => setFile((v) => (v === f ? null : f))}>
-                        <span className={s.path}>{f}</span>
-                        <span className={s.presence}>
-                          <AnimatePresence initial={false}>
-                            {here.map((a) => <motion.i key={a} title={a} style={{ '--agent': agentColor[a] ?? 'var(--accent)' } as CSSProperties} layoutId={reduced ? undefined : `awa-${a}`} transition={transitions.layout} />)}
-                          </AnimatePresence>
-                          <span className={sim.srOnly}>{here.length ? `In use by ${here.join(', ')}` : 'Nobody here'}</span>
-                        </span>
-                        <span className={s.bar} aria-hidden="true"><span style={{ transform: `scaleX(${changed(f) / most})` }} /></span>
-                        <span className={s.lines}><InlineCounter value={changed(f)} /> lines changed{locked ? ', locked' : ''}</span>
-                      </button>
-                      <motion.button type="button" className={s.lock} aria-pressed={locked} aria-label={`Lock ${f}`} onClick={() => lock(f)} {...(reduced ? {} : pressIcon)}>
-                        <Swap id={locked ? 'locked' : 'open'}>{locked ? <Lock size={iconSize.md} aria-hidden="true" /> : <LockOpen size={iconSize.md} aria-hidden="true" />}</Swap>
-                      </motion.button>
-                    </li>
-                  )
-                })}
-              </ul>
+              <LayoutGroup id={uid}>
+                <ul className={s.files}>
+                  {files.map((f) => {
+                    const locked = st.locked.includes(f)
+                    const here = agents.filter((a) => latest.get(a)?.file === f)
+                    return (
+                      <li key={f} data-selected={file === f || undefined} data-locked={locked || undefined}>
+                        <button type="button" className={s.file} aria-pressed={file === f} onClick={() => setFile((v) => (v === f ? null : f))}>
+                          <span className={s.path}>{f}</span>
+                          <span className={s.presence}>
+                            {/* One mark per agent, shared across rows, so moving to another file is a visible move. */}
+                            {here.map((a) => (
+                              <motion.span key={a} className={s.avatar} title={a} aria-hidden="true" layoutId={reduced ? undefined : `awa-${a}`} transition={transitions.layout} style={{ '--agent': agentColor[a] ?? 'var(--accent)' } as CSSProperties}>{a.slice(0, 2)}</motion.span>
+                            ))}
+                            <span className={sim.srOnly}>{here.length ? `In use by ${here.join(', ')}` : 'Nobody here'}</span>
+                          </span>
+                          <span className={s.bar} aria-hidden="true"><span style={{ transform: `scaleX(${changed(f) / most})` }} /></span>
+                          <span className={s.lines}><InlineCounter value={changed(f)} /> lines changed{locked ? ', locked' : ''}</span>
+                        </button>
+                        <motion.button type="button" className={s.lock} aria-pressed={locked} aria-label={`Lock ${f}`} onClick={() => lock(f)} {...(reduced ? {} : pressIcon)}>
+                          <Swap id={locked ? 'locked' : 'open'}>{locked ? <Lock size={iconSize.md} aria-hidden="true" /> : <LockOpen size={iconSize.md} aria-hidden="true" />}</Swap>
+                        </motion.button>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </LayoutGroup>
             </div>
             <div className={s.column}>
               <h4 className={sim.subtitle}>{file ? `History of ${file.split('/').pop()}` : 'Activity'}</h4>
-              <SegmentedControl label="Filter by agent" value={agent} onValueChange={setAgent} options={['All', ...agents].map((a) => ({ value: a, label: a }))} />
-              <ol className={s.feed} aria-label="Events, newest first">
+              {agent !== 'All' && <Button size="xs" variant="soft" onClick={() => setAgent('All')}>Only {agent}. Show all</Button>}
+              <ol className={s.feed} tabIndex={0} aria-label="Events, newest first">
                 <AnimatePresence initial={false} mode="popLayout">
                   {feed.map((e) => (
                     <motion.li key={e.id} data-kind={e.kind} layout={reduced ? false : 'position'} {...(reduced ? {} : { initial: enter.initial, animate: enter.animate, exit: { opacity: 0, transition: transitions.exit }, transition: transitions.layout })}>

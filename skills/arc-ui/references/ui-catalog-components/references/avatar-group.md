@@ -72,6 +72,7 @@ Follows the density mode through `--control-height-md`, `--control-height-xs`, `
 - Renders role="group" with the label as its name.
 - The overflow chip is role="img" labelled like "2 more editors".
 - Each avatar keeps its own name and status label.
+- Handles `Escape`.
 
 ## Responsive
 

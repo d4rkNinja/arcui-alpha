@@ -156,6 +156,8 @@
 .panel[data-compact] { padding: var(--space-2); }
 .panel[data-compact] .body { flex-direction: column; gap: var(--space-2); }
 .panel[data-compact] .rail { width: auto; flex-direction: row; gap: var(--space-0-5); margin: 0 calc(-1 * var(--space-2)); padding: 0 var(--space-2) var(--space-2); overflow-x: auto; border-right: 0; border-bottom: var(--border-width) solid var(--border-subtle); overscroll-behavior-x: contain; scrollbar-width: none; }
+/* Faded edges say the shortcuts scroll; the trailing room lets the last one rest clear of the fade. */
+.panel[data-compact] .rail { padding-inline-end: var(--space-8); mask-image: linear-gradient(to right, transparent, var(--static-black) var(--space-2), var(--static-black) calc(100% - var(--space-8)), transparent); }
 .panel[data-compact] .rail::-webkit-scrollbar { display: none; }
 .panel[data-compact] .preset { padding: 0 calc(var(--space-3) + var(--space-px)); }
 .panel[data-compact] .calendars { align-self: center; margin-inline: calc(-1 * var(--space-2)); }

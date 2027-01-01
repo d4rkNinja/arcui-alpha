@@ -66,3 +66,5 @@
 }
 @media (pointer: coarse) { .picker li { min-height: var(--touch-target); justify-content: center; } }
 @media (prefers-reduced-motion: reduce) { .dots span { animation: none; } .composer { transition: none; } }
+/* Text tools share the height of the icon button beside them on touch screens. */
+@media (pointer: coarse) { .tools button { min-height: var(--touch-target); } }

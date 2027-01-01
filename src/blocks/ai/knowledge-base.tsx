@@ -3,7 +3,8 @@ import { AlertCircle, Check, FileText, Folder, Globe, NotebookText, Upload, X } 
 import { AnimatePresence, motion } from 'motion/react'
 import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react'
 import { transitions } from '../../design-system/motion/presets'
-import { iconSize } from '../../design-system/tokens/tokens'
+import { distance, iconSize } from '../../design-system/tokens/tokens'
+import { Fit } from '../../components/kit/fit'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval } from '../../hooks/use-timers'
 import { cx } from '../../utilities/cx'
@@ -389,7 +390,22 @@ export function KnowledgeBase({ title = 'Support knowledge base', sources: initi
     { value: 'retrieval', label: 'Test retrieval' },
     { value: 'tuning', label: 'Settings' },
   ]
-  const fade = { initial: reduced ? false : { opacity: 0, y: 4 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0 }, transition: transitions.enter } as const
+  // Views slide the way their tabs are ordered. The old one leaves as the new one arrives, so the panel is never blank.
+  const at = ['sources', 'retrieval', 'tuning'].indexOf(view)
+  const [seen, setSeen] = useState({ at, dir: 1 })
+  if (seen.at !== at) setSeen({ at, dir: at > seen.at ? 1 : -1 })
+  const slide = {
+    custom: seen.dir,
+    variants: {
+      from: (d: number) => (reduced ? { opacity: 0 } : { opacity: 0, x: distance.lg * d }),
+      here: { opacity: 1, x: 0 },
+      gone: (d: number) => ({ opacity: 0, x: reduced ? 0 : -distance.lg * d, transition: transitions.instant }),
+    },
+    initial: 'from',
+    animate: 'here',
+    exit: 'gone',
+    transition: reduced ? transitions.instant : transitions.enter,
+  }
 
   return (
     <section ref={setRoot} data-house className={cx(s.root, className)} aria-labelledby={`${uid}-title`}>
@@ -424,10 +440,10 @@ export function KnowledgeBase({ title = 'Support knowledge base', sources: initi
         </span>
       </div>
 
-      <div className={s.panel}>
-        <AnimatePresence mode="wait" initial={false}>
+      <Fit className={s.panel}>
+        <AnimatePresence mode="popLayout" initial={false} custom={seen.dir}>
           {view === 'sources' && (
-            <motion.div key="sources" {...fade}>
+            <motion.div key="sources" {...slide}>
               <ul className={s.sources} aria-label="Sources">
                 <AnimatePresence initial={false}>
                   {sources.map((src) => {
@@ -476,7 +492,7 @@ export function KnowledgeBase({ title = 'Support knowledge base', sources: initi
             </motion.div>
           )}
           {view === 'retrieval' && (
-            <motion.div key="retrieval" className={s.retrieval} {...fade}>
+            <motion.div key="retrieval" className={s.retrieval} {...slide}>
               <form className={s.queryRow} onSubmit={(e) => { e.preventDefault(); void search(query) }}>
                 <div className={s.queryField}>
                   <SearchField label="Test a question" value={query} placeholder="Ask your sources a question" onValueChange={(v) => (v ? setQuery(v) : clearQuery())} onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); clearQuery() } }} />
@@ -531,7 +547,7 @@ export function KnowledgeBase({ title = 'Support knowledge base', sources: initi
             </motion.div>
           )}
           {view === 'tuning' && (
-            <motion.div key="tuning" className={s.tuning} {...fade}>
+            <motion.div key="tuning" className={s.tuning} {...slide}>
               <Slider bubble={false} label="Chunk size" value={settings.chunkSize} min={128} max={2048} step={64} onValueChange={(v) => update({ chunkSize: v })} format={(v) => `${v} tokens`} />
               <Slider bubble={false} label="Overlap" value={settings.overlap} min={0} max={Math.floor(settings.chunkSize / 2)} step={16} onValueChange={(v) => update({ overlap: v })} format={(v) => `${v} tokens`} />
               <Slider bubble={false} label="Passages to return" value={settings.topK} min={1} max={8} step={1} onValueChange={(v) => update({ topK: v })} />
@@ -547,7 +563,7 @@ export function KnowledgeBase({ title = 'Support knowledge base', sources: initi
             </motion.div>
           )}
         </AnimatePresence>
-      </div>
+      </Fit>
       {/* reuse-ok: hidden picker shared by the add menu and drop area; FileDropzone has no open() and keeps its own file list */}
       <input ref={file} className={s.srOnly} type="file" multiple accept=".pdf,.docx,.md,.txt" tabIndex={-1} aria-label="Choose files to upload" onChange={(e) => { onFiles(e.target.files); e.target.value = '' }} />
       <span className={s.srOnly} role="status" aria-live="polite">{note}</span>

@@ -211,7 +211,10 @@ export function UsageEstimator({
           <p className={styles.muted}>{description}</p>
         </div>
         <div className={styles.total}>
-          <span className={styles.big}>{active && hasList ? <InlineCounter value={active.cost.total} prefix="$" label={`${price(active.cost.total)} per month`} /> : <span className={styles.dash}>$0</span>}</span>
+          {/* A total is only shown when one exists: a $0 while rates load or fail would read as a real answer. */}
+          <span className={styles.big} data-none={(!loading && !hasList) || undefined}>
+            {active && hasList ? <InlineCounter value={active.cost.total} prefix="$" label={`${price(active.cost.total)} per month`} /> : loading ? <><span className={cx(styles.bone, styles.boneTotal)} aria-hidden="true" /><span className={styles.srOnly}>Loading estimate</span></> : <span className={styles.dash}>No estimate</span>}
+          </span>
           <AnimatePresence mode="wait" initial={false}>
             <motion.p key={active?.model.id ?? 'none'} className={styles.muted} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={swap}>
               {active && hasList ? `per month on ${active.model.name}` : 'per month'}
@@ -220,16 +223,24 @@ export function UsageEstimator({
         </div>
       </header>
 
-      {active && hasList && (
+      {/* The breakdown keeps its place while loading, so the workload controls do not jump when rates arrive. */}
+      {(loading || (active && hasList)) && (
         <dl className={styles.figures}>
-          {figures.map(([label, value, decimals, part]) => (
-            <div key={label} className={styles.figure}>
-              <dt>{part && <i data-part={part} aria-hidden="true" />}{label}</dt>
-              <dd>
-                <InlineCounter value={value} prefix="$" decimals={decimals} label={`${label} ${price(value)}`} />
-              </dd>
-            </div>
-          ))}
+          {loading
+            ? (['Input', 'Cached input', 'Output', 'Per request'] as const).map((label) => (
+                <div key={label} className={styles.figure}>
+                  <dt>{label}</dt>
+                  <dd><span className={cx(styles.bone, styles.boneFigure)} aria-hidden="true" /></dd>
+                </div>
+              ))
+            : figures.map(([label, value, decimals, part]) => (
+                <div key={label} className={styles.figure}>
+                  <dt>{part && <i data-part={part} aria-hidden="true" />}{label}</dt>
+                  <dd>
+                    <InlineCounter value={value} prefix="$" decimals={decimals} label={`${label} ${price(value)}`} />
+                  </dd>
+                </div>
+              ))}
         </dl>
       )}
 

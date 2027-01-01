@@ -99,8 +99,8 @@ export function TestimonialStories({ items = stories, caption = 'Teams in their 
               src={portrait}
               alt={`Portrait of ${story.name}`}
               draggable={false}
-              initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 1.06 }}
-              animate={{ opacity: 1, scale: 1 }}
+              initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 1.06, x: shift }}
+              animate={{ opacity: 1, scale: 1, x: 0 }}
               exit={{ opacity: 0 }}
               transition={reduced ? transitions.instant : transitions.page}
             />

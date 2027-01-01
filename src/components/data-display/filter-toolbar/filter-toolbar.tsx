@@ -1,48 +1,42 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
-import { delay, distance, iconSize, scale } from "../../../design-system/tokens/tokens";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
+import { flushSync } from "react-dom";
+import { Cancel01Icon } from "@hugeicons/core-free-icons";
+import { AnimatePresence, motion } from "motion/react";
+import { iconSize } from "../../../design-system/tokens/tokens";
 import { Button } from "../../actions/button/button";
 import { AnimatedCounter } from "../animated-counter/animated-counter";
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import type { KeyboardEvent, MouseEvent, PointerEvent as ReactPointerEvent, ReactNode, Ref } from "react";
-import { flushSync } from "react-dom";
-import { Cancel01Icon, Search01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "../../../utilities/arc/icons";
-import { AnimatePresence, animate, motion, useDragControls, useMotionValue, type MotionValue } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { morphFade, motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
-import { Floating, MenuSurface, useFollowHeight, type EditFilter, type FilterMenuProps } from "./filter-menu";
+import { Chip, chipParts } from "./filter-chip";
+import { Floating, useFollowHeight } from "./filter-floating";
+import { MenuSurface, type EditFilter, type EditTarget, type FilterMenuProps } from "./filter-menu";
+import { ToolbarSearch, type FilterToolbarSearch } from "./filter-search";
 import { FilterSheet } from "./filter-sheet";
-import { filterOperators, operatorLabel, useMediaQuery } from "./filter-shared";
+import { filterOperators, useMediaQuery } from "./filter-shared";
 import type { FilterChip, FilterField } from "./filter-shared";
 import styles from "./filter-toolbar.module.css";
 
 export type { FilterChip, FilterField, FilterOption, FilterOperator, FilterDraft } from "./filter-shared";
 export { filterOperators };
 export { FilterMenu } from "./filter-menu";
-export type { FilterMenuProps };
+export type { FilterMenuProps, FilterToolbarSearch };
 
-/** A search that waits as an icon and grows into an input. It filters; it does not list results. */
-export interface FilterToolbarSearch {
-  value: string;
-  onChange: (value: string) => void;
-  /** Names the button and the input. */
-  label?: string;
-  placeholder?: string;
-  /** The widest the input grows on a wide toolbar, in rem. */
-  maxWidth?: number;
-}
 export interface FilterToolbarProps {
   filters: FilterChip[];
   onRemove: (id: string) => void;
   onClearAll?: () => void;
-  /** Extra controls, placed before the search. */
+  /** Extra controls, such as a sort menu, placed before the search. */
   children?: ReactNode;
   label?: string;
   /** "plain" drops the border and padding, for a toolbar that already sits inside a card. */
   variant?: "surface" | "plain";
-  /** Adds an Add filter trigger that opens a field, condition and value panel. Under 640px it becomes a Filters button and a bottom sheet. */
+  /** Adds an Add filter trigger that opens a field, condition and value panel, and makes each chip's condition and
+   *  value editable in place. Under 640px it becomes a Filters button and a bottom drawer. */
   addFilter?: { fields: FilterField[]; onAdd: (filter: FilterChip, field: FilterField) => void; label?: string; align?: "start" | "end" };
   /** Adds a search that grows from an icon. It stays open while it has text. */
   search?: FilterToolbarSearch;
@@ -54,39 +48,15 @@ export interface FilterToolbarProps {
   onReorder?: (filters: FilterChip[]) => void;
   /** Control height for the toolbar and everything in it. Follows the page density when omitted. */
   density?: "compact" | "default" | "comfortable";
-  /** Use the bottom sheet under 640px. Set false to keep the popover. Defaults to true. */
+  /** Use the bottom drawer under 640px. Set false to keep the popover. Defaults to true. */
   sheet?: boolean;
 }
 
 const still = { duration: 0 };
-/** A finger rests this long on a chip before it lifts, so a swipe across chips still scrolls the page. */
-const LONG_PRESS = delay.tooltip * 1000;
-/** A finger may drift this far, in px, while resting. */
-const DRIFT = 8;
-
-/** Keep changing values on the same baseline while their slot resizes. */
-function MorphText({ text }: { text: string }) {
-  const reduced = useReducedMotion() ?? false;
-  const measure = useRef<HTMLSpanElement>(null);
-  const width = useMotionValue<number | "auto">("auto");
-  useLayoutEffect(() => {
-    const node = measure.current;
-    if (!node || typeof ResizeObserver === "undefined") return;
-    let last: string | null = null;
-    const observer = new ResizeObserver(([entry]) => {
-      if (!entry) return;
-      const next = Math.ceil(entry.borderBoxSize?.[0]?.inlineSize ?? node.offsetWidth), changed = last !== null && last !== node.textContent;
-      last = node.textContent;
-      if (changed && !reduced) animate(width as MotionValue<number>, next, motionTokens.spring.resize); else width.jump(next);
-    });
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [reduced, width]);
-  return <motion.span className={styles.morphText} style={{ width }}>
-    <span ref={measure} className={styles.measure} aria-hidden="true">{text}</span>
-    <AnimatePresence mode="popLayout" initial={false}><motion.span key={text} className={styles.morphValue} {...morphFade(reduced)}>{text}</motion.span></AnimatePresence>
-  </motion.span>;
-}
+/** Below this width, in rem, the toolbar gives its search the whole bar and moves Clear all up beside the trigger. */
+const NARROW = 27;
+/** Below this one, slotted controls only fit if the trigger drops to its icon and count. */
+const TIGHT = 20;
 
 function describeChange(before: FilterChip[], after: FilterChip[]) {
   const text = (filter: FilterChip) => filter.value ? `${filter.label}: ${filter.value}` : filter.label;
@@ -97,58 +67,23 @@ function describeChange(before: FilterChip[], after: FilterChip[]) {
   return [...added.map(filter => `Added ${text(filter)}`), ...changed.map(filter => `${filter.label} changed to ${filter.value ?? "any"}`), ...removed.map(filter => `Removed ${text(filter)}`)].join(". ");
 }
 
-/** The search icon that grows into an input. Width is one motion value, so a quick toggle reverses from where it is. */
-function ToolbarSearch({ search, onOpenChange }: { search: FilterToolbarSearch; onOpenChange: (open: boolean) => void }) {
-  const { value, onChange, label = "Search", placeholder = label, maxWidth = 13 } = search;
-  const reduced = useReducedMotion() ?? false;
-  const [open, setOpen] = useState(!!value);
-  const cell = useRef<HTMLDivElement>(null), input = useRef<HTMLInputElement>(null), toggle = useRef<HTMLButtonElement>(null);
-  const width = useMotionValue<number | "auto">("auto");
-  const expanded = open || !!value;
-  const first = useRef(true);
-  useEffect(() => { onOpenChange(expanded); }, [expanded, onOpenChange]);
+/** True while the toolbar itself, not the window, is narrower than `limit` rem. */
+function useNarrow(node: { current: HTMLElement | null }, limit: number) {
+  const [narrow, setNarrow] = useState(false);
   useLayoutEffect(() => {
-    const node = cell.current;
-    if (!node) return;
-    const rest = () => toggle.current?.offsetHeight ?? 0;
-    const target = () => {
-      if (!expanded) return rest() + 2;
+    const element = node.current;
+    if (!element || typeof ResizeObserver === "undefined") return;
+    const read = () => {
       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-      return Math.max(rest(), Math.min(maxWidth * rem, node.clientWidth));
+      setNarrow(element.clientWidth > 0 && element.clientWidth < limit * rem);
     };
-    const travel = () => animate(width as MotionValue<number>, target(), { ...motionTokens.spring.resize, onComplete: () => { if (!expanded) width.jump("auto"); } });
-    if (first.current || reduced) { if (expanded) width.jump(target()); else width.jump("auto"); first.current = false; }
-    else {
-      if (width.get() === "auto") width.jump(rest() + 2);
-      travel();
-    }
-    if (!expanded || typeof ResizeObserver === "undefined") return;
-    // The room can change while the field is still travelling (the hint beside it hides), so it retargets.
-    const observer = new ResizeObserver(() => { if (width.isAnimating()) travel(); else width.jump(target()); });
-    observer.observe(node);
+    read();
+    const observer = new ResizeObserver(read);
+    observer.observe(element);
     return () => observer.disconnect();
-  }, [expanded, maxWidth, reduced, width]);
-  function expand() { setOpen(true); window.requestAnimationFrame(() => input.current?.focus({ preventScroll: true })); }
-  function collapse(restore: boolean) { setOpen(false); if (restore) toggle.current?.focus({ preventScroll: true }); }
-  return <div ref={cell} className={styles.searchCell} data-open={expanded || undefined}>
-    <motion.div className={styles.search2} style={{ width }} data-expanded={expanded || undefined}>
-      <button ref={toggle} type="button" className={styles.searchToggle} data-search-toggle="" aria-label={label} aria-expanded={expanded} tabIndex={expanded ? -1 : 0} onClick={expand}><Icon icon={Search01Icon} size={iconSize.md} /></button>
-      <input ref={input} type="search" role="searchbox" className={styles.searchInput} aria-label={label} placeholder={placeholder} value={value} tabIndex={expanded ? 0 : -1} inert={!expanded} autoComplete="off"
-        onChange={event => onChange(event.target.value)}
-        onBlur={() => { if (!value) setOpen(false); }}
-        onKeyDown={event => { if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); if (value) onChange(""); else collapse(true); } }} />
-      <AnimatePresence initial={false}>
-        {value ? <motion.button key="x" type="button" className={styles.searchClear} aria-label={`Clear ${label.toLowerCase()}`} initial={reduced ? false : { opacity: 0, scale: scale.enter }} animate={{ opacity: 1, scale: 1 }} exit={reduced ? { opacity: 0, transition: still } : { opacity: 0, scale: scale.exit, transition: { duration: motionTokens.duration.instant } }} transition={reduced ? still : motionTokens.spring.snappy}
-          onClick={() => { onChange(""); input.current?.focus({ preventScroll: true }); }}><Icon icon={Cancel01Icon} size={iconSize.sm} /></motion.button> : null}
-      </AnimatePresence>
-    </motion.div>
-  </div>;
+  }, [limit, node]);
+  return narrow;
 }
-
-const chipParts = (filter: FilterChip, field: FilterField | undefined) => {
-  const operator = operatorLabel(field, filter.operator);
-  return { operator, text: [filter.label, operator, filter.value].filter(Boolean).join(" ") };
-};
 
 /** The "+N" button and the list of chips that did not fit. */
 function OverflowMenu({ hidden, fields, onEdit, onRemove }: { hidden: FilterChip[]; fields: FilterField[]; onEdit: EditFilter; onRemove: (id: string) => void }) {
@@ -162,8 +97,8 @@ function OverflowMenu({ hidden, fields, onEdit, onRemove }: { hidden: FilterChip
     document.addEventListener("pointerdown", down, true);
     return () => document.removeEventListener("pointerdown", down, true);
   }, [open]);
-  return <span ref={root} className={styles.more} onBlur={event => { const next = event.relatedTarget as Node | null; if (open && next && !root.current?.contains(next)) setOpen(false); }}>
-    <Button ref={trigger} variant="ghost" size="sm" type="button" className={styles.moreTrigger} data-more="" aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? id : undefined} aria-label={`${hidden.length} more ${hidden.length === 1 ? "filter" : "filters"}`}
+  return <span ref={root} className={styles.more} data-open={open || undefined} onBlur={event => { const next = event.relatedTarget as Node | null; if (open && next && !root.current?.contains(next)) setOpen(false); }}>
+    <Button ref={trigger} variant="secondary" size="sm" type="button" className={styles.moreTrigger} data-more="" aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? id : undefined} aria-label={`${hidden.length} more ${hidden.length === 1 ? "filter" : "filters"}`}
       onClick={() => setOpen(value => !value)}><span className={styles.inline}>+<AnimatedCounter value={hidden.length} size="sm" /></span></Button>
     <AnimatePresence>
       {open && <Floating key="more" id={id} role="dialog" aria-label="More filters" rootRef={root} anchor={() => trigger.current} align="start"
@@ -184,96 +119,9 @@ function OverflowMenu({ hidden, fields, onEdit, onRemove }: { hidden: FilterChip
   </span>;
 }
 
-interface ChipProps {
-  ref?: Ref<HTMLSpanElement>;
-  filter: FilterChip;
-  field: FilterField | undefined;
-  /** Place in the clear-all sweep. */
-  order: number;
-  sweeping: boolean;
-  editing: boolean;
-  reorderable: boolean;
-  dragged: boolean;
-  hintId: string;
-  onEdit: (button: HTMLElement, keyboard: boolean) => void;
-  onRemove: (event: MouseEvent<HTMLButtonElement>) => void;
-  onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => void;
-  onDragStart: () => void;
-  onDrag: (x: number, y: number) => void;
-  onDragEnd: () => void;
-}
-
-/** One applied filter. The label edits it, the cross removes it, and the whole chip can be picked up and moved. */
-function Chip({ ref, filter, field, order, sweeping, editing, reorderable, dragged, hintId, onEdit, onRemove, onKeyDown, onDragStart, onDrag, onDragEnd }: ChipProps) {
-  const reduced = useReducedMotion() ?? false;
-  const controls = useDragControls();
-  const moved = useRef(false);
-  const [lifted, setLifted] = useState(false);
-  const release = useRef<(() => void) | null>(null);
-  useEffect(() => () => release.current?.(), []);
-  const { operator, text } = chipParts(filter, field);
-
-  function pointerDown(event: ReactPointerEvent<HTMLSpanElement>) {
-    moved.current = false;
-    if (!reorderable || event.button !== 0 || (event.target as HTMLElement).closest("[data-chip-remove]")) return;
-    if (event.pointerType !== "touch") { controls.start(event); return; }
-    // Touch: rest to lift. Until then the page scrolls as usual.
-    release.current?.();
-    const native = event.nativeEvent, x = event.clientX, y = event.clientY;
-    let held = false;
-    const scroll = (next: TouchEvent) => { if (held && next.cancelable) next.preventDefault(); };
-    const move = (next: PointerEvent) => { if (!held && Math.hypot(next.clientX - x, next.clientY - y) > DRIFT) done(); };
-    const timer = window.setTimeout(() => { held = true; moved.current = true; setLifted(true); controls.start(native); }, LONG_PRESS);
-    function done() {
-      window.clearTimeout(timer);
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", done);
-      window.removeEventListener("pointercancel", done);
-      window.removeEventListener("touchmove", scroll);
-      setLifted(false);
-      release.current = null;
-    }
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", done);
-    window.addEventListener("pointercancel", done);
-    window.addEventListener("touchmove", scroll, { passive: false });
-    release.current = done;
-  }
-
-  const body = <>
-    {field?.icon ? <span className={styles.chipIcon} aria-hidden="true">{field.icon}</span> : null}
-    <span className={styles.chipField}>{filter.label}</span>{" "}
-    {operator ? <><span className={styles.operator}>{operator}</span>{" "}</> : null}
-    {filter.value ? <span className={styles.value}><MorphText text={filter.value} /></span> : null}
-  </>;
-
-  return <motion.span ref={ref} className={styles.chip} data-chip={filter.id} data-editing={editing || undefined} data-dragging={dragged || lifted || undefined} data-reorder={reorderable || undefined}
-    layout={reduced && !reorderable ? false : "position"}
-    initial={reduced ? false : { opacity: 0, scale: scale.enter, y: -distance.md }}
-    animate={{ opacity: 1, scale: lifted ? scale.drag : 1, y: 0 }}
-    exit={reduced ? { opacity: 0, transition: still } : { opacity: 0, scale: scale.press, y: distance.sm, transition: { duration: motionTokens.duration.exit, delay: sweeping ? Math.min(order, 8) * motionTokens.stagger.item : 0 } }}
-    transition={reduced ? still : { ...motionTokens.spring.snappy, layout: motionTokens.spring.resize }}
-    drag={reorderable} dragListener={false} dragControls={controls} dragSnapToOrigin dragMomentum={false}
-    // The floating shadow comes from CSS on data-dragging, so nothing is left behind after the drop.
-    whileDrag={{ scale: scale.drag }}
-    onDragStart={() => { moved.current = true; onDragStart(); }}
-    onDrag={event => { const pointer = event as PointerEvent; onDrag(pointer.clientX, pointer.clientY); }}
-    onDragEnd={() => { onDragEnd(); window.setTimeout(() => { moved.current = false; }, 0); }}
-    onPointerDown={pointerDown}
-    // A drag ends with a click on the same element; it must not open the editor.
-    onClickCapture={event => { if (moved.current && event.detail > 0) { event.preventDefault(); event.stopPropagation(); } }}>
-    {field ? <button type="button" className={styles.chipLabel} data-chip-edit={filter.id} aria-haspopup="dialog" aria-expanded={editing} title={text}
-      aria-label={`Edit ${filter.label}${operator ? ` ${operator}` : ""}: ${filter.value ?? ""}`} aria-describedby={reorderable ? hintId : undefined} onKeyDown={onKeyDown}
-      onClick={event => onEdit(event.currentTarget, event.detail === 0)}>{body}</button>
-      : <span className={styles.chipLabel} title={text}>{body}</span>}
-    <button type="button" className={styles.chipRemove} data-chip-remove={filter.id} aria-label={`Remove ${filter.label}${filter.value ? `: ${filter.value}` : ""}`} aria-describedby={reorderable ? hintId : undefined}
-      onKeyDown={onKeyDown} onClick={onRemove}>
-      <Icon icon={Cancel01Icon} size={iconSize.sm} />
-    </button>
-  </motion.span>;
-}
-
-type PendingFocus = { index: number } | { id: string; kind: "edit" | "remove" };
+type PendingFocus = { index: number } | { id: string; control: string };
+const CONTROLS = "[data-chip-edit], [data-chip-condition], [data-chip-remove]";
+const controlOf = (element: Element) => element.hasAttribute("data-chip-remove") ? "remove" : element.hasAttribute("data-chip-condition") ? "condition" : "edit";
 
 export function FilterToolbar({ filters, onRemove, onClearAll, children, label = "Active filters", addFilter, variant = "surface", search, resultCount, maxVisible = 4, onReorder, density, sheet = true }: FilterToolbarProps) {
   const reduced = useReducedMotion() ?? false;
@@ -282,13 +130,15 @@ export function FilterToolbar({ filters, onRemove, onClearAll, children, label =
   const pendingFocus = useRef<PendingFocus | null>(null);
   const hintId = useId();
   const [sweeping, setSweeping] = useState(false);
-  const [editing, setEditing] = useState<string | null>(null);
+  const [editing, setEditing] = useState<{ id: string; target: EditTarget } | null>(null);
   const [searching, setSearching] = useState(false);
   const [sheetState, setSheetState] = useState<{ open: boolean; field?: string }>({ open: false });
   /** Ids in their order while a chip is being dragged. */
   const [drag, setDrag] = useState<{ id: string; order: string[] } | null>(null);
   const dragRef = useRef(drag);
   const compact = useMediaQuery("(max-width: 639px)");
+  const narrow = useNarrow(root, NARROW);
+  const tight = useNarrow(root, TIGHT);
   const useSheet = compact && sheet && !!addFilter;
   const [seen, setSeen] = useState(filters);
   const [message, setMessage] = useState("");
@@ -313,7 +163,7 @@ export function FilterToolbar({ filters, onRemove, onClearAll, children, label =
     if (!pending || !node) return;
     pendingFocus.current = null;
     let target: HTMLElement | null = null;
-    if ("id" in pending) target = node.querySelector<HTMLElement>(`[data-chip-${pending.kind}="${CSS.escape(pending.id)}"]`) ?? node.querySelector<HTMLElement>("[data-more]");
+    if ("id" in pending) target = node.querySelector<HTMLElement>(`[data-chip-${pending.control}="${CSS.escape(pending.id)}"]`) ?? node.querySelector<HTMLElement>("[data-more]");
     else {
       const next = filters[Math.min(pending.index, filters.length - 1)];
       target = next && pending.index >= 0 ? node.querySelector<HTMLElement>(`[data-chip-remove="${CSS.escape(next.id)}"]`) ?? node.querySelector<HTMLElement>("[data-more]") : node.querySelector<HTMLElement>("[data-filter-trigger]");
@@ -327,20 +177,20 @@ export function FilterToolbar({ filters, onRemove, onClearAll, children, label =
   const shown = ordered.length > limit ? ordered.slice(0, limit - 1) : ordered, hidden = ordered.slice(shown.length);
   const reorderable = !!onReorder && filters.length > 1;
 
-  const onEdit: EditFilter = (field, button, keyboard) => { if (useSheet) setSheetState({ open: true, field: field.id }); else edit.current?.(field, button, keyboard); };
+  const onEdit: EditFilter = (field, button, keyboard, target) => { if (useSheet) setSheetState({ open: true, field: field.id }); else edit.current?.(field, button, keyboard, target); };
 
   function remove(index: number, id: string, fromControl: boolean) {
     if (fromControl) pendingFocus.current = { index };
     onRemove(id);
   }
   /** Moves a chip one step and says where it went. */
-  function shift(id: string, step: number, kind: "edit" | "remove") {
+  function shift(id: string, step: number, control: string) {
     const from = filters.findIndex(filter => filter.id === id), to = Math.max(0, Math.min(filters.length - 1, from + step));
     if (from < 0 || from === to || !onReorder) return;
     const next = [...filters];
     const [moving] = next.splice(from, 1);
     next.splice(to, 0, moving!);
-    pendingFocus.current = { id, kind };
+    pendingFocus.current = { id, control };
     onReorder(next);
     setMessage(`${moving!.label} moved to position ${to + 1} of ${next.length}`);
   }
@@ -349,7 +199,7 @@ export function FilterToolbar({ filters, onRemove, onClearAll, children, label =
     const horizontal = event.key === "ArrowRight" ? (rtl ? -1 : 1) : event.key === "ArrowLeft" ? (rtl ? 1 : -1) : 0;
     if (event.altKey && horizontal && onReorder) {
       event.preventDefault();
-      shift(filter.id, horizontal, event.currentTarget.hasAttribute("data-chip-remove") ? "remove" : "edit");
+      shift(filter.id, horizontal, controlOf(event.currentTarget));
       return;
     }
     if (event.key === "Delete" || event.key === "Backspace") { event.preventDefault(); remove(index, filter.id, true); }
@@ -357,8 +207,8 @@ export function FilterToolbar({ filters, onRemove, onClearAll, children, label =
   function roving(event: KeyboardEvent<HTMLDivElement>) {
     const keys = ["ArrowLeft", "ArrowRight", "Home", "End"];
     const target = event.target as HTMLElement;
-    if (!keys.includes(event.key) || event.defaultPrevented || event.altKey || target instanceof HTMLInputElement || !target.closest("[data-chip-edit], [data-chip-remove]")) return;
-    const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>("[data-chip-edit], [data-chip-remove]"));
+    if (!keys.includes(event.key) || event.defaultPrevented || event.altKey || !target.matches(CONTROLS)) return;
+    const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(CONTROLS));
     const rtl = getComputedStyle(event.currentTarget).direction === "rtl", index = items.indexOf(target);
     const step = event.key === "ArrowRight" ? (rtl ? -1 : 1) : event.key === "ArrowLeft" ? (rtl ? 1 : -1) : 0;
     const next = event.key === "Home" ? items[0] : event.key === "End" ? items.at(-1) : items[Math.min(items.length - 1, Math.max(0, index + step))];
@@ -413,26 +263,31 @@ export function FilterToolbar({ filters, onRemove, onClearAll, children, label =
     {filters.length ? null : <motion.span key="empty" className={hasBar ? styles.hint : styles.empty} {...morphFade(reduced)}>No filters applied</motion.span>}
   </AnimatePresence>;
 
-  // On a phone Clear all takes the place of the empty hint beside the trigger, so it never wraps onto a line of its own.
-  const clearInBar = compact && hasBar;
+  // In a narrow toolbar with room to spare, Clear all takes the place of the empty hint beside the trigger. Slotted
+  // controls leave no such room, so then it stays at the end of the chips.
+  const clearInBar = narrow && hasBar && !children;
   // Without a filter trigger to carry it, the count sits inside Clear all.
   const clearButton = <Button variant="ghost" size="sm" className={styles.clear} type="button" onClick={clearAll}>Clear all{addFilter ? null : <span className={styles.count} aria-hidden="true"><span className={styles.inline}><AnimatedCounter value={filters.length} size="sm" /></span></span>}</Button>;
+  const condensed = (narrow && searching) || (tight && !!children);
+  const hideExtras = narrow && searching;
 
-  return <div ref={root} className={styles.toolbar} data-toolbar="" data-variant={variant} data-bar={hasBar || undefined} data-compact={compact || undefined} data-searching={searching || undefined} data-density={density} role="group" aria-label={label}>
+  return <div ref={root} className={styles.toolbar} data-toolbar="" data-variant={variant} data-bar={hasBar || undefined} data-compact={compact || undefined} data-narrow={narrow || undefined} data-searching={searching || undefined} data-density={density} role="group" aria-label={label}>
     {hasBar && <div className={styles.bar}>
       <div className={styles.lead}>
         {addFilter ? (useSheet
-          ? <FilterSheet fields={addFilter.fields} active={filters} onSelect={addFilter.onAdd} onRemove={onRemove} label="Filters" condensed={searching} open={sheetState.open} focusField={sheetState.field} onOpenChange={open => setSheetState(open ? { open } : { open: false })} />
-          : <MenuSurface editRef={edit} fields={addFilter.fields} onSelect={addFilter.onAdd} onReset={onRemove} active={filters} label={addFilter.label} align={addFilter.align ?? "start"} count={filters.length} onEditingChange={setEditing} />) : null}
+          ? <FilterSheet fields={addFilter.fields} active={filters} onSelect={addFilter.onAdd} onRemove={onRemove} label="Filters" condensed={condensed} open={sheetState.open} focusField={sheetState.field} onOpenChange={open => setSheetState(open ? { open } : { open: false })} />
+          : <MenuSurface editRef={edit} fields={addFilter.fields} onSelect={addFilter.onAdd} onReset={onRemove} active={filters} label={addFilter.label} align={addFilter.align ?? "start"} count={filters.length} condensed={condensed} onEditingChange={setEditing} />) : null}
         <div className={styles.hintSlot}>
           {empty}
           <AnimatePresence initial={false} mode="popLayout">
-            {clearInBar && filters.length ? <motion.span key="clear" className={styles.clearSlot} {...morphFade(reduced)}>{clearButton}</motion.span> : null}
+            {clearInBar && filters.length && !searching ? <motion.span key="clear" className={styles.clearSlot} {...morphFade(reduced)}>{clearButton}</motion.span> : null}
           </AnimatePresence>
         </div>
       </div>
       <div className={styles.tail}>
-        {children}
+        {children ? <AnimatePresence initial={false} mode="popLayout">
+          {!hideExtras && <motion.div key="extras" className={styles.extras} {...morphFade(reduced)}>{children}</motion.div>}
+        </AnimatePresence> : null}
         {search ? <ToolbarSearch search={search} onOpenChange={setSearching} /> : null}
       </div>
     </div>}
@@ -442,8 +297,8 @@ export function FilterToolbar({ filters, onRemove, onClearAll, children, label =
           <AnimatePresence initial={false} mode={sweeping ? "sync" : "popLayout"} onExitComplete={() => setSweeping(false)}>
             {shown.map((filter, index) => {
               const field = fields.find(entry => entry.id === filter.id);
-              return <Chip key={filter.id} filter={filter} field={field} order={index} sweeping={sweeping} editing={editing === filter.id} reorderable={reorderable} dragged={drag?.id === filter.id} hintId={hintId}
-                onEdit={(button, keyboard) => { if (field) onEdit(field, button, keyboard); }}
+              return <Chip key={filter.id} filter={filter} field={field} order={index} sweeping={sweeping} editing={editing?.id === filter.id ? editing.target : null} reorderable={reorderable} dragged={drag?.id === filter.id} hintId={hintId}
+                onEdit={(button, keyboard, target) => { if (field) onEdit(field, button, keyboard, target); }}
                 onRemove={event => remove(index, filter.id, document.activeElement === event.currentTarget)}
                 onKeyDown={event => chipKey(event, filter, index)}
                 onDragStart={() => startDrag(filter.id)} onDrag={moveDrag} onDragEnd={endDrag} />;

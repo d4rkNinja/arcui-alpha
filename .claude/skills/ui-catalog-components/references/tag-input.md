@@ -55,11 +55,11 @@ Built from: `button`.
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--accent-soft`, `--accent-subtle`, `--border-strong`, `--card-edge`, `--card-pad`, `--card-shadow`, `--chip-height`, `--chip-radius`, `--control-height-sm`, `--danger`, `--danger-text`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-gap`, `--field-height`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-panel`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-line`, `--accent-soft`, `--accent-subtle`, `--border-strong`, `--card-edge`, `--card-pad`, `--card-shadow`, `--chip-height`, `--chip-radius`, `--control-height-sm`, `--danger`, `--danger-text`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-gap`, `--field-height`, `--field-shadow`, `--foreground`, `--radius-panel`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--card-pad`, `--chip-height`, `--control-height-sm`, `--field-height`, `--radius-control`, `--radius-panel`, `--space-3`, `--space-4`.
+Follows the density mode through `--card-pad`, `--chip-height`, `--control-height-sm`, `--field-height`, `--radius-panel`, `--space-3`, `--space-4`.
 
 ## Motion
 

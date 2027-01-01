@@ -75,7 +75,8 @@
   cursor: grab;
   user-select: none;
   -webkit-user-select: none;
-  border-radius: var(--radius-panel);
+  /* A tall column: a large brand radius would cut the end rows and bend the focus ring into a capsule. */
+  border-radius: min(var(--radius-panel), var(--radius-md));
   outline: none;
 }
 

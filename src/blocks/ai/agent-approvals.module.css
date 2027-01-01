@@ -26,7 +26,7 @@
 
 .queue { position: relative; isolation: isolate; margin: 0; padding: 0; list-style: none; }
 .item { overflow: hidden; }
-.glide { z-index: -1; border-radius: var(--radius-control); background: var(--highlight); }
+.glide { z-index: -1; border-radius: var(--radius-panel); background: var(--highlight); }
 
 .row {
   display: flex;
@@ -36,7 +36,7 @@
   min-block-size: var(--control-height-lg);
   padding: var(--space-3) var(--space-2);
   border: 0;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-panel);
   background: none;
   color: inherit;
   font: inherit;
@@ -58,13 +58,18 @@
 .code { font-family: var(--font-mono); font-size: var(--text-sm); font-weight: var(--weight-regular); }
 .reason { color: var(--text-secondary); font-size: var(--text-sm); }
 
-/* The arguments hang from one quiet rule; no box inside the card. */
-.args { display: flex; flex-direction: column; gap: var(--space-1); margin: 0; padding-inline-start: var(--space-3); border-inline-start: var(--border-width-thick) solid var(--border-strong); font-size: var(--text-sm); }
+.by { display: flex; align-items: center; gap: var(--space-1); }
+/* The one sunken well in the card: the call and the values it will run with. */
+.command { display: flex; flex-direction: column; gap: var(--space-2); min-inline-size: 0; padding: var(--space-3); border-radius: var(--radius-panel); background: var(--surface-muted); }
+.args { display: flex; flex-direction: column; gap: var(--space-0-5); margin: 0; font-size: var(--text-sm); }
 .arg { display: grid; grid-template-columns: calc(var(--unit) * 22) minmax(0, 1fr); align-items: baseline; gap: var(--space-3); }
 .argLabel { color: var(--text-muted); }
 .argValue { display: flex; align-items: center; gap: var(--space-1); margin: 0; min-inline-size: 0; }
 .valueStatic, .valueButton { min-inline-size: 0; min-block-size: var(--control-height-sm); padding: var(--space-0-5) var(--space-1); overflow-wrap: anywhere; }
 .valueButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   border: 0;
   border-radius: var(--radius-xs);
   background: transparent;
@@ -75,6 +80,8 @@
   transition: var(--transition-colors);
 }
 .valueButton:focus-visible { outline: var(--border-width-thick) solid var(--accent-line); }
+.valueButton > span { min-inline-size: 0; overflow-wrap: anywhere; }
+.pencil { flex: none; inline-size: var(--icon-xs); block-size: var(--icon-xs); color: var(--text-muted); }
 .mono { font-family: var(--font-mono); }
 .field {
   inline-size: 100%;
@@ -137,5 +144,8 @@
   .spacer { display: none; }
   .actions .approve { order: -1; inline-size: 100%; }
   .actions .deny { flex: 1; }
+}
+@media (pointer: coarse) {
+  .valueStatic, .valueButton { min-block-size: var(--touch-target); }
 }
 @media (prefers-reduced-motion: reduce) { .track i, .chevron { transition: none; } }

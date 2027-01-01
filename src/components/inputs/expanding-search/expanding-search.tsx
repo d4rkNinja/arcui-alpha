@@ -3,7 +3,7 @@
 
 import { iconSize } from "../../../design-system/tokens/tokens";
 import { Button } from "../../actions/button/button";
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent, ReactNode, RefObject } from "react";
 import { flushSync } from "react-dom";
 import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent, useIsPresent } from "motion/react";
@@ -52,11 +52,19 @@ export interface ExpandingSearchProps {
   shortcut?: string;
   /** The button cannot be opened and the shortcut key is ignored. */
   disabled?: boolean;
+  /** Results are on their way, for a source that is not in memory. The glass turns into a spinner. */
+  loading?: boolean;
+  /** Why the search failed. Shown in place of results while something is typed. */
+  error?: string;
+  /** Offers "Try again" beside the error. */
+  onRetry?: () => void;
+  /** Called with each change to the typed text, to fetch `items` from elsewhere. */
+  onQueryChange?: (query: string) => void;
   className?: string;
 }
 
 type Group = { name: string; items: ExpandingSearchItem[] };
-type Mode = "suggestions" | "results" | "empty";
+type Mode = "suggestions" | "results" | "empty" | "loading" | "error";
 
 const enter = [...motionTokens.ease.enter] as [number, number, number, number];
 const standard = [...motionTokens.ease.standard] as [number, number, number, number];
@@ -196,7 +204,7 @@ function Listbox({ id, label, groups, query, activeIndex, optionId, reduced, key
   </div>;
 }
 
-export function ExpandingSearch({ label, items, suggestions = [], suggestionsLabel = "Recent", placeholder, onSelect, onExpandedChange, expandedWidth = 360, maxResults = 6, anchor = "end", emptyHint = "Try a shorter word or check the spelling.", shortcut = "", disabled = false, className }: ExpandingSearchProps) {
+export function ExpandingSearch({ label, items, suggestions = [], suggestionsLabel = "Recent", placeholder, onSelect, onExpandedChange, expandedWidth = 360, maxResults = 6, anchor = "end", emptyHint = "Try a shorter word or check the spelling.", shortcut = "", disabled = false, loading = false, error, onRetry, onQueryChange, className }: ExpandingSearchProps) {
   const id = useId();
   const reduced = useReducedMotion() ?? false;
   const rootRef = useRef<HTMLDivElement>(null);
@@ -205,20 +213,14 @@ export function ExpandingSearch({ label, items, suggestions = [], suggestionsLab
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [expanded, setExpanded] = useState(false);
   const [focused, setFocused] = useState(false);
-  const [query, setQuery] = useState("");
+  const [query, setText] = useState("");
   const [active, setActive] = useState(-1);
+  const setQuery = (next: string) => { setText(next); onQueryChange?.(next); };
   const open = useRef(false);
   const size = useRef({ collapsed: FALLBACK_SIZE, expanded: expandedWidth });
   const width = useMotionValue(FALLBACK_SIZE);
   /** True while the last highlight move came from the keyboard, so only keyboard moves scroll the list. */
   const keyboard = useRef(false);
-
-  // The corner radius follows the width: a circle while collapsed, the control radius once open. It rides the same spring, so the two never drift apart.
-  const syncShape = useCallback((value: number) => {
-    const { collapsed, expanded: full } = size.current;
-    shellRef.current?.style.setProperty("--es-open", String(Math.min(1, Math.max(0, (value - collapsed) / Math.max(1, full - collapsed)))));
-  }, []);
-  useMotionValueEvent(width, "change", syncShape);
 
   // The field grows to its own limit or its container, whichever is smaller. Container resizes are followed at once; they are not the person's action.
   useLayoutEffect(() => {
@@ -232,14 +234,13 @@ export function ExpandingSearch({ label, items, suggestions = [], suggestionsLab
       const goal = open.current ? full : collapsed;
       if (width.isAnimating()) animate(width, goal, motionTokens.spring.morph);
       else width.jump(goal);
-      syncShape(width.get());
     };
     measure();
     if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(measure);
     observer.observe(root);
     return () => observer.disconnect();
-  }, [expandedWidth, width, syncShape]);
+  }, [expandedWidth, width]);
 
   // Opening grows on the morph spring without overshoot; folding back settles without one, so the circle never dips below its own size.
   const morphTo = (goal: number) => { if (reduced) width.jump(goal); else animate(width, goal, goal >= width.get() ? motionTokens.spring.morph : motionTokens.spring.smooth); };
@@ -280,7 +281,7 @@ export function ExpandingSearch({ label, items, suggestions = [], suggestionsLab
 
   const trimmed = query.trim();
   const results = useMemo(() => trimmed ? rank(items, trimmed, maxResults) : [], [items, trimmed, maxResults]);
-  const mode: Mode | null = !trimmed ? (suggestions.length ? "suggestions" : null) : results.length ? "results" : "empty";
+  const mode: Mode | null = !trimmed ? (suggestions.length ? "suggestions" : null) : error ? "error" : results.length ? "results" : loading ? "loading" : "empty";
   const groups = useMemo<Group[]>(() => mode === "suggestions" ? [{ name: suggestionsLabel, items: suggestions }] : mode === "results" ? groupBy(results, items) : [], [mode, suggestions, suggestionsLabel, results, items]);
   const flat = groups.flatMap(group => group.items);
   const activeIndex = Math.min(active, flat.length - 1);
@@ -288,7 +289,8 @@ export function ExpandingSearch({ label, items, suggestions = [], suggestionsLab
   const optionId = (item: ExpandingSearchItem) => `${id}-${mode}-${item.id}`;
   const listboxId = `${id}-${mode}-listbox`;
   const panelOpen = expanded && focused && mode !== null;
-  const announcement = !panelOpen ? "" : mode === "empty" ? `No results for ${trimmed}` : mode === "results" ? `${flat.length} ${flat.length === 1 ? "result" : "results"}` : `${flat.length} ${suggestionsLabel.toLocaleLowerCase()} ${flat.length === 1 ? "item" : "items"}`;
+  const listed = mode === "suggestions" || mode === "results";
+  const announcement = !panelOpen || mode === "error" ? "" : mode === "loading" ? "Searching" : mode === "empty" ? `No results for ${trimmed}` : mode === "results" ? `${flat.length} ${flat.length === 1 ? "result" : "results"}` : `${flat.length} ${suggestionsLabel.toLocaleLowerCase()} ${flat.length === 1 ? "item" : "items"}`;
 
   function choose(item: ExpandingSearchItem) {
     collapse(true);
@@ -313,10 +315,11 @@ export function ExpandingSearch({ label, items, suggestions = [], suggestionsLab
   return <div ref={rootRef} className={[styles.root, className].filter(Boolean).join(" ")} data-anchor={anchor}>
     <motion.div ref={shellRef} className={styles.shell} data-disabled={disabled || undefined} data-expanded={expanded || undefined} style={{ width }}>
       <Button variant="ghost" ref={buttonRef} type="button" className={styles.trigger} aria-label={label} aria-keyshortcuts={shortcut || undefined} disabled={disabled} hidden={expanded} onClick={() => expand()} />
-      <Icon icon={Search01Icon} className={styles.icon} size={iconSize.lg} />
+      {/* Both stay mounted and trade places, so starting and finishing a search never blinks. */}
+      <span className={styles.icon} aria-hidden="true"><span className={styles.face} data-on={!loading || undefined}><Icon icon={Search01Icon} size={iconSize.md} /></span><span className={styles.face} data-on={loading || undefined}><span className={styles.spinner} /></span></span>
       {/* Fade the placeholder as the field opens and closes. */}
       <motion.input ref={inputRef} className={styles.input} type="text" role="combobox" inert={!expanded} value={query} placeholder={placeholder ?? label}
-        aria-label={label} aria-expanded={panelOpen} aria-controls={panelOpen && mode !== "empty" ? listboxId : undefined} aria-autocomplete="list"
+        aria-label={label} aria-expanded={panelOpen} aria-controls={panelOpen && listed ? listboxId : undefined} aria-busy={loading || undefined} aria-autocomplete="list"
         aria-activedescendant={panelOpen && activeItem ? optionId(activeItem) : undefined}
         autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="search"
         initial={false} animate={{ opacity: expanded ? 1 : 0 }}
@@ -348,9 +351,15 @@ export function ExpandingSearch({ label, items, suggestions = [], suggestionsLab
               animate={{ opacity: 1, filter: "blur(0px)" }}
               exit={{ opacity: 0, transition: { duration: motionTokens.duration.instant, ease: standard } }}
               transition={{ duration: reduced ? 0 : motionTokens.duration.fast, delay: reduced ? 0 : motionTokens.delay.follow, ease: enter }}>
-              {mode === "empty"
+              {mode === "error"
+                ? <div className={styles.empty} role="alert"><p className={styles.emptyTitle}>{error}</p>{onRetry && <Button variant="secondary" size="xs" type="button" className={styles.retry} onMouseDown={event => event.preventDefault()} onClick={onRetry}>Try again</Button>}</div>
+                : mode === "loading" ? <div className={styles.skeleton} aria-hidden="true"><span /><span /><span /></div>
+                : mode === "empty"
                 ? <div className={styles.empty}><p className={styles.emptyTitle}>No results for “{trimmed}”</p><p className={styles.emptyHint}>{emptyHint}</p></div>
-                : <Listbox id={listboxId} label={mode === "suggestions" ? suggestionsLabel : `Results for ${trimmed}`} groups={groups} query={mode === "results" ? trimmed : ""} activeIndex={activeIndex} optionId={optionId} reduced={reduced} keyboard={keyboard} onHover={setActive} onChoose={choose} />}
+                : <div className={styles.results} data-stale={loading || undefined}>
+                  <Listbox id={listboxId!} label={mode === "suggestions" ? suggestionsLabel : `Results for ${trimmed}`} groups={groups} query={mode === "results" ? trimmed : ""} activeIndex={activeIndex} optionId={optionId} reduced={reduced} keyboard={keyboard} onHover={setActive} onChoose={choose} />
+                  <p className={styles.keys} aria-hidden="true"><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></p>
+                </div>}
             </motion.div>
         </AnimatePresence>
       </Panel>}

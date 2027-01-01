@@ -1,4 +1,6 @@
 'use client'
+import { Skeleton } from '../../components/feedback/skeleton/skeleton'
+import { Alert } from '../../components/feedback/alert/alert'
 import { AnimatePresence, motion } from 'motion/react'
 import { CalendarDays, Moon, Network, Sun, UserPlus, Users } from 'lucide-react'
 import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
@@ -25,6 +27,7 @@ import {
 import { descendants, OrgChart } from './team-directory-org'
 import { Profile, StatusBadge } from './team-directory-profile'
 import { TimeOff } from './team-directory-timeoff'
+import { useReturnFocus } from '../../components/kit/kit'
 import css from './team-directory.module.css'
 
 export type { DirectoryOffice, DirectoryPerson, TimeOffRequest }
@@ -50,6 +53,10 @@ export type TeamDirectoryProps = {
   onManagerChange?: (personId: string, managerId: string) => void
   /** Called when a time off request is approved or declined. */
   onTimeOffDecision?: (requestId: string, decision: 'approved' | 'declined') => void
+  /** `loading` shows a placeholder and `error` offers a retry while the directory is fetched. */
+  status?: 'ready' | 'loading' | 'error'
+  /** Called when the person asks to load again after an error. */
+  onRetry?: () => void
 }
 
 type Notice = { open: boolean; title: string; description?: string; undo?: () => void }
@@ -99,6 +106,7 @@ function InviteDialog({ open, onOpenChange, teams, offices, taken, onInvite }: {
   const [error, setError] = useState('')
   const [status, setStatus] = useState<ButtonStatus>('idle')
   const later = useTimeout()
+  const back = useReturnFocus()
   const close = (next: boolean) => {
     onOpenChange(next)
     if (!next) { setEmail(''); setError(''); setStatus('idle') }
@@ -117,7 +125,7 @@ function InviteDialog({ open, onOpenChange, teams, offices, taken, onInvite }: {
   }
   return (
     <Dialog open={open} onOpenChange={close}>
-      <DialogContent title="Invite a teammate" description="Demo: the invite is added here and no email is sent." size="sm">
+      <DialogContent title="Invite a teammate" description="Demo: the invite is added here and no email is sent." size="sm" {...back.dialog}>
         <form className={css.invite} onSubmit={submit} noValidate>
           <Input label="Work email" type="email" value={email} error={error} autoComplete="off" onChange={(e) => { setEmail(e.target.value); setError('') }} />
           <Select label="Team" value={team} onValueChange={setTeam} options={teams.map((t) => ({ value: t, label: t }))} />
@@ -135,8 +143,10 @@ function InviteDialog({ open, onOpenChange, teams, offices, taken, onInvite }: {
 /** A company directory: people by office and team, a draggable org chart, time off approvals and a profile panel. */
 export function TeamDirectory({
   brand = 'Northline', people: initialPeople = samplePeople, offices = sampleOffices, requests: initialRequests = sampleRequests,
-  viewerId = 'maya', defaultPage = 'people', defaultLayout = 'cards', onInvite, onManagerChange, onTimeOffDecision,
+  viewerId = 'maya', defaultPage = 'people', defaultLayout = 'cards', onInvite, onManagerChange, onTimeOffDecision, status: feed = 'ready', onRetry,
 }: TeamDirectoryProps) {
+  const [retried, setRetried] = useState(false)
+  const load = retried ? 'ready' : feed
   const [people, setPeople] = useState(initialPeople)
   const [requests, setRequests] = useState(initialRequests)
   const [page, setPage] = useState<string>(defaultPage)
@@ -201,7 +211,8 @@ export function TeamDirectory({
     say({ title: `Invite added for ${next.email}`, description: 'Demo: no email was sent.', undo: () => { setPeople((all) => all.filter((p) => p.id !== id)); setSelected((s) => (s === id ? null : s)) } })
   }
 
-  const open = (id: string) => setSelected(id)
+  const panelBack = useReturnFocus()
+  const open = (id: string) => { panelBack.remember(); setSelected(id) }
 
   const officeTiles = [
     { id: 'all', name: 'All offices', time: null, detail: `${people.length} people`, day: true },
@@ -332,6 +343,14 @@ export function TeamDirectory({
   const current = people.find((p) => p.id === selected)
   const commands = people.map((p) => ({ id: p.id, label: p.name, group: p.team, description: p.role }))
 
+  const placeholder = load === 'loading' ? <Skeleton label="Loading directory" variant="rows" lines={8} />
+    : (
+      <Alert tone="danger" title="The directory did not load" action={<Button variant="secondary" size="sm" onClick={() => { setRetried(true); onRetry?.() }}>Try again</Button>}>
+        Check your connection and load it again.
+      </Alert>
+    )
+  const loaded = (items: NavItem[]) => (load === 'ready' ? items : items.map((item) => ({ ...item, content: placeholder, actions: undefined, tabs: undefined, flush: false })))
+
   return (
     <div
       className={css.root}
@@ -343,7 +362,7 @@ export function TeamDirectory({
       <AppShell
         brand={brand}
         height="full"
-        items={items}
+        items={loaded(items)}
         page={page}
         onPageChange={setPage}
         search={<ShellSearch label="Find people" placeholder="Search by name" items={commands} onSelect={(item) => open(item.id)} />}
@@ -371,7 +390,7 @@ export function TeamDirectory({
             />
           ),
         } : null}
-        onPanelClose={() => setSelected(null)}
+        onPanelClose={() => { setSelected(null); panelBack.restore() }}
       />
       <InviteDialog open={inviting} onOpenChange={setInviting} teams={teams.filter((t) => t !== 'Leadership')} offices={offices} taken={people.map((p) => p.email)} onInvite={invite} />
       <div className={css.toastSlot}>

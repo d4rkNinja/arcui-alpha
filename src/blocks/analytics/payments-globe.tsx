@@ -12,6 +12,7 @@ import { InlineCounter } from '../../components/kit/kit'
 import { Button } from '../../components/actions/button/button'
 import { DAY_MINUTES, GLOBE_CITIES, GLOBE_TX, HQ, LIVE_MINUTE, PLAN_PRICES, globeDots, pickCity, type GlobeCity, type GlobeTx } from './payments-globe-data'
 import s from './payments-globe.module.css'
+import { BlockState, type BlockStatus } from '../dashboards/stat-row-state'
 
 export interface PaymentsGlobeProps {
   /** Heading of the panel. */
@@ -24,6 +25,10 @@ export interface PaymentsGlobeProps {
   cities?: GlobeCity[]
   /** Payments sorted by minute of the day. The default is labelled sample data. */
   payments?: GlobeTx[]
+  /** Which data state to show over the block's data. */
+  status?: BlockStatus
+  /** Called by the retry button of the failed state. */
+  onRetry?: () => void
 }
 
 type Mode = 'live' | 'replay' | 'scrub'
@@ -67,7 +72,15 @@ const money = (v: number) => `$${Math.round(v).toLocaleString('en-US')}`
 const clock = (minute: number) => `${String(Math.floor(minute / 60) % 24).padStart(2, '0')}:${String(Math.floor(minute % 60)).padStart(2, '0')}`
 
 /** A dotted globe where payments arc home to headquarters. Drag to spin it, pick a city to face it, and scrub or replay the day. */
-export function PaymentsGlobe({ title = 'Payments today', autoRotate = true, livePayments = true, cities = GLOBE_CITIES, payments = GLOBE_TX }: PaymentsGlobeProps) {
+/** Rebuilds when records arrive or go away, so nothing seeded from the placeholder data survives. */
+export function PaymentsGlobe(props: PaymentsGlobeProps) {
+  return <GlobeView key={props.payments?.length === 0 || props.cities?.length === 0 ? 'blank' : 'data'} {...props} />
+}
+
+function GlobeView({ status: dataStatus = 'ready', onRetry, title = 'Payments today', autoRotate = true, livePayments = true, cities: cityInput = GLOBE_CITIES, payments: paymentInput = GLOBE_TX }: PaymentsGlobeProps) {
+  const blank = !cityInput.length || !paymentInput.length
+  const cities = blank ? GLOBE_CITIES : cityInput
+  const payments = blank ? GLOBE_TX : paymentInput
   const reduced = useReducedMotion()
   const [t, setT] = useState(LIVE_MINUTE)
   const [mode, setMode] = useState<Mode>('live')
@@ -417,6 +430,7 @@ export function PaymentsGlobe({ title = 'Payments today', autoRotate = true, liv
         <p className={s.sub}>Sample data, times in UTC. Live payments are simulated.</p>
       </header>
 
+      <BlockState status={dataStatus} onRetry={onRetry} blank={blank} subject="payments" emptyTitle="No payments yet today" emptyDescription="Cities light up as payments arrive.">
       <div className={s.layout}>
         <div className={s.main}>
           <div
@@ -517,6 +531,7 @@ export function PaymentsGlobe({ title = 'Payments today', autoRotate = true, liv
           </div>
         </div>
       </div>
+      </BlockState>
       <span className={s.srOnly} role="status" aria-live="polite">{status}</span>
     </section>
   )

@@ -1,5 +1,6 @@
 .scene {
   display: grid;
+  justify-items: center;
   gap: var(--space-3);
   width: min(100%, calc(var(--unit) * 100));
   min-width: 0;
@@ -8,6 +9,8 @@
 
 .panel {
   display: grid;
+  width: 100%;
+  box-sizing: border-box;
   gap: var(--space-3);
   min-width: 0;
   padding: var(--card-pad);

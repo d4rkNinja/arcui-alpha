@@ -20,6 +20,10 @@ import { RegionMap } from './components/ui-system/blocks/analytics/region-map'
 <RegionMap />
 ```
 
+## Variants
+
+- `status`: `BlockStatus`
+
 ## Props
 
 ### RegionMap
@@ -32,14 +36,16 @@ import { RegionMap } from './components/ui-system/blocks/analytics/region-map'
 | `description` | `string` | `'Sample data, trailing 12 months to Sep 2026.'` | Line under the heading. Pass an empty string to hide it. |
 | `onRegionOpen` | `(id: string \| null) => void` |  | Called when a region is opened, with its id, or with null when the map returns. |
 | `onMetricChange` | `(id: RegionMetricId) => void` |  | Called after the measure changes. |
-| `areas` | `RegionArea[]` | `regionAreas` | The maps to choose from. The default is labelled sample data. |
+| `areas` | `RegionArea[]` |  | The maps to choose from. The default is labelled sample data. |
 | `className` | `string` |  | Class on the root element. |
+| `status` | `BlockStatus` | `'ready'` | Which data state to show over the block's data. |
+| `onRetry` | `() => void` |  | Called by the retry button of the failed state. |
 
 ## Composition
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`, `segmented-control`, `select`.
+Built from: `button`, `segmented-control`, `select`, `stat-row`.
 
 ## Tokens
 

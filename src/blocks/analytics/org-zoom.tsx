@@ -14,6 +14,7 @@ import { AvatarGroup } from '../../components/data-display/avatar-group/avatar-g
 import { Breadcrumb } from '../../components/navigation/breadcrumb/breadcrumb'
 import { STUDIO, TEAM_HEAD, dueLabel, layoutCompany, projectCount, taskCount, type Rect, type ZoomCompany, type ZoomProject, type ZoomStatus } from './org-zoom-data'
 import s from './org-zoom.module.css'
+import { BlockState, type BlockStatus } from '../dashboards/stat-row-state'
 
 export type { ZoomCompany, ZoomTeam, ZoomProject, ZoomTask } from './org-zoom-data'
 
@@ -22,6 +23,10 @@ export interface OrgZoomProps {
   data?: ZoomCompany
   /** Heading above the map. */
   title?: string
+  /** Which data state to show over the block's data. */
+  status?: BlockStatus
+  /** Called by the retry button of the failed state. */
+  onRetry?: () => void
 }
 
 interface Focus { team: number | null; project: number | null }
@@ -82,7 +87,14 @@ function Tile({ project, data, box, inset, view }: { project: ZoomProject; data:
 }
 
 /** A zoomable map of an organisation. Tiles say more as they grow: progress, then names, then tasks and owners. A readout follows whatever fills the view. */
-export function OrgZoom({ data = STUDIO, title = 'Company map' }: OrgZoomProps) {
+/** Rebuilds when records arrive or go away, so nothing seeded from the placeholder data survives. */
+export function OrgZoom(props: OrgZoomProps) {
+  return <CompanyMap key={props.data?.teams.length === 0 ? 'blank' : 'data'} {...props} />
+}
+
+function CompanyMap({ status = 'ready', onRetry, data: input = STUDIO, title = 'Company map' }: OrgZoomProps) {
+  const blank = input.teams.length === 0
+  const data = blank ? STUDIO : input
   const uid = useId()
   const reduced = useReducedMotion()
   const stage = useRef<HTMLDivElement>(null)
@@ -340,9 +352,10 @@ export function OrgZoom({ data = STUDIO, title = 'Company map' }: OrgZoomProps) 
     <section className={s.root} aria-labelledby={`${uid}-title`}>
       <header className={s.head}>
         <h3 id={`${uid}-title`} className={s.title}>{title}</h3>
-        <p className={s.sub}>{data.teams.length} teams, {projectCount(data)} projects, {taskCount(data)} tasks. Sample data.</p>
+        <p className={s.sub}>{blank ? 'No teams yet. Sample data.' : <>{data.teams.length} teams, {projectCount(data)} projects, {taskCount(data)} tasks. Sample data.</>}</p>
       </header>
 
+      <BlockState status={status} onRetry={onRetry} blank={blank} subject="the company map" emptyTitle="No teams yet" emptyDescription="Tiles appear once a team has a project.">
       <div className={s.body}>
         <div className={s.map}>
           <div className={s.bar}>
@@ -450,6 +463,7 @@ export function OrgZoom({ data = STUDIO, title = 'Company map' }: OrgZoomProps) 
           </div>
         </aside>
       </div>
+      </BlockState>
       <span className={s.srOnly} role="status" aria-live="polite">{announce}</span>
     </section>
   )

@@ -70,7 +70,7 @@ Built from: `button`.
 
 ## Tokens
 
-`--accent-line`, `--accent-soft`, `--border-strong`, `--card-edge`, `--card-pad`, `--card-shadow`, `--chip-radius`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-height`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-panel`, `--shadow-resting`, `--surface`, `--surface-muted`, `--text-muted`
+`--accent-line`, `--accent-soft`, `--card-edge`, `--card-pad`, `--card-shadow`, `--chip-radius`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-height`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-panel`, `--shadow-resting`, `--surface`, `--surface-muted`, `--text-muted`
 
 ## Density
 

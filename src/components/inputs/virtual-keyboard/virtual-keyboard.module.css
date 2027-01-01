@@ -17,6 +17,9 @@
 
 .output {
   min-height: calc(var(--unit) * 20);
+  /* The placeholder and short text sit in the middle; long text starts at the top and scrolls. */
+  display: grid;
+  align-content: safe center;
   max-height: calc(var(--space-16) * 2);
   overflow-y: auto;
   padding: var(--space-3);
@@ -27,6 +30,9 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   border-radius: var(--radius-panel);
+  /* A field at rest too, so the typed text has a visible home before the first key. */
+  background: var(--field-bg);
+  box-shadow: inset 0 0 0 var(--border-width) var(--field-border), var(--field-shadow);
 }
 .output:focus-visible {
   outline: var(--border-width-thick) solid var(--accent);
@@ -82,7 +88,8 @@
   height: 100%;
   padding: 0;
   border: 0;
-  border-radius: var(--radius-control);
+  /* Follows the brand up to a third of the key, so a round brand never turns keycaps into circles. */
+  border-radius: min(var(--radius-control), calc(var(--kw) * 0.3));
   background: var(--border-strong);
   box-shadow: 0 0 0 var(--border-width) var(--ring), var(--shadow-control);
   color: var(--foreground);

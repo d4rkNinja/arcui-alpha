@@ -51,7 +51,7 @@ Used by: `marketing-site`.
 
 ## Tokens
 
-`--accent`, `--accent-foreground`, `--accent-soft`, `--border-strong`, `--control-height-lg`, `--control-height-sm`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--shadow-raised`, `--success`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--accent-soft`, `--border-strong`, `--control-height-lg`, `--control-height-sm`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--shadow-raised`, `--success`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`
 
 ## Density
 

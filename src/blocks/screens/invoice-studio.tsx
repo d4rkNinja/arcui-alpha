@@ -1,4 +1,6 @@
 'use client'
+import { Skeleton } from '../../components/feedback/skeleton/skeleton'
+import { Alert } from '../../components/feedback/alert/alert'
 import { motion } from 'motion/react'
 import { ArrowLeft, Banknote, BellRing, Copy, Download, FileText, Plus, Send, SlidersHorizontal, Trash2, Undo2, Users } from 'lucide-react'
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
@@ -51,6 +53,10 @@ export type InvoiceStudioProps = {
   onSend?: (invoice: Invoice, message: { to: string; message: string }) => void
   /** Called when money is recorded against an invoice. */
   onRecordPayment?: (invoice: Invoice, amount: number) => void
+  /** `loading` shows a placeholder and `error` offers a retry while the invoices is fetched. */
+  status?: 'ready' | 'loading' | 'error'
+  /** Called when the person asks to load again after an error. */
+  onRetry?: () => void
 }
 
 type Filter = 'all' | InvoiceStatus
@@ -59,8 +65,10 @@ type Notice = { open: boolean; title: string; description?: string; undo?: boole
 /** An invoicing workspace: invoices by status beside the invoice itself, with sending, payments, reminders and undo. */
 export function InvoiceStudio({
   brand = 'Northline', invoices: initialInvoices = sampleInvoices, clients = sampleClients, sender = sampleSender,
-  defaultInvoiceId, defaultPage = 'invoices', onSave, onSend, onRecordPayment,
+  defaultInvoiceId, defaultPage = 'invoices', onSave, onSend, onRecordPayment, status: feed = 'ready', onRetry,
 }: InvoiceStudioProps) {
+  const [retried, setRetried] = useState(false)
+  const load = retried ? 'ready' : feed
   const [invoices, setInvoices] = useState(initialInvoices)
   const [history, setHistory] = useState<Invoice[][]>([])
   const [selected, setSelected] = useState<string | null>(defaultInvoiceId ?? initialInvoices.find((i) => i.state === 'draft')?.id ?? initialInvoices[0]?.id ?? null)
@@ -334,12 +342,20 @@ export function InvoiceStudio({
     if (event.key.toLowerCase() === 'n') { event.preventDefault(); add() }
   }
 
+  const placeholder = load === 'loading' ? <Skeleton label="Loading invoices" variant="rows" lines={8} />
+    : (
+      <Alert tone="danger" title="Your invoices did not load" action={<Button variant="secondary" size="sm" onClick={() => { setRetried(true); onRetry?.() }}>Try again</Button>}>
+        Check your connection and load it again.
+      </Alert>
+    )
+  const loaded = (items: NavItem[]) => (load === 'ready' ? items : items.map((item) => ({ ...item, content: placeholder, actions: undefined, tabs: undefined, flush: false })))
+
   return (
     <div className={css.root} onKeyDown={onKeyDown}>
       <AppShell
         brand={brand}
         height="full"
-        items={items}
+        items={loaded(items)}
         page={page}
         onPageChange={(next) => { setPage(next); setDetails(false) }}
         footer={<div className={css.account}><span className={css.strong}>{sender.name}</span><span className={css.muted}>Sample data</span></div>}

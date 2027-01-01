@@ -1,4 +1,6 @@
 'use client'
+import { Skeleton } from '../../components/feedback/skeleton/skeleton'
+import { Alert } from '../../components/feedback/alert/alert'
 import { CalendarDays, ChevronLeft, ChevronRight, Link2, Mail, PanelRight, Plus, Video } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useMemo, useState, type FormEvent } from 'react'
@@ -14,7 +16,7 @@ import { Drawer, DrawerContent } from '../../components/overlays/drawer/drawer'
 import { UserMenu } from '../../components/overlays/user-menu/user-menu'
 import { swap } from '../../design-system/motion/presets'
 import { iconSize } from '../../design-system/tokens/tokens'
-import { AppShell, type ShellPanel } from '../navigation/app-shell'
+import { AppShell, type ShellPanel, type NavItem } from '../navigation/app-shell'
 import { WeekGrid } from './week-calendar-grid-part'
 import {
   CalendarList, CalendarNotice, EventForm, InviteList, addDays, byTime, formatDate, formatRange, fromLocalDate, longDay,
@@ -65,6 +67,10 @@ export type WeekCalendarProps = {
   bookingLinks?: BookingLink[]
   /** Meetings already booked through those links. */
   bookings?: Booking[]
+  /** `loading` shows a placeholder and `error` offers a retry while the calendar is fetched. */
+  status?: 'ready' | 'loading' | 'error'
+  /** Called when the person asks to load again after an error. */
+  onRetry?: () => void
 }
 
 export function WeekCalendar({
@@ -77,8 +83,10 @@ export function WeekCalendar({
   workspace = 'Northline',
   user = { name: 'Alex Moreno', email: 'alex@northline.example' },
   bookingLinks = sampleLinks,
-  bookings = sampleBookings,
+  bookings = sampleBookings, status = 'ready', onRetry,
 }: WeekCalendarProps) {
+  const [retried, setRetried] = useState(false)
+  const load = retried ? 'ready' : status
   const store = useCalendarEvents(defaultEvents, onEventsChange)
   const [view, setView] = useState<'week' | 'day'>(defaultView)
   const [anchor, setAnchor] = useState(today)
@@ -203,7 +211,7 @@ export function WeekCalendar({
           </div>
           <div className={styles.steps}>
             <Button iconOnly size="sm" variant="ghost" aria-label="Previous dates" onClick={() => step(-1)}><ChevronLeft size={iconSize.md} aria-hidden="true" /></Button>
-            <Button size="sm" variant="secondary" onClick={() => goTo(today)}>Today</Button>
+            <Button size="sm" variant="secondary" className={styles.todayButton} onClick={() => goTo(today)}>Today</Button>
             <Button iconOnly size="sm" variant="ghost" aria-label="Next dates" onClick={() => step(1)}><ChevronRight size={iconSize.md} aria-hidden="true" /></Button>
           </div>
           <SegmentedControl label="View" value={view} onValueChange={(v) => { setDirection(0); setView(v as 'week' | 'day') }} options={[{ value: 'week', label: gridWidth < FULL_WEEK ? '3 days' : 'Week' }, { value: 'day', label: 'Day' }]} />
@@ -281,6 +289,14 @@ export function WeekCalendar({
     </div>
   )
 
+  const placeholder = load === 'loading' ? <Skeleton label="Loading calendar" variant="rows" lines={8} />
+    : (
+      <Alert tone="danger" title="The calendar did not load" action={<Button variant="secondary" size="sm" onClick={() => { setRetried(true); onRetry?.() }}>Try again</Button>}>
+        Check your connection and load it again.
+      </Alert>
+    )
+  const loaded = (items: NavItem[]) => (load === 'ready' ? items : items.map((item) => ({ ...item, content: placeholder, actions: undefined, tabs: undefined, flush: false })))
+
   return (
     <>
       <AppShell
@@ -289,7 +305,7 @@ export function WeekCalendar({
         footer={<UserMenu user={user} showName showTheme={false} align="start" />}
         panel={panel}
         onPanelClose={close}
-        items={[
+        items={loaded([
           {
             id: 'calendar',
             label: 'Calendar',
@@ -312,7 +328,7 @@ export function WeekCalendar({
             actions: <Button size="sm" onClick={() => setCreatingLink(true)}><Plus size={iconSize.sm} aria-hidden="true" /> New link</Button>,
             content: bookingPage,
           },
-        ]}
+        ])}
       />
       <NewLink open={creatingLink} onOpenChange={setCreatingLink} taken={links.map((l) => l.slug)} onCreate={(link) => setLinks((all) => [...all, link])} />
       <CalendarNotice store={store} />

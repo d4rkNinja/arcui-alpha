@@ -6,7 +6,8 @@ export function niceTicks(min: number, max: number, count = 4): number[] {
   if (min === max) max = min + 1
   const raw = (max - min) / count
   const mag = 10 ** Math.floor(Math.log10(raw))
-  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw)!
+  // Quarter steps (0.25, 0.5, 0.75) read as 0.3 and 0.8 once a label rounds to one decimal, so 2.5 starts at whole units.
+  const step = [1, 2, 2.5, 5, 10].filter((m) => m !== 2.5 || mag >= 1).map((m) => m * mag).find((s) => s >= raw)!
   const start = Math.floor(min / step) * step
   const ticks: number[] = []
   for (let v = start; v < max + step * 0.999; v += step) ticks.push(Number(v.toFixed(10)))

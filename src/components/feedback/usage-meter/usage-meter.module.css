@@ -2,6 +2,9 @@
 /* Categories are steps of the accent, strongest first, so the meter reads as one allowance rather than a rainbow. Free space is the track itself. */
 .meter { --segment-0: var(--accent); --segment-1: color-mix(in oklab, var(--accent) 62%, var(--surface)); --segment-2: color-mix(in oklab, var(--accent) 36%, var(--surface)); --segment-3: color-mix(in oklab, var(--accent) 22%, var(--surface)); display: grid; min-width: 0; gap: var(--space-4); color: var(--foreground); }
 .top { display: flex; min-width: 0; min-height: calc(var(--unit) * 7); align-items: center; justify-content: space-between; gap: var(--space-3); }
+/* A long name takes the whole line and the status drops under it, instead of squeezing the name into a column. */
+.top { flex-wrap: wrap; }
+.top > .title { flex: 1 1 calc(var(--unit) * 40); }
 /* A long label wraps beside the status mark instead of hiding its end. */
 .title { min-width: 0; color: var(--foreground); font-size: var(--text-base); font-weight: var(--weight-medium); letter-spacing: var(--tracking-body); line-height: var(--leading-body); text-wrap: balance; }
 

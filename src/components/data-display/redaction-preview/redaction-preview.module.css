@@ -26,7 +26,11 @@
 .layer[data-visible] { opacity: 1; pointer-events: auto; transition: opacity var(--duration-fast) var(--ease-enter) var(--duration-instant); }
 .text { grid-area: 1 / 1; min-width: 0; overflow-wrap: anywhere; line-height: var(--leading-relaxed); }
 .text[data-hidden] { visibility: hidden; }
-.edit { grid-area: 1 / 1; box-sizing: border-box; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: transparent; color: var(--foreground); font: inherit; line-height: var(--leading-relaxed); resize: none; outline-offset: var(--space-1); }
+.mirror { grid-area: 1 / 1; min-width: 0; visibility: hidden; white-space: pre-wrap; overflow-wrap: break-word; line-height: var(--leading-relaxed); pointer-events: none; }
+.edit { grid-area: 1 / 1; overflow: hidden; box-sizing: border-box; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: transparent; color: var(--foreground); font: inherit; letter-spacing: inherit; line-height: var(--leading-relaxed); resize: none; outline-offset: var(--space-1); }
+/* The field has no border of its own, so the whole message box shows where typing goes. */
+.message:has(.edit:focus-visible) { outline: var(--focus-outline-width) solid var(--accent); outline-offset: var(--focus-outline-offset); }
+.edit:focus-visible { outline: none; }
 .mark { padding: 0 var(--space-1); border-radius: var(--radius-xs); background: transparent; color: inherit; transition: background-color var(--duration-standard) var(--ease-standard); }
 .mark[data-on] { background: color-mix(in oklab, var(--tone) 18%, var(--surface)); }
 .token { display: inline-block; padding: 0 var(--space-1); border-radius: var(--radius-xs); background: color-mix(in oklab, var(--tone) 16%, var(--surface)); color: color-mix(in oklab, var(--tone) 70%, var(--foreground)); font: var(--weight-regular) var(--text-xs) / var(--leading-relaxed) var(--font-mono); overflow-wrap: anywhere; }

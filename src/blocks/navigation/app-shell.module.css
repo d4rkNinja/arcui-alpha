@@ -5,6 +5,12 @@
 /* The sidebar changes width in one step: the person asked for it, and reflowing every chart on every frame would stutter. */
 .side { display: none; width: var(--width-sidebar); flex: none; border-inline-end: var(--border-width) solid var(--border); background: var(--surface); }
 .shell[data-rail] .side { width: calc(var(--control-height-md) + var(--space-3) * 2); }
+/* Two identical fades under two names, so each collapse and each expand starts it again. The surface stays put; only its contents swap. */
+.shell[data-swap="rail"] .side > * > * { animation: swap-rail var(--duration-standard) var(--ease-standard); }
+.shell[data-swap="full"] .side > * > * { animation: swap-full var(--duration-standard) var(--ease-standard); }
+@keyframes swap-rail { from { opacity: 0; } }
+@keyframes swap-full { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .shell[data-swap] .side > * > * { animation: none; } }
 .sideInner { position: sticky; top: 0; display: flex; flex-direction: column; box-sizing: border-box; height: 100%; max-height: 100dvh; padding: var(--space-2) 0 0; }
 .shell[data-height="full"] .sideInner { position: static; max-height: none; }
 
@@ -112,7 +118,8 @@ button.group:hover { color: var(--foreground); }
 @container (max-width: 480px) {
   .content { padding: var(--space-4) var(--space-3); }
 }
-@media (pointer: coarse) { .link, button.group, .tile { min-height: var(--touch-target); } }
+/* The line tabs style sets their height more specifically than its own touch rule, so the shell states the touch size. */
+@media (pointer: coarse) { .link, button.group, .tile, .tabs [role="tab"] { min-height: var(--touch-target); } }
 @media (prefers-reduced-motion: reduce) { .link, .icon, .group svg, .caret { transition: none; } }
 
 /* Custom navigation supplies its own brand, fold button and scroll container. */

@@ -293,3 +293,13 @@ export function ZoomLens({
     </div>
   )
 }
+
+/** Preview: the plan with zoom presets and a line saying how to work the lens. */
+export function ZoomLensDemo() {
+  return (
+    <div className={styles.demo} data-house="">
+      <ZoomLens showControls defaultZoom={2} mode="drag" />
+      <p className={styles.demoNote}>Drag the lens or use the arrow keys. Scroll, pinch or press plus and minus to zoom.</p>
+    </div>
+  )
+}

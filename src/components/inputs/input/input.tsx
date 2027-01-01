@@ -4,10 +4,11 @@
 import { RollingDigit } from "../../data-display/animated-counter/animated-counter";
 import { forwardRef, useCallback, useEffect, useId, useRef, useState } from "react";
 import type { InputHTMLAttributes, ReactNode } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { animate, AnimatePresence, motion } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
-import { pop } from "../../../design-system/motion/presets";
+import { pop, shake } from "../../../design-system/motion/presets";
+import { pathDraw } from "../../../design-system/motion/primitives";
 import styles from "./input.module.css";
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
@@ -109,7 +110,17 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   const invalid = error ? true : props["aria-invalid"];
   const adorned = Boolean(leading || trailing || clearable || showCount || success !== undefined || loading !== undefined);
   const control = <input {...props} id={controlId} ref={setRefs} className={[styles.input, className].filter(Boolean).join(" ")} aria-invalid={invalid} aria-busy={loading || undefined} aria-describedby={describedBy} onInput={event => { setTyped(event.currentTarget.value); onInput?.(event); }} />;
-  const status = loading ? "loading" : invalid && invalid !== "false" ? "invalid" : success ? "success" : null;
+  const wrong = Boolean(invalid && invalid !== "false");
+  const reduced = !!useReducedMotion();
+  const shell = useRef<HTMLDivElement>(null);
+  // One shake at the moment a value is refused: never on mount, and not again while it stays wrong.
+  const wasWrong = useRef(wrong);
+  useEffect(() => {
+    const field = shell.current ?? node.current;
+    if (wrong && !wasWrong.current && !reduced && field) animate(field, { x: shake.animate.x }, shake.transition);
+    wasWrong.current = wrong;
+  }, [wrong, reduced]);
+  const status = loading ? "loading" : wrong ? "invalid" : success ? "success" : null;
   const canClear = clearable && value && !props.disabled && !props.readOnly;
 
   return <div className={styles.field}>
@@ -117,7 +128,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
       <label className={styles.label} htmlFor={controlId}>{label}</label>
       {showCount && props.maxLength ? <Count used={value.length} max={props.maxLength} /> : null}
     </div>
-    {adorned ? <div className={styles.shell} data-invalid={invalid === true || invalid === "true" ? "" : undefined} data-disabled={props.disabled ? "" : undefined} data-readonly={props.readOnly ? "" : undefined} onPointerDown={event => { if (event.target === event.currentTarget) { event.preventDefault(); node.current?.focus(); } }}>
+    {adorned ? <div ref={shell} className={styles.shell} data-invalid={invalid === true || invalid === "true" ? "" : undefined} data-disabled={props.disabled ? "" : undefined} data-readonly={props.readOnly ? "" : undefined} onPointerDown={event => { if (event.target === event.currentTarget) { event.preventDefault(); node.current?.focus(); } }}>
       {leading && <span className={styles.affix}>{leading}</span>}
       {control}
       {/* The clear button and the status mark leave the way they came; popping them out of flow keeps the value from sliding twice. */}
@@ -125,7 +136,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
       {trailing && <span className={styles.affix}>{trailing}</span>}
       {success !== undefined || loading !== undefined || status ? <span className={styles.status} aria-hidden="true">
         <AnimatePresence initial={false} mode="popLayout">{status ? <motion.span key={status} {...pop} className={styles[status]}>
-          {status === "loading" ? null : <svg viewBox="0 0 24 24"><path d={status === "invalid" ? "M12 7v6M12 17h.01" : "M5 13l4 4L19 7"} /></svg>}
+          {status === "loading" ? null : <svg viewBox="0 0 24 24"><motion.path d={status === "invalid" ? "M12 7v6M12 17h.01" : "M5 13l4 4L19 7"} {...pathDraw({ reduced, wait: motionTokens.duration.instant })} /></svg>}
         </motion.span> : null}</AnimatePresence>
       </span> : null}
     </div> : control}

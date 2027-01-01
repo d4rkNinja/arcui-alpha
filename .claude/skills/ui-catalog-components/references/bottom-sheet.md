@@ -48,6 +48,7 @@ export function TripSheet() {
 | `initialDetent` | `number` |  | Index into the sorted detents the sheet opens at. Defaults to the smallest. |
 | `onDetentChange` | `(index: number) => void` |  |  |
 | `closeLabel` | `string` |  |  |
+| `onEscapeKeyDown` | `(event: globalThis.KeyboardEvent) => void` |  | Runs before Escape closes the sheet. Call preventDefault to keep it open, for example to step back a page. |
 | `className` | `string` |  |  |
 | `children` (required) | `ReactNode` |  |  |
 

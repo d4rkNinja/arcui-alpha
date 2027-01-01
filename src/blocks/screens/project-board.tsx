@@ -1,4 +1,6 @@
 'use client'
+import { Skeleton } from '../../components/feedback/skeleton/skeleton'
+import { Alert } from '../../components/feedback/alert/alert'
 import { FolderKanban, ListChecks, Plus, Trash2 } from 'lucide-react'
 import { useRef, useState, type FormEvent } from 'react'
 import { Button } from '../../components/actions/button/button'
@@ -21,6 +23,7 @@ import {
 import { ActivityList, Overview } from './project-board-overview'
 import { TaskDetail } from './project-board-panel'
 import { TaskList, TaskRow } from './project-board-tasks'
+import { useReturnFocus } from '../../components/kit/kit'
 import css from './project-board.module.css'
 
 export type { BoardActivity, BoardProject, BoardTask }
@@ -44,6 +47,10 @@ export type ProjectBoardProps = {
   onTaskChange?: (task: BoardTask) => void
   /** Called when a task changes stage. */
   onTaskMove?: (task: BoardTask) => void
+  /** `loading` shows a placeholder and `error` offers a retry while the project is fetched. */
+  status?: 'ready' | 'loading' | 'error'
+  /** Called when the person asks to load again after an error. */
+  onRetry?: () => void
 }
 
 type Notice = { open: boolean; title: string; description?: string; undo?: () => void }
@@ -65,6 +72,7 @@ function NewTask({ open, onOpenChange, project, milestone, viewer, onCreate }: {
   const [pickedMilestone, setMilestone] = useState<string>()
   const [assignee, setAssignee] = useState<string>()
   const [error, setError] = useState('')
+  const back = useReturnFocus()
   const close = (next: boolean) => {
     onOpenChange(next)
     if (!next) { setTitle(''); setError(''); setMilestone(undefined); setAssignee(undefined) }
@@ -77,7 +85,7 @@ function NewTask({ open, onOpenChange, project, milestone, viewer, onCreate }: {
   }
   return (
     <Dialog open={open} onOpenChange={close}>
-      <DialogContent title="New task" description={project.name} size="sm">
+      <DialogContent title="New task" description={project.name} size="sm" {...back.dialog}>
         <form className={css.newTask} onSubmit={submit} noValidate>
           <Input label="Title" value={title} error={error} autoComplete="off" onChange={(e) => { setTitle(e.target.value); setError('') }} />
           <Select label="Milestone" value={pickedMilestone ?? milestone} onValueChange={setMilestone} options={project.milestones.map((m) => ({ value: m.id, label: m.name }))} />
@@ -95,8 +103,10 @@ function NewTask({ open, onOpenChange, project, milestone, viewer, onCreate }: {
 /** A project workspace: progress and milestones, a task list you drag between stages, activity, and a task panel. */
 export function ProjectBoard({
   brand = 'Northline', projects: initialProjects = sampleProjects, tasks: initialTasks = sampleTasks, activity: initialActivity = sampleActivity,
-  viewer = sampleViewer, defaultProject, defaultTab = 'overview', onTaskChange, onTaskMove,
+  viewer = sampleViewer, defaultProject, defaultTab = 'overview', onTaskChange, onTaskMove, status = 'ready', onRetry,
 }: ProjectBoardProps) {
+  const [retried, setRetried] = useState(false)
+  const load = retried ? 'ready' : status
   const first = initialProjects.find((p) => p.id === defaultProject) ?? initialProjects[0]
   const [projects, setProjects] = useState(initialProjects)
   const [tasks, setTasks] = useState(initialTasks)
@@ -112,6 +122,8 @@ export function ProjectBoard({
   const [creating, setCreating] = useState(false)
   const [notice, setNotice] = useState<Notice | null>(null)
   const [announce, setAnnounce] = useState('')
+  const panelBack = useReturnFocus()
+  const openTask = (id: string) => { panelBack.remember(); setSelected(id) }
   const counter = useRef(0)
 
   const project = projects.find((p) => p.id === page) ?? projects.find((p) => p.id === tasks.find((t) => t.id === selected)?.projectId) ?? first
@@ -209,7 +221,7 @@ export function ProjectBoard({
       {filtered.length === 0 ? (
         <EmptyState icon={<ListChecks size={iconSize.lg} />} title="No tasks match" description="Clear the filters to see the whole project." action={<Button variant="secondary" size="sm" onClick={clear}>Clear filters</Button>} />
       ) : (
-        <TaskList tasks={filtered} selected={selected} onOpen={setSelected} onToggle={toggle} onArrange={arrangeFrom} onSettle={settle} />
+        <TaskList tasks={filtered} selected={selected} onOpen={openTask} onToggle={toggle} onArrange={arrangeFrom} onSettle={settle} />
       )}
       <p className={css.quiet}>Drag a row past a heading to change its stage. Keys: Alt and arrows move, X completes, Enter opens.</p>
       <p className={css.srOnly} role="status">{announce}</p>
@@ -287,7 +299,7 @@ export function ProjectBoard({
             <Overview
               project={project} tasks={mine} activity={history} milestone={milestone}
               onMilestone={(id) => setMilestones((all) => ({ ...all, [project.id]: id }))}
-              selected={selected} onOpen={setSelected} onToggle={toggle}
+              selected={selected} onOpen={openTask} onToggle={toggle}
               onShowTasks={() => { clear(); setScope(milestone); setTab('tasks') }}
               onShowActivity={() => setTab('activity')}
             />
@@ -302,12 +314,20 @@ export function ProjectBoard({
   const task = tasks.find((t) => t.id === selected)
   const owner = task && projects.find((p) => p.id === task.projectId)
 
+  const placeholder = load === 'loading' ? <Skeleton label="Loading project" variant="rows" lines={8} />
+    : (
+      <Alert tone="danger" title="This project did not load" action={<Button variant="secondary" size="sm" onClick={() => { setRetried(true); onRetry?.() }}>Try again</Button>}>
+        Check your connection and load it again.
+      </Alert>
+    )
+  const loaded = (items: NavItem[]) => (load === 'ready' ? items : items.map((item) => ({ ...item, content: placeholder, actions: undefined, tabs: undefined, flush: false })))
+
   return (
     <div className={css.root} data-panel={task ? '' : undefined}>
       <AppShell
         brand={brand}
         height="full"
-        items={items}
+        items={loaded(items)}
         page={page}
         onPageChange={(next) => { setPage(next); setTab('overview'); clear() }}
         tab={tab}
@@ -350,7 +370,7 @@ export function ProjectBoard({
             </>
           ),
         } : null}
-        onPanelClose={() => setSelected(null)}
+        onPanelClose={() => { setSelected(null); panelBack.restore() }}
       />
       <NewTask open={creating} onOpenChange={setCreating} project={project} milestone={milestone} viewer={viewer} onCreate={create} />
       <div className={css.toastSlot}>

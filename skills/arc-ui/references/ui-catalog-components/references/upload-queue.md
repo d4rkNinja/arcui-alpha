@@ -63,6 +63,7 @@ Follows the density mode through `--card-pad`, `--radius-panel`, `--radius-surfa
 ## Responsive
 
 - Has breakpoints for narrow screens.
+- Grows targets to 44px on touch screens.
 
 ## Anti-patterns
 

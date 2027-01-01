@@ -44,7 +44,7 @@
 .list > li + li { border-top: var(--border-width) solid var(--border-subtle); }
 .entry { display: flex; align-items: center; gap: var(--space-3); padding-block: var(--space-3); }
 .entryIcon { display: grid; flex: none; place-items: center; color: var(--text-muted); }
-.entryText { display: flex; flex: 1 1 0; flex-direction: column; min-width: 0; }
+.entryText { display: flex; flex: 1 1 0; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
 .meta { color: var(--text-secondary); font-size: var(--text-sm); }
 .amount { flex: none; font-variant-numeric: tabular-nums; }
 .incoming { color: var(--success); }

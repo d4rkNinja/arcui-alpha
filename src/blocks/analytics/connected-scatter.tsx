@@ -12,6 +12,7 @@ import SegmentedControl from '../../components/inputs/segmented-control/segmente
 import { cx } from '../../utilities/cx'
 import { scatterMonths, scatterSeries, scatterXAxis, scatterYAxis, type ScatterAxis, type ScatterPoint, type ScatterSeries } from './connected-scatter-data'
 import s from './connected-scatter.module.css'
+import { BlockState, type BlockStatus } from '../dashboards/stat-row-state'
 
 export interface ConnectedScatterProps {
   /** Series to switch between. Every series needs the same number of points so the path can morph. */
@@ -36,6 +37,10 @@ export interface ConnectedScatterProps {
   onMonthChange?: (index: number) => void
   /** Class on the root element. */
   className?: string
+  /** Which data state to show over the block's data. */
+  status?: BlockStatus
+  /** Called by the retry button of the failed state. */
+  onRetry?: () => void
 }
 
 const thousands = (v: number) => `${v < 0 ? '\u2212' : ''}$${Math.round(Math.abs(v))}K`
@@ -95,11 +100,18 @@ function Num({ value, format }: { value: number; format: (n: number) => string }
 const ratioText = (n: number) => `${n.toFixed(2)}x`
 
 /** Two metrics traced month by month along one path: a readout that counts along, a scrubber and replay, a channel switch that morphs the path, and a shaded zone above the target ratio. Sample data. */
-export function ConnectedScatter({
-  series = scatterSeries, defaultSeries, xAxis = scatterXAxis, yAxis = scatterYAxis, targetRatio = 1.2, months = scatterMonths, formatValue = thousands,
+/** Rebuilds when records arrive or go away, so nothing seeded from the placeholder data survives. */
+export function ConnectedScatter(props: ConnectedScatterProps) {
+  return <ScatterView key={props.series?.length === 0 ? 'blank' : 'data'} {...props} />
+}
+
+function ScatterView({ status = 'ready', onRetry,
+  series: input = scatterSeries, defaultSeries, xAxis = scatterXAxis, yAxis = scatterYAxis, targetRatio = 1.2, months = scatterMonths, formatValue = thousands,
   title = 'Acquisition efficiency', description = 'Monthly spend against the net new ARR it brought in, by channel. Sample data.', onMonthChange, className,
 }: ConnectedScatterProps) {
   const reduced = useReducedMotion()
+  const blank = !input.length || !input[0].points.length
+  const series = blank ? scatterSeries : input
   const headId = useId()
   const clipId = `${useId().replace(/:/g, '')}-clip`
     const [channel, setChannel] = useState(defaultSeries ?? series[0].id)
@@ -118,7 +130,7 @@ export function ConnectedScatter({
     const observer = new ResizeObserver(([entry]) => setWidth(Math.max(240, Math.round(entry.contentRect.width))))
     observer.observe(node)
     return () => observer.disconnect()
-  }, [])
+  }, [blank])
 
   const narrow = width < 480
   const height = narrow ? 300 : 384
@@ -236,6 +248,7 @@ export function ConnectedScatter({
         <SegmentedControl label="Channel" value={channel} onValueChange={pick} options={series.map((x) => ({ value: x.id, label: x.name }))} />
       </header>
 
+      <BlockState status={status} blank={blank} onRetry={onRetry} subject="spend and revenue" className={s.data} emptyTitle="No months to plot yet" emptyDescription="Each channel appears after its first month of spend.">
       <dl className={s.readout}>
         <div><dt>Month</dt><dd>{months[at]}</dd><dd className={s.sub}>{at + 1} of {count}</dd></div>
         <div><dt>{xAxis.name}</dt><dd><Num value={point.x} format={formatValue} /></dd><dd className={s.sub}>{at === 0 ? 'First month' : delta(point.x, first.x)}</dd></div>
@@ -304,6 +317,7 @@ export function ConnectedScatter({
           <p className={s.ends} aria-hidden="true"><span>{months[0]}</span><span>{months[last]}</span></p>
         </div>
       </div>
+      </BlockState>
       <p className={s.sr} role="status" aria-live="polite">{note}</p>
     </section>
   )

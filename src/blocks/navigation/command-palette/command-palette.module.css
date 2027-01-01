@@ -62,6 +62,9 @@
 .result:active { scale: var(--scale-press-wide); }
 /* A row that filtering brings back fades in where it stands. Nothing slides under the highlight. */
 @starting-style { .result { opacity: 0; } }
+/* A group that filtering brings back arrives with its rows. */
+.groupHeading { transition: opacity var(--duration-fast) var(--ease-enter); }
+@starting-style { .groupHeading { opacity: 0; } }
 /* The active row is drawn by the shared highlight; its icon tile fills with the accent. */
 .itemIcon { display: grid; width: calc(var(--unit) * 8); height: calc(var(--unit) * 8); flex: none; place-items: center; overflow: hidden; border-radius: var(--radius-md); background: var(--surface-muted); box-shadow: inset 0 0 0 var(--border-width) var(--ring); color: var(--text-secondary); transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard); }
 .itemIcon svg { width: var(--icon-md); height: var(--icon-md); }
@@ -105,7 +108,9 @@
 }
 /* Touch screens have no arrow keys to hint at. */
 @media (max-width: 480px), (hover: none) { .hints { visibility: hidden; } }
+/* On the narrowest phones the way back is the arrow alone; the group heading and the placeholder still name the page. */
+@media (max-width: 360px) { .crumb > span { display: none; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .result, .itemIcon, .more { transition: none; }
+  .result, .itemIcon, .more, .groupHeading { transition: none; }
 }

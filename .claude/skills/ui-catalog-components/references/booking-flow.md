@@ -72,6 +72,7 @@ Follows the density mode through `--control-height-lg`, `--control-height-md`, `
 
 ## Responsive
 
+- Adapts to its container width.
 - Has breakpoints for narrow screens.
 - Grows targets to 44px on touch screens.
 

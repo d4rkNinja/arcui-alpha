@@ -385,3 +385,8 @@
     animation-duration: calc(var(--loop-spin) * 4);
   }
 }
+@media (pointer: coarse) {
+  .field { min-height: var(--touch-target); }
+  .input { align-self: stretch; height: auto; }
+  .apply, .remove { min-height: var(--touch-target); min-width: var(--touch-target); }
+}

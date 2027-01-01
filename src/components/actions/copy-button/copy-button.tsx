@@ -101,7 +101,8 @@ export function CopyButton({ value, label = "Copy", className, iconOnly = false,
     type="button"
     size={size}
     iconOnly={iconOnly}
-    variant={variant === "plain" ? "ghost" : "secondary"}
+    /* Inside the preview field the button is part of the field, so it drops its own key shape. */
+    variant={variant === "plain" || preview ? "ghost" : "secondary"}
     className={[styles.button, className].filter(Boolean).join(" ")}
     onClick={() => void handleCopy()}
     aria-label={label}

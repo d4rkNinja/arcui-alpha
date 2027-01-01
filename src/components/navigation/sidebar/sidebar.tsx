@@ -41,7 +41,7 @@ export interface SidebarProps {
   children?: ReactNode
   /** Custom footer in place of the sample profile. */
   footer?: ReactNode
-  /** Override the preset palette or follow the parent theme. */
+  /** Force a palette. By default the panel follows the parent theme, except the voice layout, which is dark. */
   appearance?: 'light' | 'dark' | 'inherit'
   /** Additional class on the sidebar. */
   className?: string
@@ -83,7 +83,8 @@ function Workspace({ variant = 'research', brand, items, value, onNavigate, inDr
   const destinations = items ?? [...created, ...(alternateMenus[tab] ?? preset.menu)]
   const selected = value ?? (destinations.some(item => item.id === active) ? active : destinations[0]?.id)
   const visible = destinations.filter(item => item.label.toLowerCase().includes(query))
-  const theme = appearance ?? (variant === 'voice' ? 'dark' : 'light')
+  // Voice is drawn dark by design. Every other layout follows the page, so dark mode never shows a white panel.
+  const theme = appearance ?? (variant === 'voice' ? 'dark' : 'inherit')
   function resize(next: boolean) {
     setSmall(next)
     onCollapsedChange?.(next)

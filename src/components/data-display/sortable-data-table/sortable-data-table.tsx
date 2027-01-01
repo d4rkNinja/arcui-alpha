@@ -91,7 +91,9 @@ function Swap({ value, direction, reduced, className }: { value: string; directi
     if (!node) return;
     let settled = false;
     const measure = () => {
-      const next = node.getBoundingClientRect().width;
+      // The layout width, not the painted box: inside a scaled preview or an entering dialog the box is smaller than the
+      // words, which would squeeze them into each other.
+      const next = parseFloat(getComputedStyle(node).width) || node.offsetWidth;
       if (settled && !reduced) animate(width, next, motionTokens.spring.morph); else width.jump(next);
       settled = true;
     };
@@ -276,9 +278,11 @@ export function SortableDataTable<T extends Record<string, unknown>>({ rows, col
   }
 
   const count = <>
-    <span className={styles.srOnly}>{shownCount} {noun}</span>
+    <span className={styles.srOnly}>{shownCount.toLocaleString("en-US")} {noun}</span>
     <span className={styles.count} data-active={selectedCount > 0 || undefined} aria-hidden="true">
-      <Swap className={styles.number} value={String(shownCount)} direction={countDirection} reduced={reduced} />
+      <Swap className={styles.number} value={shownCount.toLocaleString("en-US")} direction={countDirection} reduced={reduced} />
+      {/* A real space, so the words stay apart however the line is laid out, scaled or copied. */}
+      {' '}
       <Swap value={noun} direction={selectedCount ? 1 : -1} reduced={reduced} />
     </span>
   </>;
@@ -299,7 +303,7 @@ export function SortableDataTable<T extends Record<string, unknown>>({ rows, col
     {title || toolbar ? <div className={styles.top}>
       {title ? <div className={styles.heading}>
         <strong>{title}</strong>
-        <span className={styles.summary}>{loading ? <span>Loading</span> : count}{description ? <span className={styles.note}>{description}</span> : null}</span>
+        <span className={styles.summary}>{loading ? <span>Loading</span> : count}{' '}{description ? <span className={styles.note}>{description}</span> : null}</span>
       </div> : null}
       <AnimatePresence initial={false}>
         {actions && title ? <motion.div key="actions" className={styles.headActions} initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0, transition: reduced ? instant : leave }} transition={reduced ? instant : motionTokens.spring.smooth}>

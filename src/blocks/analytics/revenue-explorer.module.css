@@ -24,6 +24,10 @@
 .chipSum { color: var(--text-secondary); font-weight: var(--weight-medium); }
 .swatch { flex: none; width: var(--space-2); height: var(--space-2); border-radius: 50%; background: var(--swatch); }
 .compare { display: flex; align-items: center; color: var(--text-secondary); }
+/* The switch shares the series chips' height, so the legend row reads as one line of controls. */
+.compare button[role='switch'][type='button'] { align-items: center; min-height: var(--control-height-sm); }
+.compare button[role='switch'][type='button'] > span { margin-block: 0; padding-block: 0; }
+@media (pointer: coarse) { .compare button[role='switch'][type='button'], .chip { min-height: var(--touch-target); } }
 
 .plot { position: relative; outline: none; border-radius: var(--radius-control); touch-action: pan-y; }
 .plot:focus-visible { outline: var(--focus-outline-width) solid var(--accent); outline-offset: var(--space-0-5); }
@@ -56,12 +60,12 @@
 .tipNet { margin-top: var(--space-2); padding-top: var(--space-2); border-top: var(--border-width) solid var(--border-subtle); }
 
 .brush { position: relative; margin: var(--space-3) 0 0; padding: 0 var(--space-3); }
-.brushTrack { position: relative; height: var(--space-12); border-radius: var(--radius-control); touch-action: none; cursor: pointer; }
+.brushTrack { position: relative; height: var(--space-12); border-radius: var(--radius-md); touch-action: none; cursor: pointer; }
 .spark { position: absolute; inset: 0; width: 100%; height: 100%; }
 .sparkLine { fill: none; stroke: var(--text-muted); stroke-width: var(--border-width); opacity: var(--opacity-strong); }
 .sparkFill { fill: color-mix(in oklab, var(--foreground) 5%, transparent); stroke: none; }
 .dim { position: absolute; top: 0; bottom: 0; background: color-mix(in oklab, var(--surface) 62%, transparent); pointer-events: none; }
-.win { position: absolute; top: 0; bottom: 0; border-radius: var(--radius-control); background: color-mix(in oklab, var(--accent) 10%, transparent); box-shadow: inset 0 0 0 var(--border-width) var(--accent-line); cursor: grab; outline: none; touch-action: none; }
+.win { position: absolute; top: 0; bottom: 0; border-radius: var(--radius-md); background: color-mix(in oklab, var(--accent) 10%, transparent); box-shadow: inset 0 0 0 var(--border-width) var(--accent-line); cursor: grab; outline: none; touch-action: none; }
 .win:active { cursor: grabbing; }
 .win:focus-visible, .handle:focus-visible { outline: var(--focus-outline-width) solid var(--accent); outline-offset: var(--space-0-5); }
 .handle { position: absolute; top: 50%; width: var(--space-3); height: var(--space-6); margin-top: calc(var(--space-6) / -2); box-sizing: border-box; border: var(--border-width-thick) solid var(--accent); border-radius: var(--radius-pill); background: var(--surface); cursor: ew-resize; outline: none; touch-action: none; }
@@ -80,3 +84,4 @@
 @media (prefers-reduced-motion: reduce) {
   .xText, .chip { transition: none; }
 }
+.data { display: flex; flex-direction: column; gap: var(--space-5); }

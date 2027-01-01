@@ -17,7 +17,7 @@
 .clip { overflow: hidden; }
 .reasonText { margin: 0; padding-inline-start: var(--space-3); border-inline-start: var(--border-width-thick) solid var(--border-strong); color: var(--text-secondary); }
 .sources { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--unit) * 56)), 1fr)); gap: var(--space-1) var(--space-3); margin: 0 calc(var(--space-2) * -1); padding: 0; list-style: none; }
-.source { display: flex; align-items: center; gap: var(--space-2); min-width: 0; padding: var(--space-1) var(--space-2); border-radius: var(--radius-control); transition: var(--transition-colors); }
+.source { display: flex; align-items: center; gap: var(--space-2); min-width: 0; padding: var(--space-1) var(--space-2); border-radius: var(--radius-panel); transition: var(--transition-colors); }
 .source[data-lit] { background: var(--accent-soft); }
 .srcText { display: flex; min-width: 0; flex-direction: column; line-height: var(--leading-snug); }
 .srcText b { font-weight: var(--weight-medium); }
@@ -46,6 +46,14 @@
 .replyBar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); margin-inline-start: calc(var(--space-2) * -1); }
 .vote[aria-pressed="true"] { background: var(--accent-soft); color: var(--link-accent); }
+/* The actions belong to a finished reply: they keep their room while it streams and arrive one after another when it ends. */
+.actions > * { transition: opacity var(--duration-standard) var(--ease-enter), translate var(--duration-standard) var(--ease-enter); }
+.actions > :nth-child(2) { transition-delay: var(--delay-follow); }
+.actions > :nth-child(3) { transition-delay: calc(var(--delay-follow) * 2); }
+.actions > :nth-child(4) { transition-delay: calc(var(--delay-follow) * 3); }
+.actions > :nth-child(5) { transition-delay: calc(var(--delay-follow) * 4); }
+.actions[data-streaming] > * { opacity: 0; translate: 0 var(--distance-sm); transition: none; }
+@media (prefers-reduced-motion: reduce) { .actions > * { transition: none; translate: none; } }
 .morph { display: inline-grid; place-items: center; }
 .versions { display: inline-flex; align-items: center; gap: var(--space-1); }
 .vnum { display: inline-flex; justify-content: center; min-width: var(--space-8); color: var(--text-secondary); font-variant-numeric: tabular-nums; }

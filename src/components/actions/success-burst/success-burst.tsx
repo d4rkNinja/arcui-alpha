@@ -1,6 +1,6 @@
 'use client'
 import { motion } from 'motion/react'
-import { Check, Loader2 } from 'lucide-react'
+import { Check } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { iconSize, duration, easing } from '../../../design-system/tokens/tokens'
@@ -268,13 +268,13 @@ export function SuccessBurst({
           variant={current === 'error' ? 'danger' : 'primary'}
           className={s.button}
           data-status={current}
-          status={current === 'success' || current === 'error' ? current : 'idle'}
+          status={current === 'pending' ? 'loading' : current}
+          loadingLabel={pendingLabel ?? label}
           successLabel={doneLabel}
           errorLabel={errorLabel}
-          aria-busy={current === 'pending'}
           onClick={press}
         >
-          {current === 'pending' ? <><Loader2 size={iconSize.md} className={s.spinner} aria-hidden="true" />{pendingLabel ?? label}</> : label}
+          {label}
         </Button>
       </motion.span>
       {burst > 0 && createPortal(<canvas ref={canvasRef} className={s.canvas} aria-hidden="true" />, document.body)}

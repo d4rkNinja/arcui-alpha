@@ -289,7 +289,7 @@ export function AnswerCard({ question: initialQuestion = 'How should we roll out
       <div className={s.context}>
         {/* reuse-ok: a quiet inline disclosure for the reasoning */}
         <button type="button" className={s.toggle} aria-expanded={openReason} aria-controls={`${uid}-reason`} onClick={() => setOpenReason(!openReason)}>
-          {phase === 'thinking' ? <span className={s.shimmer}>Reading {sources.length} sources</span> : <span>Thought for {thoughtFor}s</span>}
+          {phase === 'thinking' ? <span className={s.shimmer}>Thinking</span> : <span>Thought for {thoughtFor}s</span>}
           <ChevronDown size={iconSize.sm} aria-hidden className={s.chev} data-open={openReason || undefined} />
         </button>
         {/* reuse-ok: the stacked source marks and count are one disclosure target */}
@@ -360,7 +360,7 @@ export function AnswerCard({ question: initialQuestion = 'How should we roll out
       )}
 
       <div className={s.replyBar}>
-        <div className={s.actions} role="group" aria-label="Reply actions">
+        <div className={s.actions} role="group" aria-label="Reply actions" data-streaming={streaming || undefined}>
           <Tooltip content={copied === 'copy' ? 'Copied' : 'Copy'}>
             <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Copy text" disabled={streaming} onClick={doCopy}>
               <Morph id={copied === 'copy' ? 'ok' : 'cp'}>{copied === 'copy' ? <Check size={iconSize.md} aria-hidden /> : <Copy size={iconSize.md} aria-hidden />}</Morph>
@@ -403,7 +403,7 @@ export function AnswerCard({ question: initialQuestion = 'How should we roll out
         </div>
         <p className={s.meta}>
           <span className={s.model}><ModelGlyph kind={kindOf(model)} size={14} />{model}</span>
-          <span>{shownVersion ? `${shownVersion.tokens} tokens` : 'Writing'}</span>
+          <span>{shownVersion ? `${shownVersion.tokens} tokens` : 'Writing the reply'}</span>
           {shownVersion && <span>{shownVersion.seconds.toFixed(1)}s</span>}
           <span>Simulated</span>
         </p>

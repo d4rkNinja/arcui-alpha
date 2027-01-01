@@ -148,6 +148,8 @@ export function RolesPermissions({ title = 'Roles and permissions', workspace = 
     setSaved(matrix)
     setSavedRoles(list)
     setNote('Changes saved.')
+    // The unsaved bar is about to leave with the focused Save button, so focus returns to the grid.
+    if (document.activeElement?.closest(`.${s.dock}`)) table.current?.querySelector<HTMLElement>(`[data-cell="${activeCell}"]`)?.focus({ preventScroll: true })
   }
 
   // One tab stop for the whole grid; arrows move between boxes.

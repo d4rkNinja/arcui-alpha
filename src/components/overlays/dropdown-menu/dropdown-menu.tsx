@@ -103,6 +103,22 @@ function InlineSub({ item, shared, body, keepOpenOnCheck }: { item: DropdownItem
   </>;
 }
 
+/** A menu beside its parent row. Escape steps back one level to that row; Radix on its own would close the whole stack. */
+function SideSub({ item, shared, body, keepOpenOnCheck }: { item: DropdownItem; shared: RowProps; body: ReactNode; keepOpenOnCheck: boolean }) {
+  const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLDivElement>(null);
+  return <DropdownPrimitive.Sub open={open} onOpenChange={setOpen}>
+    <DropdownPrimitive.SubTrigger {...shared} ref={trigger}>
+      {body}
+      <Chevron/>
+    </DropdownPrimitive.SubTrigger>
+    <DropdownPrimitive.Portal><DropdownPrimitive.SubContent className={`${styles.menu} ${styles.sub}`} sideOffset={4} alignOffset={-8} collisionPadding={12} onEscapeKeyDown={event => { event.preventDefault(); setOpen(false); trigger.current?.focus(); }}>
+      <GlideHighlight className={styles.highlight} />
+      {renderMenuItems(item.submenu ?? [], keepOpenOnCheck)}
+    </DropdownPrimitive.SubContent></DropdownPrimitive.Portal>
+  </DropdownPrimitive.Sub>;
+}
+
 /**
  * The rows of a menu, nested menus included. ContextMenu renders through this too, so both menus look and behave alike.
  * Rows with `checked` are checkbox items; `keepOpenOnCheck` leaves the menu up so several can be toggled.
@@ -115,16 +131,7 @@ export function renderMenuItems(items: DropdownItem[], keepOpenOnCheck = false, 
     const body = <ItemBody item={item} reserveIcon={reserveIcon}/>;
     let row: ReactNode;
     if (item.submenu?.length && narrow) row = <InlineSub item={item} shared={shared} body={body} keepOpenOnCheck={keepOpenOnCheck}/>;
-    else if (item.submenu?.length) row = <DropdownPrimitive.Sub>
-      <DropdownPrimitive.SubTrigger {...shared}>
-        {body}
-        <Chevron/>
-      </DropdownPrimitive.SubTrigger>
-      <DropdownPrimitive.Portal><DropdownPrimitive.SubContent className={`${styles.menu} ${styles.sub}`} sideOffset={4} alignOffset={-8} collisionPadding={12}>
-        <GlideHighlight className={styles.highlight} />
-        {renderMenuItems(item.submenu, keepOpenOnCheck)}
-      </DropdownPrimitive.SubContent></DropdownPrimitive.Portal>
-    </DropdownPrimitive.Sub>;
+    else if (item.submenu?.length) row = <SideSub item={item} shared={shared} body={body} keepOpenOnCheck={keepOpenOnCheck}/>;
     else if (item.checked !== undefined) row = <DropdownPrimitive.CheckboxItem {...shared} checked={item.checked} onSelect={event => { if (keepOpenOnCheck) event.preventDefault(); item.onSelect?.(); }}>{body}</DropdownPrimitive.CheckboxItem>;
     else row = <DropdownPrimitive.Item {...shared} onSelect={item.onSelect}>{body}</DropdownPrimitive.Item>;
     return <Fragment key={item.label}>

@@ -87,8 +87,11 @@ export default function Toast({ title, description, open = true, onOpenChange, d
   const x = useMotionValue(0);
   const releaseVelocity = useRef(0);
 
+  // Where keyboard focus came from, so closing from inside the toast hands it back instead of dropping it on the page.
+  const returnTo = useRef<HTMLElement | null>(null);
   /** Closing tells the parent at once, while the exit plays out here, so a new toast can be raised mid-exit and simply turns back. */
   function dismiss(to: number) {
+    if (surface.current?.contains(document.activeElement) && returnTo.current?.isConnected) returnTo.current.focus({ preventScroll: true });
     setThrowX(to);
     setDismissed(true);
     onOpenChange?.(false);
@@ -119,7 +122,8 @@ export default function Toast({ title, description, open = true, onOpenChange, d
     const direction = Math.sign(info.offset.x || info.velocity.x);
     // A short swipe springs back with its release velocity and a slight settle instead of drifting home.
     if (Math.abs(info.offset.x) < swipe.distance && Math.abs(info.velocity.x) < swipe.velocity) {
-      animate(x, 0, { ...motionTokens.spring.snappy, velocity: info.velocity.x });
+      if (reduce) x.set(0);
+      else animate(x, 0, { ...motionTokens.spring.snappy, velocity: info.velocity.x });
       return;
     }
     releaseVelocity.current = info.velocity.x;
@@ -153,7 +157,11 @@ export default function Toast({ title, description, open = true, onOpenChange, d
         data-paused={paused ? "" : undefined}
         onPointerEnter={event => { if (event.pointerType !== "touch") setHovered(true); }}
         onPointerLeave={() => setHovered(false)}
-        onFocus={() => setFocused(true)}
+        onFocus={event => {
+          setFocused(true);
+          const from = event.relatedTarget;
+          if (from instanceof HTMLElement && !event.currentTarget.contains(from)) returnTo.current = from;
+        }}
         onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}
         role="status"
         aria-live="polite"
@@ -164,20 +172,22 @@ export default function Toast({ title, description, open = true, onOpenChange, d
         animate="shown"
         exit="exit"
         style={{ x }}
-        // Drag writes touch-action into the markup, so the reduced motion switch waits for hydration to keep server and client in step.
-        drag={reduce && hydrated ? false : "x"}
+        // The swipe follows the finger under reduced motion too, as in the toast stack; only the springs are dropped.
+        drag="x"
         dragMomentum={false}
         onDragEnd={handleDragEnd}
       >
         <span className={styles.icon} aria-hidden="true">
           <Glyph key={tone} icon={toneIcons[tone]} />
         </span>
-        {/* The copy column follows its content height, so a longer message grows the toast instead of snapping it. */}
-        <HeightFrame reduce={reduce} morphKey={`${title}\n${description ?? ""}`}>
-          <strong className={styles.title}><AnimatePresence mode="popLayout" initial={false}><Swap key={title} className={styles.line} {...swap}>{title}</Swap></AnimatePresence></strong>
-          <AnimatePresence mode="popLayout" initial={false}>{description ? <Swap key={description} className={styles.description} {...swap}>{description}</Swap> : null}</AnimatePresence>
-        </HeightFrame>
-        {action && <Button variant="secondary" size="sm" type="button" className={styles.action} onClick={() => { action.onClick(); dismiss(0); }}>{action.label}</Button>}
+        {/* Copy and follow-up share one wrapping row: in a narrow toast the action drops under the text instead of crushing it. */}
+        <div className={styles.body}>
+          <HeightFrame reduce={reduce} morphKey={`${title}\n${description ?? ""}`}>
+            <strong className={styles.title}><AnimatePresence mode="popLayout" initial={false}><Swap key={title} className={styles.line} {...swap}>{title}</Swap></AnimatePresence></strong>
+            <AnimatePresence mode="popLayout" initial={false}>{description ? <Swap key={description} className={styles.description} {...swap}>{description}</Swap> : null}</AnimatePresence>
+          </HeightFrame>
+          {action && <Button variant="secondary" size="sm" type="button" className={styles.action} onClick={() => { action.onClick(); dismiss(0); }}>{action.label}</Button>}
+        </div>
         <Button iconOnly variant="ghost" size="sm"
           className={styles.close}
           type="button"

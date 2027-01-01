@@ -124,6 +124,7 @@ export function SpendAlert({
   const projected = forecast ?? (spend / Math.max(1, period.day)) * period.days
   const { budget, threshold, channels, hardStop } = settings
   const validBudget = budget > 0
+  const coversSpend = budget >= spend
   const line = (budget * threshold) / 100
   const used = validBudget ? spend / budget : 0
   const dirty = !same(settings, saved)
@@ -244,7 +245,9 @@ export function SpendAlert({
         </div>
         <div className={s.marks}>
           {markers.filter((m) => m >= MIN && m <= MAX).map((m) => (
-            <Button key={m} size="xs" variant="ghost" aria-pressed={m === threshold} style={{ left: `${m}%` }} onClick={() => setThreshold(m)}>{m}%</Button>
+            <span key={m} style={{ left: `${m}%` }}>
+              <Button size="xs" variant="ghost" aria-pressed={m === threshold} onClick={() => setThreshold(m)}>{m}%</Button>
+            </span>
           ))}
         </div>
         <dl className={s.legend}>
@@ -293,7 +296,7 @@ export function SpendAlert({
         <p className={s.muted}><Swap id={footer}>{footer}</Swap></p>
         <div className={s.actions}>
           <Button variant="secondary" status={testing} successLabel="Sent" errorLabel="Try again" disabled={!validBudget || saving === 'loading'} onClick={() => { if (testing !== 'loading') void send('test') }}>Send test</Button>
-          <Button status={saving} successLabel="Saved" errorLabel="Try again" disabled={saving !== 'success' && (!dirty || !validBudget)} onClick={() => { if (dirty && saving !== 'loading') void send('save') }}>Save</Button>
+          <Button status={saving} successLabel="Saved" errorLabel="Try again" disabled={saving !== 'success' && (!dirty || !validBudget || !coversSpend)} onClick={() => { if (dirty && coversSpend && saving !== 'loading') void send('save') }}>Save</Button>
         </div>
       </footer>
       <span className={s.srOnly} role="status">{announce}</span>

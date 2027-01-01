@@ -77,7 +77,8 @@ const clamp = (value: number, low: number, high: number) => Math.min(high, Math.
 
 /** Clean gridlines: the smallest step of 1, 2, 3, or 5 that covers the data in four rows or fewer, so shared steps survive a range change. */
 function scaleFor(max: number) {
-  const safe = Math.max(max, 1);
+  // All zeros still get whole-number rows; a top of 1 would print the same rounded label twice.
+  const safe = max > 0 ? Math.max(max, 1) : 4;
   const magnitude = 10 ** Math.floor(Math.log10(safe / 4));
   for (const factor of [1, 2, 3, 5, 10]) {
     const step = factor * magnitude, rows = Math.ceil(safe / step);
@@ -244,6 +245,8 @@ export function BarChart({ data, label, period, unit = "", averageLabel = "Daily
   const titleId = useId();
   const count = Math.max(data.length, 1), last = data.length - 1;
   const average = data.length ? data.reduce((sum, item) => sum + item.value, 0) / data.length : 0;
+  // An average of nothing has no line to draw: it would sit on the baseline and hang its label under the plot.
+  const meanShown = showAverage && average > 0;
   const peak = data.reduce((max, item) => Math.max(max, item.value), 0);
   const { top, ticks } = useMemo(() => scaleFor(peak), [peak]);
   const signature = data.map(item => item.key).join("|");
@@ -363,7 +366,7 @@ export function BarChart({ data, label, period, unit = "", averageLabel = "Daily
   const lowest = data.reduce<BarChartDatum | null>((best, item) => !best || item.value < best.value ? item : best, null);
   const summary = `${label}, ${period}. ${averageLabel} ${formatValue(Math.round(average))}${suffix}.${highest ? ` Highest ${highest.label}, ${formatValue(highest.value)}${suffix}.` : ""}${lowest && lowest !== highest ? ` Lowest ${lowest.label}, ${formatValue(lowest.value)}${suffix}.` : ""}`;
   const shown = inView || reduced;
-  const avoid = showAverage ? meanY : null;
+  const avoid = meanShown ? meanY : null;
 
   return <ChartFrame loading={loading} shape="bars" empty={data.length === 0} message={emptyLabel}><figure ref={figure} className={styles.figure} aria-labelledby={titleId}>
     <figcaption id={titleId} className={styles.srOnly}>{label}, {period}</figcaption>
@@ -381,12 +384,12 @@ export function BarChart({ data, label, period, unit = "", averageLabel = "Daily
             {data.map((item, at) => <Bar key={item.key} id={item.key} place={last - at} value={item.value} delay={known.fresh.get(item.key) ?? at * revealStep} shown={shown} active={index === at} frame={frame} scale={scale} height={height} reduced={reduced} />)}
           </AnimatePresence>
           <line className={styles.baseline} x1={0} x2="100%" y1={height - .5} y2={height - .5} />
-          {showAverage && <motion.line className={styles.mean} x1={0} x2="100%" y1={meanY} y2={meanY} initial={false} animate={{ opacity: shown ? 1 : 0 }} transition={reduced ? { duration: 0 } : { duration: duration.standard, delay: 0 }} />}
+          {meanShown && <motion.line className={styles.mean} x1={0} x2="100%" y1={meanY} y2={meanY} initial={false} animate={{ opacity: shown ? 1 : 0 }} transition={reduced ? { duration: 0 } : { duration: duration.standard, delay: 0 }} />}
         </svg>
       </div>
       <div className={styles.gutter} aria-hidden="true">
         <AnimatePresence initial={false}>{ticks.map(value => <TickLabel key={value} value={value} scale={scale} height={height} avoid={avoid} format={formatValue} />)}</AnimatePresence>
-        {showAverage && <motion.span className={styles.meanLabel} style={{ y: meanY }} initial={false} animate={{ opacity: shown ? 1 : 0 }} transition={reduced ? { duration: 0 } : { duration: duration.standard, delay: 0 }}><motion.span className={styles.tickText}>{meanText}</motion.span></motion.span>}
+        {meanShown && <motion.span className={styles.meanLabel} style={{ y: meanY }} initial={false} animate={{ opacity: shown ? 1 : 0 }} transition={reduced ? { duration: 0 } : { duration: duration.standard, delay: 0 }}><motion.span className={styles.tickText}>{meanText}</motion.span></motion.span>}
       </div>
       <div className={styles.axis} aria-hidden="true">
         <AnimatePresence initial={false}>

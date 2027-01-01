@@ -183,6 +183,9 @@ export function UsageBilling({
   const upTitle = useRef<HTMLHeadingElement>(null)
   const upButton = useRef<HTMLButtonElement>(null)
   const planHeading = useRef<HTMLHeadingElement>(null)
+  const addButton = useRef<HTMLButtonElement>(null)
+  const [fresh, setFresh] = useState('')
+  const [declined, setDeclined] = useState('')
 
   const elapsed = Math.min(daily.length, period.days)
   const cumulative = useMemo(() => daily.slice(0, elapsed).reduce<number[]>((a, v) => [...a, (a[a.length - 1] ?? 0) + v], []), [daily, elapsed])
@@ -204,11 +207,13 @@ export function UsageBilling({
   })
 
   const setAlertList = (next: SpendAlert[]) => { setAlerts(next); onAlertsChange?.(next) }
-  const amountOf = (a: SpendAlert) => { const d = drafts[a.id]; const n = d === undefined ? a.amount : Number(d); return Number.isFinite(n) ? n : a.amount }
+  const amountOf = (a: SpendAlert) => { const d = drafts[a.id]; const n = d === undefined ? a.amount : Number(d); return n > 0 ? n : a.amount }
+  const invalidAmount = (a: SpendAlert) => drafts[a.id] !== undefined && !(Number(drafts[a.id]) > 0)
   const commitAmount = (a: SpendAlert) => {
     const d = drafts[a.id]
-    if (d === undefined) return
-    const n = Math.max(0, Math.round(Number(d) || 0))
+    // An empty or zero amount stays in the field with its message until it is fixed.
+    if (d === undefined || invalidAmount(a)) return
+    const n = Math.max(1, Math.round(Number(d)))
     setDrafts((cur) => { const rest = { ...cur }; delete rest[a.id]; return rest })
     setAlertList(alerts.map((x) => (x.id === a.id ? { ...x, amount: n } : x)).sort((x, y) => x.amount - y.amount))
   }
@@ -216,9 +221,15 @@ export function UsageBilling({
   const addAlert = () => {
     const taken = new Set(alerts.map(amountOf))
     const amount = [0.9, 0.95, 1, 0.85, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.25].map((share) => Math.round(budget * share)).find((n) => !taken.has(n)) ?? Math.round(budget * 1.1)
-    setAlertList([...alerts, { id: `n${alerts.length + 1}-${Date.now()}`, amount, email: true, slack: false }].sort((x, y) => x.amount - y.amount))
+    const id = `n${alerts.length + 1}-${Date.now()}`
+    setFresh(id)
+    setAlertList([...alerts, { id, amount, email: true, slack: false }].sort((x, y) => x.amount - y.amount))
   }
 
+  const removeAlert = (id: string) => {
+    setAlertList(alerts.filter((x) => x.id !== id))
+    addButton.current?.focus()
+  }
   const openSheet = () => {
     setUpgrading('idle')
     setSheet(true)
@@ -243,8 +254,10 @@ export function UsageBilling({
         setSheet(false)
         later(() => planHeading.current?.focus(), 30)
       }, 900)
-    } catch {
-      if (alive.current) setUpgrading('error')
+    } catch (error) {
+      if (!alive.current) return
+      setDeclined(error instanceof Error && error.message ? error.message : 'The upgrade did not go through. Your plan has not changed.')
+      setUpgrading('error')
     }
   }
 
@@ -312,9 +325,9 @@ export function UsageBilling({
                   <li key={m.id}><span>{m.name}</span><span><span className={s.muted}>{fmtValue(m.unit, plan.limits[m.id] ?? m.limit)} to </span><strong>{fmtValue(m.unit, offer.limits[m.id] ?? m.limit)}</strong></span></li>
                 ))}
               </ul>
-              {upgrading === 'error' && <p className={s.error} role="alert">The bank declined that card. Try another card.</p>}
+              <div role="alert"><Collapse open={upgrading === 'error'}><p className={s.error}>{declined}</p></Collapse></div>
               <div className={s.actions}>
-                <Button variant="ghost" disabled={upgrading === 'loading'} onClick={closeSheet}>Cancel</Button>
+                <Button variant="ghost" disabled={upgrading === 'loading' || upgrading === 'success'} onClick={closeSheet}>Cancel</Button>
                 <Button status={upgrading} successLabel="Upgraded" errorLabel="Try again" onClick={() => void confirm()}>Confirm upgrade</Button>
               </div>
             </div>
@@ -325,7 +338,7 @@ export function UsageBilling({
       <section className={s.block} aria-labelledby={`${uid}-alerts`}>
         <div className={s.head}>
           <h2 id={`${uid}-alerts`} className={s.heading}>Spend alerts</h2>
-          <Button size="sm" variant="secondary" onClick={addAlert}><Plus size={iconSize.sm} aria-hidden="true" />Add alert</Button>
+          <Button ref={addButton} size="sm" variant="secondary" onClick={addAlert}><Plus size={iconSize.sm} aria-hidden="true" />Add alert</Button>
         </div>
         <ul className={s.list}>
           <AnimatePresence initial={false}>
@@ -333,13 +346,14 @@ export function UsageBilling({
               <motion.li key={a.id} layout={reduced ? false : 'position'} className={s.alert} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transitions.layout}>
                 <label className={s.amount}><span className={s.srOnly}>Alert amount</span><span aria-hidden="true">{money.symbol}</span>
                   {/* reuse-ok: compact amount cell inside the alert row; Input and MoneyInput add a visible label that breaks the row */}
-                  <input inputMode="numeric" value={drafts[a.id] ?? String(a.amount)} onChange={(e) => setDrafts((d) => ({ ...d, [a.id]: e.target.value.replace(/[^\d]/g, '') }))} onBlur={() => commitAmount(a)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commitAmount(a) } }} />
+                  <input inputMode="numeric" autoFocus={a.id === fresh} maxLength={9} aria-invalid={invalidAmount(a) || undefined} aria-describedby={invalidAmount(a) ? `${uid}-${a.id}-error` : undefined} onFocus={(e) => e.currentTarget.select()} value={drafts[a.id] ?? String(a.amount)} onChange={(e) => setDrafts((d) => ({ ...d, [a.id]: e.target.value.replace(/[^\d]/g, '') }))} onBlur={() => commitAmount(a)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commitAmount(a) } }} />
                 </label>
                 <span className={s.channels}>
                   <Switch label="Email" checked={a.email} onCheckedChange={(v) => setAlertList(alerts.map((x) => (x.id === a.id ? { ...x, email: v } : x)))} />
                   <Switch label="Slack" checked={a.slack} onCheckedChange={(v) => setAlertList(alerts.map((x) => (x.id === a.id ? { ...x, slack: v } : x)))} />
                 </span>
-                <Button iconOnly size="sm" variant="ghost" className={s.remove} aria-label={`Remove alert at ${money.whole(a.amount)}`} onClick={() => setAlertList(alerts.filter((x) => x.id !== a.id))}><Trash2 size={iconSize.sm} aria-hidden="true" /></Button>
+                <Button iconOnly size="sm" variant="ghost" className={s.remove} aria-label={`Remove alert at ${money.whole(a.amount)}`} onClick={() => removeAlert(a.id)}><Trash2 size={iconSize.sm} aria-hidden="true" /></Button>
+                {invalidAmount(a) && <p id={`${uid}-${a.id}-error`} className={cx(s.error, s.alertError)} role="alert">Enter an amount above 0, or remove this alert.</p>}
               </motion.li>
             ))}
           </AnimatePresence>

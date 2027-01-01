@@ -1,5 +1,5 @@
 /** Demo scene: narrowing and sorting a support queue. All tickets are sample data. */
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowUpDown, CalendarDays, CircleDot, Flag, Tag, Type, UserRound } from 'lucide-react'
 import { duration, iconSize } from '../../../design-system/tokens/tokens'
@@ -7,9 +7,11 @@ import { fade, transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { v2Avatar } from '../../../utilities/arc/v2-avatars'
 import { Button } from '../../actions/button/button'
+import { DropdownMenu } from '../../overlays/dropdown-menu/dropdown-menu'
+import { Switch } from '../../inputs/switch/switch'
 import { AnimatedCounter } from '../animated-counter/animated-counter'
 import { Avatar } from '../avatar/avatar'
-import { Badge, type BadgeTone } from '../badge/badge'
+import { Badge } from '../badge/badge'
 import { FilterToolbar, filterOperators, type FilterChip, type FilterField } from './filter-toolbar'
 import s from './filter-toolbar-demo.module.css'
 
@@ -40,8 +42,11 @@ const tickets = subjects.map(([title, topic], index) => ({
 }))
 type Ticket = (typeof tickets)[number]
 type Key = 'status' | 'priority' | 'owner' | 'topic'
-const tone: Record<string, BadgeTone> = { Urgent: 'danger', Normal: 'neutral', Low: 'neutral' }
+type Sort = 'Newest' | 'Oldest' | 'Priority'
+const sorts: Sort[] = ['Newest', 'Oldest', 'Priority']
 const icon = (Glyph: typeof Tag) => <Glyph size={iconSize.sm} aria-hidden="true" />
+const statusDot = (status: string) => <span className={s.dot} data-status={status} aria-hidden="true" />
+const face = (name: string) => <Avatar name={name} src={v2Avatar(name)} size="sm" className={s.face} />
 
 /** A filter's own chip never narrows its own counts, so the counts say what each choice would add. */
 function matches(ticket: Ticket, filters: FilterChip[], skip?: string) {
@@ -75,10 +80,13 @@ export function FilterToolbarDemo() {
   const reduced = useReducedMotion() ?? false
   const [filters, setFilters] = useState(initial)
   const [query, setQuery] = useState('')
-  const [byPriority, setByPriority] = useState(false)
+  const [sort, setSort] = useState<Sort>('Newest')
+  // A ref, so flipping it never restarts a lookup that is already open.
+  const failing = useRef(false)
+  const [fail, setFail] = useState(false)
   const needle = query.trim().toLowerCase()
   const found = tickets.filter((t) => matches(t, filters) && (!needle || [t.id, t.title, t.customer].join(' ').toLowerCase().includes(needle)))
-  const shown = byPriority ? [...found].sort((a, b) => priorities.indexOf(a.priority) - priorities.indexOf(b.priority)) : found
+  const shown = sort === 'Priority' ? [...found].sort((a, b) => priorities.indexOf(a.priority) - priorities.indexOf(b.priority)) : sort === 'Oldest' ? [...found].reverse() : found
   const signature = JSON.stringify(filters)
   // A row that stays slides to its new place only when the trip is short. A long trip would drag it across the
   // other rows, so it takes a new key and fades in where it lands.
@@ -93,15 +101,18 @@ export function FilterToolbarDemo() {
   // Derived from the data and the other filters, so the counts follow the list.
   const fields = useMemo<FilterField[]>(() => {
     const others = JSON.parse(signature) as FilterChip[]
-    const counted = (key: Key) => (list: string[]) => list.map((value) => ({ value, hint: tickets.filter((t) => t[key] === value && matches(t, others, key)).length }))
+    const counted = (key: Key, mark?: (value: string) => React.ReactNode) => (list: string[]) => list.map((value) => ({ value, icon: mark?.(value), hint: tickets.filter((t) => t[key] === value && matches(t, others, key)).length }))
     return [
-      { id: 'status', label: 'Status', type: 'multi', icon: icon(CircleDot), operators: filterOperators('multi'), searchable: false, options: counted('status')(statuses) },
+      { id: 'status', label: 'Status', type: 'multi', icon: icon(CircleDot), operators: filterOperators('multi'), searchable: false, options: counted('status', statusDot)(statuses) },
       { id: 'priority', label: 'Priority', type: 'multi', icon: icon(Flag), operators: filterOperators('multi'), searchable: false, options: counted('priority')(priorities) },
       {
         id: 'owner', label: 'Owner', type: 'multi', icon: icon(UserRound), operators: filterOperators('multi'),
         // Simulated request: a real list would call the server here and honour the abort signal.
         loadOptions: (text, signal) => new Promise((resolve, reject) => {
-          const timer = window.setTimeout(() => resolve(counted('owner')(people.filter((name) => name.toLowerCase().includes(text.toLowerCase())))), 260)
+          const timer = window.setTimeout(() => {
+            if (failing.current) reject(new Error('Simulated failure'))
+            else resolve(counted('owner', face)(people.filter((name) => name.toLowerCase().includes(text.toLowerCase()))))
+          }, 420)
           signal.addEventListener('abort', () => { window.clearTimeout(timer); reject(new DOMException('Aborted', 'AbortError')) })
         }),
       },
@@ -119,50 +130,47 @@ export function FilterToolbarDemo() {
     exit: { opacity: 0, transition: reduced ? { duration: 0 } : transitions.instant },
     transition: { ...fade.transition, delay: reduced ? 0 : duration.fast, layout: move },
   }
+  const hidden = tickets.length - shown.length
   return (
     <div className={s.scene}>
       <section className={s.card} aria-label="Support tickets">
-        <header className={s.head}>
-          <div>
-            <h2 className={s.title}>Support tickets</h2>
-            <p className={s.sub}>
-              <span className={s.srOnly}>{`${shown.length} of ${tickets.length} sample tickets`}</span>
-              {/* The wheel and its sentence are siblings, so only the line above reads as the full sentence. */}
-              <span aria-hidden="true" className={s.roll}><AnimatedCounter value={shown.length} size="sm" /></span>
-              <span aria-hidden="true">{` of ${tickets.length} sample tickets`}</span>
-            </p>
-          </div>
-          <Button size="sm" variant="ghost" className={s.sort} onClick={() => setByPriority((value) => !value)}>
-            <ArrowUpDown size={iconSize.sm} aria-hidden="true" />
-            {byPriority ? 'Priority' : 'Newest'}
-          </Button>
+        <header>
+          <h2 className={s.title}>Support tickets</h2>
+          <p className={s.sub}>
+            <span className={s.srOnly}>{`${shown.length} of ${tickets.length} sample tickets`}</span>
+            {/* The wheel and its sentence are siblings, so only the line above reads as the full sentence. */}
+            <span aria-hidden="true" className={s.roll}><AnimatedCounter value={shown.length} size="sm" /></span>
+            <span aria-hidden="true">{` of ${tickets.length} sample tickets`}</span>
+          </p>
         </header>
         <FilterToolbar
           variant="plain"
           filters={filters}
           resultCount={shown.length}
-          search={{ value: query, onChange: setQuery, label: 'Search tickets', placeholder: 'Title, customer or number', maxWidth: 16 }}
+          search={{ value: query, onChange: setQuery, label: 'Search tickets', placeholder: 'Title, customer or number', maxWidth: 17 }}
           onRemove={(id) => setFilters((all) => all.filter((f) => f.id !== id))}
           onClearAll={() => setFilters([])}
           onReorder={setFilters}
           addFilter={{ fields, onAdd: (chip) => setFilters((all) => (all.some((f) => f.id === chip.id) ? all.map((f) => (f.id === chip.id ? chip : f)) : [...all, chip])) }}
-        />
-        <motion.ul className={s.list} layoutScroll>
+        >
+          <DropdownMenu label={sort} title="Sort tickets by" icon={<ArrowUpDown size={iconSize.sm} aria-hidden="true" />} items={sorts.map((value) => ({ label: value, checked: sort === value, onSelect: () => setSort(value) }))} />
+        </FilterToolbar>
+        <motion.ul className={s.list} layoutScroll aria-label="Tickets">
           <AnimatePresence initial={false} mode="popLayout">
             {shown.map((t) => (
               <motion.li key={`${t.id}-${travel.trips[t.id] ?? 0}`} className={s.item} layout={reduced ? false : 'position'} {...row}>
-                <Avatar name={t.customer} src={v2Avatar(t.customer)} size="md" />
+                <span className={s.state} title={t.status}>{statusDot(t.status)}<span className={s.srOnly}>{t.status}</span></span>
                 <span className={s.what}>
                   <strong title={t.title}>{t.title}</strong>
-                  <span>#{t.id} from {t.customer} &middot; Mar {Number(t.created.slice(-2))}</span>
+                  <span>#{t.id} &middot; {t.customer} &middot; Mar {Number(t.created.slice(-2))}</span>
                 </span>
-                <span className={s.status}>{t.status}</span>
-                <Badge tone={tone[t.priority]}>{t.priority}</Badge>
+                {t.priority === 'Urgent' && <Badge tone="danger">Urgent</Badge>}
+                <span className={s.owner} title={`Owner: ${t.owner}`}>{face(t.owner)}</span>
               </motion.li>
             ))}
-            {shown.length > 0 && shown.length < tickets.length && (
+            {shown.length > 0 && hidden > 0 && (
               <motion.li key="hidden" className={s.hidden} layout={reduced ? false : 'position'} {...fade} transition={{ ...fade.transition, layout: move }}>
-                {tickets.length - shown.length} tickets hidden by filters
+                {hidden} {hidden === 1 ? 'ticket' : 'tickets'} hidden by filters
               </motion.li>
             )}
             {!shown.length && (
@@ -174,6 +182,9 @@ export function FilterToolbarDemo() {
           </AnimatePresence>
         </motion.ul>
       </section>
+      <div className={s.simulate}>
+        <Switch label="Fail the owner lookup (simulated)" checked={fail} onCheckedChange={(next) => { setFail(next); failing.current = next }} />
+      </div>
     </div>
   )
 }

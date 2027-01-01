@@ -1,3 +1,4 @@
+.error { color: var(--danger); font-size: var(--text-sm); }
 .root {
   container-type: inline-size;
   box-sizing: border-box;

@@ -211,11 +211,11 @@ export function CustomerLogos({ brands = sampleBrands, count = 2400, title = 'Wh
               if (e.key === 'ArrowLeft') step(-1)
             }}
             footer={
-              <>
-                <span className={s.position} data-start="" aria-live="polite">{at + 1} of {stories.length}</span>
+              <div className={s.pager}>
+                <span className={s.position} aria-live="polite">{at + 1} of {stories.length}</span>
                 <Button type="button" variant="secondary" iconOnly aria-label="Previous story" onClick={() => step(-1)}><ChevronLeft size={iconSize.sm} aria-hidden="true" /></Button>
                 <Button type="button" variant="secondary" iconOnly aria-label="Next story" onClick={() => step(1)}><ChevronRight size={iconSize.sm} aria-hidden="true" /></Button>
-              </>
+              </div>
             }
           >
             <div className={s.story} key={current.id}>

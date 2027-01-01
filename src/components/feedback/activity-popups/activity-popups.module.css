@@ -16,7 +16,8 @@
 button.select { cursor: pointer; }
 @media (hover: hover) and (pointer: fine) { button.select:hover { background: var(--highlight); } }
 button.select:focus-visible { outline: var(--border-width-thick) solid var(--accent); outline-offset: calc(-1 * var(--border-width-thick)); }
-.covered .select, .covered .dismiss { opacity: 0; }
+/* A card that goes behind drops its words at once, so two sentences are never printed over each other. */
+.covered .select, .covered .dismiss { opacity: 0; transition-duration: 0s; }
 .covered .dismiss { visibility: hidden; }
 .avatar { flex: none; display: inline-grid; place-items: center; width: calc(var(--unit) * 10); height: calc(var(--unit) * 10); overflow: hidden; border-radius: var(--radius-pill); background: var(--surface-muted); box-shadow: inset 0 0 0 var(--border-width) var(--ring); color: var(--foreground); font-size: var(--text-sm); font-weight: var(--weight-medium); }
 .avatar img { width: 100%; height: 100%; object-fit: cover; }

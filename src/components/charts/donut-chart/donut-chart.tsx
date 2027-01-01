@@ -32,7 +32,7 @@ export interface DonutChartProps {
   size?: number;
   /** Ring thickness in pixels. */
   thickness?: number;
-  /** Segments below this share of the total join "Other". */
+  /** Segments below this share of the total join "Other". When none reaches it, the largest are still drawn on their own. */
   groupBelow?: number;
   /** The most segments drawn, counting "Other". The smallest parts beyond it are grouped. */
   maxSegments?: number;
@@ -89,7 +89,10 @@ function sliceData(data: DonutChartDatum[], groupBelow: number, maxSegments: num
   const total = parts.reduce((sum, item) => sum + item.value, 0);
   if (!total) return [];
   const ranked = [...parts].sort((a, b) => b.value - a.value);
-  const keep = new Set(ranked.filter((item, rank) => item.value / total >= groupBelow && rank < maxSegments - 1).map(item => item.key));
+  const top = ranked.slice(0, Math.max(1, maxSegments - 1));
+  const big = top.filter(item => item.value / total >= groupBelow);
+  // Many near-equal parts can all fall under the threshold; one grey ring labelled "Other" would say nothing.
+  const keep = new Set((big.length ? big : top).map(item => item.key));
   const rest = parts.filter(item => !keep.has(item.key));
   if (rest.length < 2) return parts.map(item => ({ ...item }));
   return [...parts.filter(item => keep.has(item.key)).map(item => ({ ...item })), { key: OTHER, label: otherLabel, value: rest.reduce((sum, item) => sum + item.value, 0), members: rest }];
@@ -201,7 +204,8 @@ export function DonutChart({ data, label, unit = "", formatValue = value => grou
   const suffix = unit ? ` ${unit}` : "";
 
   // Colors follow a key from the first time it is seen, so a segment keeps its color through every dataset.
-  const [palette, setPalette] = useState(() => new Map(data.map((item, index) => [item.key, index])));
+  // The parts drawn on their own are seen first, so they take the series colors even when they sit late in the data.
+  const [palette, setPalette] = useState(() => new Map([...new Set([...slices.filter(item => item.key !== OTHER).map(item => item.key), ...data.map(item => item.key)])].map((key, index) => [key, index])));
   if (data.some(item => !palette.has(item.key))) {
     const next = new Map(palette);
     for (const item of data) if (!next.has(item.key)) next.set(item.key, next.size);

@@ -202,7 +202,7 @@ function PlanComparisonDemo() {
 function ComparisonTableDemo() {
   return (
     <DemoScene framed note="Sample comparison. Starting a trial only changes this preview.">
-      <ComparisonTable maxHeight="calc(var(--unit) * 150)" cta={{ label: 'Start trial', doneLabel: 'Started' }} />
+      <ComparisonTable cta={{ label: 'Start trial', doneLabel: 'Started' }} />
     </DemoScene>
   )
 }
@@ -289,7 +289,7 @@ function StatsBandDemo() {
       note="Sample metrics, not live product data."
       controls={<Switch label="Stats layout" value={layout} onChange={setLayout} options={[['plain', 'Plain'], ['divided', 'Divided']]} />}
     >
-      <StatsBand layout={layout} title="Events platform" description="All regions, Oct 2025 to Sep 2026" />
+      <StatsBand key={layout} layout={layout} title="Events platform" description="All regions, Oct 2025 to Sep 2026" />
     </DemoScene>
   )
 }

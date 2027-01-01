@@ -117,3 +117,10 @@
 @media print {
   .centered[data-reveal="waiting"] > * { translate: none; }
 }
+
+/* One surface only: the closing section is the tinted panel itself, with no second frame around it. */
+:root .centeredWrap { padding: 0; }
+.centered { background: var(--surface-muted); box-shadow: inset 0 0 0 var(--border-width) var(--ring); }
+.arrow { flex: none; }
+@media (hover: hover) and (pointer: fine) { .linkAction:hover .arrow, .action:hover .arrow { transform: translateX(var(--distance-nudge)); } }
+@media (prefers-reduced-motion: reduce) { .linkAction:hover .arrow, .action:hover .arrow { transform: none; } }

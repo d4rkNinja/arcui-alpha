@@ -244,7 +244,8 @@ export function QuickSettings({
   const morph = reduced ? transitions.instant : transitions.morph
   // The view being left clears first; the next one fades up as the surface opens, so controls never print over tiles.
   const leave = { duration: reduced ? 0 : duration.instant }
-  const arrive = reduced ? transitions.instant : { ...transitions.enter, delay: duration.instant }
+  // The new face starts as the old one leaves, so the panel is never blank between them.
+  const arrive = reduced ? transitions.instant : transitions.enter
   const surface = (key: string) => <motion.span layoutId={reduced ? undefined : `${uid}-${key}`} className={css.surface} style={{ borderRadius: 'var(--radius-panel)' }} transition={morph} aria-hidden="true" />
 
   const tile = (kind: 'focus' | 'notifications' | 'presenting', title: string, state: string, on: boolean, Icon: LucideIcon, toggle: () => void, wide = false) => {

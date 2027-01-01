@@ -1,5 +1,6 @@
 'use client'
 import { motion } from 'motion/react'
+import { BlockState, type BlockStatus } from './stat-row-state'
 import { item, list } from '../../design-system/motion/presets'
 import { InlineCounter, Pill } from '../../components/kit/kit'
 import { Sparkline } from '../../components/charts/sparkline/sparkline'
@@ -28,6 +29,10 @@ export interface StatRowProps {
   period?: string
   /** Hold one skeleton card per figure while they are fetched. */
   loading?: boolean
+  /** Which data state to show. `loading` holds one skeleton per figure. */
+  status?: BlockStatus
+  /** Called by the retry button of the failed state. */
+  onRetry?: () => void
 }
 
 const MONTHS = ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep']
@@ -43,10 +48,12 @@ const signed = (change: number) => `${change < 0 ? '\u2212' : '+'}${Math.abs(cha
 const welcome = (stat: Stat) => (stat.change ?? 0) >= 0 === (stat.goodWhen !== 'down')
 
 /** A row of headline numbers on one surface, each with its signed change and a line you can scrub to read earlier values. */
-export function StatRow({ stats = sample, period = 'vs last month', loading = false }: StatRowProps) {
+export function StatRow({ stats = sample, period = 'vs last month', loading: fetching = false, status = 'ready', onRetry }: StatRowProps) {
+  const loading = fetching || status === 'loading'
   return (
     <section className={s.root} aria-label="Key figures" aria-busy={loading || undefined}>
-      <motion.ul className={s.row} variants={list} initial="hidden" animate="shown">
+      <BlockState status={status === 'loading' ? 'ready' : status} blank={stats.length === 0} onRetry={onRetry} subject="key figures" className={s.data} emptyTitle="No figures yet" emptyDescription="Totals appear after the first day of activity.">
+      <motion.ul className={s.row} data-plain={stats.every((stat) => !stat.trend || stat.trend.length < 2) || undefined} variants={list} initial="hidden" animate="shown">
         {stats.map((stat) => (
           <motion.li key={stat.label} variants={item} className={s.cell}>
             <Skeleton loading={loading} lines={3} label={`Loading ${stat.label}`}>
@@ -77,6 +84,7 @@ export function StatRow({ stats = sample, period = 'vs last month', loading = fa
         ))}
       </motion.ul>
       {period && stats.some((stat) => stat.change !== undefined) && <p className={s.note}>Change {period}</p>}
+      </BlockState>
     </section>
   )
 }

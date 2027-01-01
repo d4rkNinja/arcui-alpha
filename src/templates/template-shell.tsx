@@ -1,7 +1,7 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
 import { Moon, Sun } from 'lucide-react'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useOptionalTheme } from '../design-system/themes/theme-provider'
 import { ElasticIndicator } from '../design-system/motion/indicator'
 import { enter, swap } from '../design-system/motion/presets'
@@ -33,6 +33,35 @@ export type TemplateProps = { brand?: Partial<Branding> }
 
 const states = [['ready', 'Ready'], ['loading', 'Loading'], ['empty', 'Empty'], ['error', 'Error']] as const
 
+/**
+ * Gives a template its accent and shape on <html>, so menus and dialogs portalled to the body match it. The theme
+ * provider's state is never written, so the visitor's saved choice survives, and it comes back when the template leaves.
+ */
+function useTemplateTheme(accent: string | undefined, shape: string | undefined) {
+  const theme = useOptionalTheme()
+  const visitor = useRef(theme)
+  useEffect(() => { visitor.current = theme })
+  useEffect(() => {
+    const root = document.documentElement
+    const before = { accent: root.dataset.accent, brand: root.dataset.brand }
+    return () => {
+      // The provider's current choice wins over what was there when the template arrived.
+      for (const [key, own] of [['accent', accent], ['brand', shape]] as const) {
+        if (!own) continue
+        const next = visitor.current?.[key] ?? before[key]
+        if (next) root.dataset[key] = next
+        else delete root.dataset[key]
+      }
+    }
+  }, [accent, shape])
+  // The provider rewrites <html> whenever its state changes, so this runs again after every change.
+  useEffect(() => {
+    const root = document.documentElement
+    if (accent) root.dataset.accent = accent
+    if (shape) root.dataset.brand = shape
+  }, [accent, shape, theme])
+}
+
 /** The visible heading of a public page. Pair it with `ownHeading` so the shell does not add a second one. */
 export function PageIntro({ title, lead }: { title: ReactNode; lead?: ReactNode }) {
   return (
@@ -57,20 +86,28 @@ export function TemplateShell({ brand, pages, layout = 'app' }: {
   const [state, setState] = useState('ready')
   const [page, setPage] = useState(pages[0]!.id)
   const [localDark, setLocalDark] = useState(false)
-  // With a provider the brand reaches portals too; the attributes below cover use without one.
   const theme = useOptionalTheme()
-  const setTheme = theme?.set
-  useEffect(() => {
-    setTheme?.({ ...(brand.accent && { accent: brand.accent }), ...(brand.theme && { brand: brand.theme }) })
-  }, [brand.accent, brand.theme, setTheme])
+  useTemplateTheme(brand.accent, brand.theme)
 
   const current = pages.find((p) => p.id === page) ?? pages[0]!
-  const wrap = (content: Content) => (
+  // A button inside a page leaves with that page, so focus follows to the one it opened.
+  const [arriving, setArriving] = useState<string | null>(null)
+  const go: GoTo = (id) => {
+    if (id !== current.id) setArriving(id)
+    setPage(id)
+  }
+  const arrive = (id: string) => (node: HTMLDivElement | null) => {
+    if (!node || arriving !== id) return
+    setArriving(null)
+    node.focus({ preventScroll: true })
+    if (node.getBoundingClientRect().top < 0) node.scrollIntoView?.({ block: 'start' })
+  }
+  const wrap = (content: Content, id: string) => (
     <Step id={state}>
       {state === 'loading' && <div className={styles.page}><Skeleton loading variant="stats" label="Loading page" /><Skeleton loading variant="rows" lines={5} label="Loading records" /></div>}
       {state === 'empty' && <EmptyState title="Nothing here yet" description="Load the sample data to see this page filled in." action={<Button onClick={() => setState('ready')}>Load sample data</Button>} />}
       {state === 'error' && <Alert tone="danger" title="This page could not load" action={<Button size="sm" variant="secondary" onClick={() => setState('ready')}>Retry</Button>}>Check your connection and try again.</Alert>}
-      {state === 'ready' && <div className={styles.page}>{typeof content === 'function' ? content(setPage) : content}</div>}
+      {state === 'ready' && <div ref={arrive(id)} tabIndex={-1} className={styles.page}>{typeof content === 'function' ? content(go) : content}</div>}
     </Step>
   )
   const stateControls = (
@@ -103,7 +140,7 @@ export function TemplateShell({ brand, pages, layout = 'app' }: {
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={current.id} className={styles.siteContent} data-flush={(current.flush && state === 'ready') || undefined} {...enter}>
             {heading}
-            {wrap(current.content)}
+            {wrap(current.content, current.id)}
           </motion.div>
         </AnimatePresence>
       </div>
@@ -112,8 +149,8 @@ export function TemplateShell({ brand, pages, layout = 'app' }: {
 
   const items: NavItem[] = pages.map(({ content, tabs, ownHeading: _, flush: __, ...p }) => ({
     ...p,
-    content: tabs ? null : wrap(content),
-    tabs: tabs?.map((t) => ({ ...t, content: wrap(t.content) })),
+    content: tabs ? null : wrap(content, p.id),
+    tabs: tabs?.map((t) => ({ ...t, content: wrap(t.content, p.id) })),
   }))
   return (
     <div className={styles.app} data-accent={brand.accent} data-brand={brand.theme}>

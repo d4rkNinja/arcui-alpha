@@ -2,16 +2,17 @@
 import { ArrowLeft, Check } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { Button } from '../../components/actions/button/button'
+import { Button, type ButtonStatus } from '../../components/actions/button/button'
 import { HoldToConfirm } from '../../components/actions/hold-to-confirm/hold-to-confirm'
 import { Badge } from '../../components/data-display/badge/badge'
 import { QuantityStepper } from '../../components/inputs/quantity-stepper/quantity-stepper'
 import { Textarea } from '../../components/inputs/textarea/textarea'
-import { InlineCounter, Mark } from '../../components/kit/kit'
+import { Collapse, InlineCounter, Mark } from '../../components/kit/kit'
 import { ElasticIndicator, GlideHighlight } from '../../design-system/motion/indicator'
 import { page, transitions } from '../../design-system/motion/presets'
 import { iconSize } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
+import { useTimeout } from '../../hooks/use-timers'
 import s from './cancel-flow.module.css'
 
 export interface CancelReason {
@@ -36,10 +37,10 @@ export interface CancelFlowProps {
   price?: number
   /** Renewal label shown as a chip. */
   renews?: string
-  /** Called with the chosen reason id after the hold to cancel completes. */
-  onCancel?: (reason: string) => void
-  /** Called with the reason id and reason label when an offer is accepted. */
-  onAccept?: (reason: string, offer: string) => void
+  /** Called with the chosen reason id after the hold to cancel completes. Resolve to finish, reject to show an error. */
+  onCancel?: (reason: string) => void | Promise<void>
+  /** Called with the reason id and reason label when an offer is accepted. Resolve to finish, reject to show an error. */
+  onAccept?: (reason: string, offer: string) => void | Promise<void>
 }
 
 /** Animates its height to the natural height of the step inside it. */
@@ -72,6 +73,13 @@ export function CancelFlow({ plan = 'Team plan', summary = 'Northwind workspace,
   const [months, setMonths] = useState(1)
   const [note, setNote] = useState('')
   const [announce, setAnnounce] = useState('')
+  const [accepting, setAccepting] = useState<ButtonStatus>('idle')
+  const [cancelling, setCancelling] = useState(false)
+  const [error, setError] = useState('')
+  const [noteError, setNoteError] = useState('')
+  const later = useTimeout()
+  const noteRef = useRef<HTMLTextAreaElement>(null)
+  const busy = accepting === 'loading' || accepting === 'success' || cancelling
   const heading = useRef<HTMLHeadingElement>(null)
   const moved = useRef(false)
   const refs = useRef<Array<HTMLButtonElement | null>>([])
@@ -85,7 +93,7 @@ export function CancelFlow({ plan = 'Team plan', summary = 'Northwind workspace,
     return () => window.clearTimeout(id)
   }, [stage, outcome, reduced])
 
-  const go = (to: number) => { moved.current = true; setDir(to > stage ? 1 : -1); setStage(to); setAnnounce(`Step ${to + 1} of 3, ${STAGES[to]}.`) }
+  const go = (to: number) => { moved.current = true; setAccepting('idle'); setError(''); setNoteError(''); setDir(to > stage ? 1 : -1); setStage(to); setAnnounce(`Step ${to + 1} of 3, ${STAGES[to]}.`) }
   const onKeys = (event: KeyboardEvent) => {
     const i = REASONS.findIndex((r) => r.id === reason)
     const step: Record<string, number> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }
@@ -95,9 +103,42 @@ export function CancelFlow({ plan = 'Team plan', summary = 'Northwind workspace,
     setReason(REASONS[n].id)
     refs.current[n]?.focus()
   }
-  const accept = () => { moved.current = true; setDir(1); setOutcome('kept'); setAnnounce('Offer accepted. Your plan carries on.'); onAccept?.(reason, selected?.label ?? '') }
-  const confirm = () => { moved.current = true; setDir(1); setOutcome('cancelled'); setAnnounce(`Cancellation scheduled for ${endDate}.`); onCancel?.(reason) }
-  const restart = () => { moved.current = true; setDir(-1); setOutcome(''); setReason(''); setStage(0); setNote(''); setMonths(1); setAnnounce('Back at the first step.') }
+  /** Runs the handler, or a short simulated wait without one. */
+  const request = async (result: void | Promise<void> | undefined) => {
+    await Promise.all([result, new Promise<void>((resolve) => later(resolve, 700))])
+  }
+  const finish = (next: 'kept' | 'cancelled', text: string) => { moved.current = true; setDir(1); setOutcome(next); setAnnounce(text) }
+  const accept = async () => {
+    if (busy) return
+    if (reason === 'feature' && !note.trim()) {
+      setNoteError('Add a sentence about what is missing.')
+      noteRef.current?.focus()
+      return
+    }
+    setAccepting('loading')
+    setError('')
+    try {
+      await request(onAccept?.(reason, selected?.label ?? ''))
+      setAccepting('success')
+      finish('kept', 'Offer accepted. Your plan carries on.')
+    } catch {
+      setAccepting('error')
+      setError('The offer could not be applied. Your plan has not changed.')
+    }
+  }
+  const confirm = async () => {
+    setCancelling(true)
+    setError('')
+    try {
+      await request(onCancel?.(reason))
+      finish('cancelled', `Cancellation scheduled for ${endDate}.`)
+    } catch {
+      setError('The cancellation did not go through. Hold again to retry.')
+    } finally {
+      setCancelling(false)
+    }
+  }
+  const restart = () => { moved.current = true; setDir(-1); setOutcome(''); setReason(''); setStage(0); setNote(''); setMonths(1); setAccepting('idle'); setError(''); setNoteError(''); setAnnounce('Back at the first step.') }
 
   const discounted = Math.round(price * 0.7 * 100) / 100
   const offer = {
@@ -184,11 +225,12 @@ export function CancelFlow({ plan = 'Team plan', summary = 'Northwind workspace,
                     <QuantityStepper label="months paused" value={months} min={1} max={3} removable={false} onValueChange={setMonths} />
                   </div>
                 )}
-                {reason === 'feature' && <Textarea label="What should we add?" rows={3} value={note} onChange={(event) => setNote(event.target.value)} />}
+                {reason === 'feature' && <Textarea ref={noteRef} label="What should we add?" rows={3} maxLength={500} value={note} error={noteError || undefined} readOnly={busy} onChange={(event) => { setNote(event.target.value); if (event.target.value.trim()) setNoteError('') }} />}
+                <div role="alert"><Collapse open={!!error}><p className={s.error}>{error}</p></Collapse></div>
                 <div className={s.actions}>
-                  <Button className={s.back} variant="ghost" onClick={() => go(0)}><ArrowLeft size={iconSize.sm} aria-hidden="true" />Back</Button>
-                  <Button variant="ghost" onClick={() => go(2)}>Continue to cancel</Button>
-                  <Button onClick={accept}>{offer.action}</Button>
+                  <Button className={s.back} variant="ghost" disabled={busy} onClick={() => go(0)}><ArrowLeft size={iconSize.sm} aria-hidden="true" />Back</Button>
+                  <Button variant="ghost" disabled={busy} onClick={() => go(2)}>Continue to cancel</Button>
+                  <Button status={accepting} successLabel="Done" errorLabel="Try again" onClick={() => void accept()}>{offer.action}</Button>
                 </div>
               </>
             ) : (
@@ -198,10 +240,11 @@ export function CancelFlow({ plan = 'Team plan', summary = 'Northwind workspace,
                   <p className={s.muted}>Here is what changes for your team.</p>
                 </div>
                 <ul className={s.losses}>{losses.map((text) => <li key={text}>{text}</li>)}</ul>
-                <HoldToConfirm className={s.hold} label="Hold to cancel plan" holdingLabel="Keep holding" confirmedLabel="Cancelled" tone="danger" onConfirm={confirm} />
+                <HoldToConfirm className={s.hold} label="Hold to cancel plan" holdingLabel="Keep holding" confirmedLabel="Cancelling" tone="danger" confirmed={cancelling} onConfirm={() => void confirm()} />
+                <div role="alert"><Collapse open={!!error}><p className={s.error}>{error}</p></Collapse></div>
                 <div className={s.actions}>
-                  <Button className={s.back} variant="ghost" onClick={() => go(1)}><ArrowLeft size={iconSize.sm} aria-hidden="true" />Back</Button>
-                  <Button variant="secondary" onClick={restart}>Keep my plan</Button>
+                  <Button className={s.back} variant="ghost" disabled={cancelling} onClick={() => go(1)}><ArrowLeft size={iconSize.sm} aria-hidden="true" />Back</Button>
+                  <Button variant="secondary" disabled={cancelling} onClick={restart}>Keep my plan</Button>
                 </div>
               </>
             )}

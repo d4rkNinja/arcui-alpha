@@ -97,14 +97,16 @@ function TokenProof() {
   const [on, setOn] = useState(true)
   return (
     <div className={s.proof} aria-label="Components reading the same tokens">
-      <div className={s.proofRow}>
-        <Button size="sm">Primary</Button>
-        <Button size="sm" variant="secondary">Secondary</Button>
-        <Button size="sm" variant="soft">Soft</Button>
-      </div>
-      <div className={s.proofRow}>
-        <Switch label="Notifications" checked={on} onCheckedChange={setOn} />
-        <StatusDot status="online" label="Sample" size="sm" />
+      <div className={s.proofBody}>
+        <div className={s.proofRow}>
+          <Button size="sm">Primary</Button>
+          <Button size="sm" variant="secondary">Secondary</Button>
+          <Button size="sm" variant="soft">Soft</Button>
+        </div>
+        <div className={s.proofRow}>
+          <Switch label="Notifications" checked={on} onCheckedChange={setOn} />
+          <StatusDot status="online" label="Sample" size="sm" />
+        </div>
       </div>
       <p className={s.sample}>All three use <code>--accent</code>. Try the accent picker in the theming section.</p>
     </div>

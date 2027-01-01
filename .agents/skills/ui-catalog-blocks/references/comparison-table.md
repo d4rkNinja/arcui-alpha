@@ -57,6 +57,7 @@ Follows the density mode through `--control-height-sm`, `--radius-control`, `--r
 
 ## Motion
 
+- A `GlideHighlight` follows the pointer and keyboard between rows.
 - Entrances and exits are animated and can be interrupted.
 - Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.

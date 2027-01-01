@@ -10,6 +10,7 @@ import { Switch } from '../../components/inputs/switch/switch'
 import { cx, seeded } from '../../utilities/cx'
 import { InlineCounter } from '../../components/kit/kit'
 import s from './regional-multiples.module.css'
+import { BlockState, type BlockStatus } from '../dashboards/stat-row-state'
 
 export interface MultiplesSeries {
   id: string
@@ -204,14 +205,20 @@ export interface RegionalMultiplesProps {
   onIndexChange?: (index: number | null) => void
   /** Class on the root element. */
   className?: string
+  /** Which data state to show over the block's data. */
+  status?: BlockStatus
+  /** Called by the retry button of the failed state. */
+  onRetry?: () => void
 }
 
 /** A trellis of small line charts that reads as one chart, with a synced crosshair, sorting, a shared or independent scale and dimmed flat trends. */
-export function RegionalMultiples({
-  series = sampleSeries, periods = samplePeriods, title = 'Signups by channel', description = 'Monthly signups, October 2024 to September 2026. Sample data.',
+export function RegionalMultiples({ status = 'ready', onRetry,
+  series: seriesInput = sampleSeries, periods = samplePeriods, title = 'Signups by channel', description = 'Monthly signups, October 2024 to September 2026. Sample data.',
   defaultSort = 'latest', defaultScale = 'independent', defaultDimFlat = true, flatThreshold = 0.05, growthLag = 12,
   formatValue = count, formatTick = compactTick, onIndexChange, className,
 }: RegionalMultiplesProps) {
+  const blank = !seriesInput.length || !periods.length
+  const series = seriesInput.length ? seriesInput : sampleSeries
   const hint = useId()
   const headId = useId()
   const [sort, setSort] = useState<MultiplesSort>(defaultSort)
@@ -260,6 +267,7 @@ export function RegionalMultiples({
         </div>
       </header>
 
+      <BlockState status={status} onRetry={onRetry} blank={blank} subject="signups" className={s.data} emptyTitle="No signups yet" emptyDescription="Each channel gets a panel after its first signup.">
       <div className={s.bar}>
         <div className={s.when}>
           <span className={s.desc}>{periods[at].long}{index === null ? ', latest' : ''}</span>
@@ -317,6 +325,7 @@ export function RegionalMultiples({
           </tbody>
         </table>
       </div>
+      </BlockState>
       <p className={s.sr} role="status" aria-live="polite">{note}</p>
     </section>
   )

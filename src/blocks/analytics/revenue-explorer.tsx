@@ -10,8 +10,8 @@ import { enter, fade, transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { clamp } from '../../utilities/cx'
 import { makeRevenue, sampleRevenue, smooth, total, type RevenueData, type Win } from './revenue-explorer-data'
-import { Skeleton } from '../../components/feedback/skeleton/skeleton'
 import s from './revenue-explorer.module.css'
+import { BlockState, type BlockStatus } from '../dashboards/stat-row-state'
 
 const H = 260
 const PAD = { l: 52, r: 14, t: 12, b: 30 }
@@ -208,10 +208,24 @@ export interface RevenueExplorerProps {
   defaultRange?: '3' | '6' | '12' | 'all'
   /** Hold the shape of the block while figures are fetched. */
   loading?: boolean
+  /** Which data state to show over the block's data. */
+  status?: BlockStatus
+  /** Called by the retry button of the failed state. */
+  onRetry?: () => void
 }
 
+/** Records exist only when at least one month was reported. */
+const hasMonths = (data: RevenueData) => data.added.length > 0
+
 /** Monthly recurring revenue split into new, expansion and churn. Paths, axis and figures glide to the range picked by a preset or the overview brush, and an earlier period can be drawn behind. */
-export function RevenueExplorer({ title = 'Recurring revenue', data = sampleRevenue, defaultRange = '12', loading = false }: RevenueExplorerProps) {
+/** Rebuilds when records arrive or go away, so nothing seeded from the placeholder data survives. */
+export function RevenueExplorer(props: RevenueExplorerProps) {
+  return <RevenueView key={props.data && !hasMonths(props.data) ? 'blank' : 'data'} {...props} />
+}
+
+function RevenueView({ status = 'ready', onRetry, title = 'Recurring revenue', data: input = sampleRevenue, defaultRange = '12', loading = false }: RevenueExplorerProps) {
+  const blank = !hasMonths(input)
+  const data = blank ? sampleRevenue : input
   const reduced = useReducedMotion()
   const model = useMemo(() => makeRevenue(data), [data])
   const { added, expansion, churn, net, stack, count: COUNT, presets, domain, kpis, monthLong, monthName, monthOf, yearOf } = model
@@ -274,7 +288,7 @@ export function RevenueExplorer({ title = 'Recurring revenue', data = sampleReve
     })
     watch.observe(node)
     return () => watch.disconnect()
-  }, [wmv, loading])
+  }, [wmv])
 
   const plotW = Math.max(1, width - PAD.l - PAD.r)
   const sx = (i: number) => PAD.l + ((i - win.a) / Math.max(0.0001, win.b - win.a)) * plotW
@@ -309,13 +323,12 @@ export function RevenueExplorer({ title = 'Recurring revenue', data = sampleReve
       <header className={s.head}>
         <div>
           <h3 id={`${uid}-t`} className={s.title}>{title}</h3>
-          <p className={s.range}><AnimatePresence mode="popLayout" initial={false}><motion.span key={rangeText} className={s.swap} {...(reduced ? fade : enter)}>{rangeText}</motion.span></AnimatePresence>{data === sampleRevenue ? '. Sample data.' : ''}</p>
+          <p className={s.range}>{blank ? 'No months recorded' : <><AnimatePresence mode="popLayout" initial={false}><motion.span key={rangeText} className={s.swap} {...(reduced ? fade : enter)}>{rangeText}</motion.span></AnimatePresence>{data === sampleRevenue ? '. Sample data.' : ''}</>}</p>
         </div>
         <SegmentedControl label="Period" value={preset} onValueChange={(v) => { const p = presets.find((x) => x.value === v); if (p) setWin(p.win) }} options={presets.map((p) => ({ value: p.value, label: p.label }))} />
       </header>
 
-      {loading ? <Skeleton lines={8} label="Loading revenue" /> : (
-      <>
+      <BlockState status={loading ? 'loading' : status} blank={blank} onRetry={onRetry} subject="revenue" className={s.data} emptyTitle="No revenue yet" emptyDescription="The chart starts with the first month of recurring revenue.">
           <div className={s.kpis} role="group" aria-label="Revenue figures">
             <div className={s.kpi}>
               <div className={s.kpiLabel}>MRR</div>
@@ -398,8 +411,7 @@ export function RevenueExplorer({ title = 'Recurring revenue', data = sampleReve
 
           <Brush model={model} win={win} onChange={setWin} a={a} b={b} />
         </div>
-      </>
-      )}
+      </BlockState>
     </section>
   )
 }

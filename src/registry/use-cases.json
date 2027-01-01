@@ -67,6 +67,10 @@
   "use": "Show how one job moved between a few agents or tools, in order, after the run or while explaining it.",
   "avoid": "Past about six agents the names get too close; for work running at the same time use `run-timeline`."
  },
+ "agent-handoff-relay": {
+  "use": "Show one agent passing work to the next, where a person chooses the context that goes with it and the receiver can send it back.",
+  "avoid": "For a record of past handoffs use `agent-handoffs`. Agents, tokens and timings are simulated."
+ },
  "agent-log": {
   "use": "Users need to review an agent run step by step, opening each lookup to see what was sent and what came back, plus tokens and cost.",
   "avoid": "Without `steps` it replays a simulated run; for single calls use `tool-step`, for several agents at once use `run-timeline`."

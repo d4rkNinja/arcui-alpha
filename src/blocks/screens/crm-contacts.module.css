@@ -70,6 +70,12 @@
 @media (max-width: 620px) {
   .page thead tr { flex-wrap: nowrap; justify-content: flex-start; gap: var(--space-2); overflow-x: auto; scrollbar-width: none; }
   .page thead th { flex: none; }
+  /* A card has the height to spare, so names and titles wrap instead of cutting off. */
+  .name, .personText small { overflow: visible; white-space: normal; overflow-wrap: anywhere; }
+}
+/* On a phone the name takes the first line and the value joins the other details below it. */
+@media (max-width: 30rem) {
+  .page tbody td[data-numeric]:not([data-primary]) { order: 2; margin-inline-start: 0; padding-inline-start: 0; color: var(--text-secondary); font-size: var(--text-sm); }
 }
 @media (min-width: 621px) {
   .page table { min-width: calc(var(--unit) * 200); }

@@ -1,4 +1,6 @@
 'use client'
+import { Skeleton } from '../../components/feedback/skeleton/skeleton'
+import { Alert } from '../../components/feedback/alert/alert'
 import { CalendarClock, CalendarDays, ChevronLeft, ChevronRight, ListFilter, Mail, Plus, Video } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useMemo, useState, type FormEvent } from 'react'
@@ -12,7 +14,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '../../components/overla
 import { UserMenu } from '../../components/overlays/user-menu/user-menu'
 import { enter, swap } from '../../design-system/motion/presets'
 import { iconSize } from '../../design-system/tokens/tokens'
-import { AppShell, type ShellPanel } from '../navigation/app-shell'
+import { AppShell, type ShellPanel, type NavItem } from '../navigation/app-shell'
 import { MonthGrid, monthDays } from './month-calendar-part'
 import {
   CalendarList, CalendarNotice, EventForm, InviteList, addDays, byTime, dayDiff, formatDate, formatRange, formatTime, lastDay, longDay, onDay,
@@ -45,6 +47,10 @@ export type MonthCalendarProps = {
   user?: { name: string; email: string }
   /** Text the event filter starts with. */
   defaultFilter?: string
+  /** `loading` shows a placeholder and `error` offers a retry while the calendar is fetched. */
+  status?: 'ready' | 'loading' | 'error'
+  /** Called when the person asks to load again after an error. */
+  onRetry?: () => void
 }
 
 /** Gaps of an hour or more between timed events in the working day. */
@@ -69,8 +75,10 @@ export function MonthCalendar({
   today = sampleToday,
   workspace = 'Northline',
   user = { name: 'Alex Moreno', email: 'alex@northline.example' },
-  defaultFilter = '',
+  defaultFilter = '', status = 'ready', onRetry,
 }: MonthCalendarProps) {
+  const [retried, setRetried] = useState(false)
+  const load = retried ? 'ready' : status
   const store = useCalendarEvents(defaultEvents, onEventsChange)
   const [month, setMonth] = useState(today)
   const [selected, setSelected] = useState(today)
@@ -237,7 +245,7 @@ export function MonthCalendar({
           </div>
           <div className={styles.steps}>
             <Button iconOnly size="sm" variant="ghost" aria-label="Previous month" onClick={() => step(-1)}><ChevronLeft size={iconSize.md} aria-hidden="true" /></Button>
-            <Button size="sm" variant="secondary" onClick={() => selectDay(today)}>Today</Button>
+            <Button size="sm" variant="secondary" className={styles.todayButton} onClick={() => selectDay(today)}>Today</Button>
             <Button iconOnly size="sm" variant="ghost" aria-label="Next month" onClick={() => step(1)}><ChevronRight size={iconSize.md} aria-hidden="true" /></Button>
           </div>
           <Popover>
@@ -285,6 +293,14 @@ export function MonthCalendar({
     </div>
   )
 
+  const placeholder = load === 'loading' ? <Skeleton label="Loading calendar" variant="rows" lines={8} />
+    : (
+      <Alert tone="danger" title="The calendar did not load" action={<Button variant="secondary" size="sm" onClick={() => { setRetried(true); onRetry?.() }}>Try again</Button>}>
+        Check your connection and load it again.
+      </Alert>
+    )
+  const loaded = (items: NavItem[]) => (load === 'ready' ? items : items.map((item) => ({ ...item, content: placeholder, actions: undefined, tabs: undefined, flush: false })))
+
   return (
     <>
       <AppShell
@@ -293,7 +309,7 @@ export function MonthCalendar({
         footer={<UserMenu user={user} showName showTheme={false} align="start" />}
         panel={panel}
         onPanelClose={close}
-        items={[
+        items={loaded([
           {
             id: 'month',
             label: 'Month',
@@ -310,7 +326,7 @@ export function MonthCalendar({
             badge: pending || undefined,
             content: <InviteList events={store.events} calendars={calendars} onRespond={store.respond} onOpen={(x) => open(x.id)} />,
           },
-        ]}
+        ])}
       />
       <CalendarNotice store={store} />
     </>

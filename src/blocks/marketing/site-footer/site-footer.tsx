@@ -118,8 +118,8 @@ function Newsletter({ title, description, placeholder = "Work email", onSubscrib
 
   return <form className={styles.newsletter} onSubmit={submit} noValidate aria-labelledby={title ? `${id}-title` : undefined}>
     {title && <h2 id={`${id}-title`} className={styles.newsletterTitle}>{title}</h2>}
+    <label className={styles.srOnly} htmlFor={`${id}-email`}>Email address</label>
     <InputGroup className={styles.newsletterRow} data-done={state === "done" ? "" : undefined}>
-      <label className={styles.srOnly} htmlFor={`${id}-email`}>Email address</label>
       <InputGroupInput
         id={`${id}-email`}
         type="email"

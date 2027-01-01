@@ -238,11 +238,11 @@ export function SlopeChart({ data, label, startLabel, endLabel, formatValue, for
             const key = row.item.key, on = active === key, accent = highlightKey === key;
 
             return <div key={key} className={styles.labels} data-on={on || undefined} data-accent={accent || undefined} data-dim={(active !== null && !on) || undefined} aria-hidden="true">
-              <motion.span key={startOrder} className={styles.start} style={{ right: width - x0 + 10, maxWidth: x0 - 10 }} initial={reduced ? false : { y: row.l0, opacity: 0 }} animate={{ y: row.l0, opacity: drawn ? 1 : 0 }} transition={{ y: settle, opacity: { duration: reduced ? 0 : motionTokens.duration.fast } }}>
+              <motion.span key={`start:${startOrder}`} className={styles.start} style={{ right: width - x0 + 10, maxWidth: x0 - 10 }} initial={reduced ? false : { y: row.l0, opacity: 0 }} animate={{ y: row.l0, opacity: drawn ? 1 : 0 }} transition={{ y: settle, opacity: { duration: reduced ? 0 : motionTokens.duration.fast } }}>
                 <span className={styles.name}>{row.item.label}</span>
                 <span className={styles.value}>{format(row.item.start)}</span>
               </motion.span>
-              <motion.span key={endOrder} className={styles.end} style={{ left: x1 + 10 }} initial={reduced ? false : { y: row.l1, opacity: 0 }} animate={{ y: row.l1, opacity: drawn ? 1 : 0 }} transition={{ y: settle, opacity: { duration: reduced ? 0 : motionTokens.duration.fast } }}>
+              <motion.span key={`end:${endOrder}`} className={styles.end} style={{ left: x1 + 10 }} initial={reduced ? false : { y: row.l1, opacity: 0 }} animate={{ y: row.l1, opacity: drawn ? 1 : 0 }} transition={{ y: settle, opacity: { duration: reduced ? 0 : motionTokens.duration.fast } }}>
                 <span className={styles.value}>{format(row.item.end)}</span>
                 {ranks && <Rank move={row.rank0 - row.rank1} reduced={reduced} />}
               </motion.span>

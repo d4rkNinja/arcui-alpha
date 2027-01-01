@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { Pause, Play, RotateCcw } from 'lucide-react'
 import { useMemo, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { iconSize } from '../../../design-system/tokens/tokens'
-import { fade, pop, transitions } from '../../../design-system/motion/presets'
+import { collapse, fade, pop, transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval } from '../../../hooks/use-timers'
 import { Button } from '../../actions/button/button'
@@ -56,6 +56,12 @@ export function forecast(history: number[], budget: number, periodHours: number,
   return { used, rate, remaining, runOut, within: runOut > periodHours, projectedEnd: used + rate * Math.max(0, periodHours - history.length) }
 }
 
+/** The smallest cache hit rate, in steps of five up to 60, that lasts the period, or null when caching alone cannot. */
+export function cacheNeeded(history: number[], budget: number, periodHours: number, traffic = 1) {
+  for (let c = 0; c <= 60; c += 5) if (forecast(history, budget, periodHours, traffic, c).within) return c
+  return null
+}
+
 /** Forecast when a token budget runs out, and see how traffic and caching change the answer before they happen. */
 export function TokenBudgetForecast({ budget = 200000, periodHours = 24, elapsedHours = 9, seed = 11, usage, autoplay = false, status = 'ready', onRetry }: TokenBudgetForecastProps = {}) {
   const reduced = useReducedMotion()
@@ -73,7 +79,8 @@ export function TokenBudgetForecast({ budget = 200000, periodHours = 24, elapsed
 
   const history = useMemo(() => full.slice(0, now), [full, now])
   const cumulative = useMemo(() => history.reduce<number[]>((out, v) => [...out, (out[out.length - 1] ?? 0) + v], [0]), [history])
-  const { used, rate, runOut, within, projectedEnd } = forecast(history, budget, periodHours, traffic, cache)
+  const { used, rate, remaining, runOut, within, projectedEnd } = forecast(history, budget, periodHours, traffic, cache)
+  const needed = within ? null : cacheNeeded(history, budget, periodHours, traffic)
   const ymax = Math.max(budget * 1.2, projectedEnd * 1.05, used * 1.05)
   const X = (h: number) => (h / periodHours) * 100
   const Y = (v: number) => 50 - (v / ymax) * 50
@@ -109,9 +116,9 @@ export function TokenBudgetForecast({ budget = 200000, periodHours = 24, elapsed
         <div className={sim.stack}>
           <dl className={sim.stats}>
             <Stat label="Used"><InlineCounter value={used} /></Stat>
-            <Stat label="Burn rate per hour"><InlineCounter value={Math.round(rate)} /></Stat>
-            <Stat label="Runs out" tone={tone}>{within ? 'Not this period' : hourLabel(runOut)}</Stat>
-            <Stat label="Left at period end" tone={within ? undefined : 'danger'}><InlineCounter value={within ? Math.round(Math.max(0, budget - projectedEnd)) : 0} /></Stat>
+            <Stat label="Per hour"><InlineCounter value={Math.round(rate)} /></Stat>
+            <Stat label="Runs out" tone={tone}>{within ? 'In budget' : hourLabel(runOut)}</Stat>
+            <Stat label="Left over" tone={within ? undefined : 'danger'}><InlineCounter value={within ? Math.round(Math.max(0, budget - projectedEnd)) : 0} /></Stat>
           </dl>
 
           <div className={s.chart}>
@@ -146,7 +153,18 @@ export function TokenBudgetForecast({ budget = 200000, periodHours = 24, elapsed
             <Slider bubble={false} label="Traffic from now on" min={0.5} max={3} step={0.1} value={traffic} onValueChange={setTraffic} format={(v) => `${v.toFixed(1)}x`} />
             <Slider bubble={false} label="Cache hit rate" min={0} max={60} step={5} value={cache} onValueChange={setCache} format={(v) => `${v}%`} />
           </div>
-          <div ref={actions} className={sim.btnRow}>
+          <div ref={actions} className={s.after}>
+          <AnimatePresence initial={false}>
+            {!within && (
+              <motion.div key="advice" className={s.clip} {...(reduced ? {} : collapse)}>
+                <div className={s.advice}>
+                  <p>{needed !== null ? `A ${needed}% cache hit rate would last the period.` : remaining > 0 ? 'Caching alone will not last the period. Lower the traffic as well.' : 'The budget is already used up.'}</p>
+                  {needed !== null && <Button size="sm" variant="secondary" onClick={() => setCache(needed)}>Apply {needed}%</Button>}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+          <div className={sim.btnRow}>
             {!usage && (
               <Button variant="primary" onClick={() => setPlaying((p) => !p)} disabled={now >= full.length}>
                 <Swap id={running ? 'pause' : 'play'}>{running ? <Pause size={iconSize.md} aria-hidden="true" /> : <Play size={iconSize.md} aria-hidden="true" />}</Swap>
@@ -155,6 +173,7 @@ export function TokenBudgetForecast({ budget = 200000, periodHours = 24, elapsed
             )}
             <Button variant="ghost" onClick={reset}><RotateCcw size={iconSize.md} aria-hidden="true" />Reset</Button>
             <span className={s.clock}>Hour {now} of {periodHours}</span>
+          </div>
           </div>
           <p className={sim.srOnly} role="status">{sentence}</p>
         </div>

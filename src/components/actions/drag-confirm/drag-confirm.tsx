@@ -31,7 +31,7 @@ export interface DragConfirmProps {
   errorLabel?: string
   /** Called once when a slide completes. Return a promise to get pending, success and error states. */
   onConfirm?: () => void | Promise<unknown>
-  /** Share of the track the key must pass for a release to confirm. A mark in the track shows it. */
+  /** Share of the track the key must pass for a release to confirm. A slot at the end of the track shows where it goes. */
   threshold?: number
   /** Milliseconds after success before the control goes back to idle. Leave out to stay confirmed. */
   resetAfter?: number
@@ -91,6 +91,11 @@ export function DragConfirm({
   const speed = useSpring(useVelocity(x), { stiffness: spring.responsive.stiffness, damping: spring.responsive.damping })
   const stretch = useTransform(speed, (v) => (reduced ? 1 : 1 + Math.min(Math.abs(v) / 5000, 0.16)))
   const fillOpacity = useTransform(x, [0, 12], [0, 1])
+  /** The instruction gets out of the key's way as it travels, and returns as the release hint once past the mark. */
+  const legible = useTransform(x, (v) => {
+    const travelled = max > 0 ? v / max : 0
+    return travelled >= threshold ? 1 : Math.max(0, 1 - travelled / 0.55)
+  })
   /** The white copy of the label shows only where the fill already covers it. */
   const covered = useTransform(fillX, (v) => `inset(0px ${Math.max(0, width - v - track)}px 0px 0px)`)
 
@@ -259,10 +264,9 @@ export function DragConfirm({
   }
 
   const status = statusText || (failed ? errorLabel : '')
-  const closed = `inset(0px ${rest}px 0px ${rest}px round var(--radius-pill))`
-  const open = 'inset(0px 0px 0px 0px round var(--radius-pill))'
+  const closed = `inset(0px ${rest}px 0px ${rest}px round var(--radius-control))`
+  const open = 'inset(0px 0px 0px 0px round var(--radius-control))'
   const move = reduced ? instant : transitions.morph
-  const tear = track / 2 + Math.min(Math.max(threshold, 0), 1) * max
   const instruction = armed ? releaseLabel : failed ? errorLabel : label
 
   return (
@@ -283,14 +287,17 @@ export function DragConfirm({
         transition={move}
       >
         <motion.div className={styles.fill} aria-hidden="true" style={{ x: fillShift, opacity: phase === 'idle' ? fillOpacity : 0 }} />
-        {max > 0 && <span className={styles.tear} aria-hidden="true" style={{ left: tear }} />}
+        {/* Where the key goes: an empty seat at the far end that lights up when letting go will confirm. */}
+        <span className={styles.slot} aria-hidden="true">
+          <svg viewBox="0 0 24 24" width={iconSize.lg} height={iconSize.lg} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={CHECK} /></svg>
+        </span>
       </motion.div>
       <motion.span key={`label-${failures}`} className={styles.instruction} aria-hidden="true" data-error={failed || undefined} animate={{ opacity: phase === 'idle' ? 1 : 0, x: failed && !reduced ? shake.animate.x : 0 }} transition={{ ...shake.transition, opacity: reduced ? instant : transitions.instant }}>
-        <span>{instruction}</span>
+        <motion.span style={{ opacity: legible }}>{instruction}</motion.span>
       </motion.span>
       {phase === 'idle' && (
         <motion.span className={cx(styles.instruction, styles.covered)} aria-hidden="true" style={{ clipPath: covered, opacity: fillOpacity }}>
-          <span>{instruction}</span>
+          <motion.span style={{ opacity: legible }}>{instruction}</motion.span>
         </motion.span>
       )}
       <motion.span
@@ -299,8 +306,8 @@ export function DragConfirm({
         initial={false}
         style={{ left: rest + track }}
         animate={{ opacity: phase === 'idle' ? 0 : 1 }}
-        // The instruction is gone before the status shows, so two sentences never share the track.
-        transition={reduced ? instant : phase === 'idle' ? transitions.instant : { ...transitions.enter, delay: duration.instant }}
+        // The key is home before the status shows, so it never slides across the words.
+        transition={reduced ? instant : phase === 'idle' ? transitions.instant : { ...transitions.enter, delay: duration.considered }}
       >
         <span ref={message}>{statusText}</span>
       </motion.span>

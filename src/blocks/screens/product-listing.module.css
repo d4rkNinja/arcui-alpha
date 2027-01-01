@@ -78,3 +78,6 @@
 .bar { position: fixed; z-index: var(--z-sticky); left: 50%; bottom: var(--space-4); translate: -50%; display: flex; justify-content: center; width: max-content; max-width: calc(100vw - var(--space-4)); }
 .toast { position: fixed; z-index: var(--z-toast); left: 50%; bottom: var(--space-4); translate: -50%; width: max-content; max-width: calc(100vw - var(--space-8)); }
 .toast[data-raised] { bottom: var(--space-20); }
+/* The sort menu matches the search and filter controls beside it. */
+.toolbar button[aria-haspopup="menu"] { min-height: var(--control-height-md); }
+@media (pointer: coarse) { .toolbar button[aria-haspopup="menu"] { min-height: var(--touch-target); } }

@@ -10,6 +10,7 @@ import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { DAYS, DAY_NAMES, HOURS, METRIC_INFO, buildGrid, hourLabel, readStats, type TerrainMetric } from './activity-surface-data'
 import { TerrainEngine, resolvePalette, type Cell } from './activity-surface-engine'
 import s from './activity-surface.module.css'
+import { BlockState, type BlockStatus } from '../dashboards/stat-row-state'
 
 /** The camera: `perspective` tilts the week into columns and `top` flattens it into a heatmap. */
 export type TerrainView = 'perspective' | 'top'
@@ -29,10 +30,14 @@ export interface ActivitySurfaceProps {
   defaultMetric?: TerrainMetric
   /** Camera used first: `perspective` shows columns, `top` shows a flat heatmap. */
   defaultView?: TerrainView
+  /** Which data state to show over the block's data. */
+  status?: BlockStatus
+  /** Called by the retry button of the failed state. */
+  onRetry?: () => void
 }
 
 /** A week of hourly activity as a terrain of columns, one per hour of each day. Drag to turn it, zoom, fly to a peak or flatten it into a heatmap, and switch between sessions, deploys and errors. Counts are sample data. */
-export function ActivitySurface({ title = 'Weekly activity', subtitle = 'Sample week, Nov 2 to 8, 2026, workspace time', defaultMetric = 'sessions', defaultView = 'perspective' }: ActivitySurfaceProps) {
+export function ActivitySurface({ status = 'ready', onRetry, title = 'Weekly activity', subtitle = 'Sample week, Nov 2 to 8, 2026, workspace time', defaultMetric = 'sessions', defaultView = 'perspective' }: ActivitySurfaceProps) {
   const reduced = useReducedMotion()
   const titleId = useId()
   const hintId = useId()
@@ -195,6 +200,7 @@ export function ActivitySurface({ title = 'Weekly activity', subtitle = 'Sample 
         </div>
       </header>
 
+      <BlockState status={status} onRetry={onRetry} subject="activity" emptyTitle="No activity this week" emptyDescription="The terrain fills in as sessions are recorded.">
       <div className={s.layout}>
         <div className={s.plot}>
           <div ref={stage} className={s.stage} role="group" tabIndex={0} aria-label={`${info.label} terrain`} aria-describedby={hintId} onKeyDown={onKey}>
@@ -258,6 +264,7 @@ export function ActivitySurface({ title = 'Weekly activity', subtitle = 'Sample 
           </div>
         </aside>
       </div>
+      </BlockState>
       <span className={s.sr} role="status">{selected ? `${DAY_NAMES[selected.day]} ${hourLabel(selected.hour)}: ${value.toLocaleString('en-US')} ${info.noun}` : ''}</span>
     </section>
   )

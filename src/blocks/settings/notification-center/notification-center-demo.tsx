@@ -14,6 +14,13 @@ const INBOX: NotificationItem[] = [
   note('4', 'Mateo Rivera', 'Mateo shared a file', 'Rollout plan.pdf', '3h', true),
 ]
 
+const WORK = [
+  ['billing-api', 'Live on staging'],
+  ['Spend alerts', 'In review'],
+  ['Invoice copy', 'Waiting on Priya'],
+  ['Rollout plan', 'Draft'],
+] as const
+
 type State = 'unread' | 'read' | 'empty'
 
 /** The bell in an app header, large enough for the panel to open beneath it. Sample notifications. */
@@ -22,9 +29,15 @@ export function NotificationCenterDemo() {
   const list = state === 'empty' ? [] : state === 'read' ? INBOX.map((item) => ({ ...item, read: true })) : INBOX
   return (
     <div className={s.stage}>
-      <div className={s.bar}>
-        <span className={s.name}>Tallyhouse</span>
-        <NotificationCenter key={state} notifications={list} align="end" />
+      <div className={s.app}>
+        <div className={s.bar}>
+          <span className={s.name}>Tallyhouse</span>
+          <NotificationCenter key={state} notifications={list} align="end" />
+        </div>
+        {/* The page behind the bell, so the panel opens over real work and not over blank space. */}
+        <ul className={s.work} aria-label="Sample work in progress">
+          {WORK.map(([name, status]) => <li key={name}><span>{name}</span><span>{status}</span></li>)}
+        </ul>
       </div>
       <div className={s.foot}>
         <SegmentedControl label="Inbox state" value={state} onValueChange={(value) => setState(value as State)} options={[{ value: 'unread', label: 'Unread' }, { value: 'read', label: 'All read' }, { value: 'empty', label: 'Empty' }]} />

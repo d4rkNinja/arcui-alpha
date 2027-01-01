@@ -2,11 +2,12 @@
 import { animate, AnimatePresence, motion, useMotionValue, useSpring, useTransform, type PanInfo } from 'motion/react'
 import { ArrowDownLeft, ChevronLeft, Cloud, Megaphone, Plane, ReceiptText, Train, Utensils } from 'lucide-react'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
-import { fade, item, list, transitions } from '../../../design-system/motion/presets'
+import { fade, item, list, swap, transitions } from '../../../design-system/motion/presets'
 import { iconSize, duration, spring } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { clamp, cx } from '../../../utilities/cx'
 import { v2Avatar } from '../../../utilities/arc/v2-avatars'
+import { Button } from '../../actions/button/button'
 import { cardFinish, cardSheen, chipColors } from './payment-cards-art'
 import css from './payment-cards.module.css'
 
@@ -216,6 +217,7 @@ export function PaymentCards({
   const stage = useRef<HTMLDivElement>(null)
   const buttons = useRef<(HTMLButtonElement | null)[]>([])
   const moved = useRef(false)
+  const turned = useRef<1 | -1>(1)
   const money = new Intl.NumberFormat(locale, { style: 'currency', currency })
   const signed = (v: number) => `${v < 0 ? '−' : '+'}${money.format(Math.abs(v))}`
 
@@ -234,8 +236,7 @@ export function PaymentCards({
   const fanRoom = depthMax * FAN_STEP
   const closedH = fanRoom + depthMax * PEEK + cardH + BASELINE_ROOM
   const openH = cardH + 16 + ACT_H + POCKET
-  // The stage keeps one height; the closed stack sits a little down and a chosen card lifts to the top.
-  const rest = Math.max(0, Math.round((openH - closedH) / 4))
+  // The stage keeps one height: the closed stack and its summary, or the lifted card and its activity.
   const open = openIndex >= 0 && openIndex < n
   const opened = open ? cards[openIndex] : null
 
@@ -246,9 +247,10 @@ export function PaymentCards({
       return { y: openH - 24 - r * 6, scale: 1 - r * SPREAD }
     }
     const d = i - front
-    if (d < 0) return { y: openH, scale: 0.92 }
+    // A card put behind drops just below the stack and fades there, clear of the summary.
+    if (d < 0) return { y: fanRoom + depthMax * PEEK + BASELINE_ROOM * 2, scale: 0.92 }
     const dd = Math.min(d, depthMax)
-    return { y: rest + fanRoom + (depthMax - dd) * PEEK - (fanned ? dd * FAN_STEP : 0), scale: 1 - dd * SPREAD }
+    return { y: fanRoom + (depthMax - dd) * PEEK - (fanned ? dd * FAN_STEP : 0), scale: 1 - dd * SPREAD }
   }
 
   const describe = (c: WalletCard, i: number) => `, card ending ${c.lastFour}, ${i + 1} of ${n}, ${c.balanceLabel} ${money.format(c.balance)}`
@@ -262,6 +264,7 @@ export function PaymentCards({
   }
   const go = (to: number, focus = true) => {
     const next = clamp(to, 0, n - 1)
+    turned.current = next >= (open ? openIndex : front) ? 1 : -1
     if (open) { if (next !== openIndex) select(next) } else { setFront(next); setNote(`${cards[next].product}, ${next + 1} of ${n}.`) }
     if (focus) focusCard(next)
   }
@@ -308,6 +311,9 @@ export function PaymentCards({
     </>
   )
   const enterMotion = reduced ? transitions.instant : { ...transitions.enter, delay: duration.fast }
+  const frontCard = cards[Math.min(front, n - 1)]
+  const latest = frontCard.transactions[0]
+  const roll = reduced ? fade : swap(turned.current)
 
   return (
     <div data-house className={cx(css.root, className)} role="group" aria-label={label} aria-describedby={`${uid}-hint`} onKeyDown={onKey}>
@@ -359,6 +365,18 @@ export function PaymentCards({
           )
         })}
         <AnimatePresence initial={false}>
+          {!open && (
+            <motion.div key="summary" className={css.summary} style={{ top: closedH + 8 }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: transitions.exit }} transition={enterMotion}>
+              <AnimatePresence mode="popLayout" initial={false}>
+                <motion.div key={frontCard.id} className={css.summaryBody} {...roll}>
+                  <span className={css.balanceLabel}>{frontCard.product}, {frontCard.balanceLabel.toLowerCase()}</span>
+                  <span className={css.balance}>{money.format(frontCard.balance)}</span>
+                  <span className={css.latest}>{latest ? `Latest: ${latest.merchant} ${signed(latest.amount)}` : 'No activity yet'}</span>
+                </motion.div>
+              </AnimatePresence>
+              <Button variant="secondary" size="sm" onClick={() => { select(front); focusCard(front) }}>View activity</Button>
+            </motion.div>
+          )}
           {opened && (
             <motion.div key={opened.id} className={css.activity} role="region" aria-label={`${opened.product} activity`} style={{ top: cardH + 16, height: ACT_H }} initial={{ opacity: 0, y: reduced ? 0 : 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: transitions.exit }} transition={enterMotion}>
               {ledger(opened)}

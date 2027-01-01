@@ -20,6 +20,10 @@ import { MonthCalendar } from './components/ui-system/blocks/screens/month-calen
 <MonthCalendar />
 ```
 
+## Variants
+
+- `status`: `'ready' | 'loading' | 'error'`
+
 ## Props
 
 ### MonthCalendar
@@ -33,12 +37,14 @@ import { MonthCalendar } from './components/ui-system/blocks/screens/month-calen
 | `workspace` | `string` | `'Northline'` | Workspace name shown above the navigation. |
 | `user` | `{ name: string; email: string }` | `{ name: 'Alex Moreno'` | The signed in person. |
 | `defaultFilter` | `string` | `''` | Text the event filter starts with. |
+| `status` | `'ready' \| 'loading' \| 'error'` | `'ready'` | `loading` shows a placeholder and `error` offers a retry while the calendar is fetched. |
+| `onRetry` | `() => void` |  | Called when the person asks to load again after an error. |
 
 ## Composition
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `animated-counter`, `app-shell`, `avatar-group`, `badge`, `button`, `empty-state`, `popover`, `search-field`, `user-menu`, `week-calendar`.
+Built from: `alert`, `animated-counter`, `app-shell`, `avatar-group`, `badge`, `button`, `empty-state`, `popover`, `search-field`, `skeleton`, `user-menu`, `week-calendar`.
 
 ## Tokens
 

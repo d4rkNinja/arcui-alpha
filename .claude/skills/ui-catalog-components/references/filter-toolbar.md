@@ -50,37 +50,37 @@ export function IssueFilters() {
 | `filters` (required) | `FilterChip[]` |  |  |
 | `onRemove` (required) | `(id: string) => void` |  |  |
 | `onClearAll` | `() => void` |  |  |
-| `children` | `ReactNode` |  | Extra controls, placed before the search. |
+| `children` | `ReactNode` |  | Extra controls, such as a sort menu, placed before the search. |
 | `label` | `string` | `"Active filters"` |  |
 | `variant` | `"surface" \| "plain"` | `"surface"` | "plain" drops the border and padding, for a toolbar that already sits inside a card. |
-| `addFilter` | `{ fields: FilterField[]; onAdd: (filter: FilterChip, field: FilterField) => void; label?: string; align?: "start" \| "end" }` |  | Adds an Add filter trigger that opens a field, condition and value panel. Under 640px it becomes a Filters button and a bottom sheet. |
+| `addFilter` | `{ fields: FilterField[]; onAdd: (filter: FilterChip, field: FilterField) => void; label?: string; align?: "start" \| "end" }` |  | Adds an Add filter trigger that opens a field, condition and value panel, and makes each chip's condition and   value editable in place. Under 640px it becomes a Filters button and a bottom drawer. |
 | `search` | `FilterToolbarSearch` |  | Adds a search that grows from an icon. It stays open while it has text. |
 | `resultCount` | `number` |  | How many records match. Announced politely whenever it changes. |
 | `maxVisible` | `number` | `4` | Chips shown before the rest gather under a "+N" button. Defaults to 4. |
 | `onReorder` | `(filters: FilterChip[]) => void` |  | Lets people rearrange chips by dragging them, or with Alt and the left or right arrow keys. Receives the new order. |
 | `density` | `"compact" \| "default" \| "comfortable"` |  | Control height for the toolbar and everything in it. Follows the page density when omitted. |
-| `sheet` | `boolean` | `true` | Use the bottom sheet under 640px. Set false to keep the popover. Defaults to true. |
+| `sheet` | `boolean` | `true` | Use the bottom drawer under 640px. Set false to keep the popover. Defaults to true. |
 
 ## Composition
 
 Store one chip per field id. Replace the matching chip in `addFilter.onAdd` and apply the filters to your data. A choice field defaults to searchable single selection. Use `type: 'multi'` for staged selections with Apply, `'text'` for a search term and `'date'` for a calendar. Read `chip.values` for multiple option keys, `chip.date` for the local YYYY-MM-DD day and `chip.value` for text or a single displayed label.
 
-Built from: `animated-counter`, `avatar`, `badge`, `bottom-sheet`, `button`, `calendar`, `scroll-area`, `search-field`.
+Built from: `animated-counter`, `avatar`, `badge`, `bottom-sheet`, `button`, `calendar`, `dropdown-menu`, `scroll-area`, `search-field`, `switch`.
 Used by: `crm-contacts`, `kanban-board`, `product-listing`.
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--accent-soft`, `--border-strong`, `--card-edge`, `--card-pad`, `--card-shadow`, `--control-height-md`, `--control-height-sm`, `--control-height-xs`, `--foreground`, `--menu-item-height`, `--menu-item-radius`, `--menu-pad`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--ring-strong`, `--shadow-floating`, `--shadow-resting`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-foreground`, `--accent-line`, `--accent-soft`, `--card-edge`, `--card-pad`, `--card-shadow`, `--control-height-md`, `--control-height-sm`, `--control-height-xs`, `--field-bg`, `--field-border`, `--foreground`, `--menu-item-height`, `--menu-item-radius`, `--menu-pad`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--ring-strong`, `--shadow-control`, `--shadow-control-hover`, `--shadow-floating`, `--surface`, `--surface-muted`, `--surface-selected`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
-Follows the density mode through `--card-pad`, `--control-height-md`, `--control-height-sm`, `--control-height-xs`, `--menu-item-height`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-3`, `--space-4`, `--space-6`, `--space-8`.
+Follows the density mode through `--card-pad`, `--control-height-md`, `--control-height-sm`, `--control-height-xs`, `--menu-item-height`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-3`, `--space-4`, `--space-8`.
 
 ## Motion
 
 - A travelling `ElasticIndicator` marks the selection.
 - A `GlideHighlight` follows the pointer and keyboard between rows.
-- Presets: `collapse`, `fade`, `press`, `transitions`.
+- Presets: `collapse`, `fade`, `transitions`.
 - Entrances and exits are animated and can be interrupted.
 - Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.
@@ -91,7 +91,7 @@ Follows the density mode through `--card-pad`, `--control-height-md`, `--control
 - The toolbar is role="group"; the menu panel is a labelled role="dialog" holding a role="menu" of checkable items.
 - Remove buttons are labelled like "Remove Status: Open", and removing a chip moves focus to its neighbor or the Add filter trigger.
 - Additions and removals are announced through a role="status" region.
-- Handles `ArrowDown`, `ArrowUp`, `Home`, `End`, `ArrowRight`, `ArrowLeft`, `Escape`.
+- Handles `ArrowDown`, `ArrowUp`, `Home`, `End`, `ArrowRight`, `ArrowLeft`, `Enter`, `Escape`.
 - Announces results to screen readers.
 
 ## Responsive

@@ -7,7 +7,7 @@ import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { Button } from '../../actions/button/button'
 import { InlineCounter } from '../../kit/kit'
 import { agentColor, clamp, clock, eventsOf, group, logAt, progressAt, runEnd, stateAt, tokensAt, usePlayback, useRun, type LoadStatus, type RunStep } from '../sim/sim'
-import { SampleNote, Stat, StateGlyph, StateView, Transport, sim } from '../sim/sim-parts'
+import { Legend, SampleNote, Stat, StateGlyph, StateView, Transport, sim } from '../sim/sim-parts'
 import s from './agent-execution-replay.module.css'
 
 export interface AgentExecutionReplayProps {
@@ -83,8 +83,10 @@ export function AgentExecutionReplay({ seed = 7, concurrency = 3, steps: supplie
     const box = plot.current?.getBoundingClientRect()
     if (box?.width) pb.seek(clamp((clientX - box.left) / box.width, 0, 1) * duration)
   }
+  const release = () => { dragging.current = false }
   const down = (e: PointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0) return
+    // A press on a name inspects it; a press on a track scrubs.
+    if (e.button !== 0 || (e.target as HTMLElement).closest('button')) return
     dragging.current = true
     e.currentTarget.setPointerCapture?.(e.pointerId)
     pb.pause()
@@ -93,6 +95,15 @@ export function AgentExecutionReplay({ seed = 7, concurrency = 3, steps: supplie
     const step = steps.find((x) => x.id === id)
     if (step) pin(step)
     else setPinned(null)
+  }
+
+  // Choosing a step by name also brings the playhead to a moment where it has something to show.
+  const inspect = (step: RunStep) => {
+    if (pb.time < step.start || pb.time > step.end) {
+      pb.pause()
+      pb.seek(step.end)
+    }
+    pin(step)
   }
 
   // Several events can share a moment. The pinned step's event wins, so the row that was clicked stays marked.
@@ -132,32 +143,31 @@ export function AgentExecutionReplay({ seed = 7, concurrency = 3, steps: supplie
         <div className={sim.stack}>
           <Transport playback={pb} marks={events.map((e) => e.at)} alerts={steps.filter((x) => x.fails).map((x) => x.end)} onPrev={() => jump(-1)} onNext={() => jump(1)} label="Replay controls" />
           <dl className={sim.stats}>
-            <Stat label="Steps finished"><InlineCounter value={finished} /> of {steps.length}</Stat>
+            <Stat label="Finished"><InlineCounter value={finished} />/{steps.length}</Stat>
             <Stat label="Running"><InlineCounter value={running} /></Stat>
             <Stat label="Failed" tone={failed ? 'danger' : undefined}><InlineCounter value={failed} /></Stat>
             <Stat label="Tokens"><InlineCounter value={tokensAt(steps, t)} /></Stat>
           </dl>
-          <div className={s.lanes} aria-hidden="true" onPointerDown={down} onPointerMove={(e) => dragging.current && scrubTo(e.clientX)} onPointerUp={() => { dragging.current = false }} onPointerCancel={() => { dragging.current = false }}>
-            {agents.map((agent, row) => {
-              const mine = steps.filter((x) => x.agent === agent)
-              const rows = laneRows(mine)
-              return (
-                <div key={agent} className={s.laneRow}>
-                  <span className={s.laneName} style={{ gridRow: row + 1 }}>{agent}</span>
-                  <div className={s.track} style={{ gridRow: row + 1, '--rows': rows.count } as CSSProperties}>
-                    {mine.map((x) => (
-                      <div key={x.id} className={s.bar} data-step={x.id} data-state={stateAt(x, t)} data-picked={shown?.id === x.id || undefined}
-                        style={{ left: `${(x.start / duration) * 100}%`, width: `${((x.end - x.start) / duration) * 100}%`, '--row': rows.row.get(x.id) ?? 0, '--agent': agentColor[agent] ?? 'var(--accent)' } as CSSProperties}>
+          <div className={s.gantt}>
+            <Legend label="Agents" items={agents.map((a) => ({ name: a, color: agentColor[a] ?? 'var(--accent)' }))} />
+            {/* One row per step, so a name is never squeezed into its bar. Press or drag a track to scrub; the names do the same from the keyboard. */}
+            <div className={s.rows} role="group" aria-label="Steps on a timeline" onPointerDown={down} onPointerMove={(e) => dragging.current && scrubTo(e.clientX)} onPointerUp={release} onPointerCancel={release}>
+              {steps.map((x, row) => {
+                const state = stateAt(x, t)
+                return (
+                  <div key={x.id} className={s.row} data-step={x.id} data-state={state} data-picked={shown?.id === x.id || undefined} style={{ '--agent': agentColor[x.agent] ?? 'var(--accent)' } as CSSProperties}>
+                    <button type="button" className={s.name} style={{ gridRow: row + 1 }} aria-pressed={pinned === x.id} aria-label={`${x.label}, ${x.agent}, ${stateWord[state]}`} onClick={() => inspect(x)}>{x.label}</button>
+                    <span className={s.track} style={{ gridRow: row + 1 }} aria-hidden="true">
+                      <span className={s.bar} style={{ left: `${(x.start / duration) * 100}%`, width: `${((x.end - x.start) / duration) * 100}%` }}>
                         <span className={s.fill} style={{ transform: `scaleX(${progressAt(x, t)})` }} />
-                        <span className={s.barText}>{x.label}</span>
-                      </div>
-                    ))}
+                      </span>
+                    </span>
                   </div>
-                </div>
-              )
-            })}
-            <div className={s.plot} ref={plot} style={{ gridRow: `1 / span ${Math.max(1, agents.length)}` }}>
-              <span className={s.playhead} style={{ transform: `translateX(${(t / duration) * 100}%)` }} />
+                )
+              })}
+              <div className={s.plot} ref={plot} style={{ gridRow: `1 / span ${Math.max(1, steps.length)}` }} aria-hidden="true">
+                <span className={s.playhead} style={{ transform: `translateX(${(t / duration) * 100}%)` }} />
+              </div>
             </div>
           </div>
           <div className={s.split}>

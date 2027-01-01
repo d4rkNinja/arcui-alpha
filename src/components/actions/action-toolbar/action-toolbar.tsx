@@ -174,7 +174,7 @@ export function ActionToolbar({ actions = sampleActions, controller, shortcuts =
         <AnimatePresence initial={false}>
           {asking && <ActionConfirm key={asking.id} message={asking.confirm} confirmLabel={asking.label} tone={asking.tone} onConfirm={() => void ctl.confirm()} onCancel={ctl.cancel} />}
         </AnimatePresence>
-        <ActionStatusLine controller={ctl} placeholder="No recent actions" className={s.status} />
+        <ActionStatusLine controller={ctl} placeholder="Results appear here." className={s.status} />
       </div>
     </Tooltip.Provider>
   )

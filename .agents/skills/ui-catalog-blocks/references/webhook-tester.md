@@ -48,11 +48,11 @@ Used by: `developer-platform`.
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--card-edge`, `--card-pad`, `--card-shadow`, `--danger`, `--field-height`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-line`, `--card-edge`, `--card-pad`, `--card-shadow`, `--control-height-lg`, `--danger`, `--field-height`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--card-pad`, `--field-height`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-10`, `--space-3`, `--space-4`, `--space-6`.
+Follows the density mode through `--card-pad`, `--control-height-lg`, `--field-height`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-10`, `--space-3`, `--space-4`, `--space-6`.
 
 ## Motion
 

@@ -79,6 +79,7 @@ export function SecuritySettings({ account = 'maya.chen@northline.example', setu
   const after = useTimeout()
   const codeRef = useRef<HTMLDivElement>(null)
   const sessionsHeading = useRef<HTMLHeadingElement>(null)
+  const passwordToggle = useRef<HTMLButtonElement>(null)
   const [twoFactor, setTwoFactor] = useState<'off' | 'setup' | 'on'>(defaultSettingUp ? 'setup' : 'off')
   const [step, setStep] = useState(0)
   const [code, setCode] = useState('')
@@ -102,7 +103,13 @@ export function SecuritySettings({ account = 'maya.chen@northline.example', setu
   const check = (value: string) => {
     setCodeState('checking')
     later(() => {
-      if (value !== demoCode) { setCodeState('wrong'); setMessage('Code did not match.'); return }
+      if (value !== demoCode) {
+        setCodeState('wrong')
+        setMessage('Code did not match.')
+        // The boxes were disabled while checking, which drops focus, so hand it back for the retry.
+        window.requestAnimationFrame(() => { if (document.activeElement === document.body) codeRef.current?.querySelectorAll('input')[value.length - 1]?.focus({ preventScroll: true }) })
+        return
+      }
       setCodeState('ok')
       setMessage('Code accepted. Save your backup codes.')
       after(() => setStep(2), 600)
@@ -123,7 +130,7 @@ export function SecuritySettings({ account = 'maya.chen@northline.example', setu
       setPasswordStatus('success')
       setMessage('Password updated.')
       onPasswordChange?.(next)
-      after(() => { setPasswordOpen(false); setPasswordStatus('idle'); setCurrent(''); setNext(''); setChanged('just now') }, 900)
+      after(() => { if (document.getElementById(`${uid}-pw-form`)?.contains(document.activeElement)) passwordToggle.current?.focus({ preventScroll: true }); setPasswordOpen(false); setPasswordStatus('idle'); setCurrent(''); setNext(''); setChanged('just now') }, 900)
     }, 800)
   }
   const revoke = (id: string) => {
@@ -240,7 +247,7 @@ export function SecuritySettings({ account = 'maya.chen@northline.example', setu
             <p className={s.sub}>Last changed {changed}</p>
           </div>
           <div className={s.sectionAction}>
-            <Button type="button" variant="secondary" size="sm" aria-expanded={passwordOpen} aria-controls={`${uid}-pw-form`} onClick={() => setPasswordOpen((open) => !open)}>Change password</Button>
+            <Button ref={passwordToggle} type="button" variant="secondary" size="sm" aria-expanded={passwordOpen} aria-controls={`${uid}-pw-form`} onClick={() => setPasswordOpen((open) => !open)}>Change password</Button>
           </div>
         </div>
         <div id={`${uid}-pw-form`}>
@@ -251,7 +258,7 @@ export function SecuritySettings({ account = 'maya.chen@northline.example', setu
                   <PasswordField label="Current password" autoComplete="current-password" value={current} onChange={(event) => setCurrent(event.target.value)} />
                   <PasswordStrength label="New password" autoComplete="new-password" rules={rules} value={next} onValueChange={(value) => setNext(value)} />
                   <div className={s.formActions}>
-                    <Button type="button" variant="ghost" onClick={() => { setPasswordOpen(false); setCurrent(''); setNext('') }}>Cancel</Button>
+                    <Button type="button" variant="ghost" onClick={() => { passwordToggle.current?.focus({ preventScroll: true }); setPasswordOpen(false); setCurrent(''); setNext('') }}>Cancel</Button>
                     <Button type="submit" variant={twoFactor === 'setup' ? 'secondary' : 'primary'} status={passwordStatus} successLabel="Updated" disabled={!current || next.length < 10}>Update password</Button>
                   </div>
                 </form>

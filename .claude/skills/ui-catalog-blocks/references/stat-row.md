@@ -20,6 +20,10 @@ import { StatRow } from './components/ui-system/blocks/dashboards/stat-row'
 <StatRow />
 ```
 
+## Variants
+
+- `status`: `BlockStatus`
+
 ## Props
 
 ### StatRow
@@ -28,18 +32,20 @@ import { StatRow } from './components/ui-system/blocks/dashboards/stat-row'
 | --- | --- | --- | --- |
 | `stats` | `Stat[]` | `sample` | The figures, left to right. The default is sample data. |
 | `period` | `string` | `'vs last month'` | What each change is measured against. Pass an empty string to show the change alone. |
-| `loading` | `boolean` | `false` | Hold one skeleton card per figure while they are fetched. |
+| `loading` | `boolean` |  | Hold one skeleton card per figure while they are fetched. |
+| `status` | `BlockStatus` | `'ready'` | Which data state to show. `loading` holds one skeleton per figure. |
+| `onRetry` | `() => void` |  | Called by the retry button of the failed state. |
 
 ## Composition
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `segmented-control`, `skeleton`, `sparkline`.
-Used by: `admin-dashboard`, `crm-app`, `saas-app`, `security-dashboard`.
+Built from: `button`, `empty-state`, `segmented-control`, `skeleton`, `sparkline`.
+Used by: `account-clusters`, `activity-surface`, `admin-dashboard`, `ai-insight-card`, `alert-rules`, `cohort-retention`, `connected-scatter`, `crm-app`, `horizon-overview`, `journey-flow`, `kpi-drilldown`, `metric-explorer` and 10 more.
 
 ## Tokens
 
-`--card-pad`, `--radius-surface`, `--shadow-resting`, `--surface`, `--text-muted`, `--text-secondary`
+`--card-pad`, `--radius-surface`, `--ring`, `--shadow-resting`, `--surface`, `--text-muted`, `--text-secondary`
 
 ## Density
 
@@ -47,7 +53,18 @@ Follows the density mode through `--card-pad`, `--radius-surface`, `--space-3`, 
 
 ## Motion
 
-- Presets: `item`, `list`.
+- Presets: `item`, `list`, `transitions`.
+- Entrances and exits are animated and can be interrupted.
+- State changes also transition in CSS with the motion tokens.
+- Has an explicit reduced motion branch.
+
+## Accessibility
+
+- Announces results to screen readers.
+
+## Responsive
+
+- Adapts to its container width.
 
 ## Anti-patterns
 

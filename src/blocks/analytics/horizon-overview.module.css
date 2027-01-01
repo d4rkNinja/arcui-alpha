@@ -62,3 +62,4 @@
   .axis > span { display: none; }
   .axisTrack span:nth-of-type(even) { display: none; }
 }
+.data { display: flex; flex-direction: column; gap: var(--space-4); }

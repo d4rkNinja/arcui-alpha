@@ -341,7 +341,7 @@ describe('blocks/prompt-composer stop, carry on and edit', () => {
     expect(log().textContent).not.toMatch(/signal you receive/)
     click('Carry on')
     await advanceAsync(3000)
-    expect(log().textContent).toMatch(/signal you receive\./)
+    expect(log().textContent).toMatch(/Stop keeps whatever has arrived\./)
     expect(log().textContent!.match(/This reply is simulated/g)).toHaveLength(1)
     click('Edit')
     expect((screen.getByRole('textbox', { name: 'Message' }) as HTMLTextAreaElement).value).toBe('Draft release notes')

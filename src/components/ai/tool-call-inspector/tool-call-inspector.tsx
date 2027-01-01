@@ -1,6 +1,6 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
-import { RefreshCw, RotateCcw, Send, Square } from 'lucide-react'
+import { RefreshCw, RotateCcw, Send, SendHorizontal, Square } from 'lucide-react'
 import { Fragment, useEffect, useReducer, useRef, useState, type KeyboardEvent } from 'react'
 import { iconSize } from '../../../design-system/tokens/tokens'
 import { enter, page, transitions } from '../../../design-system/motion/presets'
@@ -110,7 +110,7 @@ export function ToolCallInspector({ calls = sampleToolCalls, streamRate = 6, ini
   const reduced = useReducedMotion()
   const [runs, dispatch] = useReducer(toolReducer, {})
   const [selected, setSelected] = useState(initialId ?? calls[0]?.id)
-  const [view, setView] = useState<{ tab: Tab; direction: 1 | -1 }>({ tab: 'response', direction: 1 })
+  const [view, setView] = useState<{ tab: Tab; direction: 1 | -1 }>({ tab: 'request', direction: 1 })
   const tab = view.tab
   const setTab = (next: Tab) => setView((v) => ({ tab: next, direction: tabs.indexOf(next) >= tabs.indexOf(v.tab) ? 1 : -1 }))
   const call = calls.find((c) => c.id === selected) ?? calls[0]
@@ -130,6 +130,15 @@ export function ToolCallInspector({ calls = sampleToolCalls, streamRate = 6, ini
     onSend?.(call, run.attempts.length + 1)
     setTab('response')
   }
+  // Sends every call that is not already running, so the calls can be watched side by side.
+  const waitingToSend = calls.filter((c) => !inFlight(runs[c.id] ?? idle) && runs[c.id]?.phase !== 'done')
+  const sendAll = () => {
+    for (const c of waitingToSend) {
+      dispatch({ type: 'send', id: c.id })
+      onSend?.(c, (runs[c.id] ?? idle).attempts.length + 1)
+    }
+  }
+  const slowest = Math.max(1, ...run.attempts.map((a) => a.ms), run.phase === 'waiting' ? run.elapsed : 0)
   const rows = useRef<(HTMLButtonElement | null)[]>([])
   const key = (e: KeyboardEvent, i: number) => {
     const to = e.key === 'ArrowDown' ? i + 1 : e.key === 'ArrowUp' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? calls.length - 1 : null
@@ -152,7 +161,10 @@ export function ToolCallInspector({ calls = sampleToolCalls, streamRate = 6, ini
           <h3 id="tci-title" className={sim.title}>Tool call inspector</h3>
           <p className={sim.sub}>Send a call and watch the response stream in. Stop it midway, or retry it when it fails.</p>
         </div>
-        <Button size="sm" variant="ghost" disabled={!Object.keys(runs).length} onClick={() => dispatch({ type: 'reset' })}><RotateCcw size={iconSize.md} aria-hidden="true" />Reset</Button>
+        <div className={sim.btnRow}>
+          <Button size="sm" variant="secondary" disabled={!waitingToSend.length} onClick={sendAll}><SendHorizontal size={iconSize.md} aria-hidden="true" />Send all</Button>
+          <Button size="sm" variant="ghost" disabled={!Object.keys(runs).length} onClick={() => dispatch({ type: 'reset' })}><RotateCcw size={iconSize.md} aria-hidden="true" />Reset</Button>
+        </div>
       </header>
       <StateView status={status} empty={!calls.length} emptyText="The agent has made no tool calls yet." error="The tool calls could not be loaded." onRetry={onRetry} rows={5}>
         {call && (
@@ -166,7 +178,12 @@ export function ToolCallInspector({ calls = sampleToolCalls, streamRate = 6, ini
                     <button type="button" ref={(el) => { rows.current[i] = el }} className={s.call} aria-pressed={c.id === call.id} tabIndex={c.id === call.id ? 0 : -1} onClick={() => setSelected(c.id)} onKeyDown={(e) => key(e, i)}>
                       <StateGlyph state={glyphOf[r.phase]} />
                       <span className={s.callName}>{c.name}</span>
-                      <span className={s.callState}>{stateWord[r.phase]}</span>
+                      <span className={s.callState}>
+                        {stateWord[r.phase]}
+                        {r.phase === 'waiting' ? `, ${group(r.elapsed)} ms` : r.attempts.length ? `, ${r.attempts[r.attempts.length - 1].status}` : ''}
+                      </span>
+                      {/* How much of the response has arrived. */}
+                      <span className={s.callMeter} data-phase={r.phase} style={{ transform: `scaleX(${r.phase === 'done' ? 1 : r.phase === 'waiting' ? 0.08 : r.shown / Math.max(1, pretty(c.response).length)})` }} aria-hidden="true" />
                     </button>
                   </li>
                 )
@@ -195,14 +212,18 @@ export function ToolCallInspector({ calls = sampleToolCalls, streamRate = 6, ini
                           </>
                     )}
                     {tab === 'attempts' && (
-                      run.attempts.length
+                      run.attempts.length || run.phase === 'waiting'
                         ? <ol className={s.attempts}>
                           <AnimatePresence initial={false}>
-                            {run.attempts.map((a, i) => (
+                            {[...run.attempts, ...(run.phase === 'waiting' ? [{ status: 0, ms: run.elapsed }] : [])].map((a, i) => (
                               <motion.li key={i} {...(reduced ? {} : { initial: enter.initial, animate: enter.animate, transition: transitions.enter })}>
-                                <StateGlyph state={a.status === 200 ? 'done' : 'failed'} />
-                                <span className={s.attemptText}><span>Attempt {i + 1}</span><span className={s.hint}>{a.status === 200 ? '200 OK' : `${a.status} ${reasons[a.status] ?? 'Request failed.'}`}</span></span>
+                                <StateGlyph state={a.status === 200 ? 'done' : a.status ? 'failed' : 'running'} />
+                                <span className={s.attemptText}>
+                                  <span>Attempt {i + 1}</span>
+                                  <span className={s.hint}>{a.status === 200 ? '200 OK' : a.status ? `${a.status} ${reasons[a.status] ?? 'Request failed.'}` : 'In flight'}</span>
+                                </span>
                                 <span className={s.ms}>{group(a.ms)} ms</span>
+                                <span className={s.wait} data-ok={a.status === 200 || undefined} data-bad={a.status >= 400 || undefined} style={{ transform: `scaleX(${a.ms / slowest})` }} aria-hidden="true" />
                               </motion.li>
                             ))}
                           </AnimatePresence>

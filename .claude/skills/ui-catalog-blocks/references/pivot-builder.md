@@ -20,6 +20,10 @@ import { PivotBuilder } from './components/ui-system/blocks/analytics/pivot-buil
 <PivotBuilder />
 ```
 
+## Variants
+
+- `status`: `BlockStatus`
+
 ## Props
 
 ### PivotBuilder
@@ -36,12 +40,14 @@ import { PivotBuilder } from './components/ui-system/blocks/analytics/pivot-buil
 | `onLayoutChange` | `(layout: PivotLayout) => void` |  | Called after every committed change to the lanes, an aggregation or the bar overlay. |
 | `loading` | `boolean` | `false` | Show a skeleton while records load. |
 | `className` | `string` |  | Class on the root element. |
+| `status` | `BlockStatus` | `'ready'` | Which data state to show over the block's data. |
+| `onRetry` | `() => void` |  | Called by the retry button of the failed state. |
 
 ## Composition
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`, `empty-state`, `skeleton`.
+Built from: `button`, `empty-state`, `skeleton`, `stat-row`.
 Used by: `analytics-platform`.
 
 ## Tokens

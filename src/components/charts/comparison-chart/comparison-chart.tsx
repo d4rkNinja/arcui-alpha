@@ -159,7 +159,9 @@ function Comparison({ labels = sampleLabels, current = sampleCurrent, previous =
                     })}
                   </AnimatePresence>
                 </g>
-                {at !== null && shown.map((line) => <motion.circle key={line.name} r="4.5" fill="var(--surface)" stroke={line.color} strokeWidth="2" initial={{ cx: x(at), cy: y(line.values[at]) }} animate={{ cx: x(at), cy: y(line.values[at]) }} transition={travel} />)}
+                {/* One period has no line to draw, so each series keeps a mark. */}
+          {count === 1 && at === null && shown.map((line) => <circle key={line.name} cx={x(0)} cy={y(line.values[0]!)} r="4" fill="var(--surface)" stroke={line.color} strokeWidth="2" />)}
+          {at !== null && shown.map((line) => <motion.circle key={line.name} r="4.5" fill="var(--surface)" stroke={line.color} strokeWidth="2" initial={{ cx: x(at), cy: y(line.values[at]) }} animate={{ cx: x(at), cy: y(line.values[at]) }} transition={travel} />)}
                 <text className={s.axis} x={left} y={diffTop - 10}>Difference</text>
                 {gaps.map((gap, j) => {
                   const size = Math.abs(gap) * perUnit

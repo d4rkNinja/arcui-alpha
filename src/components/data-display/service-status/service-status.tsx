@@ -159,13 +159,13 @@ const dayText = (d: ProviderDay, today: boolean) => {
 const HealthIcon = ({ h, size = 14 }: { h: ProviderHealth; size?: number }) =>
   h === 'operational' ? <Check size={size} aria-hidden="true" /> : h === 'degraded' ? <TriangleAlert size={size} aria-hidden="true" /> : <CircleX size={size} aria-hidden="true" />
 
-/** Crossfades a value in a reserved cell: out fast, in with a small rise. */
+/** Swaps a value in a reserved cell: the old one leaves first, then the new one rises in, so two labels are never read on top of each other. */
 function Fade({ id, children, className }: { id: string | number; children: ReactNode; className?: string }) {
   const reduced = useReducedMotion()
   return (
     <span className={cx(s.cell, className)}>
       <AnimatePresence mode="popLayout" initial={false}>
-        <motion.span key={id} className={s.cellIn} initial={{ opacity: 0, y: reduced ? 0 : 2 }} animate={{ opacity: 1, y: 0, transition: { duration: reduced ? 0 : duration.standard, ease: [...easing.enter] } }} exit={{ opacity: 0, transition: { duration: reduced ? 0 : duration.exit } }}>
+        <motion.span key={id} className={s.cellIn} initial={{ opacity: 0, y: reduced ? 0 : 2 }} animate={{ opacity: 1, y: 0, transition: { duration: reduced ? 0 : duration.fast, delay: reduced ? 0 : duration.instant, ease: [...easing.enter] } }} exit={{ opacity: 0, transition: { duration: reduced ? 0 : duration.instant } }}>
           {children}
         </motion.span>
       </AnimatePresence>

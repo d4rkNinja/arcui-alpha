@@ -1,7 +1,8 @@
 'use client'
+import { ArrowDown } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { motion, useMotionValueEvent, useScroll, useSpring, useTransform, type MotionValue } from 'motion/react'
-import { distance, spring } from '../../design-system/tokens/tokens'
+import { distance, iconSize, spring } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { clamp, cx } from '../../utilities/cx'
 import s from './scroll-statement.module.css'
@@ -95,6 +96,7 @@ export function ScrollStatement({
   const ink = useTransform(draw, [0, 0.03], [0, 1])
   const signed = useTransform(progress, [0.9, 0.98], [0, 1])
   const rail = useTransform(progress, [0, 1], [0.04, 1])
+  const hint = useTransform(progress, [0, 0.05], [1, 0])
   const [locked, setLocked] = useState(0)
   const countAt = (p: number) => last.filter((i) => p - i >= WINDOW).length
   useMotionValueEvent(pos, 'change', (p) => setLocked((prev) => (countAt(p) === prev ? prev : countAt(p))))
@@ -125,6 +127,8 @@ export function ScrollStatement({
             </motion.p>
           </div>
         </div>
+        {/* The scrollbar is hidden, so say how to move. The hint leaves as soon as reading starts. */}
+        {scroll === 'container' && <motion.span className={s.hint} style={{ opacity: hint }} aria-hidden="true"><ArrowDown size={iconSize.sm} /> Scroll to read</motion.span>}
         <span className={s.rail} aria-hidden="true">
           <motion.span className={s.railFill} style={{ scaleY: rail }} />
         </span>

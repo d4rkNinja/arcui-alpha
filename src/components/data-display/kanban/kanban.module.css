@@ -44,5 +44,7 @@
 .composer { display: flex; }
 .draft { height: var(--control-height-sm); font-size: var(--text-sm); }
 
+/* The handle is the one spot where a finger drags instead of scrolling. */
+.grip { touch-action: none; }
 @media (pointer: coarse) { .card { cursor: auto; } .moves > * { min-width: var(--touch-target); min-height: var(--touch-target); } .draft { font-size: var(--text-field); } }
 @media (prefers-reduced-motion: reduce) { .lane, .card, .moves { transition: none; } }

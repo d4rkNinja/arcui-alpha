@@ -3,14 +3,16 @@
 .root:has(.input:focus) { box-shadow: 0 0 0 var(--border-width) var(--accent-line), var(--shadow-raised); }
 .root[data-invalid] { box-shadow: 0 0 0 var(--border-width) var(--danger), var(--shadow-resting); }
 
-.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-4) var(--space-4) var(--space-3) var(--space-5); border-bottom: var(--border-width) solid var(--border-subtle); }
+.head { container-type: inline-size; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-4) var(--space-4) var(--space-3) var(--space-5); border-bottom: var(--border-width) solid var(--border-subtle); }
 .title { display: grid; min-width: 0; }
 .file { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-lg); font-weight: var(--weight-medium); }
 .meta { display: flex; gap: var(--space-1-5); color: var(--text-secondary); font-size: var(--text-sm); }
 .stateSlot { position: relative; display: inline-flex; }
 .state { display: inline-block; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .dirty { color: var(--link-accent); }
-.actions { display: flex; align-items: center; gap: var(--space-2); margin-inline-start: auto; }
+.actions { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2); margin-inline-start: auto; }
+/* On a narrow editor the actions always take their own line, so a Revert button appearing never moves them. */
+@container (max-width: 28rem) { .actions { flex-basis: 100%; } }
 
 .scroll { display: flex; max-height: calc(var(--unit) * 96); overflow: auto; padding-block: var(--space-2); }
 .gutter, .code, .input { margin: 0; padding: var(--space-2) var(--space-4); font: var(--weight-regular) var(--text-sm) / var(--line-md) var(--font-mono); white-space: pre; tab-size: 2; }

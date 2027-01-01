@@ -314,7 +314,7 @@ export function InvitePeople({ team = sampleTeam, pending: initialPending = samp
                     <span className={s.text}><span className={s.name}>{p.person.name}</span><span className={s.meta}>{p.role}, {breakable(p.person.email)}</span></span>
                     <span className={s.sent}><Badge tone={p.sent === 'Just now' ? 'success' : 'warning'}>{p.sent === 'Just now' ? 'Sent just now' : `Sent ${p.sent}`}</Badge></span>
                     <Button type="button" variant="ghost" size="sm" className={s.resend} disabled={p.sent === 'Just now'} aria-label={`Resend invite to ${p.person.name}`} onClick={() => { setPendingList((list) => list.map((x) => (x === p ? { ...x, sent: 'Just now' } : x))); setMessage(`Invite to ${p.person.name} sent again`) }}>Resend</Button>
-                    <Button type="button" variant="ghost" size="sm" iconOnly className={s.remove} aria-label={`Revoke invite for ${p.person.name}`} onClick={() => { setPendingList((list) => list.filter((x) => x !== p)); setMessage(`Invite to ${p.person.name} revoked`) }}><X size={iconSize.md} aria-hidden="true" /></Button>
+                    <Button type="button" variant="ghost" size="sm" iconOnly className={s.remove} aria-label={`Revoke invite for ${p.person.name}`} onClick={() => { setPendingList((list) => list.filter((x) => x !== p)); setMessage(`Invite to ${p.person.name} revoked`); root.current?.querySelector<HTMLInputElement>('input')?.focus({ preventScroll: true }) }}><X size={iconSize.md} aria-hidden="true" /></Button>
                   </div>
                 </motion.li>
               ))}

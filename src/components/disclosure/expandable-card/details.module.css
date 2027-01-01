@@ -27,6 +27,23 @@
 .days li { display: grid; justify-items: center; gap: var(--space-1); font-variant-numeric: tabular-nums; }
 .days strong { font-weight: var(--weight-medium); color: var(--foreground); }
 .days svg { width: var(--icon-lg); height: var(--icon-lg); color: var(--link-accent); }
+/* Panels that open inside the card. The wrapper owns the height, so its content never reflows while it moves. */
+.details > .clip { overflow: clip; overflow-clip-margin: var(--space-1); }
+.preview { display: flex; align-items: flex-start; gap: var(--space-2); margin: 0; padding: var(--space-3); border-radius: var(--radius-panel); background: var(--surface-muted); }
+.preview svg { width: var(--icon-md); height: var(--icon-md); flex: none; color: var(--text-muted); }
+.chat { display: grid; gap: var(--space-3); min-width: 0; padding: var(--space-3); border-radius: var(--radius-panel); background: var(--surface-muted); }
+.log { display: grid; justify-items: end; gap: var(--space-2); min-width: 0; max-height: calc(var(--unit) * 48); overflow-y: auto; scrollbar-width: thin; }
+.log > p { margin: 0; }
+.log > .note { justify-self: start; }
+.bubble { max-width: 85%; padding: var(--space-2) var(--space-3); border-radius: var(--radius-panel); background: var(--surface); box-shadow: 0 0 0 var(--border-width) var(--ring); color: var(--foreground); overflow-wrap: anywhere; transform-origin: bottom right; }
+.reading { position: relative; display: inline-block; font-variant-numeric: tabular-nums; }
+.reading > span { display: inline-block; }
+.total { position: relative; font-variant-numeric: tabular-nums; }
+.total > span { display: inline-block; }
+.composer { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--space-2); }
+.composer > button { min-height: var(--field-height); }
+@media (pointer: coarse) { .composer > button { min-height: var(--touch-target); } }
+@container (max-width: 360px) { .composer { grid-template-columns: minmax(0, 1fr); } }
 @container (max-width: 340px) {
   .media { width: var(--space-16); }
   .days { font-size: var(--text-xs); }

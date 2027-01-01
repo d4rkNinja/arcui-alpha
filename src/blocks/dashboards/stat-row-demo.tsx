@@ -24,15 +24,19 @@ export function StatRowDemo() {
   const [month, setMonth] = useState<'aug' | 'sep'>('sep')
   return (
     <div className={s.stage}>
-      <StatRow stats={PERIODS[month]} loading={view === 'loading'} />
+      <StatRow
+        stats={PERIODS[month]}
+        status={view === 'loading' || view === 'empty' || view === 'error' ? view : 'ready'}
+        onRetry={() => setView(month)}
+      />
       <SegmentedControl
-        label="Sample month"
+        label="Sample data"
         value={view}
         onValueChange={(next) => {
           setView(next)
           if (next === 'aug' || next === 'sep') setMonth(next)
         }}
-        options={[{ value: 'aug', label: 'August' }, { value: 'sep', label: 'September' }, { value: 'loading', label: 'Loading' }]}
+        options={[{ value: 'aug', label: 'August' }, { value: 'sep', label: 'September' }, { value: 'loading', label: 'Loading' }, { value: 'empty', label: 'No data' }, { value: 'error', label: 'Failed' }]}
       />
       <p className={s.note}>Sample figures. Nothing is fetched.</p>
     </div>

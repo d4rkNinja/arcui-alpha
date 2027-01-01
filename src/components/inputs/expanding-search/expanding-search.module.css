@@ -1,8 +1,8 @@
 /* Vendored from Arc (https://uiarc.dev), MIT. */
 /* The root is the lane the field may grow into. Only the shell and the panel take pointer events, so an idle lane never blocks what sits under it. */
 .root { position: relative; width: 100%; min-width: var(--control-height-md); height: var(--control-height-md); pointer-events: none; }
-/* One shell is both the button and the field. Its width rides a spring and its radius follows the width, from a circle to the control radius. */
-.shell { position: absolute; top: 0; right: 0; height: 100%; overflow: hidden; border: var(--border-width) solid var(--border); border-radius: calc(var(--control-height-md) / 2 - (var(--control-height-md) / 2 - var(--radius-control)) * var(--es-open, 0)); background: var(--surface); color: var(--text-secondary); pointer-events: auto; transition: border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-standard) var(--ease-standard), transform var(--duration-spring) var(--ease-spring); }
+/* One shell is both the button and the field. Its width rides a spring; its corner is the control's throughout. */
+.shell { position: absolute; top: 0; right: 0; height: 100%; overflow: hidden; border: var(--border-width) solid var(--border); border-radius: var(--radius-control); background: var(--surface); color: var(--text-secondary); pointer-events: auto; transition: border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-standard) var(--ease-standard), transform var(--duration-spring) var(--ease-spring); box-shadow: var(--shadow-control); }
 .root[data-anchor="start"] .shell { right: auto; left: 0; }
 /* Centered, both edges are pinned and auto margins split the spare width, so the one width spring grows the field evenly. No second motion moves it. */
 .root[data-anchor="center"] .shell, .root[data-anchor="center"] .panel { left: 0; right: 0; margin-inline: auto; }
@@ -17,14 +17,18 @@
 .shell:not([data-expanded]):has(> .trigger:active) { transform: scale(var(--press-scale)); transition-duration: var(--duration-fast), var(--duration-fast), var(--duration-fast), var(--duration-standard), var(--duration-instant); }
 .trigger { position: absolute; z-index: var(--z-raised); inset: 0; margin: 0; padding: 0; border: 0; border-radius: inherit; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .trigger:focus-visible { outline: none; }
-/* The glass sits at the leading edge, so it is centered in the circle and rides that edge to its place in the open field. */
-.icon { position: absolute; top: calc(50% - calc(var(--unit) * 2.25)); left: calc(var(--control-height-md) / 2 - calc(var(--unit) * 2.5)); pointer-events: none; }
+/* The glass sits at the leading edge, so it is centered in the square and rides that edge to its place in the open field. */
+.icon { position: absolute; inset-block: 0; left: 0; display: grid; width: calc(var(--control-height-md) - 2 * var(--border-width)); place-items: center; pointer-events: none; }
+.face { display: grid; grid-area: 1 / 1; place-items: center; opacity: 0; scale: var(--scale-enter); transition: opacity var(--duration-fast) var(--ease-standard), scale var(--duration-spring) var(--ease-spring); }
+.face[data-on] { opacity: 1; scale: 1; }
+.spinner { width: var(--icon-sm); height: var(--icon-sm); border: var(--border-width-medium) solid var(--accent); border-inline-start-color: transparent; border-radius: var(--radius-pill); animation: es-turn var(--duration-ambient) linear infinite; }
+@keyframes es-turn { to { rotate: 1turn; } }
 /* Typed text uses the field size, 16px on phones, so focusing never zooms iOS Safari mid-morph. */
-.input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0 var(--space-10) 0 calc(var(--space-10) + var(--space-0-5)); border: 0; background: transparent; color: var(--foreground); font: inherit; font-size: var(--text-field); letter-spacing: var(--tracking-body); text-overflow: ellipsis; outline: none; }
+.input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0 var(--space-10) 0 var(--control-height-md); border: 0; background: transparent; color: var(--foreground); font: inherit; font-size: var(--text-field); letter-spacing: var(--tracking-body); text-overflow: ellipsis; outline: none; }
 .input:focus-visible { outline: none; }
 .input::placeholder { color: var(--text-muted); opacity: 1; }
 .input[inert] { pointer-events: none; }
-.clear { position: absolute; z-index: var(--z-raised); top: calc(50% - calc(var(--unit) * 3.5)); right: calc(var(--unit) * 1.75); display: grid; width: calc(var(--unit) * 7); height: calc(var(--unit) * 7); place-items: center; margin: 0; padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--text-muted); cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); -webkit-tap-highlight-color: transparent; }
+.clear { position: absolute; z-index: var(--z-raised); top: calc(50% - calc(var(--unit) * 3.5)); right: calc(var(--unit) * 1.75); display: grid; width: calc(var(--unit) * 7); height: calc(var(--unit) * 7); place-items: center; margin: 0; padding: 0; border: 0; border-radius: calc(var(--radius-control) - var(--space-1)); background: transparent; color: var(--text-muted); cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); -webkit-tap-highlight-color: transparent; }
 
 /* A floating layer: its width is the field's, so it unfolds from the field on first open; its content keeps the final width and rides the leading edge. */
 .panel { position: absolute; z-index: var(--z-dropdown); top: calc(100% + calc(var(--unit) * 2)); right: 0; overflow: hidden; border: var(--border-width) solid var(--border); border-radius: var(--radius-panel); background: var(--material-floating); -webkit-backdrop-filter: var(--material-floating-filter); backdrop-filter: var(--material-floating-filter); box-shadow: var(--shadow-floating); pointer-events: auto; }
@@ -59,7 +63,7 @@
 @media (pointer: coarse), (max-width: 640px) {
   :root .root { --control-height-md: calc(var(--unit) * 11.5); }
   :root .clear { width: var(--touch-target); height: var(--touch-target); top: 0; right: 0; }
-  :root .input { padding-inline: var(--space-16); }
+  :root .input { padding-inline: var(--control-height-md) var(--touch-target); }
 }
 
 .shell .trigger { position: absolute; min-height: 0; border-radius: inherit; }
@@ -67,7 +71,7 @@
 .shell .clear { position: absolute; min-height: 0; padding: 0; }
 
 /* The way back, shown while there is nothing to clear. Keyboards only, so touch screens skip it. */
-.escape { position: absolute; top: 50%; right: var(--space-2); translate: 0 -50%; border: var(--border-width) solid var(--border); border-radius: var(--radius-sm); padding: 0 var(--space-1-5); background: var(--surface-muted); color: var(--text-muted); font: var(--weight-regular) var(--text-xs) / var(--line-md) var(--font-body); pointer-events: none; animation: escape-in var(--duration-standard) var(--ease-enter); }
+.escape { position: absolute; top: 50%; right: var(--space-2); translate: 0 -50%; border: var(--border-width) solid var(--border); border-radius: var(--radius-sm); padding: 0 var(--space-1-5); background: var(--surface-muted); color: var(--text-muted); font: var(--weight-regular) var(--text-xs) / var(--line-md) var(--font-body); pointer-events: none; animation: escape-in var(--duration-standard) var(--ease-enter) var(--duration-standard) backwards; }
 @keyframes escape-in { from { opacity: 0; } }
 @media (pointer: coarse) { .escape { display: none; } }
 @media (prefers-reduced-motion: reduce) { .escape { animation: none; } }
@@ -78,3 +82,20 @@
 .shell[data-disabled] { opacity: var(--opacity-disabled); background: var(--surface-muted); }
 .shell[data-disabled] .trigger { cursor: not-allowed; }
 .shell[data-disabled]:has(> .trigger:active) { transform: none; }
+
+.results { transition: opacity var(--duration-fast) var(--ease-standard); }
+.results[data-stale] { opacity: var(--opacity-muted); }
+.retry { justify-self: start; margin-block-start: var(--space-2); }
+.skeleton { display: grid; gap: var(--space-3); padding: var(--space-3); }
+.skeleton span { height: var(--space-4); border-radius: var(--radius-xs); background: var(--surface-muted); animation: es-pulse var(--loop-pulse) var(--ease-in-out) infinite; }
+.skeleton span:nth-child(2) { width: 70%; animation-delay: var(--duration-fast); }
+.skeleton span:nth-child(3) { width: 45%; animation-delay: var(--duration-standard); }
+@keyframes es-pulse { 50% { opacity: var(--opacity-muted); } }
+/* The keys that drive the list, for people at a keyboard. */
+.keys { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: var(--space-2) 0 0; padding: var(--space-2) var(--space-3) var(--space-0-5); border-top: var(--border-width) solid var(--border-subtle); color: var(--text-muted); font-size: var(--text-xs); }
+.keys span { display: inline-flex; align-items: center; gap: var(--space-1); white-space: nowrap; }
+.keys kbd { display: inline-grid; min-width: var(--chip-height); place-items: center; padding-inline: var(--space-1); border-radius: var(--radius-xs); background: var(--surface-muted); font: var(--weight-regular) var(--text-2xs) / var(--leading-loose) var(--font-body); }
+@media (pointer: coarse) { .keys { display: none; } }
+@media (prefers-reduced-motion: reduce) { .face, .results { transition: none; } .spinner, .skeleton span { animation: none; } }
+:root[data-motion="reduced"] :is(.shell, .face, .results) { transition: none; }
+:root[data-motion="reduced"] :is(.spinner, .skeleton span) { animation: none; }

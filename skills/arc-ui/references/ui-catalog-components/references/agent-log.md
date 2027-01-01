@@ -28,11 +28,11 @@ Built from: `button`.
 
 ## Tokens
 
-`--accent`, `--border-strong`, `--card-edge`, `--card-shadow`, `--danger`, `--foreground`, `--radius-control`, `--radius-surface`, `--shadow-floating`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--border-strong`, `--card-edge`, `--card-shadow`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--shadow-floating`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--radius-control`, `--radius-surface`, `--space-3`, `--space-4`, `--space-5`, `--space-8`.
+Follows the density mode through `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-3`, `--space-4`, `--space-5`, `--space-8`.
 
 ## Motion
 

@@ -20,6 +20,10 @@ import { JourneyFlow } from './components/ui-system/blocks/analytics/journey-flo
 <JourneyFlow />
 ```
 
+## Variants
+
+- `status`: `BlockStatus`
+
 ## Props
 
 ### JourneyFlow
@@ -29,12 +33,14 @@ import { JourneyFlow } from './components/ui-system/blocks/analytics/journey-flo
 | `title` | `string` | `'Journey flow'` | Heading of the block. |
 | `defaultChannel` | `string` | `'all'` | Channel shown first: all, organic, paid or referral. |
 | `className` | `string` |  | Appended to the root element. |
+| `status` | `BlockStatus` | `'ready'` | Which data state to show over the block's data. |
+| `onRetry` | `() => void` |  | Called by the retry button of the failed state. |
 
 ## Composition
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`, `segmented-control`, `sortable-data-table`.
+Built from: `button`, `segmented-control`, `sortable-data-table`, `stat-row`.
 Used by: `analytics-platform`.
 
 ## Tokens

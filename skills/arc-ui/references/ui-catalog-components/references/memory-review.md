@@ -37,11 +37,11 @@ Built from: `button`, `switch`.
 
 ## Tokens
 
-`--control-height-xl`, `--foreground`, `--text-muted`
+`--accent`, `--control-height-xl`, `--foreground`, `--surface-muted`, `--text-muted`
 
 ## Density
 
-Follows the density mode through `--control-height-xl`.
+Follows the density mode through `--control-height-xl`, `--space-3`.
 
 ## Motion
 

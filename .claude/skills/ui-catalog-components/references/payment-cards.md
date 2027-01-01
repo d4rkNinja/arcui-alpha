@@ -37,6 +37,8 @@ import { PaymentCards } from './components/ui-system/components/special/payment-
 
 One signature piece per page, with a plain alternative path to the same result.
 
+Built from: `button`.
+
 ## Tokens
 
 `--accent`, `--control-height-md`, `--foreground`, `--radius-control`, `--radius-surface`, `--ring`, `--shadow-control`, `--shadow-raised`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
@@ -47,7 +49,7 @@ Follows the density mode through `--avatar-size`, `--control-height-md`, `--radi
 
 ## Motion
 
-- Presets: `fade`, `item`, `list`, `transitions`.
+- Presets: `fade`, `item`, `list`, `swap`, `transitions`.
 - Entrances and exits are animated and can be interrupted.
 - Has an explicit reduced motion branch.
 

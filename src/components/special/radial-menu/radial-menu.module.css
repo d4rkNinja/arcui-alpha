@@ -194,6 +194,7 @@
 
 .body {
   overflow: hidden;
+  border: var(--border-width) solid var(--card-edge);
   border-radius: var(--radius-surface);
   background: var(--surface);
   box-shadow: var(--shadow-raised);

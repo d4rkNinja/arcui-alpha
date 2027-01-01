@@ -47,7 +47,7 @@ export function Profile({ user }: { user?: User }) {
 
 Each data region has `skeleton` while loading, `empty-state` when there is nothing, `alert` with a retry when it fails. `toast` confirms results that leave no other trace.
 
-Used by: `docs-site`, `help-center`, `kanban-board`, `market-terminal`, `metrics-dashboard`, `pivot-builder`, `product-listing`, `revenue-explorer`, `stat-row`.
+Used by: `docs-site`, `gantt-timeline`, `help-center`, `inbox-triage`, `invoice-studio`, `kanban-board`, `market-terminal`, `metrics-dashboard`, `month-calendar`, `pivot-builder`, `product-listing`, `project-board` and 4 more.
 
 ## Tokens
 
@@ -55,7 +55,7 @@ Used by: `docs-site`, `help-center`, `kanban-board`, `market-terminal`, `metrics
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--radius-control`, `--row-height`, `--space-12`, `--space-3`, `--space-4`, `--space-6`.
+Follows the density mode through `--control-height-md`, `--radius-control`, `--row-height`, `--space-12`, `--space-3`, `--space-4`, `--space-8`.
 
 ## Motion
 

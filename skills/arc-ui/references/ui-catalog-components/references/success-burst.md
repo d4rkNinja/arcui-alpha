@@ -57,11 +57,6 @@ Built from: `button`, `segmented-control`.
 
 Follows the density mode through `--radius-surface`, `--space-3`, `--space-4`, `--space-5`, `--space-6`.
 
-## Motion
-
-- State changes also transition in CSS with the motion tokens.
-- Has an explicit reduced motion branch.
-
 ## Accessibility
 
 - Announces results to screen readers.

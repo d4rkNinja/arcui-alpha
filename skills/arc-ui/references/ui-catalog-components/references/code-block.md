@@ -69,6 +69,7 @@ Follows the density mode through `--control-height-sm`, `--radius-panel`, `--spa
 ## Responsive
 
 - Has breakpoints for narrow screens.
+- Grows targets to 44px on touch screens.
 
 ## Anti-patterns
 

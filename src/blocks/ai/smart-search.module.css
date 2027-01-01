@@ -26,6 +26,7 @@
 @keyframes fresh { from { opacity: 0; } }
 .cite { position: relative; display: inline-grid; place-items: center; min-width: var(--space-5); height: var(--space-5); margin-inline: var(--space-0-5); padding: 0 var(--space-1); border: 0; border-radius: var(--radius-pill); background: var(--surface); box-shadow: 0 0 0 var(--border-width) var(--accent-line); color: var(--link-accent); font: var(--weight-medium) var(--text-xs) / var(--leading-none) var(--font-body); vertical-align: text-top; cursor: pointer; }
 .cite::after { content: ''; position: absolute; inset: calc(-1 * var(--space-1)); }
+@media (pointer: coarse) { .cite::after { inset: calc((var(--space-5) - var(--touch-target)) / 2); } }
 .cite:hover { background: var(--accent); color: var(--accent-foreground); }
 .cite:focus-visible { outline: var(--border-width-thick) solid var(--accent); }
 .code { padding: 0 var(--space-1); border-radius: var(--radius-xs); background: var(--surface); font-family: var(--font-mono); font-size: var(--text-xs); }

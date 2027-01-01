@@ -67,3 +67,5 @@ button.trigger { --focus-outline-offset: calc(-1 * var(--focus-outline-width)); 
 
 .title, .meta, .detailInner { overflow-wrap: anywhere; }
 @container (max-width: 420px) { .detailInner { padding-inline: var(--space-1); } .trigger { padding-inline: var(--space-1); column-gap: var(--space-1); } .time { min-width: calc(var(--unit) * 8); } }
+
+.marker > span { width: 100%; height: 100%; font-size: var(--text-2xs); }

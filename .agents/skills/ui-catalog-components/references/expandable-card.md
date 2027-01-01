@@ -53,11 +53,11 @@ Used by: `design-sync-card`, `product-showcase-card`, `weather-forecast-card`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--card-edge`, `--card-shadow`, `--control-height-md`, `--control-height-sm`, `--foreground`, `--radius-control`, `--radius-panel`, `--ring`, `--row-height`, `--shadow-raised`, `--success`, `--surface`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-soft`, `--card-edge`, `--card-shadow`, `--control-height-md`, `--control-height-sm`, `--field-height`, `--foreground`, `--radius-control`, `--radius-panel`, `--ring`, `--row-height`, `--shadow-raised`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--control-height-sm`, `--radius-control`, `--radius-panel`, `--row-height`, `--space-16`, `--space-24`, `--space-3`, `--space-4`, `--space-6`.
+Follows the density mode through `--control-height-md`, `--control-height-sm`, `--field-height`, `--radius-control`, `--radius-panel`, `--row-height`, `--space-16`, `--space-24`, `--space-3`, `--space-4`, `--space-6`.
 
 ## Motion
 

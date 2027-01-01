@@ -174,10 +174,15 @@ export function WorkspaceSwitcher({
   const total = shown.length + 2
   const clampedActive = Math.min(active, total - 1)
 
+  // Coming back from the create or join form removes the focused field, so focus has to be handed to the search box.
+  const previousView = useRef(view)
   useEffect(() => {
+    const returning = previousView.current !== 'list'
+    previousView.current = view
     if (open && view === 'list') {
       const t = window.setTimeout(() => {
-        if (document.activeElement && root.current?.contains(document.activeElement)) search.current?.focus()
+        const held = document.activeElement
+        if (held && (root.current?.contains(held) || (returning && held === document.body))) search.current?.focus()
       }, 0)
       return () => window.clearTimeout(t)
     }
@@ -192,6 +197,22 @@ export function WorkspaceSwitcher({
     document.addEventListener('pointerdown', onDown)
     return () => document.removeEventListener('pointerdown', onDown)
   }, [open, setOpen])
+
+  // Escape belongs to this menu first. Inside a drawer or dialog the host listens on the document, so the menu has to hear it earlier,
+  // or one press would close both layers. The form goes back to the list, a search is cleared, then the menu closes.
+  useEffect(() => {
+    if (!open) return
+    const onEscape = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== 'Escape' || !root.current?.contains(e.target as Node)) return
+      e.preventDefault()
+      e.stopPropagation()
+      if (view !== 'list') { setDirection(-1); setView('list'); setError(''); setField('') }
+      else if (query) setQuery('')
+      else setOpen(false, true)
+    }
+    window.addEventListener('keydown', onEscape, true)
+    return () => window.removeEventListener('keydown', onEscape, true)
+  }, [open, view, query, setOpen])
 
   const choose = useCallback(
     async (target: Workspace) => {
@@ -305,20 +326,10 @@ export function WorkspaceSwitcher({
       e.preventDefault()
       if (!shown.length) go('create', query.trim())
       else activate(clampedActive)
-    } else if (e.key === 'Escape') {
-      e.preventDefault()
-      e.stopPropagation()
-      if (query) setQuery('')
-      else setOpen(false, true)
     }
   }
   const onRootKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (!globalShortcuts && shortcut(e)) return
-    if (e.key === 'Escape' && open) {
-      e.preventDefault()
-      if (view !== 'list') go('list')
-      else setOpen(false, true)
-    }
+    if (!globalShortcuts) shortcut(e)
   }
   const onTriggerKey = (e: KeyboardEvent<HTMLButtonElement>) => {
     if (e.key === 'ArrowDown' && !open) {

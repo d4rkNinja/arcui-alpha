@@ -20,6 +20,10 @@ import { GanttTimeline } from './components/ui-system/blocks/screens/gantt-timel
 <GanttTimeline />
 ```
 
+## Variants
+
+- `status`: `'ready' | 'loading' | 'error'`
+
 ## Props
 
 ### GanttTimeline
@@ -35,20 +39,22 @@ import { GanttTimeline } from './components/ui-system/blocks/screens/gantt-timel
 | `defaultZoom` | `GanttZoom` | `'week'` | How much time fits across the chart at first. |
 | `workspace` | `string` | `'Northline'` | Workspace name shown above the navigation. |
 | `user` | `{ name: string; email: string }` | `{ name: 'Alex Moreno'` | The signed in person. |
+| `status` | `'ready' \| 'loading' \| 'error'` | `'ready'` | `loading` shows a placeholder and `error` offers a retry while the timeline is fetched. |
+| `onRetry` | `() => void` |  | Called when the person asks to load again after an error. |
 
 ## Composition
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `animated-counter`, `app-shell`, `avatar`, `badge`, `button`, `checkbox`, `date-picker`, `empty-state`, `input`, `popover`, `search-field`, `segmented-control`, `select`, `slider`, `sortable-data-table`, `toast`, `user-menu`, `week-calendar`.
+Built from: `alert`, `animated-counter`, `app-shell`, `avatar`, `badge`, `button`, `checkbox`, `date-picker`, `empty-state`, `input`, `popover`, `search-field`, `segmented-control`, `select`, `skeleton`, `slider`, `sortable-data-table`, `toast`, `user-menu`, `week-calendar`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--border-strong`, `--card-pad`, `--control-height-sm`, `--control-height-xs`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--ring-strong`, `--shadow-control-hover`, `--shadow-floating`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--accent-soft`, `--border-strong`, `--card-pad`, `--control-height-md`, `--control-height-sm`, `--control-height-xs`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--ring-strong`, `--shadow-control-hover`, `--shadow-floating`, `--shadow-resting`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
-Follows the density mode through `--card-pad`, `--control-height-sm`, `--control-height-xs`, `--radius-control`, `--radius-panel`, `--space-3`, `--space-4`, `--space-6`.
+Follows the density mode through `--card-pad`, `--control-height-md`, `--control-height-sm`, `--control-height-xs`, `--radius-control`, `--radius-panel`, `--space-3`, `--space-4`, `--space-6`.
 
 ## Motion
 

@@ -118,6 +118,8 @@
 }
 
 .seat {
+  /* The seat reads as two lines, never four, however narrow the ticket gets. */
+  white-space: nowrap;
   font-size: var(--text-xl);
   font-weight: var(--weight-medium);
   line-height: var(--leading-snug);

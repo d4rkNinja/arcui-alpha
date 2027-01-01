@@ -7,3 +7,7 @@
 .track { width: max-content; position: relative; display: inline-block; white-space: nowrap; }
 .glyph { display: inline-block; white-space: pre; transform-origin: 50% 60%; }
 .srOnly { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; user-select: none; }
+
+.wrapped { display: block; overflow-wrap: anywhere; text-wrap: balance; }
+/* Still measures the one-line width while the wrapped text stands in for it. */
+.ruler { position: absolute; height: 0; overflow: hidden; visibility: hidden; }

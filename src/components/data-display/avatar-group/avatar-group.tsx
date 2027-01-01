@@ -1,7 +1,7 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
-import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type PointerEvent } from "react";
 import { AnimatePresence, motion, type Variants } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
@@ -67,16 +67,30 @@ export function AvatarGroup({ members, max = 4, size = "md", label = "Team membe
   }, [names, size]);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  function point(event: PointerEvent<HTMLElement>, name: string | null) {
-    if (event.pointerType !== "mouse") return;
-    window.clearTimeout(timer.current);
-    if (!name) { timer.current = window.setTimeout(() => setTip(old => ({ ...old, shown: false, arrived: false })), HIDE_DELAY); return; }
+  const hide = () => setTip(old => ({ ...old, shown: false, arrived: false }));
+  function show(target: HTMLElement, name: string, delay: number) {
     const box = group.current?.getBoundingClientRect();
-    const face = event.currentTarget.getBoundingClientRect();
+    const face = target.getBoundingClientRect();
     if (!box) return;
     const center = face.left - box.left + face.width / 2;
     if (tip.shown) { setTip({ name, center, shown: true, arrived: true }); return; }
-    timer.current = window.setTimeout(() => setTip({ name, center, shown: true, arrived: false }), SHOW_DELAY);
+    if (!delay) { setTip({ name, center, shown: true, arrived: false }); return; }
+    timer.current = window.setTimeout(() => setTip({ name, center, shown: true, arrived: false }), delay);
+  }
+  function point(event: PointerEvent<HTMLElement>, name: string | null) {
+    if (event.pointerType !== "mouse") return;
+    window.clearTimeout(timer.current);
+    if (!name) { timer.current = window.setTimeout(hide, HIDE_DELAY); return; }
+    show(event.currentTarget, name, SHOW_DELAY);
+  }
+  // Keyboard and touch reach the same names: each face takes focus, which shows the bubble at once.
+  function focus(event: FocusEvent<HTMLElement>, name: string) {
+    window.clearTimeout(timer.current);
+    show(event.currentTarget, name, 0);
+  }
+  function blur() {
+    window.clearTimeout(timer.current);
+    hide();
   }
 
   const rolling = <AnimatePresence mode="popLayout" initial={false} custom={count.direction}><motion.span key={overflow} className={styles.count} custom={count.direction} variants={reduceMotion ? fade : rise} initial="hidden" animate="shown" exit="gone" aria-hidden="true">+{overflow}</motion.span></AnimatePresence>;
@@ -86,7 +100,8 @@ export function AvatarGroup({ members, max = 4, size = "md", label = "Team membe
     <AnimatePresence initial={false}>
       {visible.map((member) => <motion.span key={member.name} className={styles.slot} {...slot} transition={transition}
         onPointerEnter={event => point(event, member.name)}>
-        <span className={styles.lift}><Avatar className={styles.avatar} name={member.name} src={member.src} status={member.status} size={size} /></span>
+        <span className={styles.lift}><Avatar className={styles.avatar} name={member.name} src={member.src} status={member.status} size={size} tabIndex={0} aria-description={member.detail}
+          onFocus={event => focus(event, member.name)} onBlur={blur} onKeyDown={event => { if (event.key === "Escape" && tip.shown) { event.stopPropagation(); blur(); } }} /></span>
       </motion.span>)}
       {overflow > 0 ? <motion.span key="overflow" className={styles.slot} {...slot} transition={transition} onPointerEnter={event => point(event, null)}>{expandable
         ? <Popover>

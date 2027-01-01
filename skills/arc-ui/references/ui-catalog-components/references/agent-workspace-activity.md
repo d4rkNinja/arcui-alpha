@@ -47,11 +47,11 @@ Built from: `button`, `segmented-control`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--control-height-sm`, `--foreground`, `--radius-control`, `--surface-muted`, `--text-muted`, `--warning-text`
+`--accent`, `--accent-soft`, `--control-height-sm`, `--control-height-xl`, `--foreground`, `--radius-control`, `--radius-panel`, `--surface`, `--surface-muted`, `--text-muted`, `--warning-text`
 
 ## Density
 
-Follows the density mode through `--control-height-sm`, `--radius-control`, `--space-3`, `--space-4`, `--space-5`, `--space-8`.
+Follows the density mode through `--control-height-sm`, `--control-height-xl`, `--radius-control`, `--radius-panel`, `--space-3`, `--space-5`, `--space-6`, `--space-8`.
 
 ## Motion
 

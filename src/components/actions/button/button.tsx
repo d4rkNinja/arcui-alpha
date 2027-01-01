@@ -1,8 +1,8 @@
 "use client";
 // Vendored from Arc (https://uiarc.dev), MIT. See THIRD_PARTY_NOTICES.md.
 
-import { forwardRef, isValidElement, useCallback, useEffect, useLayoutEffect, useRef } from "react";
-import type { ButtonHTMLAttributes, ReactNode, Ref, RefObject } from "react";
+import { forwardRef, isValidElement, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { ButtonHTMLAttributes, ReactNode, RefObject } from "react";
 import { AnimatePresence, animate, motion, useIsPresent, useMotionValue } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import type { TargetAndTransition, Variants } from "motion/react";
@@ -19,6 +19,8 @@ export interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement
   /** Square icon control. Supply an accessible name with aria-label or aria-labelledby. */
   iconOnly?: boolean;
   loading?: boolean;
+  /** Label shown beside the spinner while loading, such as "Uploading". The button springs to fit it. Without it the spinner takes the label's place and the width holds. */
+  loadingLabel?: ReactNode;
   /** The outcome of the action the button ran. The label morphs in place and the button springs to its new width. */
   status?: ButtonStatus;
   /** Label shown while status is "success". */
@@ -50,7 +52,7 @@ const pressVariants: Variants = {
 const soft = `blur(${motionTokens.blur.subtle}px)`;
 /* `transitionEnd` drops the filter once settled, so a resting label keeps crisp text. */
 const rest: TargetAndTransition = { opacity: 1, y: 0, scale: 1, filter: "blur(0px)", transitionEnd: { filter: "none" } };
-/** A soft focus pull in place: the outgoing label softens and leaves first, then the new one sharpens as it fades in. */
+/** A soft focus pull in place: the two labels overlap briefly, so the key is never blank mid-change. */
 const textIn: TargetAndTransition = { opacity: 0, y: 0, filter: soft };
 const textOut: TargetAndTransition = { opacity: 0, filter: soft, transition: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] } };
 const iconIn: TargetAndTransition = { opacity: 0, scale: .85, filter: soft };
@@ -71,7 +73,7 @@ function labelKey(node: ReactNode): string {
 }
 
 /** Springs the slot to the natural width of the incoming label when it changes, so a new label never snaps the button's size.
- *  The outgoing label is popped out of flow at once, so it never holds the old width. Other resizes (a late web font, a parent reflow) jump straight to the new width, so nothing wobbles on first paint. */
+ *  The outgoing label is out of flow at once, so it never holds the old width. Other resizes (a late web font, a parent reflow) jump straight to the new width, so nothing wobbles on first paint. */
 function useMorphWidth(content: RefObject<HTMLElement | null>, key: string, reduced: boolean) {
   const width = useMotionValue<number | "auto">("auto");
   const lastKey = useRef(key), armedUntil = useRef(0);
@@ -97,19 +99,26 @@ function useMorphWidth(content: RefObject<HTMLElement | null>, key: string, redu
   return width;
 }
 
-function LabelPhase({ children, icon, reduced, ref }: { children: ReactNode; icon: boolean; reduced: boolean; ref?: Ref<HTMLSpanElement> }) {
+function LabelPhase({ children, icon, reduced }: { children: ReactNode; icon: boolean; reduced: boolean }) {
   const present = useIsPresent();
-  return <motion.span ref={ref} className={styles.labelPhase} aria-hidden={present ? undefined : true} initial={reduced ? fadeIn : icon ? iconIn : textIn} animate={rest} exit={reduced ? fadeOut : icon ? iconOut : textOut} transition={reduced ? { duration: 0 } : icon ? iconEnter : { duration: motionTokens.duration.standard, delay: motionTokens.duration.instant, ease: [...motionTokens.ease.enter] }}>{children}</motion.span>;
+  return <motion.span className={styles.labelPhase} aria-hidden={present ? undefined : true} initial={reduced ? fadeIn : icon ? iconIn : textIn} animate={rest} variants={{ leave: (quick: boolean) => reduced || quick ? fadeOut : icon ? iconOut : textOut }} exit="leave" transition={reduced ? { duration: 0 } : icon ? iconEnter : { duration: motionTokens.duration.standard, delay: motionTokens.duration.instant * .25, ease: [...motionTokens.ease.enter] }}>{children}</motion.span>;
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { className, variant = "primary", size = "md", iconOnly = false, loading: loadingProp = false, status, successLabel = "Done", errorLabel = "Try again", shortcut, disabled, children: label, onClick, ...props },
+  { className, variant = "primary", size = "md", iconOnly = false, loading: loadingProp = false, loadingLabel, status, successLabel = "Done", errorLabel = "Try again", shortcut, disabled, children: label, onClick, ...props },
   ref,
 ) {
   const reduceMotion = useReducedMotion() ?? false;
   const loading = loadingProp || status === "loading";
   const outcome = status === "success" || status === "error";
-  const children = outcome ? <><StatusMark ok={status === "success"} className={styles.statusMark} />{iconOnly ? null : status === "success" ? successLabel : errorLabel}</> : label;
+  /* With its own label, loading is a morph of the content: the icon becomes a spinner and the words change in place. */
+  const narrated = loading && !iconOnly && loadingLabel != null;
+  const children = narrated ? <><span className={styles.spinner} aria-hidden="true" />{loadingLabel}</>
+    : outcome ? <><StatusMark ok={status === "success"} className={styles.statusMark} />{iconOnly ? null : status === "success" ? successLabel : errorLabel}</> : label;
+  /* A label the spinner was covering must not flash back for a moment when the result replaces it. */
+  const spinning = loading && !narrated;
+  const [wasSpinning, setWasSpinning] = useState(spinning);
+  useEffect(() => { queueMicrotask(() => setWasSpinning(spinning)); }, [spinning]);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const contentRef = useRef<HTMLSpanElement>(null);
   const key = outcome ? status + labelKey(children) : labelKey(children);
@@ -146,11 +155,12 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       onClick={loading ? event => event.preventDefault() : onClick}
     >
       <AnimatePresence initial={false}>
-        {loading ? <motion.span key="loader" className={styles.loader} aria-hidden="true" initial={reduceMotion ? false : { opacity: 0, scale: .7 }} animate={{ opacity: 1, scale: 1 }} exit={reduceMotion ? fadeOut : { ...iconOut, scale: .8 }} transition={reduceMotion ? { duration: 0 } : { ...iconEnter, opacity: { duration: motionTokens.duration.fast, delay: motionTokens.duration.instant } }}><span className={styles.spinner} /></motion.span> : null}
+        {loading && !narrated ? <motion.span key="loader" className={styles.loader} aria-hidden="true" initial={reduceMotion ? false : { opacity: 0, scale: .7 }} animate={{ opacity: 1, scale: 1 }} exit={reduceMotion ? fadeOut : { ...iconOut, scale: .8 }} transition={reduceMotion ? { duration: 0 } : { ...iconEnter, opacity: { duration: motionTokens.duration.fast, delay: motionTokens.duration.instant } }}><span className={styles.spinner} /></motion.span> : null}
       </AnimatePresence>
-      <motion.span className={[styles.labelSlot, loading ? styles.loadingLabel : ""].filter(Boolean).join(" ")} style={{ width }}>
+      <motion.span className={[styles.labelSlot, loading && !narrated ? styles.loadingLabel : ""].filter(Boolean).join(" ")} style={{ width }}>
         <span ref={contentRef} className={styles.labelContent}>
-          <AnimatePresence mode="popLayout" initial={false}>
+          {/* The outgoing label is lifted out of flow by the stylesheet, centred, so it never jumps sideways or holds the old width. */}
+          <AnimatePresence initial={false} custom={wasSpinning && !spinning}>
             <LabelPhase key={key} icon={!/\S/.test(key.replace(/<[^>]*>/g, ""))} reduced={reduceMotion}>{children}</LabelPhase>
           </AnimatePresence>
         </span>

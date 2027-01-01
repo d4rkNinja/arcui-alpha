@@ -20,6 +20,8 @@
 .table [data-end] { text-align: end; font-variant-numeric: tabular-nums; padding-inline-end: 0; padding-inline-start: var(--space-3); }
 .askSel { position: absolute; z-index: var(--z-raised); box-shadow: var(--shadow-floating); }
 .launcher { position: absolute; inset: auto var(--space-4) var(--space-4) auto; }
+/* The page can scroll past the floating button, so it never hides the last lines. */
+:has(> .launcher) > .page { padding-bottom: calc(var(--control-height-lg) + var(--space-8)); }
 
 .panel { display: flex; flex: none; justify-content: flex-start; min-width: 0; overflow: hidden; }
 .panelInner { display: flex; flex: none; flex-direction: column; width: calc(var(--unit) * 92); min-height: 0; border-inline-start: var(--border-width) solid var(--border); }
@@ -64,6 +66,9 @@
 .input { flex: 1; min-width: 0; min-height: var(--control-height-md); max-height: calc(var(--unit) * 30); padding: var(--space-2) 0; border: 0; outline: none; resize: none; field-sizing: content; background: transparent; color: inherit; font: inherit; }
 .send { flex: none; }
 .srOnly { position: absolute; width: var(--border-width); height: var(--border-width); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Wrapped prompts keep their hit areas apart on touch screens. */
+@media (pointer: coarse) { .prompts { row-gap: var(--space-4); } }
 
 @media (max-width: 40rem) {
   .pageHead { padding-inline: var(--space-4); padding-top: var(--space-4); }

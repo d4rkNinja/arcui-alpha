@@ -89,7 +89,9 @@
   stroke-linejoin: round;
 }
 
+/* Shows only while a record passes through the hub. It follows the hub's corner in every brand, 4px further out. */
 .coreRing {
+  rx: calc(var(--radius-surface) + var(--unit));
   fill: none;
   stroke: var(--accent);
 }

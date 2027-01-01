@@ -12,7 +12,7 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
   background: var(--surface-muted);
   box-shadow: inset 0 0 0 var(--border-width) var(--ring), var(--field-shadow);
 }
@@ -24,24 +24,29 @@
 .fill {
   position: absolute;
   inset: 0;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
   background: var(--accent);
   will-change: transform;
 }
 .root[data-armed] .fill { background: var(--accent-strong); }
 
-/* The mark where letting go confirms. */
-.tear {
+/* The seat the key is dragged into. Concentric with the track: one inset in from its edge. */
+.slot {
   position: absolute;
-  top: var(--space-4);
-  bottom: var(--space-4);
-  width: var(--border-width-thick);
-  border-radius: var(--radius-pill);
-  background: var(--ring-strong);
-  transition: opacity var(--duration-standard) var(--ease-standard);
+  top: var(--space-1);
+  bottom: var(--space-1);
+  right: var(--space-1);
+  display: grid;
+  place-items: center;
+  width: calc(var(--control-height-lg) + var(--space-2));
+  border: var(--border-width-medium) dashed var(--border-strong);
+  border-radius: max(var(--radius-xs), calc(var(--radius-control) - var(--space-1)));
+  color: var(--text-muted);
+  transition: opacity var(--duration-standard) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
   pointer-events: none;
 }
-.root:not([data-phase='idle']) .tear, .root[data-armed] .tear { opacity: 0; }
+.root:not([data-phase='idle']) .slot { opacity: 0; }
+.root[data-armed] .slot { border-color: var(--accent-foreground); color: var(--accent-foreground); }
 
 .instruction {
   position: absolute;
@@ -83,7 +88,7 @@
   display: grid;
   place-items: center;
   width: calc(var(--control-height-lg) + var(--space-2));
-  border-radius: var(--radius-pill);
+  border-radius: max(var(--radius-xs), calc(var(--radius-control) - var(--space-1)));
   background: var(--surface-raised);
   box-shadow: inset 0 0 0 var(--border-width) var(--ring), var(--shadow-raised);
   color: var(--link-accent);
@@ -93,6 +98,9 @@
   transition: background-color var(--duration-standard) var(--ease-standard), color var(--duration-standard) var(--ease-standard);
 }
 .thumb:active { cursor: grabbing; }
+/* The chevrons lean the way the key slides. */
+.thumb svg { transition: translate var(--duration-standard) var(--ease-enter); }
+@media (hover: hover) and (pointer: fine) { .thumb[data-phase='idle']:hover:not([aria-disabled='true']) svg { translate: var(--distance-nudge) 0; } }
 .thumb[aria-disabled='true'] { cursor: default; }
 .thumb:focus-visible { outline: var(--border-width-thick) solid var(--accent); outline-offset: var(--border-width-thick); }
 .thumb[data-phase='done'] { background: var(--success); color: var(--surface); }
@@ -142,5 +150,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .spinner { animation: none; }
-  .tear, .thumb { transition: none; }
+  .slot, .thumb, .thumb svg { transition: none; }
 }

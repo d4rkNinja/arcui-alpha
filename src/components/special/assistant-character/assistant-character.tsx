@@ -204,7 +204,7 @@ export function AssistantCharacterDemo(props: AssistantCharacterProps) {
         </p>
       </div>
       <div className={s.controls}>
-        <SegmentedControl label="Assistant state" value={shown} onValueChange={(v) => { setStatus(v as MascotStatus); setPlaying(false) }} options={order.map((value) => ({ value, label: notes[value].label }))} />
+        <SegmentedControl overflow="scroll" label="Assistant state" value={shown} onValueChange={(v) => { setStatus(v as MascotStatus); setPlaying(false) }} options={order.map((value) => ({ value, label: notes[value].label }))} />
         <Button variant="ghost" size="sm" iconOnly aria-label={playing ? 'Pause the state loop' : 'Play the state loop'} onClick={() => setPlaying((p) => !p)}>
           {playing ? <Pause size={iconSize.sm} aria-hidden="true" /> : <Play size={iconSize.sm} aria-hidden="true" />}
         </Button>

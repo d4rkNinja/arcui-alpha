@@ -1,7 +1,7 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
 import { Archive, Folder, FolderCheck, Trash2, X } from 'lucide-react'
-import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useCallback, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { Button } from '../../components/actions/button/button'
 import { EmptyState } from '../../components/feedback/empty-state/empty-state'
 import { Checkbox } from '../../components/inputs/checkbox/checkbox'
@@ -116,6 +116,9 @@ export function SelectionToolbarDemo() {
 
   const focusList = () => list.current?.querySelector<HTMLElement>('[role="checkbox"]')?.focus({ preventScroll: true })
   const clear = () => { setSelected([]); focusList() }
+  // The bar that held focus leaves with the rows, so focus moves to Undo, and back to the list once the rows return.
+  const toUndo = useCallback((button: HTMLButtonElement | null) => button?.focus({ preventScroll: true }), [])
+  const backToList = () => requestAnimationFrame(focusList)
   const finish = (verb: string) => {
     setUndo({ text: `${selected.length} ${selected.length === 1 ? 'project' : 'projects'} ${verb}`, rows, selected })
     setRows(rows.filter((p) => !selected.includes(p.id)))
@@ -152,7 +155,7 @@ export function SelectionToolbarDemo() {
           </AnimatePresence>
         </ul>
       </div>
-      {!rows.length && <EmptyState title="No projects left" description="Restore the sample list to try the actions again." action={<Button size="sm" variant="secondary" onClick={() => { setRows(projects); setUndo(null) }}>Restore sample</Button>} />}
+      {!rows.length && <EmptyState title="No projects left" description="Restore the sample list to try the actions again." action={<Button size="sm" variant="secondary" onClick={() => { setRows(projects); setUndo(null); backToList() }}>Restore sample</Button>} />}
       <div className={styles.dock}>
         <SelectionToolbar
           count={selected.length}
@@ -167,7 +170,7 @@ export function SelectionToolbarDemo() {
             {undo && !selected.length && (
               <motion.div className={styles.undo} {...enter} exit={{ opacity: 0, transition: transitions.exit }}>
                 <span>{undo.text}</span>
-                <Button size="sm" variant="ghost" onClick={() => { setRows(undo.rows); setSelected(undo.selected); setUndo(null) }}>Undo</Button>
+                <Button ref={toUndo} size="sm" variant="ghost" onClick={() => { setRows(undo.rows); setSelected(undo.selected); setUndo(null); backToList() }}>Undo</Button>
               </motion.div>
             )}
           </AnimatePresence>

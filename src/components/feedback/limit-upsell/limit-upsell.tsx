@@ -193,7 +193,7 @@ export function LimitUpsell({
     inert: view !== key,
     initial: false as const,
     animate: { opacity: view === key ? 1 : 0, y: view === key || reduced ? 0 : 8 },
-    transition: reduced ? transitions.instant : view === key ? { ...transitions.enter, delay: duration.instant } : transitions.exit,
+    transition: reduced ? transitions.instant : view === key ? { ...transitions.enter, delay: duration.instant } : { duration: duration.instant },
   })
   const heading = view === 'done' ? `${plan.name} is active` : view === 'later' ? 'Staying on Free' : title ?? (atLimit ? `All ${fmt(limit)} ${unit} used` : `${fmt(left)} ${unit} left`)
   const lede = view === 'done' ? 'Your new limit is ready to use.' : view === 'later' ? `Your ${unit} reset on ${resetsOn}.` : description ?? `The free allowance resets on ${resetsOn}.`

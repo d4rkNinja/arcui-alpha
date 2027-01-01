@@ -35,7 +35,8 @@ const script: Event[] = [
 const WORD_MS = 90
 const answerWords = (e: Event) => (e.type === 'answer' ? e.text.split(' ').length : 0)
 const endAt = script.reduce((m, e) => Math.max(m, e.type === 'answer' ? e.at + answerWords(e) * WORD_MS + 400 : e.type === 'tool' ? e.doneAt : e.at), 0)
-const START = 4600
+/* The sample opens part way through, with enough of the run on screen to fill the column and a lookup still open. */
+const START = 8700
 
 const marks = Object.fromEntries(Object.entries(toolMarks).map(([k, { Icon, tone }]) => [k, <Icon key={k} size={iconSize.md} style={{ color: tone }} aria-hidden="true" />])) as Record<keyof typeof toolMarks, ReactNode>
 

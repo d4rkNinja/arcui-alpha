@@ -57,7 +57,7 @@
 
 /* Demo: a day list with the floating button in its corner. The panel grows over the list. */
 .demo { display: grid; justify-items: center; gap: var(--space-4); width: 100%; }
-.board { position: relative; display: flex; flex-direction: column; gap: var(--space-3); width: 100%; max-width: calc(var(--unit) * 112); min-height: calc(var(--unit) * 100); box-sizing: border-box; padding: var(--space-5) var(--space-4) var(--space-4); border: var(--frame-border); border-radius: var(--radius-surface); background: var(--surface); box-shadow: var(--shadow-resting); color: var(--foreground); }
+.board { position: relative; display: flex; flex-direction: column; gap: var(--space-3); width: 100%; max-width: calc(var(--unit) * 112); min-height: calc(var(--unit) * 84); box-sizing: border-box; padding: var(--space-5) var(--space-4) var(--space-4); border: var(--frame-border); border-radius: var(--radius-surface); background: var(--surface); box-shadow: var(--shadow-resting); color: var(--foreground); }
 .boardHead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-3); padding-inline: var(--space-1); }
 .boardTitle { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-medium); letter-spacing: var(--tracking-snug); }
 .boardCount { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--text-secondary); font-size: var(--text-sm); }

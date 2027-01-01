@@ -161,6 +161,9 @@ export function BellIcon({ state = false, ...props }: IconMorphIconProps) {
   const slash = reduced ? instant : { ...spring.resize, opacity: { duration: motionTokens.duration.instant } };
   const slashOn = { pathLength: state ? 0 : 1, opacity: state ? 0 : 1 };
   return <Frame {...props}>
+    {/* Turning alerts on rings the bell once, swinging from its crown. A bell that is already on stays still on mount. */}
+    <motion.g initial={false} animate={reduced || !state ? { rotate: 0 } : { rotate: [0, 16, -12, 7, 0] }} style={{ originX: 0.5, originY: 0.1 }}
+      transition={reduced ? instant : { duration: motionTokens.duration.considered * 2, ease: [...motionTokens.ease.inOut] }}>
     <defs>
       <mask id={`${id}-cut`} maskUnits="userSpaceOnUse" x="-4" y="-4" width="32" height="32">
         <rect x="-4" y="-4" width="32" height="32" fill="var(--static-white)" stroke="none" />
@@ -172,6 +175,7 @@ export function BellIcon({ state = false, ...props }: IconMorphIconProps) {
       <path d={CLAPPER} />
     </g>
     <motion.path d="M3 3 L21 21" initial={false} animate={slashOn} transition={slash} />
+    </motion.g>
   </Frame>;
 }
 
@@ -179,8 +183,12 @@ const HEART = "M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4
 export function HeartIcon({ state = false, className, ...props }: IconMorphIconProps) {
   const reduced = useReducedFlag();
   return <Frame {...props} className={[styles.heart, className].filter(Boolean).join(" ")} data-on={state ? "" : undefined} overflow="visible">
-    <motion.path d={HEART} initial={false} animate={{ fillOpacity: state ? 1 : 0 }} fill="currentColor"
-      transition={reduced ? instant : { duration: motionTokens.duration.fast }} />
+    {/* A like swells once as it fills. */}
+    <motion.g initial={false} animate={reduced || !state ? { scale: 1 } : { scale: [1, 0.8, 1.2, 1] }} style={{ originX: 0.5, originY: 0.5 }}
+      transition={reduced ? instant : { duration: motionTokens.duration.considered * 1.5, ease: [...motionTokens.ease.enter] }}>
+      <motion.path d={HEART} initial={false} animate={{ fillOpacity: state ? 1 : 0 }} fill="currentColor"
+        transition={reduced ? instant : { duration: motionTokens.duration.fast }} />
+    </motion.g>
   </Frame>;
 }
 

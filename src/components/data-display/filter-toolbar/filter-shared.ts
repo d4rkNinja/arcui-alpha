@@ -27,7 +27,7 @@ export interface FilterField {
   type?: "select" | "multi" | "date" | "text";
   /** Choices for select and multi fields. */
   options?: (string | FilterOption)[];
-  /** Show a search input above choices. Enabled by default. */
+  /** Show a search input above choices. On by default for more than six choices and for loaded ones. */
   searchable?: boolean;
   /** First visible month when a date has not yet been selected. */
   initialMonth?: Date;

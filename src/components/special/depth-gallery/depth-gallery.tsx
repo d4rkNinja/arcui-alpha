@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type 
 import { Bookmark } from 'lucide-react'
 import { ElasticIndicator } from '../../../design-system/motion/indicator'
 import { defocus, transitions } from '../../../design-system/motion/presets'
-import { blur, iconSize, spring } from '../../../design-system/tokens/tokens'
+import { blur, duration, iconSize, spring } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useTimeout } from '../../../hooks/use-timers'
 import { clamp, cx } from '../../../utilities/cx'
@@ -216,7 +216,7 @@ export function DepthGallery({
 
   if (n === 0) return null
   const current = items[active]
-  const shift = reduced ? transitions.instant : transitions.enter
+  const shift = reduced ? transitions.instant : { ...transitions.enter, delay: duration.instant }
   return (
     <div ref={root} data-house className={cx(css.root, className)} role="group" aria-roledescription="carousel" aria-label={label} tabIndex={0} onKeyDown={onKey}>
       <div
@@ -240,8 +240,9 @@ export function DepthGallery({
         ))}
       </div>
       <div className={css.caption}>
-        <AnimatePresence mode="wait" initial={false} custom={dir}>
-          <motion.div key={current.id} custom={dir} className={css.captionInner} variants={{ in: (d: number) => ({ opacity: 0, y: reduced ? 0 : d * 10, filter: defocus(blur.soft) }), at: { opacity: 1, y: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }, out: { opacity: 0 } }} initial="in" animate="at" exit="out" transition={shift}>
+        {/* popLayout: the old words fade out over the same spot, so the caption is never blank between places. */}
+          <AnimatePresence mode="popLayout" initial={false} custom={dir}>
+          <motion.div key={current.id} custom={dir} className={css.captionInner} variants={{ in: (d: number) => ({ opacity: 0, y: reduced ? 0 : d * 10, filter: defocus(blur.soft) }), at: { opacity: 1, y: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }, out: { opacity: 0, transition: transitions.instant } }} initial="in" animate="at" exit="out" transition={shift}>
             {renderCaption ? renderCaption(current, active) : (
               <>
                 <div className={css.title}>{current.title}</div>

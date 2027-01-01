@@ -27,7 +27,7 @@ const due = (task: Task, today: number) => Math.min(1, Math.max(0, (today - task
 const standing = (task: Task, today: number) => {
   const done = task.done ?? 0
   if (done >= 1) return 'Complete'
-  if (today < task.start) return `Starts in ${task.start - today} weeks`
+  if (today < task.start) return task.start - today === 1 ? `Starts next week` : `Starts in ${task.start - today} weeks`
   return done + 0.001 < due(task, today) ? 'Behind schedule' : 'On track'
 }
 
@@ -102,7 +102,7 @@ export function TimelineChart({ tasks = sample, today = 8, title = 'Launch plan'
         change={{ change: gap, text: gap === 0 ? 'On plan' : `${Math.abs(gap)} pts ${gap > 0 ? 'ahead' : 'behind'}` }}
         caption={task
           ? `${task.name}, weeks ${task.start} to ${task.end}. ${standing(task, today)}`
-          : `Done across ${shown.length} tasks. Week ${today} of ${last}`}
+          : `Done across ${shown.length} ${shown.length === 1 ? 'task' : 'tasks'}. Week ${today}${today > last ? `, past the last planned week (${last})` : ` of ${last}`}`}
       />
       <div ref={ref} className={s.plot}>
         {loading || !shown.length ? <ChartState state={loading ? 'loading' : 'empty'} shape="rows" height={288} message={tasks.length ? 'Choose a group to show' : emptyLabel} /> : (

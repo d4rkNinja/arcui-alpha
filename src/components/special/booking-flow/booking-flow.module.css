@@ -17,6 +17,11 @@
 .chip, .close { border: 0; border-radius: var(--radius-pill); color: var(--text-secondary); font: inherit; cursor: pointer; transition: var(--transition-colors); }
 .chip { min-height: var(--control-height-sm); padding: 0 var(--space-2); border-radius: var(--chip-radius); background: var(--surface-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .close { display: grid; flex: none; place-items: center; width: var(--control-height-sm); height: var(--control-height-sm); padding: 0; background: transparent; }
+/* In a narrow surface the three choices stay on one line beside the close button. */
+@container (max-width: 20rem) {
+  .top, .chips { gap: var(--space-0-5); }
+  .chip { padding-inline: var(--space-1); font-size: var(--text-xs); }
+}
 .title { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-medium); line-height: var(--leading-snug); text-align: center; }
 .next { width: 100%; }
 
@@ -71,7 +76,17 @@
 /* The surface clips at its edge and the trigger fills it, so its ring is drawn inside. */
 .pill { --focus-outline-offset: calc(-1 * var(--focus-outline-width)); }
 
-.demoShell { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: var(--space-4); width: 100%; min-width: 0; min-height: calc(var(--unit) * 108); padding-block: var(--space-4); }
+.demoShell { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); width: 100%; min-width: 0; }
+/* One fixed height, so opening the flow covers the picture and never moves the page. */
+.venue { position: relative; width: min(100%, calc(var(--unit) * 96)); height: calc(var(--unit) * 118); overflow: hidden; border-radius: var(--radius-surface); background: var(--surface-muted); box-shadow: var(--shadow-raised); }
+.venueArt { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.venueHead { position: absolute; top: var(--space-3); inset-inline: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: max(var(--radius-control), calc(var(--radius-surface) - var(--space-3))); background: var(--surface-raised); box-shadow: var(--shadow-floating); color: var(--foreground); font: var(--weight-regular) var(--text-sm) / var(--leading-body) var(--font-body); }
+.venueName { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-medium); line-height: var(--leading-snug); }
+.venueMeta { margin: 0; color: var(--text-secondary); }
+.venue .venueFlow { position: absolute; bottom: var(--space-3); inset-inline: var(--space-3); width: auto; }
+/* The closed button needs its own ground on the picture, and the open sheet nests inside the card's corner. */
+.venue .venueFlow > [data-step] { background: var(--surface-raised); }
+.venue .venueFlow > [data-step]:not([data-step='start']) { border-radius: max(var(--radius-panel), calc(var(--radius-surface) - var(--space-3))); }
 .sampleNote { margin: 0; color: var(--text-muted); font: var(--weight-regular) var(--text-xs) / var(--leading-body) var(--font-body); text-align: center; }
 .srOnly { position: absolute; width: var(--border-width); height: var(--border-width); margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 

@@ -173,13 +173,13 @@ function ItemView({ item, saved, toggle }: { item: Item } & SavedProps) {
       </section>
 
       <section tabIndex={-1} id="installation"><h2 className={s.h2}>Installation</h2>
-        <CodeBlock code={installCommand(item.name)} language="bash" />
+        <CodeBlock code={installCommand(item.name)} language="bash" filename="Terminal" />
         <p className={s.muted}>Add <code>{`"@ui-system": "${REGISTRY_URL}/{name}.json"`}</code> to <code>registries</code> in components.json, or run <code>npx github:d4rkNinja/arcui-alpha init</code>.</p>
       </section>
 
       <section tabIndex={-1} id="usage"><h2 className={s.h2}>Usage</h2>
-        <CodeBlock code={usage} language="tsx" />
-        {meta?.usage && (<><h3>Example from the upstream docs</h3><CodeBlock code={meta.usage.replaceAll('@/components/arc', '@/components/ui-system/components')} language="tsx" /></>)}
+        <CodeBlock code={usage} language="tsx" filename="example.tsx" />
+        {meta?.usage && (<><h3>Example from the upstream docs</h3><CodeBlock code={meta.usage.replaceAll('@/components/arc', '@/components/ui-system/components')} language="tsx" filename="upstream-example.tsx" /></>)}
       </section>
 
       <section tabIndex={-1} id="props"><h2 className={s.h2}>Props</h2>

@@ -14,6 +14,7 @@ import { Icon as Glyph } from "../../../utilities/arc/icons";
 import type { LucideIcon } from "lucide-react";
 import { motionTokensV2 as motionTokens, pressScale } from "../../../design-system/motion/motion-tokens";
 import { GlideHighlight } from "../../../design-system/motion/indicator";
+import { swap } from "../../../design-system/motion/presets";
 import styles from "./reactions.module.css";
 
 /**
@@ -230,8 +231,13 @@ export function Reactions({ options, value, defaultValue = [], onValueChange, la
               aria-label={`${option.label}, ${reaction.count} ${noun}${reaction.reacted ? ", including yours" : ""}${who ? `. ${who}` : ""}`} onClick={() => toggle(reaction.id)}
               initial={reduced ? fadeIn : pillIn} animate={rest} exit={reduced ? fadeOut : pillOut} whileTap={{ scale: reduced ? 1 : pressScale(.97) }}
               transition={reduced ? { duration: 0, layout: { duration: 0 } } : pillTransition}>
-              <span className={styles.icon} aria-hidden="true"><option.icon size={iconSize.md} /></span>
-              <span className={styles.count} aria-hidden="true">{reaction.count}</span>
+              {/* Your own reaction pops its glyph, and the count rolls up when it grows and down when it shrinks. */}
+              <motion.span className={styles.icon} aria-hidden="true" initial={false} animate={reduced || !reaction.reacted ? { scale: 1 } : { scale: [1, 1.35, 1] }} transition={reduced ? { duration: 0 } : { duration: motionTokens.duration.considered, ease: enter }}><option.icon size={iconSize.md} /></motion.span>
+              <span className={styles.count} aria-hidden="true">
+                <AnimatePresence mode="popLayout" initial={false}>
+                  <motion.span key={reaction.count} className={styles.digit} {...(reduced ? { initial: false, exit: fadeOut } : swap(reaction.reacted ? 1 : -1))}>{reaction.count}</motion.span>
+                </AnimatePresence>
+              </span>
               <span className={styles.tip} aria-hidden="true">{option.label}{who && <span className={styles.who}>{who}</span>}</span>
             </motion.button>;
           })}

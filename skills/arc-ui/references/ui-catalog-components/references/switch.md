@@ -38,7 +38,7 @@ export function NotificationsToggle() {
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
-Used by: `action-swap`, `agent-workflow-builder`, `alert-rules`, `answer-rating`, `ask-palette`, `avatar-uploader`, `comparison-table`, `content-loader`, `context-compaction`, `cookie-consent`, `elastic-slider`, `env-variables` and 36 more.
+Used by: `action-swap`, `agent-handoff-relay`, `agent-workflow-builder`, `alert-rules`, `answer-rating`, `ask-palette`, `avatar-uploader`, `comparison-table`, `content-loader`, `context-compaction`, `cookie-consent`, `elastic-slider` and 38 more.
 
 ## Tokens
 

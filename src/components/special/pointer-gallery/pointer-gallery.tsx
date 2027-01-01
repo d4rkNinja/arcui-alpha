@@ -44,13 +44,13 @@ const sample: TrailImage[] = trailArt
 const enterEase = `cubic-bezier(${easing.enter.join(',')})`
 const MIN_GAP_MS = 40
 
-/** The resting state: a small fan of the first three photos above a headline. */
+/** The resting state: the first five photos held like a hand of prints above a headline. They open out on hover and focus. */
 function Cover({ images }: { images: TrailImage[] }) {
   return (
     <div className={styles.cover}>
       <span className={styles.fan} aria-hidden="true">
-        {images.slice(0, 3).map((img, i) => (
-          <span key={i} style={{ background: img.src.startsWith('var(') ? img.src : `center / cover url("${img.src}")` }} />
+        {images.slice(0, 5).map((img, i) => (
+          <span key={i} style={{ '--at': i - (Math.min(5, images.length) - 1) / 2, background: img.src.startsWith('var(') ? img.src : `center / cover url("${img.src}")` } as CSSProperties} />
         ))}
       </span>
       <h3 className={styles.title}>Studio archive</h3>

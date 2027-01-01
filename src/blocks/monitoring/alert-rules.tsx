@@ -35,6 +35,7 @@ import {
   type OnCallPerson,
 } from './alert-rules-data'
 import s from './alert-rules.module.css'
+import { BlockState, type BlockStatus } from '../dashboards/stat-row-state'
 
 export type { AlertChannel, AlertMetric, AlertRule, OnCallPerson } from './alert-rules-data'
 
@@ -61,6 +62,10 @@ export interface AlertRulesProps {
   onAcknowledge?: (rule: AlertRule) => void
   /** Extra class on the root. */
   className?: string
+  /** Which data state to show over the block's data. */
+  status?: BlockStatus
+  /** Called by the retry button of the failed state. */
+  onRetry?: () => void
 }
 
 const windows = [15, 30, 60, 120]
@@ -85,7 +90,12 @@ function StateMark({ state }: { state: RuleState }) {
  * Monitoring alert rules with a live seven day preview: change the threshold or window and see where the draft would have
  * fired before saving. Includes routing, the on-call rotation, snooze, test alerts and incident history.
  */
-export function AlertRules({
+/** Rebuilds when rules arrive or go away, because drafts and selection are seeded from them. */
+export function AlertRules(props: AlertRulesProps) {
+  return <RuleBook key={props.rules?.length === 0 ? 'blank' : 'data'} {...props} />
+}
+
+function RuleBook({ status = 'ready', onRetry,
   rules = sampleRules,
   metrics = sampleMetrics,
   channels = sampleChannels,
@@ -124,7 +134,12 @@ export function AlertRules({
   const rule = current ? drafts[current.id] ?? current : undefined
   const metric = rule ? metricOf(rule) : undefined
   const breaches = useMemo(() => (rule && metric ? evaluate(metric.samples, rule.direction, rule.threshold, rule.windowMinutes) : []), [rule, metric])
-  if (!current || !rule || !metric) return <section className={cx(s.root, className)} aria-label="Alert rules"><p className={s.muted}>No alert rules yet.</p></section>
+  if (!current || !rule || !metric) return (
+    <section data-house="" className={cx(s.root, className)} aria-label="Alert rules">
+      <header className={s.head}><h2 className={s.heading}>Alert rules</h2></header>
+      <BlockState status={status} blank onRetry={onRetry} subject="alert rules" emptyTitle="No alert rules yet" emptyDescription="Rules appear here once a metric has a threshold." />
+    </section>
+  )
 
   const dirty = signature(rule) !== signature(current)
   const fired = breaches.filter((b) => b.fires)
@@ -206,9 +221,10 @@ export function AlertRules({
     <section data-house="" className={cx(s.root, className)} aria-label="Alert rules">
       <header className={s.head}>
         <h2 className={s.heading}>Alert rules</h2>
-        <p className={s.muted}>{saved.length} rules, <InlineCounter value={firingCount} /> firing</p>
+        {status === 'ready' && <p className={s.muted}>{saved.length} rules, <InlineCounter value={firingCount} /> firing</p>}
       </header>
 
+      <BlockState status={status} onRetry={onRetry} subject="alert rules">
       <div className={s.layout}>
         <nav className={s.rules} aria-label="Rules">
           <ElasticIndicator selector='[aria-current="true"]' className={s.pill} />
@@ -379,6 +395,7 @@ export function AlertRules({
           </div>
         </motion.div>
       </div>
+      </BlockState>
     </section>
   )
 }

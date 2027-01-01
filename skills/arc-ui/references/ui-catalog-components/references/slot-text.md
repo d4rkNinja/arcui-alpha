@@ -29,8 +29,8 @@ import { SlotText } from "./components/ui-system/components/special/slot-text/sl
 | --- | --- | --- | --- |
 | `value` (required) | `string \| number` |  | The value to show. Numbers pass through format; strings render as they are. |
 | `format` | `(value: number) => string` |  | Formats a number value. Defaults to en-US grouping, so 12480 reads 12,480. |
-| `duration` | `number` | `motionTokens.duration.slow * 2.5` | Seconds the first reel spins. Later reels add stagger. |
-| `stagger` | `number` | `motionTokens.stagger.item * 2` | Seconds between reels stopping, left to right. |
+| `duration` | `number` | `motionTokens.duration.deliberate` | Seconds the first reel spins. Later reels add stagger. |
+| `stagger` | `number` | `motionTokens.stagger.item` | Seconds between reels stopping, left to right. |
 | `spins` | `number` | `1` | Extra full turns a digit makes before it lands. 0 rolls straight to the new digit. |
 | `align` | `"start" \| "end"` |  | Which end reels are matched from when the length changes. Numbers default to end, so 999 to 1,000 grows on the left. |
 | `announce` | `boolean` | `false` | Announce new values politely to screen readers. |

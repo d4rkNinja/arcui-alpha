@@ -53,13 +53,19 @@
 .root[data-summary] > .pill { align-self: flex-start; }
 .summary { display: flex; flex-direction: column; gap: var(--space-4); width: 100%; min-width: 0; }
 .desc { display: flex; min-height: 3em; margin: 0; color: var(--text-secondary); text-wrap: balance; }
-.facts { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-10); margin: 0; }
-.fact { display: flex; flex-direction: column; gap: var(--space-0-5); }
-.fact dt { color: var(--text-muted); font-size: var(--text-xs); }
-.fact dd { display: flex; margin: 0; font-family: var(--font-display); font-size: var(--text-xl); font-weight: var(--weight-medium); line-height: var(--leading-none); font-variant-numeric: tabular-nums; }
+.facts { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; }
+.fact { display: grid; grid-template-columns: calc(var(--unit) * 16) minmax(0, 1fr) minmax(calc(var(--unit) * 16), auto); align-items: center; gap: var(--space-3); }
+.fact dt { color: var(--text-muted); }
+.fact dd { display: flex; justify-content: flex-end; margin: 0; font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
+.fact dd > * { font-size: inherit; }
+.fact dd.wide { grid-column: 2 / -1; }
+.fact dd.meter { justify-content: flex-start; height: var(--space-1); overflow: hidden; border-radius: var(--radius-pill); background: var(--surface-muted); }
+.meter > span { flex: 1; transform-origin: left; background: var(--accent); }
+[dir="rtl"] .meter > span { transform-origin: right; }
 .note { margin: 0; color: var(--text-muted); font-size: var(--text-xs); }
 
-.try { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+/* The test is its own well, so the question and its reply read as one exchange apart from the spec sheet. */
+.try { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; padding: var(--space-4); border-radius: var(--radius-panel); background: var(--surface-muted); }
 .question { margin: 0; font-weight: var(--weight-medium); text-wrap: pretty; }
 .clip { overflow: hidden; }
 .reply { display: grid; margin: 0; overflow-wrap: anywhere; }

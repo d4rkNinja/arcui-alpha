@@ -159,6 +159,8 @@ export interface AgentWorkflowBuilderProps {
 const glyph: Record<RunState, GlyphState> = { idle: 'pending', running: 'running', waiting: 'waiting', done: 'done', failed: 'failed' }
 const word: Record<RunState, string> = { idle: 'Not run', running: 'Running', waiting: 'Needs approval', done: 'Done', failed: 'Failed' }
 type Edge = { from: string; to: string; d: string }
+/** The second line of a node: its kind, then its state once it has one. "Needs approval" already names the kind. */
+const stepLine = (n: WorkflowNode, state: RunState) => (state === 'idle' ? kinds[n.kind].name : state === 'waiting' ? word[state] : `${kinds[n.kind].name}, ${word[state]}`)
 
 /** Build an agent workflow by adding steps and connecting them, then run it: steps start when what they depend on has finished. */
 export function AgentWorkflowBuilder({ steps = sampleWorkflow, status = 'ready', onRetry, onChange, onComplete }: AgentWorkflowBuilderProps = {}) {
@@ -320,11 +322,14 @@ export function AgentWorkflowBuilder({ steps = sampleWorkflow, status = 'ready',
                     const r = runOf(st, n.id)
                     return (
                       <motion.button key={n.id} type="button" ref={(el: HTMLButtonElement | null) => { if (el) refs.current.set(n.id, el); else refs.current.delete(n.id) }}
-                        className={s.node} data-state={r.state} aria-pressed={selected === n.id} aria-label={`${n.label || 'Untitled'}, ${kinds[n.kind].name}, ${word[r.state]}`}
+                        className={s.node} data-state={r.state} aria-pressed={selected === n.id} aria-label={`${n.label || 'Untitled'}, ${stepLine(n, r.state)}${r.state === 'idle' ? ', not run' : ''}`}
                         tabIndex={(node?.id ?? st.nodes[0]?.id) === n.id ? 0 : -1} onClick={() => setSelected(n.id)} onKeyDown={(e) => onKey(e, row, col)}
                         {...(reduced ? {} : { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: transitions.enter })}>
                         <StateGlyph state={glyph[r.state]} />
-                        <span className={s.nodeText}>{n.label || 'Untitled'}</span>
+                        <span className={s.nodeText}>
+                          <span>{n.label || 'Untitled'}</span>{' '}
+                          <span className={s.kind}>{stepLine(n, r.state)}</span>
+                        </span>
                         {r.state === 'running' && <span className={s.progress} style={{ transform: `scaleX(${r.elapsed / kinds[n.kind].ms})` }} aria-hidden="true" />}
                       </motion.button>
                     )

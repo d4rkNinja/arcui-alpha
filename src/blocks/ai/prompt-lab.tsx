@@ -11,6 +11,7 @@ import { Button } from '../../components/actions/button/button'
 import { CopyButton } from '../../components/actions/copy-button/copy-button'
 import { Input } from '../../components/inputs/input/input'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
+import { Fit } from '../../components/kit/fit'
 import { TextShimmer } from '../../components/typography/text-shimmer/text-shimmer'
 import { ModelPicker, type PickerModel } from './model-picker'
 import s from './prompt-lab.module.css'
@@ -319,6 +320,8 @@ export function PromptLab({ name = 'Support reply', versions = sampleVersions, p
         </div>
       </section>
 
+      {/* Versions use different variables, so the two columns change height when one is picked. */}
+      <Fit>
       <div className={s.layout}>
         <section className={s.column} aria-label="Template">
           <div className={s.columnHead}>
@@ -372,6 +375,7 @@ export function PromptLab({ name = 'Support reply', versions = sampleVersions, p
           </Button>
         </section>
       </div>
+      </Fit>
 
       <AnimatePresence initial={false}>
         {run.phase !== 'idle' && (

@@ -2,7 +2,7 @@
 import { AnimatePresence, motion, useAnimationFrame } from 'motion/react'
 import { Code, GitPullRequestArrow, Inbox, Pause, Play, Rocket, SkipBack, SkipForward, Split } from 'lucide-react'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { enter } from '../../../design-system/motion/presets'
+import { swap, transitions } from '../../../design-system/motion/presets'
 import { iconSize } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { clamp, cx } from '../../../utilities/cx'
@@ -32,6 +32,8 @@ export interface Handoff {
   tokens: number
   /** Seconds the receiver then worked. This sets the length of the step in playback. */
   seconds: number
+  /** Marks the pass as returned work. Left out, it is inferred when it goes left to whoever had passed work to the sender. */
+  sentBack?: boolean
 }
 
 const icon = { size: iconSize.lg, 'aria-hidden': true } as const
@@ -69,6 +71,8 @@ export interface AgentHandoffsProps {
   onTimeChange?: (time: number) => void
   /** Seconds of the run that pass per real second during playback. */
   speed?: number
+  /** When a live run appends handoffs while the playhead is at the end, play them. Uncontrolled time only. */
+  follow?: boolean
   /** Heading and accessible name. */
   title?: string
   /** Class on the root element. */
@@ -81,8 +85,8 @@ const tokenText = (n: number) => (n < 1000 ? `${n} tokens` : `${+(n / 1000).toFi
 const TRAVEL = 0.35
 
 /**
- * Who passed the work to whom, as arcs you can play back. Passes to the right arch over the row, work sent back arches under
- * it, and a thicker arc carried more tokens. On narrow screens the row turns into a column.
+ * Who passed the work to whom, as arcs you can play back. Passes to the right arch over the row and passes to the left arch
+ * under it. Work returned to whoever sent it is coloured and labelled, and a thicker arc carried more tokens. On narrow screens the row turns into a column.
  */
 export function AgentHandoffs({
   agents = handoffSampleAgents,
@@ -91,6 +95,7 @@ export function AgentHandoffs({
   defaultTime = 0,
   onTimeChange,
   speed = 14,
+  follow = true,
   title = 'Handoffs',
   className,
 }: AgentHandoffsProps) {
@@ -104,6 +109,15 @@ export function AgentHandoffs({
 
   const starts = handoffs.map((_, i) => handoffs.slice(0, i).reduce((sum, h) => sum + h.seconds, 0))
   const total = handoffs.reduce((sum, h) => sum + h.seconds, 0)
+  // A live run grows. If the viewer was at the end, the new pass is played from its start instead of appearing finished.
+  const [seenTotal, setSeenTotal] = useState(total)
+  if (total !== seenTotal) {
+    setSeenTotal(total)
+    if (follow && time === undefined && total > seenTotal && inner >= seenTotal) {
+      setInner(seenTotal)
+      setPlaying(true)
+    }
+  }
   const now = clamp(time ?? inner, 0, total)
   const index = Math.max(0, starts.reduce((found, start, i) => (now >= start ? i : found), 0))
   const current = handoffs[index]
@@ -111,6 +125,9 @@ export function AgentHandoffs({
   const progress = current ? clamp((now - starts[index]) / (current.seconds || 1), 0, 1) : 0
   const flight = reduced ? 1 : clamp(progress / TRAVEL, 0, 1)
   const work = clamp((progress - TRAVEL) / (1 - TRAVEL), 0, 1)
+  // The caption rolls forward or back with the playhead.
+  const [roll, setRoll] = useState<{ index: number; direction: 1 | -1 }>({ index, direction: 1 })
+  if (roll.index !== index) setRoll({ index, direction: index > roll.index ? 1 : -1 })
 
   useLayoutEffect(() => {
     const node = stage.current
@@ -186,14 +203,14 @@ export function AgentHandoffs({
           {layout.arcs.map((a, i) => {
             const state = i < index || done ? 'past' : i === index ? 'now' : 'next'
             return (
-              <g key={i} data-state={state} data-back={a.back || undefined}>
+              <g key={i} data-state={state} data-back={a.rework || undefined}>
                 <path className={s.arc} d={a.d} style={{ strokeWidth: state === 'next' ? undefined : a.weight }} />
                 {state === 'now' && !done ? <path className={s.live} d={a.d} pathLength={1} strokeDasharray="1" strokeDashoffset={1 - flight} style={{ strokeWidth: a.weight }} /> : null}
                 <path className={s.hit} d={a.d} onClick={() => { setPlaying(false); seek(starts[i] + handoffs[i].seconds * TRAVEL) }} />
               </g>
             )
           })}
-          {dot && !done && !reduced && flight < 1 ? <circle className={s.packet} data-back={arc.back || undefined} cx={dot.x} cy={dot.y} /> : null}
+          {dot && !done && !reduced && flight < 1 ? <circle className={s.packet} data-back={arc.rework || undefined} cx={dot.x} cy={dot.y} /> : null}
         </svg>
         {agents.map((agent, i) => {
           const node = layout.nodes[i]
@@ -228,7 +245,7 @@ export function AgentHandoffs({
         <div className={s.rail}>
           <div className={s.segments} aria-hidden="true">
             {handoffs.map((h, i) => (
-              <span key={i} data-back={layout.arcs[i]?.back || undefined} style={{ flexGrow: h.seconds, '--filled': `${clamp((now - starts[i]) / (h.seconds || 1), 0, 1) * 100}%` } as CSSProperties} />
+              <span key={i} data-back={layout.arcs[i]?.rework || undefined} style={{ flexGrow: h.seconds, '--filled': `${clamp((now - starts[i]) / (h.seconds || 1), 0, 1) * 100}%` } as CSSProperties} />
             ))}
           </div>
           <input
@@ -246,12 +263,12 @@ export function AgentHandoffs({
       </div>
 
       <div className={s.caption} aria-live="polite">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div key={index} {...(reduced ? {} : enter)}>
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.div key={index} {...(reduced ? { initial: false, exit: { opacity: 0, transition: { duration: 0 } }, transition: transitions.instant } : swap(roll.direction))}>
             <p className={s.route}>
               <span>{index + 1} of {handoffs.length}</span>
               <span>{nameOf(current.from)} to {nameOf(current.to)}</span>
-              {arc?.back ? <span className={s.badge}>Sent back</span> : null}
+              {arc?.rework ? <span className={s.badge}>Sent back</span> : null}
             </p>
             <p className={s.note}>{current.note}</p>
             <p className={s.meta}>{tokenText(current.tokens)}, {current.seconds} s of work</p>

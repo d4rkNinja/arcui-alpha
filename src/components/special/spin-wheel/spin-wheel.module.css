@@ -15,7 +15,10 @@
 
 .root {
   container-type: inline-size;
+  box-sizing: border-box;
+  /* The turning square is wider than the circle it draws. Clip it at the padding edge, which leaves the shadow room. */
   overflow-x: clip;
+  padding-inline: var(--space-3);
   width: 100%;
   color: var(--foreground);
 }
@@ -178,9 +181,10 @@
 
 .result {
   display: grid;
-  align-content: start;
+  /* Room for the reward card. The resting copy sits in the middle of it, not at the top of a gap. */
+  align-content: center;
   width: 100%;
-  min-height: calc(var(--unit) * 40);
+  min-height: calc(var(--unit) * 36);
   text-align: center;
 }
 

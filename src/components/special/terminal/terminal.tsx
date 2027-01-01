@@ -250,18 +250,19 @@ export function Terminal({ steps = sampleSteps, title = 'zsh', cwd = '~', symbol
   const toggle = () => { setPlaying((p) => { announce(p ? 'Playback paused' : 'Playback running'); return !p }); if (!playing && t >= total) seek(0, false) }
 
   const stepIndex = starts.filter((x) => x <= t + 0.001).length
-  const jump = (dir: 1 | -1) => {
+  const jump = (dir: 1 | -1, smooth = true) => {
     const cur = starts.filter((x) => x < t - 0.2).length
     const idx = dir === 1 ? starts.findIndex((x) => x > t + 0.05) : cur - 1
     const to = dir === 1 ? (idx < 0 ? total : starts[idx]) : idx < 0 ? 0 : starts[idx]
-    seek(to, true)
+    seek(to, smooth)
     announce(`Command ${Math.max(1, starts.filter((x) => x <= to + 0.001).length)} of ${starts.length}`)
   }
   const onKey = (e: KeyboardEvent) => {
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown') jump(1)
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') jump(-1)
-    else if (e.key === 'Home') seek(0, true)
-    else if (e.key === 'End') seek(total, true)
+    // Keys move at once; only pointer use glides. Up and right go forward, as on any slider.
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'PageUp') jump(1, false)
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown' || e.key === 'PageDown') jump(-1, false)
+    else if (e.key === 'Home') seek(0, false)
+    else if (e.key === 'End') seek(total, false)
     else if (e.key.toLowerCase() === 'k' || e.key === ' ') toggle()
     else return
     e.preventDefault()
@@ -404,7 +405,7 @@ export function Terminal({ steps = sampleSteps, title = 'zsh', cwd = '~', symbol
           aria-valuemin={0}
           aria-valuemax={Math.round(total)}
           aria-valuenow={Math.round(at)}
-          aria-valuetext={`${Math.round(at)} seconds, command ${current} of ${steps.length}, ${steps[current - 1]?.command ?? ''}`}
+          aria-valuetext={`${Math.round(at)} ${Math.round(at) === 1 ? 'second' : 'seconds'}, command ${current} of ${steps.length}, ${steps[current - 1]?.command ?? ''}`}
           data-scrubbing={scrubbing || undefined}
           onPointerDown={onScrubStart}
           onPointerMove={onScrubMove}

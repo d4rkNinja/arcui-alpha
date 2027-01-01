@@ -6,8 +6,8 @@
   "pro": 211,
   "uncovered": [],
   "notCovered": [],
-  "extraItems": 68,
-  "distinctItems": 416,
+  "extraItems": 69,
+  "distinctItems": 417,
   "responsivePass": true,
   "accessibilityPass": true,
   "withDedicatedAssertions": 57,
@@ -1322,6 +1322,7 @@
      "npm": [
       "@hugeicons/core-free-icons",
       "@radix-ui/react-dialog",
+      "lucide-react",
       "motion"
      ],
      "registry": [
@@ -3287,7 +3288,9 @@
      "own": [
       "suggestions",
       "results",
-      "empty"
+      "empty",
+      "loading",
+      "error"
      ],
      "showcase": false,
      "global": [
@@ -3331,7 +3334,8 @@
       "arc-icons",
       "button",
       "foundation",
-      "motion"
+      "motion",
+      "segmented-control"
      ]
     },
     "registry": "generated, resolution checked"
@@ -3488,7 +3492,11 @@
     "kind": "component",
     "category": "data-display",
     "path": [
+     "src/components/data-display/filter-toolbar/filter-chip.tsx",
+     "src/components/data-display/filter-toolbar/filter-editor.tsx",
+     "src/components/data-display/filter-toolbar/filter-floating.tsx",
      "src/components/data-display/filter-toolbar/filter-menu.tsx",
+     "src/components/data-display/filter-toolbar/filter-search.tsx",
      "src/components/data-display/filter-toolbar/filter-shared.ts",
      "src/components/data-display/filter-toolbar/filter-sheet.tsx",
      "src/components/data-display/filter-toolbar/filter-toolbar-demo.module.css",
@@ -3552,10 +3560,12 @@
       "bottom-sheet",
       "button",
       "calendar",
+      "dropdown-menu",
       "foundation",
       "motion",
       "scroll-area",
-      "search-field"
+      "search-field",
+      "switch"
      ]
     },
     "registry": "generated, resolution checked"
@@ -6728,7 +6738,8 @@
       "avatar",
       "button",
       "foundation",
-      "motion"
+      "motion",
+      "segmented-control"
      ]
     },
     "registry": "install verified in clean projects"
@@ -6791,9 +6802,11 @@
     ],
     "dependencies": {
      "npm": [
+      "@hugeicons/core-free-icons",
       "motion"
      ],
      "registry": [
+      "arc-icons",
       "motion"
      ]
     },
@@ -7559,6 +7572,8 @@
     "kind": "component",
     "category": "actions",
     "path": [
+     "src/components/actions/split-button/split-button-demo.module.css",
+     "src/components/actions/split-button/split-button-demo.tsx",
      "src/components/actions/split-button/split-button.module.css",
      "src/components/actions/split-button/split-button.tsx"
     ],
@@ -7606,12 +7621,16 @@
     "dependencies": {
      "npm": [
       "@hugeicons/core-free-icons",
-      "@radix-ui/react-dropdown-menu"
+      "@radix-ui/react-dropdown-menu",
+      "lucide-react"
      ],
      "registry": [
       "arc-icons",
       "button",
-      "motion"
+      "foundation",
+      "motion",
+      "segmented-control",
+      "utils"
      ]
     },
     "registry": "generated, resolution checked"
@@ -8749,6 +8768,7 @@
      "registry": [
       "animated-counter",
       "arc-icons",
+      "avatar",
       "motion"
      ]
     },
@@ -9543,6 +9563,7 @@
      ],
      "registry": [
       "arc-v2-avatars",
+      "button",
       "foundation",
       "motion",
       "utils"
@@ -10172,6 +10193,7 @@
     "kind": "component",
     "category": "special",
     "path": [
+     "src/components/special/booking-flow/booking-flow-art.ts",
      "src/components/special/booking-flow/booking-flow.module.css",
      "src/components/special/booking-flow/booking-flow.tsx"
     ],
@@ -10436,7 +10458,6 @@
     "dependencies": {
      "npm": [],
      "registry": [
-      "button",
       "motion",
       "segmented-control",
       "utils"
@@ -16520,8 +16541,8 @@
       "button",
       "checkbox",
       "foundation",
+      "kit",
       "motion",
-      "progress",
       "switch",
       "utils"
      ]
@@ -16586,6 +16607,7 @@
      "registry": [
       "button",
       "foundation",
+      "input",
       "kit",
       "money-input",
       "search-field",
@@ -16663,6 +16685,7 @@
      ],
      "registry": [
       "action-menu",
+      "alert",
       "animated-counter",
       "app-shell",
       "avatar",
@@ -16673,10 +16696,12 @@
       "empty-state",
       "foundation",
       "input",
+      "kit",
       "motion",
       "search-field",
       "segmented-control",
       "select",
+      "skeleton",
       "sortable-data-table",
       "textarea",
       "toast",
@@ -16746,6 +16771,7 @@
       "motion"
      ],
      "registry": [
+      "alert",
       "animated-counter",
       "app-shell",
       "avatar",
@@ -16759,10 +16785,12 @@
       "empty-state",
       "foundation",
       "input",
+      "kit",
       "motion",
       "progress",
       "segmented-control",
       "select",
+      "skeleton",
       "textarea",
       "toast"
      ]
@@ -16835,6 +16863,7 @@
       "motion"
      ],
      "registry": [
+      "alert",
       "animated-counter",
       "app-shell",
       "badge",
@@ -16851,6 +16880,7 @@
       "search-field",
       "segmented-control",
       "select",
+      "skeleton",
       "sortable-data-table",
       "switch",
       "textarea",
@@ -17008,6 +17038,7 @@
      ],
      "registry": [
       "accordion",
+      "alert",
       "app-shell",
       "avatar",
       "badge",
@@ -17020,6 +17051,7 @@
       "foundation",
       "motion",
       "segmented-control",
+      "skeleton",
       "switch",
       "tabs",
       "textarea",
@@ -17086,6 +17118,7 @@
       "motion"
      ],
      "registry": [
+      "alert",
       "app-shell",
       "avatar",
       "badge",
@@ -17101,6 +17134,7 @@
       "search-field",
       "segmented-control",
       "selection-toolbar",
+      "skeleton",
       "support-conversation",
       "switch",
       "toast"
@@ -18112,6 +18146,7 @@
     "category": "analytics",
     "path": [
      "src/blocks/analytics/revenue-explorer-data.ts",
+     "src/blocks/analytics/revenue-explorer-demo.tsx",
      "src/blocks/analytics/revenue-explorer.module.css",
      "src/blocks/analytics/revenue-explorer.tsx"
     ],
@@ -18162,7 +18197,7 @@
       "kit",
       "motion",
       "segmented-control",
-      "skeleton",
+      "stat-row",
       "switch",
       "utils"
      ]
@@ -18180,6 +18215,7 @@
     "kind": "block",
     "category": "analytics",
     "path": [
+     "src/blocks/analytics/journey-flow-demo.tsx",
      "src/blocks/analytics/journey-flow-geometry.ts",
      "src/blocks/analytics/journey-flow.module.css",
      "src/blocks/analytics/journey-flow.tsx"
@@ -18238,6 +18274,7 @@
       "motion",
       "segmented-control",
       "sortable-data-table",
+      "stat-row",
       "utils"
      ]
     },
@@ -18382,7 +18419,8 @@
       "kit",
       "motion",
       "quantity-stepper",
-      "textarea"
+      "textarea",
+      "utils"
      ]
     },
     "registry": "generated, resolution checked"
@@ -18467,6 +18505,7 @@
     "kind": "block",
     "category": "analytics",
     "path": [
+     "src/blocks/analytics/cohort-retention-demo.tsx",
      "src/blocks/analytics/cohort-retention.module.css",
      "src/blocks/analytics/cohort-retention.tsx"
     ],
@@ -18516,7 +18555,8 @@
       "foundation",
       "kit",
       "motion",
-      "segmented-control"
+      "segmented-control",
+      "stat-row"
      ]
     },
     "registry": "generated, resolution checked"
@@ -18740,6 +18780,7 @@
     "kind": "block",
     "category": "analytics",
     "path": [
+     "src/blocks/analytics/mrr-waterfall-demo.tsx",
      "src/blocks/analytics/mrr-waterfall.module.css",
      "src/blocks/analytics/mrr-waterfall.tsx"
     ],
@@ -18759,7 +18800,7 @@
       "reduced motion"
      ]
     },
-    "animation": "through segmented-control, waterfall-chart",
+    "animation": "through segmented-control, stat-row, waterfall-chart",
     "responsive": {
      "widths": [
       320,
@@ -18785,6 +18826,7 @@
      "registry": [
       "kit",
       "segmented-control",
+      "stat-row",
       "waterfall-chart"
      ]
     },
@@ -18942,6 +18984,7 @@
     "kind": "block",
     "category": "analytics",
     "path": [
+     "src/blocks/analytics/metric-explorer-demo.tsx",
      "src/blocks/analytics/metric-explorer.module.css",
      "src/blocks/analytics/metric-explorer.tsx"
     ],
@@ -18996,6 +19039,7 @@
       "motion",
       "segmented-control",
       "sparkline",
+      "stat-row",
       "utils"
      ]
     },
@@ -19013,6 +19057,7 @@
     "category": "analytics",
     "path": [
      "src/blocks/analytics/activity-surface-data.ts",
+     "src/blocks/analytics/activity-surface-demo.tsx",
      "src/blocks/analytics/activity-surface-engine.ts",
      "src/blocks/analytics/activity-surface.module.css",
      "src/blocks/analytics/activity-surface.tsx"
@@ -19065,6 +19110,7 @@
       "kit",
       "motion",
       "segmented-control",
+      "stat-row",
       "utils"
      ]
     },
@@ -19082,6 +19128,7 @@
     "category": "analytics",
     "path": [
      "src/blocks/analytics/payments-globe-data.ts",
+     "src/blocks/analytics/payments-globe-demo.tsx",
      "src/blocks/analytics/payments-globe.module.css",
      "src/blocks/analytics/payments-globe.tsx"
     ],
@@ -19136,6 +19183,7 @@
       "foundation",
       "kit",
       "motion",
+      "stat-row",
       "utils"
      ]
     },
@@ -19153,6 +19201,7 @@
     "category": "analytics",
     "path": [
      "src/blocks/analytics/account-clusters-data.ts",
+     "src/blocks/analytics/account-clusters-demo.tsx",
      "src/blocks/analytics/account-clusters-map.tsx",
      "src/blocks/analytics/account-clusters.module.css",
      "src/blocks/analytics/account-clusters.tsx"
@@ -19201,11 +19250,11 @@
      ],
      "registry": [
       "button",
-      "empty-state",
       "foundation",
       "kit",
       "motion",
       "segmented-control",
+      "stat-row",
       "utils"
      ]
     },
@@ -19223,6 +19272,7 @@
     "category": "analytics",
     "path": [
      "src/blocks/analytics/org-zoom-data.ts",
+     "src/blocks/analytics/org-zoom-demo.tsx",
      "src/blocks/analytics/org-zoom.module.css",
      "src/blocks/analytics/org-zoom.tsx"
     ],
@@ -19276,6 +19326,7 @@
       "kit",
       "motion",
       "progress",
+      "stat-row",
       "utils"
      ]
     },
@@ -19503,6 +19554,7 @@
       "motion"
      ],
      "registry": [
+      "alert",
       "app-shell",
       "avatar",
       "avatar-group",
@@ -19520,6 +19572,7 @@
       "motion",
       "segmented-control",
       "select",
+      "skeleton",
       "switch",
       "time-picker",
       "toast",
@@ -19732,6 +19785,7 @@
       "motion"
      ],
      "registry": [
+      "alert",
       "animated-counter",
       "app-shell",
       "avatar",
@@ -19747,6 +19801,7 @@
       "search-field",
       "segmented-control",
       "select",
+      "skeleton",
       "slider",
       "sortable-data-table",
       "toast",
@@ -19857,7 +19912,7 @@
       "reduced motion"
      ]
     },
-    "animation": "through button, promo-code",
+    "animation": "own motion (Motion for React)",
     "responsive": {
      "widths": [
       320,
@@ -19887,6 +19942,7 @@
       "button",
       "foundation",
       "kit",
+      "motion",
       "promo-code",
       "utils"
      ]
@@ -20632,6 +20688,7 @@
     "kind": "block",
     "category": "analytics",
     "path": [
+     "src/blocks/analytics/kpi-drilldown-demo.tsx",
      "src/blocks/analytics/kpi-drilldown.module.css",
      "src/blocks/analytics/kpi-drilldown.tsx"
     ],
@@ -20687,6 +20744,7 @@
       "kit",
       "motion",
       "segmented-control",
+      "stat-row",
       "utils"
      ]
     },
@@ -20816,6 +20874,7 @@
     ],
     "dependencies": {
      "npm": [
+      "lucide-react",
       "motion"
      ],
      "registry": [
@@ -21286,6 +21345,7 @@
       "motion"
      ],
      "registry": [
+      "alert",
       "animated-counter",
       "app-shell",
       "avatar-group",
@@ -21296,6 +21356,7 @@
       "motion",
       "popover",
       "search-field",
+      "skeleton",
       "user-menu",
       "week-calendar"
      ]
@@ -21384,6 +21445,7 @@
     "category": "analytics",
     "path": [
      "src/blocks/analytics/pivot-builder-data.ts",
+     "src/blocks/analytics/pivot-builder-demo.tsx",
      "src/blocks/analytics/pivot-builder.module.css",
      "src/blocks/analytics/pivot-builder.tsx"
     ],
@@ -21437,6 +21499,7 @@
       "foundation",
       "motion",
       "skeleton",
+      "stat-row",
       "utils"
      ]
     },
@@ -21749,6 +21812,7 @@
     "path": [
      "src/blocks/analytics/region-map-art.ts",
      "src/blocks/analytics/region-map-data.ts",
+     "src/blocks/analytics/region-map-demo.tsx",
      "src/blocks/analytics/region-map.module.css",
      "src/blocks/analytics/region-map.tsx"
     ],
@@ -21801,6 +21865,7 @@
       "motion",
       "segmented-control",
       "select",
+      "stat-row",
       "utils"
      ]
     },
@@ -21817,6 +21882,7 @@
     "kind": "block",
     "category": "analytics",
     "path": [
+     "src/blocks/analytics/regional-multiples-demo.tsx",
      "src/blocks/analytics/regional-multiples.module.css",
      "src/blocks/analytics/regional-multiples.tsx"
     ],
@@ -21867,6 +21933,7 @@
       "kit",
       "motion",
       "segmented-control",
+      "stat-row",
       "switch",
       "utils"
      ]
@@ -21885,6 +21952,7 @@
     "category": "analytics",
     "path": [
      "src/blocks/analytics/connected-scatter-data.ts",
+     "src/blocks/analytics/connected-scatter-demo.tsx",
      "src/blocks/analytics/connected-scatter.module.css",
      "src/blocks/analytics/connected-scatter.tsx"
     ],
@@ -21937,6 +22005,7 @@
       "motion",
       "segmented-control",
       "slider",
+      "stat-row",
       "utils"
      ]
     },
@@ -21953,6 +22022,7 @@
     "kind": "block",
     "category": "analytics",
     "path": [
+     "src/blocks/analytics/horizon-overview-demo.tsx",
      "src/blocks/analytics/horizon-overview.module.css",
      "src/blocks/analytics/horizon-overview.tsx"
     ],
@@ -22001,6 +22071,7 @@
       "foundation",
       "motion",
       "segmented-control",
+      "stat-row",
       "utils"
      ]
     },
@@ -22018,6 +22089,7 @@
     "category": "analytics",
     "path": [
      "src/blocks/analytics/traffic-replay-data.ts",
+     "src/blocks/analytics/traffic-replay-demo.tsx",
      "src/blocks/analytics/traffic-replay.module.css",
      "src/blocks/analytics/traffic-replay.tsx"
     ],
@@ -22068,6 +22140,7 @@
       "foundation",
       "motion",
       "segmented-control",
+      "stat-row",
       "utils"
      ]
     },
@@ -23005,6 +23078,7 @@
       "button",
       "dropdown-menu",
       "foundation",
+      "kit",
       "motion",
       "search-field",
       "segmented-control",
@@ -23097,6 +23171,7 @@
     "path": [
      "src/blocks/analytics/ai-insight-card-art.ts",
      "src/blocks/analytics/ai-insight-card-chart.tsx",
+     "src/blocks/analytics/ai-insight-card-demo.tsx",
      "src/blocks/analytics/ai-insight-card.module.css",
      "src/blocks/analytics/ai-insight-card.tsx"
     ],
@@ -23146,6 +23221,7 @@
       "button",
       "foundation",
       "motion",
+      "stat-row",
       "text-shimmer",
       "utils"
      ]
@@ -24929,6 +25005,68 @@
    "registry": "generated, resolution checked"
   },
   {
+   "localName": "agent-handoff-relay",
+   "kind": "component",
+   "category": "ai",
+   "path": [
+    "src/components/ai/agent-handoff-relay/agent-handoff-relay.module.css",
+    "src/components/ai/agent-handoff-relay/agent-handoff-relay.tsx"
+   ],
+   "origin": "original (MIT)",
+   "license": "MIT",
+   "status": "implemented (original)",
+   "variants": {
+    "own": [],
+    "showcase": false,
+    "global": [
+     "light",
+     "dark",
+     "system",
+     "8 accents",
+     "3 densities",
+     "4 brand shapes",
+     "reduced motion"
+    ]
+   },
+   "animation": "own motion (Motion for React)",
+   "responsive": {
+    "widths": [
+     320,
+     375,
+     768,
+     1024,
+     1440
+    ],
+    "passed": true
+   },
+   "accessibility": {
+    "axeLightAndDark": true,
+    "consoleClean": true
+   },
+   "documentation": "docs page with preview, props, usage, source and guidance",
+   "tests": [
+    "render (vitest)",
+    "browser sweep",
+    "browser interaction smoke"
+   ],
+   "dependencies": {
+    "npm": [
+     "lucide-react",
+     "motion"
+    ],
+    "registry": [
+     "ai-sim",
+     "button",
+     "chip-group",
+     "foundation",
+     "motion",
+     "switch",
+     "utils"
+    ]
+   },
+   "registry": "generated, resolution checked"
+  },
+  {
    "localName": "agent-memory-explorer",
    "kind": "component",
    "category": "ai",
@@ -26658,7 +26796,7 @@
      "reduced motion"
     ]
    },
-   "animation": "through avatar, button, expandable-card, input",
+   "animation": "own motion (Motion for React)",
    "responsive": {
     "widths": [
      320,
@@ -26682,13 +26820,15 @@
    ],
    "dependencies": {
     "npm": [
-     "lucide-react"
+     "lucide-react",
+     "motion"
     ],
     "registry": [
      "avatar",
      "button",
      "expandable-card",
-     "input"
+     "input",
+     "motion"
     ]
    },
    "registry": "generated, resolution checked"
@@ -26777,7 +26917,7 @@
      "reduced motion"
     ]
    },
-   "animation": "through add-to-cart, expandable-card, quantity-stepper",
+   "animation": "own motion (Motion for React)",
    "responsive": {
     "widths": [
      320,
@@ -26801,11 +26941,14 @@
    ],
    "dependencies": {
     "npm": [
-     "lucide-react"
+     "lucide-react",
+     "motion"
     ],
     "registry": [
      "add-to-cart",
      "expandable-card",
+     "kit",
+     "motion",
      "quantity-stepper"
     ]
    },
@@ -26834,7 +26977,7 @@
      "reduced motion"
     ]
    },
-   "animation": "through expandable-card, segmented-control",
+   "animation": "own motion (Motion for React)",
    "responsive": {
     "widths": [
      320,
@@ -26858,10 +27001,12 @@
    ],
    "dependencies": {
     "npm": [
-     "lucide-react"
+     "lucide-react",
+     "motion"
     ],
     "registry": [
      "expandable-card",
+     "motion",
      "segmented-control"
     ]
    },
@@ -27560,6 +27705,8 @@
    "path": [
     "src/blocks/dashboards/stat-row-demo.module.css",
     "src/blocks/dashboards/stat-row-demo.tsx",
+    "src/blocks/dashboards/stat-row-state.module.css",
+    "src/blocks/dashboards/stat-row-state.tsx",
     "src/blocks/dashboards/stat-row.module.css",
     "src/blocks/dashboards/stat-row.tsx"
    ],
@@ -27602,9 +27749,13 @@
    ],
    "dependencies": {
     "npm": [
+     "lucide-react",
      "motion"
     ],
     "registry": [
+     "button",
+     "empty-state",
+     "foundation",
      "kit",
      "motion",
      "segmented-control",
@@ -27670,6 +27821,7 @@
      "empty-state",
      "foundation",
      "inline-edit",
+     "kit",
      "motion",
      "progress",
      "search-field",
@@ -27687,6 +27839,7 @@
    "path": [
     "src/blocks/monitoring/alert-rules-chart.tsx",
     "src/blocks/monitoring/alert-rules-data.ts",
+    "src/blocks/monitoring/alert-rules-demo.tsx",
     "src/blocks/monitoring/alert-rules.module.css",
     "src/blocks/monitoring/alert-rules.tsx"
    ],
@@ -27742,6 +27895,7 @@
      "number-field",
      "segmented-control",
      "select",
+     "stat-row",
      "switch",
      "utils"
     ]
@@ -28100,7 +28254,7 @@
      "reduced motion"
     ]
    },
-   "animation": "through delivery-tracker, order-summary, product-viewer, record-table, template-shell",
+   "animation": "through button, delivery-tracker, order-summary, product-viewer, record-table, template-shell",
    "responsive": {
     "widths": [
      320,
@@ -28126,6 +28280,7 @@
      "lucide-react"
     ],
     "registry": [
+     "button",
      "delivery-tracker",
      "foundation",
      "order-summary",

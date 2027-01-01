@@ -20,13 +20,17 @@ import { HorizonOverview } from './components/ui-system/blocks/analytics/horizon
 <HorizonOverview />
 ```
 
+## Variants
+
+- `status`: `BlockStatus`
+
 ## Props
 
 ### HorizonOverview
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `series` | `HorizonRow[]` | `sampleRows` | One row per series. |
+| `series` | `HorizonRow[]` |  | One row per series. |
 | `days` | `HorizonDay[]` | `sampleDays` | Days on the shared x axis, oldest first. |
 | `ticks` | `{ index: number; label: string }[]` | `sampleTicks` | Labels on the x axis, each placed at a day index. |
 | `title` | `string` | `'Feature usage against baseline'` | Heading of the block. |
@@ -40,12 +44,14 @@ import { HorizonOverview } from './components/ui-system/blocks/analytics/horizon
 | `onBandsChange` | `(bands: HorizonBands) => void` |  | Called after the band count changes. |
 | `onDayChange` | `(index: number \| null) => void` |  | Called when the crosshair moves to a day, or with null when it clears. |
 | `className` | `string` |  | Class on the root element. |
+| `status` | `BlockStatus` | `'ready'` | Which data state to show over the block's data. |
+| `onRetry` | `() => void` |  | Called by the retry button of the failed state. |
 
 ## Composition
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `segmented-control`.
+Built from: `segmented-control`, `stat-row`.
 
 ## Tokens
 

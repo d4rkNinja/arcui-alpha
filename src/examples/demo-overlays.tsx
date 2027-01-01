@@ -249,13 +249,15 @@ const threeDays = () => Date.now() + 3 * 86_400_000 + 4 * 3_600_000 + 12 * 60_00
 function CountdownDemo() {
   const [variant, setVariant] = useState('Large')
   const [run, setRun] = useState(() => ({ target: threeDays(), short: false }))
-  const clock = <Countdown key={`${run.target}-${variant}`} target={run.target} variant={variant === 'Large' ? 'large' : 'compact'} label="Version 3 opens in" completeLabel="Live now" />
+  // Remembers which target finished, so the banner drops its lead-in and never reads "opens in Live now".
+  const [finished, setFinished] = useState<number | null>(null)
+  const clock = <Countdown key={`${run.target}-${variant}`} target={run.target} variant={variant === 'Large' ? 'large' : 'compact'} label="Version 3 opens in" completeLabel="Live now" onComplete={() => setFinished(run.target)} />
   return (
     <Scene wide="md" options={['Large', 'Compact']} value={variant} onChange={setVariant}>
       <div className={d.card}>
         {variant === 'Large'
           ? <><div className={d.centered}><p className={d.title}>Version 3 launch</p><p className={d.detail}>Sample event, online</p></div><div className={d.fill}>{clock}</div></>
-          : <div className={d.banner}><span>Version 3 opens in</span>{clock}</div>}
+          : <div className={d.banner}>{finished !== run.target && <span>Version 3 opens in</span>}{clock}</div>}
         <Button variant="secondary" onClick={() => setRun(run.short ? { target: threeDays(), short: false } : { target: Date.now() + 10_000, short: true })}>
           {run.short ? <RotateCcw size={iconSize.sm} aria-hidden="true" /> : <SkipForward size={iconSize.sm} aria-hidden="true" />}
           {run.short ? 'Reset timer' : 'Skip to last 10 seconds'}
@@ -618,7 +620,7 @@ function TooltipDemo() {
   const [on, setOn] = useState<string[]>([])
   return (
     <Scene>
-      <div className={d.toolbar} role="toolbar" aria-label="Document tools">
+      <div className={d.toolbar} role="group" aria-label="Document tools">
         <GlideHighlight hover="button" className={d.highlight} />
         {tools.map((group, index) => (
           <div key={index} className={d.group}>
@@ -664,12 +666,15 @@ function Publisher() {
   })
   return (
     <Scene wide="md" note="Sample notices. Nothing is sent.">
-      <div className={d.triggers}>
-        <Button onClick={deploy}><Upload size={iconSize.sm} aria-hidden="true" /> Deploy</Button>
-        <Button variant="secondary" onClick={() => toasts.toast({ type: 'info', title: 'Theo joined the project', description: 'He can comment and review.' })}>Invite</Button>
-        <Button variant="secondary" onClick={fail}>Fail an export</Button>
-        <Button variant="secondary" onClick={() => toasts.toast({ type: 'warning', title: 'Seats almost full', description: '19 of 20 seats are in use.' })}>Warn</Button>
-        <Button variant="ghost" onClick={() => toasts.dismiss()}>Dismiss all</Button>
+      <div className={d.card}>
+        <div className={d.heading}><div><p className={d.title}>Release notices</p><Muted>Send one, then another. Up to three stay in view.</Muted></div></div>
+        <div className={d.triggers}>
+          <Button onClick={deploy}><Upload size={iconSize.sm} aria-hidden="true" /> Deploy</Button>
+          <Button variant="secondary" onClick={() => toasts.toast({ type: 'info', title: 'Theo joined the project', description: 'He can comment and review.' })}>Invite</Button>
+          <Button variant="secondary" onClick={fail}>Fail an export</Button>
+          <Button variant="secondary" onClick={() => toasts.toast({ type: 'warning', title: 'Seats almost full', description: '19 of 20 seats are in use.' })}>Warn</Button>
+          <Button variant="ghost" onClick={() => toasts.dismiss()}>Dismiss all</Button>
+        </div>
       </div>
     </Scene>
   )

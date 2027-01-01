@@ -75,11 +75,12 @@
 .row { flex: 1; display: flex; align-items: center; gap: var(--space-3); min-width: 0; padding: var(--space-2); border: 0; background: none; font: inherit; color: inherit; text-align: start; border-radius: var(--radius-control); cursor: pointer; }
 .row:focus-visible { outline-offset: calc(-1 * var(--border-width-heavy)); }
 .status { display: flex; flex: none; min-width: calc(var(--unit) * 15); }
-/* Too narrow for status, event and Retry in one line: Retry drops under the row so event names stay whole. */
+/* Too narrow for status, event and a labelled Retry: the button keeps its icon and name, so event names stay whole. */
 @container (max-width: 380px) {
-  .item { flex-wrap: wrap; }
-  .row { flex-basis: 100%; }
-  .item > :not(.row) { margin-inline-start: auto; margin-bottom: var(--space-2); }
+  .retryLabel { display: none; }
+  .item > .retry { flex: none; width: var(--control-height-lg); padding: 0; }
+  .status { min-width: calc(var(--unit) * 12); }
+  .row { gap: var(--space-2); }
 }
 .rowText { display: flex; flex-wrap: wrap; flex: 1; justify-content: space-between; column-gap: var(--space-3); min-width: 0; }
 .rowEvent { min-width: 0; overflow-wrap: anywhere; }
@@ -89,3 +90,4 @@
   .spin { animation: none; }
   .node { transition: none; }
 }
+

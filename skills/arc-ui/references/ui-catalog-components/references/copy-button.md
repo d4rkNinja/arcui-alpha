@@ -66,7 +66,7 @@ Used by: `api-keys`, `app-shell`, `code-block`, `code-editor`, `contact-section`
 
 ## Tokens
 
-`--accent-soft`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-height`, `--field-pad-x`, `--field-shadow`, `--foreground`, `--indicator-radius`, `--radius-control`, `--success`
+`--accent-soft`, `--border-strong`, `--danger`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-height`, `--field-pad-x`, `--field-shadow`, `--foreground`, `--indicator-radius`, `--radius-control`, `--success`
 
 ## Density
 

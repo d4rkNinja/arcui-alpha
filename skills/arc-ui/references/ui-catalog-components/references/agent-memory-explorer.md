@@ -45,7 +45,7 @@ Built from: `button`, `input`, `segmented-control`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--control-height-sm`, `--foreground`, `--radius-panel`, `--shadow-floating`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--accent-line`, `--accent-soft`, `--control-height-sm`, `--foreground`, `--radius-panel`, `--shadow-floating`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
@@ -53,7 +53,7 @@ Follows the density mode through `--control-height-sm`, `--radius-panel`, `--spa
 
 ## Motion
 
-- Presets: `popover`, `pressIcon`, `transitions`.
+- Presets: `collapse`, `popover`, `pressIcon`, `transitions`.
 - Entrances and exits are animated and can be interrupted.
 - Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.

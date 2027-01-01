@@ -229,3 +229,10 @@
 @media (prefers-reduced-motion: reduce) {
   .switchThumb { transition: none; }
 }
+
+/* Long plan names, prices and values wrap inside their own column instead of running into the next one. */
+.heading, .feature, .planHead, .planSwap, .cell { overflow-wrap: anywhere; }
+.planHead, .planSwap, .planSwap > * { grid-template-columns: minmax(0, 1fr); }
+.text, .text > span { min-width: 0; max-width: 100%; }
+/* Room for the switch that shares the heading's line. */
+.heading:has(+ .toolbar[data-beside]) { padding-inline-end: calc(var(--unit) * 40); }

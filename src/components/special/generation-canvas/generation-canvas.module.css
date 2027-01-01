@@ -68,6 +68,7 @@
   .action { height: var(--touch-target); }
   .generate { min-height: var(--touch-target); }
   .actions { padding: 0; }
+  .thumbArt { width: calc(var(--touch-target) - var(--space-1)); height: calc(var(--touch-target) - var(--space-1)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .spinner span { animation: none; opacity: var(--opacity-muted); }

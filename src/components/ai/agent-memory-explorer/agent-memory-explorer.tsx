@@ -1,9 +1,9 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
-import { Pin, Search, Trash2, Undo2 } from 'lucide-react'
+import { ChevronDown, Pin, Search, Trash2, Undo2 } from 'lucide-react'
 import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { distance, iconSize } from '../../../design-system/tokens/tokens'
-import { popover, pressIcon, transitions } from '../../../design-system/motion/presets'
+import { collapse, popover, pressIcon, transitions } from '../../../design-system/motion/presets'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { Button } from '../../actions/button/button'
 import { Input } from '../../inputs/input/input'
@@ -49,6 +49,18 @@ export function scoreMemory(m: Memory, query: string) {
   const strength = clamp(Math.log2(m.uses + 1) / 4.5 + (m.pinned ? 0.3 : 0) - m.age / 365, 0.05, 1)
   return { score: terms.length ? (hits ? hits / terms.length + strength * 0.3 : 0) : strength, hits, strength }
 }
+const common = new Set(['after', 'every', 'with', 'that', 'this', 'from', 'then', 'should', 'before', 'made', 'its', 'and', 'the', 'was', 'are'])
+/** Up to three other memories that share a meaningful word with this one, the closest first. */
+export function relatedTo(memory: Memory, all: Memory[]) {
+  const stems = (text: string) => new Map(words(text).filter((w) => w.length > 3 && !common.has(w)).map((w) => [w.slice(0, 5), w]))
+  const mine = stems(memory.text)
+  return all
+    .filter((m) => m.id !== memory.id)
+    .map((m) => ({ m, shared: [...stems(m.text).keys()].filter((k) => mine.has(k)).map((k) => mine.get(k)!) }))
+    .filter((r) => r.shared.length)
+    .sort((a, b) => b.shared.length - a.shared.length || a.m.age - b.m.age)
+    .slice(0, 3)
+}
 function Marked({ text, query }: { text: string; query: string }) {
   const terms = words(query)
   if (!terms.length) return <>{text}</>
@@ -85,6 +97,8 @@ export function AgentMemoryExplorer({ memories = sampleMemories, initialQuery = 
   const [kind, setKind] = useState<MemoryKind | 'all'>('all')
   const [sort, setSort] = useState<'relevance' | 'recent'>('relevance')
   const [undo, setUndo] = useState<Memory | null>(null)
+  const [open, setOpen] = useState<string | null>(null)
+  const toggles = useRef(new Map<string, HTMLButtonElement>())
   const input = useRef<HTMLInputElement>(null)
   const undoButton = useRef<HTMLButtonElement>(null)
   const forgetButtons = useRef(new Map<string, HTMLButtonElement>())
@@ -151,6 +165,18 @@ export function AgentMemoryExplorer({ memories = sampleMemories, initialQuery = 
     setItems((list) => list.map((x) => (x.id === m.id ? { ...x, pinned: !x.pinned } : x)))
     onPin?.(m, !m.pinned)
   }
+  // Following a link to a related memory clears whatever would hide it, opens it and moves focus there.
+  const follow = (id: string) => {
+    setQuery('')
+    setKind('all')
+    setOpen(id)
+    requestAnimationFrame(() => {
+      const target = toggles.current.get(id)
+      const row = target?.closest('li')
+      if (row) list.current?.scrollTo?.({ top: Math.max(0, row.offsetTop - row.offsetHeight), behavior: reduced ? 'auto' : 'smooth' })
+      target?.focus({ preventScroll: true })
+    })
+  }
   const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && query) { setQuery(''); e.stopPropagation() } }
   const filtered = !!query || kind !== 'all'
 
@@ -159,7 +185,7 @@ export function AgentMemoryExplorer({ memories = sampleMemories, initialQuery = 
       <header className={sim.head}>
         <div className={sim.headText}>
           <h3 id="ame-title" className={sim.title}>Agent memory</h3>
-          <p className={sim.sub}>What the agent keeps between sessions. Pinned memories are never dropped.</p>
+          <p className={sim.sub}>What the agent keeps between sessions. Open one to follow related memories; pinned ones are never dropped.</p>
         </div>
       </header>
       <StateView status={status} onRetry={onRetry} error="Memories could not be loaded." empty={!items.length && !undo} emptyText="The agent has no memories yet." rows={5}>
@@ -180,11 +206,28 @@ export function AgentMemoryExplorer({ memories = sampleMemories, initialQuery = 
                   <motion.li key={m.id} className={s.item} layout={!reduced ? 'position' : false}
                     {...(reduced ? {} : { initial: { opacity: 0, y: distance.sm }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, x: -distance.xl, transition: transitions.exit }, transition: transitions.layout })}>
                     <div className={s.text}>
-                      <p className={s.line}><Marked text={m.text} query={query} /></p>
+                      <button type="button" ref={(el) => { if (el) toggles.current.set(m.id, el); else toggles.current.delete(m.id) }} className={s.line} aria-expanded={open === m.id} onClick={() => setOpen((v) => (v === m.id ? null : m.id))}>
+                        <span><Marked text={m.text} query={query} /></span>
+                        <ChevronDown className={s.chevron} size={iconSize.sm} aria-hidden="true" />
+                      </button>
                       <p className={s.meta}>
                         <span>{kindOne[m.kind]}</span><span>Saved {age(m.age)}</span><span>Recalled {m.uses} {m.uses === 1 ? 'time' : 'times'}</span>
-                        <span className={s.strength} role="meter" aria-label="Memory strength" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(strength * 100)}><i style={{ transform: `scaleX(${strength})` }} /></span>
+                        <span className={s.gauge}>Strength<span className={s.strength} role="meter" aria-label="Memory strength" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(strength * 100)}><i style={{ transform: `scaleX(${strength})` }} /></span></span>
                       </p>
+                      <AnimatePresence initial={false}>
+                        {open === m.id && (
+                          <motion.div className={s.clip} {...(reduced ? {} : collapse)}>
+                            <div className={s.related}>
+                              {relatedTo(m, items).length ? relatedTo(m, items).map((r) => (
+                                <button key={r.m.id} type="button" className={s.link} onClick={() => follow(r.m.id)}>
+                                  <span>{r.m.text}</span>
+                                  <span className={s.shared}>Shares {r.shared.join(', ')}</span>
+                                </button>
+                              )) : <p className={s.shared}>No other memory shares a word with this one.</p>}
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
                     </div>
                     <div className={s.actions}>
                       <motion.button type="button" className={s.icon} aria-pressed={!!m.pinned} aria-label={`Pin: ${m.text}`} onClick={() => pin(m)} {...(reduced ? {} : pressIcon)}><Pin size={iconSize.md} aria-hidden="true" fill={m.pinned ? 'currentColor' : 'none'} /></motion.button>

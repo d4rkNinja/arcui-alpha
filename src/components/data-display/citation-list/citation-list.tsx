@@ -31,12 +31,12 @@ export interface CitationSource {
 export type Source = CitationSource
 
 export const sampleSources: CitationSource[] = [
-  { title: 'Verifying webhook signatures', url: 'https://docs.payline.example/webhooks/signatures', site: 'Payline Docs', snippet: 'Compute an HMAC of the raw request body with your endpoint secret and compare it with the signature header.', published: '18 Sep 2026' },
   { title: 'Reading the raw request body', url: 'https://reference.runtime.example/request-body', site: 'Runtime Reference', snippet: 'Calling text() returns the body as it arrived. Parsing and re-serialising JSON can change spacing and key order.', published: '2 Sep 2026' },
+  { title: 'Verifying webhook signatures', url: 'https://docs.payline.example/webhooks/signatures', site: 'Payline Docs', snippet: 'Compute an HMAC of the raw request body with your endpoint secret and compare it with the signature header.', published: '18 Sep 2026' },
+  { title: 'Rotating endpoint secrets', url: 'https://docs.payline.example/webhooks/secrets', site: 'Payline Docs', snippet: 'Each endpoint has its own secret. Test and live endpoints never share one.', published: '18 Sep 2026' },
   { title: 'Signature errors after moving to route handlers', url: 'https://forum.stackline.example/questions/4821', site: 'Stackline Forum', snippet: 'The old body parser setting no longer applies. Read the text first, verify it, then parse.', published: '27 Aug 2026' },
   { title: 'Webhook handlers and body parsing', url: 'https://framework.example/guides/webhooks', site: 'Framework Guides', snippet: 'Route handlers receive a standard Request, so nothing consumes the body before your code does.', published: '14 Jul 2026' },
   { title: 'Keyed hashing for message authentication', url: 'https://encyclopedia.example/hmac', site: 'Encyclopedia', snippet: 'A change of one byte in the message produces a completely different code.', published: '12 Oct 2026' },
-  { title: 'Rotating endpoint secrets', url: 'https://docs.payline.example/webhooks/secrets', site: 'Payline Docs', snippet: 'Each endpoint has its own secret. Test and live endpoints never share one.', published: '18 Sep 2026' },
   { title: 'Rejecting replayed events', url: 'https://notes.security.example/replay', site: 'Security Notes', snippet: 'Check the signed timestamp and refuse events older than five minutes.' },
 ]
 const hostOf = (url: string) => {
@@ -397,10 +397,10 @@ export function CitationListSimulation({ scenario = 'live', stream = false, clas
       >
         {scenario === 'live' && sentences > 0 && (
           <motion.p className={styles.answerText} {...fade}>
-            Read the raw body with <code>request.text()</code> before parsing JSON<SourceCitation n={2} />. A change of one byte breaks the signature<SourceCitation n={1} />.
+            Read the raw body with <code>request.text()</code> before parsing JSON<SourceCitation n={1} />. A change of one byte breaks the signature<SourceCitation n={2} />.
             {sentences > 1 && (
               <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={transitions.enter}>
-                {' '}A secret copied from another endpoint fails the same way<SourceCitation n={6} />.
+                {' '}A secret copied from another endpoint fails the same way<SourceCitation n={3} />.
               </motion.span>
             )}
           </motion.p>

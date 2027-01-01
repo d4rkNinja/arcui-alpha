@@ -128,7 +128,12 @@ export function MemberProfile({
     if (!draft.name.trim()) next.name = 'Enter a name.'
     if (draft.website && /\s/.test(draft.website.trim())) next.website = 'A website cannot contain spaces.'
     setErrors(next)
-    if (Object.keys(next).length) return
+    if (Object.keys(next).length) {
+      // The errors render first, then focus moves to the first field that has one.
+      const form = e.currentTarget as HTMLFormElement
+      window.requestAnimationFrame(() => form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus())
+      return
+    }
     setSaving(true)
     setSaveError('')
     try {

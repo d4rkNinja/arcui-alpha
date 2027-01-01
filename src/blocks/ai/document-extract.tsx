@@ -259,10 +259,11 @@ export function DocumentExtract({ schema = invoiceSchema, reviewThreshold = 0.8,
             aria-describedby={parsed?.error ? `${uid}-${f.key}-err` : low ? `${uid}-${f.key}-note` : undefined}
           />
         ) : (
-          <span className={s.placeholder} aria-hidden data-busy={reading || undefined}><i /></span>
+          // The empty slot has the shape of the field that replaces it, so nothing moves when the value lands.
+          <span className={s.placeholder} aria-hidden data-busy={reading || undefined}><i />{f.type === 'money' ? 'Amount' : f.type === 'date' ? 'Date' : f.type === 'iban' ? 'IBAN' : f.type === 'currency' ? 'Code' : 'Text'}</span>
         )}
         <span className={s.mark}>
-          {!v ? <span>{f.type === 'money' ? 'Amount' : f.type === 'date' ? 'Date' : f.type === 'iban' ? 'IBAN' : f.type === 'currency' ? 'Code' : 'Text'}</span>
+          {!v ? null
             : v.status === 'edited' ? <Pencil size={iconSize.sm} role="img" aria-label="Edited" />
             : v.status === 'checked' || v.status === 'accepted' ? <Check size={iconSize.sm} className={s.ok} role="img" aria-label="Checked" />
             : <span data-low={low || undefined}><span className={s.srOnly}>Confidence </span>{Math.round(v.confidence * 100)}%</span>}

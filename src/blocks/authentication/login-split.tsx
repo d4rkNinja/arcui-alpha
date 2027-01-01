@@ -1,6 +1,6 @@
 'use client'
 import { AnimatePresence, motion } from 'motion/react'
-import { useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useCallback, useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { collapse, draw, page, success, transitions } from '../../design-system/motion/presets'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useTimeout } from '../../hooks/use-timers'
@@ -74,6 +74,8 @@ export function LoginSplit({
   const reduced = useReducedMotion()
   const uid = useId()
   const later = useTimeout()
+  const formRef = useRef<HTMLFormElement | null>(null)
+  const returning = useRef(false)
   const run = useRef(0)
   const [mode, setMode] = useState<'sign-in' | 'sign-up'>('sign-in')
   const [step, setStep] = useState<'email' | 'password' | 'done'>('email')
@@ -88,6 +90,15 @@ export function LoginSplit({
   const [legal, setLegal] = useState('')
   const signUp = mode === 'sign-up'
   const address = email.trim()
+
+  /** The done view and the form swap whole, so focus is handed to whatever arrives. */
+  const doneHeading = useCallback((node: HTMLHeadingElement | null) => { node?.focus({ preventScroll: true }) }, [])
+  const attachForm = useCallback((node: HTMLFormElement | null) => {
+    formRef.current = node
+    if (!node || !returning.current) return
+    returning.current = false
+    node.querySelector<HTMLInputElement>('input[name="email"]')?.focus({ preventScroll: true })
+  }, [])
 
   const wait = (ms: number) => new Promise<void>((resolve) => later(resolve, ms))
 
@@ -196,13 +207,13 @@ export function LoginSplit({
                       <svg viewBox="0 0 24 24" aria-hidden="true"><motion.path d="M5 12.5l4.5 4.5L19 7.5" {...(reduced ? {} : draw)} /></svg>
                     </motion.span>
                     <div className={s.head}>
-                      <h2 className={s.title}>{signUp ? 'Account created' : 'You are signed in'}</h2>
+                      <h2 ref={doneHeading} tabIndex={-1} className={s.title}>{signUp ? 'Account created' : 'You are signed in'}</h2>
                       <p role="status" className={s.sub}>Signed in as {address}</p>
                     </div>
-                    <Button type="button" variant="secondary" onClick={() => restart(true)}>Sign out</Button>
+                    <Button type="button" variant="secondary" onClick={() => { returning.current = true; restart(true) }}>Sign out</Button>
                   </motion.div>
                 ) : (
-                  <motion.form key="form" className={s.stack} onSubmit={submit} noValidate {...fade}>
+                  <motion.form key="form" ref={attachForm} className={s.stack} onSubmit={submit} noValidate {...fade}>
                     <div className={s.head}>
                       <AnimatePresence mode="popLayout" initial={false}>
                         <motion.div key={title} {...fade}>
@@ -220,7 +231,7 @@ export function LoginSplit({
                       ) : (
                         <motion.div key="password" className={s.fields} {...fade}>
                           {/* reuse-ok: an account chip (avatar, email, change) is one hit area */}
-                          <button type="button" className={s.account} onClick={() => restart()} aria-label={`Change email, ${address}`}>
+                          <button type="button" className={s.account} onClick={() => { restart(); window.requestAnimationFrame(() => formRef.current?.querySelector<HTMLInputElement>('input[name="email"]')?.focus({ preventScroll: true })) }} aria-label={`Change email, ${address}`}>
                             <Avatar name={shown} src={account.avatar ?? v2Avatar(address)} size="sm" aria-hidden="true" />
                             <span className={s.accountText}>{account.name ? `${account.name}, ${address}` : address}</span>
                             <span className={s.change}>Change</span>

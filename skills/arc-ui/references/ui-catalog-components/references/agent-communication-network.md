@@ -47,16 +47,16 @@ Built from: `button`, `chip-group`, `select`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--border-strong`, `--control-height-md`, `--danger`, `--field-border-hover`, `--foreground`, `--radius-control`, `--shadow-control`, `--surface`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-line`, `--accent-soft`, `--border-strong`, `--control-height-md`, `--danger`, `--field-border-hover`, `--foreground`, `--radius-control`, `--shadow-control`, `--surface`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-md`, `--radius-control`, `--space-3`, `--space-4`, `--space-5`.
+Follows the density mode through `--control-height-md`, `--radius-control`, `--space-3`, `--space-4`, `--space-5`, `--space-6`.
 
 ## Motion
 
 - A travelling `ElasticIndicator` marks the selection.
-- Presets: `enter`, `transitions`.
+- Presets: `enter`, `pop`, `transitions`.
 - Entrances and exits are animated and can be interrupted.
 - Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.

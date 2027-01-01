@@ -48,11 +48,11 @@ Built from: `button`, `switch`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--border-strong`, `--control-height-sm`, `--control-height-xl`, `--danger`, `--danger-text`, `--foreground`, `--radius-control`, `--ring`, `--series-1`, `--series-2`, `--series-3`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning-text`
+`--accent`, `--accent-soft`, `--border-strong`, `--control-height-sm`, `--control-height-xl`, `--danger`, `--danger-text`, `--foreground`, `--radius-control`, `--ring`, `--series-1`, `--series-2`, `--series-3`, `--success`, `--success-text`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`, `--warning-text`
 
 ## Density
 
-Follows the density mode through `--control-height-sm`, `--control-height-xl`, `--radius-control`, `--space-3`, `--space-8`.
+Follows the density mode through `--control-height-sm`, `--control-height-xl`, `--radius-control`, `--space-3`, `--space-6`, `--space-8`.
 
 ## Motion
 

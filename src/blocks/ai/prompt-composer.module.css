@@ -23,6 +23,8 @@
 .toolbar .mic[aria-pressed="true"] { background: var(--accent-soft); color: var(--link-accent); }
 .send { position: relative; flex: none; min-width: var(--control-height-md); overflow: hidden; padding-inline: var(--space-2); border-radius: var(--radius-pill); }
 .send[data-busy] { padding-inline: var(--space-3); }
+/* The fill clips the button, so it cannot borrow a larger hit area and takes the size itself. */
+@media (pointer: coarse) { .send { min-width: var(--touch-target); min-height: var(--touch-target); } }
 .send[aria-disabled="true"] { color: var(--text-muted); }
 .glyph { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); }
 .sendTrack { position: absolute; inset: 0; }

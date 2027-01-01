@@ -20,6 +20,8 @@
 @keyframes glow { from { background: var(--accent-soft); } to { background: transparent; } }
 .avatar { width: var(--avatar-size); height: var(--avatar-size); border-radius: var(--radius-pill); }
 .text { display: grid; gap: var(--space-0-5); min-width: 0; }
+.head1 { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); min-width: 0; }
+.inlineTime { display: none; flex: none; color: var(--text-muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
 .from { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .from[data-unread] { font-weight: var(--weight-medium); }
 .from[data-unread]::after { content: ''; display: inline-block; width: var(--space-2); height: var(--space-2); margin-inline-start: var(--space-2); border-radius: var(--radius-pill); background: var(--accent); }
@@ -28,7 +30,8 @@
 .preview { margin-inline-start: var(--space-1); color: var(--text-muted); }
 .side { display: grid; justify-items: end; align-items: center; }
 .side > * { grid-area: 1 / 1; }
-.time { color: var(--text-muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; transition: opacity var(--duration-fast) var(--ease-standard); }
+/* Faded out, the time still paints above the buttons it shares a cell with, so it must not take their clicks. */
+.time { pointer-events: none; color: var(--text-muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; transition: opacity var(--duration-fast) var(--ease-standard); }
 .actions { display: flex; gap: var(--space-1); transition: opacity var(--duration-fast) var(--ease-standard); }
 .action { display: grid; place-items: center; width: var(--control-height-md); height: var(--control-height-md); padding: 0; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--text-secondary); cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
 .action:focus-visible { outline: var(--border-width-thick) solid var(--accent); }
@@ -38,9 +41,10 @@
   .row:not(:hover):not(:focus-within) .actions { opacity: 0; }
   .row:hover .time, .row:focus-within .time { opacity: 0; }
 }
-/* A finger has no hover, so the time sits above the two buttons. */
+/* A finger has no hover, so the buttons stay and the time moves up beside the sender. */
 @media not all and (hover: hover) and (pointer: fine) {
-  .side { display: flex; flex-direction: column; align-items: flex-end; }
+  .side .time { display: none; }
+  .inlineTime { display: inline; }
 }
 
 .clip { overflow: hidden; }

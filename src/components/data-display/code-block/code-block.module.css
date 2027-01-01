@@ -27,6 +27,13 @@
 /* The number column stays opaque so scrolled code passes under it, and carries the highlight with it. */
 .gutter > span[data-mark] { background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--surface); color: var(--foreground); }
 .tabs { display: flex; min-width: 0; overflow-x: auto; }
+/* The variant switch is exactly as tall as the copy button beside it, and as the plain file header. */
+.tabs button[data-value] { min-height: calc(var(--control-height-sm) - var(--space-0-5) * 2); }
+@media (pointer: coarse) {
+  /* Segments keep the touch floor, so the copy button grows to meet the track instead. */
+  .tabs button[data-value] { min-height: var(--touch-target); }
+  .tabs + button { width: calc(var(--touch-target) + var(--space-1)); height: calc(var(--touch-target) + var(--space-1)); }
+}
 .mark { position: absolute; left: 0; right: 0; top: calc(var(--space-4) + var(--line) * 1lh); height: 1lh; background: var(--accent-soft); box-shadow: inset var(--border-width-thick) 0 0 var(--accent); pointer-events: none; }
 .expand { width: 100%; }
 .chevron { display: grid; flex: none; place-items: center; color: var(--text-muted); }

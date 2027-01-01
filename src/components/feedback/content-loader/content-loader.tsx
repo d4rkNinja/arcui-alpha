@@ -245,7 +245,7 @@ export function ContentLoader({ loading = false, error = false, onRetry }: Conte
               <MorphBlock width="80%" lines={1} lineHeight={20}><span className={styles.role}>{stat.label}</span></MorphBlock>
             </dt>
             <dd className={styles.value}>
-              <MorphBlock width={36} height={32}><span className={styles.number}><AnimatedCounter value={stat.value} animateOnView size="md" /></span></MorphBlock>
+              <MorphBlock width={36} height={32} radius="var(--radius-xs)"><span className={styles.number}><AnimatedCounter value={stat.value} animateOnView size="md" /></span></MorphBlock>
             </dd>
           </div>
         ))}

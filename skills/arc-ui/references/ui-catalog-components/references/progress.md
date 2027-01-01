@@ -45,7 +45,7 @@ export function UploadProgress({ sent, size }: { sent: number; size: number }) {
 Each data region has `skeleton` while loading, `empty-state` when there is nothing, `alert` with a retry when it fails. `toast` confirms results that leave no other trace.
 
 Built from: `button`, `segmented-control`.
-Used by: `account-health`, `billing-overview`, `code-review`, `file-manager`, `help-center`, `import-wizard`, `kanban-board`, `onboarding-survey`, `org-zoom`, `page-header`, `project-board`, `release-readiness` and 1 more.
+Used by: `account-health`, `billing-overview`, `code-review`, `file-manager`, `help-center`, `import-wizard`, `kanban-board`, `onboarding-survey`, `org-zoom`, `page-header`, `project-board`, `workspace-sidebar`.
 
 ## Tokens
 

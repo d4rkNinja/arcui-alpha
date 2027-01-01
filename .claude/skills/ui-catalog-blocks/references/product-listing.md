@@ -48,11 +48,11 @@ Built from: `animated-counter`, `app-shell`, `avatar`, `badge`, `button`, `check
 
 ## Tokens
 
-`--accent`, `--chip-radius`, `--control-height-lg`, `--control-height-sm`, `--control-height-xs`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--shadow-control`, `--shadow-raised`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`, `--warning`
+`--accent`, `--chip-radius`, `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--control-height-xs`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--shadow-control`, `--shadow-raised`, `--surface`, `--surface-muted`, `--surface-raised`, `--text-muted`, `--text-secondary`, `--warning`
 
 ## Density
 
-Follows the density mode through `--control-height-lg`, `--control-height-sm`, `--control-height-xs`, `--radius-control`, `--radius-panel`, `--space-20`, `--space-3`, `--space-4`, `--space-5`, `--space-8`.
+Follows the density mode through `--control-height-lg`, `--control-height-md`, `--control-height-sm`, `--control-height-xs`, `--radius-control`, `--radius-panel`, `--space-20`, `--space-3`, `--space-4`, `--space-5`, `--space-8`.
 
 ## Motion
 

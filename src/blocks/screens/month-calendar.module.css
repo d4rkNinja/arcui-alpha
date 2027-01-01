@@ -112,3 +112,6 @@
 .rowText { display: flex; flex: 1; min-width: 0; flex-direction: column; color: var(--text-secondary); font-size: var(--text-sm); overflow-wrap: anywhere; }
 .rowText strong { color: var(--foreground); font-size: var(--text-base); font-weight: var(--weight-medium); }
 @media (max-width: 420px) { .row { flex-wrap: wrap; } .row i { display: none; } .rowTime { width: auto; } .rowText { flex-basis: 100%; order: -1; } }
+/* Today sits between two arrows that grow to a finger on touch screens, so it grows with them. */
+@media (pointer: coarse) { .todayButton { min-height: var(--touch-target); } }
+@media (pointer: coarse) { .agendaOpen { min-height: var(--touch-target); } }

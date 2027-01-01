@@ -15,7 +15,7 @@ import { Input } from '../../components/inputs/input/input'
 import { SearchField } from '../../components/inputs/search-field/search-field'
 import { Select } from '../../components/inputs/select/select'
 import { DropdownMenu } from '../../components/overlays/dropdown-menu/dropdown-menu'
-import { Announce } from '../../components/kit/kit'
+import { Announce, useReturnFocus } from '../../components/kit/kit'
 import { collapse } from '../../design-system/motion/presets'
 import { iconSize } from '../../design-system/tokens/tokens'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
@@ -79,8 +79,9 @@ export function CrmContacts({
   }
   const tell = (title: string, undo?: CrmContact[]) => { setToast((t) => ({ id: (t?.id ?? 0) + 1, title, undo })); setNote(title) }
   const patch = (id: string, change: Partial<CrmContact>) => commit(contacts.map((c) => (c.id === id ? { ...c, ...change } : c)))
-  const view = (id: string) => { setOpenId(id); setDraft(null) }
-  const closePanel = () => { setOpenId(null); setDraft(null); setTried(false) }
+  const back = useReturnFocus()
+  const view = (id: string) => { back.remember(); setOpenId(id); setDraft(null) }
+  const closePanel = () => { setOpenId(null); setDraft(null); setTried(false); back.restore() }
   const goTo = (next: string) => { setPage(next); setSelected([]); closePanel() }
   const clearFilters = () => { setQuery(''); setFilters([]) }
 
@@ -324,7 +325,7 @@ export function CrmContacts({
   const actions = (csv: boolean) => (
     <div className={s.actions}>
       {csv && <Button size="sm" variant="ghost" onClick={copyCsv}><Copy size={iconSize.sm} aria-hidden="true" /> Copy CSV</Button>}
-      <Button size="sm" variant="primary" onClick={() => { setOpenId(null); setTried(false); setDraft(blank) }}><Plus size={iconSize.sm} aria-hidden="true" /> New person</Button>
+      <Button size="sm" variant="primary" onClick={() => { back.remember(); setOpenId(null); setTried(false); setDraft(blank) }}><Plus size={iconSize.sm} aria-hidden="true" /> New person</Button>
     </div>
   )
   const item = (id: string, label: string, group: string, icon: NavItem['icon'], content: NavItem['content'], badge?: number): NavItem =>

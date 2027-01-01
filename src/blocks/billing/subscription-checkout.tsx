@@ -176,6 +176,7 @@ export function SubscriptionCheckout({
   const edit = (key: keyof typeof fields, value: string) => {
     setFields((f) => ({ ...f, [key]: value }))
     setErrors((e) => (e[key] ? { ...e, [key]: '' } : e))
+    if (status === 'error') { setStatus('idle'); setPayError('') }
   }
 
   const validate = (how: string) => {
@@ -237,7 +238,7 @@ export function SubscriptionCheckout({
     <div className={cx(s.root, className)} data-done={done || undefined}>
       <div className={s.layout}>
         {!done && (
-          <form ref={formRef} id={`${uid}-form`} className={s.form} noValidate aria-label="Subscription checkout" onSubmit={(event: FormEvent) => { event.preventDefault(); void pay('card') }}>
+          <form ref={formRef} id={`${uid}-form`} className={s.form} inert={busy || status === 'success'} noValidate aria-label="Subscription checkout" onSubmit={(event: FormEvent) => { event.preventDefault(); void pay('card') }}>
             <div className={s.group} role="group" aria-label="Express payment">
               <div className={s.express}>
                 <Button type="button" variant="secondary" disabled={busy} onClick={() => void pay('Wallet')}><Wallet size={iconSize.md} aria-hidden="true" />Pay with wallet</Button>

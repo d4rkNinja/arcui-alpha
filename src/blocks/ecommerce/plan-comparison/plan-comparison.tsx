@@ -11,7 +11,7 @@ import { AnimatedCounter } from "../../../components/data-display/animated-count
 import SegmentedControl from "../../../components/inputs/segmented-control/segmented-control";
 import { Switch } from "../../../components/inputs/switch/switch";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
-import { ElasticIndicator } from "../../../design-system/motion/indicator";
+import { ElasticIndicator, GlideHighlight } from "../../../design-system/motion/indicator";
 import { cx } from "../../../utilities/cx";
 import styles from "./plan-comparison.module.css";
 
@@ -93,6 +93,7 @@ export function PlanComparison() {
         </div>
 
         <div id={`${id}-rows`} className={styles.rows} role="rowgroup">
+          <GlideHighlight hover={`.${styles.featureRow}`} className={styles.rowGlide} />
           <AnimatePresence initial={false}>
             {visible.map(feature => (
               <motion.div key={feature.label} className={styles.collapse} role="presentation" initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { height: 0, opacity: 0, transition: { height: motionTokens.spring.smooth, opacity: { duration: motionTokens.duration.fast } } }} transition={reduce ? { duration: 0 } : { height: motionTokens.spring.smooth, opacity: { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] } }}>

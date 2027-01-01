@@ -91,7 +91,7 @@
 @media (pointer: coarse) {
   .trigger.trigger { min-height: var(--touch-target); min-width: var(--touch-target); justify-content: center; }
   .panel { --menu-item-height: var(--touch-target); }
-  .segments { --segment: calc(var(--unit) * 9); }
+  .segments { --segment: var(--touch-target); height: var(--touch-target); padding: 0; }
   .keys { display: none; }
 }
 

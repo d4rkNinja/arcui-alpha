@@ -44,16 +44,16 @@ Used by: `admin-dashboard`.
 
 ## Tokens
 
-`--accent`, `--card-edge`, `--card-pad`, `--card-shadow`, `--danger-text`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--shadow-floating`, `--success-text`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--card-edge`, `--card-pad`, `--card-shadow`, `--danger-text`, `--foreground`, `--radius-panel`, `--radius-surface`, `--ring`, `--shadow-floating`, `--success-text`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--avatar-size`, `--card-pad`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-16`, `--space-3`, `--space-4`, `--space-5`, `--space-6`.
+Follows the density mode through `--avatar-size`, `--card-pad`, `--radius-panel`, `--radius-surface`, `--space-3`, `--space-4`, `--space-5`, `--space-6`.
 
 ## Motion
 
 - A `GlideHighlight` follows the pointer and keyboard between rows.
-- Presets: `collapse`, `fade`, `pop`, `transitions`.
+- Presets: `collapse`, `enter`, `fade`, `pop`, `transitions`.
 - Entrances and exits are animated and can be interrupted.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.

@@ -66,7 +66,8 @@ function arrange(view: Mode, items: MorphItem[], W: number, active: number): Arr
   const fit = (slots: Slot[], content: number, cols: number): Arrangement => ({ slots, content, cols, height: Math.min(content, tall) })
 
   if (view === 'grid') {
-    const cols = W >= 760 ? 6 : W >= 440 ? 4 : 3
+    /* Two columns on phones keep every card's name and price on screen. */
+    const cols = W >= 760 ? 6 : W >= 440 ? 4 : W >= 260 ? 2 : 1
     const w = columns(cols)
     const bare = w < CAPTION_MIN
     const h = bare ? w : w + CAPTION

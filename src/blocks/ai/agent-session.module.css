@@ -13,9 +13,9 @@
 .timer { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 
 .body { position: relative; isolation: isolate; padding: var(--space-2); }
-.glide { z-index: -1; border-radius: var(--radius-control); background: var(--highlight); }
+.glide { z-index: -1; border-radius: var(--radius-panel); background: var(--highlight); }
 .steps { margin: 0; padding: 0; list-style: none; }
-.fold, .row { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: var(--control-height-md); padding: var(--space-1) var(--space-3); border: 0; border-radius: var(--radius-control); background: none; color: var(--text-secondary); font: inherit; text-align: start; cursor: pointer; }
+.fold, .row { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: var(--control-height-md); padding: var(--space-1) var(--space-3); border: 0; border-radius: var(--radius-panel); background: none; color: var(--text-secondary); font: inherit; text-align: start; cursor: pointer; }
 .fold:focus-visible, .row:focus-visible { outline: var(--border-width-thick) solid var(--accent-line); outline-offset: calc(var(--border-width-thick) * -1); }
 .row[data-status="running"], .row[data-status="waiting"] { color: var(--foreground); }
 .row[data-status="running"] .mark { color: var(--link-accent); }
@@ -35,7 +35,7 @@
 .fold .chev { margin-inline-end: auto; }
 
 .io { display: grid; gap: var(--space-1); margin: var(--space-1) var(--space-3) var(--space-3) var(--space-10); min-width: 0; }
-.io pre { margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-control); background: var(--surface-muted); color: var(--text-secondary); font: var(--weight-regular) var(--text-xs) / var(--leading-body) var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.io pre { margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-panel); background: var(--surface-muted); color: var(--text-secondary); font: var(--weight-regular) var(--text-xs) / var(--leading-body) var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 
 .change { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; margin: var(--space-1) var(--space-3) var(--space-2) var(--space-10); }
 .changeSummary { margin: 0; font-weight: var(--weight-medium); }

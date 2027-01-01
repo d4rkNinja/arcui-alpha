@@ -51,6 +51,7 @@ export function MergeButton() {
 | `variant` | `"primary" \| "secondary" \| "soft"` | `"primary"` |  |
 | `size` | `ButtonSize` | `"md"` |  |
 | `status` | `ButtonStatus` |  | Outcome of the primary action. The main half morphs its label; the chevron stays put. |
+| `loadingLabel` | `ReactNode` |  | Label shown beside the spinner while status is "loading", such as "Publishing". |
 | `successLabel` | `ReactNode` |  | Label shown while status is "success". |
 | `errorLabel` | `ReactNode` |  | Label shown while status is "error". |
 
@@ -58,15 +59,15 @@ export function MergeButton() {
 
 One primary `Button` per surface. Put the second action beside it as `soft` or `secondary` and dismissals as `ghost`. Report the outcome on the button itself with `status`, and reserve a toast for results that happen elsewhere.
 
-Built from: `button`.
+Built from: `button`, `segmented-control`.
 
 ## Tokens
 
-`--danger`, `--foreground`, `--menu-item-height`, `--menu-item-pad-x`, `--menu-item-radius`, `--menu-pad`, `--menu-y`, `--radius-panel`, `--shadow-floating`, `--text-muted`
+`--danger`, `--foreground`, `--menu-item-height`, `--menu-item-pad-x`, `--menu-item-radius`, `--menu-pad`, `--menu-y`, `--radius-panel`, `--shadow-floating`, `--surface`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--menu-item-height`, `--radius-panel`, `--space-3`.
+Follows the density mode through `--menu-item-height`, `--radius-panel`, `--space-3`, `--space-4`.
 
 ## Motion
 
@@ -80,6 +81,7 @@ Follows the density mode through `--menu-item-height`, `--radius-panel`, `--spac
 - The menu is a Radix DropdownMenu with menu and menuitem roles and focus management.
 - The main label is announced through a polite live region when it changes.
 - Built on Radix primitives for focus and keyboard behaviour.
+- Announces results to screen readers.
 
 ## Responsive
 

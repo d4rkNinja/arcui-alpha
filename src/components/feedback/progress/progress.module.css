@@ -21,13 +21,14 @@
 
 .tick { position: absolute; top: 50%; left: calc(var(--space-1) + (100% - var(--space-2)) * var(--at)); width: var(--space-1); height: var(--space-1); border-radius: var(--radius-pill); background: var(--border-strong); translate: -50% -50%; transition: background-color var(--duration-standard) var(--ease-standard), scale var(--duration-considered) var(--ease-bounce); }
 .tick[data-reached] { background: var(--accent-foreground); scale: 1.25; }
-.milestones { position: relative; height: calc(var(--text-sm) * 2); margin: var(--space-2) 0 0; padding: 0; list-style: none; font-size: var(--text-sm); }
-.milestones li { position: absolute; top: 0; left: calc(var(--at) * 100%); color: var(--text-muted); white-space: nowrap; translate: -50% 0; transition: color var(--duration-standard) var(--ease-standard); }
-.milestones li[data-end] { translate: -100% 0; }
+/* One grid cell holds every name, so the row is as tall as the tallest wrapped one. */
+.milestones { display: grid; margin: var(--space-2) 0 0; padding: 0; list-style: none; font-size: var(--text-sm); line-height: var(--leading-snug); }
+.milestones li { grid-area: 1 / 1; justify-self: start; width: calc(var(--room) * 100%); margin-left: calc((var(--at) - var(--room) / 2) * 100%); color: var(--text-muted); text-align: center; text-wrap: balance; overflow-wrap: anywhere; transition: color var(--duration-standard) var(--ease-standard); }
+.milestones li[data-end] { margin-left: calc((var(--at) - var(--room)) * 100%); text-align: end; }
 /* Only a point at the very start hugs the edge; every other name stays centred under its tick. */
-.milestones li[data-start] { translate: 0 0; }
+.milestones li[data-start] { margin-left: 0; text-align: start; }
 .milestones li[data-reached] { color: var(--foreground); }
-.detail { margin-top: var(--space-2); color: var(--text-muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.detail { margin-top: var(--space-2); overflow-wrap: anywhere; color: var(--text-muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
 
 @keyframes sweep { from { translate: -100% 0; } to { translate: 280% 0; } }
 @media (prefers-reduced-motion: reduce) {

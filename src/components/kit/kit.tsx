@@ -1,9 +1,9 @@
 'use client'
 /** Small shared primitives: layout, status, animated swaps and lists. Every original item composes these. */
 import { AnimatePresence, motion, type HTMLMotionProps } from 'motion/react'
-import { useId, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
+import { useCallback, useId, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
 import { collapse, draw, enter, pop, transitions } from '../../design-system/motion/presets'
-import { stagger } from '../../design-system/tokens/tokens'
+import { duration, stagger } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { AnimatedCounter, type AnimatedCounterProps } from '../data-display/animated-counter/animated-counter'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
@@ -99,21 +99,71 @@ export function Appear({ show, children, className }: { show: boolean; children:
   )
 }
 
-/** Keyed list whose rows cascade in on first show, then enter, leave and reorder with shared motion. */
+/**
+ * Keyed list whose rows cascade in on first show, then enter, leave and reorder with shared motion. A later row opens
+ * its own height, and a leaving one closes it, so neighbours are pushed along and never drawn on top of each other.
+ */
 export function AnimatedList<T>({ items, getKey, children, label, className }: { items: T[]; getKey: (item: T) => string | number; children: (item: T, index: number) => ReactNode; label?: string; className?: string }) {
-  // Only rows present on the first render cascade; rows added later enter at once.
+  // Only rows present on the first render cascade; rows added later open in place.
   const [initialKeys] = useState(() => new Set(items.map(getKey)))
+  const reduced = useReducedMotion()
+  const height = reduced ? { duration: 0 } : transitions.collapse
+  // A closed row also takes back the gap beside it, so nothing snaps when it mounts or leaves.
+  const [gap, setGap] = useState(0)
+  const measure = useCallback((node: HTMLUListElement | null) => { if (node) setGap(parseFloat(getComputedStyle(node).rowGap) || 0) }, [])
+  // Content is clipped only while the row is changing size, so focus rings and shadows are whole at rest.
+  const closed = { height: 0, opacity: 0, marginBottom: -gap, overflow: 'hidden' }
+  // Rows glide only when the ones that stay swap places. Arrivals and departures already push them through layout.
+  const keys = items.map(getKey)
+  const [order, setOrder] = useState({ keys, moves: 0 })
+  if (keys.length !== order.keys.length || keys.some((key, i) => key !== order.keys[i])) {
+    const before = order.keys.filter((key) => keys.includes(key))
+    const after = keys.filter((key) => order.keys.includes(key))
+    setOrder({ keys, moves: order.moves + (before.some((key, i) => key !== after[i]) ? 1 : 0) })
+  }
   return (
-    <ul className={cx(s.list, className)} aria-label={label}>
-      <AnimatePresence mode="popLayout">
-        {items.map((entry, index) => (
-          <motion.li key={getKey(entry)} layout="position" {...enter} animate={{ ...enter.animate, transition: { ...enter.transition, delay: initialKeys.has(getKey(entry)) ? Math.min(index, CASCADE) * stagger.item : 0 } }} transition={transitions.layout} style={{ minWidth: 0 }}>
-            {children(entry, index)}
-          </motion.li>
-        ))}
+    <ul ref={measure} className={cx(s.list, className)} aria-label={label}>
+      <AnimatePresence>
+        {items.map((entry, index) => {
+          const first = initialKeys.has(getKey(entry))
+          return (
+            <motion.li
+              key={getKey(entry)}
+              layout="position"
+              layoutDependency={order.moves}
+              initial={first ? enter.initial : closed}
+              animate={first
+                ? { ...enter.animate, transition: { ...enter.transition, delay: Math.min(index, CASCADE) * stagger.item } }
+                : { height: 'auto', opacity: 1, marginBottom: 0, transitionEnd: { overflow: 'visible' }, transition: { height, marginBottom: height, opacity: { ...transitions.enter, delay: reduced ? 0 : duration.instant } } }}
+              exit={{ ...closed, transition: { height, marginBottom: height, opacity: transitions.instant } }}
+              transition={{ layout: transitions.layout }}
+              style={{ minWidth: 0 }}
+            >
+              {children(entry, index)}
+            </motion.li>
+          )
+        })}
       </AnimatePresence>
     </ul>
   )
+}
+/**
+ * Hands focus back to whatever opened a panel or dialog that has no trigger of its own. Call `remember` as it opens and
+ * `restore` as it closes; focus only moves if it would otherwise be lost. `dialog` wires both onto a DialogContent.
+ */
+export function useReturnFocus() {
+  const opener = useRef<HTMLElement | null>(null)
+  return useMemo(() => {
+    const remember = () => {
+      const at = document.activeElement
+      if (at instanceof HTMLElement && at !== document.body) opener.current = at
+    }
+    const restore = () => requestAnimationFrame(() => {
+      const at = document.activeElement
+      if ((!at || at === document.body || at.closest('aside, [role="dialog"]')) && opener.current?.isConnected) opener.current.focus({ preventScroll: true })
+    })
+    return { remember, restore, dialog: { onOpenAutoFocus: remember, onCloseAutoFocus: (event: Event) => { event.preventDefault(); restore() } } }
+  }, [])
 }
 
 /** A tick or cross that draws itself; decorative, so pair it with text. */

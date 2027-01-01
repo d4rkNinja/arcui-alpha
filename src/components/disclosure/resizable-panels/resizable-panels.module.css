@@ -39,7 +39,8 @@
 .handle[data-collapsed="before"]::before { left: 0; }
 .handle[data-collapsed="after"]::before { right: 0; }
 
-@media (pointer: coarse) { .handle:not([data-collapsed])::before { inset: 0 calc(-1 * var(--space-6)); } }
+/* Half the touch target on each side, so compact density never shrinks the grab area. */
+@media (pointer: coarse) { .handle:not([data-collapsed])::before { inset: 0 calc(var(--touch-target) / -2); } }
 @media (prefers-reduced-motion: reduce) {
   .handle, .grip, .restore { transition: none; }
 }

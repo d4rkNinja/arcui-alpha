@@ -66,6 +66,7 @@ Follows the density mode through `--radius-control`, `--radius-surface`, `--spac
 
 ## Responsive
 
+- Adapts to its container width.
 - Has breakpoints for narrow screens.
 - Grows targets to 44px on touch screens.
 

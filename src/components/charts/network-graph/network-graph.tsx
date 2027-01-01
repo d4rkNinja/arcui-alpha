@@ -66,13 +66,15 @@ export function NetworkGraph({ nodes = nodeSample, links = linkSample, title = '
   const weight = (v?: number) => (v === undefined || !busiest ? 1.5 : 1 + 6 * Math.sqrt(v / busiest))
   const read = (v: number) => v.toLocaleString('en-US')
   const near = active ? neighbours(active) : []
+  // More nodes than the board can name without stacking them: draw dots, and name the one being read.
+  const dense = nodes.length > Math.max(12, (width * height) / 9000)
   const sizeOf = (id: string) => {
     const v = nodes.find((n) => n.id === id)?.value
     return Math.max(id.length * 7.4 + 36, v === undefined ? 0 : read(v).length * 7 + 36)
   }
   const at = (id: string): [number, number] => {
     const p = pos[id] ?? [0.5, 0.5]
-    const half = sizeOf(id) / 2
+    const half = dense ? 12 : sizeOf(id) / 2
     return [clamp(p[0] * width, half + 2, Math.max(half + 2, width - half - 2)), clamp(p[1] * height, 22, height - 22)]
   }
   const place = (id: string, x: number, y: number) => { setMoved(true); setPos((p) => ({ ...p, [id]: [clamp(x, 0, width) / width, clamp(y, 0, height) / height] })) }
@@ -123,15 +125,24 @@ export function NetworkGraph({ nodes = nodeSample, links = linkSample, title = '
               const w = sizeOf(n.id)
               return (
                 <motion.g key={n.id} className={m.node} data-on={active === n.id || undefined} data-near={near.includes(n.id) || undefined} tabIndex={gone(n.id) ? -1 : 0} role="button" aria-pressed={selected === n.id} aria-disabled={gone(n.id) || undefined}
-                  aria-label={`${n.id}, ${n.value !== undefined ? `${n.value.toLocaleString('en-US')} ${unit}, ` : ''}${neighbours(n.id).length} connections`}
+                  aria-label={`${n.id}, ${n.value !== undefined ? `${n.value.toLocaleString('en-US')} ${unit}, ` : ''}${neighbours(n.id).length} ${neighbours(n.id).length === 1 ? 'connection' : 'connections'}`}
                   initial={false} animate={{ x, y, opacity: gone(n.id) ? 0.24 : !active || n.id === active || near.includes(n.id) ? 1 : 0.4 }} transition={travel}
                   onFocus={() => setFocus(n.id)} onBlur={() => setFocus('')} onPointerEnter={() => !dragging.current && setFocus(n.id)} onPointerLeave={() => !dragging.current && setFocus('')}
                   onPointerDown={() => { dragging.current = n.id; travelled.current = false }} onClick={() => { if (!travelled.current) setSelected((v) => (v === n.id ? '' : n.id)) }} onKeyDown={key(n.id)}>
-                  <rect className={m.pill} x={-w / 2} y="-22" width={w} height="44" rx="12" />
-                  <circle r="4" cx={-w / 2 + 14} cy={n.value === undefined ? 0 : -8} fill={seriesColor(n.group)} />
-                  <text className={m.label} x={-w / 2 + 24} y={n.value === undefined ? 0 : -8} dy="0.35em">{n.id}</text>
-                  {' '}
-                  {n.value !== undefined && <text className={m.amount} x={-w / 2 + 24} y="9" dy="0.35em">{read(n.value)}</text>}
+                  {dense && n.id !== active ? (
+                    <>
+                      <circle className={m.pill} r="11" />
+                      <circle r="4" fill={seriesColor(n.group)} />
+                    </>
+                  ) : (
+                    <>
+                      <rect className={m.pill} x={-w / 2} y="-22" width={w} height="44" rx="12" />
+                      <circle r="4" cx={-w / 2 + 14} cy={n.value === undefined ? 0 : -8} fill={seriesColor(n.group)} />
+                      <text className={m.label} x={-w / 2 + 24} y={n.value === undefined ? 0 : -8} dy="0.35em">{n.id}</text>
+                      {' '}
+                      {n.value !== undefined && <text className={m.amount} x={-w / 2 + 24} y="9" dy="0.35em">{read(n.value)}</text>}
+                    </>
+                  )}
                 </motion.g>
               )
             })}
@@ -151,7 +162,7 @@ export function NetworkGraph({ nodes = nodeSample, links = linkSample, title = '
             <ul className={m.chips} aria-label={`Connected to ${active}`}>
               {near.map((id) => <li key={id}><button type="button" className={m.chip} style={{ '--series': seriesColor(nodes.find((n) => n.id === id)?.group ?? 0) } as CSSProperties} onPointerDown={(e) => e.preventDefault()} onClick={() => { setSelected(id); setFocus('') }}>{id}</button></li>)}
             </ul>
-          ) : <span className={s.muted}>{nodes.length} services, {links.length} connections</span>}
+          ) : <span className={s.muted}>{nodes.length} {nodes.length === 1 ? 'service' : 'services'}, {links.length} {links.length === 1 ? 'connection' : 'connections'}</span>}
           {moved && <Button size="sm" variant="ghost" onClick={() => { setPos(layout()); setMoved(false) }}>Reset layout</Button>}
         </div>
       )}

@@ -3,7 +3,6 @@ import { motion } from 'motion/react'
 import { Minus, Plus, Scan, X } from 'lucide-react'
 import { useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { Button } from '../../components/actions/button/button'
-import { EmptyState } from '../../components/feedback/empty-state/empty-state'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 import { InlineCounter } from '../../components/kit/kit'
 import { GlideHighlight } from '../../design-system/motion/indicator'
@@ -14,6 +13,7 @@ import { cx } from '../../utilities/cx'
 import { GROUPS, HEALTH, groupAccounts, industryName, makeAccounts, money, planName, regionName, type Account, type GroupKey } from './account-clusters-data'
 import { AccountMap, type MapHandle } from './account-clusters-map'
 import styles from './account-clusters.module.css'
+import { BlockState, type BlockStatus } from '../dashboards/stat-row-state'
 
 const BY: Record<GroupKey, string> = { all: 'health', plan: 'plan', region: 'region', health: 'health', industry: 'industry' }
 const tone = (health: number) => ({ '--tone': `var(${HEALTH[health].token})` }) as CSSProperties
@@ -43,10 +43,14 @@ export interface AccountClustersProps {
   defaultGroup?: GroupKey
   /** Class on the root. */
   className?: string
+  /** Which data state to show over the block's data. */
+  status?: BlockStatus
+  /** Called by the retry button of the failed state. */
+  onRetry?: () => void
 }
 
 /** Every account as a dot, sized by monthly revenue and coloured by health. Regroup the map by plan, region, health or industry, filter by health, fly into a cluster and open a single account. Sample data. */
-export function AccountClusters({ count = 1860, defaultGroup = 'all', className }: AccountClustersProps) {
+export function AccountClusters({ status = 'ready', onRetry, count = 1860, defaultGroup = 'all', className }: AccountClustersProps) {
   const reduced = useReducedMotion()
   const titleId = useId()
   const helpId = useId()
@@ -133,9 +137,7 @@ export function AccountClusters({ count = 1860, defaultGroup = 'all', className 
         <SegmentedControl label="Group accounts by" value={group} onValueChange={changeGroup} options={GROUPS} />
       </header>
 
-      {count < 1 ? (
-        <EmptyState title="No accounts yet" description="Accounts appear here once they are billed." />
-      ) : (
+      <BlockState status={status} blank={count < 1} onRetry={onRetry} subject="accounts" emptyTitle="No accounts yet" emptyDescription="Accounts appear here once they are billed.">
         <div className={styles.layout}>
           <div className={styles.main}>
             <div className={styles.legend} role="group" aria-label="Show health states">
@@ -246,7 +248,7 @@ export function AccountClusters({ count = 1860, defaultGroup = 'all', className 
             </ul>
           </aside>
         </div>
-      )}
+      </BlockState>
       <span className={styles.srOnly} role="status">
         {account
           ? `${account.name}, ${money(account.mrr).value.toFixed(money(account.mrr).decimals)}${money(account.mrr).suffix} dollars a month, ${HEALTH[account.health].label}`

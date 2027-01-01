@@ -2,6 +2,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { AlertCircle, AtSign, Check, CreditCard, Phone, RotateCcw, Send, Shield, Sparkles, Square, User, type LucideIcon } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { morphFade } from '../../../design-system/motion/motion-tokens'
 import { transitions } from '../../../design-system/motion/presets'
 import { iconSize, duration, easing } from '../../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
@@ -457,6 +458,8 @@ export function RedactionPreview({
           <div className={styles.text} data-hidden={(phase === 'idle' && editable) || undefined} aria-hidden={(phase === 'idle' && editable) || undefined}>
             {originalSegments}
           </div>
+          {/* The field wraps plain text, the highlighted copy wraps padded marks. This mirror sizes the box for the field, so no line is cut off. */}
+          {phase === 'idle' && editable && <div className={styles.mirror} aria-hidden="true">{message + ' '}</div>}
           {phase === 'idle' && editable && (
             <textarea
               ref={field}
@@ -537,7 +540,7 @@ export function RedactionPreview({
       <div className={styles.foot}>
         <span className={styles.status}>
           <AnimatePresence mode="popLayout" initial={false}>
-            <motion.span key={phase} className={styles.statusInner} data-phase={phase} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={fade}>
+            <motion.span key={phase} className={styles.statusInner} data-phase={phase} {...morphFade(reduced)}>
               {phase === 'error' ? <AlertCircle size={iconSize.sm} aria-hidden="true" /> : busy ? <span className={styles.spin} aria-hidden="true" /> : phase === 'idle' ? <Shield size={iconSize.sm} aria-hidden="true" /> : <Check size={iconSize.sm} aria-hidden="true" />}
               <span>{statusText[phase]}{simulated && phase === 'done' ? ' (sample run)' : ''}</span>
             </motion.span>

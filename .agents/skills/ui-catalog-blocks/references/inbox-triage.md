@@ -20,6 +20,10 @@ import { InboxTriage } from './components/ui-system/blocks/screens/inbox-triage'
 <InboxTriage />
 ```
 
+## Variants
+
+- `status`: `'ready' | 'loading' | 'error'`
+
 ## Props
 
 ### InboxTriage
@@ -34,20 +38,22 @@ import { InboxTriage } from './components/ui-system/blocks/screens/inbox-triage'
 | `onSend` | `(conversation: string, reply: OutgoingReply) => void` |  | Called with each reply or note. |
 | `onConversationsChange` | `(list: SupportConversationRecord[]) => void` |  | Called whenever conversations are assigned, snoozed, resolved, tagged or replied to. |
 | `className` | `string` |  | Class on the screen, for setting --app-shell-height. |
+| `status` | `'ready' \| 'loading' \| 'error'` | `'ready'` | `loading` shows a placeholder and `error` offers a retry while the inbox is fetched. |
+| `onRetry` | `() => void` |  | Called when the person asks to load again after an error. |
 
 ## Composition
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `app-shell`, `avatar`, `badge`, `button`, `checkbox`, `dialog`, `dropdown-menu`, `empty-state`, `kbd`, `search-field`, `segmented-control`, `selection-toolbar`, `support-conversation`, `switch`, `toast`.
+Built from: `alert`, `app-shell`, `avatar`, `badge`, `button`, `checkbox`, `dialog`, `dropdown-menu`, `empty-state`, `kbd`, `search-field`, `segmented-control`, `selection-toolbar`, `skeleton`, `support-conversation`, `switch`, `toast`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--danger`, `--foreground`, `--radius-control`, `--ring`, `--surface`, `--surface-muted`, `--text-muted`
+`--accent`, `--accent-soft`, `--control-height-md`, `--danger`, `--foreground`, `--radius-control`, `--ring`, `--surface`, `--surface-muted`, `--text-muted`
 
 ## Density
 
-Follows the density mode through `--radius-control`, `--space-3`, `--space-4`, `--space-8`.
+Follows the density mode through `--control-height-md`, `--radius-control`, `--space-3`, `--space-4`, `--space-8`.
 
 ## Motion
 

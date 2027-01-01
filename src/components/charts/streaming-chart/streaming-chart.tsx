@@ -278,7 +278,11 @@ export function StreamingChart({
 
   const step = niceStep(hi - lo)
   const ticks: number[] = []
-  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) if (v > lo + (hi - lo) * 0.05) ticks.push(Math.round(v))
+  // A flat or tiny range gives steps below one; a tick whose label repeats the one under it is left out.
+  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) {
+    const tick = Number(v.toFixed(6))
+    if (v > lo + (hi - lo) * 0.05 && (!ticks.length || formatValue(tick) !== formatValue(ticks[ticks.length - 1]!))) ticks.push(tick)
+  }
   const spanS = windowMs / 1000
   const every = spanS / (width < 320 ? 3 : 6)
   const stamps = Array.from({ length: Math.round(spanS / every) + 1 }, (_, i) => -spanS + i * every)

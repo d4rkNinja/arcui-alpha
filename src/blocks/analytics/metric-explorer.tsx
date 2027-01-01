@@ -47,8 +47,8 @@ export interface MetricExplorerProps {
   metrics?: ExplorerMetric[]
   /** Date of the last point in every series, as `YYYY-MM-DD`. */
   asOf?: string
-  /** `loading` holds the layout with skeletons, `error` offers a retry. */
-  status?: 'ready' | 'loading' | 'error'
+  /** `loading` holds the layout with skeletons, `empty` says there is nothing yet, `error` offers a retry. */
+  status?: 'ready' | 'loading' | 'empty' | 'error'
   /** Called by the retry button of the error state. */
   onRetry?: () => void
 }
@@ -141,6 +141,7 @@ export function MetricExplorer({ title = 'Workspace health', updated = 'Sample d
   const [height, setHeight] = useState<number | 'auto'>('auto')
   const [from, setFrom] = useState<Box | null>(null)
   const inner = useRef<HTMLDivElement>(null)
+  const root = useRef<HTMLElement>(null)
   const panel = useRef<HTMLDivElement>(null)
   const cards = useRef(new Map<string, HTMLElement>())
   const returnTo = useRef<string | null>(null)
@@ -212,7 +213,7 @@ export function MetricExplorer({ title = 'Workspace health', updated = 'Sample d
   const rangeLabel = RANGES.find((r) => r.value === range)!.label
 
   return (
-    <section className={s.root} aria-label={title} onKeyDown={onKeyDown}>
+    <section ref={root} tabIndex={-1} className={s.root} aria-label={title} onKeyDown={onKeyDown}>
       <header className={s.head}>
         <h3 className={s.title}>{title}</h3>
         <p className={s.sub}>{updated}</p>
@@ -227,8 +228,12 @@ export function MetricExplorer({ title = 'Workspace health', updated = 'Sample d
                   title="Metrics did not load"
                   description="The figures could not be fetched. Nothing has changed in your workspace."
                   icon={<TriangleAlert size={iconSize.lg} aria-hidden="true" />}
-                  action={onRetry && <Button onClick={onRetry}><RotateCw size={iconSize.sm} aria-hidden="true" />Try again</Button>}
+                  action={onRetry && <Button onClick={() => { root.current?.focus({ preventScroll: true }); onRetry() }}><RotateCw size={iconSize.sm} aria-hidden="true" />Try again</Button>}
                 />
+              </motion.div>
+            ) : status === 'empty' || metrics.length === 0 ? (
+              <motion.div key="empty" className={s.panel} role="status" {...fade} exit={{ opacity: 0, transition: transitions.instant }}>
+                <EmptyState title="No measures yet" description="Cards appear once a measure has its first day of data." />
               </motion.div>
             ) : metric && points && delta ? (
               <motion.div

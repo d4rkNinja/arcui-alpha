@@ -5,6 +5,6 @@
 .state { display: flex; flex: none; justify-content: flex-end; min-width: 9ch; }
 .note { margin: 0; color: var(--text-muted); font-size: var(--text-sm); text-align: center; }
 
-/* In a narrow list the customer says more than the record number, which the footer already tracks. */
-@container (max-width: 30rem) { .id { display: none; } .customer { color: var(--foreground); } }
+/* A narrow list keeps the bare number, so a jumped-to row can still be told apart, and gives the customer the room. */
+@container (max-width: 30rem) { .word { display: none; } .id { min-width: 3ch; color: var(--text-muted); } .customer { color: var(--foreground); } }
 @container (max-width: 16rem) { .amount { display: none; } }

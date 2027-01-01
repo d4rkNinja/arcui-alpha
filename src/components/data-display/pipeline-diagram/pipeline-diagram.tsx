@@ -351,7 +351,7 @@ export function PipelineDiagram({
         put(dstPorts.current[j], 'data-active', String(a))
         put(dstNodes.current[j], 'data-active', String(a))
       })
-      put(ringRef.current, 'opacity', (0.3 + 0.6 * bump).toFixed(2))
+      put(ringRef.current, 'opacity', (0.9 * bump).toFixed(2))
       put(ringRef.current, 'stroke-width', (1 + 2 * bump).toFixed(2))
       const text = (st.countStart + (still ? 5 : processed)).toLocaleString('en-US')
       const cEl = countRef.current
@@ -493,7 +493,7 @@ export function PipelineDiagram({
             const c = geo.outs[j]
             return <circle key={`dp${p.key}`} ref={(el) => { dstPorts.current[j] = el }} className={s.port} cx={lastX(c)} cy={lastY(c)} r={3.5} />
           })}
-          <rect ref={ringRef} className={s.coreRing} x={geo.barX - 4} y={geo.barTop - 4} width={geo.barW + 8} height={HUB_H + 8} rx={24} opacity={0.3} strokeWidth={1} />
+          <rect ref={ringRef} className={s.coreRing} x={geo.barX - 4} y={geo.barTop - 4} width={geo.barW + 8} height={HUB_H + 8} rx={24} opacity={0} strokeWidth={1} />
           {Array.from({ length: SLOTS }, (_, k) => (
             <g key={`rec${k}`}>
               <polyline ref={(el) => { recs.current[k].dotTrail = el }} className={s.rawTrail} points="" opacity={0} />

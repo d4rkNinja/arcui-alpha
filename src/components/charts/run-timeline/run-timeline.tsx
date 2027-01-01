@@ -165,7 +165,7 @@ const PALETTE = ['var(--accent)', 'var(--text-secondary)', 'var(--tone-violet)',
 /* The plot: a ruler, then one row per agent. Narrow charts put the name above its bars. */
 const RULER = 28
 const BAR = 24
-const NAMES = 112
+const NAMES = 120
 
 /* ---------- small helpers ---------- */
 

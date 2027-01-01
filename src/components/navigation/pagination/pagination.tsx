@@ -24,6 +24,9 @@ export interface PaginationProps {
 
 type Slot = { key: string; page: number; gap?: "back" | "ahead" };
 
+/** Grouped digits in a fixed locale, so the server and the browser print the same first render. */
+const number = new Intl.NumberFormat("en-US");
+
 /** A fixed number of slots, so the row never changes width: first and last stay put and a gap jumps the distance between. */
 function slots(current: number, count: number, size: 5 | 7): Slot[] {
   const page = (number: number): Slot => ({ key: `page-${number}`, page: number });
@@ -52,7 +55,11 @@ export function Pagination({ page, pageCount, onPageChange, label = "Pagination"
   useLayoutEffect(() => {
     const parent = navRef.current?.parentElement;
     if (!parent) return;
-    const measure = () => setCompact(parent.clientWidth < 420 && window.matchMedia("(pointer: coarse), (max-width: 640px)").matches);
+    // Seven numbers and two arrows must fit on one line at the current slot size, which grows with density, brand and touch.
+    const measure = () => {
+      const slot = navRef.current?.querySelector("button")?.offsetHeight ?? 0;
+      setCompact(slot > 0 && parent.clientWidth < slot * 9.5);
+    };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(parent);
@@ -65,8 +72,8 @@ export function Pagination({ page, pageCount, onPageChange, label = "Pagination"
   return <nav ref={navRef} className={styles.nav} aria-label={label}>
     {/* The range rolls the way the pages turned. */}
     {summary && <p className={styles.summary}><span className={styles.range}><AnimatePresence initial={false} mode="popLayout">
-      <motion.strong key={currentPage} className={styles.figure} {...swap(turn.direction > 0 ? 1 : -1)} {...(keyboard || reduced ? { initial: false, exit: { opacity: 0, transition: { duration: 0 } } } : {})}>{(currentPage - 1) * pageSize + 1} to {Math.min(total, currentPage * pageSize)}</motion.strong>
-    </AnimatePresence></span> of {total}</p>}
+      <motion.strong key={currentPage} className={styles.figure} {...swap(turn.direction > 0 ? 1 : -1)} {...(keyboard || reduced ? { initial: false, exit: { opacity: 0, transition: { duration: 0 } } } : {})}>{number.format((currentPage - 1) * pageSize + 1)} to {number.format(Math.min(total, currentPage * pageSize))}</motion.strong>
+    </AnimatePresence></span> of {number.format(total)}</p>}
     <div className={styles.track} style={{ "--direction": turn.direction } as CSSProperties}>
       <ElasticIndicator selector={'[aria-current="page"]'} instant={keyboard} className={styles.mark} />
       <Button variant="ghost" size="sm" type="button" iconOnly className={`${styles.step} ${styles.previous}`} onClick={go(currentPage - 1)} disabled={currentPage <= 1} aria-label="Previous page"><Icon icon={ArrowLeft01Icon} /></Button>

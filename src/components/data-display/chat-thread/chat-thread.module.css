@@ -326,7 +326,11 @@
 :root .composer .send:not([data-ready]) { opacity: var(--opacity-disabled); }
 :root .composer .remove { width: calc(var(--unit) * 8); height: calc(var(--unit) * 8); }
 @media (pointer: coarse) {
-  :root .picker .emoji, :root .reactions .reaction, :root .pickerWrap .reactButton { min-height: var(--touch-target); min-width: var(--touch-target); }
+  :root .picker .emoji, :root .pickerWrap .reactButton { min-height: var(--touch-target); min-width: var(--touch-target); }
+  /* A reaction stays a chip. The area that answers the finger reaches past it, and the clip around the row leaves room. */
+  :root .reactions .reaction { position: relative; height: var(--control-height-sm); min-width: var(--touch-target); justify-content: center; }
+  :root .reactions .reaction::after { content: ""; position: absolute; inset: calc((var(--control-height-sm) - var(--touch-target)) / 2) 0; }
+  :root .reactionClip { margin-block: calc(-1 * var(--space-2)); padding-block: var(--space-2); }
   :root .pickerWrap .picker { flex-wrap: wrap; max-width: calc(100vw - calc(var(--unit) * 21)); }
 }
 
@@ -354,9 +358,9 @@
 :root .composer .inputRow .send { margin: 0; }
 :root .composer .send:not([data-ready]) { opacity: 1; background: var(--surface-muted); color: var(--text-muted); border-color: transparent; }
 
-/* Ready replies sit on one scrolling line, directly above the field they would fill. */
-.suggestions { display: flex; flex: none; gap: var(--space-2); overflow-x: auto; padding: var(--space-2) var(--space-3) 0; border-top: var(--border-width) solid var(--border-subtle); scrollbar-width: none; }
-.suggestions > span { flex: none; }
+/* Ready replies sit directly above the field they would fill, and wrap so none is ever cut off. */
+.suggestions { display: flex; flex: none; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-2) var(--space-3) 0; border-top: var(--border-width) solid var(--border-subtle); }
+.suggestions > span { flex: none; max-width: 100%; }
 .suggestion { border-radius: var(--radius-control); }
 .suggestions + .composer { border-top: 0; padding-top: var(--space-2); }
 

@@ -62,7 +62,7 @@ Follows the density mode through `--radius-control`, `--radius-surface`, `--slid
 
 ## Accessibility
 
-- Handles `ArrowRight`, `ArrowDown`, `ArrowLeft`, `ArrowUp`, `Home`, `End`, `Space`.
+- Handles `ArrowRight`, `ArrowUp`, `ArrowLeft`, `ArrowDown`, `Home`, `End`, `Space`.
 - Announces results to screen readers.
 
 ## Responsive

@@ -39,17 +39,17 @@ Used by: `productivity-workspace`.
 
 ## Tokens
 
-`--accent`, `--accent-soft`, `--accent-strong`, `--card-edge`, `--card-pad`, `--card-shadow`, `--control-height-lg`, `--danger`, `--foreground`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--ring`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-line`, `--accent-soft`, `--accent-strong`, `--card-edge`, `--card-pad`, `--card-shadow`, `--control-height-lg`, `--danger`, `--foreground`, `--radius-panel`, `--radius-surface`, `--ring`, `--success`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--card-pad`, `--control-height-lg`, `--radius-control`, `--radius-panel`, `--radius-surface`, `--space-10`, `--space-3`, `--space-4`.
+Follows the density mode through `--card-pad`, `--control-height-lg`, `--radius-panel`, `--radius-surface`, `--space-3`, `--space-4`, `--space-8`.
 
 ## Motion
 
 - A travelling `ElasticIndicator` marks the selection.
 - A `GlideHighlight` follows the pointer and keyboard between rows.
-- Presets: `collapse`, `enter`, `fade`, `transitions`.
+- Presets: `cascade`, `collapse`, `draw`, `enter`, `page`, `pop`, `transitions`.
 - Entrances and exits are animated and can be interrupted.
 - Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.

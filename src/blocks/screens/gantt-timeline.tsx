@@ -1,4 +1,6 @@
 'use client'
+import { Skeleton } from '../../components/feedback/skeleton/skeleton'
+import { Alert } from '../../components/feedback/alert/alert'
 import { ChartGantt, CircleAlert, CircleCheck, CircleDashed, CircleDot, Clock3, ListFilter, ListTodo, Plus, Rss, Undo2, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
@@ -20,7 +22,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '../../components/overla
 import { UserMenu } from '../../components/overlays/user-menu/user-menu'
 import { collapse } from '../../design-system/motion/presets'
 import { iconSize } from '../../design-system/tokens/tokens'
-import { AppShell, type ShellPanel } from '../navigation/app-shell'
+import { AppShell, type ShellPanel, type NavItem } from '../navigation/app-shell'
 import { GanttChart, conflictsOf, rangeText, shortDate, statusOf, statusWords, type GanttStatus, type GanttTask, type GanttZoom } from './gantt-timeline-part'
 import { addDays, dayDiff, fromLocalDate, toLocalDate, weekStart } from './week-calendar-part'
 import styles from './gantt-timeline.module.css'
@@ -82,6 +84,10 @@ export type GanttTimelineProps = {
   workspace?: string
   /** The signed in person. */
   user?: { name: string; email: string }
+  /** `loading` shows a placeholder and `error` offers a retry while the timeline is fetched. */
+  status?: 'ready' | 'loading' | 'error'
+  /** Called when the person asks to load again after an error. */
+  onRetry?: () => void
 }
 
 export function GanttTimeline({
@@ -93,8 +99,10 @@ export function GanttTimeline({
   defaultGroupBy = 'phase',
   defaultZoom = 'week',
   workspace = 'Northline',
-  user = { name: 'Alex Moreno', email: 'alex@northline.example' },
+  user = { name: 'Alex Moreno', email: 'alex@northline.example' }, status = 'ready', onRetry,
 }: GanttTimelineProps) {
+  const [retried, setRetried] = useState(false)
+  const load = retried ? 'ready' : status
   const [tasks, setTasks] = useState(defaultTasks)
   const [history, setHistory] = useState<GanttTask[][]>([])
   const [feed, setFeed] = useState(updates)
@@ -251,7 +259,7 @@ export function GanttTimeline({
         </div>
         <span className={styles.spacer} />
         <SegmentedControl label="Zoom" value={zoom} onValueChange={(v) => setZoom(v as GanttZoom)} options={[{ value: 'day', label: 'Day' }, { value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }]} />
-        <Button size="sm" variant="secondary" onClick={() => setTodayRequest((n) => n + 1)}>Today</Button>
+        <Button size="sm" variant="secondary" className={styles.todayButton} onClick={() => setTodayRequest((n) => n + 1)}>Today</Button>
         <Button iconOnly size="sm" variant="ghost" aria-label="Undo last change" disabled={!history.length} onClick={undo}><Undo2 size={iconSize.md} aria-hidden="true" /></Button>
       </div>
       {groups.length === 0 ? <div className={styles.emptyWrap}>{empty}</div> : (
@@ -317,6 +325,14 @@ export function GanttTimeline({
 
   const newTask = <Button size="sm" onClick={create}><Plus size={iconSize.sm} aria-hidden="true" /> New task</Button>
 
+  const placeholder = load === 'loading' ? <Skeleton label="Loading timeline" variant="rows" lines={8} />
+    : (
+      <Alert tone="danger" title="The timeline did not load" action={<Button variant="secondary" size="sm" onClick={() => { setRetried(true); onRetry?.() }}>Try again</Button>}>
+        Check your connection and load it again.
+      </Alert>
+    )
+  const loaded = (items: NavItem[]) => (load === 'ready' ? items : items.map((item) => ({ ...item, content: placeholder, actions: undefined, tabs: undefined, flush: false })))
+
   return (
     <>
       <AppShell
@@ -325,11 +341,11 @@ export function GanttTimeline({
         footer={<UserMenu user={user} showName showTheme={false} align="start" />}
         panel={panel}
         onPanelClose={close}
-        items={[
+        items={loaded([
           { id: 'timeline', label: 'Timeline', icon: <ChartGantt size={iconSize.md} aria-hidden="true" />, flush: true, actions: newTask, content: timeline },
           { id: 'list', label: 'List', icon: <ListTodo size={iconSize.md} aria-hidden="true" />, actions: newTask, content: list },
           { id: 'updates', label: 'Updates', icon: <Rss size={iconSize.md} aria-hidden="true" />, content: activity },
-        ]}
+        ])}
       />
       <div className={styles.notice}>
         <Toast open={notice.open} title={notice.title} duration={5000} onOpenChange={(next) => !next && setNotice((n) => ({ ...n, open: false }))} action={history.length && notice.title !== 'Change undone' ? { label: 'Undo', onClick: undo } : undefined} />

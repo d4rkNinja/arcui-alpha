@@ -5,8 +5,8 @@ import { useEffect, useRef, useState, type ButtonHTMLAttributes } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useReducedMotion } from "../../../hooks/use-reduced-motion";
 import { motionTokensV2 as motionTokens } from "../../../design-system/motion/motion-tokens";
-import { ArrowRight02Icon, Cancel01Icon, Loading03Icon } from "@hugeicons/core-free-icons";
-import { iconSize } from "../../../design-system/tokens/tokens";
+import { ArrowRight02Icon, Cancel01Icon } from "@hugeicons/core-free-icons";
+import { distance, iconSize } from "../../../design-system/tokens/tokens";
 import { Icon } from "../../../utilities/arc/icons";
 import { Button, type ButtonSize, type ButtonVariant } from "../button/button";
 import styles from "./action-button.module.css";
@@ -28,7 +28,7 @@ type State = "idle" | "pending" | "success" | "error";
 
 /** The trailing slot: an arrow that invites the press, then a spinner, then a drawn tick or a cross. */
 function Glyph({ state }: { state: State }) {
-  if (state === "pending") return <Icon icon={Loading03Icon} size={iconSize.md} className={styles.spinner} />;
+  if (state === "pending") return <span className={styles.spinner} aria-hidden="true" />;
   if (state === "success") return <svg className={styles.check} viewBox="0 0 24 24" aria-hidden="true"><path pathLength={1} d="M5 13l4 4L19 7" /></svg>;
   if (state === "error") return <Icon icon={Cancel01Icon} size={iconSize.md} />;
   return <Icon icon={ArrowRight02Icon} size={iconSize.md} />;
@@ -39,10 +39,16 @@ export function ActionButton({ label, successLabel = "Saved", pendingLabel = "Sa
   const reduced = useReducedMotion() ?? false;
   const [state, setState] = useState<State>("idle");
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const alive = useRef(true);
 
-  useEffect(() => () => { if (resetTimer.current) clearTimeout(resetTimer.current); }, []);
+  useEffect(() => {
+    alive.current = true;
+    return () => { alive.current = false; if (resetTimer.current) clearTimeout(resetTimer.current); };
+  }, []);
 
   function settle(next: "success" | "error") {
+    // A promise that finishes after the button has gone must not start a reset timer.
+    if (!alive.current) return;
     setState(next);
     if (resetAfterMs > 0) resetTimer.current = setTimeout(() => setState("idle"), resetAfterMs);
   }
@@ -67,8 +73,9 @@ export function ActionButton({ label, successLabel = "Saved", pendingLabel = "Sa
     aria-disabled={pending || props["aria-disabled"]} aria-busy={pending} onClick={run}>
     {text}
     <span className={styles.glyph} data-nudge={state === "idle" ? "" : undefined}>
+      {/* The arrow leaves the way it points when the action starts, and a fresh one arrives from behind it on reset. */}
       <AnimatePresence initial={false} mode="popLayout">
-        <motion.span key={state} className={styles.glyphLayer} initial={reduced ? false : { opacity: 0, scale: .6, rotate: state === "error" ? -25 : 0 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: .6, transition: { duration: motionTokens.duration.instant } }} transition={reduced ? { duration: 0 } : motionTokens.spring.snappy}><Glyph state={state} /></motion.span>
+        <motion.span key={state} className={styles.glyphLayer} initial={reduced ? false : state === "idle" ? { opacity: 0, x: -distance.md } : { opacity: 0, scale: .6, rotate: state === "error" ? -25 : 0 }} animate={{ opacity: 1, x: 0, scale: 1, rotate: 0 }} exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, ...(state === "idle" ? { x: distance.lg } : { scale: .6 }), transition: { duration: motionTokens.duration.fast } }} transition={reduced ? { duration: 0 } : motionTokens.spring.snappy}><Glyph state={state} /></motion.span>
       </AnimatePresence>
     </span>
   </Button>;

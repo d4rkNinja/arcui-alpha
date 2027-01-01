@@ -95,7 +95,19 @@ export function SplitSignup({
     alive.current = true
     return () => { alive.current = false }
   }, [])
-  useEffect(() => { if (session) doneHeading.current?.focus({ preventScroll: true }) }, [session])
+  const formRef = useRef<HTMLFormElement>(null)
+  const returning = useRef(false)
+  useEffect(() => {
+    if (session) doneHeading.current?.focus({ preventScroll: true })
+    else if (returning.current) {
+      // Wait a frame so the form that replaces the signed in view is in the document.
+      const frame = window.requestAnimationFrame(() => {
+        returning.current = false
+        formRef.current?.querySelector<HTMLInputElement>('input[name="email"]')?.focus({ preventScroll: true })
+      })
+      return () => window.cancelAnimationFrame(frame)
+    }
+  }, [session])
 
   const wait = (ms: number) => new Promise<void>((resolve) => later(resolve, ms))
   const run = async (kind: 'form' | SignInProvider, job: () => void | Promise<void>, via: string) => {
@@ -203,7 +215,7 @@ export function SplitSignup({
                   </Button>
                   <div className={s.swapRow}>
                     <span>Not you?</span>
-                    <Button type="button" variant="ghost" size="sm" onClick={() => { setSession(null); setNote(''); setPassword('') }}>Sign out</Button>
+                    <Button type="button" variant="ghost" size="sm" onClick={() => { returning.current = true; setSession(null); setNote(''); setPassword('') }}>Sign out</Button>
                   </div>
                   {noteLine}
                 </motion.div>
@@ -227,7 +239,7 @@ export function SplitSignup({
                     </>
                   )}
 
-                  <form className={s.form} noValidate onSubmit={submit}>
+                  <form ref={formRef} className={s.form} noValidate onSubmit={submit}>
                     <Input label="Email" type="email" name="email" autoComplete="email" placeholder="name@company.com" value={email} error={errors.email} onChange={(event) => { setEmail(event.target.value); setErrors((current) => ({ ...current, email: undefined })) }} />
                     <div className={s.passwordWrap}>
                       <PasswordField

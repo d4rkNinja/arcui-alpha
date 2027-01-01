@@ -60,6 +60,10 @@ export function DocsSidebar({ groups = sampleDocs, title = 'Northline API', vers
   const [pageId, setPageId] = useState(initial)
   const [heading, setHeading] = useState(0)
   const [collapsed, setCollapsed] = useState(defaultCollapsed)
+  // New contents fade in once the person has collapsed or expanded it, never on first render.
+  const [firstCollapsed] = useState(collapsed)
+  const [moved, setMoved] = useState(false)
+  if (!moved && collapsed !== firstCollapsed) setMoved(true)
   const [width, setWidth] = useState(880)
   const [treeOpen, setTreeOpen] = useState(false)
   const [outlineOpen, setOutlineOpen] = useState(false)
@@ -242,7 +246,7 @@ export function DocsSidebar({ groups = sampleDocs, title = 'Northline API', vers
   return (
     <div ref={root} className={cx(styles.root, className)} data-house="">
       {!narrow && (
-        <aside className={styles.side} data-rail={rail || undefined} aria-label="Documentation pages">
+        <aside className={styles.side} data-rail={rail || undefined} data-swap={moved ? (rail ? 'rail' : 'full') : undefined} aria-label="Documentation pages">
           {rail ? (
             <nav className={styles.rail} aria-label="Documentation sections">
               <Tooltip content="Search pages" side="right">

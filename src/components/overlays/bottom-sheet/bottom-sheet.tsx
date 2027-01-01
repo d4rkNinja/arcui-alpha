@@ -32,6 +32,8 @@ export interface BottomSheetProps {
   initialDetent?: number;
   onDetentChange?: (index: number) => void;
   closeLabel?: string;
+  /** Runs before Escape closes the sheet. Call preventDefault to keep it open, for example to step back a page. */
+  onEscapeKeyDown?: (event: globalThis.KeyboardEvent) => void;
   className?: string;
   children: ReactNode;
 }
@@ -85,7 +87,7 @@ export function BottomSheet({ trigger, open: openProp, defaultOpen = false, onOp
   </DialogPrimitive.Root>;
 }
 
-function Sheet({ title, description, detents = [.45, .92], initialDetent = 0, onDetentChange, closeLabel = "Close", className, children, onDismiss }: Omit<BottomSheetProps, "trigger" | "open" | "defaultOpen" | "onOpenChange"> & { onDismiss: () => void }) {
+function Sheet({ title, description, detents = [.45, .92], initialDetent = 0, onDetentChange, closeLabel = "Close", onEscapeKeyDown, className, children, onDismiss }: Omit<BottomSheetProps, "trigger" | "open" | "defaultOpen" | "onOpenChange"> & { onDismiss: () => void }) {
   const [isPresent, safeToRemove] = usePresence();
   const reduced = useReducedMotion() ?? false;
   const detentKey = detents.join(",");
@@ -360,6 +362,7 @@ function Sheet({ title, description, detents = [.45, .92], initialDetent = 0, on
     <DialogPrimitive.Content
       asChild
       forceMount
+      onEscapeKeyDown={onEscapeKeyDown}
       {...(description ? {} : { "aria-describedby": undefined })}
       onOpenAutoFocus={event => { event.preventDefault(); sheetRef.current?.focus({ preventScroll: true }); }}
       // Radix waits for the click before treating a press as outside. A press on the trigger while the sheet leaves reopens it first, so that press must not close it again.

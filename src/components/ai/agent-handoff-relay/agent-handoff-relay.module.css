@@ -1,0 +1,30 @@
+/* A row of agents with the packet travelling on a track beneath them. */
+.relay { display: grid; gap: var(--space-2); min-width: 0; }
+.agents { position: relative; isolation: isolate; display: grid; margin: 0; padding: 0; list-style: none; }
+.holder { z-index: -1; border-radius: var(--radius-panel); background: var(--accent-soft); }
+.agent { min-width: 0; padding: var(--space-2) var(--space-0-5); }
+.agentIn { display: flex; flex-direction: column; align-items: center; gap: var(--space-0-5); min-width: 0; text-align: center; }
+.name { max-width: 100%; overflow: hidden; font-weight: var(--weight-medium); text-overflow: ellipsis; white-space: nowrap; }
+.state { color: var(--text-muted); font-size: var(--text-xs); white-space: nowrap; }
+.track { position: relative; height: var(--control-height-sm); min-width: 0; overflow: clip; }
+.rail { position: absolute; top: 50%; height: var(--border-width-medium); margin-top: calc(var(--border-width-medium) / -2); border-radius: var(--radius-pill); background: var(--border); }
+/* The carrier spans the row, so a percentage translate lands the packet under the right column. */
+.carrier { position: absolute; inset: 0; }
+.packet { position: absolute; top: 50%; left: 0; translate: -50% -50%; display: inline-flex; align-items: center; gap: var(--space-1); height: var(--chip-height); padding-inline: var(--space-2); border-radius: var(--radius-pill); background: var(--foreground); color: var(--background); font-size: var(--text-xs); font-variant-numeric: tabular-nums; white-space: nowrap; transition: background-color var(--duration-standard) var(--ease-standard); }
+.packet[data-refused] { background: var(--danger); color: var(--static-white); }
+
+.sentence { min-height: calc(var(--leading-body) * 2em); margin: 0; text-wrap: pretty; }
+.sentence[data-tone="danger"] { color: var(--danger-text); }
+.sentence[data-tone="success"] { color: var(--success-text); }
+.pack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); min-width: 0; }
+.packHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-3); }
+.needs, .estimate { margin: 0; color: var(--text-muted); font-size: var(--text-xs); }
+.log { display: grid; align-content: start; gap: var(--space-0-5); margin: 0; padding: var(--space-2) var(--space-3); list-style: none; border-radius: var(--radius-panel); background: var(--surface-muted); font: var(--weight-regular) var(--text-xs) / var(--leading-relaxed) var(--font-mono); overflow-wrap: anywhere; }
+.history { display: flex; flex-direction: column; max-height: calc(var(--unit) * 52); margin: var(--space-2) 0 0; padding: 0; overflow: hidden auto; list-style: none; scrollbar-width: thin; }
+.history li { display: flex; flex: none; align-items: flex-start; gap: var(--space-3); padding-block: var(--space-2); border-top: var(--border-width) solid var(--border-subtle); }
+.history li:first-child { border-top: 0; }
+.historyText { display: grid; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.meta { color: var(--text-muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+.none { margin: var(--space-2) 0 0; color: var(--text-muted); }
+@container (max-width: 300px) { .name { font-size: var(--text-xs); letter-spacing: var(--tracking-snug); } .agent { padding-inline: 0; } }
+@media (prefers-reduced-motion: reduce) { .packet { transition: none; } }

@@ -8,8 +8,8 @@ import { Badge } from '../../components/data-display/badge/badge'
 import { EmptyState } from '../../components/feedback/empty-state/empty-state'
 import SegmentedControl from '../../components/inputs/segmented-control/segmented-control'
 import { GlideHighlight } from '../../design-system/motion/indicator'
-import { collapse, fade, pop, transitions } from '../../design-system/motion/presets'
-import { iconSize, stagger } from '../../design-system/tokens/tokens'
+import { collapse, fade, enter, pop, transitions } from '../../design-system/motion/presets'
+import { distance, iconSize, stagger } from '../../design-system/tokens/tokens'
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { useInterval } from '../../hooks/use-timers'
 import { v2Avatar } from '../../utilities/arc/v2-avatars'
@@ -252,7 +252,7 @@ export function ActivityFeed({
 
           <AnimatePresence initial={false}>
             {waiting.length > 0 && (
-              <motion.div key="new" className={s.newWrap} {...pop}>
+              <motion.div key="new" className={s.newWrap} {...enter} initial={reduced ? { opacity: 0 } : { opacity: 0, y: -distance.lg }} exit={{ opacity: 0, y: reduced ? 0 : -distance.md, transition: transitions.exit }} transition={reduced ? transitions.instant : transitions.spring}>
                 <Button type="button" size="sm" className={s.newBtn} onClick={showNew}>
                   <span className={s.faces} aria-hidden="true">
                     {waiting.slice(-3).map((w) => <img key={w.id} src={v2Avatar(w.actor)} alt="" />)}

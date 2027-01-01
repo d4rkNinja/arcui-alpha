@@ -13,6 +13,7 @@ import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { clamp, compact, cx } from '../../utilities/cx'
 import { BAR, channels, geometry, HEIGHT, lerpVec, linkDefs, nodeDefs, nodeIndex, nodeName, PAD_X, PLOT, stages, TOP, trace, traceLink, type Geo, type NodeId, type Vec } from './journey-flow-geometry'
 import s from './journey-flow.module.css'
+import { BlockState, type BlockStatus } from '../dashboards/stat-row-state'
 
 const HIT = 32
 const num = (n: number) => new Intl.NumberFormat('en-US').format(Math.round(n))
@@ -53,10 +54,14 @@ export interface JourneyFlowProps {
   defaultChannel?: string
   /** Appended to the root element. */
   className?: string
+  /** Which data state to show over the block's data. */
+  status?: BlockStatus
+  /** Called by the retry button of the failed state. */
+  onRetry?: () => void
 }
 
 /** Where visitors go on the way to a paid plan, as flows that morph when the channel changes. Trace any step, read the largest drop offs and open the numbers as a table. Sample data. */
-export function JourneyFlow({ title = 'Journey flow', defaultChannel = 'all', className }: JourneyFlowProps) {
+export function JourneyFlow({ status = 'ready', onRetry, title = 'Journey flow', defaultChannel = 'all', className }: JourneyFlowProps) {
   const reduced = useReducedMotion()
   const uid = useId()
   const [channel, setChannel] = useState(defaultChannel)
@@ -162,6 +167,7 @@ export function JourneyFlow({ title = 'Journey flow', defaultChannel = 'all', cl
         <SegmentedControl label="Channel" value={channel} onValueChange={(v) => { setChannel(v); setTip(null) }} options={channels.map((c) => ({ value: c.id, label: c.label }))} />
       </header>
 
+      <BlockState status={status} onRetry={onRetry} subject="the journey" className={s.data} emptyTitle="No visits yet" emptyDescription="Paths appear once visitors arrive.">
       <div className={s.body}>
         <div className={s.chartWrap}>
           <div ref={chart} className={s.chart} style={{ height: HEIGHT + 24 }}>
@@ -257,6 +263,7 @@ export function JourneyFlow({ title = 'Journey flow', defaultChannel = 'all', cl
           )}
         </AnimatePresence>
       </div>
+      </BlockState>
       <p className={s.sr} role="status" aria-live="polite">{current.label}: {num(visits)} visitors, {num(vec[4])} upgraded.{selDef ? ` ${selDef.name}: ${num(headline)} people.` : ''}</p>
     </section>
   )

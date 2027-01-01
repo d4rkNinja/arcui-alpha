@@ -106,7 +106,8 @@ function Row({ item, removed, reduced, glow, delay, onRemove, onKeyDown }: {
       >
         <img className={s.avatar} src={v2Avatar(item.from)} alt="" draggable={false} />
         <span className={s.text}>
-          <span className={s.from} data-unread={item.unread || undefined}>{item.from}</span>
+          {/* Only one of the two times is displayed: beside the sender on touch, in the side column with a mouse. */}
+          <span className={s.head1}><span className={s.from} data-unread={item.unread || undefined}>{item.from}</span><span className={s.inlineTime}>{item.time}</span></span>
           <span className={s.line}><span className={s.subject}>{item.subject}</span> <span className={s.preview}>{item.preview}</span></span>
         </span>
         <span className={s.side}>

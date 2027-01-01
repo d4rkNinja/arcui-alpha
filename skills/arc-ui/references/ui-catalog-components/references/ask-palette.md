@@ -65,11 +65,11 @@ Built from: `button`, `switch`.
 
 ## Tokens
 
-`--accent-line`, `--accent-soft`, `--card-edge`, `--card-shadow`, `--control-height-lg`, `--control-height-sm`, `--danger`, `--foreground`, `--indicator-radius`, `--menu-item-radius`, `--radius-control`, `--radius-surface`, `--ring`, `--row-height`, `--shadow-control`, `--shadow-floating`, `--success`, `--surface`, `--surface-muted`, `--surface-selected`, `--text-muted`, `--text-secondary`
+`--accent-line`, `--accent-soft`, `--card-edge`, `--card-shadow`, `--control-height-sm`, `--danger`, `--foreground`, `--indicator-radius`, `--menu-item-radius`, `--radius-control`, `--radius-surface`, `--ring`, `--row-height`, `--shadow-control`, `--shadow-floating`, `--success`, `--surface`, `--surface-muted`, `--surface-selected`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--control-height-lg`, `--control-height-sm`, `--radius-control`, `--radius-surface`, `--row-height`, `--space-10`, `--space-12`, `--space-3`, `--space-4`, `--space-6`, `--space-8`.
+Follows the density mode through `--control-height-sm`, `--radius-control`, `--radius-surface`, `--row-height`, `--space-10`, `--space-12`, `--space-3`, `--space-4`, `--space-6`, `--space-8`.
 
 ## Motion
 

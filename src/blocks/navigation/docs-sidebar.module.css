@@ -84,3 +84,10 @@
   .title { font-size: var(--text-2xl); }
 }
 @media (prefers-reduced-motion: reduce) { .chev, .pageButton, .outlineButton, .pageCard { transition: none; } }
+
+/* Two identical fades under two names, so each collapse and each expand starts it again. The surface stays put; only its contents swap. */
+.side[data-swap="rail"] > * { animation: swap-rail var(--duration-standard) var(--ease-standard); }
+.side[data-swap="full"] > * { animation: swap-full var(--duration-standard) var(--ease-standard); }
+@keyframes swap-rail { from { opacity: 0; } }
+@keyframes swap-full { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .side[data-swap] > * { animation: none; } }

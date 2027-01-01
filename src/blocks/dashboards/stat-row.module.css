@@ -1,4 +1,4 @@
-.root { display: flex; flex-direction: column; gap: var(--space-4); box-sizing: border-box; width: 100%; min-width: 0; padding: var(--card-pad); border-radius: var(--radius-surface); background: var(--surface); box-shadow: var(--shadow-resting); font-variant-numeric: tabular-nums; }
+.root { container-type: inline-size; display: flex; flex-direction: column; gap: var(--space-4); box-sizing: border-box; width: 100%; min-width: 0; padding: var(--card-pad); border-radius: var(--radius-surface); background: var(--surface); box-shadow: var(--shadow-resting); font-variant-numeric: tabular-nums; }
 /* Equal tracks, so three figures sit side by side or stack and never leave one stretched on its own. */
 .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--unit) * 50)), 1fr)); gap: var(--space-6) var(--space-8); margin: 0; padding: 0; list-style: none; }
 .cell { min-width: 0; }
@@ -7,3 +7,11 @@
 .figure { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 .value { display: flex; font-family: var(--font-display); font-size: var(--text-4xl); font-weight: var(--weight-medium); line-height: var(--leading-display); letter-spacing: var(--tracking-display); }
 .note { margin: 0; color: var(--text-muted); font-size: var(--text-sm); }
+.data { display: flex; flex-direction: column; gap: var(--space-4); }
+/* Plain figures stay side by side on a phone: three short numbers stacked would take a third of the screen. */
+@container (max-width: 30rem) {
+  .row[data-plain] { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--unit) * 22)), 1fr)); gap: var(--space-4) var(--space-3); }
+  /* Value first here, so the numbers share a line however many lines each label takes. */
+  .row[data-plain] .plain { flex-direction: column-reverse; justify-content: flex-end; }
+  .row[data-plain] .value { font-size: var(--text-2xl); }
+}

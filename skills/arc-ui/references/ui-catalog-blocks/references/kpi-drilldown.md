@@ -20,6 +20,10 @@ import { KpiDrilldown } from './components/ui-system/blocks/analytics/kpi-drilld
 <KpiDrilldown />
 ```
 
+## Variants
+
+- `status`: `BlockStatus`
+
 ## Props
 
 ### KpiDrilldown
@@ -34,12 +38,14 @@ import { KpiDrilldown } from './components/ui-system/blocks/analytics/kpi-drilld
 | `onSelectedChange` | `(id: string \| null) => void` |  | Called when a card opens or folds. |
 | `title` | `string` | `'Business overview'` | Heading. |
 | `className` | `string` |  | Class on the root. |
+| `status` | `BlockStatus` | `'ready'` | Which data state to show over the block's data. |
+| `onRetry` | `() => void` |  | Called by the retry button of the failed state. |
 
 ## Composition
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`, `segmented-control`.
+Built from: `button`, `segmented-control`, `stat-row`.
 
 ## Tokens
 

@@ -52,7 +52,7 @@ export function EmailField() {
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
 Built from: `animated-counter`, `button`.
-Used by: `agent-memory-explorer`, `agent-workflow-builder`, `api-keys`, `approval-workflow`, `batch-column`, `billing-overview`, `contact-section`, `crm-contacts`, `design-sync-card`, `domain-verify`, `env-variables`, `expandable-screen` and 36 more.
+Used by: `agent-memory-explorer`, `agent-workflow-builder`, `api-keys`, `approval-workflow`, `batch-column`, `billing-overview`, `contact-section`, `crm-contacts`, `design-sync-card`, `domain-verify`, `env-variables`, `expandable-screen` and 37 more.
 
 ## Tokens
 
@@ -64,7 +64,7 @@ Follows the density mode through `--card-pad`, `--control-height-xs`, `--field-h
 
 ## Motion
 
-- Presets: `pop`.
+- Presets: `pop`, `shake`.
 - Entrances and exits are animated and can be interrupted.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.

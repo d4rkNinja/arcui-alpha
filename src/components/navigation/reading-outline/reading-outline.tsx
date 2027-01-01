@@ -1,6 +1,6 @@
 'use client'
 import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from 'motion/react'
-import { Check } from 'lucide-react'
+import { Check, ChevronDown } from 'lucide-react'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type RefObject } from 'react'
 import { transitions } from '../../../design-system/motion/presets'
 import { GlideHighlight } from '../../../design-system/motion/indicator'
@@ -275,7 +275,7 @@ export function TocProgress({
         <GlideHighlight hover={`.${s.link}`} className={s.hover} />
         <svg className={s.line} aria-hidden="true">
           <path d={d} className={s.track} />
-          <motion.path d={d} className={s.fill} strokeDasharray={length} style={{ strokeDashoffset: rest }} />
+          <motion.path d={d} className={s.fill} strokeDasharray={`${length} ${length + 4}`} style={{ strokeDashoffset: rest }} />
         </svg>
         <motion.span className={s.marker} aria-hidden="true" style={{ x: markerX, y: markerY }} />
         <ol className={s.items} onKeyDown={onKey}>
@@ -362,10 +362,23 @@ export function ReadingOutline({
   const uid = useId()
   const ids = sections.map((x) => ({ ...x, dom: `${uid}-${x.id}` }))
   const items: TocProgressItem[] = ids.map((x) => ({ id: x.dom, label: x.title, level: x.level ?? 1 }))
+  const [open, setOpen] = useState(false)
+  const [current, setCurrent] = useState<string>()
   return (
     <div data-house="" className={s.root}>
       <div className={s.surface}>
-        <TocProgress items={items} offset={32} className={s.aside} />
+        <div className={s.aside}>
+          <button type="button" className={s.toggle} aria-expanded={open} aria-controls={`${uid}-outline`} onClick={() => setOpen((value) => !value)}>
+            <span className={s.toggleLabel}>On this page</span>
+            <span className={s.toggleCurrent}>{items.find((item) => item.id === current)?.label ?? items[0]?.label}</span>
+            <ChevronDown size={iconSize.md} aria-hidden="true" />
+          </button>
+          <div id={`${uid}-outline`} className={s.reveal} data-open={open || undefined} onKeyDown={(event) => { if (event.key === 'Escape' && open) { event.stopPropagation(); setOpen(false); (event.currentTarget.previousElementSibling as HTMLElement | null)?.focus() } }}>
+            <div>
+              <TocProgress items={items} offset={32} onActiveChange={setCurrent} onNavigate={() => setOpen(false)} />
+            </div>
+          </div>
+        </div>
         <article className={s.article} aria-label={heading} tabIndex={0}>
           <h2 className={s.articleTitle}>{heading}</h2>
           <p className={s.byline}>{byline}</p>

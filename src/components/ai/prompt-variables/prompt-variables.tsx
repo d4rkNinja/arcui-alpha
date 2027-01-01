@@ -32,7 +32,7 @@ export function PromptVariables({ template = sample, values = template === sampl
   const missing = keys.filter(key => !read(fields, key).trim()).length
   // Splitting on a capturing pattern alternates plain text and placeholder names.
   const parts = template.split(pattern)
-  const state = missing ? `${missing} unfilled` : template.trim() ? 'Ready to copy' : 'Empty prompt'
+  const state = missing ? `${missing} unfilled` : template.trim() ? `Ready to copy, ${fill(fields).length} characters` : 'Empty prompt'
   return (
     <Panel title="Prompt variables" description={template === sample ? 'Sample prompt' : undefined}>
       {keys.length > 0 && <Grid>

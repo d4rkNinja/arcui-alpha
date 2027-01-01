@@ -50,21 +50,25 @@ export function HeaderSearch() {
 | `emptyHint` | `string` | `"Try a shorter word or check the spelling."` | A short tip under the empty state. |
 | `shortcut` | `string` | `""` | A single key, such as "/", that opens the field from anywhere outside another field. It opens without motion. |
 | `disabled` | `boolean` | `false` | The button cannot be opened and the shortcut key is ignored. |
+| `loading` | `boolean` | `false` | Results are on their way, for a source that is not in memory. The glass turns into a spinner. |
+| `error` | `string` |  | Why the search failed. Shown in place of results while something is typed. |
+| `onRetry` | `() => void` |  | Offers "Try again" beside the error. |
+| `onQueryChange` | `(query: string) => void` |  | Called with each change to the typed text, to fetch `items` from elsewhere. |
 | `className` | `string` |  |  |
 
 ## Composition
 
 Stack fields with `--space-4`. Every field has a visible label. Put help in `description`, problems in `error`, units and icons in `leading` or `trailing`. Put the submit `Button` in the dialog `footer` or at the end of the form, and give it `status`.
 
-Built from: `button`.
+Built from: `button`, `segmented-control`.
 
 ## Tokens
 
-`--accent`, `--accent-line`, `--accent-soft`, `--card-edge`, `--card-pad`, `--card-shadow`, `--control-height-md`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-panel`, `--shadow-floating`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
+`--accent`, `--accent-line`, `--accent-soft`, `--card-edge`, `--card-pad`, `--card-shadow`, `--chip-height`, `--control-height-md`, `--field-bg`, `--field-border`, `--field-border-hover`, `--field-shadow`, `--foreground`, `--radius-control`, `--radius-panel`, `--shadow-control`, `--shadow-floating`, `--surface`, `--surface-muted`, `--text-muted`, `--text-secondary`
 
 ## Density
 
-Follows the density mode through `--card-pad`, `--control-height-md`, `--radius-control`, `--radius-panel`, `--space-10`, `--space-16`, `--space-3`, `--space-4`.
+Follows the density mode through `--card-pad`, `--chip-height`, `--control-height-md`, `--radius-control`, `--radius-panel`, `--space-10`, `--space-3`, `--space-4`.
 
 ## Motion
 

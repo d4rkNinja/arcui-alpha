@@ -20,13 +20,17 @@ import { RegionalMultiples } from './components/ui-system/blocks/analytics/regio
 <RegionalMultiples />
 ```
 
+## Variants
+
+- `status`: `BlockStatus`
+
 ## Props
 
 ### RegionalMultiples
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `series` | `MultiplesSeries[]` | `sampleSeries` | One row per series. Every series needs one value per period. |
+| `series` | `MultiplesSeries[]` |  | One row per series. Every series needs one value per period. |
 | `periods` | `MultiplesPeriod[]` | `samplePeriods` | Periods on the shared x axis, oldest first. |
 | `title` | `string` | `'Signups by channel'` | Heading of the block. |
 | `description` | `string` | `'Monthly signups, October 2024 to September 2026. Sample data.'` | Line under the heading. Pass an empty string to hide it. |
@@ -39,12 +43,14 @@ import { RegionalMultiples } from './components/ui-system/blocks/analytics/regio
 | `formatTick` | `(value: number) => string` | `compactTick` | Formats axis ticks. |
 | `onIndexChange` | `(index: number \| null) => void` |  | Called when the synced crosshair moves to a period, or with null when it leaves. |
 | `className` | `string` |  | Class on the root element. |
+| `status` | `BlockStatus` | `'ready'` | Which data state to show over the block's data. |
+| `onRetry` | `() => void` |  | Called by the retry button of the failed state. |
 
 ## Composition
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `segmented-control`, `switch`.
+Built from: `segmented-control`, `stat-row`, `switch`.
 
 ## Tokens
 

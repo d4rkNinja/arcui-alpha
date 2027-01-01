@@ -174,7 +174,7 @@ function Reel({ char, order, entering, rising, duration, stagger, spins, reduced
   </motion.span>;
 }
 
-export function SlotText({ value, format, duration = motionTokens.duration.slow * 2.5, stagger = motionTokens.stagger.item * 2, spins = 1, align, announce = false, className, style }: SlotTextProps) {
+export function SlotText({ value, format, duration = motionTokens.duration.deliberate, stagger = motionTokens.stagger.item, spins = 1, align, announce = false, className, style }: SlotTextProps) {
   const reduced = useReducedFlag();
   const text = typeof value === "number" ? (format ? format(value) : value.toLocaleString("en-US")) : value;
   const fromEnd = (align ?? (typeof value === "number" ? "end" : "start")) === "end";

@@ -1,5 +1,5 @@
 'use client'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, LayoutGroup, motion } from 'motion/react'
 import { ChevronDown, Pause, Play, Plus, Power, RotateCcw } from 'lucide-react'
 import { useEffect, useId, useReducer, useRef, useState } from 'react'
 import { iconSize } from '../../../design-system/tokens/tokens'
@@ -137,7 +137,9 @@ export function MultiAgentTaskBoard({ agents = defaultAgents, capacity = 1, task
       />
     </span>
   )
-  const move = reduced ? {} : { layout: 'position' as const, transition: transitions.layout, initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0, transition: transitions.exit } }
+  // A task keeps one layout id in the queue and in a lane, so being handed out is a visible journey from one to the other.
+  const move = (t: BoardTask) => (reduced ? {} : { layoutId: `${uid}-task-${t.id}`, transition: transitions.layout, initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0, transition: transitions.exit } })
+  const doneBy = (a: string) => st.tasks.filter((t) => t.state === 'done' && t.agent === a).length
 
   return (
     <section className={sim.root} aria-labelledby="mat-title">
@@ -166,55 +168,59 @@ export function MultiAgentTaskBoard({ agents = defaultAgents, capacity = 1, task
               <Stat label="Elapsed">{clock(st.time)}</Stat>
             </dl>
 
-            <ul className={s.agents} aria-label="Agents">
-              {agents.map((a) => {
-                const mine = st.tasks.filter((t) => t.state === 'running' && t.agent === a)
-                const off = st.offline.includes(a)
-                return (
-                  <li key={a} className={s.agent} data-off={off || undefined}>
-                    <div className={s.agentHead}>
-                      <StateGlyph state={off ? 'idle' : mine.length ? 'running' : 'waiting'} />
-                      <span className={s.identity}>
-                        <span className={s.name}>{a}</span>
-                        <span className={s.status}>{off ? 'Offline' : mine.length ? 'Working' : 'Idle'}</span>
+            <LayoutGroup>
+              <ul className={s.agents} aria-label="Agents">
+                {agents.map((a) => {
+                  const mine = st.tasks.filter((t) => t.state === 'running' && t.agent === a)
+                  const off = st.offline.includes(a)
+                  return (
+                    <li key={a} className={s.agent} data-off={off || undefined}>
+                      <span className={s.who}>
+                        <StateGlyph state={off ? 'idle' : mine.length ? 'running' : 'waiting'} />
+                        <span className={s.identity}>
+                          <span className={s.name}>{a}</span>
+                          <span className={s.status}>{off ? 'Offline' : mine.length ? 'Working' : 'Idle'}{doneBy(a) ? `, ${doneBy(a)} done` : ''}</span>
+                        </span>
                       </span>
-                      <Button size="sm" variant="ghost" iconOnly aria-pressed={!off} aria-label={`${a} online`} title={off ? 'Bring online' : 'Take offline'} onClick={() => send({ type: 'presence', agent: a, ...pool })}><Power size={iconSize.md} aria-hidden="true" /></Button>
-                    </div>
-                    <ul className={s.slot} aria-label={`${a} is working on`}>
-                      {/* One card leaves before the next arrives, so two titles never sit on top of each other. */}
-                      <AnimatePresence initial={false} mode="wait">
-                        {mine.map((t) => (
-                          <motion.li key={t.id} className={s.card} {...move}>
-                            <span className={s.cardTitle}>{t.title}</span>
-                            <Meter value={1 - t.left / t.effort} label={`${t.title} progress`} />
-                            <span className={s.cardFoot}><span>{clock(t.left)} left</span>{assign(t)}</span>
-                          </motion.li>
-                        ))}
-                        {!mine.length && <motion.li key="none" className={s.none} {...(reduced ? {} : fade)}>{off ? 'Takes no work' : 'Waiting for work'}</motion.li>}
-                      </AnimatePresence>
-                    </ul>
-                  </li>
-                )
-              })}
-            </ul>
-
-            <div>
-              <h4 className={sim.subtitle}>Queue <span className={sim.faint}>{queued.length}</span></h4>
-              <ul className={s.queue} aria-label="Queue">
-                <AnimatePresence initial={false} mode="popLayout">
-                  {queued.map((t) => (
-                    <motion.li key={t.id} className={s.row} {...move}>
-                      <span className={s.rowText}>
-                        <span>{t.title}</span>
-                        <span className={s.meta}>About {clock(t.left)}{t.pin ? (st.offline.includes(t.pin) ? `, waiting for ${t.pin} to come back` : `, waiting for ${t.pin}`) : ''}</span>
-                      </span>
-                      {assign(t)}
-                    </motion.li>
-                  ))}
-                </AnimatePresence>
+                      <ul className={s.slot} aria-label={`${a} is working on`}>
+                        <AnimatePresence initial={false} mode="popLayout">
+                          {mine.map((t) => (
+                            <motion.li key={t.id} className={s.card} {...move(t)}>
+                              <span className={s.cardText}>
+                                <span className={s.cardTitle}>{t.title}</span>
+                                <span className={s.meta}>{clock(t.left)} left</span>
+                              </span>
+                              {assign(t)}
+                              <Meter value={1 - t.left / t.effort} label={`${t.title} progress`} style={{ gridColumn: '1 / -1' }} />
+                            </motion.li>
+                          ))}
+                          {!mine.length && <motion.li key="none" className={s.none} {...(reduced ? {} : fade)}>{off ? 'Takes no work' : 'Waiting for work'}</motion.li>}
+                        </AnimatePresence>
+                      </ul>
+                      <Button className={s.power} size="sm" variant="ghost" iconOnly aria-pressed={!off} aria-label={`${a} online`} title={off ? 'Bring online' : 'Take offline'} onClick={() => send({ type: 'presence', agent: a, ...pool })}><Power size={iconSize.md} aria-hidden="true" /></Button>
+                    </li>
+                  )
+                })}
               </ul>
-              {!queued.length && <p className={s.queueEmpty}>Nothing is queued.</p>}
-            </div>
+
+              <div>
+                <h4 className={sim.subtitle}>Queue <span className={sim.faint}>{queued.length}</span></h4>
+                <ul className={s.queue} aria-label="Queue">
+                  <AnimatePresence initial={false} mode="popLayout">
+                    {queued.map((t) => (
+                      <motion.li key={t.id} className={s.row} {...move(t)}>
+                        <span className={s.rowText}>
+                          <span>{t.title}</span>
+                          <span className={s.meta}>About {clock(t.left)}{t.pin ? (st.offline.includes(t.pin) ? `, waiting for ${t.pin} to come back` : `, waiting for ${t.pin}`) : ''}</span>
+                        </span>
+                        {assign(t)}
+                      </motion.li>
+                    ))}
+                  </AnimatePresence>
+                </ul>
+                {!queued.length && <p className={s.queueEmpty}>Nothing is queued.</p>}
+              </div>
+            </LayoutGroup>
 
             <div>
               <button type="button" className={s.disclose} aria-expanded={showDone} aria-controls={`${uid}-done`} onClick={() => setShowDone((v) => !v)} disabled={!done.length}>

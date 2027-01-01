@@ -22,7 +22,7 @@ import { MetricExplorer } from './components/ui-system/blocks/analytics/metric-e
 
 ## Variants
 
-- `status`: `'ready' | 'loading' | 'error'`
+- `status`: `'ready' | 'loading' | 'empty' | 'error'`
 
 ## Props
 
@@ -36,14 +36,14 @@ import { MetricExplorer } from './components/ui-system/blocks/analytics/metric-e
 | `defaultRange` | `'30' \| '90' \| '12'` | `'30'` | Range shown in the chart. |
 | `metrics` | `ExplorerMetric[]` | `SAMPLE` | The measures to show. The default is labelled sample data. |
 | `asOf` | `string` | `'2026-09-22'` | Date of the last point in every series, as `YYYY-MM-DD`. |
-| `status` | `'ready' \| 'loading' \| 'error'` | `'ready'` | `loading` holds the layout with skeletons, `error` offers a retry. |
+| `status` | `'ready' \| 'loading' \| 'empty' \| 'error'` | `'ready'` | `loading` holds the layout with skeletons, `empty` says there is nothing yet, `error` offers a retry. |
 | `onRetry` | `() => void` |  | Called by the retry button of the error state. |
 
 ## Composition
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `button`, `empty-state`, `line-chart`, `segmented-control`, `sparkline`.
+Built from: `button`, `empty-state`, `line-chart`, `segmented-control`, `sparkline`, `stat-row`.
 Used by: `analytics-platform`.
 
 ## Tokens
@@ -61,6 +61,10 @@ Follows the density mode through `--card-pad`, `--radius-surface`, `--space-3`, 
 - Position and size changes are animated with shared layout.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.
+
+## Accessibility
+
+- Announces results to screen readers.
 
 ## Responsive
 

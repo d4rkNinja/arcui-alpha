@@ -47,15 +47,15 @@ Built from: `button`, `slider`.
 
 ## Tokens
 
-`--accent`, `--border-strong`, `--danger`, `--danger-text`, `--foreground`, `--radius-control`, `--shadow-floating`, `--surface`, `--text-muted`
+`--accent`, `--border-strong`, `--danger`, `--danger-text`, `--foreground`, `--radius-control`, `--radius-panel`, `--shadow-floating`, `--surface`, `--text-muted`
 
 ## Density
 
-Follows the density mode through `--radius-control`, `--space-3`, `--space-4`, `--space-6`.
+Follows the density mode through `--radius-control`, `--radius-panel`, `--space-3`, `--space-4`, `--space-6`.
 
 ## Motion
 
-- Presets: `fade`, `pop`, `transitions`.
+- Presets: `collapse`, `fade`, `pop`, `transitions`.
 - Entrances and exits are animated and can be interrupted.
 - State changes also transition in CSS with the motion tokens.
 - Has an explicit reduced motion branch.

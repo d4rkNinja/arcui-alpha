@@ -20,6 +20,10 @@ import { TeamDirectory } from './components/ui-system/blocks/screens/team-direct
 <TeamDirectory />
 ```
 
+## Variants
+
+- `status`: `'ready' | 'loading' | 'error'`
+
 ## Props
 
 ### TeamDirectory
@@ -36,12 +40,14 @@ import { TeamDirectory } from './components/ui-system/blocks/screens/team-direct
 | `onInvite` | `(invite: { email: string; team: string; office: string }) => void` |  | Called when an invite is sent. |
 | `onManagerChange` | `(personId: string, managerId: string) => void` |  | Called when someone moves to a new manager. |
 | `onTimeOffDecision` | `(requestId: string, decision: 'approved' \| 'declined') => void` |  | Called when a time off request is approved or declined. |
+| `status` | `'ready' \| 'loading' \| 'error'` |  | `loading` shows a placeholder and `error` offers a retry while the directory is fetched. |
+| `onRetry` | `() => void` |  | Called when the person asks to load again after an error. |
 
 ## Composition
 
 Place inside one page container. Pass your data and callbacks as props and remove the sample copy. Keep one primary action visible across the whole page.
 
-Built from: `action-menu`, `animated-counter`, `app-shell`, `avatar`, `badge`, `button`, `copy-button`, `dialog`, `empty-state`, `input`, `search-field`, `segmented-control`, `select`, `sortable-data-table`, `textarea`, `toast`.
+Built from: `action-menu`, `alert`, `animated-counter`, `app-shell`, `avatar`, `badge`, `button`, `copy-button`, `dialog`, `empty-state`, `input`, `search-field`, `segmented-control`, `select`, `skeleton`, `sortable-data-table`, `textarea`, `toast`.
 
 ## Tokens
 

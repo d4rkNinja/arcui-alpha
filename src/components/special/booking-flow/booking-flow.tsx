@@ -9,6 +9,7 @@ import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { clamp, cx } from '../../../utilities/cx'
 import { Button } from '../../actions/button/button'
 import { AnimatedCounter } from '../../data-display/animated-counter/animated-counter'
+import { venueArt } from './booking-flow-art'
 import styles from './booking-flow.module.css'
 
 /** What onConfirm receives. */
@@ -437,11 +438,18 @@ export function BookingFlow({
 
 const sampleFree = (date: string, time: string) => (Number(date.slice(-2)) + Number(time.slice(0, 2)) + Number(time.slice(-2)) / 30) % 5 !== 0
 
-/** Preview: the closed pill with room to grow upward. */
+/** Preview: a venue card. The flow sits on its lower edge and grows up over the picture. */
 export function BookingFlowDemo() {
   return (
     <div className={styles.demoShell} data-house="">
-      <BookingFlow isAvailable={sampleFree} />
+      <article className={styles.venue} aria-label="Harbor Room">
+        <img className={styles.venueArt} src={venueArt} alt="A dining room with tall windows over the harbour at dusk" />
+        <header className={styles.venueHead}>
+          <h2 className={styles.venueName}>Harbor Room</h2>
+          <p className={styles.venueMeta}>24 Quay Street. Dinner, 5:30 to 9:30 PM</p>
+        </header>
+        <BookingFlow className={styles.venueFlow} isAvailable={sampleFree} />
+      </article>
       <p className={styles.sampleNote}>Sample venue. Booking is simulated and reserves nothing.</p>
     </div>
   )

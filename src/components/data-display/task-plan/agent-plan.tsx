@@ -5,6 +5,7 @@ import { CircleCheck, ClipboardCheck, FileText, Gauge, GripVertical, Pause, Penc
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useReducedMotion } from '../../../hooks/use-reduced-motion'
 import { useInterval } from '../../../hooks/use-timers'
+import { morphFade } from '../../../design-system/motion/motion-tokens'
 import { collapse, draw, fade, transitions } from '../../../design-system/motion/presets'
 import { GlideHighlight } from '../../../design-system/motion/indicator'
 import { cx } from '../../../utilities/cx'
@@ -556,7 +557,7 @@ export function AgentPlan({
 
       <footer className={styles.bar}>
         <AnimatePresence mode="popLayout" initial={false}>
-          <motion.p key={statusLine} className={styles.status} data-alert={failedAt >= 0 || undefined} {...(reduced ? {} : fade)}>{statusLine}</motion.p>
+          <motion.p key={statusLine} className={styles.status} data-alert={failedAt >= 0 || undefined} {...morphFade(reduced)}>{statusLine}</motion.p>
         </AnimatePresence>
         <div className={styles.headActions}>
           {phase === 'draft' && (

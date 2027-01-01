@@ -93,7 +93,7 @@ export default function HeroLive() {
         />
       </div>
       <div className={s.livePalette}>
-        <AiCommand items={commandItems} onSelect={select} autoPlay={false} height={168} aria-label="Command menu for the example" suggestedQuestions={[]} />
+        <AiCommand items={commandItems} onSelect={select} autoPlay={false} height={232} aria-label="Command menu for the example" suggestedQuestions={[]} />
       </div>
       <p className={s.sample}>Sample data. Pick a command or add a filter and the chart follows.</p>
     </div>

@@ -3,7 +3,8 @@ import { Lock } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Button, type ButtonStatus } from '../../components/actions/button/button'
 import { PromoCode, type PromoCodeDefinition, type PromoDiscount } from '../../components/inputs/promo-code/promo-code'
-import { Collapse, InlineCounter } from '../../components/kit/kit'
+import { Collapse, InlineCounter, Mark } from '../../components/kit/kit'
+import { RollingNumber } from '../../design-system/motion/rolling-number'
 import { iconSize } from '../../design-system/tokens/tokens'
 import { useTimeout } from '../../hooks/use-timers'
 import { money } from '../../utilities/cx'
@@ -50,6 +51,8 @@ export interface OrderSummaryProps {
   payLabel?: (total: string) => string
   /** Note beside the lock under the order. */
   secureNote?: string
+  /** Line shown once the payment succeeds, built from the formatted total. */
+  paidNote?: (total: string) => string
   /** Called on pay. Resolve to show success, reject to show an error. Without it a payment is simulated. */
   onPay?: () => Promise<void>
 }
@@ -70,6 +73,7 @@ export function OrderSummary({
   currency = 'USD',
   payLabel = (total) => `Pay ${total}`,
   secureNote = 'Simulated payment. Nothing is charged.',
+  paidNote,
   onPay,
 }: OrderSummaryProps) {
   const uid = useId()
@@ -92,6 +96,8 @@ export function OrderSummary({
   const symbol = money(0, currency, 2).replace(/[\d.,\s]/g, '')
   const definitions: Record<string, PromoCodeDefinition> = Object.fromEntries(Object.entries(codes).map(([code, value]) => [code, { kind: 'percent', value, label: `${value}% off` }]))
   const signed = (value: number) => (value < 0 ? `−${money(-value, currency, 2)}` : money(value, currency, 2))
+
+  const paidText = paidNote?.(totalText) ?? (onPay ? `Payment of ${totalText} received.` : `Simulated payment of ${totalText} complete.`)
 
   const run = async () => {
     if (pay === 'loading' || pay === 'success') return
@@ -138,7 +144,7 @@ export function OrderSummary({
         <Collapse open={!!discount}>
           <Line label={`Code ${discount?.code ?? ''}`} value={signed(-couponAmount)} tone="success" />
         </Collapse>
-        <Line label={`${taxLabel} (${Math.round(taxRate * 1000) / 10}%)`} value={money(tax, currency, 2)} />
+        <Line label={`${taxLabel} (${Math.round(taxRate * 1000) / 10}%)`} value={<RollingNumber value={tax} format={(n) => money(n, currency, 2)} />} />
       </dl>
 
       <p className={s.total}>
@@ -154,8 +160,17 @@ export function OrderSummary({
           <Lock size={iconSize.sm} aria-hidden="true" />
           {payLabel(totalText)}
         </Button>
-        {pay === 'error' && <p role="alert" className={s.error}>Payment failed. Your card was not charged.</p>}
-        <p className={s.note}>{secureNote}</p>
+        <div role="alert">
+          <Collapse open={pay === 'error'}>
+            <p className={s.error}>Payment failed. Your card was not charged.</p>
+          </Collapse>
+        </div>
+        <div role="status">
+          <Collapse open={pay === 'success'}>
+            <p className={s.paid}><Mark size="var(--icon-md)" /><span>{paidText}</span></p>
+          </Collapse>
+        </div>
+        {pay !== 'success' && <p className={s.note}>{secureNote}</p>}
       </div>
     </section>
   )

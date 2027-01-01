@@ -4,6 +4,8 @@
 .group .primaryHalf { border-start-end-radius: 0; border-end-end-radius: 0; }
 .group .trigger { border-start-start-radius: 0; border-end-start-radius: 0; }
 .secondary .trigger { margin-inline-start: calc(-1 * var(--border-width)); }
+/* A failed primary half turns to the danger fill; the chevron follows, so the two halves stay one key. */
+.primary:has(.primaryHalf[data-status="error"]) .trigger:not(:disabled) { background: var(--danger); color: var(--surface); }
 /* On filled halves a short rule marks the joint; outlined halves already share their ring. */
 .primary .trigger::before, .soft .trigger::before { content: ""; position: absolute; inset-block: 22%; inset-inline-start: 0; width: var(--border-width); background: currentColor; opacity: var(--opacity-soft); }
 .group :is(.primaryHalf, .trigger):focus-visible { z-index: var(--z-raised); }

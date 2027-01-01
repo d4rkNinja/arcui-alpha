@@ -41,7 +41,9 @@ button.hit:active .mark { scale: var(--scale-press); }
 .personName { font-weight: var(--weight-medium); }
 .personRole { color: var(--text-secondary); font-size: var(--text-sm); }
 .link { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--link-accent); font-weight: var(--weight-medium); text-decoration: none; }
-.position { color: var(--text-secondary); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+/* One row at every width: the sheet stacks separate footer buttons, which would put Next above Previous. */
+.pager { display: flex; align-items: center; gap: var(--space-2); width: 100%; }
+.position { margin-inline-end: auto; color: var(--text-secondary); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
 
 @media (prefers-reduced-motion: reduce) {
   .mark, .name, .story { transition: none; }
